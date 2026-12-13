@@ -41,16 +41,22 @@ DATA_HEAD = re.compile(
     r"data,? (code|materials)|transparency|research materials|data sharing)", re.I)
 
 
-def get(url, accept=None, tries=3):
+def get(url, accept=None, tries=2, max_time=60):
+    """Fetch a URL with curl: redirects followed, hard time limit per try."""
+    import subprocess
+    last = ""
     for k in range(tries):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, **({"Accept": accept} if accept else {})})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return r.read().decode("utf-8", "replace")
-        except Exception as e:  # noqa: BLE001
-            last = e
-            time.sleep(2 * (k + 1))
-    print(f"  failed: {url}: {last}", file=sys.stderr)
+        cmd = ["curl", "-sSL", "--compressed", "--max-time", str(max_time), "-A", UA,
+               "-w", "\n%{http_code}", url]
+        if accept:
+            cmd[1:1] = ["-H", f"Accept: {accept}"]
+        r = subprocess.run(cmd, capture_output=True)
+        body, _, code = r.stdout.decode("utf-8", "replace").rpartition("\n")
+        if r.returncode == 0 and code.startswith("2"):
+            return body
+        last = f"curl exit {r.returncode}, HTTP {code}: {r.stderr.decode()[:120]}"
+        time.sleep(2 * (k + 1))
+    print(f"  failed: {url}: {last}", file=sys.stderr, flush=True)
     return None
 
 
@@ -147,46 +153,69 @@ def data_statement(text):
     return " | ".join(dict.fromkeys(hits))[:4000]
 
 
+def harvest_one(it, jname):
+    doi = it["DOI"].lower()
+    key = re.sub(r"[^a-z0-9]+", "_", doi)
+    title = " ".join(it.get("title", [""]))
+    abstract = re.sub(r"<[^>]+>", " ", it.get("abstract", "") or "")
+    abstract = re.sub(r"\s+", " ", abstract).strip()
+    text, links, source = "", [], ""
+    xml, pmcid = europepmc_fulltext(doi)
+    if xml:
+        text, links = xml_text(xml)
+        source = "europepmc"
+    else:
+        html = get(f"https://doi.org/{doi}")
+        if html:
+            text, links = html_text(html)
+            source = "landing_page"
+    if text:
+        with open(f"{OUT}/fulltext/{key}.txt", "w", encoding="utf-8") as fh:
+            fh.write(f"DOI: {doi}\nJournal: {jname}\nTitle: {title}\nLicense: CC BY (see the article)\n\n{text}")
+    repo = sorted({m.group(0).rstrip(".,;") for m in REPO_PAT.finditer(text + " " + " ".join(links))})
+    return {
+        "key": key, "doi": doi, "journal": jname, "date": first_date(it), "title": title,
+        "crossref_type": it.get("type", ""), "subtype": it.get("subtype", ""),
+        "abstract": abstract, "fulltext_source": source, "pmcid": pmcid or "",
+        "fulltext_chars": len(text), "data_statement": data_statement(text),
+        "repository_links": " ".join(repo),
+    }
+
+
 def main():
+    from concurrent.futures import ThreadPoolExecutor, as_completed
     os.makedirs(f"{OUT}/fulltext", exist_ok=True)
-    rows = []
+    done_file = f"{OUT}/records.jsonl"
+    done = {}
+    if os.path.exists(done_file):
+        for line in open(done_file, encoding="utf-8"):
+            r = json.loads(line)
+            done[r["doi"]] = r
+    jobs = []
     for issn, jname in JOURNALS.items():
         items = crossref_items(issn)
-        print(f"{jname}: {len(items)} Crossref records", file=sys.stderr)
-        for it in items:
-            doi = it["DOI"].lower()
-            key = re.sub(r"[^a-z0-9]+", "_", doi)
-            title = " ".join(it.get("title", [""]))
-            abstract = re.sub(r"<[^>]+>", " ", it.get("abstract", "") or "")
-            abstract = re.sub(r"\s+", " ", abstract).strip()
-            text, links, source, pmcid = "", [], "", ""
-            xml, pmcid = europepmc_fulltext(doi)
-            if xml:
-                text, links = xml_text(xml)
-                source = "europepmc"
-            else:
-                html = get(f"https://doi.org/{doi}")
-                if html:
-                    text, links = html_text(html)
-                    source = "landing_page"
-            if text:
-                with open(f"{OUT}/fulltext/{key}.txt", "w", encoding="utf-8") as fh:
-                    fh.write(f"DOI: {doi}\nJournal: {jname}\nTitle: {title}\nLicense: CC BY (see the article)\n\n{text}")
-            repo = sorted({m.group(0).rstrip(".,;") for m in REPO_PAT.finditer(text + " " + " ".join(links))})
-            rows.append({
-                "key": key, "doi": doi, "journal": jname, "date": first_date(it), "title": title,
-                "crossref_type": it.get("type", ""), "subtype": it.get("subtype", ""),
-                "abstract": abstract, "fulltext_source": source, "pmcid": pmcid or "",
-                "fulltext_chars": len(text), "data_statement": data_statement(text),
-                "repository_links": " ".join(repo),
-            })
-            time.sleep(0.5)
-    rows.sort(key=lambda r: (r["journal"], r["date"], r["doi"]))
+        print(f"{jname}: {len(items)} Crossref records", file=sys.stderr, flush=True)
+        jobs += [(it, jname) for it in items if it["DOI"].lower() not in done]
+    print(f"{len(done)} already harvested, {len(jobs)} to go", file=sys.stderr, flush=True)
+    with open(done_file, "a", encoding="utf-8") as out, ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(harvest_one, it, jn): it["DOI"] for it, jn in jobs}
+        for n, f in enumerate(as_completed(futs), 1):
+            try:
+                r = f.result()
+            except Exception as e:  # noqa: BLE001
+                print(f"  error {futs[f]}: {e}", file=sys.stderr, flush=True)
+                continue
+            done[r["doi"]] = r
+            out.write(json.dumps(r, ensure_ascii=False) + "\n")
+            out.flush()
+            print(f"[{n}/{len(jobs)}] {r['journal'][:20]} {r['doi']} {r['fulltext_source'] or 'NO TEXT'}",
+                  file=sys.stderr, flush=True)
+    rows = sorted(done.values(), key=lambda r: (r["journal"], r["date"], r["doi"]))
     with open(f"{OUT}/records.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print(f"{len(rows)} records written", file=sys.stderr)
+    print(f"{len(rows)} records written", file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
