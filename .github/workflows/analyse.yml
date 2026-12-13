@@ -21,6 +21,11 @@ on:
 permissions:
   contents: write
 
+# one analysis run at a time; a newer push waits for the running one
+concurrency:
+  group: analyse
+  cancel-in-progress: false
+
 jobs:
   analyse:
     runs-on: ubuntu-latest

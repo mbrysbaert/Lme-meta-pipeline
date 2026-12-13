@@ -15,10 +15,10 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | Batch | Articles | State |
 | --- | --- | --- |
 | 0 | joc.406 | analysed |
-| 1 | joc.414, 417, 427, 428, 446, 455, 458, 461 | in progress |
-| 2 | joc.412, 420, 423, 451, 453, 456, 459, 462 | to do |
-| 3 | joc.415, 416, 437, 448, 449, 463, 464, 466, 467 | to do |
-| 4 | joc.457, 469, 408, 433, 435, 436, 445, 454 (files to check) | to do |
+| 1 | joc.414, 417, 420, 427, 428, 446, 455, 456, 458, 459, 462, 466 | specs written; analyses running |
+| 2 | joc.412, 415, 416, 423, 451, 453, 461, 467 | to do |
+| 3 | joc.437, 448, 449, 457, 463, 464, 469 (several files per participant: runner needs a combine step) | to do |
+| 4 | joc.408, 433, 435, 436, 445, 454 (no readable tables: check files) | to do |
 | 5 | joc.404, 411, 422, 432, 438, 439, 441, 442 (no listing: PsychArchives, GitHub, missing links) | to do |
 
 ## Decisions and exclusions at stage 2

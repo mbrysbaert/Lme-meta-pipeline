@@ -1,0 +1,38 @@
+# Revisiting the plausibility effect in remembering truth and falsity
+# (Journal of Cognition, 2025). Feedback attributions for correctly
+# recognized old statements (the trial-level basis of the SIM measure).
+id: joc459_e1
+paper:
+  doi: 10.5334/joc.459
+  journal: Journal of Cognition
+  title: "Revisiting the Plausibility Effect in Remembering Truth and Falsity: An Analysis of Underlying Memory and Guessing Processes"
+experiment: 1
+data:
+  file: data/cleaned_data.csv
+  url: https://osf.io/download/t765u/
+  reader: {type: csv}
+  derive:
+    - {name: fb_correct, expr: "as.integer(fbResp == feedback)"}
+  filter: "filter == 'included' & sender == 'Feedback Test' & feedback %in% c('True', 'False') & recResp == 'Old'"
+columns:
+  participant: id
+  item: statementId
+  dv: fb_correct
+  accuracy: null                  # attribution accuracy is the outcome
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Plausibility, column: type, levels: [implausible, plausible]}
+  - {name: Feedback, column: feedback, levels: ["False", "True"]}
+covariates: []
+focal:
+  - {term: "Plausibility:Feedback", type: interaction, predicted: plausibility effect - plausible statements with true feedback attributed correctly more often (F(1, 327) = 7.94)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: 70 participants excluded and replaced (language, seriousness, notes, ...); the shared data mark them in the column 'filter'
+reported:
+  model: 2 x 2 repeated-measures ANOVA on SIMs (proportion of correct feedback attributions among correct old responses)
+  statistic: "F(1, 327) = 7.94"
+  p: ".005"
+  n: 328
+notes: The authors' main analysis is a multinomial processing tree model; the observed-level SIM analysis is the one reproduced here. Check that each test trial appears once with sender 'Feedback Test'.

@@ -1,0 +1,37 @@
+# Names with /i/ suit positive faces: the naming paradigm (Journal of
+# Cognition, 2025). Experiment 1b (valence manipulated via likability):
+# occurrence of i-phonemes in the names given to each face.
+id: joc466_e1b_i
+paper:
+  doi: 10.5334/joc.466
+  journal: Journal of Cognition
+  title: "Names with /i/ Suit Positive Faces: The Naming Paradigm"
+experiment: 1b
+data:
+  file: data/exp1b_LongFormat.csv
+  url: https://osf.io/download/2vr7q/
+  reader: {type: csv}
+  derive:
+    - {name: face, expr: "faceNumber"}
+  filter: null
+columns:
+  participant: ID
+  item: face
+  dv: i_bin                   # name contains at least one i-phoneme (0/1)
+  accuracy: null
+dv_type: accuracy                 # binary outcome: glmer binomial route
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Valence, column: valence, levels: [neg, pos]}
+covariates: []
+focal:
+  - {term: Valence, type: main, predicted: "more i-phonemes for positive faces"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: existing German or English words excluded (a few trials)
+reported:
+  model: within-participant t-test on mean occurrence (i-phonemes, positive vs negative faces)
+  statistic: "t(242) = 2.48, dz = 0.16"
+  p: ".014"
+  n: 243
+notes: The paper's valence x vowel interaction needs the data in long format over vowels, which the runner does not build; i and o are analysed separately (the paper's follow-up t-tests). Occurrence is coded as present/absent.
