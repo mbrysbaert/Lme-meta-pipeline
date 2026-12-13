@@ -1,9 +1,9 @@
 {
   "id": "joc420_e1_rt",
-  "cache_key": "f213c00a01ea572b671393f2c8d7357fe9125cf51555b2d645a8d3c0dad6f1f1",
-  "runner": "0.3.0",
+  "cache_key": "d3cdb88c1b09b5d1f4367bd100a24a4091e936faef48ecfcfcc2657841c67def",
+  "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 15:22",
+  "date": "2026-12-13 21:28",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,17 @@
   "exclusions": {
     "rows_in": 16800,
     "participants_in": 112,
-    "participants_low_accuracy": 19,
-    "error_trials": 3666,
-    "rt_outside_range": 853,
-    "rows_out": 9431,
-    "participants_out": 93
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.7207,
+    "error_trials": 4608,
+    "rt_outside_range": 978,
+    "rows_out": 10914,
+    "participants_out": 110
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Group * Type + (1 + re_Type_1 + re_Type_2 | participant) + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item)",
+      "formula": "dv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item) + (1 + re_Type_1 + re_Type_2 | participant)",
       "fallback_step": 1,
       "converged": true,
       "note": ""
