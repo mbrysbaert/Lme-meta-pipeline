@@ -1,0 +1,39 @@
+# Does the level of temporal demand affect activation of the mental
+# timeline? (Journal of Cognition, 2025). Experiment 2, space judgment (intermediate temporal demand): space-time
+# congruency for past and future words, response times.
+id: joc448_e2
+paper:
+  doi: 10.5334/joc.448
+  journal: Journal of Cognition
+  title: Does the Level of Temporal Demand Affect Activation of the Mental Timeline?
+experiment: 2
+data:
+  file: data/data_exp_29924-v18_task-xr1x.csv
+  url: https://osf.io/download/mfkqx/
+  reader: {type: csv}
+  derive:
+    - {name: ResponseSide, expr: "ifelse(Response == 'q', 'left', ifelse(Response == 'p', 'right', NA))"}
+  # time-related words, experimental trials (not practice or catch), keyboard responses
+  filter: "time_category %in% c('past', 'future') & !is.na(ResponseSide) & !grepl('pr', `Screen Name`) & !grepl('pr', display) & Block != 'Catch'"
+columns:
+  participant: Participant Private ID
+  item: Stimulus
+  dv: Reaction Time
+  accuracy: Correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TimeDirection, column: time_category, levels: [past, future]}
+  - {name: ResponseSide, column: ResponseSide, levels: [left, right]}
+covariates: []
+focal:
+  - {term: "TimeDirection:ResponseSide", type: interaction, predicted: "space-time congruency (past-left, future-right faster), expected with intermediate temporal demand"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70, accuracy_over: analysed}   # the export also holds instruction screens
+authors_exclusions: non-native speakers, EHI < +50, not serious, RT < 200 ms, errors, RTs beyond 3 SD per participant
+reported:
+  model: lmer on RT with response side x time position (1-9, continuous), random intercepts for participants and items
+  statistic: see paper
+  p: null
+  n: null
+notes: "The paper models time position (1-9) as continuous; here past vs future words (time_category) form the categorical contrast. Filter columns (Screen Name, display) are best guesses from the Gorilla export: check the trial counts."

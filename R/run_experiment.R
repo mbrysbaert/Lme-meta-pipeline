@@ -291,7 +291,10 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
       raw[[dv$name]] <- with(raw, eval(parse(text = dv$expr)))
     ## participant accuracy for the exclusion rule: over all trials of the
     ## task, before any row filter (the rule is about doing the task at all)
-    acc_all <- if (!is.null(spec$columns$accuracy) && !isFALSE(spec$exclusions$standard))
+    ## (exclusions$accuracy_over: "task", the default, or "analysed" where the
+    ## unfiltered file also holds rows that are not trials, e.g. instructions)
+    acc_all <- if (!is.null(spec$columns$accuracy) && !isFALSE(spec$exclusions$standard) &&
+                   !identical(spec$exclusions$accuracy_over, "analysed"))
       tapply(as.numeric(raw[[spec$columns$accuracy]]), as.character(raw[[spec$columns$participant]]),
              mean, na.rm = TRUE) else NULL
     if (!is.null(spec$data$filter)) {

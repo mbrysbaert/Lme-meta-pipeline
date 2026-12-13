@@ -13,7 +13,7 @@ data:
   reader: {type: csv}
   derive:
     - {name: fb_correct, expr: "as.integer(fbResp == feedback)"}
-  filter: "filter == 'included' & sender == 'Feedback Test' & feedback %in% c('True', 'False') & recResp == 'Old'"
+  filter: "filter == 'included' & sender == 'Feedback Test' & feedback %in% c('True', 'False') & fbResp %in% c('True', 'False')"   # the feedback test follows an 'old' response
 columns:
   participant: id
   item: statementId
