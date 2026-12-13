@@ -1,9 +1,9 @@
 {
   "id": "joc420_e1_acc",
-  "cache_key": "ab978ff27230242a8d924ffd2335343f64ccf715940c21ce7baddc10e4573278",
-  "runner": "0.3.0",
+  "cache_key": "e3c2de2e12ce588cf5f94d1d2c634a29a71beb43d22dfbd3912ad4349ec8868a",
+  "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 13:32",
+  "date": "2026-12-13 21:23",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -20,14 +20,14 @@
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Group * Type + (1 + re_Type_1 + re_Type_2 | participant) + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item)",
+      "formula": "dv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item) + (1 + re_Type_1 + re_Type_2 | participant)",
       "fallback_step": 1,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv ~ Group * Type + (1 + re_Type_1 + re_Type_2 | participant) + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item)",
-      "fallback_step": 1,
+      "formula": "dv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 || item) + (1 + re_Type_1 + re_Type_2 || participant)",
+      "fallback_step": 2,
       "converged": true,
       "note": ""
     }
