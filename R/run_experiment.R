@@ -52,12 +52,12 @@ read_study_data <- function(path, reader = list()) {
 }
 
 ## ---- standard exclusions (protocol: Data preparation) ------------------------
-apply_exclusions <- function(d, spec) {
+apply_exclusions <- function(d, spec, acc_all = NULL) {
   log <- list(rows_in = nrow(d), participants_in = length(unique(d$participant)))
   rule <- spec$exclusions %||% list()
   if (!isFALSE(rule$standard)) {
     if ("accuracy" %in% names(d)) {
-      acc <- tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
+      acc <- if (!is.null(acc_all)) acc_all else tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
       low <- names(acc)[acc < (rule$min_accuracy %||% 0.70)]
       log$participants_low_accuracy <- length(low)
       d <- d[!(d$participant %in% low), , drop = FALSE]
@@ -240,6 +240,11 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     ## the row filter; both are R expressions evaluated within the data
     for (dv in spec$data$derive %||% list())
       raw[[dv$name]] <- with(raw, eval(parse(text = dv$expr)))
+    ## participant accuracy for the exclusion rule: over all trials of the
+    ## task, before any row filter (the rule is about doing the task at all)
+    acc_all <- if (!is.null(spec$columns$accuracy) && !isFALSE(spec$exclusions$standard))
+      tapply(as.numeric(raw[[spec$columns$accuracy]]), as.character(raw[[spec$columns$participant]]),
+             mean, na.rm = TRUE) else NULL
     if (!is.null(spec$data$filter)) {
       keep <- with(raw, eval(parse(text = spec$data$filter)))
       raw <- raw[!is.na(keep) & keep, , drop = FALSE]
@@ -256,7 +261,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     for (c in spec$covariates %||% list()) d[[c$name]] <- as.numeric(raw[[c$column %||% c$name]])
 
     set_stage("exclusions and coding")
-    ex <- apply_exclusions(d, spec); d <- ex$data
+    ex <- apply_exclusions(d, spec, acc_all); d <- ex$data
     d <- code_factors(d, spec$factors)
     d$participant <- droplevels(d$participant)
     if (has_item) d$item <- droplevels(d$item)

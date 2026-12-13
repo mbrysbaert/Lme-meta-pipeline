@@ -31,6 +31,17 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.427 | E9-analysis | focal effects are slopes of ratings over rating positions (continuous predictor) |
 | joc.428 | E6-aggregated | participant-level means only |
 
-Rule clarified while writing specs: the participant accuracy cut-off (70%)
+Rule clarified while writing specs: the participant accuracy cut-off (70%) is computed over all trials of the task, before any row filter, and
 is applied only where accuracy is a check on a speeded task, not where
 accuracy itself is the outcome of a memory or learning test (e.g. joc.455).
+
+## Results so far, compared with the papers
+
+| Experiment | Focal effect | C3 r (or R2) | p | Paper | Check |
+| --- | --- | --- | --- | --- | --- |
+| joc406_e1_ori | Cardinality | .59 | 1e-11 | t(107) = -13.25, p < .001 | match |
+| joc406_e1_ori | WordPrompt | -.07 | .46 | p = .52 | match |
+| joc406_e1_loc | Cardinality | .34 | 4e-7 | t(104) = -11.83, p < .001 | match |
+| joc406_e1_loc | WordPrompt | .12 | .17 | p = .16 | match |
+| joc420_e1_acc | Group x Type | R2 .36 | 3e-14 | (accuracy interaction reported) | match |
+| joc420_e1_rt | Group x Type | R2 .00 | .41 | F(6, 16178) = 7.31, p < .001 | rerun: 27 of 112 participants had been removed by the accuracy cut-off computed on pseudo-words only |
