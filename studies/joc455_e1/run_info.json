@@ -3,7 +3,7 @@
   "cache_key": "9c686c975197e5cf80a7b9da5bb25ca72c70917d0c117cbe74dfcb92a2950be9",
   "runner": "0.3.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 16:46",
+  "date": "2026-12-13 18:11",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,6 +11,28 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "86e37112d3fc65870878ad7b3b3e07d9666061b197fab4c0ca319f24bbfb7266",
-  "status": "error",
-  "error": "more columns than column names [stage: start; in: doTryCatch < withCallingHandlers < read_study_data < utils::read.csv < read.table < stop < .handleSimpleError < h]"
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4941,
+    "participants_in": 64,
+    "rows_out": 4722,
+    "participants_out": 64
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Group * Feedback * Test + (1 + re_Group_1 + re_Feedback_1 + re_Test_1 || item) + (1 + re_Feedback_1 + re_Test_1 + re_Feedback_x_Test_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Group * Feedback * Test + (1 + re_Group_1 + re_Feedback_1 + re_Test_1 || item) + (1 + re_Feedback_1 + re_Test_1 + re_Feedback_x_Test_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Feedback", "Test"],
+  "within_items": ["Group", "Feedback", "Test"],
+  "n_rows": 30
 }
