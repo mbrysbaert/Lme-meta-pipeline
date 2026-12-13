@@ -1,0 +1,39 @@
+{
+  "id": "joc456_e2_acc",
+  "cache_key": "ebc9311bb8157e4185bdf999b211a92b06d17f4ce1f5097aa096edd85641e818",
+  "runner": "0.3.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-13 15:10",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "df88d66354e3bc51d85d2ade8a487161ae0a2c927b6e88f2c21d1a909760c134",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 18587,
+    "participants_in": 119,
+    "participants_low_accuracy": 0,
+    "rows_out": 18587,
+    "participants_out": 119
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * PartnerTask + (1 + re_Congruency_1 + re_Congruency_x_PartnerTask_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Congruency * PartnerTask + (1 + re_Congruency_1 + re_Congruency_x_PartnerTask_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "PartnerTask"],
+  "within_items": [],
+  "n_rows": 20
+}
