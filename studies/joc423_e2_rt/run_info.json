@@ -1,9 +1,9 @@
 {
   "id": "joc423_e2_rt",
-  "cache_key": "2cabd1fc8ab870a6625d381c09d47adfee78496bc85a577c5dfe913d568e3b64",
-  "runner": "0.3.0",
+  "cache_key": "dbef91e42b6e1ec53cefa6b4d53dbb493e7d30156e77bc9a6755de726a55be85",
+  "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 18:57",
+  "date": "2026-12-13 21:29",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,6 +11,27 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "e9c5b025455a52537d807e977cf87209bda1c5da09484497791158c37e227d02",
-  "status": "error",
-  "error": "no Gaussian model could be fitted: 0 (non-NA) cases [stage: gaussian fit; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]"
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 12240,
+    "participants_in": 51,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 17,
+    "accuracy_retained": 0.8784,
+    "error_trials": 992,
+    "rt_outside_range": 149,
+    "rows_out": 7019,
+    "participants_out": 34
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Cue * Novelty + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Cue", "Novelty"],
+  "within_items": [],
+  "n_rows": 15
 }
