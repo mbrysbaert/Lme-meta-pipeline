@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - run: pip install pandas openpyxl xlrd pyreadstat pyreadr pyarrow
       - name: Inventory
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/inventory_data.py "${{ inputs.journal }}" "${{ inputs.max }}"
       - name: Commit
         if: always()

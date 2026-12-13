@@ -33,7 +33,10 @@ DOC_HINT = re.compile(r"readme|codebook|code_book|data.?dictionary|variables|des
 
 
 def http(url, binary=False, max_bytes=None):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    headers = {"User-Agent": UA}
+    if os.environ.get("GITHUB_TOKEN") and "api.github.com" in url:
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    req = urllib.request.Request(url, headers=headers)
     for k in range(3):
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
@@ -110,6 +113,9 @@ def repositories(links):
     out, seen = [], set()
     for u in links.split():
         u = u.strip().rstrip(".,;)")
+        m0 = re.match(r"https?://(?:dx\.)?doi\.org/10\.17605/osf\.io/([a-z0-9]{5})", u, re.I)
+        if m0:
+            u = f"https://osf.io/{m0.group(1).lower()}/"
         m = re.match(r"https?://(?:www\.)?osf\.io/(?:preprints/[^/]+/)?([a-z0-9]{5})\b/?(?:\?view_only=([0-9a-f]{20,}))?", u, re.I)
         if m and "preprints" not in u:
             key = ("osf", m.group(1).lower(), m.group(2))
