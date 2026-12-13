@@ -1,0 +1,40 @@
+# It's hard to prepare for task novelty: cueing the novelty of upcoming
+# tasks does not facilitate task performance (Journal of Cognition, 2025).
+# Experiment 2, target accuracy in the test blocks.
+id: joc423_e2_acc
+paper:
+  doi: 10.5334/joc.423
+  journal: Journal of Cognition
+  title: "It's Hard to Prepare for Task Novelty: Cueing the Novelty of Upcoming Tasks Does Not Facilitate Task Performance"
+experiment: 2
+data:
+  file: data/raw_data_exp2.RData
+  url: https://osf.io/download/3frav/
+  reader: {type: rdata}
+  derive:
+    - {name: acc_num, expr: "as.integer(accuracy %in% c(TRUE, 'True', 'TRUE', 'true'))"}
+  filter: "trial_part == 'target' & block_type %in% c('testNocue', 'testCue')"
+columns:
+  participant: subject
+  item: null
+  dv: acc_num
+  accuracy: null
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Cue, column: block_type, levels: [testNocue, testCue]}
+  - {name: Novelty, column: prac_or_novel, levels: ["nieuwe taak", "gekende taak"]}
+covariates: []
+focal:
+  - {term: Cue, type: main, predicted: more accurate when the task type was cued (not found)}
+  - {term: "Cue:Novelty", type: interaction, predicted: novel tasks benefit more from the cue (not found)}
+  - {term: Novelty, type: main, predicted: less accurate on novel tasks}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: error trials (RT only); RTs beyond 2.5 SD of the individual mean
+reported:
+  model: mixed ANOVA on condition means (block order as between-participant covariate)
+  statistic: "see paper"
+  p: null
+  n: null
+notes: The block order (cued block first or not) was a covariate in the paper and is not modelled here.
