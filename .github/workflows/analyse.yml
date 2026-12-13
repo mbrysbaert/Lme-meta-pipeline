@@ -46,8 +46,22 @@ jobs:
       - name: Install R packages
         run: |
           Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven"))'
-      - name: Run analyses
-        run: Rscript R/run_all.R "$FOLDER" ${{ inputs.force && '--force' || '' }}
+      - name: Run analyses (one experiment at a time, results pushed after each)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FORCE="${{ inputs.force && 'TRUE' || 'FALSE' }}"
+          for spec in $(find "$FOLDER" -name spec.yaml | sort); do
+            dir=$(dirname "$spec")
+            timeout 100m Rscript -e "source('R/run_experiment.R'); run_experiment('$dir', force = $FORCE, quiet = FALSE)" \
+              || echo "$dir: stopped (time limit or crash)"
+            git add "$dir" 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Analysis: $dir"
+              git pull -q --rebase && git push -q || echo "push failed for $dir"
+            fi
+          done
+          Rscript R/run_all.R "$FOLDER"   # rebuilds the tables from the cached results
       - name: Keep fitted models
         uses: actions/upload-artifact@v4
         with:

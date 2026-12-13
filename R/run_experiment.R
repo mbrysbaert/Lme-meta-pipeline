@@ -24,7 +24,7 @@ suppressPackageStartupMessages({
   library(digest)
 })
 
-RUNNER_VERSION <- "0.2.0"
+RUNNER_VERSION <- "0.3.0"
 .repo_root <- function() {
   d <- normalizePath(getwd())
   while (!file.exists(file.path(d, "R", "lme_eff_sizes.R")) && dirname(d) != d) d <- dirname(d)
@@ -127,22 +127,28 @@ re_part <- function(group, cols, terms, uncorrelated) {
          group, ")")
 }
 
-## the fixed fallback sequence of random structures (protocol: Analysis)
-re_sequence <- function(p_terms, i_terms, has_item, focal) {
-  seqs <- list(list(p = p_terms, i = i_terms, unc = FALSE),
-               list(p = p_terms, i = i_terms, unc = TRUE))
+## the fixed fallback sequence of random structures (protocol: Analysis).
+## Terms are dropped by order (all terms of the highest order at once), item
+## slopes before participant slopes, and the participants' non-focal slopes
+## before their focal ones. With many slope columns the correlated model is
+## skipped (it rarely converges and is slow to fail).
+re_sequence <- function(p_terms, i_terms, has_item, focal, n_cols = 0) {
+  ord <- function(t) lengths(strsplit(t, ":", fixed = TRUE))
+  seqs <- list()
+  if (n_cols <= 8) seqs[[1]] <- list(p = p_terms, i = i_terms, unc = FALSE)
+  seqs[[length(seqs) + 1L]] <- list(p = p_terms, i = i_terms, unc = TRUE)
   i_left <- i_terms
   while (length(i_left)) {
-    i_left <- i_left[-length(i_left)]          # highest order first
+    i_left <- i_left[ord(i_left) < max(ord(i_left))]
     seqs[[length(seqs) + 1L]] <- list(p = p_terms, i = i_left, unc = TRUE)
   }
-  ## participant slopes: drop non-focal terms first (highest order first),
-  ## then the focal terms (highest order first)
-  ord <- c(rev(setdiff(p_terms, focal)), rev(intersect(p_terms, focal)))
   p_left <- p_terms
-  for (t in ord) {
-    p_left <- setdiff(p_left, t)
-    seqs[[length(seqs) + 1L]] <- list(p = p_left, i = character(0), unc = TRUE)
+  for (grp in list(setdiff(p_terms, focal), intersect(p_terms, focal))) {
+    while (length(intersect(p_left, grp))) {
+      g <- intersect(p_left, grp)
+      p_left <- setdiff(p_left, g[ord(g) == max(ord(g))])
+      seqs[[length(seqs) + 1L]] <- list(p = p_left, i = character(0), unc = TRUE)
+    }
   }
   seqs
 }
@@ -153,9 +159,11 @@ fit_ok <- function(fit) {
 }
 
 fit_with_fallback <- function(d, dv, fixed_rhs, p_terms, i_terms, has_item, focal,
-                              family = c("gaussian", "binomial"), cols) {
+                              family = c("gaussian", "binomial"), cols,
+                              fit_limit = 1200) {
   family <- match.arg(family)
-  seqs <- re_sequence(p_terms, i_terms, has_item, focal)
+  n_cols <- length(unlist(cols[unique(c(p_terms, i_terms))]))
+  seqs <- re_sequence(p_terms, i_terms, has_item, focal, n_cols)
   tried <- character(0); last <- NULL
   for (s in seqs) {
     re <- re_part("participant", cols, s$p, s$unc)
@@ -164,12 +172,16 @@ fit_with_fallback <- function(d, dv, fixed_rhs, p_terms, i_terms, has_item, foca
     key <- paste(deparse(fo, width.cutoff = 500L), collapse = "")
     if (key %in% tried) next
     tried <- c(tried, key)
+    ## a fit that takes longer than the limit counts as failed
+    setTimeLimit(elapsed = fit_limit, transient = TRUE)
+    on.exit(setTimeLimit(elapsed = Inf), add = TRUE)
     fit <- tryCatch(suppressMessages(suppressWarnings(
       if (family == "gaussian") lmer(fo, data = d, REML = TRUE,
         control = lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5)))
       else glmer(fo, data = d, family = binomial,
         control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5))))),
       error = function(e) NULL)
+    setTimeLimit(elapsed = Inf)
     if (is.null(fit)) next
     last <- list(fit = fit, formula = key, step = length(tried), ok = fit_ok(fit))
     if (last$ok) return(last)

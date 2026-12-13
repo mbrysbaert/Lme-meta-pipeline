@@ -10,7 +10,7 @@ experiment: 1
 data:
   file: data/DatiNovelWords_L1L2.txt
   url: https://osf.io/download/nvr6j/?view_only=7bc2f6e47e4c4cd98e4065c475f901fd
-  reader: {type: csv}
+  reader: {type: tsv}
   derive: []
   filter: "lexicality != 'word'"     # the pseudo-words are the core of the study
 columns:
