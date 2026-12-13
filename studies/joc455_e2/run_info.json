@@ -3,7 +3,7 @@
   "cache_key": "4af8dd00c6803c2ac91351164a6f41e128474188da20ff3b6d5afeb42094a138",
   "runner": "0.3.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 16:46",
+  "date": "2026-12-13 18:38",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,6 +11,28 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "195a37d0481e6513bb1755055859ac1977465e0298f69987999a209d9809b6a1",
-  "status": "error",
-  "error": "object 'finaltest_input' not found [stage: start; in: eval < n < gsub < is.factor < tolower < iconv < .handleSimpleError < h]"
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1924,
+    "participants_in": 25,
+    "rows_out": 1914,
+    "participants_out": 25
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Group * Feedback + (1 + re_Group_1 + re_Feedback_1 + re_Group_x_Feedback_1 | item) + (1 + re_Group_1 + re_Feedback_1 + re_Group_x_Feedback_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Group * Feedback + (1 | item) + (1 + re_Group_1 + re_Feedback_1 + re_Group_x_Feedback_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Group", "Feedback"],
+  "within_items": ["Group", "Feedback"],
+  "n_rows": 20
 }
