@@ -3,7 +3,7 @@
   "cache_key": "a7d0db47cbe3fcb2c4d933f3c4dd6337e749731d282349a5dc5a168b02ea507d",
   "runner": "0.3.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 16:46",
+  "date": "2026-12-13 18:52",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,6 +11,28 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "fea008209922343038fb6d1d267d52770b5430927756f2e7813a206225255273",
-  "status": "error",
-  "error": "object 'faceNumber' not found [stage: start; in: with < with.default < eval < eval < eval < eval < .handleSimpleError < h]"
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 7297,
+    "participants_in": 243,
+    "rows_out": 7295,
+    "participants_out": 243
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Valence + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv ~ Valence + (1 + re_Valence_1 | participant) + (1 + re_Valence_1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Valence",
+  "within_items": "Valence",
+  "n_rows": 10
 }
