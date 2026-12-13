@@ -6,6 +6,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 
 - Stage 1 screen of 2025 (four journals): done. 140 of 249 articles pass
   steps 1-4; 17 are pending, without full text (`data/stage1/screen.csv`).
+- Runner 0.3.0 (13 Dec): terms dropped by order in the fallback, correlated model skipped for large designs, 20-minute limit per fit; the workflow pushes each experiment's results as soon as it is done.
 - Stage 2, Journal of Cognition (42 articles): data inventory done
   (`data/stage2/manifest.csv`, `data/stage2/inventory/`). Specs are being
   written in batches of about 8 articles per usage window.
@@ -16,7 +17,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | --- | --- | --- |
 | 0 | joc.406 | analysed |
 | 1 | joc.414, 417, 420, 427, 428, 446, 455, 456, 458, 459, 462, 466 | specs written; analyses running |
-| 2 | joc.412, 415, 416, 423, 451, 453, 461, 467 | to do |
+| 2 | joc.415, 416 specs written; joc.412, 423, 451, 453, 461, 467 to do | in progress |
 | 3 | joc.437, 448, 449, 457, 463, 464, 469 (several files per participant: runner needs a combine step) | to do |
 | 4 | joc.408, 433, 435, 436, 445, 454 (no readable tables: check files) | to do |
 | 5 | joc.404, 411, 422, 432, 438, 439, 441, 442 (no listing: PsychArchives, GitHub, missing links) | to do |
