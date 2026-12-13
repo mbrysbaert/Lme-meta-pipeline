@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Suffix, type: main, predicted: lower accuracy after a distracting suffix}
   - {term: "Suffix:SerialPosition", type: interaction, predicted: "focus-of-attention account: last item differs in suffix susceptibility (not found)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see the paper's method section
 reported: {model: Bayesian repeated-measures ANOVA, statistic: no difference in suffix effect for the last item, p: null, n: null}
 notes: Delay is between participants.

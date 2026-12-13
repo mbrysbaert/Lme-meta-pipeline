@@ -28,7 +28,7 @@ factors:
 covariates: []
 focal:
   - {term: "Plausibility:Feedback", type: interaction, predicted: plausibility effect - plausible statements with true feedback attributed correctly more often (F(1, 327) = 7.94)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: 70 participants excluded and replaced (language, seriousness, notes, ...); the shared data mark them in the column 'filter'
 reported:
   model: 2 x 2 repeated-measures ANOVA on SIMs (proportion of correct feedback attributions among correct old responses)

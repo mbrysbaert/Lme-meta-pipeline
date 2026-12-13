@@ -24,7 +24,7 @@ suppressPackageStartupMessages({
   library(digest)
 })
 
-RUNNER_VERSION <- "0.3.0"
+RUNNER_VERSION <- "0.4.0"
 .repo_root <- function() {
   d <- normalizePath(getwd())
   while (!file.exists(file.path(d, "R", "lme_eff_sizes.R")) && dirname(d) != d) d <- dirname(d)
@@ -87,25 +87,30 @@ stack_tables <- function(tabs) {
 
 ## ---- standard exclusions (protocol: Data preparation) ------------------------
 apply_exclusions <- function(d, spec, acc_all = NULL) {
+  ## Protocol rule (13 Dec 2026):
+  ## - accuracy as the outcome: no participant cut-off;
+  ## - RT as the outcome: participants at or below chance + 10 points are
+  ##   removed (only people not doing the task), errors and RTs outside
+  ##   200-3000 ms are removed trial by trial, and the accuracy of the
+  ##   retained participants is recorded as a flag for the meta-analysis.
   log <- list(rows_in = nrow(d), participants_in = length(unique(d$participant)))
   rule <- spec$exclusions %||% list()
-  if (!isFALSE(rule$standard)) {
+  if (!isFALSE(rule$standard) && identical(spec$dv_type, "rt")) {
     if ("accuracy" %in% names(d)) {
       acc <- if (!is.null(acc_all)) acc_all else tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
-      low <- names(acc)[acc < (rule$min_accuracy %||% 0.70)]
+      cut <- (rule$chance %||% 0.5) + 0.10
+      low <- names(acc)[!is.na(acc) & acc <= cut]
+      log$accuracy_cutoff <- cut
       log$participants_low_accuracy <- length(low)
-      d <- d[!(d$participant %in% low), , drop = FALSE]
+      d <- d[!(as.character(d$participant) %in% low), , drop = FALSE]
+      log$accuracy_retained <- round(mean(d$accuracy, na.rm = TRUE), 4)
+      log$error_trials <- sum(d$accuracy == 0, na.rm = TRUE)
+      d <- d[!is.na(d$accuracy) & d$accuracy == 1, , drop = FALSE]
     }
-    if (identical(spec$dv_type, "rt")) {
-      if ("accuracy" %in% names(d)) {
-        log$error_trials <- sum(d$accuracy == 0, na.rm = TRUE)
-        d <- d[!is.na(d$accuracy) & d$accuracy == 1, , drop = FALSE]
-      }
-      lo <- rule$rt_min %||% 200; hi <- rule$rt_max %||% 3000
-      out <- d$dv < lo | d$dv > hi
-      log$rt_outside_range <- sum(out, na.rm = TRUE)
-      d <- d[!out, , drop = FALSE]
-    }
+    lo <- rule$rt_min %||% 200; hi <- rule$rt_max %||% 3000
+    out <- d$dv < lo | d$dv > hi
+    log$rt_outside_range <- sum(out, na.rm = TRUE)
+    d <- d[!out, , drop = FALSE]
   }
   d <- d[!is.na(d$dv), , drop = FALSE]
   log$rows_out <- nrow(d); log$participants_out <- length(unique(d$participant))
@@ -372,7 +377,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     tab <- do.call(rbind, out)
     tab <- cbind(id = spec$id, doi = spec$paper$doi %||% NA, experiment = spec$experiment %||% NA,
                  dv_type = spec$dv_type, n_participants = nlevels(d$participant),
-                 n_items = if (has_item) nlevels(d$item) else NA, tab)
+                 n_items = if (has_item) nlevels(d$item) else NA,
+                 accuracy_retained = ex$log$accuracy_retained %||% NA, tab)
     utils::write.csv(tab, file.path(study_dir, "results.csv"), row.names = FALSE)
     list(exclusions = ex$log, models = flags, within_participants = wp, within_items = wi,
          n_rows = nrow(tab))

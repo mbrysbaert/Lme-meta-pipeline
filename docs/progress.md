@@ -36,9 +36,12 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.461 | E6-aggregated | one row per participant (percent recalled) |
 | joc.467 | E9-analysis | focal measures are model fits per participant (power-law exponents, deviation from optimal allocation) |
 
-Rule clarified while writing specs: the participant accuracy cut-off (70%) is computed over all trials of the task, before any row filter, and
-is applied only where accuracy is a check on a speeded task, not where
-accuracy itself is the outcome of a memory or learning test (e.g. joc.455).
+Exclusion rule settled with the author (13 Dec, runner 0.4.0): accuracy as
+the outcome, no participant cut-off; RT as the outcome, participants at or
+below chance + 10 points (60% for two-choice tasks) excluded, computed over
+all trials of the task, errors and RTs outside 200-3000 ms removed trial by
+trial, and the retained participants' accuracy recorded (column
+accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 
 ## Results so far, compared with the papers
 

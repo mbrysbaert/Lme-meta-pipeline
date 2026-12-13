@@ -29,7 +29,7 @@ factors:
 covariates: []
 focal:
   - {term: "TimeDirection:ResponseSide", type: interaction, predicted: "space-time congruency (past-left, future-right faster), expected absent with low temporal demand"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70, accuracy_over: analysed}   # the export also holds instruction screens
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}   # the export also holds instruction screens
 authors_exclusions: non-native speakers, EHI < +50, not serious, RT < 200 ms, errors, RTs beyond 3 SD per participant
 reported:
   model: lmer on RT with response side x time position (1-9, continuous), random intercepts for participants and items

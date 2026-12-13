@@ -35,7 +35,7 @@ focal:
   - {term: Group, type: main, predicted: better recall after pretesting (pretesting effect)}
   - {term: "Group:Feedback", type: interaction, predicted: pretesting effect smaller with delayed feedback}
   - {term: "Group:Test", type: interaction, predicted: pretesting effect smaller with a delayed final test}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: correctly guessed pretest items; typographical errors scored as correct after manual review
 reported:
   model: mixed ANOVA on percent correct

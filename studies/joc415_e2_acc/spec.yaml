@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Reward, type: main, predicted: more accurate after high-reward cues}
   - {term: "Reward:Difficulty", type: interaction, predicted: reward effect depends on expected difficulty}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: participants below 55% accuracy or missing > 25% of responses
 reported:
   model: GLMMs with difficulty, reward and prediction horizon (between experiments)

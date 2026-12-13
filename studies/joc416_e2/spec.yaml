@@ -30,7 +30,7 @@ covariates: []
 focal:
   - {term: Match, type: main, predicted: more pronoun grammatical gender errors when the attractor mismatches the antecedent (attraction)}
   - {term: "AntecedentGender:Match", type: interaction, predicted: "attraction asymmetry across antecedent grammatical gender"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: non-target responses (wrong noun, verb, lexical substitutions) excluded; trial order entered as a covariate
 reported:
   model: logistic mixed model with antecedent grammatical gender, match and trial order, maximal slopes

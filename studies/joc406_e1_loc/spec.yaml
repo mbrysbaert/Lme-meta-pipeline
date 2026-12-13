@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Cardinality, type: main, predicted: larger error for non-cardinal stimuli (class 1 cardinal bias)}
   - {term: WordPrompt, type: main, predicted: smaller error with the verbal prompt (one-sided test)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: 25 participants with poor data quality (mean error > 45 deg, no probe adjustment, etc.); the shared data already exclude them
 reported:
   model: paired t-test, cardinal vs non-cardinal mean error; unpaired t-test for the prompt

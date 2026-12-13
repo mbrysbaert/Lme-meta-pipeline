@@ -22,7 +22,7 @@ covariates: []
 focal:
   - {term: Congruency, type: main}
   - {term: "Congruency:Group", type: interaction}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: none
 reported: {model: null, statistic: null, p: null, n: 40}
 notes: Test case for the runner.
