@@ -47,8 +47,33 @@ read_study_data <- function(path, reader = list()) {
     xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
     rds  = as.data.frame(readRDS(path)),
+    rdata = , rda = {
+      e <- new.env(); nm <- load(path, envir = e)
+      obj <- if (!is.null(reader$object)) e[[reader$object]] else
+        Filter(is.data.frame, mget(nm, envir = e))[[1]]
+      as.data.frame(obj)
+    },
+    zip = {
+      ## every member matching reader$member (a regular expression), stacked
+      tmp <- tempfile(); dir.create(tmp)
+      utils::unzip(path, exdir = tmp)
+      fl <- list.files(tmp, recursive = TRUE, full.names = TRUE)
+      fl <- fl[grepl(reader$member %||% "\\.(csv|tsv|txt|xlsx)$", fl)]
+      if (!length(fl)) stop("no zip member matches ", reader$member)
+      sub <- reader; sub$type <- reader$member_type
+      stack_tables(lapply(fl, function(f) { x <- read_study_data(f, sub); x$.source <- basename(f); x }))
+    },
     stop("unsupported data format: ", type))
   as.data.frame(d)
+}
+
+## rows of several tables stacked; columns missing from a table are NA
+stack_tables <- function(tabs) {
+  cols <- unique(unlist(lapply(tabs, names)))
+  do.call(rbind, lapply(tabs, function(x) {
+    for (c in setdiff(cols, names(x))) x[[c]] <- NA
+    x[, cols, drop = FALSE]
+  }))
 }
 
 ## ---- standard exclusions (protocol: Data preparation) ------------------------
@@ -207,11 +232,17 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
   root <- .repo_root()
   spec_file <- file.path(study_dir, "spec.yaml")
   spec <- yaml::read_yaml(spec_file)
-  data_file <- file.path(study_dir, spec$data$file)
-  if (!file.exists(data_file)) stop("data file not found: ", data_file)
+  ## one data file (data$file) or several to be stacked (data$files)
+  data_files <- if (!is.null(spec$data$files))
+    file.path(study_dir, vapply(spec$data$files, function(f) f$file, "")) else
+    file.path(study_dir, spec$data$file)
+  miss <- data_files[!file.exists(data_files)]
+  if (length(miss)) stop("data file not found: ", paste(miss, collapse = ", "))
+  data_file <- data_files[1]
 
   cache_key <- digest::digest(list(
-    data = digest::digest(file = data_file, algo = "sha256"),
+    data = if (length(data_files) == 1L) digest::digest(file = data_file, algo = "sha256") else
+      unname(vapply(data_files, digest::digest, "", file = TRUE, algo = "sha256")),
     spec = digest::digest(file = spec_file, algo = "sha256"),
     lme_eff_sizes = digest::digest(file = file.path(root, "R", "lme_eff_sizes.R"), algo = "sha256"),
     runner = RUNNER_VERSION), algo = "sha256")
@@ -229,13 +260,15 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
                R = R.version.string,
                packages = lapply(c(lme4 = "lme4", lmerTest = "lmerTest", ordinal = "ordinal"),
                  function(p) tryCatch(as.character(utils::packageVersion(p)), error = function(e) NA)),
-               data_sha256 = digest::digest(file = data_file, algo = "sha256"),
+               data_sha256 = unname(vapply(data_files, digest::digest, "", file = TRUE, algo = "sha256")),
                status = "error")
 
   .stage <- "start"; .where <- character(0)
   set_stage <- function(x) .stage <<- x
   res <- tryCatch(withCallingHandlers({
-    raw <- read_study_data(data_file, spec$data$reader %||% list())
+    raw <- if (length(data_files) == 1L) read_study_data(data_file, spec$data$reader %||% list()) else
+      stack_tables(lapply(data_files, function(f) {
+        x <- read_study_data(f, spec$data$reader %||% list()); x$.source <- basename(f); x }))
     ## derived columns (e.g. a condition coded from a stimulus value), then
     ## the row filter; both are R expressions evaluated within the data
     for (dv in spec$data$derive %||% list())
