@@ -232,7 +232,9 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
                data_sha256 = digest::digest(file = data_file, algo = "sha256"),
                status = "error")
 
-  res <- tryCatch({
+  .stage <- "start"; .where <- character(0)
+  set_stage <- function(x) .stage <<- x
+  res <- tryCatch(withCallingHandlers({
     raw <- read_study_data(data_file, spec$data$reader %||% list())
     ## derived columns (e.g. a condition coded from a stimulus value), then
     ## the row filter; both are R expressions evaluated within the data
@@ -253,6 +255,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     cv <- vapply(spec$covariates %||% list(), function(c) c$name, "")
     for (c in spec$covariates %||% list()) d[[c$name]] <- as.numeric(raw[[c$column %||% c$name]])
 
+    set_stage("exclusions and coding")
     ex <- apply_exclusions(d, spec); d <- ex$data
     d <- code_factors(d, spec$factors)
     d$participant <- droplevels(d$participant)
@@ -270,10 +273,12 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     focal <- vapply(spec$focal, function(f) f$term, "")
 
     out <- list(); flags <- list()
+    set_stage("gaussian fit")
     ## Gaussian analysis: always
     g <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
                            "gaussian", rc$cols)
     if (is.null(g)) stop("no Gaussian model could be fitted")
+    set_stage("gaussian lme_eff_sizes")
     es_g <- lme_eff_sizes(g$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
     saveRDS(g$fit, file.path(study_dir, "fit_gaussian.rds"), compress = "xz")
     saveRDS(es_g, file.path(study_dir, "es_gaussian.rds"), compress = "xz")
@@ -283,8 +288,10 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
 
     ## route-specific analysis
     if (identical(spec$dv_type, "accuracy")) {
+      set_stage("glmer fit")
       r <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
                              "binomial", rc$cols)
+      set_stage("glmer lme_eff_sizes")
       if (!is.null(r)) {
         es_r <- lme_eff_sizes(r$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
         saveRDS(r$fit, file.path(study_dir, "fit_route.rds"), compress = "xz")
@@ -312,7 +319,11 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     utils::write.csv(tab, file.path(study_dir, "results.csv"), row.names = FALSE)
     list(exclusions = ex$log, models = flags, within_participants = wp, within_items = wi,
          n_rows = nrow(tab))
-  }, error = function(e) list(error = conditionMessage(e)))
+  }, error = function(e) {
+    cl <- sys.calls()
+    .where <<- utils::tail(vapply(cl, function(z) paste(deparse(z[[1]])[1], collapse = ""), ""), 8)
+  }), error = function(e) list(error = paste0(conditionMessage(e), " [stage: ", .stage, "; in: ",
+                                                 paste(.where, collapse = " < "), "]")))
 
   if (is.null(res$error)) { info$status <- "ok"; info <- c(info, res) } else info$error <- res$error
   jsonlite::write_json(info, info_file, auto_unbox = TRUE, pretty = TRUE, null = "null")
