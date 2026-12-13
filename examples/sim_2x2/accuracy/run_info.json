@@ -1,0 +1,39 @@
+{
+  "id": "sim_2x2_accuracy",
+  "cache_key": "1c52c7543ab6c79a5b5bfe84e260a37e4ad71cd10dffc081208c13297a737f6c",
+  "runner": "0.1.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-13 09:05",
+  "R": "R version 4.5.3 (2026-03-11)",
+  "packages": {
+    "lme4": "2.0.6",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "c3ed4711d3297745ba8556adddf2b4bd0deba259f674af9a41f3c98cf42fdd83",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1920,
+    "participants_in": 40,
+    "participants_low_accuracy": 3,
+    "rows_out": 1776,
+    "participants_out": 37
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv ~ Congruency * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": ["Congruency", "Group"],
+  "n_rows": 20
+}

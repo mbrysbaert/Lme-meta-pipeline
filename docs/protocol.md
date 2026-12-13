@@ -1,0 +1,204 @@
+# Protocol: Standardized LME reanalysis of open cognitive psychology data (2025)
+
+Draft · Dec 13, 2026 · @Marc
+
+## Aims
+
+This project reanalyses every eligible 2025 experiment with open trial-level data in four open-access cognitive psychology journals. Each experiment gets the same Gaussian mixed-effects analysis, plus a model suited to its dependent variable where that differs, and standardized effect sizes come from the R function `lme_eff_sizes` (Version 2.0).
+
+The project has three goals:
+
+1. Test whether `lme_eff_sizes` can be applied automatically and uniformly to a realistic sample of published experiments.
+2. Produce a table of comparable effect sizes (C1, C2, C3, C4 and C4\_100) for meta-analysis.
+3. Document how often published experiments can be reanalysed from their shared data, and why they fail when they cannot.
+
+The unit of analysis is the experiment: a paper can contribute several. Within an experiment, every effect the authors' hypotheses target is a focal effect, interactions included.
+
+## Sources
+
+The sample is every article published in 2025 in four fully open-access journals. All four publish under CC BY, so full texts can be mined without a subscription.
+
+| Journal | Publisher |
+| --- | --- |
+| Cognitive Research: Principles and Implications | Springer (SpringerOpen) |
+| Journal of Cognition | Ubiquity Press (ESCoP) |
+| Journal of Numerical Cognition | PsychOpen |
+| Open Mind | MIT Press |
+
+- **Publication year:** an article belongs to 2025 when its final version of record appeared online between 1 January and 31 December 2025. Online-first dates count; print issue dates do not.
+- **Identification:** article lists come from each journal's website, cross-checked against Crossref by ISSN and date. The search date and the count per journal are recorded.
+- **Later extension:** eleven subscription journals with text-mining agreements may be added in a second phase under the same protocol. APA journals are excluded because APA does not permit text mining without separate permission.
+
+## Eligibility and PRISMA flow
+
+Records pass nine steps in a fixed order. Each excluded record is counted once, under the first step it fails, with the reason code given below. The flow follows PRISMA 2020 and counts papers until step 4, then experiments, then focal effects.
+
+**Papers**
+
+1. **Article type.** Empirical research articles, brief reports, registered reports (stage 2) and data reports are kept. Editorials, reviews, meta-analyses, commentaries, theory papers, tutorials and stage 1 registered reports are excluded (`E1-type`).
+2. **Experiment with a categorical variable.** At least one study manipulates or compares conditions or groups defined by a categorical variable. Correlational, observational, modelling-only and qualitative studies are excluded (`E2-design`).
+3. **Repeated observations.** Each participant contributes several observations of the dependent variable, so a participant random effect can be estimated. Designs with one score per participant are excluded (`E3-repeated`).
+4. **Data statement.** The paper links to shared data. Records are coded as no statement, available on request, or linked (`E4-nodata`). Authors of data available on request are not contacted.
+
+**Experiments** (from here on, each experiment of a paper is a record)
+
+5. **Data access.** The link works and the files can be downloaded without registration or a data agreement. Broken links, private repositories and restricted access are excluded (`E5-access`).
+6. **Trial-level data.** The files hold one row per trial, or per observation, with a participant identifier. Data aggregated to participant or condition means are excluded (`E6-aggregated`).
+7. **Usable data.** The file can be read, its columns can be mapped onto the design, and the data match the paper: participants, conditions and focal variable present. Failures are excluded (`E7-unusable`), with the reason noted.
+8. **Duplicate data.** A dataset already analysed for another experiment or paper (reanalyses, pooled replications) is excluded (`E8-duplicate`).
+9. **Analysable focal effect.** The dependent variable has a supported route, the focal effect is a categorical term (main effect or two-way interaction), and the model converges under the rule in *Analysis*. Failures are excluded (`E9-analysis`).
+
+*(PRISMA flow diagram: see the live protocol document.)*
+
+The count at each step is filled in as screening proceeds; the dashed line marks where the record changes from paper to experiment.
+
+The reproduction check (*Reproduction check*) is never a reason for exclusion. Every record that reaches the end of step 9 is analysed and enters the table.
+
+## Data extraction
+
+Extraction runs in two stages. Stage 1 screens every paper quickly (steps 1–4). Stage 2 extracts everything an analysis needs, with the data file open, for each experiment that passes, so the paper never has to be read again.
+
+**Stage 1: one row per paper**
+
+| Field | Content |
+| --- | --- |
+| Identifiers | journal, DOI, title, publication date |
+| Topic | research area in a few words (e.g. working memory, visual search) |
+| Article type | as in step 1 |
+| Experiments | number of experiments reported |
+| Categorical design | yes / no (step 2) |
+| Repeated observations | yes / no (step 3) |
+| Data statement | none / on request / link, with the URL and repository |
+| Exclusion | first failed step and reason code, if any |
+
+**Stage 2: one row per experiment**
+
+| Field | Content |
+| --- | --- |
+| Data access | access, trial-level and usability checks (steps 5–8), with notes |
+| Data file | file name, SHA-256 checksum, download date |
+| Column mapping | which column holds participant, item, each factor, the dependent variable, trial order |
+| Dependent variable | name, type (continuous, response time, binary accuracy, ordinal rating), unit |
+| Factors | name, levels, within or between participants, within or between items |
+| Focal effect | the model term (e.g. `Congruency` or `Congruency:Load`), main effect or interaction, predicted direction; one entry per hypothesised effect |
+| Secondary variables | other factors and covariates in the design |
+| Items | item factor present yes / no, number of items |
+| Exclusions | the authors' exclusion rules and transformations, as reported |
+| Reported result | the authors' model, test statistic, p value, direction and N |
+| Notes | anything that needed a judgment call |
+
+Stage 2 fields are written to the experiment's `spec.yaml`, which is also the input that runs its analysis.
+
+## Data preparation
+
+Every experiment is prepared by the same rules, so that differences between effect sizes reflect the data rather than analysis choices.
+
+**Coding**
+
+- Two-level factors are deviation coded, −0.5 and +0.5. The level the authors predict to score higher gets +0.5, so a positive r always means an effect in the predicted direction.
+- Where no direction is predicted, the level named first in the paper's hypothesis or figure gets +0.5, and this is noted.
+- Factors with three or more levels use `contr.sum`. `lme_eff_sizes` reports R² for these terms, and signed r for the pairwise comparisons.
+- Continuous covariates are centred by `lme_eff_sizes` itself (exact reparameterization).
+
+**Exclusions**
+
+- One standard rule for all experiments: response-time trials below 200 ms or above 3000 ms are removed, and participants with accuracy below 70% are removed where accuracy is measured.
+- The authors' own exclusions are recorded in the extraction but not applied. Where the shared data already lack the participants or trials the authors excluded, the data are analysed as shared, and this is noted.
+
+**Dependent-variable routes**
+
+| Dependent variable | Gaussian analysis (always) | Route-specific analysis | Scale of the effect sizes |
+| --- | --- | --- | --- |
+| Continuous (scores, ratings treated as interval) | `lmer` on the raw scores | none: the Gaussian analysis is the route | units of the variable |
+| Response times | `lmer` on raw RTs | shifted lognormal, log(rt − δ): deferred to a later round | ms (Gaussian) |
+| Binary accuracy | `lmer` on 0/1 (linear probability) | `glmer`, binomial logit | proportion correct (both) |
+| Ordinal ratings (few categories) | `lmer` on the rating values | `ordinal::clmm`, logit, random intercepts only | rating points / latent scale |
+
+Response times are analysed for correct trials only.
+
+Every experiment gets the Gaussian analysis, also when another route suits the dependent variable better. The route-specific models often carry less information: `clmm`, for example, fits random intercepts only, so its C4 assumes that participants do not differ in the effect. Running both shows how far the indicated analysis departs from the Gaussian one.
+
+The shifted-lognormal route needs an estimate of δ for each experiment, which takes long to compute. It is deferred: in the first round, response times get the Gaussian analysis only.
+
+## Analysis
+
+Each experiment gets a Gaussian model, plus a route-specific model where the dependent variable calls for one (*Data preparation*). Each model gets one call to `lme_eff_sizes`, and both follow the rules below.
+
+**Fixed effects.** The fixed part is the full design of the experiment: all factors the authors manipulated, with their interactions. Covariates enter only if the authors included them.
+
+**Random effects.** The model starts maximal: by-participant and by-item intercepts, plus random slopes for every term that varies within participants or items. If it fails to converge, or is singular, the structure is simplified in a fixed order:
+
+1. Drop the correlations between random effects (`||`).
+2. Drop the by-item slopes, highest-order terms first.
+3. Drop the by-participant slopes, highest-order terms first, keeping the slope of the focal term as long as possible.
+
+The first model that converges without a singular fit is used. `lme_eff_sizes` estimates the variation of slopes missing from the final model from the data (method of moments) and flags this.
+
+**Settings of `lme_eff_sizes`.** Version 2.0, with the defaults except `html = FALSE` and `quiet = TRUE` in batch runs:
+
+- confidence intervals: Wald with pool uncertainty (`ci_method = "wald"`), 95%; bootstrap only for experiments where the function recommends it
+- p values: Satterthwaite (`lmerTest`)
+- binomial models: probability scale
+- `ref_trials = 100`, `gate_cell = 1600`, `gate_pp = 20`
+- power planning: on, with the defaults (80% safeguard confidence, smallest effect of interest r = .10)
+
+All five coefficients are stored for every effect: C1 and C2 (trial level), C3, C4 and C4\_100 (cell means). The primary effect size for meta-analysis is C3, since it is defined for both within- and between-participants effects. C2, C4 and C4\_100 are not defined for between-participants effects.
+
+All focal effects of an experiment come from the same model and the same call to `lme_eff_sizes`, so an experiment contributes several rows to the table. In the meta-analysis, effects are nested in experiments and experiments in papers (a three-level model).
+
+## Reproduction check
+
+Each analysis is compared with the authors' reported result for the focal effect. The comparison is a flag in the results table, never a reason for exclusion, so that the sample is not filtered on its outcome.
+
+| Code | Meaning |
+| --- | --- |
+| `match` | same direction, and same side of p = .05 |
+| `direction-only` | same direction, different side of p = .05 |
+| `mismatch` | opposite direction |
+| `n-differs` | the number of participants analysed differs from the paper by more than 5% |
+| `not-checkable` | the paper reports no test of the focal effect that can be compared |
+
+The authors' statistics are compared as reported. Differences in model choice (for example ANOVA on participant means versus a mixed model) are expected and noted, not corrected. So are differences in N that follow from the standard exclusion rule.
+
+## Outputs
+
+The project keeps every analysis on disk, so that no model is fitted twice and every number in the table can be traced to its run.
+
+**Per experiment** (one folder each):
+
+| File | Content |
+| --- | --- |
+| `spec.yaml` | the stage 2 extraction; the input of the analyses |
+| `fit_gaussian.rds`, `fit_route.rds` | the fitted models, with their model frames (`fit_route` only where a route-specific model is run) |
+| `es_gaussian.rds`, `es_route.rds` | the `lme_eff_sizes` result objects |
+| `run_info` | data checksum, `lme_eff_sizes` version, R and package versions, date |
+
+An analysis is rerun only when the data checksum, the spec or the function version changes. The `spec.yaml`, `es.rds` and `run_info` files are kept in the GitHub repository. The `fit.rds` files are stored as release assets (or with Git LFS) because of their size.
+
+**Meta-analysis table: one row per focal effect and analysis (Gaussian or route-specific)**
+
+- identifiers: journal, DOI, experiment, topic
+- design: focal term, main effect or interaction, within or between participants, dependent-variable route
+- sample: N participants, N items, mean trials per cell
+- effect sizes: r for C1, C2, C3, C4 and C4\_100 with 95% CIs, d where it is the classical value, p
+- reliability of the participants' effects
+- flags: random-effects simplification used, slopes estimated by method of moments, near-singular fit, bootstrap recommended
+- reproduction check code
+
+**PRISMA flow diagram** with the counts and reason codes of each step, and the full exclusion log.
+
+## Decisions and deviations
+
+These choices were settled on 13 December 2026.
+
+- **Exclusions:** one standard rule for all experiments (*Data preparation*).
+- **Focal effects:** all hypothesised effects of each experiment; the meta-analysis is multilevel.
+- **Data available on request:** authors are not contacted; these papers are counted under `E4-nodata`.
+- **Interactions:** included as focal effects; they are the main interest of the project.
+- **First round:** all 2025 papers in the four journals. The protocol is preregistered on OSF before screening starts, and every change made during the round is entered in the deviations log.
+
+**Deviations log**
+
+| Date | Change | Reason |
+| --- | --- | --- |
+|  |  |  |

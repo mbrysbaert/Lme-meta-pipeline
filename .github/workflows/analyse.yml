@@ -1,0 +1,59 @@
+name: Analyse experiments
+
+# Downloads missing data files (scripts/fetch_data.py), runs every experiment
+# (R/run_all.R; unchanged experiments are skipped) and commits the results.
+# The fitted models (fit_*.rds) are kept as a workflow artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: Folder of experiments (studies or examples)
+        default: studies
+      force:
+        description: Rerun all experiments, even unchanged ones
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "studies/**/spec.yaml"
+
+permissions:
+  contents: write
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      FOLDER: ${{ inputs.folder || 'studies' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Download data
+        run: python scripts/fetch_data.py "$FOLDER"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install R packages
+        run: |
+          Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven"))'
+      - name: Run analyses
+        run: Rscript R/run_all.R "$FOLDER" ${{ inputs.force && '--force' || '' }}
+      - name: Keep fitted models
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitted-models
+          path: "${{ env.FOLDER }}/**/fit_*.rds"
+          if-no-files-found: ignore
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FOLDER" results
+          git commit -m "Analyses ($FOLDER)" || echo "nothing to commit"
+          git pull --rebase
+          git push

@@ -1,0 +1,42 @@
+# Toy example (Figure 1): working memory capacity at two ages.
+# A spec.yaml holds the stage 2 extraction of one experiment (docs/protocol.md).
+id: toy_figure1
+paper:
+  doi: null
+  journal: null
+  title: Toy example, Figure 1
+experiment: 1
+data:
+  file: Data Figure 1.xlsx       # relative to this folder
+  url: null                       # where the workflow downloads it from
+  reader: {type: xlsx, sheet: 1}
+  filter: null                    # optional R expression selecting rows
+columns:
+  participant: Participant
+  item: null                      # item column, if any
+  dv: WMC
+  accuracy: null                  # 0/1 column, used by the exclusions
+dv_type: continuous               # continuous | rt | accuracy | ordinal
+rt_unit: ms                       # ms | s (rt only)
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - name: Age
+    column: Age
+    levels: [75yr, 65yr]
+covariates: []
+focal:
+  - term: Age
+    type: main
+    predicted: 65yr higher
+exclusions:
+  standard: true                  # protocol rule; thresholds below are the defaults
+  rt_min: 200
+  rt_max: 3000
+  min_accuracy: 0.70
+authors_exclusions: none reported
+reported:
+  model: null
+  statistic: null
+  p: null
+  n: 10
+notes: Test case for the runner.

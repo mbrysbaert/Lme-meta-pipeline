@@ -1,0 +1,28 @@
+# Simulated test case: Group (between participants) x Congruency (within
+# participants and items), ordinal dependent variable.
+id: sim_2x2_rating
+paper: {doi: null, journal: null, title: Simulated 2x2 test case}
+experiment: 1
+data:
+  file: ../sim_data.csv
+  url: null
+  reader: {type: csv}
+  filter: null
+columns:
+  participant: subj
+  item: item
+  dv: rating
+  accuracy: correct
+dv_type: ordinal
+rt_unit: ms
+factors:
+  - {name: Congruency, column: cong, levels: [incongruent, congruent]}
+  - {name: Group, column: group, levels: [old, young]}
+covariates: []
+focal:
+  - {term: Congruency, type: main}
+  - {term: "Congruency:Group", type: interaction}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: none
+reported: {model: null, statistic: null, p: null, n: 40}
+notes: Test case for the runner.

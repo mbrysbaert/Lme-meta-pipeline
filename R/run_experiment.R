@@ -1,0 +1,301 @@
+## run_experiment.R ------------------------------------------------------------
+## Runs the analyses of one experiment from its spec.yaml, following
+## docs/protocol.md: standard exclusions, deviation coding, a Gaussian model
+## plus a route-specific model where the dependent variable calls for one,
+## the fixed random-effects fallback rule, and lme_eff_sizes on each fit.
+##
+## Usage (from the repository root):
+##   source("R/run_experiment.R")
+##   run_experiment("studies/<id>")            # skips if nothing changed
+##   run_experiment("studies/<id>", force = TRUE)
+##
+## Writes into the study folder:
+##   fit_gaussian.rds, es_gaussian.rds   (always)
+##   fit_route.rds, es_route.rds         (accuracy: glmer; ordinal: clmm)
+##   results.csv                          (focal effects, all coefficients)
+##   run_info.json                        (cache key, versions, exclusions,
+##                                         random structure used, flags)
+## -----------------------------------------------------------------------------
+
+suppressPackageStartupMessages({
+  library(lme4)
+  library(yaml)
+  library(jsonlite)
+  library(digest)
+})
+
+RUNNER_VERSION <- "0.1.0"
+.repo_root <- function() {
+  d <- normalizePath(getwd())
+  while (!file.exists(file.path(d, "R", "lme_eff_sizes.R")) && dirname(d) != d) d <- dirname(d)
+  d
+}
+if (!exists("lme_eff_sizes")) source(file.path(.repo_root(), "R", "lme_eff_sizes.R"))
+
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
+## ---- reading the data ---------------------------------------------------------
+read_study_data <- function(path, reader = list()) {
+  type <- reader$type %||% tolower(tools::file_ext(path))
+  d <- switch(type,
+    csv  = utils::read.csv(path, sep = reader$sep %||% ",", stringsAsFactors = FALSE,
+                           check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
+    tsv  = , txt = utils::read.delim(path, sep = reader$sep %||% "\t", stringsAsFactors = FALSE,
+                           check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
+    xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
+    sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
+    rds  = as.data.frame(readRDS(path)),
+    stop("unsupported data format: ", type))
+  as.data.frame(d)
+}
+
+## ---- standard exclusions (protocol: Data preparation) ------------------------
+apply_exclusions <- function(d, spec) {
+  log <- list(rows_in = nrow(d), participants_in = length(unique(d$participant)))
+  rule <- spec$exclusions %||% list()
+  if (!isFALSE(rule$standard)) {
+    if ("accuracy" %in% names(d)) {
+      acc <- tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
+      low <- names(acc)[acc < (rule$min_accuracy %||% 0.70)]
+      log$participants_low_accuracy <- length(low)
+      d <- d[!(d$participant %in% low), , drop = FALSE]
+    }
+    if (identical(spec$dv_type, "rt")) {
+      if ("accuracy" %in% names(d)) {
+        log$error_trials <- sum(d$accuracy == 0, na.rm = TRUE)
+        d <- d[!is.na(d$accuracy) & d$accuracy == 1, , drop = FALSE]
+      }
+      lo <- rule$rt_min %||% 200; hi <- rule$rt_max %||% 3000
+      out <- d$dv < lo | d$dv > hi
+      log$rt_outside_range <- sum(out, na.rm = TRUE)
+      d <- d[!out, , drop = FALSE]
+    }
+  }
+  d <- d[!is.na(d$dv), , drop = FALSE]
+  log$rows_out <- nrow(d); log$participants_out <- length(unique(d$participant))
+  list(data = d, log = log)
+}
+
+## ---- coding (protocol: deviation coding, predicted-higher level = +0.5) -----
+code_factors <- function(d, factors) {
+  for (f in factors) {
+    lev <- as.character(f$levels %||% sort(unique(d[[f$name]])))
+    d[[f$name]] <- factor(as.character(d[[f$name]]), levels = lev)
+    if (anyNA(d[[f$name]]))
+      stop("factor ", f$name, ": values not among the listed levels")
+    contrasts(d[[f$name]]) <- if (length(lev) == 2L) matrix(c(-0.5, 0.5), 2,
+      dimnames = list(lev, lev[2])) else contr.sum(length(lev))
+  }
+  d
+}
+
+## does a factor vary within the units of grouping column g?
+varies_within <- function(d, f, g) {
+  if (is.null(g) || !(g %in% names(d))) return(FALSE)
+  any(tapply(d[[f]], d[[g]], function(z) length(unique(z)) > 1L))
+}
+
+## all terms of the full factorial (highest order last)
+all_terms <- function(fn) {
+  tt <- attr(stats::terms(stats::as.formula(paste("~", paste(fn, collapse = "*")))),
+             "term.labels")
+  tt[order(lengths(strsplit(tt, ":", fixed = TRUE)))]
+}
+
+## numeric random-effect columns for a set of terms (so that || truly
+## drops correlations); names re_<term>_<k>
+re_columns <- function(d, terms, fixed_formula) {
+  X <- stats::model.matrix(fixed_formula, d)
+  asg <- attr(X, "assign")
+  tl <- attr(stats::terms(fixed_formula), "term.labels")
+  cols <- list()
+  for (t in terms) {
+    j <- which(tl == t); idx <- which(asg == j)
+    nm <- paste0("re_", gsub(":", "_x_", t), "_", seq_along(idx))
+    for (k in seq_along(idx)) d[[nm[k]]] <- X[, idx[k]]
+    cols[[t]] <- nm
+  }
+  list(data = d, cols = cols)
+}
+
+re_part <- function(group, cols, terms, uncorrelated) {
+  v <- unlist(cols[terms])
+  if (!length(v)) return(paste0("(1 | ", group, ")"))
+  paste0("(1 + ", paste(v, collapse = " + "), if (uncorrelated) " || " else " | ",
+         group, ")")
+}
+
+## the fixed fallback sequence of random structures (protocol: Analysis)
+re_sequence <- function(p_terms, i_terms, has_item, focal) {
+  seqs <- list(list(p = p_terms, i = i_terms, unc = FALSE),
+               list(p = p_terms, i = i_terms, unc = TRUE))
+  i_left <- i_terms
+  while (length(i_left)) {
+    i_left <- i_left[-length(i_left)]          # highest order first
+    seqs[[length(seqs) + 1L]] <- list(p = p_terms, i = i_left, unc = TRUE)
+  }
+  ## participant slopes: drop non-focal terms first (highest order first),
+  ## then the focal terms (highest order first)
+  ord <- c(rev(setdiff(p_terms, focal)), rev(intersect(p_terms, focal)))
+  p_left <- p_terms
+  for (t in ord) {
+    p_left <- setdiff(p_left, t)
+    seqs[[length(seqs) + 1L]] <- list(p = p_left, i = character(0), unc = TRUE)
+  }
+  seqs
+}
+
+fit_ok <- function(fit) {
+  msgs <- fit@optinfo$conv$lme4$messages
+  is.null(msgs) && !lme4::isSingular(fit)
+}
+
+fit_with_fallback <- function(d, dv, fixed_rhs, p_terms, i_terms, has_item, focal,
+                              family = c("gaussian", "binomial"), cols) {
+  family <- match.arg(family)
+  seqs <- re_sequence(p_terms, i_terms, has_item, focal)
+  tried <- character(0); last <- NULL
+  for (s in seqs) {
+    re <- re_part("participant", cols, s$p, s$unc)
+    if (has_item) re <- paste(re, "+", re_part("item", cols, s$i, s$unc))
+    fo <- stats::as.formula(paste(dv, "~", fixed_rhs, "+", re))
+    key <- paste(deparse(fo, width.cutoff = 500L), collapse = "")
+    if (key %in% tried) next
+    tried <- c(tried, key)
+    fit <- tryCatch(suppressMessages(suppressWarnings(
+      if (family == "gaussian") lmer(fo, data = d, REML = TRUE,
+        control = lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5)))
+      else glmer(fo, data = d, family = binomial,
+        control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5))))),
+      error = function(e) NULL)
+    if (is.null(fit)) next
+    last <- list(fit = fit, formula = key, step = length(tried), ok = fit_ok(fit))
+    if (last$ok) return(last)
+  }
+  if (!is.null(last)) last$note <- "no structure converged without a singular fit; the last one was kept"
+  last
+}
+
+## focal rows of an lme_eff_sizes result (term matched as a set of factors)
+focal_rows <- function(es, focal_terms, analysis) {
+  E <- es$effect_sizes
+  key <- function(t) paste(sort(strsplit(t, ":", fixed = TRUE)[[1]]), collapse = ":")
+  E$key <- vapply(E$term, key, "")
+  out <- E[E$key %in% vapply(focal_terms, key, ""), , drop = FALSE]
+  if (!nrow(out)) return(NULL)
+  out$analysis <- analysis
+  out$key <- NULL
+  out
+}
+
+## ---- main -------------------------------------------------------------------
+run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
+  root <- .repo_root()
+  spec_file <- file.path(study_dir, "spec.yaml")
+  spec <- yaml::read_yaml(spec_file)
+  data_file <- file.path(study_dir, spec$data$file)
+  if (!file.exists(data_file)) stop("data file not found: ", data_file)
+
+  cache_key <- digest::digest(list(
+    data = digest::digest(file = data_file, algo = "sha256"),
+    spec = digest::digest(file = spec_file, algo = "sha256"),
+    lme_eff_sizes = digest::digest(file = file.path(root, "R", "lme_eff_sizes.R"), algo = "sha256"),
+    runner = RUNNER_VERSION), algo = "sha256")
+  info_file <- file.path(study_dir, "run_info.json")
+  if (!force && file.exists(info_file)) {
+    old <- jsonlite::read_json(info_file)
+    if (identical(old$cache_key, cache_key) && isTRUE(old$status == "ok")) {
+      if (!quiet) message(spec$id, ": unchanged, skipped")
+      return(invisible("skipped"))
+    }
+  }
+
+  info <- list(id = spec$id, cache_key = cache_key, runner = RUNNER_VERSION,
+               lme_eff_sizes = "Version 2.0", date = format(Sys.time(), "%Y-%m-%d %H:%M"),
+               R = R.version.string,
+               packages = lapply(c(lme4 = "lme4", lmerTest = "lmerTest", ordinal = "ordinal"),
+                 function(p) tryCatch(as.character(utils::packageVersion(p)), error = function(e) NA)),
+               data_sha256 = digest::digest(file = data_file, algo = "sha256"),
+               status = "error")
+
+  res <- tryCatch({
+    raw <- read_study_data(data_file, spec$data$reader %||% list())
+    if (!is.null(spec$data$filter))
+      raw <- raw[with(raw, eval(parse(text = spec$data$filter))), , drop = FALSE]
+    cm <- spec$columns
+    d <- data.frame(participant = factor(raw[[cm$participant]]), dv = as.numeric(raw[[cm$dv]]))
+    has_item <- !is.null(cm$item)
+    if (has_item) d$item <- factor(raw[[cm$item]])
+    if (!is.null(cm$accuracy)) d$accuracy <- as.numeric(raw[[cm$accuracy]])
+    if (identical(spec$dv_type, "rt") && identical(spec$rt_unit, "s")) d$dv <- d$dv * 1000
+    fn <- vapply(spec$factors, function(f) f$name, "")
+    for (f in spec$factors) d[[f$name]] <- raw[[f$column %||% f$name]]
+    cv <- vapply(spec$covariates %||% list(), function(c) c$name, "")
+    for (c in spec$covariates %||% list()) d[[c$name]] <- as.numeric(raw[[c$column %||% c$name]])
+
+    ex <- apply_exclusions(d, spec); d <- ex$data
+    d <- code_factors(d, spec$factors)
+    d$participant <- droplevels(d$participant)
+    if (has_item) d$item <- droplevels(d$item)
+
+    terms <- all_terms(fn)
+    fixed_rhs <- paste(c(paste(fn, collapse = " * "), cv), collapse = " + ")
+    fixed_formula <- stats::as.formula(paste("~", paste(fn, collapse = " * ")))
+    wp <- fn[vapply(fn, function(f) varies_within(d, f, "participant"), TRUE)]
+    wi <- if (has_item) fn[vapply(fn, function(f) varies_within(d, f, "item"), TRUE)] else character(0)
+    in_set <- function(t, s) all(strsplit(t, ":", fixed = TRUE)[[1]] %in% s)
+    p_terms <- terms[vapply(terms, in_set, TRUE, s = wp)]
+    i_terms <- terms[vapply(terms, in_set, TRUE, s = wi)]
+    rc <- re_columns(d, unique(c(p_terms, i_terms)), fixed_formula); d <- rc$data
+    focal <- vapply(spec$focal, function(f) f$term, "")
+
+    out <- list(); flags <- list()
+    ## Gaussian analysis: always
+    g <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
+                           "gaussian", rc$cols)
+    if (is.null(g)) stop("no Gaussian model could be fitted")
+    es_g <- lme_eff_sizes(g$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
+    saveRDS(g$fit, file.path(study_dir, "fit_gaussian.rds"), compress = "xz")
+    saveRDS(es_g, file.path(study_dir, "es_gaussian.rds"), compress = "xz")
+    out$gaussian <- focal_rows(es_g, focal, "gaussian")
+    flags$gaussian <- list(formula = g$formula, fallback_step = g$step, converged = g$ok,
+                           note = g$note %||% "")
+
+    ## route-specific analysis
+    if (identical(spec$dv_type, "accuracy")) {
+      r <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
+                             "binomial", rc$cols)
+      if (!is.null(r)) {
+        es_r <- lme_eff_sizes(r$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
+        saveRDS(r$fit, file.path(study_dir, "fit_route.rds"), compress = "xz")
+        saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
+        out$route <- focal_rows(es_r, focal, "route: glmer binomial")
+        flags$route <- list(formula = r$formula, fallback_step = r$step, converged = r$ok,
+                            note = r$note %||% "")
+      }
+    } else if (identical(spec$dv_type, "ordinal")) {
+      d$dv_ord <- factor(d$dv, ordered = TRUE)
+      fo <- stats::as.formula(paste("dv_ord ~", fixed_rhs, "+ (1 | participant)",
+                                    if (has_item) "+ (1 | item)" else ""))
+      cf <- ordinal::clmm(fo, data = d, link = "logit")
+      es_r <- lme_eff_sizes(cf, id = "participant", data = d, html = FALSE, quiet = TRUE)
+      saveRDS(cf, file.path(study_dir, "fit_route.rds"), compress = "xz")
+      saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
+      out$route <- focal_rows(es_r, focal, "route: clmm logit")
+      flags$route <- list(formula = paste(deparse(fo, width.cutoff = 500L), collapse = ""))
+    }
+
+    tab <- do.call(rbind, out)
+    tab <- cbind(id = spec$id, doi = spec$paper$doi %||% NA, experiment = spec$experiment %||% NA,
+                 dv_type = spec$dv_type, n_participants = nlevels(d$participant),
+                 n_items = if (has_item) nlevels(d$item) else NA, tab)
+    utils::write.csv(tab, file.path(study_dir, "results.csv"), row.names = FALSE)
+    list(exclusions = ex$log, models = flags, within_participants = wp, within_items = wi,
+         n_rows = nrow(tab))
+  }, error = function(e) list(error = conditionMessage(e)))
+
+  if (is.null(res$error)) { info$status <- "ok"; info <- c(info, res) } else info$error <- res$error
+  jsonlite::write_json(info, info_file, auto_unbox = TRUE, pretty = TRUE, null = "null")
+  if (!quiet) message(spec$id, ": ", info$status, if (!is.null(info$error)) paste0(" (", info$error, ")") else "")
+  invisible(info$status)
+}

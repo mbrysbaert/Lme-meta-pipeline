@@ -1,0 +1,32 @@
+{
+  "id": "toy_figure1",
+  "cache_key": "efbdcbf1319423364c28984853e5d64a8690911ef8cf438583173c98619526df",
+  "runner": "0.1.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-13 09:05",
+  "R": "R version 4.5.3 (2026-03-11)",
+  "packages": {
+    "lme4": "2.0.6",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "368b21f4e5a41e48eaeb6c2c80f359d7a77ed098c351ff298e8ce844cf8213b3",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 40,
+    "participants_in": 10,
+    "rows_out": 40,
+    "participants_out": 10
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Age + (1 + re_Age_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Age",
+  "within_items": [],
+  "n_rows": 5
+}
