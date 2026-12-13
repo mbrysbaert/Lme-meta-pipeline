@@ -1,0 +1,38 @@
+# Pereira Seabra et al. (2025), Verbal encoding strategies in visuo-spatial
+# working memory. Journal of Cognition. Delayed estimation task, orientations.
+id: joc406_e1_ori
+paper:
+  doi: 10.5334/joc.406
+  journal: Journal of Cognition
+  title: Verbal Encoding Strategies in Visuo-Spatial Working Memory
+experiment: 1 (orientations)
+data:
+  file: data/data_memorytaskOSF.csv
+  url: https://osf.io/download/9wucn/
+  reader: {type: csv}
+  derive:
+    - {name: Cardinality, expr: "ifelse(stim_rotation %% 90 == 0, 'cardinal', 'noncardinal')"}
+  filter: "trial_type == 'visual-recall-ori'"
+columns:
+  participant: subj_id
+  item: stim_rotation             # the 24 stimulus angles
+  dv: recall_error                # absolute recall error (degrees)
+  accuracy: null
+dv_type: continuous
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Cardinality, column: Cardinality, levels: [cardinal, noncardinal]}
+  - {name: WordPrompt, column: word_prompt, levels: ["yes", "no"]}
+covariates: []
+focal:
+  - {term: Cardinality, type: main, predicted: larger error for non-cardinal stimuli (class 1 cardinal bias)}
+  - {term: WordPrompt, type: main, predicted: smaller error with the verbal prompt (one-sided test)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: 25 participants with poor data quality (mean error > 45 deg, no probe adjustment, etc.); the shared data already exclude them
+reported:
+  model: paired t-test, cardinal vs non-cardinal mean error; unpaired t-test for the prompt
+  statistic: "t(107) = -13.25, d = 1.57; prompt t(106) = -0.64"
+  p: "< .001; prompt .521"
+  n: 108
+notes: Cardinal = 0/90/180/270 degrees. The cardinality factor varies between items and within participants; the prompt is between participants. Exploratory study.

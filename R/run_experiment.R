@@ -24,7 +24,7 @@ suppressPackageStartupMessages({
   library(digest)
 })
 
-RUNNER_VERSION <- "0.1.0"
+RUNNER_VERSION <- "0.2.0"
 .repo_root <- function() {
   d <- normalizePath(getwd())
   while (!file.exists(file.path(d, "R", "lme_eff_sizes.R")) && dirname(d) != d) d <- dirname(d)
@@ -220,8 +220,14 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
 
   res <- tryCatch({
     raw <- read_study_data(data_file, spec$data$reader %||% list())
-    if (!is.null(spec$data$filter))
-      raw <- raw[with(raw, eval(parse(text = spec$data$filter))), , drop = FALSE]
+    ## derived columns (e.g. a condition coded from a stimulus value), then
+    ## the row filter; both are R expressions evaluated within the data
+    for (dv in spec$data$derive %||% list())
+      raw[[dv$name]] <- with(raw, eval(parse(text = dv$expr)))
+    if (!is.null(spec$data$filter)) {
+      keep <- with(raw, eval(parse(text = spec$data$filter)))
+      raw <- raw[!is.na(keep) & keep, , drop = FALSE]
+    }
     cm <- spec$columns
     d <- data.frame(participant = factor(raw[[cm$participant]]), dv = as.numeric(raw[[cm$dv]]))
     has_item <- !is.null(cm$item)

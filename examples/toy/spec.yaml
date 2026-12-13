@@ -10,6 +10,7 @@ data:
   file: Data Figure 1.xlsx       # relative to this folder
   url: null                       # where the workflow downloads it from
   reader: {type: xlsx, sheet: 1}
+  derive: []                      # optional: [{name: Cond, expr: "ifelse(x > 0, 'a', 'b')"}]
   filter: null                    # optional R expression selecting rows
 columns:
   participant: Participant
