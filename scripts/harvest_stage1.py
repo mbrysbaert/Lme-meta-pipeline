@@ -41,7 +41,7 @@ DATA_HEAD = re.compile(
     r"data,? (code|materials)|transparency|research materials|data sharing)", re.I)
 
 
-def get(url, accept=None, tries=2, max_time=60):
+def get(url, accept=None, tries=2, max_time=120):
     """Fetch a URL with curl: redirects followed, hard time limit per try."""
     import subprocess
     last = ""
@@ -190,13 +190,19 @@ def main():
     if os.path.exists(done_file):
         for line in open(done_file, encoding="utf-8"):
             r = json.loads(line)
-            done[r["doi"]] = r
+            # records without full text are tried again on each run
+            if r.get("fulltext_source") or os.environ.get("RETRY_MISSING") == "0":
+                done[r["doi"]] = r
     jobs = []
     for issn, jname in JOURNALS.items():
         items = crossref_items(issn)
         print(f"{jname}: {len(items)} Crossref records", file=sys.stderr, flush=True)
         jobs += [(it, jname) for it in items if it["DOI"].lower() not in done]
     print(f"{len(done)} already harvested, {len(jobs)} to go", file=sys.stderr, flush=True)
+    keep = list(done.values())
+    with open(done_file, "w", encoding="utf-8") as out:
+        for r in keep:
+            out.write(json.dumps(r, ensure_ascii=False) + "\n")
     with open(done_file, "a", encoding="utf-8") as out, ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(harvest_one, it, jn): it["DOI"] for it, jn in jobs}
         for n, f in enumerate(as_completed(futs), 1):
