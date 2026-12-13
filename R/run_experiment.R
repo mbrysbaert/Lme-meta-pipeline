@@ -39,6 +39,8 @@ read_study_data <- function(path, reader = list()) {
   type <- reader$type %||% tolower(tools::file_ext(path))
   d <- switch(type,
     csv  = utils::read.csv(path, sep = reader$sep %||% ",", stringsAsFactors = FALSE,
+                           fileEncoding = reader$encoding %||% "",
+                           dec = reader$dec %||% ".",
                            check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
     tsv  = , txt = utils::read.delim(path, sep = reader$sep %||% "\t", stringsAsFactors = FALSE,
                            check.names = FALSE, na.strings = reader$na %||% c("", "NA")),

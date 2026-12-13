@@ -1,0 +1,35 @@
+# Progress
+
+Updated by Claude as the work goes on. The newest status is at the top.
+
+## Status
+
+- Stage 1 screen of 2025 (four journals): done. 140 of 249 articles pass
+  steps 1-4; 17 are pending, without full text (`data/stage1/screen.csv`).
+- Stage 2, Journal of Cognition (42 articles): data inventory done
+  (`data/stage2/manifest.csv`, `data/stage2/inventory/`). Specs are being
+  written in batches of about 8 articles per usage window.
+
+## Journal of Cognition: specs
+
+| Batch | Articles | State |
+| --- | --- | --- |
+| 0 | joc.406 | analysed |
+| 1 | joc.414, 417, 427, 428, 446, 455, 458, 461 | in progress |
+| 2 | joc.412, 420, 423, 451, 453, 456, 459, 462 | to do |
+| 3 | joc.415, 416, 437, 448, 449, 463, 464, 466, 467 | to do |
+| 4 | joc.457, 469, 408, 433, 435, 436, 445, 454 (files to check) | to do |
+| 5 | joc.404, 411, 422, 432, 438, 439, 441, 442 (no listing: PsychArchives, GitHub, missing links) | to do |
+
+## Decisions and exclusions at stage 2
+
+| Article | Step | Decision |
+| --- | --- | --- |
+| joc.414 | E7-unusable | raw Presentation event logs, one file per participant; focal measure is a fitted psychometric PSE |
+| joc.417 | E6-aggregated | participant-level summaries only (d', criterion, mean confidence) |
+| joc.427 | E9-analysis | focal effects are slopes of ratings over rating positions (continuous predictor) |
+| joc.428 | E6-aggregated | participant-level means only |
+
+Rule clarified while writing specs: the participant accuracy cut-off (70%)
+is applied only where accuracy is a check on a speeded task, not where
+accuracy itself is the outcome of a memory or learning test (e.g. joc.455).

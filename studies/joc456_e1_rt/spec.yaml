@@ -1,0 +1,37 @@
+# Is mental effort exertion contagious? A replication study (Journal of
+# Cognition, 2025). Experiment 1, joint Simon task, neutral participant, response times.
+id: joc456_e1_rt
+paper:
+  doi: 10.5334/joc.456
+  journal: Journal of Cognition
+  title: "Is Mental Effort Exertion Contagious? A Replication Study"
+experiment: 1
+data:
+  file: data/ContagionStudy1Data.csv
+  url: https://osf.io/download/n7wgd/
+  reader: {type: csv}
+  derive: []
+  filter: "Manipulation == 'Neutral'"
+columns:
+  participant: Subject
+  item: null
+  dv: RT
+  accuracy: Accuracy
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Congruency, levels: [Congruent, Incongruent]}
+  - {name: PartnerTask, column: Block, levels: [Easy, Difficult]}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: slower on incongruent trials}
+  - {term: "Congruency:PartnerTask", type: interaction, predicted: smaller congruency effect when the partner performs the difficult task (not replicated)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: participants with > 20% errors (none); no response or RT < 100 ms; RTs beyond 2.5 SD per participant
+reported:
+  model: 2 x 2 repeated-measures ANOVA on median RTs and LMM on trial RTs
+  statistic: interaction not significant (failed replication)
+  p: "> .05"
+  n: 176
+notes: Only the neutral participant of each dyad is analysed, as in the paper.

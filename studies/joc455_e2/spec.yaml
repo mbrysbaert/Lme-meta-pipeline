@@ -1,0 +1,43 @@
+# Pretesting effect: feedback and final-test timing (Journal of Cognition,
+# 2025). Experiment 2, final cued-recall accuracy.
+id: joc455_e2
+paper:
+  doi: 10.5334/joc.455
+  journal: Journal of Cognition
+  title: "The Pretesting Effect: Exploring the Impact of Feedback and Final Test Timing"
+experiment: 2
+data:
+  file: data/Exp2_data.csv
+  url: https://osf.io/download/je9yp/?view_only=16a057dde15d497d87ddacb74c36ac87
+  reader: {type: csv, encoding: latin1, dec: ","}
+  derive:
+    # scored as in the paper: lower case, accents ignored, exact match
+    - name: recall_correct
+      expr: "{n <- function(x) gsub('[^a-z]', '', tolower(iconv(x, 'latin1', 'ASCII//TRANSLIT'))); as.integer(n(finaltest_input) == n(target))}"
+    # pretest items guessed correctly are excluded, as in the paper
+    - name: guessed
+      expr: "{n <- function(x) gsub('[^a-z]', '', tolower(iconv(x, 'latin1', 'ASCII//TRANSLIT'))); condition == 'pretest' & n(encoding_input) == n(target)}"
+  filter: "!guessed"
+columns:
+  participant: participant
+  item: cue
+  dv: recall_correct
+  accuracy: null                  # recall accuracy is the outcome, not a check (see progress.md)
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Group, column: condition, levels: [read, pretest]}
+  - {name: Feedback, column: feedback, levels: [delay, immediate]}
+covariates: []
+focal:
+  - {term: Group, type: main, predicted: better recall after pretesting (pretesting effect)}
+  - {term: "Group:Feedback", type: interaction, predicted: pretesting effect smaller with delayed feedback}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: correctly guessed pretest items; typographical errors scored as correct after manual review
+reported:
+  model: mixed ANOVA on percent correct
+  statistic: see paper
+  p: see paper
+  n: 25
+notes: Automatic scoring only; the paper also accepted minor typing errors after manual review, so accuracy here may be slightly lower.

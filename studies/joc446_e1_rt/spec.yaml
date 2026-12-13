@@ -1,0 +1,40 @@
+# Cauchi & Meeter (2025), Tracking the effects of eccentricity on the
+# integration of orthographic information from multiple words. Journal of
+# Cognition. Flanker lexical decision, word trials, response times.
+id: joc446_e1_rt
+paper:
+  doi: 10.5334/joc.446
+  journal: Journal of Cognition
+  title: Tracking the Effects of Eccentricity on the Integration of Orthographic Information From Multiple Words
+experiment: 1
+data:
+  file: data/merged_data.csv
+  url: https://osf.io/download/2f9aw/?view_only=aa13bc0fb38648b396bcbdec4d188146
+  reader: {type: csv}
+  derive: []
+  filter: "type == 'w'"             # word targets; pseudoword fillers not analysed
+columns:
+  participant: pp_num_subject
+  item: target
+  dv: response_time
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Relatedness, column: relatedness, levels: [rel, unr]}
+  - {name: Frequency, column: frequency, levels: [freq, "no freq"]}
+  - {name: Eccentricity, column: eccentricity, levels: ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
+covariates: []
+focal:
+  - {term: Relatedness, type: main, predicted: "slower with unrelated flankers"}
+  - {term: "Relatedness:Eccentricity", type: interaction, predicted: relatedness effect decreases with eccentricity (main hypothesis)}
+  - {term: "Relatedness:Frequency", type: interaction, predicted: "foveal load hypothesis: smaller relatedness effect for low-frequency targets (not supported)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: items below 70% accuracy (20 low-frequency words); error trials; RTs < 300 or > 1500 ms; residuals > 2.5 SD (log RT)
+reported:
+  model: lmer on log RT / glmer on accuracy, relatedness x frequency x eccentricity (linear and quadratic)
+  statistic: relatedness effect 66 ms at 1.65 deg decreasing with eccentricity
+  p: "< .001"
+  n: 54
+notes: Eccentricity has 9 steps (1.65 to 4.29 deg); analysed here as a 9-level factor, so its interaction gets R2 plus simple effects of relatedness at each step.
