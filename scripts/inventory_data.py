@@ -1,0 +1,269 @@
+"""Stage 2, steps 5-6: for each screened article, list the files in its data
+repositories, download the data-like ones and summarise every table (columns,
+size, distinct values, first rows). Runs on GitHub Actions.
+
+Only the summaries are committed (data/stage2/inventory/<key>.md and
+manifest.csv); the datasets themselves are not redistributed. The analysis
+workflow downloads each data file again from the URL in its spec.yaml.
+
+Usage: python scripts/inventory_data.py [journal substring] [max papers]
+"""
+import csv
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+import zipfile
+
+import pandas as pd
+
+UA = "lme-meta-pipeline/0.1 (https://github.com/mbrysbaert/lme-meta-pipeline)"
+OUT = "data/stage2/inventory"
+DATA_EXT = {".csv", ".tsv", ".txt", ".dat", ".xlsx", ".xls", ".sav", ".rds", ".rdata", ".rda", ".json",
+            ".zip", ".parquet", ".feather", ".dta"}
+DOC_EXT = {".md", ".txt", ".pdf", ".docx", ".rmd", ".qmd"}
+MAX_FILE = 80 * 1024 ** 2
+MAX_PAPER = 300 * 1024 ** 2
+DOC_HINT = re.compile(r"readme|codebook|code_book|data.?dictionary|variables|description|meta", re.I)
+
+
+def http(url, binary=False, max_bytes=None):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    for k in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read(max_bytes + 1 if max_bytes else -1)
+                if max_bytes and len(data) > max_bytes:
+                    return None
+                return data if binary else data.decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(2 * (k + 1))
+    raise RuntimeError(f"{url}: {last}")
+
+
+# ---- repository listers: each yields dicts {name, path, size, url} ----------
+def osf_list(guid, token, seen=None, depth=0):
+    seen = seen if seen is not None else set()
+    if guid in seen or depth > 3:
+        return []
+    seen.add(guid)
+    q = f"?view_only={token}" if token else ""
+    js = json.loads(http(f"https://api.osf.io/v2/guids/{guid}/{q}"))
+    typ = js["data"]["type"]
+    if typ == "files":
+        a = js["data"]["attributes"]
+        return [{"name": a["name"], "path": a.get("materialized_path", a["name"]), "size": a.get("size") or 0,
+                 "url": js["data"]["links"]["download"] + (q if token else "")}]
+    if typ not in ("nodes", "registrations"):
+        return []
+    base = f"https://api.osf.io/v2/{typ}/{guid}"
+    files = []
+
+    def walk(url):
+        while url:
+            page = json.loads(http(url))
+            for it in page["data"]:
+                a = it["attributes"]
+                if a["kind"] == "folder":
+                    walk(it["relationships"]["files"]["links"]["related"]["href"] + (f"&view_only={token}" if token else ""))
+                else:
+                    files.append({"name": a["name"], "path": a["materialized_path"], "size": a.get("size") or 0,
+                                  "url": it["links"]["download"] + (q if token else "")})
+            url = page["links"].get("next")
+
+    try:
+        walk(f"{base}/files/osfstorage/{q}")
+    except Exception as e:  # noqa: BLE001
+        print(f"   osf files {guid}: {e}", file=sys.stderr)
+    try:
+        kids = json.loads(http(f"{base}/children/{q}"))
+        for c in kids["data"]:
+            files += osf_list(c["id"], token, seen, depth + 1)
+    except Exception:  # noqa: BLE001
+        pass
+    return files
+
+
+def github_list(owner, repo):
+    js = json.loads(http(f"https://api.github.com/repos/{owner}/{repo}"))
+    br = js["default_branch"]
+    tree = json.loads(http(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{br}?recursive=1"))
+    return [{"name": t["path"].split("/")[-1], "path": "/" + t["path"], "size": t.get("size", 0),
+             "url": f"https://raw.githubusercontent.com/{owner}/{repo}/{br}/{urllib.parse.quote(t['path'])}"}
+            for t in tree["tree"] if t["type"] == "blob"]
+
+
+def zenodo_list(rec):
+    js = json.loads(http(f"https://zenodo.org/api/records/{rec}"))
+    return [{"name": f["key"], "path": "/" + f["key"], "size": f.get("size", 0), "url": f["links"]["self"]}
+            for f in js.get("files", [])]
+
+
+def repositories(links):
+    """Map the article's links onto repositories we can list."""
+    out, seen = [], set()
+    for u in links.split():
+        u = u.strip().rstrip(".,;)")
+        m = re.match(r"https?://(?:www\.)?osf\.io/(?:preprints/[^/]+/)?([a-z0-9]{5})\b/?(?:\?view_only=([0-9a-f]{20,}))?", u, re.I)
+        if m and "preprints" not in u:
+            key = ("osf", m.group(1).lower(), m.group(2))
+        elif (m := re.match(r"https?://github\.com/([\w.-]+)/([\w.-]+)", u)):
+            key = ("github", m.group(1), m.group(2).removesuffix(".git"))
+        elif (m := re.search(r"zenodo\.org/(?:records?|record)/(\d+)|10\.5281/zenodo\.(\d+)", u)):
+            key = ("zenodo", m.group(1) or m.group(2), None)
+        else:
+            key = ("other", u, None)
+        if key[:2] not in seen:
+            seen.add(key[:2])
+            out.append(key)
+    return out
+
+
+# ---- summarising a table ---------------------------------------------------
+def read_table(name, raw):
+    ext = os.path.splitext(name.lower())[1]
+    if ext in (".csv", ".tsv", ".txt", ".dat"):
+        txt = raw.decode("utf-8", "replace")
+        sample = txt[:20000]
+        sep = "\t" if sample.count("\t") > sample.count(",") and sample.count("\t") > sample.count(";") else (
+            ";" if sample.count(";") > sample.count(",") else ",")
+        if ext in (".txt", ".dat") and sample.count(sep) < 5:
+            sep = r"\s+"
+        return pd.read_csv(io.StringIO(txt), sep=sep, engine="python", on_bad_lines="skip")
+    if ext in (".xlsx", ".xls"):
+        return pd.read_excel(io.BytesIO(raw))
+    if ext == ".sav":
+        return _via_tmp(raw, ext, pd.read_spss)
+    if ext == ".dta":
+        return pd.read_stata(io.BytesIO(raw))
+    if ext in (".rds", ".rdata", ".rda"):
+        import pyreadr
+        res = _via_tmp(raw, ext, pyreadr.read_r)
+        return next(iter(res.values())) if res else None
+    if ext == ".parquet":
+        return pd.read_parquet(io.BytesIO(raw))
+    if ext == ".feather":
+        return pd.read_feather(io.BytesIO(raw))
+    return None
+
+
+def _via_tmp(raw, ext, fn):
+    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as fh:
+        fh.write(raw)
+    try:
+        return fn(fh.name)
+    finally:
+        os.unlink(fh.name)
+
+
+def summarise(df, label):
+    lines = [f"#### `{label}`", f"{len(df)} rows x {df.shape[1]} columns", "", "| column | type | distinct | examples |",
+             "| --- | --- | --- | --- |"]
+    for c in list(df.columns)[:60]:
+        s = df[c]
+        ex = ", ".join(map(str, s.dropna().unique()[:6]))[:90].replace("|", "/")
+        lines.append(f"| {str(c)[:40]} | {s.dtype} | {s.nunique()} | {ex} |")
+    if df.shape[1] > 60:
+        lines.append(f"| ... {df.shape[1] - 60} more columns | | | |")
+    lines += ["", "First rows:", "```", df.head(6).to_csv(index=False)[:2500], "```", ""]
+    return "\n".join(lines)
+
+
+def main():
+    jsub = sys.argv[1] if len(sys.argv) > 1 else ""
+    maxn = int(sys.argv[2]) if len(sys.argv) > 2 else 10 ** 6
+    os.makedirs(OUT, exist_ok=True)
+    scr = list(csv.DictReader(open("data/stage1/screen.csv", encoding="utf-8")))
+    todo = [r for r in scr if r["exclusion"] == "" and jsub.lower() in r["journal"].lower()][:maxn]
+    man_file = "data/stage2/manifest.csv"
+    manifest = list(csv.DictReader(open(man_file, encoding="utf-8"))) if os.path.exists(man_file) else []
+    done = {m["doi"] for m in manifest}
+    for i, r in enumerate(todo, 1):
+        if r["doi"] in done:
+            continue
+        key = re.sub(r"[^a-z0-9]+", "_", r["doi"])
+        print(f"[{i}/{len(todo)}] {r['doi']}", file=sys.stderr, flush=True)
+        md = [f"# {r['title']}", f"DOI: {r['doi']} · {r['journal']}", f"Repository links: {r['repository_links']}", ""]
+        files, notes = [], []
+        for kind, a, b in repositories(r["repository_links"]):
+            try:
+                if kind == "osf":
+                    fl = osf_list(a, b)
+                elif kind == "github":
+                    fl = github_list(a, b)
+                elif kind == "zenodo":
+                    fl = zenodo_list(a)
+                else:
+                    notes.append(f"not listed automatically: {a}")
+                    continue
+                for f in fl:
+                    f["repo"] = f"{kind}:{a}"
+                files += fl
+                notes.append(f"{kind}:{a}: {len(fl)} files")
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"{kind}:{a}: FAILED ({str(e)[:150]})")
+        md += ["## Repositories", *[f"- {n}" for n in notes], "", "## Files", "| repo | path | size (kB) |", "| --- | --- | --- |"]
+        md += [f"| {f['repo']} | {f['path'][:100]} | {int(f['size']) // 1024} |" for f in files[:400]]
+        if len(files) > 400:
+            md.append(f"| ... | {len(files) - 400} more files | |")
+        md += ["", "## Tables and documentation", ""]
+        used, ntab, ndl = 0, 0, 0
+        for f in files:
+            ext = os.path.splitext(f["name"].lower())[1]
+            is_doc = ext in DOC_EXT and DOC_HINT.search(f["name"])
+            if ext not in DATA_EXT and not is_doc:
+                continue
+            if f["size"] and (f["size"] > MAX_FILE or used + f["size"] > MAX_PAPER):
+                md.append(f"- skipped (size): `{f['path']}`")
+                continue
+            try:
+                raw = http(f["url"], binary=True, max_bytes=MAX_FILE)
+            except Exception as e:  # noqa: BLE001
+                md.append(f"- download failed: `{f['path']}` ({str(e)[:100]})")
+                continue
+            if raw is None:
+                md.append(f"- skipped (size): `{f['path']}`")
+                continue
+            used += len(raw); ndl += 1
+            if is_doc and ext in (".md", ".txt", ".rmd", ".qmd"):
+                md += [f"#### Documentation `{f['path']}`", "```", raw.decode("utf-8", "replace")[:4000], "```", ""]
+                continue
+            if ext == ".zip":
+                try:
+                    z = zipfile.ZipFile(io.BytesIO(raw))
+                    names = [n for n in z.namelist() if os.path.splitext(n.lower())[1] in DATA_EXT - {".zip"}]
+                    md.append(f"Zip `{f['path']}` holds {len(z.namelist())} files, {len(names)} data-like")
+                    for n in names[:15]:
+                        try:
+                            df = read_table(n, z.read(n))
+                            if df is not None:
+                                md.append(summarise(df, f"{f['path']} :: {n} | url={f['url']}")); ntab += 1
+                        except Exception as e:  # noqa: BLE001
+                            md.append(f"- unreadable in zip: `{n}` ({str(e)[:80]})")
+                except Exception as e:  # noqa: BLE001
+                    md.append(f"- bad zip `{f['path']}` ({str(e)[:80]})")
+                continue
+            try:
+                df = read_table(f["name"], raw)
+                if df is not None and df.shape[1] > 1:
+                    md.append(summarise(df, f"{f['path']} | url={f['url']}")); ntab += 1
+            except Exception as e:  # noqa: BLE001
+                md.append(f"- unreadable: `{f['path']}` ({str(e)[:100]})")
+        with open(f"{OUT}/{key}.md", "w", encoding="utf-8") as fh:
+            fh.write("\n".join(md))
+        manifest.append({"doi": r["doi"], "key": key, "journal": r["journal"], "n_files": len(files),
+                         "n_downloaded": ndl, "n_tables": ntab, "mb_downloaded": round(used / 1024 ** 2, 1),
+                         "repositories": " ; ".join(notes)})
+        with open(man_file, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(manifest[0].keys()))
+            w.writeheader(); w.writerows(manifest)
+
+
+if __name__ == "__main__":
+    main()

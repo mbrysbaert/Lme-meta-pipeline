@@ -1,0 +1,38 @@
+name: Stage 2 data inventory
+
+# Lists and summarises the shared data of the screened articles
+# (scripts/inventory_data.py) and commits the summaries to data/stage2/.
+on:
+  workflow_dispatch:
+    inputs:
+      journal:
+        description: Part of the journal name (empty = all journals)
+        default: ""
+      max:
+        description: Maximum number of articles in this run
+        default: "1000"
+
+permissions:
+  contents: write
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas openpyxl xlrd pyreadstat pyreadr pyarrow
+      - name: Inventory
+        run: python scripts/inventory_data.py "${{ inputs.journal }}" "${{ inputs.max }}"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stage2
+          git commit -m "Stage 2 inventory (${{ inputs.journal }})" || echo "nothing to commit"
+          git pull --rebase
+          git push
