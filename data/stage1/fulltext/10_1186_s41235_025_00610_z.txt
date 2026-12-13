@@ -1,0 +1,609 @@
+DOI: 10.1186/s41235-025-00610-z
+Journal: Cognitive Research: Principles and Implications
+Title: Beyond minutiae: inferring missing details from global structure in fingerprints
+License: CC BY (see the article)
+
+Beyond minutiae: inferring missing details from global structure in fingerprints | Cognitive Research: Principles and Implications | Springer Nature Link
+
+ Skip to main content
+
+Advertisement
+
+SpringerOpen journals have moved to Springer Nature Link. Learn more about website changes.
+
+Beyond minutiae: inferring missing details from global structure in fingerprints
+
+Original article
+
+ Open access
+
+ Published: 04 February 2025
+
+ Volume 10, article number 3 (2025)
+
+ Cite this article
+
+ You have full access to this open access article
+
+ Download PDF
+
+ Save article
+
+ View saved research
+
+ Cognitive Research: Principles and Implications
+
+ Aims and scope
+
+ Submit manuscript
+
+ Beyond minutiae: inferring missing details from global structure in fingerprints
+
+ Download PDF
+
+Abstract
+
+Visual inference involves using prior knowledge and contextual cues to make educated guesses about incomplete or ambiguous information. This study explores the role of visual inference as a function of expertise in the context of fingerprint examination, where professional examiners need to determine whether two fingerprints were left by the same person, or not, often based on limited or impoverished visual information. We compare expert and novice performance on two tasks: inferring the missing details of a print at an artificial blank spot (Experiment 1) and identifying the missing surrounds of a print given only a small fragment of visual detail (Experiment 2). We hypothesized that experts would demonstrate superior performance by leveraging their extensive experience with global fingerprint patterns. Consistent with our predictions, we found that while both experts and novices performed above chance, experts consistently outperformed novices. These findings suggest that expertise in fingerprint examination involves a heightened sensitivity to gist, or global image properties within a print, enabling experts to make more accurate inferences about missing details. These results align with prior research on perceptual expertise in other expert domains, such as radiology, and extend our understanding of scene and face recognition to fingerprint examination. Our findings show that expertise emerges from an ability to combine local and global visual information—experts skillfully process both the fine details and overall patterns in fingerprints. This research provides insight into how perceptual expertise supports accurate visual discrimination in a high-stakes, real-world task with broader implications for theoretical models of visual cognition.
+
+Similar content being viewed by others
+
+ Statistical feature training improves fingerprint-matching accuracy in novices and professional fingerprint examiners
+
+ Article
+ Open access
+ 16 July 2022
+
+ The effect of expertise, target usefulness and image structure on visual search
+
+ Article
+ Open access
+ 12 March 2021
+
+ The effect of fingerprint expertise on visual short-term memory
+
+ Article
+ Open access
+ 19 March 2024
+
+Explore related subjects
+ Discover the latest articles, books and news in related subjects, suggested using machine learning.
+
+ Face Perception and Recognition Mechanisms
+
+Introduction
+
+The sweeping outline of a scene catches our eye before we notice the intricate details within it—much like recognizing a friend from afar before discerning their facial features up close. Navon (1977) demonstrated this global precedence experimentally by showing participants a series of large letters composed of smaller ones. Participants identified the large letters more quickly than the smaller ones. Our capacity to rapidly process the ‘gist’ of complex images has since been widely demonstrated. Oliva and Torralba (2006) showed that people can quickly grasp the gist of a scene—distinguishing a bustling cityscape from a serene forest—by relying on low-dimensional spatial configurations that form a global summary of the whole image. Indeed, people can categorize natural scenes with remarkable accuracy at image resolutions as low as 32 × 32 pixels (Torralba, 2009; Wolfe & Kuzmova, 2011) and they can discriminate them at resolutions as low as 2 × 2 pixels (Searston et al., 2019). At these low image resolutions, the finer details vanish, leaving behind a global summary of the image as the basis for category judgments.
+This ability to glean the global structure of a visual scene from low-dimensional information allows for rapid and accurate categorization, freeing up cognitive resources for detailed analysis of finer elements within the scene. The ability to rapidly extract global information and make accurate inferences based on limited visual input is a hallmark of human visual cognition (Brady, Stormer, & Alvarez, 2016; Oliva & Torralba, 2006). This rapid processing of global information is not only efficient but also serves to guide subsequent attention to relevant local features (Wolfe et al., 2011).
+The processing of global and local information can also be likened to holistic and part-based mechanisms in face recognition. While global processing prioritizes an overarching summary of the visual input, akin to holistic processing, local processing focuses on analyzing finer, more granular features, akin to part-based strategies. Indeed, research in face recognition suggests that both holistic and part-based processing may contribute to superior visual recognition (Belanova et al., 2021). However, recent findings suggest that the contribution of holistic and part-based processing may differ across tasks and stages of processing. For example, while holistic processing is generally more dominant during recognition, part-based processing may play a crucial role during learning, particularly for unfamiliar faces (Leong, Estudillo, & Ismail, 2023; Chua & Gauthier, 2020). Additionally, individual differences in recognition ability are linked to both mechanisms, but not uniformly: some individuals rely more heavily on holistic processing, while others demonstrate superior featural analysis, reflecting distinct underlying strategies rather than a single holistic mechanism (Rezlescu et al., 2017). These findings show that global/holistic and local/part-based processing each contribute differently depending on the context—including the type of task, familiarity with the stimuli, and individual expertise.
+Our capacity to extract global visual structure is critical not just for recognizing faces or categorizing natural scenes, but also for expert decision-making in domains like radiology and fingerprint examination. Radiologists can swiftly diagnose abnormalities in medical images at a momentary glance (Brennan et al., 2018; Nodine et al., 1999). Expert chess players can rapidly extract meaningful patterns from complex board configurations (Gobet & Simon, 1996; Palmeri, Wong, & Gauthier, 2004). Good tennis players can anticipate opponents’ movements well before they occur (Williams et al., 2002). And seasoned birdwatchers can efficiently identify different species in less than half a second (Tanaka & Curran, 2001). Some of these expert abilities are said to rely on holistic processing, where the configuration of features is processed as an integrated whole rather than as isolated parts (Tanaka & Farah, 1993; Gauthier & Tarr, 2002). Across domains, these feats of expertise demonstrate that a well-developed sensitivity to the global structure of a scene or an image is crucial for supporting accurate visual inferences in a variety of contexts. In the present study, we extend this work into the domain of fingerprint examination. We explore the role of global processing as a function of expertise by investigating the extent to which novices and experts can accurately distinguish fingerprints without the minutiae.
+Expertise in fingerprint examination
+While media portray fingerprint examination as computer-driven, it fundamentally relies on human expertise. Expert examiners manually compare latent fingerprints found at crime scenes to prints in police databases. This comparison process is complicated by distortions and variations in latent impressions and the increasing similarity of prints retrieved by database searches as computer algorithms improve (Dror & Mnookin, 2010), and the potential for contextual information to introduce bias in expert judgments (Kukucka & Dror, 2023). The diverse range of cases means that examiners rarely build familiarity with any one individual’s prints. Despite these challenges, fingerprint experts exhibit remarkable accuracy in their comparison decisions, even under less-than-ideal conditions (Growns et al., 2023; Tangen et al., 2011; Tangen et al., 2020; Ulery et al., 2011).
+The primary task of a fingerprint examiner is to infer whether two prints belong to the same finger or different fingers. This task is often described as a careful comparison of local features in the prints called ‘minutiae’—and experts outperform novices at searching and locating specific features in prints (Hicklin et al., 2019; Robson et al., 2021). In contrast to expectations from face recognition research, Vogelsang, Palmeri, and Busey (2017) found only weak evidence for holistic processing by experts using a composite fingerprint task adapted from the face recognition literature which suggests that local processing strategies may play a large role. However, experts can also reliably distinguish prints even when the minutiae are obscured or no longer available. Fingerprint experts can accurately identify prints clouded in visual noise (Thompson & Tangen, 2014) and presented after a time delay (Corbett et al., 2024). Studies using eye-tracking methods have shown that experts make smaller, more precise eye movements when viewing prints compared to novices (Busey & Vanderkolk, 2005; Busey et al., 2011), suggesting they are more adept at extracting global ‘holistic’ information without exhaustively searching for local features across various regions of a print (Busey & Parada, 2010).
+Evidence suggests that fingerprint experts are sensitive to the global information distributed across different fingers of the same individual. Normally, these experts compare prints at the level of the individual finger: their task is to distinguish different impressions left by the same finger of the same individual (e.g., Smith’s right thumb) and different impressions left by different individuals. Searston and Tangen (2017c), however, tested whether fingerprint experts can also discriminate prints at the individual person level. In other words, how well can these experts distinguish between different impressions left by different fingers of the same person (e.g., prints from Smith’s right thumb, index, ring, middle or little fingers) and different impressions left by different fingers of different people. In this task, it is impossible to rely on a careful comparison of minutiae in each print because these local features and patterns vary across an individual’s fingers. Despite this variability, even novices performed above chance at distinguishing prints that were different impressions from different fingers of the same individual—and the experts were considerably more accurate than the novices. This example illustrates that there is also global structure distributed across an individual’s fingerprints and that experts have a heightened sensitivity to this global information relative to novices.
+In casework, fingerprint experts are trained to conduct a detailed analysis of the minutiae in the latent print before comparing it to prints from known individuals (Robson et al., 2020, 2021), with some employing bias-reduction techniques like linear sequential unmasking to enhance decision accuracy (Dror et al., 2015). However, the above demonstrations suggest that fingerprint experts are not merely relying on local feature comparisons but are leveraging both global and local processing to achieve their remarkable accuracy. This sensitivity to global structure in prints likely comes about with extensive exposure to prints (Kellman & Garrigan, 2009; Richler & Palmeri, 2014). Longitudinal evidence shows that fingerprint trainees get better at discriminating fingerprints and fingerprint patterns as they progress through their on-the-job training to become experts (Searston & Tangen, 2017b, 2017c). More recent experimental evidence has also shown that statistical summary information can facilitate perceptual learning in fingerprint examination (Growns et al., 2022, 2023). This research suggests that experts are drawing on a mental repository of similar prints (Brooks, 1978; Medin & Schaffer, 1978) that allows them to build a richer global representation prior to feature segmentation (Oliva & Torralba, 2006)—and that this enriched global impression supports more efficient analysis of the finer details.
+Inferring missing details in fingerprints
+A heightened sensitivity to global information may also facilitate accurate inferences based on incomplete data. Training to infer missing features from a category instance can result in better transfer to novel situations compared with standard training methods (Jones & Ross, 2011). Deducing that a bee with pale opalescent blue stripes on its abdomen must have a burrow made of soft stone is an inference that emphasizes commonalities among category members. Conversely, inferring the category label “blue banded bee” from the exemplar emphasizes information distinguishing between categories (Chin-Parker & Ross, 2004). This sensitivity to visual structure helps experts make accurate inferences even with imperfect visual information—crucial in the context of fingerprint examination.
+Given the varied conditions under which fingerprint examiners work, they often need to make decisions based on incomplete information. Fingerprint experts sometimes work with pristine, fully rolled prints captured by a computerized fingerprint scanner. At other times, prints can be highly distorted or incomplete. Variation in surface, pressure, movement, skin residue, and even the compounds used to lift or capture a crime-scene (latent) print—such as phosphorescent dye—can affect how a print appears and what aspects of it might be missing. Imagine cradling a glass in your hand and loosening and tightening your grip. If you were to try this exercise, you may notice how different parts of each finger make contact with the glass, and that as you adjust your grip, your skin spreads and folds across the surface. An examiner’s appreciation for the gist of a print, and the redundancies dispersed across it, might help them infer what might be missing in these challenging circumstances.
+The present experiments
+The present experiments test the hypothesis that fingerprint experts can leverage global information to infer missing details in highly distorted or incomplete latent prints more effectively than novices. We designed two experiments to limit participants’ reliance on minutiae when comparing prints:
+
+ 1.
+
+In Experiment 1, participants engage in a Fill-in-the-Fragment task (Fig. 1). They must infer the visual detail missing from a blank space cropped from a print, relying solely on the surrounding visual context of the print. This setup assesses their ability to use global context to reconstruct incomplete prints.
+
+ 2.
+
+Experiment 2 employs a Fragment Comparison task. Participants compare small windows or ‘fragments’ of visual detail sampled from different regions (of different impressions) of the same finger, or different regions of a different finger altogether. Here, they must infer the missing visual surrounds of each fragment, further testing their capacity to use global visual patterns for accurate decisions.
+
+Fig. 1
+
+Full size image
+
+Fill-in-the-Fragment Task. The top panel shows ten fingerprints from a single individual (two hands, five fingers each) with circular patches highlighted in orange (target) or cyan (distractors). The bottom panel illustrates a single trial of the task. Participants were presented with a fingerprint containing a circular blank patch and asked to select which of the seven fragments below correctly fills the hole. The fragments include one target (matching the blank area) and six distractors, all extracted from different fingerprints of the same individual
+By comparing the performance of experts and novices across these visual inference tasks, this research aims to understand how fingerprint experts use global information to make accurate decisions. We aim to determine whether their expertise enables them to compensate for missing or obscured minutiae by relying on global visual patterns. This investigation builds on previous studies exploring the role of global or holistic processing in face and scene recognition and seeks to isolate the role of global information in fingerprint examination.
+Experiment 1: Fill in the Fragment
+In Experiment 1, we tested how well people can infer missing sections from a fingerprint and compared the performance of expert fingerprint examiners to that of novices. Building on Searston and Tangen’s (2017c) findings—which demonstrated that fingerprint experts can extract global information distributed across different fingers of the same person—we explored whether sensitivity to such distributed information would enable experts to infer missing visual details from a print. Specifically, we examined whether individuals could deduce the correct section of ridge detail missing from a print based on surrounding information—ridge flow, thickness, and friction ridge characteristics dispersed across a fingerprint.
+To investigate this, we recruited a group of fingerprint experts and an age- and gender-matched group of fingerprint novices to complete a Fill-in-the-Fragment task. Participants had to infer the missing fragment of a fingerprint based on the surrounding context. The critical question was: can people use the global structure or style of a person’s fingerprint to accurately infer a small piece of missing friction ridge skin detail?
+
+Method
+
+Participants
+Sensitivity analysis
+We conducted a sensitivity analysis based on an estimated sample of 30 experts and 30 novices. Thirty matched expert-novice pairs, each completing 48 trials (totaling 2,880 observations), provided sufficient power (1 − β = 0.82) to detect a moderate difference between experts and novices (Cohen’s d = 0.45). We planned to collect data from as many experts as possible and then test an equal number of novices—as it is often difficult to recruit experts due to their busy schedules.
+Expert group
+We collected data from 44 expert fingerprint examiners (25 females, 19 males; median age = 42; min = 29; max = 60) from Australian state and federal police agencies. All experts were qualified, court-practicing fingerprint examiners. These experts completed the two tasks reported in this paper—along with seven other unrelated experimental tasks—in a random order over one or two days during breaks in their casework. The other tasks were unrelated to the research question addressed in this manuscript and have or will be reported elsewhere (e.g., Corbett et al., 2024; Robson et al., 2021, 2024). The examiners had an average of 15 years of experience examining fingerprints (min = 5, max = 40).
+Novice group
+Novice participants—with no formal experience in fingerprint examination—were recruited from The University of Adelaide, The University of Queensland, and Murdoch University communities. Forty-four novices (25 females, 19 males; median age = 43; min = 26; max = 62) participated for cash payment (AUD$20) and were ‘yoked’ or matched to experts based on age (± 2 years), gender, and level of education. Each expert was paired with a novice counterpart who had the same age, gender, and level of education. Additionally, the novice participants were incentivized to perform to the best of their ability by offered an additional cash payment (AUD$10) if they could exceed the performance of their expert counterpart.
+DesignTask
+In the ‘Fill-in-the-Fragment’ task, participants were presented with a fingerprint in the center of a computer screen containing a 132 × 132 pixel blank spot (see Fig. 1). The aim was to identify the fragment that correctly filled this blank spot from seven fragments displayed at the bottom of the screen. Each trial included one target fragment that corresponded with the blank spot and six distractor fragments from different fingerprints. The target fragment was randomly positioned on each trial—with a long-run probability of 1 in 7 (0.143) for guessing correctly.Pilot
+We chose seven fragments per trial to maximize variance between novices and experts. This decision was based on a pilot experiment with novices (N = 8) in which we tested the difficulty of the task with three, five, seven, or nine fragments. Novices correctly selected the target 73% of the time with three options, 59% with five options, 45% with seven options, and 42% with nine options. The task proved challenging with seven or more fragments—as novices made errors on more than half of the trials.Trial sequencing
+Each participant completed 48 unique trials, each featuring a new fingerprint and corresponding fragments. Novices were presented with the same trial sequences as their expert counterpart, ensuring identical stimuli and order for both groups. This matched-pairs design and method of yoking trial sequences between experts and novices ensures that any observed differences were most likely due to genuine differences in performance rather than variations in the stimuli.Stimuli
+All fingerprints were sourced from the National Institute of Science and Technology (NIST) Special Database 300 ‘rolled’ set (Fiumara, 1993). This set—originally donated by the United States Federal Bureau of Investigation—contains 8,871 prints collected in operational policing contexts, preserving their natural variation in quality, completeness, and contextual detail. For this experiment, we used a subset of 1,200 prints, including 10 prints of each finger type (e.g., thumb, index, middle, ring, and little fingers from both hands) from 120 individuals.
+We standardized the width of all prints to 640 pixels while allowing the height to vary naturally, preserving the original aspect ratio of each print. From each of these standardized prints, a 132 × 132 pixel circular patch of friction ridge detail was removed, creating a set of 1,200 prints with missing fragments and 1,200 corresponding fingerprint fragments for targets and distractors. This fragment size represents approximately 4.25% of the total area of a print with dimensions of 640 × 640 pixels. All other original details in the prints—including natural variation in contrast, hue, and luminance—were left intact.
+To ensure the task presented a challenge to participants, distractor fragments were extracted from different fingers of the same person, ensuring they were highly similar in overall pattern but different in detail to the target (see Searston & Tangen, 2017b). Each trial involved 48 fingerprints and their corresponding fragments, randomly sampled from one of 120 people. The fingerprint and target fragment were randomly selected from one of the person’s ten finger types (thumb, index, middle, ring, or little finger from either hand), while the distractor fragments were randomly selected from six of the remaining nine finger types.
+The location of the missing fragment in the print varied from trial to trial, but fragments were systematically extracted by eye from similar parts of the finger to maximize target-distractor similarity on any given trial. For instance, if the target fragment was taken from the top left part of Smith’s left thumb, the distractors were taken from the top left parts of Smith’s other fingers that most closely resembled the target. This procedure ensured that distinctive minutiae between individual prints could not be used to distinguish the fragments.Procedure
+The task was presented to participants on a 13-inch MacBook computer. Participants first watched an instructional video explaining the task, including examples (see instructional video < https://youtu.be/YpStL-dAtS0 >). Following this, they viewed a total of 48 prints with blank spots, one at a time in sequence. Each trial displayed seven corresponding fragments (one target and six distractors) lined up below the fingerprint. Participants made their choice by clicking on the fragment they believed filled in the blank or missing detail in the print. Immediate feedback was provided—an audible tone and a green checkmark for correct answers, or a red “✕” for incorrect answers. The fingerprint and fragments remained on screen until the participant clicked on one of the seven fragments and during the 500-ms feedback window. There was a 500-ms interval between their response and the next trial. If participants took longer than 15 s to respond, a text prompt appeared during the inter-trial interval, stating: “Please try to make your choice in less than 15 s.” We allowed participants’ response times to vary naturally within this deadline to explore the dynamics of the decision-making process.Hypotheses
+Humans have an exceptional ability to recognize complex scenes with minimal detail (Navon, 1977; Oliva & Torralba, 2006; Searston et al., 2019). Applying this research to the current fill-in-the-fragment task, we hypothesized that both novices and experts would be able to identify the missing fragment by comparing global image properties with above-chance accuracy. However, given extensive research demonstrating experts’ superior ability to discriminate prints compared to novices—even under conditions with limited time and information (e.g., Searston & Tangen, 2017a; Thompson & Tangen, 2014)—we expected that experts would outperform novices. That is, while novices were expected to perform above chance, the performance of experts was expected to be significantly higher due to their vast exposure to a wide variety of prints and how they tend to look and vary.
+
+Results
+
+The full dataset and accompanying analysis script (an R Notebook) for this experiment are available on the Open Science Framework at: https://osf.io/ndxpc.
+Proportion correct
+Experts relative to novices
+Expert fingerprint examiners demonstrated a higher proportion of correct responses (M = 0.508, SD = 0.122) compared to novices (M = 0.450, SD = 0.126; see Fig. 2). A paired t-test confirmed this difference, t(43) = 2.295, p = 0.027—indicating that experts performed significantly better than novices. The mean difference was 0.058, with a 95% confidence interval ranging from 0.007 to 0.109, suggesting a moderate (Cohen’s d = 0.47) effect size.
+Fig. 2
+
+Full size image
+
+Proportion correct scores for expert and novice participants on the Fill-in-the-Blank task. Each point represents an individual participant’s performance. Red diamonds and error bars indicate the mean proportion correct and standard deviation for each group. Purple lines connect matched expert-novice pairs. Experts are coded as purple and novices as yellow-green. The dashed line indicates chance performance
+Performance relative to chance
+To further assess performance, we conducted one-sample t-tests comparing the proportion of correct responses of both experts and novices against the chance level of 0.143 (corresponding to a 1 in 7 probability of guessing the correct fragment). Expert performance was significantly above chance, with a mean proportion correct of 0.508 (SD = 0.122), t(43) = 19.988, p < 001. The 95% confidence interval for expert performance was between 0.470 and 0.545. Similarly, novice performance was also significantly above chance, with a mean proportion correct of 0.450 (SD = 0.126), t(43) = 16.280, p < 001. The 95% confidence interval for novice performance was between 0.411 and 0.488. These results indicate large effect sizes for both experts (Cohen’s d = 3.01) and novices (Cohen’s d = 2.45) when compared to chance.
+Response times
+Response time analysis showed that experts had a mean response time of 11.49 s (SD = 4.19), while novices had a mean response time of 11.97 s (SD = 5.19). A paired t-test comparing the response times between experts and novices revealed no significant difference, t(43) = − 0.431, p = 0.668. The mean difference in response times was − 0.476 s, with a 95% confidence interval ranging from − 2.700 to 1.748 s. These results suggest that there was no significant difference in response times between experts and novices—indicating that both groups took a similar amount of time to respond on a given trial.
+Experiment 2: fragment comparison
+In Experiment 1, participants could reliably identify missing sections of ridge detail in a fingerprint using the surrounding context of the print. Experts were also more accurate at identifying these missing fragments compared with novices. Since there was no overlapping local information between the fragments and the prints, these findings suggest that participants were using the surrounding visual context of the print to infer the missing local information. However, in this task, the fragments were extracted from the exact same image as the corresponding print. Since participants could mentally trace the ridges from the surrounding context to locate the target, above-chance performance could arise from processing local rather than global information. Experiment 2 addresses this limitation by testing whether experts and novices can use global information when local tracing is impossible.
+In practice, fingerprint examiners do not ‘match’ images of prints per se; they distinguish between different instances or impressions made by the same finger and those made by different fingers. Fingerprint impressions made by the same finger can vary due to factors such as surface structure, perspiration, contaminants on the skin, skin flexibility, and pressure and movement during impression-making. Likewise, fingerprint impressions made by different fingers can look quite similar, due to the use of computer algorithms to speed up the search for comparison prints in police databases. As such, fingerprint experts do not match images, they match different impressions made by the same finger.
+In Experiment 2, we tested whether participants could infer the identity of a fingerprint based solely on global information in a task where the corresponding fragments are taken from two different impressions of the same finger. Critically, these fragments were sampled from different local regions of the finger in each impression—such that they shared no overlapping features of friction ridge skin (see Fig. 3 for an example). Whereas participants in Experiment 1 inferred what fragment was missing given the surrounding visual context of a single impression, in Experiment 2 they needed to infer the surrounding visual context from the fragment of a different impression that was sampled from a different region of the finger. Mental tracing is impossible in this task for two reasons. First, the fragments come from different regions of the finger that share no overlapping ridge detail. Second, since the fragments are taken from different impressions at different times, local details can vary due to changes in pressure and other distortions during deposition.
+Fig. 3
+
+Full size image
+
+Fragment Comparison Task. The top panel displays fingerprints from all ten fingers of an individual (two hands, five fingers each). Circular patches highlighted in orange (target) and cyan (distractors) indicate potential sampling areas for fragments. Not depicted is that the probe and target fragments were always extracted from different impressions of the same finger (different tenprint cards), while distractors came from different fingers from different tenprint cards of the same individual. The bottom panel illustrates a single trial of the task. Participants were presented with a probe fragment (top) and asked to identify which of the four fragments below came from a different impression of the same finger. This task tests participants’ ability to discriminate fingerprints using global structural information without relying on specific overlapping minutiae
+Previous research has shown that fingerprint experts can discriminate same-source and different-source fingerprints with high accuracy (Tangen et al., 2011; Thompson et al., 2013a). In those studies, participants were able to compare overlapping features between two fingerprint impressions to decide if they were made by the same person or finger. In this current experiment, participants were given a small fragment of a fingerprint (132 × 132 pixels) and asked to identify which fragment—out of a lineup of four other fragments—came from the same finger. All but one of these four fragments were sampled from different regions of different fingers of the same individual. The corresponding fragment was sampled from a different impression and a different region of the same finger. We refer to this as the Fragment Comparison task.
+We examined whether people could discriminate between two types of fragments: those sampled from different regions of different impressions of the same finger, and those sampled from different regions of different impressions of different fingers. This task forces participants to rely on just a small piece of friction ridge skin to infer the global structure or style of a person’s fingerprint.
+
+Method
+
+Participants, design and procedure
+The same participants from Experiment 1—44 experts and 44 age- and gender-matched novices—completed the Fragment Comparison task in Experiment 2. The general procedure was identical to that of Experiment 1. Participants viewed an instructional video (see instructional video < https://youtu.be/HdFf2pzOR2Y >) before completing 48 trials of the Fragment Comparison task.
+On each trial, a probe fragment from a new print was presented in the center of the computer screen (see Fig. 3). The probe was presented along with four other fragments at the bottom of the screen. One of these four fragments came from the same finger as the probe (“target”). The probe and the target fragments were extracted from different parts of different prints left by the same finger. The other three fragments in the lineup were from different fingers of the same individual (“distractors”). The target fragment was randomly positioned among the fragment lineup on each trial, and participants were asked to select the corresponding fragment each time. As in Experiment 1, corrective feedback and a prompt to respond within 15 s were provided on each trial with extended response times.
+The distractors and targets were extracted from different fingers of the same person, and from the same part of the print on each trial. This procedure further increased the difficulty of the task—as the targets and distractors shared similarities based on the common visual structure present across an individual’s prints (e.g., see Searston & Tangen, 2017c). However, it also enabled us to isolate participants’ ability to identify individual fingers based on global image properties. We prepared trial sequences using different randomization seeds for each of the 44 expert-novice pairs, mirroring the same matched-pairs yoked sequence design as in Experiment 1. Each pair completed an identical trial sequence—ensuring they were perfectly matched on stimuli and order of presentation.
+Stimuli
+The materials for Experiment 2 were sourced from the NIST Special Database 300 ‘plain’ and ‘rolled’ sets (Fiumara, 1993). These sets include fingerprints taken from the same individuals at different times—encompassing 2 × fingerprints × 10 fingers from each donor. We selected four rolled prints and one plain print (or “slap”) from each of 200 donors, resulting in a total of 1,000 prints. The rolled prints were from four different fingers of the same individual donor, and the plain print was randomly chosen from one of these four fingers.
+From each print, we extracted two fragments: one from the top half and one from the bottom half of the finger. This process yielded 1,600 rolled fragments for targets and distractors and 400 plain fragments for probes. Each fragment was manually cropped to a standardized size of 132 × 132 pixels to ensure that targets and distractors were selected from similar areas of the prints without overlapping with the probe.
+The probe fragments were randomly chosen from either the top or bottom half of the plain prints. The four other fragments—including the target and three distractors—were sampled from the opposite part of the corresponding rolled prints from the same person. This method ensured that the probes were always taken from different parts of the finger than the target and distractor fragments. The friction ridge skin detailed in the probe fragment did not correspond with those in the target or distractors. Therefore, the probes and target fragments shared no specific minutiae in common. The question is whether the common global characteristics shared between the probe and the target fragments—such as general patterning, direction of ridge flow, ridge thickness, the individual’s general tendencies to apply more or less pressure—are sufficient for identifying prints left by the same finger.
+Hypotheses
+Building on the results of Experiment 1—where experts demonstrated superior ability to infer missing ridge details from fingerprints based on global image properties (e.g., ridge flow and patterning)—we hypothesized that in Experiment 2, both novices and experts would be able to identify matching fragments using similar global cues. However, we expected that experts would outperform novices due to their extensive experience with highly variable and impoverished latent impressions. Specifically, we predicted that novices would perform above chance, but experts would achieve significantly higher accuracy due to their exposure to fingerprint patterns and relationships between features.
+
+Results
+
+The data analysis plan and workflow was the same as Experiment 1, and the data and script are available at: https://osf.io/ndxpc.
+
+Proportion correct
+
+Experts relative to novices
+Expert fingerprint examiners demonstrated a higher proportion of correct responses (M = 0.358, SD = 0.093) compared to novices (M = 0.305, SD = 0.073; see Fig. 4). A paired t-test confirmed this difference, t(43) = 2.775, p = 0.008—indicating that experts performed significantly better than novices. The mean difference was 0.054, with a 95% confidence interval ranging from 0.015 to 0.092, suggesting a moderate effect size (Cohen’s d = 0.64).
+Fig. 4
+
+Full size image
+
+Proportion correct scores for expert and novice participants on the Fragment Comparison task. Each point represents an individual participant’s performance. Red diamonds and error bars indicate the mean proportion correct and standard deviation for each group. Purple lines connect matched expert-novice pairs. Experts are coded as purple and novices as yellow-green. The dashed line indicates chance performance
+Performance relative to chance
+As in Experiment 1, we conducted one-sample t-tests comparing the proportion of correct responses of both experts and novices against the chance level of 0.25 (corresponding to a 1 in 4 probability of guessing the correct fragment). Expert performance was significantly above chance, with a mean proportion correct of 0.358 (SD = 0.093), t(43) = 15.65, p < 0.001. The 95% confidence interval for expert performance was between 0.330 and 0.387. Similarly, novice performance was also significantly above chance, with a mean proportion correct of 0.305 (SD = 0.073), t(43) = 14.955, p < 0.001. The 95% confidence interval for novice performance was between 0.283 and 0.327. These results indicate large effect sizes for both experts (Cohen’s d = 2.36) and novices (Cohen’s d = 2.26) when compared to chance.
+Response times
+Response time data showed that experts had a mean response time of 8.34 s (SD = 4.59) on the Fragment Task, while novices had a mean response time of 8.17 s (SD = 3.75). A paired t-test comparing the response times between experts and novices revealed no significant difference, t(43) = 0.173, p = 0.864. The mean difference in response times was 0.167 s, with a 95% confidence interval ranging from − 1.785 to 2.119 s. These results suggest that there was no significant difference in response times between experts and novices—indicating that both groups took a similar amount of time to respond on a given trial.
+General discussion
+We conducted two experiments examining how fingerprint experts and novices use global visual information to make accurate inferences about missing details in fingerprints. Specifically, we aimed to determine whether experts, compared to novices, could more effectively use surrounding visual context to infer missing ridge detail in degraded or incomplete fingerprints. Our results show that while both groups can perform above chance, experts consistently outperform novices—demonstrating a heightened sensitivity to global image properties that enhances their ability to process incomplete or degraded prints.
+In Experiment 1, participants could reliably identify missing sections of ridge detail by using the surrounding context, with experts showing significantly higher accuracy than novices. This supports the idea that experts have developed a refined sensitivity to the overall structure and pattern of fingerprints through extensive experience. This refined ability to quickly glean the gist of a print provides a foundation for accurate inferences about missing details. Previous research supports this interpretation, as experts in various domains demonstrate an ability to leverage global visual information for accurate and rapid decision-making (Brennan et al., 2018; Nodine et al., 1999; Oliva & Torralba, 2006). This ability to integrate global information aligns with mechanisms of holistic processing described in the face recognition literature, where the spatial configuration of features is perceived as an integrated whole, facilitating rapid and accurate decisions (Belanova et al., 2021; Chua & Gauthier, 2020).
+Experiment 2 extended these findings by testing whether participants could discriminate fingerprint fragments sampled from different impressions of the same finger. Critically, these fragments were also sampled from different regions of the different impressions—such that they shared no overlapping local features of friction ridge skin, unlike a typical fingerprint matching task. Experts again outperformed novices, demonstrating their superior ability to use global image properties to draw inferences even when information is limited, and local minutiae are unavailable. This further supports the hypothesis that experts rely on a rich mental repository of fingerprint patterns, enabling them to build a global representation of a print that aids in accurate comparison decisions (Brooks, 1978; Medin & Schaffer, 1978).
+While performance was significantly above chance in both experiments, it was generally quite poor relative to other fingerprint matching experiments (e.g., Thompson, et al., 2013b). This outcome is not surprising given the challenging nature of the task—the fragments were small (132 × 132 pixels), and the distractors were highly similar to the target fragments, all sampled from different regions of the same individual’s fingerprints. However, the generally poor performance indicates that more information and time to conduct a detailed analysis of minutiae is also critical to making accurate comparison decisions (Robson et al., 2021). These findings align with the idea that fingerprint experts heavily rely on local or part-based processing, particularly when local minutiae provide diagnostic features (Vogelsang, Palmeri, & Busey, 2017). However, the persistence of expert-novice differences in the absence of local diagnostic information suggests that experts may be able to switch between global (holistic) and local (part-based) mechanisms depending on the visual context of the case. Much like scene and face recognition, holistic impressions of fingerprints may guide attention to key local features, enabling experts to balance efficiency and accuracy in their interpretation of visual evidence.
+In general, our findings complement previous research showing that perceptual expertise involves the ability to quickly and accurately process global visual information (Busey & Vanderkolk, 2005; Thompson & Tangen, 2014; Thompson et al., 2014). We also add to existing research on scene and face recognition by demonstrating that a capacity to extract global visual information can support accurate decision-making in a complex visual comparison task. Our findings show that this ability is not limited to natural scenes and faces but extends to the specialized expert domain of fingerprint examination—where examiners must often make decisions based on incomplete or degraded prints. This insight is relevant to a range of contexts where information is compromised, such as when radiologists detect abnormalities in low-resolution medical images (Boita et al., 2021), police identify suspects from blurry surveillance footage (Burton et al., 1999), or remote sensing experts interpret satellite imagery when images are affected by atmospheric interference or resolution limitations (Ahn et al., 2023). Future research may wish to explore the generality of our findings to such contexts.
+The current experiments also extend on prior studies showing that fingerprint experts can infer the identity of a print by comparing impressions of different fingers from the same person (Searston & Tangen, 2017c). Perceptual expertise in fingerprint examination appears not to rely solely on detecting and comparing local features (Hicklin et al., 2019; Robson et al., 2020, 2021), but also on information distributed across a print and between different prints. This idea is similar to other empirical findings suggesting that expertise in fingerprint examination rests partly on sensitivity to global or holistic information (Busey & Vanderkolk, 2005; Busey & Parada, 2009; Thompson & Tangen, 2014). For example, Thompson and Tangen (2014) showed that fingerprint experts can accurately match prints clouded in noise or prints presented only very briefly. A careful comparison of local features cannot explain these expert-novice differences.
+Moreover, our research suggests that while novices can perform above chance in these tasks, expertise substantially enhances the ability to use global visual information for accurate fingerprint comparison decisions. This highlights the importance of experience and extensive exposure to a wide variety of prints in developing the perceptual skills needed for expert performance (Searston & Tangen, 2017b, 2017c).
+While our findings provide insight into the perceptual mechanisms underlying expertise in fingerprint examination, they should not be taken as evidence that examiners rely on inferred details in operational settings. They should also not be used as a validation of expert performance under challenging casework conditions in forensic reporting or court testimony. Instead, these results highlight how developing a sensitivity to global image properties might support fingerprint comparison decisions under controlled conditions, contributing to our general understanding of perceptual expertise. Future research should examine how global and local processing work together in expert decision-making, and test training methods that develop both abilities in novice analysts (see Growns et al., 2022; Robson et al., 2022; Searston et al., 2017b for examples of effective training). Additionally, examining how experts integrate global and local information under different conditions could provide deeper insights into the cognitive mechanisms underlying fingerprint expertise (Robson et al., 2021).
+In conclusion, our study provides evidence that fingerprint expertise involves leveraging global visual information alongside local minutiae. Under controlled experimental conditions, experts demonstrated superior ability to leverage global properties of fingerprints—such as ridge flow patterns—to make accurate comparisons. This heightened sensitivity to global patterns may guide experts’ attention to relevant local features, enabling more efficient and accurate detailed analysis. Although these results advance our theoretical understanding of perceptual expertise, we emphasize that they should not necessarily be used to inform or validate operational fingerprint examination procedures. Rather, these findings further reveal the perceptual mechanisms that characterize expert performance in high-stakes visual comparison domains, from fingerprint examination to medical image interpretation. What emerges is a defining feature of perceptual expertise: the ability to rapidly process global visual information while maintaining precise attention to local detail.
+
+Availability of data and materials
+
+The data for each novice and expert participant, and the code used to produce our results and plots, are available on the Open Science Framework—with the exception of identifiable demographic information: https://osf.io/mw9ka. The preregistrations for Experiment 1 < https://osf.io/d2vqk > and Experiment 2 < https://osf.io/f9vkc > are also available on the Open Science Framework. We do not have permission to share the fingerprint materials used in these experiments; however, a copy of the complete original set can be requested at: https://www.nist.gov/itl/iad/image-group/nist-special-database-300.
+
+References
+
+Ahn, D., Yang, J., Cha, M., et al. (2023). A human-machine collaborative approach measures economic development using satellite imagery. Nature Communications, 14, 6811. https://doi.org/10.1038/s41467-023-42122-8
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Belanova, E., Davis, J. P., & Thompson, T. (2021). The part-whole effect in super-recognisers and typical-range-ability controls. Vision Research, 187, 75–84. https://doi.org/10.1016/j.visres.2021.06.004
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Boita, J., van Engen, R. E., Mackenzie, A., et al. (2021). How does image quality affect radiologists’ perceived ability for image interpretation and lesion detection in digital mammography? European Radiology, 31, 5335–5343. https://doi.org/10.1007/s00330-020-07679-8
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Brady, T. F., Störmer, V. S., & Alvarez, G. A. (2016). Working memory is not fixed-capacity: More active storage capacity for real-world objects than for simple stimuli. Proceedings of the National Academy of Sciences, 113(27), 7459–7464. https://doi.org/10.1073/pnas.1520027113
+Article 
+
+ Google Scholar 
+
+Brennan, P. C., Gandomkar, Z., Ekpo, E. U., Tapia, K., Trieu, P. D., Lewis, S. J., & Evans, K. K. (2018). Radiologists can detect the ‘gist’ of breast cancer before any overt signs of cancer appear. Scientific Reports, 8(1), 1–12. https://doi.org/10.1038/s41598-018-26100-5
+Article 
+
+ Google Scholar 
+
+Brooks, L. R. (1978). Nonanalytic concept formation and memory for instances. In E. Rosch & B. B. Lloyd (Eds.), Cognition and categorization (pp. 3–170). Lawrence Erlbaum Associates.
+
+ Google Scholar 
+
+Burton, A. M., Wilson, S., Cowan, M., & Bruce, V. (1999). Face recognition in poor-quality video: Evidence from security surveillance. Psychological Science, 10(3), 243–248. https://doi.org/10.1111/1467-9280.00144
+Article 
+
+ Google Scholar 
+
+Busey, T. A., & Parada, F. J. (2010). The nature of expertise in fingerprint examiners. Psychonomic Bulletin & Review, 17, 155–160. https://doi.org/10.3758/PBR.17.2.155
+Article 
+
+ Google Scholar 
+
+Busey, T. A., & Vanderkolk, J. R. (2005). Behavioral and electrophysiological evidence for configural processing in fingerprint experts. Vision Research, 45(4), 431–448. https://doi.org/10.1016/j.visres.2004.08.021
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Busey, T., Yu, C., Wyatte, D., Vanderkolk, J., Parada, F., & Akavipat, R. (2011). Consistency and variability among latent print examiners as revealed by eye tracking methodologies. Journal of Forensic Identification, 61(1), 60–91.
+
+ Google Scholar 
+
+Chin-Parker, S., & Ross, B. H. (2004). Diagnosticity and prototypicality in category learning: A comparison of inference learning and classification learning. Journal of Experimental Psychology: Learning, Memory, and Cognition, 30(1), 216. https://doi.org/10.1037/0278-7393.30.1.216
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Chua, K. W., & Gauthier, I. (2020). Domain-specific experience determines individual differences in holistic processing. Journal of Experimental Psychology. General, 149(1), 31–41. https://doi.org/10.1037/xge0000628
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Corbett, B. J., Tangen, J. M., Searston, R. A., & Thompson, M. B. (2024). The effect of fingerprint expertise on visual short-term memory. Cognitive Research: Principles and Implications, 9(1), 14.
+PubMed 
+
+ Google Scholar 
+
+Dror, I. E., & Mnookin, J. L. (2010). The use of technology in human expert domains: Challenges and risks arising from the use of automated fingerprint identification systems in forensic science. Law, Probability and Risk, 9(1), 47–67. https://doi.org/10.1093/lpr/mgp031
+Article 
+
+ Google Scholar 
+
+Dror, I. E., Thompson, W. C., Meissner, C. A., Kornfield, I., Krane, D., Saks, M., & Risinger, M. (2015). Context management toolbox: A linear sequential unmasking (LSU) approach for minimizing cognitive bias in forensic decision making. Journal of Forensic Sciences, 60(4), 1111–1112.
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Fiumara, G., Flanagan, P., Grantham, J., Bandini, B., Ko, K., & Libert, J. (1993). NIST special database 300 uncompressed plain and rolled images from fingerprint cards. National Institute of Standards and Technology. https://doi.org/10.6028/NIST.TN.1993
+Article 
+
+ Google Scholar 
+
+Growns, B., Mattijssen, E. J. A. T., Salerno, J. M., Schweitzer, N. J., Cole, S. A., & Martire, K. A. (2023). Finding the perfect match: Fingerprint expertise facilitates statistical learning and visual comparison decision-making. Journal of Experimental Psychology: Applied, 29(2), 386–397.
+PubMed 
+
+ Google Scholar 
+
+Growns, B., Towler, A., Dunn, J. D., Salerno, J. M., Schweitzer, N. J., & Dror, I. E. (2022). Statistical feature training improves fingerprint-matching accuracy in novices and professional fingerprint examiners. Cognitive Research: Principles and Implications, 7(1), 60.
+PubMed 
+
+ Google Scholar 
+
+Hicklin, R. A., Ulery, B. T., Busey, T. A., Roberts, M. A., & Buscaglia, J. (2019). Gaze behavior and cognitive states during fingerprint target group localization. Cognitive Research: Principles and Implications, 4, 1–20. https://doi.org/10.1037/0278-7393.30.1.216
+Article 
+
+ Google Scholar 
+
+Jones, E. L., & Ross, B. H. (2011). Classification versus inference learning contrasted with real-world categories. Memory & Cognition, 39, 764–777. https://doi.org/10.3758/s13421-010-0058-8
+Article 
+
+ Google Scholar 
+
+Kellman, P. J., & Garrigan, P. (2009). Perceptual learning and human expertise. Physics of Life Reviews, 6(2), 53–84. https://doi.org/10.1016/j.plrev.2008.12.001
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Kukucka, J., & Dror, I. E. (2023). Human factors in forensic science: Psychological causes of bias and error. In D. DeMatteo & K. C. Scherr (Eds.), The Oxford handbook of psychology and law (pp. 621–642). Oxford University Press. https://doi.org/10.1093/oxfordhb/9780197649138.013.36
+Chapter 
+
+ Google Scholar 
+
+Leong, B. Q. Z., Estudillo, A. J., & Hussain Ismail, A. M. (2023). Holistic and featural processing’s link to face recognition varies by individual and task. Scientific Reports, 13, 16869. https://doi.org/10.1038/s41598-023-44164-w
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Medin, D. L., & Schaffer, M. M. (1978). Context theory of classification learning. Psychological Review, 85(3), 207–238. https://doi.org/10.1037/0033-295X.85.3.207
+Article 
+
+ Google Scholar 
+
+Navon, D. (1977). Forest before trees: The precedence of global features in visual perception. Cognitive Psychology, 9(3), 353–383. https://doi.org/10.1016/0010-0285(77)90012-3
+Article 
+
+ Google Scholar 
+
+Nodine, C. F., Kundel, H. L., Mello-Thoms, C., Weinstein, S. P., Orel, S. G., Sullivan, D. C., & Conant, E. F. (1999). How experience and training influence mammography expertise. Academic Radiology, 6(10), 575–585. https://doi.org/10.1016/s1076-6332(99)80252-9
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Oliva, A., & Torralba, A. (2006). Building the gist of a scene: The role of global image features in recognition. Progress in Brain Research, 155, 23–36. https://doi.org/10.1016/S0079-6123(06)55002-2
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Rezlescu, C., Susilo, T., Wilmer, J. B., & Caramazza, A. (2017). The inversion, part-whole, and composite effects reflect distinct perceptual mechanisms with varied relationships to face recognition. Journal of Experimental Psychology: Human Perception and Performance, 43(12), 1961–1973. https://doi.org/10.1037/xhp0000400
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Richler, J. J., & Palmeri, T. J. (2014). Visual category learning. Wiley Interdisciplinary Reviews: Cognitive Science, 5(1), 75–94. https://doi.org/10.1002/wcs.1268
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Robson, S. G., Searston, R. A., Edmond, G., McCarthy, D. J., & Tangen, J. M. (2020). An expert–novice comparison of feature choice. Applied Cognitive Psychology, 34(5), 984–995. https://doi.org/10.1002/acp.3676
+Article 
+
+ Google Scholar 
+
+Robson, S. G., Searston, R. A., Thompson, M. B., & Tangen, J. M. (2024). A guide to measuring expert performance in forensic pattern matching. Behavior Research Methods, 56(3), 6223–6247. https://doi.org/10.3758/s13428-024-02354-y
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Robson, S. G., Tangen, J. M., & Searston, R. A. (2021). The effect of expertise, target usefulness and image structure on visual search. Cognitive Research: Principles and Implications, 6(1), 1–19. https://doi.org/10.1186/s41235-021-00282-5
+Article 
+
+ Google Scholar 
+
+Robson, S. G., Tangen, J. M., & Searston, R. A. (2022). Specific versus varied practice in perceptual expertise training. Journal of Experimental Psychology: Human Perception and Performance, 48(12), 1336. https://doi.org/10.1037/xhp0001057
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Searston, R. A., & Tangen, J. M. (2017a). Expertise with unfamiliar objects is flexible to changes in task but not changes in class. PLoS ONE, 12(6), e0178403. https://doi.org/10.1371/journal.pone.0178403
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Searston, R. A., & Tangen, J. M. (2017b). The emergence of perceptual expertise with fingerprints over time. Journal of Applied Research in Memory and Cognition, 6(4), 442–451. https://doi.org/10.1016/j.jarmac.2017.08.006
+Article 
+
+ Google Scholar 
+
+Searston, R. A., & Tangen, J. M. (2017c). The style of a stranger: Identification expertise generalizes to coarser level categories. Psychonomic Bulletin & Review, 24, 1324–1329. https://doi.org/10.3758/s13423-016-1211-6
+Article 
+
+ Google Scholar 
+
+Searston, R. A., Thompson, M. B., Vokey, J. R., French, L. A., & Tangen, J. M. (2019). How low can you go? Detecting style in extremely low resolution images. Journal of Experimental Psychology: Human Perception and Performance, 45(5), 573–584. https://doi.org/10.1037/xhp0000628
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Tanaka, J. W., & Curran, T. (2001). A neural basis for expert object recognition. Psychological Science, 12(1), 43–47. https://doi.org/10.1111/1467-9280.00308
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Tangen, J. M., Kent, K. M., & Searston, R. A. (2020). Collective intelligence in fingerprint analysis. Cognitive Research: Principles and Implications, 5, 1–7. https://doi.org/10.1186/s41235-020-00223-8
+Article 
+
+ Google Scholar 
+
+Tangen, J. M., Thompson, M. B., & McCarthy, D. J. (2011). Identifying fingerprint expertise. Psychological Science, 22(8), 995–997. https://doi.org/10.1177/0956797611414729
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Thompson, M. B., & Tangen, J. M. (2014). The nature of expertise in fingerprint matching: Experts can do a lot with a little. PLoS ONE, 9(12), e114759. https://doi.org/10.1371/journal.pone.0114759
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Thompson, M. B., Tangen, J. M., & McCarthy, D. J. (2013). Human matching performance of genuine crime scene latent fingerprints. Law and Human Behavior, 38(1), 84–93. https://doi.org/10.1037/lhb0000051
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Thompson, M. B., Tangen, J. M., & McCarthy, D. J. (2013). Expertise in fingerprint identification. Journal of Forensic Sciences, 58(6), 1519–1530. https://doi.org/10.1111/1556-4029.12203
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Thompson, M. B., Tangen, J. M., & Searston, R. A. (2014). Understanding expertise and non-analytic cognition in fingerprint discriminations made by humans. Frontiers in Psychology, 5, 737. https://doi.org/10.3389/fpsyg.2014.00737
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Torralba, A. (2009). How many pixels make an image? Visual Neuroscience, 26, 123–131. https://doi.org/10.1017/S0952523808080930
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Ulery, B. T., Hicklin, R. A., Buscaglia, J., & Roberts, M. A. (2011). Accuracy and reliability of forensic latent fingerprint decisions. Proceedings of the National Academy of Sciences, 108(19), 7733–7738.
+Article 
+
+ Google Scholar 
+
+Vogelsang, D. A., Palmeri, T. J., & Busey, T. A. (2017). Holistic processing of fingerprints by expert forensic examiners. Cognitive Research: Principles and Implications, 2(1), 10. https://doi.org/10.1186/s41235-017-0051-x
+Article 
+
+ Google Scholar 
+
+Williams, A. M., Ward, P., Knowles, J. M., & Smeeton, N. J. (2002). Anticipation skill in a real-world task: Measurement, training, and transfer in tennis. Journal of Experimental Psychology: Applied, 8(4), 259–270. https://doi.org/10.1037/1076-898X.8.4.259
+Article 
+ PubMed 
+
+ Google Scholar 
+
+Wolfe, J. M., & Kuzmova, Y. I. (2011). How many pixels make a memory? Picture memory for small pictures. Psychonomic Bulletin & Review, 18(3), 469–475. https://doi.org/10.3758/s13423-011-0075-z
+Article 
+
+ Google Scholar 
+
+Wolfe, J. M., Võ, M.L.-H., Evans, K. K., & Greene, M. R. (2011). Visual search in scenes involves selective and nonselective pathways. Trends in Cognitive Sciences, 15(2), 77–84. https://doi.org/10.1016/j.tics.2010.12.001
+Article 
+ PubMed 
+ PubMed Central 
+
+ Google Scholar 
+
+Download references
+
+Acknowledgements
+
+We would like to acknowledge the fingerprint examiners in Australia who contributed their time to participate in this research. Special thanks go to Eden Clothier, Amy Cramb, Madeleine Graham, and Chloe Smith for collecting novice data and to Brooklyn Corbett for assistance with data collection from experts. Additional thanks go to Gary Edmond and Kevin Eva for their roles in obtaining funding. Finally, we appreciate the collaboration from partners across the country, who contributed ideas and support, and made this research possible.
+
+Funding
+
+This research was supported by Grant No. LP170100086 from the Australian Research Council (ARC) to Jason Tangen, Rachel Searston, and Matthew Thompson. This research was also supported by Grant No. IE230100380 from the Australian Research Council (ARC) to Rachel Searston.
+
+Author information
+
+Authors and Affiliations
+
+School of Psychology, The University of Adelaide, Adelaide, Australia
+Rachel A. Searston
+
+School of Psychology, Murdoch University, Perth, Australia
+Matthew B. Thompson
+
+Centre for Biosecurity and One Health, Harry Butler Institute, Murdoch University, Perth, Australia
+Matthew B. Thompson
+
+School of Psychology, The University of New South Wales, Sydney, Australia
+Samuel G. Robson
+
+School of Psychology, The University of Queensland, Brisbane, Australia
+Jason M. Tangen
+Authors
+Rachel A. Searston
+
+View author publications
+
+Search author on:PubMed Google Scholar
+Matthew B. Thompson
+
+View author publications
+
+Search author on:PubMed Google Scholar
+Samuel G. Robson
+
+View author publications
+
+Search author on:PubMed Google Scholar
+Jason M. Tangen
+
+View author publications
+
+Search author on:PubMed Google Scholar
+Contributions
+In line with the CRediT taxonomy, RAS contributed to all aspects of the project: conceptualization, data curation, formal analysis, funding acquisition, investigation, methodology, project administration, resources, software, supervision, validation, visualization, writing, and editing. JMT contributed to the conceptualization, data curation, formal analysis, funding acquisition, investigation, project administration, resources, software, supervision, validation, writing, and editing. MBT contributed to the funding acquisition, investigation, project administration, resources, supervision, validation, writing, and editing. SGR contributed to the investigation, validation, writing, and editing. Large language models were used to aid clarity and expression.
+Corresponding author
+Correspondence to
+ Rachel A. Searston.
+
+Ethics declarations
+
+Ethics approval and consent to participate
+
+This study was cleared in accordance with the ethical review processes of The University of Queensland and within the guidelines of the National Statement on Ethical Conduct in Human Research (Approval Number: 2018001369).
+
+Consent for publication
+
+Not applicable.
+
+Competing interests
+
+The authors declare that they have no conflicts of interest with respect to their authorship or the publication of this article.
+
+Additional information
+
+Publisher's Note
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+Rights and permissions
+
+Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article's Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article's Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+Reprints and permissions
+
+About this article
+
+Cite this article
+Searston, R.A., Thompson, M.B., Robson, S.G. et al. Beyond minutiae: inferring missing details from global structure in fingerprints.
+ Cogn. Research 10, 3 (2025). https://doi.org/10.1186/s41235-025-00610-z
+Download citation
+
+Received: 04 September 2024
+
+Accepted: 07 January 2025
+
+Published: 04 February 2025
+
+Version of record: 04 February 2025
+
+DOI: https://doi.org/10.1186/s41235-025-00610-z
+
+Share this article
+Anyone you share the following link with will be able to read this content:Get shareable link
+
+Sorry, a shareable link is not currently available for this article.
+
+Copy shareable link to clipboard
+
+ Provided by the Springer Nature SharedIt content-sharing initiative
+
+Keywords
+Natural image perception
+Fingerprints
+Forensic science
+Expertise
+Perceptual expertise
+Visual inference
+Fingerprint examination
+Perceptual expertise
+Forensic science
+Gist perception
+Scene-based recognition
+
+Profiles
+
+ Samuel G. Robson
+
+ View author profile
+
+Advertisement

@@ -1,0 +1,1388 @@
+DOI: 10.1186/s41235-025-00670-1
+Journal: Cognitive Research: Principles and Implications
+Title: Suspect identification accuracy from lineups, in the lab and in the field
+License: CC BY (see the article)
+
+pmcCogn Res Princ ImplicCogn Res Princ Implic3474cogresprinimp101697632Cognitive Research: Principles and Implications2365-7464SpringerPMC12449283PMC12449283.112449283124492834097108110.1186/s41235-025-00670-16701Review Article
+
+## Suspect identification accuracy from lineups, in the lab and in the fieldhttp://orcid.org/0000-0001-6282-5479WixtedJohn T.jwixted@ucsd.edu1MickesLaura21https://ror.org/0168r3w48grid.266100.30000 0001 2107 4242Department of Psychology, University of California, San Diego, La Jolla, USA 2https://ror.org/0524sp257grid.5337.20000 0004 1936 7603School of Psychological Science, University of Bristol, Bristol, UK 19920251220251048037460532025392025190920252109202522092025© The Author(s) 20252025https://creativecommons.org/licenses/by/4.0/Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article's Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article's Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.A 2016 field study conducted in collaboration with the Houston Police Department reported that simultaneous lineups were diagnostically superior to sequential lineups, that confidence was strongly predictive of accuracy, and that high-confidence suspect identifications were highly reliable. The study also estimated that most lineups (65%) contained an innocent suspect. Because the innocence or guilt of a suspect in a real police lineup is unknown, however, these conclusions could not be based on direct computations from target-present and target-absent lineups. Instead, they were parameter estimates from a signal detection model fit to the data. A recently published mock-crime laboratory study mirrored key methodological details of the Houston field study, allowing for similar analyses based on direct computations. Here, we compare the results of the two studies and find that they yield similar conclusions. In addition, new model-based analyses of the Houston field data weigh against recent concerns that unfair lineups and other potential biasing factors may have compromised the original model-based estimates. Finally, the lab and field data agree that when encoding conditions are poor (e.g., long viewing distance), witnesses make far fewer high-confidence identifications, but the few witnesses who do express high confidence maintain a high level of accuracy. These findings are consistent with likelihood ratio theories of recognition memory and reinforce a growing consensus that, as encoding conditions become degraded, high-confidence identifications become increasingly rare but are still highly diagnostic. Whether this conclusion holds when conditions are degraded in the extreme is unresolved.
+pmc-status-qastatus0pmc-status-liveyespmc-status-embargonopmc-status-releasedyespmc-prop-open-accessyespmc-prop-olfnopmc-prop-manuscriptnopmc-prop-legally-suppressednopmc-prop-has-pdfyespmc-prop-has-supplementnopmc-prop-pdf-onlynopmc-prop-suppress-copyrightnopmc-prop-is-real-versionnopmc-prop-is-scanned-articlenopmc-prop-preprintnopmc-prop-in-epmcyespmc-license-refCC BYissue-copyright-statement© The Psychonomic Society 2025Photo lineups have long been recommended for use in police investigations (Wells et al., 1998, 2020). When conducted in accordance with science-based recommendations, a “pristine” lineup consists of one suspect―someone who the police have independent reason to believe may have committed the crime―and five or more physically similar fillers, blindly administered along with instructions indicating that the perpetrator may or may not be in the lineup. In addition, a witness’s memory of a suspect should be tested only once (Wells et al., 2020; Wixted et al., 2021). To understand identification accuracy when eyewitness memory is initially tested using pristine lineups, researchers have relied on both mock-crime lab studies and real-world field studies.
+Each type of study has its advantages and disadvantages. A key advantage of a lab study is that it is known whether the suspect in the lineup is innocent or guilty. This makes it possible to directly compute an important measure known as suspect identification (ID) accuracy, which is the proportion of suspect IDs that land on the guilty suspect. In the simplest case, where half the lineups contain an innocent suspect and half contain a guilty suspect (equal base rates), \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\text{Suspect ID Accuracy}=\frac{\text{Number of Guilty Suspect IDs}}{\text{Number of Innocent and Guilty Suspect IDs}}$$\end{document}Suspect ID Accuracy=Number of Guilty Suspect IDsNumber of Innocent and Guilty Suspect IDs. This is simply the Bayesian posterior probability of guilt, given that a suspect ID occurred. That is, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\text{Suspect ID Accuracy}=P\left(\text{Guilty Suspect }|\text{ Suspect ID}\right).$$\end{document}Suspect ID Accuracy=PGuilty Suspect|Suspect ID. Unlike other lineup accuracy measures sometimes reported (e.g., calibration), this is a formally defensible measure because it directly corresponds to a posterior probability derived from Bayes’ rule. Suspect ID accuracy can be computed separately as a function of confidence―a method known as confidence-accuracy characteristic (CAC) analysis (Mickes, 2015)―to gauge the predictive utility of confidence in a way that maximizes both its theoretical and applied relevance.
+However, a widely appreciated disadvantage of most lab studies is that the participants are usually well aware that it is all make-believe. Nevertheless, lab-based studies generally strive to make the participant’s experience as realistic as possible to enhance ecological validity. Using this lab-based approach, a considerable body of research indicates that confidence is predictive of suspect ID accuracy when pristine lineups are used, with high-confidence suspect IDs often exceeding 95% correct (Wixted & Wells, 2017).
+The opposite advantages and disadvantages apply to a real-world field study. In a field study, the main advantage is that the identifications are made by actual eyewitnesses tested by the police as part of a real criminal investigation (i.e., it is not make-believe). The main disadvantage is that it is not known whether the suspect in the lineup is innocent or guilty, which makes it impossible to directly compute suspect ID accuracy. To overcome this limitation, Wixted et al. (2016) fit a signal detection model to the Houston Police Department (HPD) field study data (Wells, 2014). Doing so amounted to a theory-based CAC analysis because the best-fitting model provided estimates of suspect ID accuracy separately for each level of confidence. Although these estimates are valid only to the extent that the assumptions of the fitted model are accurate, the confidence-accuracy relationship in the HPD field study (Wixted et al., 2016) was comparable to the confidence-accuracy relationship often found in lab studies (Wixted & Wells, 2017; Wixted et al., 2015).
+To evaluate the validity of the theory-based estimates in the HPD field study, one could design a laboratory experiment that mirrors the field study's methodology and then compare the results of the two studies. To the extent that the model-based estimates of suspect ID accuracy from the field study correspond to the directly computed measures of suspect ID accuracy from the similar lab study, it would lend credibility to both approaches. Recently, Ayala et al. (2025) conducted a large-scale lab study (N = 6230) that was similar in many ways to the HPD field study. The main purpose of their study was to investigate how the language used by witnesses to justify their identifications could be used by outside observers to distinguish between accurate and inaccurate identification decisions. Here, we analyze their data with a different purpose in mind, namely, to assess the validity of the model-based estimates from the HPD field study.1
+The methodology used by Ayala et al. (2025) was designed to enhance generalizability to the real world. For example, because both simultaneous and sequential lineups are often used by the police, both presentation formats were used in their study. In the lab, the sequential procedure often terminates the first time a face is identified (Lindsay & Wells, 1985; Steblay et al., 2011), but the police typically present all of the faces, whether or not someone was identified earlier in the sequence. This is why no stopping rule was used in the Ayala et al. lab study. In addition, the lineups were effectively administered in a blind manner (because the study was conducted online), the fillers were description-matched, the suspects and fillers were strangers to the participants, and recommended lineup instructions were used (indicating that the perpetrator may or may not be in the lineup). Ayala et al. also created variability in memory strength across witnesses (an inevitable feature of any field study) by using five simulated viewing distances during encoding (10, 60, 110, 160, or 210 feet). Finally, for each lineup decision, an immediate confidence rating was collected using a 100-point scale.
+In short, Ayala et al. (2025) conducted a high-quality large-N lab study that happened to share a number of important features with the HPD field study (N = 348). For example, similar to the Ayala et al. lab study, the HPD field study also involved the blind administration of both simultaneous and sequential lineups, the sequential lineups also did not use a stopping rule, the suspects and fillers were also strangers to the witnesses, the fillers were also description-matched, and recommended lineup instructions were also used. In addition, the witnesses were naturally exposed to a wide variety of encoding conditions. Finally, for each lineup decision, a confidence rating was immediately collected using a 3-point scale: “weak tentative” (low confidence), “strong tentative” (medium confidence), and “positive” (high confidence).
+The HPD field study addressed multiple issues that are of interest to the field of eyewitness identification, including (1) the diagnostic accuracy of simultaneous vs. sequential lineups, (2) the relationship between confidence and accuracy, (3) the base rate of lineups containing a guilty suspect, and (4) the impact of suboptimal estimator variables (Wells, 1978). The latter issue is timely in light of a growing number of articles suggesting that high-confidence suspect ID accuracy might be substantially reduced when the encoding conditions are poor (Davis & Peterson, 2022; Giacona et al., 2021; Lockamyeir et al., 2020; Moore et al., 2024; Sauer et al., 2019). Given their methodological similarities, in what follows, we consider whether suspect ID accuracy measures from the Ayala et al. (2025) lab study―now directly computed based on identifications made from target-absent (TA) and target-present (TP) lineups―correspond to the model-based estimates from the HPD field study.
+
+## Simultaneous vs. sequential lineups
+The question of how well eyewitnesses can distinguish between innocent and guilty suspects (i.e., discriminability) in simultaneous versus sequential lineups has been investigated ever since the sequential lineup was first proposed (Lindsay & Wells, 1985). Discriminability is a form of accuracy distinct from the Bayesian posterior probability that a given ID is correct (as in CAC analysis), and it is ideally measured using receiver operating characteristic (ROC) analysis (Wixted & Mickes, 2012).
+For many years, non-ROC measures appeared to suggest a sequential superiority effect (see Steblay et al., 2011, for a review). However, the first ROC-based investigation of diagnostic accuracy in these two lineup formats, conducted by Mickes et al. (2012) in a lab study, unexpectedly found evidence of a simultaneous advantage. A simultaneous advantage in discriminability is not always observed in lab studies (e.g., Kaesler et al., 2020), but whenever a significant difference has been observed, it has favored the simultaneous procedure (e.g., Dobolyi & Dodson, 2013; see Mickes & Wixted, 2024, for a review). To estimate discriminability in the HPD field study, Wixted et al. (2016) fit a signal detection model to the data shown in Table 1.
+Table 1Frequency counts for simultaneous and sequential lineups from the HPD field study (Wixted et al., 2016)
+ConfidenceSimultaneous lineupSequential lineupSIDFIDNo IDSIDFIDNo IDLow624–930–Medium1315–1518–High499–228–None––71––59SID = suspect identification; FID = filler identification; No ID = no-identification (i.e., lineup rejection). An em dash indicates that the response type was not applicable at that confidence level
+
+For this analysis, they used the most straightforward signal detection model for lineups―the Independent Observations model (Fig. 1). In the simplest version of the model, the standard deviation (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma$$\end{document}σ) for the innocent-suspect/filler distribution is assumed to be equal to that of the guilty suspect distribution. In TP lineups, the mean of the guilty suspect distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG) is higher than the mean of the filler distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TP}}$$\end{document}μFTP). In TA lineups, the mean of the innocent suspect distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI) is equal to the mean of the filler distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA), which means that the innocent suspect is, effectively, just another filler (i.e., just another description-matched face that does not match the witness’s memory of the perpetrator). A standard theoretical measure of discriminability is \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′. Within lineups, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TP}=\frac{{\mu }_{G}-{\mu }_{{F}_{TP}}}{\sigma }$$\end{document}d′TP=μG-μFTPσ and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TA}=\frac{{\mu }_{I}-{\mu }_{{F}_{TA}}}{\sigma }$$\end{document}d′TA=μI-μFTAσ. The mathematical details describing the derivation of the likelihood function for this model (needed to fit the model to empirical data) are described in Wixted et al. (2018).Fig. 1Basic signal detection model for lineups
+
+The memory signals for fillers in both TP and TA lineups and the innocent suspect in TA lineups are assumed to be drawn from the same distribution, so this model can be more simply represented as two distributions (innocent suspects and fillers vs. guilty suspects), with confidence criteria now added to illustrate the different levels of confidence made for positive IDs (Fig. 2). The mean of the distribution for innocent suspects and fillers (i.e., for \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TP}}$$\end{document}μFTP in Fig. 1) is set to 0, and the mean of the guilty suspect distribution (i.e., \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG in Fig. 1) is placed two \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma$$\end{document}σ higher than that (i.e., \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}=2\sigma$$\end{document}μG=2σ). Thus, in the model depicted here, the ability to distinguish innocent from guilty suspects is \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=\frac{{\mu }_{G}-{\mu }_{I}}{\sigma }=2$$\end{document}d′=μG-μIσ=2.Fig. 2Basic signal detection model for lineups on one axis and with confidence criteria. Note. The mean of the guilty suspect distribution is two standard deviations (i.e., two \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma$$\end{document}σ) above the mean of the innocent suspect distribution (i.e., \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}=2\sigma$$\end{document}μG=2σ and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}=0$$\end{document}μI=0). The confidence criterion for making an identification (ID) to the MAX face (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow) is placed one \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma$$\end{document}σ above the mean of the innocent-suspect/filler distribution. The confidence criteria for making an ID to the MAX face with low, medium, or high confidence are denoted \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Med}$$\end{document}cMed, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh, respectively
+
+The model assumes that the witness’s decision is based on the face in the lineup that generates the strongest (i.e., MAX) memory match signal. If the strength of the MAX face exceeds the decision criterion (the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow criterion in Fig. 2), that face will be identified with some degree of confidence. Confidence in the ID is determined by the highest confidence criterion the memory-match signal exceeds (e.g., if its strength exceeds the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Med}$$\end{document}cMed criterion but not the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh criterion, the face is identified with medium confidence). If the strength of even the MAX face does not exceed the lowest decision criterion (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow), the lineup is rejected. We used this model to fit data from both simultaneous and sequential lineups. This model makes sense even for sequential lineups because, in both the HPD field study and the Ayala et al. (2025) lab study, a no stopping rule was used. Thus, witnesses could always base their decision on the MAX face, even if they had identified a less familiar face earlier in the lineup. When a stopping rule is used, however, a different and more complex model is needed (see, for example, Kaesler et al., 2020; Kellen & McAdoo, 2022; Wilson et al., 2019).
+This model fit the HPD field data shown in Table 1 well, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }^{2}(6)=3.29$$\end{document}χ2(6)=3.29, and the maximum-likelihood parameter estimates are shown in Table 2. A base-rate parameter (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\pi$$\end{document}π) was needed for this because field data are aggregated over TA and TP lineups. Thus, the model needs to estimate the proportion of each lineup type. This estimate came to 35% (i.e., \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\pi =0.35$$\end{document}π=0.35), which means that an estimated 65% of the suspects in the HPD lineups were innocent. Constraining \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\pi$$\end{document}π to 0.50 (i.e., equal base rates) significantly worsened the fit, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }^{2}\left(1\right)=6.90, p<.01$$\end{document}χ21=6.90,p<.01. The fact that the model converges on a unique estimate of this parameter is remarkable and, to say the least, counterintuitive.2 We consider this base rate estimate in more detail later.
+Table 2Maximum-likelihood parameter estimates obtained from fitting the model depicted in Figs. 1 and 2 to the HPD field data
+FormatµGcLowcMedcHighπSIM2.931.271.732.280.35SEQ2.031.271.732.280.35The criterion (c) and base-rate (π) parameters (but not the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG parameter) were constrained to be equal across lineup formats; their identical values are repeated for clarity
+
+In the model we fit to the data, the mean of the guilty suspect distribution, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG (Fig. 1), is equal to discriminability, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′, because \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=\frac{{\mu }_{G}-{\mu }_{I}}{\sigma }$$\end{document}d′=μG-μIσ. Thus, with \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma$$\end{document}σ defined to equal 0 and 1 respectively, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}={\mu }_{G}$$\end{document}d′=μG. As shown in Table 2, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}$$\end{document}d′ in the HPD field data was estimated to be significantly higher for simultaneous lineups (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=2.93$$\end{document}d′=2.93) compared to sequential lineups (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=2.03$$\end{document}d′=2.03), \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }^{2}\left(1\right)=5.01, p= 0.025$$\end{document}χ21=5.01,p=0.025. Theoretically, a larger \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ means that the memory signals generated by guilty suspects across TP lineups overlap to a lesser degree with the memory signals generated by innocent suspects across TA lineups.
+With regard to the confidence criteria, the estimates for \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low},{c}_{Med},$$\end{document}cLow,cMed, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh were nearly identical for the simultaneous and sequential formats, so they were constrained to be equal across lineup formats without significantly worsening the fit. An important implication of this confidence-criterion equivalence is that the estimated false alarm rates (i.e., the rate of innocent suspect IDs from TA lineups) did not differ across lineup conditions. This outcome contrasts with a longstanding idea that sequential lineups reduce the false alarm rate compared to simultaneous lineups (e.g., Steblay et al., 2011).
+We next fit this model to the Ayala et al. (2025) lab results, with the data pooled over the five viewing distance conditions, estimating the following parameters using maximum likelihood estimation: \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G},{c}_{Low},{c}_{Med},$$\end{document}μG,cLow,cMed, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh (4 parameters per lineup format). No base-rate parameter was needed this time because the lab data are not aggregated over TP and TA lineups. The data from their study are shown in Table 3, separately for TP and TA lineups.
+Table 3Frequency counts for simultaneous and sequential lineups from Ayala et al. (2025)
+ConfidenceSimultaneous lineupSequential lineupTPTATPTASIDFIDNo IDSIDFIDNo IDSIDFIDNo IDSIDFIDNo IDLow262151–65323–328225–54268–Medium21943–20100–337109–26132–High41417–943–51963–1469–None––284––823––539––774SID = suspect identification; FID = filler identification; No ID = no-identification response. Low = confidence ratings of 0–60, Medium = confidence ratings of 70–80, and High = confidence ratings of 90–100. Confidence ratings for No IDs were available, but we collapsed over them because no such ratings were available in the HPD field study. There was no designated innocent suspect in target-absent lineups, so 1/6 of target-absent filler IDs were treated as innocent suspect IDs and 5/6 as filler IDs (the same approach was used to perform the CAC analyses reported here). An em dash indicates no observations
+
+The model fit these data reasonably well, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }_{SIM}^{2}(5)=17.5$$\end{document}χSIM2(5)=17.5 and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }_{SEQ}^{2}(5)=11.1$$\end{document}χSEQ2(5)=11.1, and the maximum-likelihood parameter estimates shown in Table 4 reflect the same discriminability pattern observed in the HPD field study (here again, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${{d}{\prime}=\mu }_{G}$$\end{document}d′=μG). That is, as noted by Ayala et al. (2025), discriminability for simultaneous lineups (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=1.96$$\end{document}d′=1.96) significantly exceeded that for sequential lineups (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=1.69$$\end{document}d′=1.69), \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\chi }^{2}\left(1\right)=31.4, p< 0.001$$\end{document}χ21=31.4,p<0.001. Although the estimates for \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low},{c}_{Med},$$\end{document}cLow,cMed, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh were similar across lineup formats, constraining them to be equal significantly worsened the fit. Interestingly, the criterion estimates were slightly lower (i.e., slightly more liberal) for the sequential procedure, corresponding to the slightly higher false alarm rates compared to the simultaneous procedure. That said, the overall false alarm rate was nearly identical for the two procedures.
+Table 4Maximum likelihood signal-detection-based estimates for simultaneous and sequential lineups from fitting the Ayala et al. (2025) data (pooled over viewing distance conditions)
+FormatµGcLowcMedcHighSIM1.961.412.062.51SEQ1.691.391.902.37All parameter estimates are in units of σ (i.e., standard deviation units)
+
+Figure 3A shows the ROC data implied by the model fit to the HPD field data (i.e., both the data points and the smooth curves were generated by a signal detection model, using the parameter estimates shown in Table 2), and Fig. 3B shows the ROC data that were directly computed from the Ayala et al. (2025) lab study (with the smooth curves generated by a signal detection model using the parameter estimates shown in Table 4).Fig. 3Receiver operating characteristic (ROC) data and fits for the simultaneous and sequential conditions of the HPD field study (A) and Ayala et al., 2025 (B). Note. Both the ROC points and the curves in panel A were generated by the best-fitting signal detection model to the HPD data. In panel B, the ROC points were directly computed from the Ayala et al. data, estimating the false alarm rates by dividing TA filler IDs by lineup size.
+
+3 The smooth curves in panel B were generated by the best-fitting signal detection model. The dashed line in both panels represents chance performance. The Hit Rate is the proportion of suspect IDs in TP lineups, and the False Alarm rate is the estimated proportion of suspect IDs in TA lineups
+Both ROCs visually illustrate the higher discriminability achieved through the use of simultaneous lineups. Note also that the ROC points are more-or-less vertically arranged across lineup formats in both cases, which means that the false alarm rates were similar for simultaneous and sequential lineups. In short, the HPD field study and Ayala et al. lab study converge on the conclusion that \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ is enhanced using a simultaneous compared to a sequential lineup.
+The ROC data exhibit higher discriminability for the HPD field study compared to the Ayala et al. (2025) lab data (i.e., the HPD field study ROC curves are farther above the diagonal line of chance performance), and this is true for both simultaneous and sequential lineups. Conceivably, this difference is explained by the fact that, in the Ayala et al. lab study, a similar number of participants experienced very poor viewing conditions with a low \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ (e.g., 210 feet) and very good viewing conditions with a high \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ (e.g., 10 feet). By contrast, the police may preferentially administer lineups to witnesses who claim to have had a good look at the perpetrator (i.e., witnesses who had more favorable viewing conditions). In the Ayala et al. study, the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ values for the more favorable viewing conditions (10 feet and 60 feet) were comparable to the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ values (and to the correspondingly high ROC curves) estimated from the HPD field study data.
+
+## Confidence vs. accuracy (CAC analysis)
+Next, we combined the simultaneous and sequential lineup data from the Ayala et al. (2025) lab study and directly computed suspect ID accuracy as a function of confidence (low, medium, and high). Once again, innocent suspect IDs were estimated by dividing TA filler IDs by lineup size. We then compared the results to the model-based estimates for the HPD field study data (also combined across simultaneous and sequential lineups) reported by Wixted et al. (2016). As noted earlier, Wixted et al. estimated suspect ID accuracy by fitting the Independent Observations model illustrated in Figs. 1 and 2 to the data. Figure 4 shows the results of both studies, and it is apparent that they are quite similar. Moreover, in both cases, confidence is predictive of accuracy, and high-confidence accuracy is approximately 97% correct.Fig. 4Suspect ID accuracy for the Ayala et al. (2025) lab study and estimated suspect ID accuracy for the Houston PD field study. Note. Suspect ID accuracy for the Ayala et al. (2025) lab study (gray symbols, left y-axis) and the Houston PD field study (black symbols, right y-axis). Both y-axes share the same scale (0.5–1.0), but the labels differ because the values were computed differently. Also, the Ayala et al. data were slightly adjusted to correspond to a 50% base rate of TP lineups, and the model-based Houston PD estimates depict estimated accuracy under the same base rate (50%)
+
+The observed convergence shown in Fig. 4 lends credibility to the results of both studies. Moreover, the results indicate that, among the witnesses tested in these studies, an uncontaminated memory, when first tested using a pristine lineup, yielded reliable information.4
+
+## Base rates
+Lab studies typically use 50% TA and 50% TP lineups, but the base rate of TA vs. TP lineups in real-world police investigations is unknown. Yet, as noted earlier, when the model illustrated in Figs. 1 and 2 is fit to collapsed real-world data, it can provide an estimate of the base rate of guilty suspects (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\pi$$\end{document}π), which turned out to be 0.35 for the HPD field data (i.e., 35% of the lineups contained a guilty suspect and 65% contained an innocent suspect).
+So far as we know, this remains the first and only quantitative estimate of the base rate of TP lineups in any real-world jurisdiction. To investigate its validity, we applied the same analysis to the Ayala et al. (2025) results after collapsing their data over the TA and TP lineups to make them comparable to field data. In that study, the simultaneous lineups were evenly divided between TA lineups (N = 1383) and TP lineups (N = 1390). In other words, the base rate of guilt was approximately 0.50. The sequential lineups differed in that there were fewer TA lineups (N = 1337) than TP lineups (N = 2120). In other words, the base rate of guilt for the sequential lineups was 0.61. The extra TP lineups were used to ensure that the guilty suspect appeared equally often in the six sequential lineup positions. The uncollapsed data from this study were shown earlier in Table 3. Table 5 shows the same data except now they are collapsed over TA and TP lineups, as if the data came from a field study.
+Table 5Frequency counts for simultaneous and sequential lineups from Ayala et al. (2025) collapsed over TA and TP lineups
+ConfidenceSimultaneousSequentialSIDFIDNo IDSIDFIDNo IDLow327474–382493–Medium239143–363241–High42360–533132–None––1107––1313Low = confidence ratings of 0–60, Medium = confidence ratings of 70–80, and High = confidence ratings of 90–100
+
+The top two rows of Table 6 show the parameter estimates obtained by fitting the Independent Observations model to the collapsed data shown in Table 5. Note that the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG (i.e., \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′) estimates remain largely the same as those obtained from fitting the uncollapsed data (shown earlier in Table 4) and continue to favor the simultaneous procedure. In addition, the estimate of π for simultaneous lineups (0.45) is reasonably close to the known value of 0.50, and the estimate for the sequential lineups (0.60) is almost equal to the known value of 0.61.
+Table 6Maximum likelihood signal-detection-based estimates for simultaneous and sequential lineups from fitting the Ayala et al. (2025) data collapsed across target-present and target-absent lineups in two ways (base rate of guilt = 0.50 or 0.35)
+FormatBase rateµGcLowcMedcHighπSIM0.502.151.402.092.570.45SEQ0.501.721.391.912.390.60SIM0.352.101.402.062.550.32SEQ0.351.641.371.882.350.37
+The bottom two rows of Table 6 show the parameter estimates from fitting the same model to the Ayala et al. (2025) data after collapsing over TA and TP lineups but now in such a way that only 35% of the data came from TP lineups and 65% from TA lineups. For this analysis, the known base rate in the collapsed Ayala et al. data corresponds to the estimated base rate in the HPD field data (for which \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\pi =0.35$$\end{document}π=0.35). When the model was fit to these data, the \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG and confidence criteria estimates remain similar to the estimates obtained after analyzing both the uncollapsed data (Table 4) and collapsed data (top two rows of Table 6), and the base rate estimates are close to the known value of 0.35. The successful recovery of known base rates from the collapsed Ayala et al. data supports the validity of the 0.35 base rate estimate derived from the necessarily collapsed HPD field data. These results also fit with an earlier investigation of this issue reported by Cohen et al. (2020) using other datasets.
+Estimating base rates from field studies is important because it is a determinant of suspect ID accuracy—that is, the Bayesian posterior probability that a positive ID is correct. According to Bayes’ theorem, lower base rates of guilty suspects yield lower suspect ID accuracy. For example, Wixted et al. (2016) presented model-based estimates of suspect ID accuracy in HPD field study for base rates of guilt ranging from 25 to 75%, and we reproduce those results here in Fig. 5. Low-confidence accuracy is more affected by variations in the base rate than high-confidence accuracy, though both are affected. The 35% base rate estimate in the HPD field study is the only science-based estimate that we know of for any jurisdiction, and it may provide a useful starting point for the prosecution and defense to further debate real-world cases.Fig. 5Estimates of suspect ID accuracy from the HPD field study (collapsed over simultaneous and sequential lineups) for different base rates of guilt (A) and for the estimated base rate of 35% (B). Note. Suspect ID accuracy is measured as the proportion of suspect IDs that are correct. BR = base rate of guilt
+
+## Suspect bias
+The model illustrated earlier in Figs. 1 and 2 assume fair lineups (i.e., no suspect bias), in which case innocent suspects in TA lineups are functionally equivalent to fillers. This is a safe assumption about the Ayala et al. (2025) lineups, but Steblay and Wells (2020) and Fitzgerald et al. (2023) expressed concerns that the HPD lineups may have been biased against innocent suspects. Their concern was that the innocent suspects in TA lineups may have often been the best match to the witness’s description of the perpetrator. However, as reported by Wixted et al. (2016), 48 mock witnesses provided with the witness’s description of the perpetrator were only able to identify the suspect at chance accuracy. A different set of HPD lineups that were found to be somewhat biased using this method were considered only in the supplementary material precisely because they were not found to be perfectly fair.
+Then again, even if HPD lineups were fair in the sense that everyone in the lineup matched the witness’s description of the perpetrator, various other factors could still have biased the HPD lineups against the innocent suspect (Fitzgerald et al., 2023; Smalarz, 2021). For example, the witness’s memory may have already been contaminated by finding the innocent suspect's photo on social media, or the suspect may have been selected based on resemblance to a publicized photo, etc. Cohen et al. (2020) found that parameter estimates derived from fitting the model illustrated in Fig. 1 to collapsed field data are valid only under unbiased lineup conditions. If the HPD lineups were actually biased against innocent suspects for one reason or another, contrary to the model's assumptions, the resulting parameter estimates would be correspondingly inaccurate.
+A signal detection model that reflects the presence of a suspect biasing factor in TA lineups is illustrated in Fig. 6. Unlike the model that was previously used to evaluate the HPD field data (Fig. 1), now, the memory signal for an innocent suspect in a TA lineup is drawn from a distribution with a higher mean (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI) than the distribution of memory signals for the TA fillers (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA). Whereas we previously fit the model shown in Fig. 1 to the HPD field data (Wixted et al., 2016), here, we fit the model depicted in Fig. 6 to the data to directly evaluate the possibility that the lineups were biased against innocent suspects.Fig. 6Signal detection model for lineups with suspect bias. Note. As in Fig. 1, in TP lineups, the mean of the guilty suspect distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}$$\end{document}μG) is higher than the mean of the filler distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TP}}$$\end{document}μFTP). In TA lineups, the mean of the innocent suspect distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI) is now also higher than the mean of the filler distribution (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA), reflective of suspect biasing factors. As before, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TP}=\frac{{\mu }_{G}-{\mu }_{{F}_{TP}}}{\sigma }$$\end{document}d′TP=μG-μFTPσ and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TA}=\frac{{\mu }_{I}-{\mu }_{{F}_{TA}}}{\sigma }$$\end{document}d′TA=μI-μFTAσ
+
+To ensure that this model could recover the correct parameter values when fit to unfair lineup data collapsed over TA and TP lineups (an issue that has not been previously investigated), we first generated simulated data from an Independent Observations signal detection model corresponding to Fig. 6 with \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{G}=2.5$$\end{document}μG=2.5, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}=1.0{, \mu }_{{F}_{TP}}={\mu }_{{F}_{TA}}=0$$\end{document}μI=1.0,μFTP=μFTA=0, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$\sigma =1$$\end{document}σ=1. Thus, for these simulated data, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TP}=2.50$$\end{document}d′TP=2.50 and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TA}=1.00$$\end{document}d′TA=1.00 (instead of \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d{\prime}}_{TA}=0$$\end{document}d′TA=0, the value for unbiased lineups). We also set the confidence criteria to \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow = 0.67, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Med}$$\end{document}cMed = 1.67, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh = 2.77. With these programmed parameter values in place, we simulated 100,000 decisions from TP lineups and 100,000 decisions from TA lineups. These simulated decisions consisted of suspect IDs made with low, medium, or high confidence, filler IDs made with low, medium, or high confidence, and lineup rejections, separately for TA and TP lineups.
+We then collapsed the data over the TA and TP lineups (as would be true in a field study). The simulated data were first collapsed evenly across TP and TA lineups by using all 100,000 simulated decisions from TP lineups and all 100,000 simulated decisions from TA lineups combined (base rate = 0.50). We then collapsed the data unevenly by using the first 35,000 simulated decisions from TP lineups and the first 65,000 simulated decisions from TA lineups combined (base rate = 0.35). Finally, the model shown in Fig. 6 was fit to both sets of collapsed data, and the results are shown in Table 7. It is clear that the model can accurately recover the parameters from even collapsed data involving biased lineups.
+Table 7Programmed (Actual) parameter values and maximum likelihood parameter estimates (Estimated) from fitting biased simulated data collapsed across TP and TA lineups
+ParametersµGµIcLowcMedcHighπActual2.501.000.671.672.770.50Estimated2.571.060.671.672.770.46Actual2.501.000.671.672.770.35Estimated2.601.050.671.672.780.31The top two rows show the fits to the collapsed data with a base rate of 0.50 (i.e., half the lineups were TP lineups with a guilty suspect) and the bottom two rows show the fits to the collapsed data with a base rate of 0.35 (i.e., 35% of the lineups were TP lineups with a guilty suspect, and 65% were TA lineups with an innocent suspect)
+
+We are now in a position to answer the question of interest: Is there evidence of suspect bias in the HPD field study? To find out, we fit the model in Fig. 6 to the HPD field data in the same way as Wixted et al. (2016) did except that, this time, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI was allowed to differ from \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA (as before, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TP}}$$\end{document}μFTP were both set to 0). If the lineups were biased, the estimate of \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI should come out to be greater than 0, as was true of the fits to the known-to-be-biased simulated data in Table 7. However, the results instead replicated the original estimates exactly, including the same base rate estimate of 0.35. In other words, although free to vary, the fit was not significantly or even slightly affected by allowing \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI to be greater than \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{{F}_{TA}}$$\end{document}μFTA. If anything, a slight non-significant improvement was obtained with \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI estimated to be less than 0 (the opposite of suspect bias).
+We also tried fixing \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI to a small value greater than 0, such as 0.25 (consistent with a small amount of suspect bias) while allowing the other parameters to vary, but the fit was always worse than that obtained with \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\mu }_{I}$$\end{document}μI fixed at 0 (or allowed to take on values less than 0). We interpret these results as weighing against speculation about the possible existence of suspect bias in the HPD study. Instead, the remarkably high accuracy rate of confident suspect IDs (approaching 97% correct) withstands the scrutiny of both this new model-based analysis and the comparative analysis with the directly computed high-confidence accuracy values in the Ayala et al. (2025) data.5
+
+## Estimator variables and likelihood ratio theory
+The analyses reported to this point support the idea that in the lab and in the real world, when memory is tested using recommended procedures for a lineup, high-confidence suspect IDs are highly reliable. Standing somewhat in opposition to this perspective is recent work suggesting that high-confidence suspect IDs are unreliable under certain circumstances, even when a witness’s uncontaminated memory is first tested using a pristine lineup. According to this alternative perspective, when the encoding conditions at the time of the crime (i.e., estimator variables) are sufficiently poor, then high confidence is no longer indicative of high accuracy.
+If suboptimal estimator variables substantially reduce the accuracy of high-confidence suspect IDs even when pristine lineups are used, the high-accuracy associated with high-confidence suspect IDs in the HPD field study would be somewhat puzzling because, in that study, multiple estimator variables were suboptimal. For example, all of the crimes were robberies, and a weapon was present in most cases. It therefore stands to reason that weapon focus (Loftus et al., 1987) was often an issue and that stress was often high. In addition, most of the IDs were cross race. Few would consider these to be optimal estimator variable conditions. Why, then, did estimated high-confidence accuracy turn out to be so high?
+Likelihood Ratio Theory. Semmler et al. (2018) proposed a likelihood ratio theory of eyewitness identification according to which witnesses appreciate the negative effects of suboptimal estimator variables and adjust their confidence ratings accordingly. Thus, for example, as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases (e.g., due to poor lighting, long distance, weapon focus, etc.), witnesses appreciate the suboptimal nature of the encoding conditions and demand that a face generate a stronger memory-match signal before making a confident identification (thereby maintaining high accuracy). In other words, they shift their criterion for making a high-confidence ID to a more conservative setting. The data reported by Ayala et al. (2025) can be used to evaluate that theory.
+As noted earlier, Ayala et al. (2025) used 5 different viewing-distance conditions. According to the values reported in their paper, and as would be expected, d' was high when distance was 10 feet (we might consider this to be an optimal estimator variable condition) and dropped to much lower levels as distance increased to 210 feet (i.e., as the viewing-distance estimator variable became increasingly suboptimal). The \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}$$\end{document}d′ results are shown in Fig. 7.Fig. 7\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d^{\prime}$$\end{document}d′ as a function of simulated viewing distance in the Ayala et al. (2025) lab study
+
+How did the dramatically decreasing discriminability as a function of viewing distance affect the confidence-accuracy relationship? As shown in Fig. 8, and as predicted by likelihood ratio theory, not very much:Fig. 8Suspect ID accuracy as a function of confidence for the Ayala et al. (2025) lab study computed separately for each viewing distance condition. Note. 1 = low confidence, 2 = medium confidence, and 3 = high confidence. Because base rates affect suspect ID accuracy, the data have been slightly adjusted to correspond to a base rate of 50% (i.e., half TP lineups and half TA lineups).
+
+6In all five viewing-distance conditions, suspect ID accuracy was well above chance, even when the witnesses expressed low confidence. Moreover, high-confidence accuracy remained extremely high across the various distance conditions and only showed signs of dropping off in the worst estimator variable condition (210 feet). Even then, high-confidence accuracy was still 89% correct, far above the random-chance value of 50% correct. On the surface, this last result offers at least some support to recent claims that suspect ID accuracy decreases appreciably when the estimator variables become suboptimal in the extreme. If so, the results would deviate to some degree from the strictest version of likelihood ratio theory, according to which eyewitnesses are perfect likelihood ratio computers such that high-confidence accuracy remains unchanged as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ approaches 0. However, there is an important issue to keep in mind, one that we consider next.
+Figure 9 sheds light on how accuracy generally remained so high despite the increasingly suboptimal estimator variable conditions. Plotted on the left axis is high-confidence suspect ID accuracy (filled symbols) for each of the 5 viewing-distance conditions. Plotted on the right axis is the total number of high-confidence suspect IDs (number correct + estimated number incorrect) for those same 5 conditions (open symbols). Although high-confidence accuracy remains high across the board, with some drop off at 210 feet, the number of high-confidence suspect IDs drops dramatically, from over \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$n=400$$\end{document}n=400 at a distance of 10 feet to only \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$n=33$$\end{document}n=33 at 210 feet. It is the two phenomena considered together―that is, high accuracy across the board while the number of high-confidence IDs declines precipitously with worsening estimator variable conditions―that reveal how sensitive eyewitnesses are to worsening encoding conditions. Indeed, in the 210 feet condition, less than 3% of participants made a high-confidence ID, whereas 33% did in the 10 feet condition.Fig. 9High-confidence suspect ID accuracy for the Ayala et al. (2025) lab study. Note. High-confidence suspect ID accuracy corresponds to the left y-axis; the number of high-confidence suspect IDs to the right y-axis. As before, the accuracy scores have been slightly adjusted to correspond to a 50% base rate scenario (i.e., 50% TP lineups and 50% TA lineups)
+
+Similar considerations apply to Experiment 2 of Lockamyeir et al. (2020), which was much like that of Ayala et al. (2025) except that only simultaneous lineups were used. The experiment involved a large number of participants (N = 3762) randomly assigned to one of three simulated viewing distances (3 m, 10 m, and 20 m, or ~ 10 feet, ~ 33 feet, and ~ 66 feet). We estimated the relevant data from their tables and figures using WebPlotDigitizer and again estimated the number of innocent suspect IDs by dividing TA filler IDs by the lineup size of 6 (because there was no designated innocent suspect).
+The identification task in Lockamyeir et al. (2020) was apparently difficult because even at the shortest distance of 3 m \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ was only 1.58. The number of high-confidence suspect IDs (i.e., number guilty + estimated number innocent) in the 3 m condition was approximately \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$n=121$$\end{document}n=121, which amounts to only 9% of the tested participants. Even so, high-confidence accuracy was ~ 97% correct. However, in the 20 m condition (long viewing distance), performance dropped to near-chance levels (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${d}{\prime}=0.29$$\end{document}d′=0.29). Now, only \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$n=19$$\end{document}n=19 high-confidence suspect IDs were made―that is, only 1.6% of the 1194 participants tested confidently identified a suspect―and accuracy was only 63% correct.
+While Lockamyeir et al. (2020) emphasized this low accuracy rate, it is important to remember that the more robust finding is that witnesses rarely make high-confidence suspect identifications under poor viewing conditions. This pattern is directly predicted by likelihood ratio theory and may help explain why, in real-world DNA exoneration cases involving high-confidence misidentifications at trial (Garrett, 2011), it is hard to find cases where the witness made the same high-confidence error on the initial test (Mickes et al., 2025). In other words, high-confidence suspect IDs under poor estimator variable conditions theoretically should be—and may in fact be—rare.
+To illustrate this issue in a way that makes its connection to likelihood ratio theory more apparent, Fig. 10 plots the location of the estimated confidence criteria obtained by fitting the Independent Observations model separately to each distance condition in the Ayala et al. (2025) dataset. The pattern was similar for simultaneous and sequential lineups, so the estimates are averaged across lineup format.Fig. 10Maximum likelihood estimates of the confidence criteria (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\text{c}}_{\text{Low}}$$\end{document}cLow, \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\text{c}}_{\text{Med}}$$\end{document}cMed, and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\text{c}}_{\text{High}}$$\end{document}cHigh) as a function of viewing distance in the Ayala et al. (2025) study
+
+As distance increased (and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreased), the overall decision criterion (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow) shifted to a lower position (closer to 0). This shift to the left is commonly observed in recognition memory studies, including in list-learning paradigms, and it is a standard explanation for the “mirror effect” (Glanzer & Adams, 1985). The mirror effect refers to the common empirical observation that as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases, the hit rate decreases, and because of the leftward criterion shift, the false alarm rate simultaneously increases. However, and this is the critical point, the other confidence criteria shift to the right (i.e., to more conservative settings) as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases, which means that a stronger memory signal is required to identify a face with high confidence when the encoding conditions become worse. The slopes of the regression lines (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${\beta }_{1}$$\end{document}β1 values) are shown for each confidence criterion to underscore the fact that the criteria fan out as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases, which is the same pattern reported by Semmler et al. (2018). The fanning pattern evident in Fig. 10 is a signature prediction of the likelihood ratio theory of recognition memory decision-making (Stretch & Wixted, 1998). The basic idea is that participants adjust their confidence criteria in such a way as to maintain essentially the same level of accuracy despite variations in \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′.7
+Figure 11 shows a signal detection model for two different estimator variable conditions (high \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ and low \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′), and it illustrates how the confidence criteria shift according to the parameter estimates shown in Fig. 10. Notice that the overall decision criterion (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{Low}$$\end{document}cLow) shifts to the left as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases (top to bottom), whereas the criterion for declaring high confidence (\documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh) shifts to the right. The rightward shift of \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$${c}_{High}$$\end{document}cHigh maintains the accuracy of ever-fewer high-confidence suspect IDs as the estimator variables worsen and \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases accordingly.Fig. 11An illustration of how the confidence criteria fan out as a \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d^{\prime}$$\end{document}d′ decreases, as predicted by a constant likelihood ratio model
+
+These considerations add context to the high-confidence suspect ID accuracy score of 63% reported by Lockamyeir et al. (2020). When \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases and witnesses become more conservative about making a high-confidence ID, very few such IDs occur. Under such conditions, only a few noncompliant or otherwise problematic mock-crime participants would exert a disproportionately large effect on the accuracy of high-confidence suspect IDs. The lab study results certainly warrant further investigation of this matter in a real-world field study, but, at least in our view, they do not yet warrant any strong conclusions about the reliability of confident suspect IDs made by actual eyewitnesses to a crime. Indeed, as described next, the available real-world data from the HPD field study support a different conclusion.
+Estimator Variables in the HPD Field Study. To investigate the role of estimator variables on eyewitness accuracy in the real world, Giacona et al. (2021) reanalyzed the same HPD field study data that we have been considering here. Because suspect ID accuracy could not be directly computed, they instead analyzed the proportion of all identifications that were suspect IDs―that is, suspect IDs / (suspect IDs + filler IDs)―computed separately for different levels of confidence. An advantage of this statistic is that it can be directly computed from field data, without the aid of a signal detection model. However, its relevance is questionable.
+Giacona et al. (2021) used this measure to investigate Semmler et al.’s (2018) claim that suboptimal viewing conditions do not appreciably decrease the accuracy of high-confidence suspect identifications. The HPD field study documented the status of 7 estimator variables for each case (e.g., exposure duration, clarity of view, lighting, etc.), and Giacona et al. (2021) divided each case into those associated with a “good view” (0 or 1 suboptimal estimator variable) vs. those with a “poor view” (2 or more suboptimal estimator variables). For identifications made with high confidence, p(SID|ID) was approximately 0.87 for the cases with a good view and declined to 0.71 for those with a poor view. These findings were taken to support their overall message, which was summarized in the article’s public significance statement as follows:Previous research has suggested that estimator variables (e.g., lighting, viewing conditions) might be less important when the eyewitness is highly confident. However, the current study illustrates that poor viewing conditions, relative to good viewing conditions, reduce the accuracy of eyewitnesses, even with high-confidence witnesses and under conditions that are otherwise pristine. This finding is particularly important when eyewitness confidence is used by police and courts to weight [sic] witness accuracy (p. 256).
+
+However, p(SID|ID) is not a measure that usefully informs the court about what it cares the most about, namely suspect ID accuracy (i.e., the probability that a confidently identified suspect is guilty). Indeed, it is intuitively misleading. Using an estimate based on theory, Wixted and Mickes (2022) pointed out that p(SID|ID) findings like those reported by Giacona et al. (2021) are consistent with suspect ID accuracy values that exceed 95% correct in both estimator variable conditions. If so, it would provide important context to the claim that poor viewing conditions reduce the accuracy of confident suspect IDs from pristine lineups. We now address the same issue empirically, using the Ayala et al. (2025) lab data as a guide.
+Figure 12 shows the p(SID|ID) measure for both the HPD field study and the Ayala et al. (2025) lab data after collapsing over TA and TP lineups (to again make the lab data like field study data). The proportion of high-confidence IDs that landed on the suspect as opposed to a filler was similar in both studies (approximately 80%), but the data from the two studies diverged somewhat as confidence decreased. Still, the overall pattern is similar across the lab and field studies.Fig. 12Probability that a positive ID lands on a suspect ID, p(SID|ID), in Ayala et al. (2025) and the HPD field study
+
+In the Ayala et al. (2025) lab data, we can break this statistic down by the five viewing-distance conditions, as shown in Fig. 13. Clearly, and somewhat alarmingly at first glance, for identifications made with high confidence (rightmost points), p(SID|ID) decreases dramatically as viewing distance increases. Indeed, at the longest viewing distance of 210 feet, almost half of the high-confidence identifications are known errors (i.e., they are made to fillers). On the surface, the high proportion of confident IDs that are known errors in the suboptimal estimator variable conditions might seem like an indictment of the reliability of confident eyewitness identifications under those conditions. However, appearances can be misleading.Fig. 13Probability that a positive ID lands on a suspect ID, p(SID|ID), as a function of viewing distance in Ayala et al. (2025)
+
+Combining data from the 10 feet and 60 feet conditions of Ayala et al. (2025) yields a high-confidence p(SID|ID) value of 0.88, similar to the corresponding estimate from the “good view” cases from the HPD field study (0.87). In addition, combining data from 110 and 160 feet conditions yields a high-confidence p(SID|ID) value of 0.73, similar to the corresponding estimate from the “poor view” cases from the HPD field study (0.71). Instead of relying on theory, using the Ayala et al. data, we can directly compute suspect ID accuracy (the actual measure of interest) for those two viewing conditions.
+Critically, the high-confidence suspect ID accuracy scores for the “good view” and “poor view” conditions are 98% correct and 96% correct, respectively. This small difference might be real, but it is negligible in magnitude and is not even close to being statistically significant (z = 1.08, p = 0.274). Thus, using the Ayala et al. (2025) empirical data as an interpretive guide yields the same conclusion reached by Wixted and Mickes (2022) using a theory-based analysis: high-confidence identification accuracy in the HPD field study remains high whether the encoding conditions are optimal, where p(SID|ID) = 0.88, or suboptimal, where p(SID|ID) = 0.73.
+Stretch and Wixted (1998) argued that although the general pattern of criterion shifts as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ changes conformed to the predictions of likelihood ratio theory (as is true of the pattern shown in Fig. 10 here), humans are not perfect likelihood ratio computers. Thus, as \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ decreases, high-confidence accuracy would be expected to also decline somewhat, and it does (Fig. 9). However, it seems important not to overstate that effect, at least not until real-world data indicate otherwise. In addition, from a scientific perspective, it seems important to recognize the dramatic reduction in the probability of a high-confidence suspect ID as estimator variable conditions worsen. This pattern might help to explain why high-confidence misidentifications on the initial test have rarely been documented in real-world DNA exoneration cases.
+
+## Conclusion
+Here, we considered suspect ID accuracy when eyewitness memory is tested for the first time (before contamination) using a pristine simultaneous or sequential lineup. Overall, direct computations from the Ayala et al. lab study and model-based estimates from the HPD field study largely agree: simultaneous lineups yield higher discriminability than sequential lineups, confidence predicts accuracy, high-confidence accuracy is not substantially affected by poor estimator variable conditions, consistent with likelihood ratio theory, and, critically, a signal detection model can be used to estimate the base rate of guilt in actual police lineups.
+Another lab study (Nyman et al., 2019), similar to Ayala et al. (2025), also varied viewing distance and tested participants with either simultaneous or sequential lineups. They found that confidence strongly predicted suspect ID accuracy, that high-confidence IDs were highly accurate across viewing distances of 5–40 m (~ 16 to ~ 130 feet), and that \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ for simultaneous lineups exceeded that for sequential lineups. This study used a stopping rule for sequential lineups and used 8-person rather than 6-person lineups, design features that differ from the HPD field study, which is why we focused here on the Ayala et al. lab data. Nevertheless, the results reported by Nyman et al. (2019) largely converge with and further reinforce our main conclusions.
+When CAC analysis was first applied to the pristine-lineup literature (Mickes, 2015; Wixted & Wells, 2017; Wixted et al., 2015), findings long thought to illustrate the error-prone nature of high-confidence IDs were instead found to reflect accuracy rates often exceeding 95% correct. Today, it is widely acknowledged that confidence is more informative than previously believed when a pristine lineup is used (e.g., Seale-Carlisle et al., 2024). Still, some recent studies suggest that confident IDs are error-prone under suboptimal estimator conditions, even with a pristine lineup. If so, experts might reasonably argue at trial that confident IDs are generally unreliable, since in most cases some estimator variable(s) can be characterized as suboptimal.
+However, claims about the deleterious effect of suboptimal estimator variables on confident suspect ID accuracy come from mock-crime studies involving very few observations, without participants being given the opportunity to opt out because they did not get a good look at the perpetrator’s face (as often happens in real-world investigations), and without being corroborated by any real-world investigations. In our view, such evidence is not yet sufficient to guide expert testimony or policy. Both lab and field data indicate that confident IDs from a pristine lineup remain highly accurate across a remarkably wide range of conditions. Whether accuracy breaks down under extreme conditions (such that \documentclass[12pt]{minimal}
+				\usepackage{amsmath}
+				\usepackage{wasysym} 
+				\usepackage{amsfonts} 
+				\usepackage{amssymb} 
+				\usepackage{amsbsy}
+				\usepackage{mathrsfs}
+				\usepackage{upgreek}
+				\setlength{\oddsidemargin}{-69pt}
+				\begin{document}$$d{\prime}$$\end{document}d′ approaches 0) remains unclear because the only evidence comes from mock-crime studies that involve very few observations and that remain uncorroborated by field studies.
+In terms of theory, the findings we analyzed here suggest that when encoding conditions are poor, many witnesses realize that they did not form a clear memory of the perpetrator and respond accordingly (namely, by not confidently identifying any face). These results support the likelihood ratio theory of eyewitness identification proposed by Semmler et al. (2018). This is perhaps not surprising given that likelihood ratio theories of recognition memory have been dominant in the basic science literature for decades (e.g., McClelland & Chappell, 1998; Shiffrin & Steyvers, 1997). Still, it is interesting―and is of applied relevance―that the same theory seems to apply to eyewitnesses tested using a pristine lineup.
+As a reminder, everything we have presented here has to do with the initial test of a witness’s uncontaminated memory using a pristine lineup procedure. Obviously, these are not conditions that apply to every case—or even to most cases—in the real world. When a non-pristine procedure is used, such as a highly suggestive showup (an identification procedure only including the police suspect), the confidence-accuracy relationship remains strong (e.g., Eisen et al., 2017, 2022), but high-confidence accuracy (~ 80% correct) is notably lower than what is often observed with pristine lineups (~ 95% correct). In addition, it is not clear whether high-confidence accuracy for a showup is as resistant to poor estimator variable conditions as pristine lineups are. However, before considering suspect ID accuracy when memory is tested using a non-pristine procedure, it is important to first be clear about the story that applies to the pristine case.
+Even when a pristine procedure is used, confident identifications can be unreliable information under certain conditions. For example, the information is unlikely to be reliable if the witness’s memory is already contaminated prior to the first test or if the suspect is included in a lineup because of his or her resemblance to a publicized photo (Smalarz, 2021). However, new model-based analyses presented here weigh against suggestions that suspect biasing factors like these may have compromised the HPD field study (e.g., Fitzgerald et al., 2023).
+Finally, it is important to emphasize that every criminal case in the real world is unique and should not be mindlessly analyzed in terms of the findings we report here. For example, despite the impressive information value of confidence evident in the HPD field study and in the Ayala et al. (2025) lab study, it would be incorrect to interpret our message as “confidence trumps all,” as if no other considerations apply (Berkowitz et al., 2022; Wixted et al., 2022). Instead, each case must be analyzed on its own terms, and a considerable body of work has identified other variables that can help to discriminate accurate from inaccurate suspect identifications even when a pristine lineup is used, such as decision time and the language used by the eyewitness when expressing confidence (Ayala et al., 2025; Dodson & Dobolyi, 2016; Grabman et al., 2019; Kelso et al., 2025; Seale-Carlisle et al., 2019). Thus, while confidence serves as a valuable diagnostic tool in eyewitness identification cases, it should be considered alongside other empirically validated factors as part of a comprehensive, case-by-case evaluation of identification evidence.
+
+1Ayala et al. posted their data on OSF: https://osf.io/x2ru4/.
+2The insight that a signal detection model can estimate the base rate of TP lineups, as described in Wixted et al. (2016), is attributable to Professor John Dunn (University of Western Australia).
+3(Concerns have sometimes been raised about dividing TA IDs by lineup size to estimate the false alarm rate because it provides a misleading estimate when the lineup is unfair (e.g., Fitzgerald et al., 2023). We use it here because it is difficult to see how the lineups in the Ayala et al. study could be unfair).
+4As discussed later, these conclusions do not mean that case-specific details should be ignored. Real-world cases always present additional potentially relevant factors for judges or juries to consider (e.g., a lying witness, an inaccurate police report, a biased identification procedure, etc.).
+5Again, this conclusion does not apply to every real-world case. In any given case, the prosecution and defense may debate whether suspect bias exists, and the judge or jury will decide.
+6(In more detail: the sequential condition in Ayala et al. involved ~ 61% TP lineups, so we multiplied the TP frequency counts by a factor of 0.50/.61 and multiplied the TA frequency counts by a factor of 0.50/(1—.61) such that now the TP and TA frequency counts were equal (as if equal base rates had been used).
+7Somewhat confusingly, if the decision axis in a signal detection model is redefined from “strength of memory-match signal” to “log likelihood ratio,” then these same findings would imply that the confidence criteria remain essentially constant as dʹ changes. However, this is a technicality that does not affect the essence of our argument.
+Publisher's Note
+Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations.
+
+## Acknowledgements
+Not applicable.
+
+## Significance statement
+A previous collaboration between researchers and the Houston Police Department found that when the witnesses were highly confident in an identification of a suspect, they were also highly accurate, and this was true even though the viewing conditions at the crime scene were often poor (e.g., a weapon was present). However, in a field study, it is not known whether the suspect in the lineup is innocent or guilty, so a theoretical model was used to estimate the accuracy of suspect identifications made with different levels of confidence. Recently, a large, well-designed lab study was published that mirrored key methodological details of the Houston field study (Ayala et al., 2025). In a lab study, the accuracy of suspect identifications can be directly computed and compared to the estimates from the Houston field study. The results of the two studies converged to a remarkable degree, lending credibility to the results of both studies. Both found that simultaneous lineups are superior to sequential lineups, confidence is strongly related to accuracy (with high-confidence accuracy being very high), and poor viewing conditions greatly reduce the likelihood of obtaining a high-confidence suspect identification while only slightly reducing its accuracy. In addition, model-based analyses of the lab data showed that a signal detection model can accurately estimate the proportion of lineups containing a guilty suspect, even when target-present and target-absent lineups are collapsed, as they necessarily are in field studies.
+
+## Author contributions
+Equal conceptualization and writing; JTW performed the model fits.
+
+## Funding
+No funding supported this work.
+
+## Data availability
+The data we analyzed from Ayala et al. (2025) were previously published and were made available on OSF by them here: https://osf.io/x2ru4/. The HPD field data are presented here in Table 1.
+
+## Declarations
+
+## Ethics approval and consent to participate
+Not applicable.
+
+## Consent for publication
+Not applicable.
+
+## Competing interests
+The authors declare no competing interests.
+
+## References
+AyalaNTSmithAMWellsGLBeyond the confidence-accuracy relation: A multiple-reflector-variable approach to postdicting accuracy on eyewitness lineupsJournal of Experimental Psychology: Applied202510.1037/xap000052740029279Ayala, N. T., Smith, A. M., & Wells, G. L. (2025). Beyond the confidence-accuracy relation: A multiple-reflector-variable approach to postdicting accuracy on eyewitness lineups. Journal of Experimental Psychology: Applied. 10.1037/xap000052740029279
+10.1037/xap0000527
+BerkowitzSRGarrettBLFennKMLoftusEFConvicting with confidence? Why we should not over-rely on eyewitness confidenceMemory2022301101510.1080/09658211.2020.184930833228497Berkowitz, S. R., Garrett, B. L., Fenn, K. M., & Loftus, E. F. (2022). Convicting with confidence? Why we should not over-rely on eyewitness confidence. Memory,30(1), 10–15. 10.1080/09658211.2020.184930833228497
+10.1080/09658211.2020.1849308
+CohenALStarnsJJRotelloCMCataldoAMEstimating the proportion of guilty suspects and posterior probability of guilt in lineups using signal-detection modelsCognitive Research: Principles and Implications2020512110.1186/s41235-020-00219-432405927PMC7221056Cohen, A. L., Starns, J. J., Rotello, C. M., & Cataldo, A. M. (2020). Estimating the proportion of guilty suspects and posterior probability of guilt in lineups using signal-detection models. Cognitive Research: Principles and Implications,5(1), Article 21. 10.1186/s41235-020-00219-432405927
+10.1186/s41235-020-00219-4PMC7221056
+DavisSDPetersonDJSimulated viewing distance impairs the confidence-accuracy relationship for long, but not moderate distances: Support for a model incorporating the role of feature ambiguityCognitive Research: Principles and Implications2022715510.1186/s41235-022-00406-535763165PMC9240149Davis, S. D., & Peterson, D. J. (2022). Simulated viewing distance impairs the confidence-accuracy relationship for long, but not moderate distances: Support for a model incorporating the role of feature ambiguity. Cognitive Research: Principles and Implications,7(1), Article 55. 10.1186/s41235-022-00406-535763165
+10.1186/s41235-022-00406-5PMC9240149
+DobolyiDGDodsonCSEyewitness confidence in simultaneous and sequential lineups: A criterion shift account for
+sequential mistaken identification overconfidenceJournal of Experimental Psychology Applied201319434535710.1037/a003459624188335Dobolyi, D. G., & Dodson, C. S. (2013). Eyewitness confidence in simultaneous and sequential lineups: A criterion shift account for
+sequential mistaken identification overconfidence. Journal of Experimental Psychology Applied,19(4), 345–357.
+10.1037/a003459624188335
+10.1037/a0034596
+DodsonCSDobolyiDGConfidence and eyewitness identifications: The cross-race effect, decision time and accuracyApplied Cognitive Psychology201630111312510.1002/acp.3178Dodson, C. S., & Dobolyi, D. G. (2016). Confidence and eyewitness identifications: The cross-race effect, decision time and accuracy. Applied Cognitive Psychology,30(1), 113–125. 10.1002/acp.3178
+EisenMLSmithAMOlaguezAPSkerritt-PertaASAn examination of showups conducted by law enforcement using a field-simulation paradigmPsychology, Public Policy, and Law201723112210.1037/law0000115Eisen, M. L., Smith, A. M., Olaguez, A. P., & Skerritt-Perta, A. S. (2017). An examination of showups conducted by law enforcement using a field-simulation paradigm. Psychology, Public Policy, and Law,23(1), 1–22.
+EisenMLYingRCChuiCSwabyMAComparing witness performance in the field versus the lab: How real-world conditions affect eyewitness decision-makingLaw and Human Behavior202246317518810.1037/lhb000048535604705Eisen, M. L., Ying, R. C., Chui, C., & Swaby, M. A. (2022). Comparing witness performance in the field versus the lab: How real-world conditions affect eyewitness decision-making. Law and Human Behavior,46(3), 175–188.35604705
+10.1037/lhb0000485
+FitzgeraldRJTredouxCGJuncuSEstimation of eyewitness error rates in fair and biased lineupsLaw and Human Behavior202347446348310.1037/lhb000053837471013Fitzgerald, R. J., Tredoux, C. G., & Juncu, S. (2023). Estimation of eyewitness error rates in fair and biased lineups. Law and Human Behavior,47(4), 463–483. 10.1037/lhb000053837471013
+10.1037/lhb0000538
+GarrettBLConvicting the innocent: Where criminal prosecutions go wrong2011Harvard University PressGarrett, B. L. (2011). Convicting the innocent: Where criminal prosecutions go wrong. Harvard University Press.
+GiaconaAMLampinenJMAnastasiJSEstimator variables can matter even for high-confidence lineup identifications made under pristine conditionsLaw and Human Behavior202145325627010.1037/lhb000038134351207Giacona, A. M., Lampinen, J. M., & Anastasi, J. S. (2021). Estimator variables can matter even for high-confidence lineup identifications made under pristine conditions. Law and Human Behavior,45(3), 256–270. 10.1037/lhb000038134351207
+10.1037/lhb0000381
+GlanzerMAdamsJKThe mirror effect in recognition memoryMemory & Cognition198513182010.3758/BF031984384010518Glanzer, M., & Adams, J. K. (1985). The mirror effect in recognition memory. Memory & Cognition,13(1), 8–20. 10.3758/BF031984384010518
+10.3758/bf03198438
+GrabmanJHDobolyiDGBerelovichNLDodsonCSPredicting high confidence errors in eyewitness memory: The role of face recognition ability, decision-time, and justificationsJournal of Applied Research in Memory and Cognition20198223324310.1037/h0101835Grabman, J. H., Dobolyi, D. G., Berelovich, N. L., & Dodson, C. S. (2019). Predicting high confidence errors in eyewitness memory: The role of face recognition ability, decision-time, and justifications. Journal of Applied Research in Memory and Cognition,8(2), 233–243. 10.1037/h0101835
+KaeslerMDunnJCRansomKSemmlerCDo sequential lineups impair underlying discriminability?Cognitive Research: Principles and Implications2020513510.1186/s41235-020-00234-532754862PMC7403381Kaesler, M., Dunn, J. C., Ransom, K., & Semmler, C. (2020). Do sequential lineups impair underlying discriminability? Cognitive Research: Principles and Implications,5(1), 35. 10.1186/s41235-020-00234-532754862
+10.1186/s41235-020-00234-5PMC7403381
+KellenDMcAdooRMToward a more comprehensive modeling of sequential lineupsCognitive Research: Principles and Implications2022716510.1186/s41235-022-00397-335867241PMC9307710Kellen, D., & McAdoo, R. M. (2022). Toward a more comprehensive modeling of sequential lineups. Cognitive Research: Principles and Implications,7(1), 65. 10.1186/s41235-022-00397-335867241
+10.1186/s41235-022-00397-3PMC9307710
+KelsoLEDobolyiDGGrabmanJHDodsonCSAI assistance improves people’s ability to distinguish correct from incorrect eyewitness lineup identificationsProceedings of the National Academy of Sciences of the United States of America202512221e250397112210.1073/pnas.250397112240388624PMC12130855Kelso, L. E., Dobolyi, D. G., Grabman, J. H., & Dodson, C. S. (2025). AI assistance improves people’s ability to distinguish correct from incorrect eyewitness lineup identifications. Proceedings of the National Academy of Sciences of the United States of America,122(21), e2503971122. 10.1073/pnas.250397112240388624
+10.1073/pnas.2503971122PMC12130855
+LindsayRCWellsGLImproving eyewitness identifications from lineups: Simultaneous versus sequential lineup presentationJournal of Applied Psychology198570355656410.1037/0021-9010.70.3.556Lindsay, R. C., & Wells, G. L. (1985). Improving eyewitness identifications from lineups: Simultaneous versus sequential lineup presentation. Journal of Applied Psychology,70(3), 556–564. 10.1037/0021-9010.70.3.556
+LockamyeirRFCarlsonCAJonesARCarlsonMAWeatherfordDRThe effect of viewing distance on empirical discriminability and the confidence–accuracy relationship for eyewitness identificationApplied Cognitive Psychology2020341047106010.1002/acp.3683Lockamyeir, R. F., Carlson, C. A., Jones, A. R., Carlson, M. A., & Weatherford, D. R. (2020). The effect of viewing distance on empirical discriminability and the confidence–accuracy relationship for eyewitness identification. Applied Cognitive Psychology,34, 1047–1060. 10.1002/acp.3683
+LoftusEFLoftusGRMessoJSome facts about "weapon focus."Law and Human Behavior1987111556210.1007/BF01044839Loftus, E. F., Loftus, G. R., & Messo, J. (1987). Some facts about “weapon focus.” Law and Human Behavior,11(1), 55–62. 10.1007/BF01044839
+McClellandJLChappellMFamiliarity breeds differentiation: A subjective-likelihood approach to the effects of experience in recognition memoryPsychological Review1998105472476010.1037/0033-295X.105.4.734-7609830377McClelland, J. L., & Chappell, M. (1998). Familiarity breeds differentiation: A subjective-likelihood approach to the effects of experience in recognition memory. Psychological Review,105(4), 724–760. 10.1037/0033-295X.105.4.734-7609830377
+10.1037/0033-295x.105.4.734-760
+MickesLReceiver operating characteristic analysis and confidence–accuracy characteristic analysis in investigations of system variables and estimator variables that affect eyewitness memoryJournal of Applied Research in Memory and Cognition2015429310210.1016/j.jarmac.2015.01.003Mickes, L. (2015). Receiver operating characteristic analysis and confidence–accuracy characteristic analysis in investigations of system variables and estimator variables that affect eyewitness memory. Journal of Applied Research in Memory and Cognition,4(2), 93–102. 10.1016/j.jarmac.2015.01.003
+MickesLFloweHDWixtedJTReceiver operating characteristic analysis of eyewitness memory: Comparing the diagnostic accuracy of simultaneous versus sequential lineupsJournal of Experimental Psychology, Applied201218436137610.1037/a003060923294282Mickes, L., Flowe, H. D., & Wixted, J. T. (2012). Receiver operating characteristic analysis of eyewitness memory: Comparing the diagnostic accuracy of simultaneous versus sequential lineups. Journal of Experimental Psychology, Applied,18(4), 361–376. 10.1037/a003060923294282
+10.1037/a0030609
+MickesLWilsonBMWixtedJTThe cognitive science of eyewitness memoryTrends in Cognitive Sciences202510.1016/j.tics.2025.01.00840021371Mickes, L., Wilson, B. M., & Wixted, J. T. (2025). The cognitive science of eyewitness memory. Trends in Cognitive Sciences. 10.1016/j.tics.2025.01.00840021371
+10.1016/j.tics.2025.01.008
+MickesLWixtedJTKahanaMJWagnerADEyewitness memoryOxford Handbook of Human Memory2024Oxford University Press22942328Mickes, L., & Wixted, J. T. (2024). Eyewitness memory. In M. J. Kahana & A. D. Wagner (Eds.), Oxford Handbook of Human Memory (pp. 2294–2328). Oxford University Press.
+MooreKNPennekampPYuCZwemerDUEyewitness confidence does not necessarily indicate identification accuracyPolicy Insights from the Behavioral and Brain Sciences202411214915510.1177/23727322241268384Moore, K. N., Pennekamp, P., Yu, C., & Zwemer, D. U. (2024). Eyewitness confidence does not necessarily indicate identification accuracy. Policy Insights from the Behavioral and Brain Sciences,11(2), 149–155. 10.1177/23727322241268384
+NymanTJLampinenJMAntfolkJKorkmanJSanttilaPThe distance threshold of reliable eyewitness identificationLaw and Human Behavior201943652754110.1037/lhb000034231294577Nyman, T. J., Lampinen, J. M., Antfolk, J., Korkman, J., & Santtila, P. (2019). The distance threshold of reliable eyewitness identification. Law and Human Behavior,43(6), 527–541. 10.1037/lhb000034231294577
+10.1037/lhb0000342
+SauerJDPalmerMABrewerNPitfalls in using eyewitness confidence to diagnose the accuracy of an individual identification decisionPsychology, Public Policy, and Law201925314716510.1037/law0000203Sauer, J. D., Palmer, M. A., & Brewer, N. (2019). Pitfalls in using eyewitness confidence to diagnose the accuracy of an individual identification decision. Psychology, Public Policy, and Law,25(3), 147–165. 10.1037/law0000203
+Seale-CarlisleTMColloffMFFloweHDWellsWWixtedJTMickesLConfidence and response time as indicators of eyewitness identification accuracy in the lab and in the real worldJournal of Applied Research in Memory and Cognition20198442042810.1016/j.jarmac.2019.09.003Seale-Carlisle, T. M., Colloff, M. F., Flowe, H. D., Wells, W., Wixted, J. T., & Mickes, L. (2019). Confidence and response time as indicators of eyewitness identification accuracy in the lab and in the real world. Journal of Applied Research in Memory and Cognition,8(4), 420–428. 10.1016/j.jarmac.2019.09.003
+Seale-CarlisleTMQuigley-McBrideATeitcherJEFCrozierWEDodsonCSGarrettBLNew insights on expert opinion about eyewitness memory researchPerspectives on Psychological Science202410.1177/1745691624123483738635239PMC12408934Seale-Carlisle, T. M., Quigley-McBride, A., Teitcher, J. E. F., Crozier, W. E., Dodson, C. S., & Garrett, B. L. (2024). New insights on expert opinion about eyewitness memory research. Perspectives on Psychological Science. 10.1177/1745691624123483738635239
+10.1177/17456916241234837PMC12408934
+SemmlerCDunnJMickesLWixtedJTThe role of estimator variables in eyewitness identificationJournal of Experimental Psychology: Applied201824340041510.1037/xap000015729389161Semmler, C., Dunn, J., Mickes, L., & Wixted, J. T. (2018). The role of estimator variables in eyewitness identification. Journal of Experimental Psychology: Applied,24(3), 400–415. 10.1037/xap000015729389161
+10.1037/xap0000157
+ShiffrinRMSteyversMA model for recognition memory: REM – retrieving effectively from memoryPsychonomic Bulletin & Review1997414516610.3758/BF0320939121331823Shiffrin, R. M., & Steyvers, M. (1997). A model for recognition memory: REM – retrieving effectively from memory. Psychonomic Bulletin & Review,4, 145–166. 10.3758/BF0320939121331823
+10.3758/BF03209391
+SmalarzLSuspect bias: A neglected threat to the reliability of eyewitness identification evidenceJournal of Applied Research in Memory and Cognition202110335636210.1016/j.jarmac.2021.06.005Smalarz, L. (2021). Suspect bias: A neglected threat to the reliability of eyewitness identification evidence. Journal of Applied Research in Memory and Cognition,10(3), 356–362. 10.1016/j.jarmac.2021.06.005
+SteblayNKDysartJEWellsGLSeventy-two tests of the sequential lineup superiority effect: A meta-analysis and policy discussionPsychology, Public Policy, and Law20111719913910.1037/a0021650Steblay, N. K., Dysart, J. E., & Wells, G. L. (2011). Seventy-two tests of the sequential lineup superiority effect: A meta-analysis and policy discussion. Psychology, Public Policy, and Law,17(1), 99–139. 10.1037/a0021650
+SteblayNKWellsGLAssessment of bias in police lineupsPsychology, Public Policy, and Law202026439341210.1037/law0000287Steblay, N. K., & Wells, G. L. (2020). Assessment of bias in police lineups. Psychology, Public Policy, and Law,26(4), 393–412. 10.1037/law0000287
+StretchVWixtedJTDecision rules for recognition memory confidence judgmentsJournal of Experimental Psychology: Learning, Memory, and Cognition19982461397141010.1037/0278-7393.24.6.13979835060Stretch, V., & Wixted, J. T. (1998). Decision rules for recognition memory confidence judgments. Journal of Experimental Psychology: Learning, Memory, and Cognition,24(6), 1397–1410. 10.1037/0278-7393.24.6.13979835060
+10.1037//0278-7393.24.6.1397
+Wells, W., Campbell, B. A., Li, Y., & Swindle, S. (2014). The Houston Police Department eyewitness identification experiment: Analysis and results. Law Enforcement Management Institute of Texas. https://www.lemitonline.org/research/documents/Final%20Results%20Report_HPD%20eyewitness%20experiment_Final.pdf.
+WellsGLApplied eyewitness-testimony research: System variables and estimator variablesJournal of Personality and Social Psychology197836121546155710.1037/0022-3514.36.12.1546Wells, G. L. (1978). Applied eyewitness-testimony research: System variables and estimator variables. Journal of Personality and Social Psychology,36(12), 1546–1557. 10.1037/0022-3514.36.12.1546
+WellsGLKoveraMBDouglassABBrewerNMeissnerCAWixtedJTPolicy and procedure recommendations for the collection and preservation of eyewitness identification evidenceLaw and Human Behavior202044133610.1037/lhb000035932027160Wells, G. L., Kovera, M. B., Douglass, A. B., Brewer, N., Meissner, C. A., & Wixted, J. T. (2020). Policy and procedure recommendations for the collection and preservation of eyewitness identification evidence. Law and Human Behavior,44(1), 3–36.32027160
+10.1037/lhb0000359
+WellsGLSmallMPenrodSMalpassRSFuleroSMBrimacombeCAEEyewitness identification procedures: Recommendations for lineups and photospreadsLaw and Human Behavior199822660364710.1023/A:1025750605807Wells, G. L., Small, M., Penrod, S., Malpass, R. S., Fulero, S. M., & Brimacombe, C. A. E. (1998). Eyewitness identification procedures: Recommendations for lineups and photospreads. Law and Human Behavior,22(6), 603–647.
+WilsonBMDonnellyKChristenfeldNWixtedJTMaking sense of sequential lineups: An experimental and theoretical analysis of position effectsJournal of Memory and Language201910410812510.1016/j.jml.2018.10.002Wilson, B. M., Donnelly, K., Christenfeld, N., & Wixted, J. T. (2019). Making sense of sequential lineups: An experimental and theoretical analysis of position effects. Journal of Memory and Language,104, 108–125. 10.1016/j.jml.2018.10.002
+WixtedJTMickesLThe field of eyewitness memory should abandon probative value and embrace receiver operating characteristic analysisPerspectives on Psychological Science2012727527810.1177/174569161244290626168465Wixted, J. T., & Mickes, L. (2012). The field of eyewitness memory should abandon probative value and embrace receiver operating characteristic analysis. Perspectives on Psychological Science,7, 275–278. 10.1177/174569161244290626168465
+10.1177/1745691612442906
+WixtedJTMickesLEyewitness memory is reliable, but the criminal justice system is notMemory2022301677210.1080/09658211.2021.197448535311489Wixted, J. T., & Mickes, L. (2022). Eyewitness memory is reliable, but the criminal justice system is not. Memory,30(1), 67–72. 10.1080/09658211.2021.197448535311489
+10.1080/09658211.2021.1974485
+WixtedJTMickesLBrewinCRAndrewsBDoing right by the eyewitness evidence: A response to Berkowitz et alMemory2022301737410.1080/09658211.2021.194020634196259Wixted, J. T., Mickes, L., Brewin, C. R., & Andrews, B. (2022). Doing right by the eyewitness evidence: A response to Berkowitz et al. Memory,30(1), 73–74. 10.1080/09658211.2021.194020634196259
+10.1080/09658211.2021.1940206
+WixtedJTMickesLClarkSEGronlundSDRoedigerHLIIIInitial eyewitness confidence reliably predicts eyewitness identification accuracyAmerican Psychologist201570651552610.1037/a003951026348334Wixted, J. T., Mickes, L., Clark, S. E., Gronlund, S. D., & Roediger, H. L., III. (2015). Initial eyewitness confidence reliably predicts eyewitness identification accuracy. American Psychologist,70(6), 515–526. 10.1037/a003951026348334
+10.1037/a0039510
+WixtedJTMickesLDunnJCClarkSEWellsWEstimating the reliability of eyewitness identifications from police lineupsPNAS Proceedings of the National Academy of Sciences of the United States of America2016113230430910.1073/pnas.151681411226699467PMC4720310Wixted, J. T., Mickes, L., Dunn, J. C., Clark, S. E., & Wells, W. (2016). Estimating the reliability of eyewitness identifications from police lineups. PNAS Proceedings of the National Academy of Sciences of the United States of America,113(2), 304–309. 10.1073/pnas.151681411226699467
+10.1073/pnas.1516814112PMC4720310
+WixtedJTVulEMickesLWilsonBMModels of lineup memoryCognitive Psychology20181058111410.1016/j.cogpsych.2018.06.00130032063Wixted, J. T., Vul, E., Mickes, L., & Wilson, B. M. (2018). Models of lineup memory. Cognitive Psychology,105, 81–114. 10.1016/j.cogpsych.2018.06.00130032063
+10.1016/j.cogpsych.2018.06.001
+WixtedJTWellsGLThe relationship between eyewitness confidence and identification accuracy: A new synthesisPsychological Science in the Public Interest2017181106510.1177/152910061668696628395650Wixted, J. T., & Wells, G. L. (2017). The relationship between eyewitness confidence and identification accuracy: A new synthesis. Psychological Science in the Public Interest,18(1), 10–65. 10.1177/152910061668696628395650
+10.1177/1529100616686966
+WixtedJTWellsGLLoftusEFGarrettBLTest a witness's memory of a suspect only oncePsychologicalScience in the Public Interest20212211S18S10.1177/1529100621102625934730037Wixted, J. T., Wells, G. L., Loftus, E. F., & Garrett, B. L. (2021). Test a witness’s memory of a suspect only once. PsychologicalScience in the Public Interest,22(1), 1S–18S. 10.1177/1529100621102625910.1177/1529100621102625934730037
