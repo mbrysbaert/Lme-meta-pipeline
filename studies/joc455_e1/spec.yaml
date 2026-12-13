@@ -9,7 +9,7 @@ experiment: 1
 data:
   file: data/Exp1_data.csv
   url: https://osf.io/download/unjrg/?view_only=16a057dde15d497d87ddacb74c36ac87
-  reader: {type: csv, encoding: latin1, dec: ","}
+  reader: {type: csv, encoding: latin1}
   derive:
     # scored as in the paper: lower case, accents ignored, exact match
     - name: recall_correct
