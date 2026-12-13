@@ -18,8 +18,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | 0 | joc.406 | analysed |
 | 1 | joc.414, 417, 420, 427, 428, 446, 455, 456, 458, 459, 462, 466 | specs written; analyses running |
 | 2 | joc.415, 416, 423 specs written; 453, 461, 467 excluded; 412 and 451 moved to batch 4 | done |
-| 3 | joc.448 specs written; 437, 449 excluded; 457, 463, 464, 469 to do | in progress |
-| 4 | joc.408, 412, 433, 435, 436, 445, 451, 454 (unusual files or complex designs) | to do |
+| 3 | joc.448 specs written; 437, 449 excluded; 457, 463, 469 to do; 464 moved to batch 4 | in progress |
+| 4 | joc.408, 412, 433, 435, 436, 445, 451, 454, 464 (unusual files, headerless data with a Word codebook, complex designs) | to do |
 | 5 | joc.404, 411, 422, 432, 438, 439, 441, 442 (no listing: PsychArchives, GitHub, missing links) | to do |
 
 ## Decisions and exclusions at stage 2
