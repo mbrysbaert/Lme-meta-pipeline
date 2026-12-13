@@ -1,0 +1,34 @@
+# Distractor susceptibility of prioritized and unprioritized information in
+# visual working memory (Journal of Cognition, 2025). Experiment 1a.
+id: joc462_e1a
+paper:
+  doi: 10.5334/joc.462
+  journal: Journal of Cognition
+  title: An Examination of Distractor Susceptibility of Prioritized and Unprioritized Information in Visual Working Memory
+experiment: 1a
+data:
+  file: data/E1a.csv
+  url: https://osf.io/download/6npvg/
+  reader: {type: csv}
+  derive: []
+  filter: null
+columns:
+  participant: Sub
+  item: null
+  dv: ACC
+  accuracy: null                  # recall accuracy is the outcome
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Suffix, column: Suffix, levels: [suffix, nosuffix]}
+  - {name: SerialPosition, column: Serpos, levels: ["1", "2", "3"]}
+  - {name: Delay, column: Delay, levels: [short, medium, long]}
+covariates: []
+focal:
+  - {term: Suffix, type: main, predicted: lower accuracy after a distracting suffix}
+  - {term: "Suffix:SerialPosition", type: interaction, predicted: "focus-of-attention account: last item differs in suffix susceptibility (not found)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: see the paper's method section
+reported: {model: Bayesian repeated-measures ANOVA, statistic: no difference in suffix effect for the last item, p: null, n: null}
+notes: Delay is within participants.

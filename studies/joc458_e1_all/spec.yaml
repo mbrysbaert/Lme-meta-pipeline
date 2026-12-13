@@ -1,0 +1,39 @@
+# Dutriaux & Bottini (2025), Memory and representation of vision-related
+# verbs in early blind individuals. Journal of Cognition. Phrase recall,
+# all phrase types.
+id: joc458_e1_all
+paper:
+  doi: 10.5334/joc.458
+  journal: Journal of Cognition
+  title: Memory and Representation of Vision-Related Verbs in Early Blind Individuals
+experiment: 1
+data:
+  file: data/DATA_Dutriaux_Bottini.csv
+  url: https://osf.io/download/kmh6q/
+  reader: {type: csv}
+  derive: []
+  filter: "verb_type %in% c('action', 'control', 'vision')"
+columns:
+  participant: part_ID
+  item: verb
+  dv: accuracy
+  accuracy: null                  # recall accuracy is the outcome
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Group, column: group, levels: [blind, sighted]}
+  - {name: PhraseType, column: verb_type, levels: [control, action, vision]}
+  - {name: Posture, column: posture, levels: [front, back]}
+covariates: []
+focal:
+  - {term: Posture, type: main, predicted: better recall with the hands behind the back}
+  - {term: "Group:PhraseType:Posture", type: interaction, predicted: posture effect on vision phrases in blind participants only (chi2(2) = 6.00)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: none reported in the excerpt
+reported:
+  model: glmer, maximal random structure
+  statistic: "group x phrase type x posture chi2(2) = 6.00; vision phrases group x posture chi2(1) = 9.14"
+  p: "< .05; .003"
+  n: 50
+notes: Filler phrases excluded.

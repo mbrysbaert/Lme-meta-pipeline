@@ -1,0 +1,36 @@
+# Distractor susceptibility of prioritized and unprioritized information in
+# visual working memory (Journal of Cognition, 2025). Experiment 2.
+id: joc462_e2
+paper:
+  doi: 10.5334/joc.462
+  journal: Journal of Cognition
+  title: An Examination of Distractor Susceptibility of Prioritized and Unprioritized Information in Visual Working Memory
+experiment: 2
+data:
+  file: data/E2.csv
+  url: https://osf.io/download/7ybp3/
+  reader: {type: csv}
+  derive: []
+  filter: "Time != 'NEVER'"   # no prioritized item in the NEVER condition
+columns:
+  participant: Sub
+  item: null
+  dv: ACC
+  accuracy: null                  # recall accuracy is the outcome
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Suffix, column: Suffix, levels: ["YES", "NO"]}
+  - {name: Status, column: PrioStatus, levels: [UP, P]}
+  - {name: PrioType, column: PrioType, levels: [CUE, REWARD]}
+  - {name: Time, column: Time, levels: [BEFORE, DURING, AFTER]}
+covariates: []
+focal:
+  - {term: Suffix, type: main, predicted: lower accuracy after a distracting suffix}
+  - {term: "Suffix:Status", type: interaction, predicted: prioritized items protected (cue) or more vulnerable (reward)}
+  - {term: "Suffix:Status:PrioType", type: interaction, predicted: protection with cues, vulnerability with rewards}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: see the paper's method section
+reported: {model: Bayesian ANOVA, statistic: null, p: null, n: 64}
+notes: Prioritization type is between participants. The NEVER condition (no prioritized item) is left out.
