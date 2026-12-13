@@ -1,0 +1,38 @@
+{
+  "id": "joc462_e1b",
+  "cache_key": "54a2736137b1c89613baeacfc1cc85b4462b068903e1320bd9bde5217e818ef3",
+  "runner": "0.3.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-13 15:16",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "34a59889ee882315387a3ab3cb4f658e7007a6d06398807b60be8c58d4b581e6",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5940,
+    "participants_in": 99,
+    "rows_out": 5940,
+    "participants_out": 99
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Suffix * SerialPosition * Delay + (1 + re_Suffix_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Suffix * SerialPosition * Delay + (1 + re_Suffix_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Suffix", "SerialPosition"],
+  "within_items": [],
+  "n_rows": 20
+}
