@@ -35,14 +35,23 @@ if (!exists("lme_eff_sizes")) source(file.path(.repo_root(), "R", "lme_eff_sizes
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 ## ---- reading the data ---------------------------------------------------------
+## the separator of a text table: the one given, else the most frequent of
+## comma, semicolon and tab in the first lines
+guess_sep <- function(path, given) {
+  if (!is.null(given)) return(given)
+  l <- readLines(path, n = 5, warn = FALSE)
+  n <- sapply(c(",", ";", "\t"), function(s) sum(lengths(regmatches(l, gregexpr(s, l, fixed = TRUE)))))
+  names(n)[which.max(n)]
+}
+
 read_study_data <- function(path, reader = list()) {
   type <- reader$type %||% tolower(tools::file_ext(path))
   d <- switch(type,
-    csv  = utils::read.csv(path, sep = reader$sep %||% ",", stringsAsFactors = FALSE,
+    csv  = utils::read.csv(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
                            fileEncoding = reader$encoding %||% "",
                            dec = reader$dec %||% ".",
                            check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
-    tsv  = , txt = utils::read.delim(path, sep = reader$sep %||% "\t", stringsAsFactors = FALSE,
+    tsv  = , txt = utils::read.delim(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
                            check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
     xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
@@ -189,10 +198,16 @@ fit_with_fallback <- function(d, dv, fixed_rhs, p_terms, i_terms, has_item, foca
   family <- match.arg(family)
   n_cols <- length(unlist(cols[unique(c(p_terms, i_terms))]))
   seqs <- re_sequence(p_terms, i_terms, has_item, focal, n_cols)
-  tried <- character(0); last <- NULL
+  tried <- character(0); last <- NULL; last_err <- ""
   for (s in seqs) {
     re <- re_part("participant", cols, s$p, s$unc)
-    if (has_item) re <- paste(re, "+", re_part("item", cols, s$i, s$unc))
+    if (has_item) {
+      ## the factor with more levels first: lme4 orders its blocks by number
+      ## of levels, and lme_eff_sizes 2.0 (.es2_extract) assumes that the
+      ## formula order and lme4's order agree
+      ri <- re_part("item", cols, s$i, s$unc)
+      re <- if (nlevels(d$item) > nlevels(d$participant)) paste(ri, "+", re) else paste(re, "+", ri)
+    }
     fo <- stats::as.formula(paste(dv, "~", fixed_rhs, "+", re))
     key <- paste(deparse(fo, width.cutoff = 500L), collapse = "")
     if (key %in% tried) next
@@ -205,13 +220,14 @@ fit_with_fallback <- function(d, dv, fixed_rhs, p_terms, i_terms, has_item, foca
         control = lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5)))
       else glmer(fo, data = d, family = binomial,
         control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5))))),
-      error = function(e) NULL)
+      error = function(e) { last_err <<- conditionMessage(e); NULL })
     setTimeLimit(elapsed = Inf)
     if (is.null(fit)) next
     last <- list(fit = fit, formula = key, step = length(tried), ok = fit_ok(fit))
     if (last$ok) return(last)
   }
   if (!is.null(last)) last$note <- "no structure converged without a singular fit; the last one was kept"
+  if (is.null(last)) return(structure(list(), error = last_err))
   last
 }
 
@@ -315,7 +331,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     ## Gaussian analysis: always
     g <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
                            "gaussian", rc$cols)
-    if (is.null(g)) stop("no Gaussian model could be fitted")
+    if (is.null(g$fit)) stop("no Gaussian model could be fitted: ", attr(g, "error"))
     set_stage("gaussian lme_eff_sizes")
     es_g <- lme_eff_sizes(g$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
     saveRDS(g$fit, file.path(study_dir, "fit_gaussian.rds"), compress = "xz")
@@ -330,7 +346,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
       r <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
                              "binomial", rc$cols)
       set_stage("glmer lme_eff_sizes")
-      if (!is.null(r)) {
+      if (!is.null(r$fit)) {
         es_r <- lme_eff_sizes(r$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
         saveRDS(r$fit, file.path(study_dir, "fit_route.rds"), compress = "xz")
         saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
