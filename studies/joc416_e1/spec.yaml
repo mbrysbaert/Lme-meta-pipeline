@@ -1,0 +1,40 @@
+# Number and grammatical gender attraction in Spanish pronouns (Journal of
+# Cognition, 2025). Experiment 1: number attraction, pronoun number errors.
+id: joc416_e1
+paper:
+  doi: 10.5334/joc.416
+  journal: Journal of Cognition
+  title: "Number and Grammatical Gender Attraction in Spanish Pronouns: Evidence for a Syntactic Route to Their Features"
+experiment: 1
+data:
+  file: data/results_timing_experiment1.csv
+  url: https://osf.io/download/j2kxt/
+  reader: {type: csv}
+  derive:
+    - {name: error, expr: "as.integer(NumberError != 'no')"}
+    - {name: Antecedent, expr: "substr(Condition, 1, 1)"}
+    - {name: Match, expr: "ifelse(substr(Condition, 1, 1) == substr(Condition, 2, 2), 'match', 'mismatch')"}
+  filter: "Segment == 'onset' & ResponseComplete == 'yes'"   # one row per trial; complete utterances
+columns:
+  participant: Participant
+  item: Item
+  dv: error
+  accuracy: null
+dv_type: accuracy                 # binary outcome (error), glmer binomial route
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: AntecedentNumber, column: Antecedent, levels: [s, p]}
+  - {name: Match, column: Match, levels: [match, mismatch]}
+covariates: []
+focal:
+  - {term: Match, type: main, predicted: more pronoun number errors when the attractor mismatches the antecedent (attraction)}
+  - {term: "AntecedentNumber:Match", type: interaction, predicted: "attraction asymmetry across antecedent number"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: non-target responses (wrong noun, verb, lexical substitutions) excluded; trial order entered as a covariate
+reported:
+  model: logistic mixed model with antecedent number, match and trial order, maximal slopes
+  statistic: see paper
+  p: null
+  n: 47
+notes: The outcome counts every coded NumberError other than 'no' (including revised errors). Non-target responses are not removed beyond incomplete utterances.

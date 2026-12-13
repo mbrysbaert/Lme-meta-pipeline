@@ -1,0 +1,38 @@
+# The cost of regulating effort: reward and difficulty cues with longer
+# prediction horizons (Journal of Cognition, 2025). Experiment 2 (random-dot motion,
+# long prediction horizon), response times.
+id: joc415_e2_rt
+paper:
+  doi: 10.5334/joc.415
+  journal: Journal of Cognition
+  title: "The Cost of Regulating Effort: Reward and Difficulty Cues With Longer Prediction Horizons Have a Stronger Impact on Performance"
+experiment: 2
+data:
+  file: data/Experiment2_data.csv
+  url: https://osf.io/download/967d2/
+  reader: {type: csv}
+  derive: []
+  filter: "coherence != 0.3"   # correctly cued trials; intermediate trials analysed separately in the paper
+columns:
+  participant: random_ID
+  item: null
+  dv: trial_rt
+  accuracy: accurate
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Reward, column: reward_cue, levels: [high, low]}
+  - {name: Difficulty, column: difficulty_cue, levels: [easy, hard]}
+covariates: []
+focal:
+  - {term: Reward, type: main, predicted: faster responses after high-reward cues}
+  - {term: "Reward:Difficulty", type: interaction, predicted: reward effect depends on expected difficulty}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, min_accuracy: 0.70}
+authors_exclusions: participants below 55% accuracy or missing > 25% of responses
+reported:
+  model: GLMMs with difficulty, reward and prediction horizon (between experiments)
+  statistic: see paper
+  p: null
+  n: null
+notes: "The paper's key test, prediction horizon x reward, compares experiments 1 and 2; the runner analyses one data file at a time, so that between-experiment interaction is not computed here (pending a combine step)."
