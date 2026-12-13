@@ -34,6 +34,17 @@ if (!exists("lme_eff_sizes")) source(file.path(.repo_root(), "R", "lme_eff_sizes
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+## 0/1 from logical, numeric or text columns (True/False, yes/no, correct/...)
+as_num01 <- function(x) {
+  if (is.logical(x) || is.numeric(x)) return(as.numeric(x))
+  y <- tolower(trimws(as.character(x)))
+  out <- suppressWarnings(as.numeric(y))
+  out[y %in% c("true", "t", "yes", "y", "correct", "hit")] <- 1
+  out[y %in% c("false", "f", "no", "n", "incorrect", "error", "wrong")] <- 0
+  out
+}
+NA_STRINGS <- c("", "NA", "nan", "NaN", "None", "null", "NULL")
+
 ## ---- reading the data ---------------------------------------------------------
 ## the separator of a text table: the one given, else the most frequent of
 ## comma, semicolon and tab in the first lines
@@ -50,9 +61,9 @@ read_study_data <- function(path, reader = list()) {
     csv  = utils::read.csv(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
                            fileEncoding = reader$encoding %||% "",
                            dec = reader$dec %||% ".",
-                           check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
+                           check.names = FALSE, na.strings = reader$na %||% NA_STRINGS),
     tsv  = , txt = utils::read.delim(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
-                           check.names = FALSE, na.strings = reader$na %||% c("", "NA")),
+                           check.names = FALSE, na.strings = reader$na %||% NA_STRINGS),
     xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
     rds  = as.data.frame(readRDS(path)),
@@ -284,7 +295,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
                data_sha256 = unname(vapply(data_files, digest::digest, "", file = TRUE, algo = "sha256")),
                status = "error")
 
-  .stage <- "start"; .where <- character(0)
+  .stage <- "start"; .where <- character(0); .diag <- list()
   set_stage <- function(x) .stage <<- x
   res <- tryCatch(withCallingHandlers({
     raw <- if (length(data_files) == 1L) read_study_data(data_file, spec$data$reader %||% list()) else
@@ -292,6 +303,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
         x <- read_study_data(f, spec$data$reader %||% list()); x$.source <- basename(f); x }))
     ## derived columns (e.g. a condition coded from a stimulus value), then
     ## the row filter; both are R expressions evaluated within the data
+    .diag$rows_read <- nrow(raw); .diag$columns <- utils::head(names(raw), 60)
     for (dv in spec$data$derive %||% list())
       raw[[dv$name]] <- with(raw, eval(parse(text = dv$expr)))
     ## participant accuracy for the exclusion rule: over all trials of the
@@ -300,17 +312,22 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     ## unfiltered file also holds rows that are not trials, e.g. instructions)
     acc_all <- if (!is.null(spec$columns$accuracy) && !isFALSE(spec$exclusions$standard) &&
                    !identical(spec$exclusions$accuracy_over, "analysed"))
-      tapply(as.numeric(raw[[spec$columns$accuracy]]), as.character(raw[[spec$columns$participant]]),
+      tapply(as_num01(raw[[spec$columns$accuracy]]), as.character(raw[[spec$columns$participant]]),
              mean, na.rm = TRUE) else NULL
     if (!is.null(spec$data$filter)) {
       keep <- with(raw, eval(parse(text = spec$data$filter)))
       raw <- raw[!is.na(keep) & keep, , drop = FALSE]
     }
+    .diag$rows_after_filter <- nrow(raw)
     cm <- spec$columns
-    d <- data.frame(participant = factor(raw[[cm$participant]]), dv = as.numeric(raw[[cm$dv]]))
+    for (cc in unlist(cm)) if (!(cc %in% names(raw))) stop("column not found in the data: ", cc)
+    .diag$dv_values <- utils::head(unique(as.character(raw[[cm$dv]])), 6)
+    d <- data.frame(participant = factor(raw[[cm$participant]]),
+                    dv = if (identical(spec$dv_type, "accuracy")) as_num01(raw[[cm$dv]]) else
+                      suppressWarnings(as.numeric(as.character(raw[[cm$dv]]))))
     has_item <- !is.null(cm$item)
     if (has_item) d$item <- factor(raw[[cm$item]])
-    if (!is.null(cm$accuracy)) d$accuracy <- as.numeric(raw[[cm$accuracy]])
+    if (!is.null(cm$accuracy)) d$accuracy <- as_num01(raw[[cm$accuracy]])
     if (identical(spec$dv_type, "rt") && identical(spec$rt_unit, "s")) d$dv <- d$dv * 1000
     fn <- vapply(spec$factors, function(f) f$name, "")
     for (f in spec$factors) d[[f$name]] <- raw[[f$column %||% f$name]]
@@ -318,7 +335,9 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     for (c in spec$covariates %||% list()) d[[c$name]] <- as.numeric(raw[[c$column %||% c$name]])
 
     set_stage("exclusions and coding")
+    .diag$dv_missing <- sum(is.na(d$dv))
     ex <- apply_exclusions(d, spec, acc_all); d <- ex$data
+    .diag$rows_after_exclusions <- nrow(d)
     d <- code_factors(d, spec$factors)
     d$participant <- droplevels(d$participant)
     if (has_item) d$item <- droplevels(d$item)
@@ -388,7 +407,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
   }), error = function(e) list(error = paste0(conditionMessage(e), " [stage: ", .stage, "; in: ",
                                                  paste(.where, collapse = " < "), "]")))
 
-  if (is.null(res$error)) { info$status <- "ok"; info <- c(info, res) } else info$error <- res$error
+  if (is.null(res$error)) { info$status <- "ok"; info <- c(info, res) } else {
+    info$error <- res$error; info$diagnostics <- .diag }
   jsonlite::write_json(info, info_file, auto_unbox = TRUE, pretty = TRUE, null = "null")
   if (!quiet) message(spec$id, ": ", info$status, if (!is.null(info$error)) paste0(" (", info$error, ")") else "")
   invisible(info$status)
