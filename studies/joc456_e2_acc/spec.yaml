@@ -21,7 +21,7 @@ dv_type: accuracy
 rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Congruency, column: Congruency, levels: [Congruent, Incongruent]}
+  - {name: Congruency, column: Congruency, levels: [Incongruent, Congruent]}
   - {name: PartnerTask, column: block_other, levels: [Easy, Difficult]}
 covariates: []
 focal:
