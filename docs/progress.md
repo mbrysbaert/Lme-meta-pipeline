@@ -17,9 +17,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | --- | --- | --- |
 | 0 | joc.406 | analysed |
 | 1 | joc.414, 417, 420, 427, 428, 446, 455, 456, 458, 459, 462, 466 | specs written; analyses running |
-| 2 | joc.415, 416 specs written; joc.412, 423, 451, 453, 461, 467 to do | in progress |
+| 2 | joc.415, 416, 423 specs written; 453, 461, 467 excluded; 412 and 451 moved to batch 4 | done |
 | 3 | joc.437, 448, 449, 457, 463, 464, 469 (several files per participant: runner needs a combine step) | to do |
-| 4 | joc.408, 433, 435, 436, 445, 454 (no readable tables: check files) | to do |
+| 4 | joc.408, 412, 433, 435, 436, 445, 451, 454 (unusual files or complex designs) | to do |
 | 5 | joc.404, 411, 422, 432, 438, 439, 441, 442 (no listing: PsychArchives, GitHub, missing links) | to do |
 
 ## Decisions and exclusions at stage 2
@@ -30,6 +30,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.417 | E6-aggregated | participant-level summaries only (d', criterion, mean confidence) |
 | joc.427 | E9-analysis | focal effects are slopes of ratings over rating positions (continuous predictor) |
 | joc.428 | E6-aggregated | participant-level means only |
+| joc.453 | E9-analysis | focal test is learning of a delayed-reward choice against chance; no categorical contrast |
+| joc.461 | E6-aggregated | one row per participant (percent recalled) |
+| joc.467 | E9-analysis | focal measures are model fits per participant (power-law exponents, deviation from optimal allocation) |
 
 Rule clarified while writing specs: the participant accuracy cut-off (70%) is computed over all trials of the task, before any row filter, and
 is applied only where accuracy is a check on a speeded task, not where
