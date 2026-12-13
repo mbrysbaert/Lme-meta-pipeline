@@ -1,0 +1,38 @@
+{
+  "id": "joc423_e1_acc",
+  "cache_key": "295ea296df9bbd13da2320549990304f7d078192940b65060ff553b96beefef3",
+  "runner": "0.3.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-13 16:50",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "bb2cdea0a990a9801eaee0f8414f7192539e2a81d9227c1277b4d8b912dfe6b2",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 14400,
+    "participants_in": 60,
+    "rows_out": 14400,
+    "participants_out": 60
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Cue * Novelty + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Cue * Novelty + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Cue", "Novelty"],
+  "within_items": [],
+  "n_rows": 30
+}
