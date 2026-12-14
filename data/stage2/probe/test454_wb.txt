@@ -1,0 +1,38 @@
+
+==== t.csv
+Encoding: UTF-8 
+First lines (raw):
+,id,category,cue,response,condition,trivia_n,cue_n,consistency,check
+0,jcvlo3hw,matematica,cuenta,pagar,target,matematica_2,1,0.0,0.0
+1,jcvlo3hw,futbol,amarilla,sol,target,futbol_1,1,0.0,0.0
+2,jcvlo3hw,hospital,sanitario,baño,control,futbol_3,1,0.0,0.0
+3,jcvlo3hw,indumentaria,media,pie,control,musica_4,1,1.0,0.0
+4,jcvlo3hw,hospital,coma,punto,control,futbol_4,1,0.0,0.0
+
+Header on line 1 ; separator comma 
+4987 rows x 10 columns
+                                 NULL            0 distinct: 
+  id                             character      78 distinct: jcvlo3hw, ekn51aaa, vspof142, f6x37o0l, nluycjan, 23vhftt4
+  category                       character      16 distinct: matematica, futbol, hospital, indumentaria, cuerpo, frutas
+  cue                            character      64 distinct: cuenta, amarilla, sanitario, media, coma, muñeca
+  response                       character    1686 distinct: pagar, sol, baño, pie, punto, mano
+  condition                      character       2 distinct: target, control
+  trivia_n                       character      64 distinct: matematica_2, futbol_1, futbol_3, musica_4, futbol_4, cuerpo_4
+  cue_n                          integer         2 distinct: 1, 2
+  consistency                    numeric         2 distinct: 0, 1
+  check                          numeric         2 distinct: 0, 1
+First rows:
+          id     category       cue response condition     trivia_n cue_n
+1 0 jcvlo3hw   matematica    cuenta    pagar    target matematica_2     1
+2 1 jcvlo3hw       futbol  amarilla      sol    target     futbol_1     1
+3 2 jcvlo3hw     hospital sanitario     baño   control     futbol_3     1
+4 3 jcvlo3hw indumentaria     media      pie   control     musica_4     1
+5 4 jcvlo3hw     hospital      coma    punto   control     futbol_4     1
+6 5 jcvlo3hw       cuerpo    muñeca     mano    target     cuerpo_4     1
+  consistency check
+1           0     0
+2           0     0
+3           0     0
+4           1     0
+5           0     0
+6           1     0
