@@ -21,7 +21,7 @@ columns:
 dv_type: continuous
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Congruency, column: condition, levels: ['0', '1']}
+  - {name: Congruency, column: condition, levels: ['1', '0']}
 covariates: []
 focal:
   - {term: Congruency, type: main, predicted: priming effect (slower responses for incongruent prime-target pairs)}
@@ -32,4 +32,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "condition is 0/1 in the authors' file; 1 is taken as incongruent (check: C3 should be positive where priming is found). RTs are already filtered by the authors, so the standard rule is not applied again."
+notes: "condition is 0/1 in the authors' file; the first run showed condition 1 is the faster (congruent) level, so 0 is coded as incongruent. RTs are already filtered by the authors, so the standard rule is not applied again."

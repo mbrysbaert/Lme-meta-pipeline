@@ -37,6 +37,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
+| joc.445 | E9-not-categorical | main test is a response bias against chance; the L1-L2 contrast could not be coded (word-louder responses not identifiable on equal-intensity trials) |
 | joc.449 | E7-unusable | eye-tracking event files per participant and block (335 files); the focal measures are gaze reactivation indices |
 | joc.453 | E9-analysis | focal test is learning of a delayed-reward choice against chance; no categorical contrast |
 | joc.461 | E6-aggregated | one row per participant (percent recalled) |
