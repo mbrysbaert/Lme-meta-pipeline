@@ -38,6 +38,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.422, 432, 438 | E5-request-form | PsychArchives: each file only through a download-request form (intended use emailed to the contributor); not automated, not requested (user decision 14 Dec) |
 | joc.22 (2018) | E9-not-categorical | focal analysis is a stepwise regression on continuous magnitude ratios |
 | joc.35 (2018) | E9-not-categorical | focal moderator is depressive symptoms as a continuous score (task x CES-D) |
+| joc.7 (2018) | E6-aggregated | only error counts per participant and condition (ID.xlsx) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
@@ -71,6 +72,8 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.445: first filter wrong (TypeEssai is the pair type, not intensity); fixed to Intensi1 == Intens2.
 - PsychArchives (joc.422, 432, 438): the DataCite record points to a DSpace item whose REST API lists no files (bitstreams empty; dc.relation.uri points to a second handle). Not solved: ask the user.
 - joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
+- JoC 2018 open: joc.49 (finger-number congruency must be rebuilt per participant from counting hand), joc.46 (mouse-tracking .RDS; focal cues partly continuous), joc.16 (raw eye-tracking zip, skipped for size).
+  Repositories not yet supported: figshare (added 14 Dec: joc.11, 20, 36, 48), UCLan data repository (joc.9, 15), openICPSR (joc.8, login), journal supplementary files (joc.19, 33).
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
 ### Meta-analysis questions (user, 14 Dec)

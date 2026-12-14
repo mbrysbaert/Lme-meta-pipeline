@@ -1,0 +1,36 @@
+# Experiment 2 (transposed-letter primes): masked morphological priming in lexical decision;
+# TL derived word prime vs unrelated control, RT to word targets.
+id: joc39_e2_word_rt
+paper:
+  doi: 10.5334/joc.39
+  journal: Journal of Cognition
+  title: What Cross-morphemic Letter Transposition in Derived Nonwords Tells us about Lexical Processing
+experiment: 2
+data:
+  file: data/exp2.csv
+  url: https://osf.io/download/caz9g/
+  reader: {type: csv}
+  derive:
+    - {name: correct, expr: "1 - error"}
+  filter: "desc %in% c('word', 'con')"
+columns:
+  participant: ID
+  item: itemN
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Prime, column: desc, levels: ['word', 'con']}
+covariates: []
+focal:
+  - {term: Prime, type: main, predicted: "priming by TL derived word primes relative to control", family: masked morphological priming, variant: material}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper (their crt column holds trimmed RTs; raw rt is used here)
+reported:
+  model: linear mixed models on inverse RT
+  statistic: see paper
+  p: null
+  n: null
+notes: "One spec per prime-control contrast, as the paper tests each prime type against control. The key comparison (equal priming for words and nonwords) is a contrast between primes, not analysed separately here."

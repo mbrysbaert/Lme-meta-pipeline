@@ -111,6 +111,12 @@ def zenodo_list(rec):
             for f in js.get("files", [])]
 
 
+def figshare_list(art):
+    js = json.loads(http(f"https://api.figshare.com/v2/articles/{art}"))
+    return [{"name": f["name"], "path": "/" + f["name"], "size": f.get("size", 0), "url": f["download_url"]}
+            for f in js.get("files", [])]
+
+
 DATAVERSE = {"10.34894": "https://dataverse.nl", "10.57745": "https://entrepot.recherche.data.gouv.fr",
              "10.7910": "https://dataverse.harvard.edu", "10.18710": "https://dataverse.no",
              "10.11588": "https://heidata.uni-heidelberg.de"}
@@ -143,6 +149,8 @@ def repositories(links):
             key = ("github", m.group(1), m.group(2).removesuffix(".git"))
         elif (m := re.search(r"zenodo\.org/(?:records?|record)/(\d+)|10\.5281/zenodo\.(\d+)", u)):
             key = ("zenodo", m.group(1) or m.group(2), None)
+        elif (m := re.search(r"10\.6084/m9\.figshare\.(\d+)|figshare\.com/articles/(?:[^/]+/)*(\d{5,})", u)):
+            key = ("figshare", m.group(1) or m.group(2), None)
         elif (m := re.search(r"(10\.\d{4,5})/([A-Za-z0-9./_-]+)", u)) and m.group(1) in DATAVERSE:
             key = ("dataverse", f"{m.group(1)}/{m.group(2)}", DATAVERSE[m.group(1)])
         else:
@@ -266,6 +274,8 @@ def main():
                     fl = github_list(a, b)
                 elif kind == "zenodo":
                     fl = zenodo_list(a)
+                elif kind == "figshare":
+                    fl = figshare_list(a)
                 elif kind == "dataverse":
                     fl = dataverse_list(b, a)
                 else:
