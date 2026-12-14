@@ -39,6 +39,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.22 (2018) | E9-not-categorical | focal analysis is a stepwise regression on continuous magnitude ratios |
 | joc.35 (2018) | E9-not-categorical | focal moderator is depressive symptoms as a continuous score (task x CES-D) |
 | joc.7 (2018) | E6-aggregated | only error counts per participant and condition (ID.xlsx) |
+| joc.4 (2018) | E9-not-categorical | focal effects are temporal-context (central tendency, serial dependence) effects of continuous durations |
+| joc.5, 12, 34, 43 (2018) | E6-aggregated | participant-level means per condition only |
+| joc.41 (2018) | E7-unusable | no trial-level table in the shared files (pupil traces / scripts) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
