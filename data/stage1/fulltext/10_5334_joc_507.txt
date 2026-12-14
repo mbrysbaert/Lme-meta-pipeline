@@ -1,0 +1,374 @@
+DOI: 10.5334/joc.507
+Journal: Journal of Cognition
+Title: Competing Biases in Real-Time Sentence Processing
+License: CC BY (see the article)
+
+3664jcogJournal of CognitionJ CognUbiquity PressPMC1333091613330916133309164240393610.5334/joc.507
+
+## Competing Biases in Real-Time Sentence ProcessingFujitaHiroki11Department of Linguistics, University of Potsdam, Potsdam, GermanyThe author has no competing interests to declare.
+172026913535472026Copyright: © 2026 The Author(s)This is an open-access article distributed under the terms of the Creative Commons Attribution 4.0 International License (CC-BY 4.0), which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited. See Creative Commons Attribution 4.0 International License.
+
+## Abstract
+In sentences such as “John remembered the boy took some time to rest”, the locally ambiguous noun phrase (NP) “the boy” is initially parsed as the direct object of the matrix verb “remembered” (the object analysis). When the embedded verb “took” is encountered, the NP is revised as the subject of the embedded clause (the subject analysis). Open questions are how the real-time resolution of this complement ambiguity is influenced by semantic/categorial constraints (i.e., whether the locally ambiguous NP is a semantically/categorially appropriate object of the matrix verb) and selectional frequency (i.e., the frequency with which the matrix verb takes a direct object NP). The present study addressed these questions and also examined whether temporal adjuncts, which can bias parsing towards the object analysis (e.g., “John remembered the boy after…”), influence real-time ambiguity resolution. The results showed that semantic/categorial constraints and selectional frequency drive the processor towards the subject analysis before embedded-verb disambiguation. However, temporal adjuncts gradually increased in influence and ultimately overrode these biases during processing. The observed parsing process was also simulated within an interactive constraint-based framework. Together, the experimental and simulation results suggest that real-time sentence processing is dynamically shaped by multiple competing biases.
+Keywords: Ambiguity resolution, constraint-based approach, sentence processing, parsing, computational modelling
+
+statusreleaseddisplay-pdfyesis-olfnois-manuscriptnois-preprintnois-journal-matternois-scannednois-retractednoReceived 2025 Nov 20; Accepted 2026 Jun 15; Collection date 2026.
+
+## Introduction
+When reading a sentence, readers can often arrive at more than one interpretation until disambiguating information becomes available. A central question in sentence-processing research concerns how such local ambiguities are resolved during real-time processing (e.g., Adams et al., 1998; Clifton et al., 2003; Clifton, 1993; Ferreira & Clifton, 1986; Ferreira & Henderson, 1990; Fodor & Ferreira, 1998; L. Frazier, 1979; Fujita, 2026; Fujita & Yoshida, 2026b; Garnsey et al., 1997; Kennison, 2001; McRae et al., 1998; Mitchell, 1987; Omaki et al., 2015; Pickering et al., 2000; Pickering & Traxler, 2003; Qian et al., 2019; Sturt, 1997; Trueswell et al., 1993; van Gompel & Pickering, 2001). The present study investigates the real-time resolution of one type of local ambiguity—complement ambiguity—which arises in sentences like (1).
+(1)    John remembered the boy took some time to rest.
+In (1), the noun phrase (NP) “the boy” is locally ambiguous between two analyses: it can be parsed either as the direct object of the matrix verb “remembered” (“John remembered the boy”; the object analysis) or as the subject of the embedded clause (“John remembered that the boy…”; the subject analysis). These two analyses are illustrated in Figure 1.
+Figure 1Object and subject analyses in (1) “John remembered the boy…”.
+Object and subject analyses of complement ambiguityIn (1), the object analysis becomes unavailable at the embedded verb “took”, because this verb requires “the boy” to serve as the subject of the embedded clause. Substantial evidence suggests that the object analysis is initially preferred when the locally ambiguous NP is a semantically and categorially appropriate object of the matrix verb and when the matrix verb frequently occurs with this analysis (e.g., L. Frazier, 1979; Fujita, 2021; Gibson, 1991; Gorrell, 1995; Pritchett, 1992; Sturt et al., 1999; Traxler & Pickering, 1996; Trueswell et al., 1993). For example, in (1), “the boy” is a semantically plausible object of “remembered” and belongs to an NP category that the verb can take as its object, and “remembered” frequently takes a direct object NP (e.g., Ferreira & Henderson, 1990; Garnsey et al., 1997; Holmes et al., 1989; Pickering & Traxler, 1998, 2003; Schmauder & Egan, 1998; Sturt et al., 1999; Trueswell et al., 1993).
+Evidence for an initial preference for the object analysis comes from studies reporting processing difficulty at the disambiguating region in sentences like (1) (e.g., L. Frazier & Rayner, 1982; Fujita, 2021; Rayner & Frazier, 1987; Sturt et al., 1999). This difficulty is often referred to as a garden-path effect (e.g., L. Frazier & Rayner, 1982; Fujita, 2024b; Pritchett, 1988, 1992). Previous research shows that reading times increase at the disambiguating verb “took” in (1), relative to sentences without complement ambiguity, as in (2).
+(2)    John remembered that the boy took some time to rest.
+Sentence (2) is identical to (1) except for the presence of the overt complementiser “that”, which prevents the locally ambiguous NP “the boy” from being parsed as the object of “remembered”. Increased reading time at “took” in (1)—a garden-path effect—indicates that when “the boy” is encountered during real-time processing, it is parsed as the object of “remembered”, and this object analysis is maintained until disambiguation at “took” (Ferreira & Henderson, 1990; Rayner & Frazier, 1987; Sturt et al., 1999; Trueswell et al., 1993).
+The object analysis is initially preferred in (1). However, it remains debated whether this preference persists when factors such as semantic/categorial constraints and selectional frequency bias parsing towards the subject analysis. Pickering et al. (2000), for example, examined sentences like (3a/b) to test whether some of these factors override the processor’s preference for the object analysis.
+(3a)    The athlete realised her potential might make her famous.
+(3b)    The athlete realised her exercises might make her famous.
+In (3a/b), the matrix verb is “realised”, which often occurs with the subject analysis (e.g., Trueswell et al., 1993). In (3a), the locally ambiguous NP is a semantically plausible object of “realised” (“The athlete realised her potential”), whereas in (3b), it is a semantically implausible object (“*The athlete realised her exercises”). If the processor ignores these biases and analyses the locally ambiguous NP as the direct object of the matrix verb, reading times should be longer at “her exercises” in (3b) than at “her potential” in (3a) because the semantically implausible object “her exercises” should cause interpretive difficulty (e.g., Fujita & Cunnings, 2022; Phillips, 2006; Pickering & Traxler, 1998). In a reading experiment, Pickering et al. observed this pattern, suggesting that the processor adopts the object analysis at the locally ambiguous NP even when semantic and frequency-based selectional biases favour the subject analysis.
+The present study examines whether the object analysis is maintained until the embedded verb appears even when semantic/categorial constraints and selectional frequency favour the subject analysis, or whether these biases lead to adoption of the subject analysis before disambiguation (Research Question 1). Previous work has yielded mixed findings on this issue (e.g., Ferreira & Henderson, 1990; Garnsey et al., 1997; Holmes et al., 1989; Trueswell et al., 1993). The study also investigates whether temporal adjuncts affect real-time ambiguity resolution and how they interact with semantic/categorial constraints and selectional frequency (Research Question 2). Each question is addressed in turn below.
+As mentioned above, findings for the first research question are mixed. Ferreira and Henderson (1990), for instance, investigated how complementiser-absent sentences like (3b) are processed relative to complementiser-present sentences such as “The athlete realised that her exercises might…”. In a reading experiment, Ferreira and Henderson reported a garden-path effect at the embedded verb in complementiser-absent sentences. This finding suggests that the object analysis is computed at the locally ambiguous NP and maintained until the embedded verb is encountered, even when semantic/categorial constraints and selectional frequency favour the subject analysis (see also Holmes et al., 1989).
+By contrast, Garnsey et al. (1997) reported no garden-path effect when semantic constraints and selectional frequency favoured the subject analysis. Garnsey et al. argue that this finding supports the interactive constraint-based model, which posits that multiple biases begin influencing real-time processing immediately after they become available (e.g., McRae et al., 1998; McRae & Matsuki, 2013; Spivey-Knowlton & Sedivy, 1995; Spivey-Knowlton & Tanenhaus, 1998; Tanenhaus et al., 2000).
+In the constraint-based model, each bias contributes to processing via activation levels, and a preferred analysis emerges through a three-stage normalised recurrence process (Spivey-Knowlton, 1996). Specifically, for each bias b and analysis a, the activation S is normalised as follows: Sb,a′=Sb,aΣaSb,a
+, where the activation for an analysis is divided by the sum of activations for all competing analyses within a given bias. The normalised activations are then combined for each analysis via a weighted sum: ia=ΣbwbSb,a′
+. By default, the weights (wb) are equal; for example, with three biases, each contributes: Sb,a′3
+. Activations are then updated based on the normalised activation, combined activation, and weight: Sb,a=Sb,a′+iawbSb,a′
+. This cycle repeats until one analysis reaches a threshold T=1−xy
+, where x is a constant, and y is the number of cycles. The analysis that reaches T is selected by the processor.
+To illustrate, Trueswell et al. (1993) reported that the verb “realised” co-occurs with the subject analysis (SA) with a probability p = .93 relative to the object analysis (OA). Pickering et al. (2000) reported that, on a plausibility scale from 1 (implausible) to 7 (plausible), “her exercises” as the direct object of “realised” received a rating r ≈ 2, whereas the subject analysis with “her exercises” as the embedded subject received a rating of about 6. First, these input values are normalised: Sp,Sa′=.93, Sp,Oa′=.07
+ (at the matrix verb: “The athlete realised…”) and Sr,Sa′=.75, Sr,Oa′=.25
+ (at the locally ambiguous NP: “The athlete realised her exercises…”). Assuming equal weights, the combined activation values are: iSA ≈ .87 and iOA ≈ .13. Subsequently, the strengths of the biases are updated and normalised, giving: Sp,Sa′≈.98, Sp,Oa′≈.02
+ and  Sr,Sa′≈.80, Sr,Oa′≈.20
+. With the activation threshold constant set to 005, iSA reaches the threshold quickly, as illustrated in Figure 2. Because the constraint-based model predicts an immediate influence of available biases on real-time ambiguity resolution, the results of Garnsey et al. (1997) are consistent with this model.
+Figure 2Constraint-based model simulation for sentence (3b).
+Constraint-based simulation for an ambiguous sentenceNow, I turn to the second research question: whether temporal adjuncts affect the real-time resolution of complement ambiguity and how they interact with semantic/categorial constraints and selectional frequency. Temporal adjuncts are adjuncts headed by prepositions such as “after” and “before”. Like adverbs, they can occupy multiple positions within a sentence (e.g., Green, 2018; Landau, 2021) and, when placed immediately after a locally ambiguous NP, may introduce a strong bias towards the object analysis. Consider (4):
+(4)    The union leader implied the raise after…
+In (4), “the raise” is locally ambiguous and is a semantically/categorially appropriate object of the matrix verb “implied”. Crucially, the temporal adjunct “after…” immediately follows “the raise”. As noted, temporal adjuncts are distributionally flexible, and the position of the temporal adjunct in (4) depends on how “the raise” is interpreted. Specifically, if “the raise” is parsed as the object of “implied”, “after…” is placed post-verbally and modifies the matrix verb “implied”:
+(5)    The union leader implied the raise after negotiations concluded.
+However, if “the raise” is parsed as the subject of the embedded clause, “after…” is integrated within that embedded clause:
+(6)    The union leader implied that the raise, after negotiations concluded, would happen.
+The temporal adjunct is expected to strongly bias parsing towards the object analysis, given that the postverbal position in (5) is far more frequent than the medially adjoined position in (6). To test this hypothesis, I used GPT-2 (Radford et al., 2019) to estimate the relative likelihood of continuations consistent with the subject or object analysis for (4) (adjunct-present), and for a version of (4) with “after” removed (adjunct-absent). GPT-2 estimates the predictability of text by assigning a probability to each word given its preceding context: P(wj|w<j)
+. Therefore, GPT-2 can be used to sample likely continuations based on the preceding words.
+Using GPT-2, I generated 100 continuations for each of the adjunct-present and adjunct-absent conditions and classified the resulting sentences as reflecting either the subject or the object analysis. In these materials, “implied” serves as the matrix verb; previous research suggests that this verb frequently occurs with the subject analysis (Garnsey et al., 1997; Trueswell et al., 1993). Consistent with this research, in the adjunct-absent condition (“The union leader implied the raise…”), 99 out of 100 continuations reflected the subject analysis. By contrast, in the adjunct-present condition (“The union leader implied the raise after…”), 98 continuations reflected the object analysis. This pattern indicates that adjunct-present sentences like (4) strongly bias parsing towards the object analysis.1 The present study investigates whether, and how, this adjunct-induced bias influences real-time ambiguity resolution when semantic/categorial constraints and selectional frequency favour the subject analysis.
+In summary, the present study addresses the following research questions:
+Question 1: Is the object analysis maintained until the embedded verb appears when semantic/categorial constraints and selectional frequency favour the subject analysis?
+Question 2: How does the adjunct bias interact with semantic/categorial constraints and selectional frequency during real-time ambiguity resolution?
+In the following section, I describe the main research design used to address these questions.
+
+## The present study
+I conducted three reading experiments (Experiments 1–3) to investigate how semantic/categorial constraints, selectional frequency, and temporal adjuncts influence real-time ambiguity resolution. To address the research questions described in the previous section, I used a design that tests how the critical NP (“the boy/girl”) is processed, employing two diagnostic measures: (i) a garden-path effect at the embedded region (“took”) and (ii) a gender-mismatch effect—processing difficulty caused by mismatched gender—at a reflexive pronoun:
+(7)    John hoped the boy/girl after washing himself in the bathroom took some time to rest from studying.
+In (7), the matrix verb is “hoped”, which often occurs with the subject analysis (Trueswell et al., 1993), and the critical NP “the boy/girl” is not a semantically/categorially appropriate object of this verb. Thus, semantic/categorial constraints and selectional frequency favour the subject analysis. Crucially, “the boy/girl” is followed by a temporal adjunct containing a reflexive.
+A reflexive is in general referentially dependent on another NP that locally c-commands it (e.g., Büring, 2005; Chomsky, 1981, 1982; Truswell, 2014). C-command is a structural relation between nodes: node x c-commands node y if x is a sister of y or x is a sister of node z that dominates y (Reinhart, 1976).
+In (7), the NP that locally c-commands the reflexive is PRO—an unpronounced pronoun that serves as the subject of the temporal adjunct (“after PRO washing himself”) (e.g., Baltin, 1995; Boeckx et al., 2010; Chomsky, 1981; Green, 2018; Kawasaki, 1993; Landau, 2013, 2025; Martin, 2001; Reed, 2014; Williams, 1992). Thus, the reflexive and PRO are referentially linked: “after [NPk PRO] washing [NPk himself]”, where the co-indices k indicate coreference. Like reflexives, PRO is referentially dependent on another NP. Crucially, PRO’s preferred antecedent in (7) depends on whether the object or subject analysis is adopted, because the interpretation determines the position of the temporal adjunct (as illustrated in the previous section).
+If the object analysis is adopted, the temporal adjunct is integrated into the matrix clause, and PRO (and hence the reflexive) preferentially corefers with the matrix subject NP “John”: “[NPk John] hoped the boy/girl after [NPk PRO] washing [NPk himself]…” (compare “John found the boy/girl after washing himself…”). By contrast, if the subject analysis is adopted, the temporal adjunct is integrated into the embedded clause, making the NP “the boy/girl” a preferred antecedent for PRO: “John hoped that [NPk the boy/girl] after [NPk PRO] washing [NPk himself]…”.
+As mentioned above, gender-mismatch effects and garden-path effects were used as diagnostics to determine which analysis is adopted. In (7), the matrix subject NP (“John”) matches the reflexive (“himself”) in gender, whereas the critical NP either matches (“the boy”) or mismatches (“the girl”) the reflexive’s gender. Substantial evidence suggests that gender-mismatch effects arise during real-time sentence processing (e.g., M. Frazier et al., 2015; Fujita, 2023; Fujita & Yoshida, 2024; Giskes & Kush, 2021; González Alonso et al., 2021; Hall & Yoshida, 2021; Kazanina et al., 2007; Kush et al., 2017; Sturt, 2003; Yoshida et al., 2013).
+On this basis, if the subject analysis is adopted due to semantic/categorial constraints and selectional frequency, a gender-mismatch effect should emerge at the reflexive when the critical NP mismatches its gender (i.e., increased processing difficulty should occur at “himself” in “the girl…himself”), and no garden-path effect is expected at the embedded verb “took”. By contrast, if the object analysis is adopted (due to the temporal adjunct), no gender-mismatch effect is expected at “himself” (because the reflexive corefers with the gender-matching matrix subject NP; “John…himself”), but a garden-path effect should occur at “took”.
+Experiment 1 used the design illustrated in (7). Experiment 2 tested a similar design, but without the temporal adjunct, to examine whether semantic/categorial constraints and selectional frequency lead the processor to adopt the subject analysis before disambiguation at the embedded verb in the absence of adjunct-induced bias. Experiment 3 compared sentences with and without temporal adjuncts to directly assess their influence on real-time ambiguity resolution.
+
+## Experiment 1
+Experiment 1 employed the design illustrated in (8a–d) to examine how semantic/categorial constraints, selectional frequency, and temporal adjuncts influence real-time ambiguity resolution.
+(8a)    Complementiser absent, Gender match
+John hoped the boy after washing himself in the bathroom took some time to rest from studying.
+(8b)    Complementiser absent, Gender mismatch
+John hoped the girl after washing himself in the bathroom took some time to rest from studying.
+(8c)    Complementiser present, Gender match
+John hoped that the boy after washing himself in the bathroom took some time to rest from studying.
+(8d)    Complementiser present, Gender mismatch
+John hoped that the girl after washing himself in the bathroom took some time to rest from studying.
+In (8a–d), the matrix verb is “hoped”, which often occurs with the subject analysis (Trueswell et al., 1993), and the critical NP “the boy/girl” is not a semantically/categorially appropriate object of this verb. In (8c/d), the overt complementiser “that” follows the matrix verb (“John hoped that the…”), whereas in (8a/b), it does not (“John hoped the…”). All conditions have a temporal adjunct containing a reflexive (“after washing himself in the bathroom”). The reflexive matches the critical NP’s gender (“the boy/girl”) in (8a/c) but mismatches it in (8b/d). In all conditions, the matrix subject NP (“John”) matches the reflexive’s gender.
+If the object analysis is adopted at “the boy/girl” and maintained (due to the temporal adjunct), no gender-mismatch effect is expected at the reflexive in the complementiser-absent conditions (8a/b): under the object analysis, PRO (and hence the reflexive) is preferentially interpreted as coreferential with the matrix subject NP “John”, which matches it in gender: “[NPk John] hoped the boy/girl after [NPk PRO]] washing [NPk himself]…”. In addition, a garden-path effect is expected at the embedded verb “took” in the complementiser-absent conditions.
+By contrast, if the subject analysis is adopted and maintained due to semantic/categorial constraints and selectional frequency, a gender-mismatch effect should appear at the reflexive in both the complementiser-absent and complementiser-present conditions: under the subject analysis, “the boy/girl” is preferentially interpreted as the antecedent for PRO, which corefers with the reflexive: “John hoped
+that
+[NPk the boy/girl] after [NPk PRO]] washing [NPk himself]…”. Furthermore, no garden-path effect is expected at “took” in the complementiser-absent conditions.
+
+## Participants
+In Experiment 1, 216 participants were recruited via Prolific (https://www.prolific.com/). All participants were native speakers of English, British citizens, university graduates, and reported having lived primarily in the UK before the age of 18. The experiments reported here were conducted with large samples, following recent work in sentence processing (e.g., Fujita, 2024a, 2025a; Huang et al., 2024; Jäger et al., 2020; Parker, 2019; Vasishth et al., 2018). The study was approved by the University of Reading Research Ethics Committee.
+
+## Materials
+The experiment included 24 sets of experimental sentences exemplified in (8a–d), 72 filler sentences, and practice items.
+To ensure that the matrix verbs were biased towards the subject analysis, I selected subject-analysis-biased verbs from prior work (e.g., Trueswell et al., 1993). Semantic/categorial constraints were confirmed in a plausibility norming study. In this study, 40 native speakers of English (drawn from the same participant pool as Experiment 1, but not taking part in the main reading task) rated plausibility for truncated experimental sentences such as “John hoped the boy” and “John hoped the girl” on a 7-point scale (1 = highly implausible, 7 = highly plausible). The norming study also included 32 filler items (28 plausible, 4 implausible). Given that the experimental items were intended to be implausible, the norming materials as a whole were balanced such that half of the items were plausible and half were implausible. The experimental items received a mean plausibility rating of 1.9 (SD = 1.5), confirming that the critical NP was implausible as the direct object of the matrix verb.
+
+## Procedure
+Reading times were measured using an L-maze task (Boyce et al., 2020; Forster et al., 2009; Fujita, 2025b; Witzel et al., 2012) implemented in PCIbex Farm (Zehr & Schwarz, 2018). In this task, each sentence was presented one word at a time together with a pseudoword. Participants were instructed to select the word that correctly continued the sentence by pressing the “E” key for the left option or the “I” key for the right option. If a pseudoword was selected, the trial terminated immediately. The experiment began with practice trials, followed by 24 experimental sentences and 72 filler sentences presented in a pseudorandom order.
+
+## Data analysis
+Log-transformed reading times were analysed at four regions: the reflexive region (“himself”), the post-reflexive region (“in”), the verb region (“took”), and the post-verb region (“some”) regions. Before analysing the data, raw reading times below 200 milliseconds or above 6,000 milliseconds were excluded as likely reflecting attentional lapses. Linear mixed-effects models were fitted using lme4 (Bates et al., 2015) in R (R Core Team, 2025). The predictor variables were complementiser (present vs. absent), gender (match vs. mismatch), and their interaction. These were sum-coded (–1/+1). The models also included varying intercepts for participants and items, varying slopes for the predictors by participants and items, and random correlations among these participant/item-specific coefficients.
+When the maximal model failed to converge, correlation parameters were set to zero and the model was refitted. If convergence was still not achieved, the varying-effects structure was simplified by iteratively removing the participant- or item-specific slope with the smallest estimated variance component, refitting the model after each step until convergence was obtained.
+
+## Results
+Figure 3 presents log-transformed reading times at the four regions, and Figure 4 presents effect estimates with 95% compatibility intervals (CIs). Although the analyses were conducted on log-transformed reading times, the effect estimates reported below have been back-transformed into milliseconds for ease of interpretation.
+Figure 3Log-transformed reading times at the (post-)reflexive and (post-)verb regions in Experiment 1. Error bars are standard errors.
+Reading times in Experiment 1Figure 4Effect estimates and 95% compatibility intervals at the (post-)reflexive and (post-)verb regions in Experiment 1.
+Effect estimates for Experiment 1
+
+## Reflexive region
+There was a main effect of gender (95% CI [19, 44] ms, t = 4.99), with longer reading times in the gender-mismatch conditions than in the gender-match conditions (i.e., a gender-mismatch effect). Although the interaction between complementiser and gender was observed (95% CI [–20, –2] ms, t = –2.38), a follow-up analysis examining the effect of gender within each level of complementiser showed a gender-mismatch effect in both the complementiser-absent (95% CI [6, 35] ms, t = 2.84) and complementiser-present (95% CI [27, 58] ms, t = 5.31) conditions.
+
+## Post-reflexive region
+There was a gender-mismatch effect (95% CI [7, 30] ms, t = 3.17), but no interaction between complementiser and gender was observed (95% CI [–7, 13] ms, t = 0.58).
+
+## Verb region
+Reading times were longer in the complementiser-absent conditions than in the complementiser-present conditions, but the evidence was weak (95% CI [–2, 22] ms, t = 1.68). No clear evidence was observed for the other effects (see Figure 4).
+
+## Post-verb region
+There was a clear main effect of complementiser (95% CI [1, 25] ms, t = 2.11), with longer reading times in the complementiser-absent conditions than in the complementiser-present conditions (i.e., a garden-path effect). No clear evidence was observed for the other effects.
+
+## Discussion
+Experiment 1 revealed a gender-mismatch effects at the (post-)reflexive regions in both the complementiser-absent and complementiser-present conditions. This pattern suggests that semantic/categorial constraints and selectional frequency exert stronger influence than the adjunct bias, leading to adoption of the subject analysis. However, Experiment 1 also showed a garden-path effect at the post-verb region in the complementiser-absent conditions relative to the complementiser-present conditions, suggesting that the object analysis is favoured at the embedded verb due to the adjunct-induced bias.
+At first glance, these two findings appear contradictory: the gender-mismatch effect indicates a preference for the subject analysis, whereas the garden-path effect indicates a preference for the object analysis. One possible reconciliation is that the subject analysis is favoured at the reflexive due to semantic/categorial constraints and selectional frequency, but the adjunct bias becomes progressively influential as the temporal adjunct is processed and ultimately overrides semantic/categorial constraints and selectional frequency (the reason why the strength of the adjunct bias may change over time is discussed in the General Discussion).
+Experiment 2 was designed to test this hypothesis and to further address the first research question—whether the object analysis is maintained until embedded-verb disambiguation when semantic/categorial constraints and selectional frequency favour the subject analysis (Experiment 1 does not provide a clear answer to this question due to the influence of temporal adjuncts). Specifically, Experiment 2 examined whether a garden-path effect occurs when the temporal adjunct is removed. If the garden-path effect observed in Experiment 1 was driven by the temporal adjunct, no garden-path effect should be observed in comparable sentences without the adjunct.
+
+## Experiment 2
+Experiment 2 investigated whether a garden-path effect occurs in the absence of the temporal adjunct, using the design in (9a/b).
+(9a)    Complementiser-absent
+John hoped the boy took some time to rest from studying.
+(9b)    Complementiser-present
+John hoped that the boy took some time to rest from studying.
+The sentences in (9a/b) are identical to those used in Experiment 1, except that the temporal adjunct was absent. If the garden-path effect observed in Experiment 1 was driven by the presence of the temporal adjunct, the sentences in (9a/b) should yield similar reading times at the embedded verb “took” (i.e., no garden-path effect).
+
+## Participants
+In Experiment 2, 136 participants were recruited via Prolific from the same participant pool as in Experiment 1. None of them had participated in Experiment 1.
+
+## Materials
+The materials consisted of 24 sets of sentences like (9a/b), 72 filler sentences, and practice items.
+
+## Procedure and data analysis
+The procedure and data analysis were identical to those in Experiment 1, except that the linear mixed-effects models did not include the predictor gender and the interaction term. Thus, the models included only the predictor complementiser (present vs. absent).
+
+## Results
+Log-transformed reading times at the verb and post-verb regions are shown in Figure 5. Effect estimates are illustrated in Figure 6.
+Figure 5Log-transformed reading times at the (post-)verb regions in Experiment 2. Error bars are standard errors.
+Reading times in Experiment 2Figure 6Effect estimates and 95% compatibility intervals at the (post-)verb regions in Experiment 2.
+Effect estimates for Experiment 2
+
+## Verb region
+No clear effect of complementiser was observed. The 95% CI was centred around zero ([–17, 13] ms), and the t-value was –0.28. This pattern is consistent with the absence of a garden-path effect.
+
+## Post-verb region
+Similarly, no garden-path effect was observed. The 95% CI was centred around zero ([–17, 7] ms), and the t-value was –0.85.
+
+## Discussion
+Experiment 2 showed no garden-path effect, supporting the hypothesis that the garden-path effect observed in Experiment 1 was driven by the temporal adjunct. The results further suggest that, in the absence of the adjunct bias, semantic/categorial constraints and selectional frequency lead to adoption of the subject analysis before the embedded verb is encountered.
+The following section reports the final experiment (Experiment 3), which was designed to provide further and more conclusive evidence that the garden-path effect observed in Experiment 1 was due to the temporal adjunct. Specifically, Experiment 3 directly compares sentences with and without the temporal adjunct.
+
+## Experiment 3
+Experiment 3 directly compared sentences with and without the temporal adjunct, using the design in (10a–d).
+(10a)    Adjunct-present, Complementiser-absent
+John hoped the boy after washing in the bathroom took some time to rest from studying.
+(10b)    Adjunct-present, Complementiser-present
+John hoped that the boy after washing in the bathroom took some time to rest from studying.
+(10c)    Adjunct-absent, Complementiser-absent
+John hoped the boy took some time to rest from studying.
+(10d)    Adjunct-absent, Complementiser-present
+John hoped that the boy took some time to rest from studying.
+Sentences (10c/d) are identical to those used in Experiment 2. Sentences (10a/b) include the temporal adjunct but omit the reflexive. If the temporal adjunct gradually becomes influential and ultimately overrides semantic/categorial constraints and selectional frequency, a garden-path effect should be observed at the embedded verb “took” in the adjunct-present conditions (i.e., RT(10a) > RT(10b)), but not in the adjunct-absent conditions (i.e., RT(10c) ≈ RT(10d)).
+
+## Participants
+For Experiment 3, 140 participants who had not participated in Experiments 1 or 2 were recruited via Prolific.
+
+## Materials
+Experiment 3 included 24 sets of experimental sentences like (10a–d), 72 filler sentences, and practice items.
+
+## Procedure and data analysis
+The procedure and data analysis were similar to Experiment 1, with one difference: the linear mixed-effects models did not include gender and its interaction with complementiser. Instead, the models included adjunct (present vs. absent) and its interaction with complementiser.
+
+## Results
+Log-transformed reading times at the verb and post-verb regions are shown in Figure 7, and effect estimates with 95% CIs are shown in Figure 8.
+Figure 7Log-transformed reading times at the (post-)verb regions in Experiment 3. Error bars are standard errors.
+Reading times in Experiment 3Figure 8Effect estimates and 95% compatibility intervals at the (post-)verb regions in Experiment 3.
+Effect estimates for Experiment 3
+
+## Verb region
+There was a main effect of adjunct (95% CI [7, 51] ms, t = 2.59), with longer reading times in the adjunct-present conditions than in the adjunct-absent conditions. This effect likely reflects increased processing cost associated with the greater distance between the critical NP (“the boy”) and the embedded verb (“took”) in adjunct-present sentences (“John hoped that the boy after washing in the bathroom took…”) relative to adjunct-absent sentences (“John hoped that the boy
+took…”; see Fujita & Cunnings, 2024; Gibson & Warren, 2004; Keine, 2020). There was also a main effect of complementiser (95% CI [1, 32] ms, t = 2.09), indicating longer reading times in the complementiser-absent conditions than in the complementiser-present conditions (i.e., a garden-path effect). Crucially, there was an adjunct × complementiser interaction (95% CI [2, 32] ms, t = 2.26). A follow-up analysis examining the effect of complementiser within each level of adjunct revealed a garden-path effect in the adjunct-present conditions (95% CI [12, 56] ms, t = 3.04), but not in the adjunct-absent conditions (95% CI [–22, 20] ms, t = –0.07).
+
+## Post-verb region
+The post-verb region showed a similar pattern. There was an interaction (95% CI [0.2, 22] ms, t = 1.99), suggesting a weak garden-path effect in the adjunct-present conditions (95% CI [–3, 29] ms, t = 1.57) but no garden-path effect in the adjunct-absent conditions (95% CI [–25, 8] ms, t = –1.04).
+
+## Discussion
+Experiment 3 showed a garden-path effect at the embedded verb when the temporal adjunct was present but not when it was absent. This pattern is consistent with Experiments 1 and 2 and provides direct evidence that the temporal adjunct overrides semantic/categorial constraints and selectional frequency as it is processed. The General Discussion considers the implications of Experiments 1–3 for mechanisms of real-time sentence processing.
+
+## General Discussion
+The present study aimed to address two research questions: (i) whether the object analysis is maintained until the embedded verb appears when semantic/categorial constraints and selectional frequency favour the subject analysis; and (ii) how adjunct bias interacts with semantic/categorial constraints and selectional frequency during real-time ambiguity resolution.
+In Experiment 1, a gender-mismatch effect was observed at the reflexive in both complementiser-present and complementiser-absent sentences (e.g., “John hoped (that) the boy/girl after washing himself in the bathroom took…”). This pattern suggests that the processor favours the subject analysis at the reflexive due to the influence of semantic/categorial constraints and selectional frequency. However, Experiment 1 also revealed a garden-path effect, indicating that the object analysis is favoured at the disambiguating verb. Although these findings may appear contradictory, Experiments 2 and 3 clarify their source. Specifically, a garden-path effect emerged only when the temporal adjunct was present, and disappeared when it was absent. These results indicate that the temporal adjunct is responsible for the later difficulty observed at the embedded verb.
+Experiments 1–3 suggest that semantic/categorial constraints and selectional frequency strongly bias parsing towards the subject analysis before the embedded verb is encountered, in line with the constraint-based model (e.g., Garnsey et al., 1997). The temporal adjunct biases parsing towards the object analysis, but this bias does not immediately lead the processor to favour the object analysis: semantic/categorial constraints and selectional frequency initially exert stronger influence. However, as the temporal adjunct is processed, its bias becomes stronger, eventually overriding semantic/categorial constraints and selectional frequency, leading to a garden-path effect at the embedded verb.
+The claim that adjunct bias becomes progressively influential aligns with the commitment principle (Crocker, 1996), according to which the longer the processor remains committed to a particular analysis, the stronger that commitment becomes. Evidence for the commitment principle comes from findings that prolonged involvement in a misanalysis makes it more difficult to recover from that misanalysis (e.g., Ferreira & Henderson, 1991, 1998; Fodor & Ferreira, 1998; Fujita & Cunnings, 2020; Tabor & Hutchins, 2004). This phenomenon is sometimes referred to as a digging-in effect (Tabor & Hutchins, 2004).
+For example, consider the following locally ambiguous sentence: “While Mary dressed the girl caught a butterfly”. In this sentence, the locally ambiguous NP “the girl” is initially misanalysed as the direct object of “dressed” (as in “After Mary dressed the girl,…”). Revision is required at the verb “caught”, where “the girl” needs to be interpreted as the matrix subject, as in “After Mary dressed, the girl caught…” (e.g., L. Frazier & Rayner, 1982; Fujita & Cunnings, 2021; Fujita & Yoshida, 2026a; Slattery et al., 2013; Sturt et al., 1999). Previous work shows that revision from the object to the subject becomes more difficult (e.g., a garden-path effect becomes larger) as the locally ambiguous NP becomes longer (e.g., “While Mary dressed the girl who was in the garden caught a butterfly”; e.g., Ferreira & Henderson, 1991).
+The present proposal can be understood in similar terms: the longer the temporal adjunct is processed, the more strongly it biases the processor towards the syntactic structure it supports (i.e., the object analysis), given that adjunct bias is position-dependent. This leads to a garden-path effect at the embedded verb.
+In summary, based on the results of Experiments 1–3 and previous research, we can hypothesise the following parsing process:
+When the critical NP (“John hoped the boy…”) is encountered during real-time processing, it is initially parsed as the direct object of the matrix verb (Pickering et al., 2000; A1; see Figure 9). However, the processor rapidly abandons this analysis and adopts the subject analysis, driven by semantic/categorial constraints and selectional frequency (A2).
+When the preposition “after” is encountered and PRO is identified (“John hoped the boy after PRO washing…”), the temporal adjunct introduces a bias towards the object analysis. At this point, however, the processor still favours the subject analysis because semantic/categorial constraints and selectional frequency exert a stronger influence. Consequently, coreference is established between “the boy” and PRO (A3).
+When the reflexive is encountered (“John hoped the boy after PRO washing himself…”), it is interpreted as coreferential with PRO, which corefers with “the boy” (A4). If the embedded subject is a feminine NP (“John hoped the girl after washing himself…”), a gender-mismatch effect arises.
+As the temporal adjunct is processed further (“John hoped the boy after washing himself in the bathroom…”), its bias towards the object analysis strengthens and eventually override semantic/categorial constraints and selectional frequency. As a result, the object analysis is adopted near the end of the temporal adjunct (A5), leading to a garden-path effect at the embedded verb (A6).
+Upon encountering the embedded verb (“John hoped the boy after washing himself in the bathroom took…”), “the boy” is revised as the embedded subject (A7).
+Figure 9A proposed parsing process in the complementiser-absent sentence: “John hoped the boy after washing himself in the bathroom took…”.
+Proposed parsing processThis parsing process could in principle be modelled within a range of approaches that assume that multiple sources of information dynamically influence real-time sentence processing (e.g., Crocker, 2010; Crocker & Brants, 2000; Hale, 2001; Levy, 2008; Tabor & Tanenhaus, 1999). For example, expectation-based approaches (Hale, 2001; Levy, 2008) characterise processing difficulty in terms of surprisal (Hale, 2001), a probabilistic metric derived from the distribution over possible analyses. The surprisal of a word (w) is defined as the negative log probability of that word given context (c): –logP(w|c). Accordingly, surprisal increases as the conditional probability decreases, corresponding to greater processing difficulty. Because this probability distribution is shaped by multiple sources of information and updated incrementally with each incoming word, expectation-based approaches could account for the present findings.
+In the present study, the proposed parsing process is modelled within the constraint-based framework (McRae et al., 1998; Spivey-Knowlton & Tanenhaus, 1998).
+Recall that, for the complementiser-absent sentences tested in Experiment 1 (“John hoped the boy/girl after washing himself in the bathroom took…”), the constraint-based model predicts that the subject analysis is ultimately favoured at the critical NP (“the boy/girl”). Consistent with this prediction, Experiment 1 showed that the subject analysis is favoured at the reflexive (A4 in Figure 9). However, Experiment 1 (and Experiment 3) also indicated that the object analysis is adopted near the end of the adjunct (A5). Above, I proposed that this shift occurs because the adjunct bias towards the object analysis becomes stronger than semantic/categorial constraints and selectional frequency as the temporal adjunct is processed.
+One way to incorporate this commitment-related influence into the constraint-based model is to use activation weights (i.e., ia=Σb wbSb,a′
+). Specifically, when the preposition “after” is encountered during processing (“John hoped the boy after …”), semantic/categorial constraints, selectional frequency, and adjunct bias are assumed to contribute equally (i.e., semantic/categorial constraint = 1/3, selectional frequency = 1/3, adjunct bias = 1/3). As the processing of the temporal adjunct proceeds, however, adjunct bias receives greater weight than the other sources (e.g., semantic/categorial constraint = 3/10, selectional frequency = 3/10, adjunct bias = 4/10).
+I simulated the incremental parsing process in R. The simulation code is available on the OSF website (https://osf.io/4mkwf/). The model focused on three sources of bias: semantic/categorial constraints, selectional frequency, and adjunct bias. Their weights are summarised in Table 1. The selectional-frequency bias was derived from previous research (Trueswell et al., 1993), and the semantic/categorial bias was based on the acceptability judgements reported in the present study and in previous work (Garnsey et al., 1997; Qian et al., 2019). Based on the continuation data sampled using GPT-2 (reported in the Introduction), the adjunct bias was assumed to strongly favour the object analysis.
+Table 1Normalised strengths of the three biases and bias weights in the sentence: “John hoped the boy after washing himself in the bathroom…”.
+
+BIASSUBJECT ANALYSISOBJECT ANALYSISWEIGHT (AFTER)WEIGHT (HIMSELF IN)WEIGHT (THE BATHROOM)
+
+Semantic/Categorial Constraint0.760.241/33/102/10
+
+Selectional Frequency0.940.061/33/102/10
+
+Temporal Adjunct0.020.981/34/106/10
+
+At the beginning of the temporal adjunct, the three sources of bias were equally weighted. However, as the simulation progressed towards the end of the temporal adjunct, the adjunct bias was weighted more heavily than the others. The model further assumed that each word in the temporal adjunct incrementally strengthened the object-analysis bias (i.e., at each word, the activation level of the adjunct bias was reset to the original value).
+Figure 10 displays the modelling results. As shown, the model captures the parsing process observed in this study. Specifically, at the critical NP (“the boy/girl”), the model predicts a strong preference for the subject analysis, consistent with the present findings.2 When the preposition “after” appears, the adjunct bias begins to influence parsing. At the reflexive region, the subject analysis still shows higher activation than the object analysis. Towards the end of the temporal adjunct, however, the adjunct bias receives greater weight, resulting in higher activation for the object analysis than for the subject analysis. This shift mirrors the observed reading-time pattern, in which a garden-path effect emerged at the embedded verb following the temporal adjunct. Taken together, the modelling suggests that predicting the parser’s behaviour during the real-time resolution of complement ambiguity may require assuming that parsing is dynamically influenced by multiple interacting biases.
+Figure 10Constraint-based modelling result. Activation values shown are those that reach the thresholds.
+Constraint-based modelling
+
+## Conclusion
+This study reported three experiments examining how semantic/categorial constraints, selectional frequency, and temporal adjuncts influence the real-time resolution of complement ambiguity. Semantic/categorial constraints and selectional frequency favoured the subject analysis, whereas temporal adjuncts biased parsing towards the object analysis. The results revealed that semantic/categorial constraints and selectional frequency lead the processor to adopt the subject analysis before the embedded verb appears. However, there was evidence that the adjunct bias gradually strengthens during processing and ultimately overrides semantic/categorial constraints and selectional frequency. Computational modelling further supports this interpretation, suggesting that the adjunct bias can dynamically shift activation in favour of the object analysis over time. Together, these findings underscore the importance of considering sentence processing as a dynamic system in which multiple sources of information interact and vary in strength throughout sentence comprehension.
+
+## Funding Statement
+This study was supported by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) – Project number 500540359. PI: Hiroki Fujita.
+
+## Footnotes
+As a reviewer pointed out, Pickering et al. (2000) included an adjunct immediately after the locally ambiguous NP, as in “The young athlete realised her potential one day might…”. The present study differs from Pickering et al. in that it examines the influence of temporal adjuncts, which are expected to bias parsing strongly towards the object analysis. In addition, whereas Pickering et al. examine initial analysis at the locally ambiguous NP, the present study focuses on ambiguity resolution beyond the initial analysis.
+To test whether expressions such as “one day” introduce a weaker bias than temporal adjuncts, I generated 100 continuations for the sentence fragment “The union leader implied the raise one day…”. The results showed that object-analysis continuations were substantially less frequent (45/100), suggesting that expressions of this type exert a weaker bias than the temporal adjuncts used in the present experiments.
+This modelling does not capture Pickering et al.’s (2000) finding that the processor initially attempts to analyse the critical NP (“the boy”) as the direct object of the matrix verb, even when semantic constraints and selectional frequency favour the subject analysis. Capturing this pattern would require positing an additional factor that strongly biases parsing towards the object analysis at the critical NP, but only during an early stage of processing (L. Frazier, 1987; L. Frazier & Clifton, 1996).
+
+## Data Accessibility Statement
+Data, analysis code experimental materials, and simulation code are available at https://osf.io/4mkwf/.
+
+## Ethics and consent
+This study was performed in accordance with the ethical standards as laid down in the 1964 Declaration of Helsinki.
+Informed consent was obtained from all participants in the study.
+
+## Author Contributions
+The author (Hiroki Fujita) confirms sole responsibility for the following: study design, data collection and analysis, interpretation of results, computational modelling, simulations, and manuscript preparation.
+
+## References
+1.Adams, B. C., Clifton, C., & Mitchell, D. C. (1998). Lexical guidance in sentence processing?
+Psychonomic Bulletin & Review, 5(2), 265–270. 10.3758/BF03212949
+2.Baltin, M. R. (1995). Floating Quantifiers, PRO, and Predication. Linguistic Inquiry, 26(2), 199–248.
+3.Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software, 67(1), 1–48. 10.18637/jss.v067.i01
+4.Boeckx, N., Cedric, H., & Nunes, J. (2010). Control as Movement. Cambridge University Press. 10.1017/CBO9780511761997
+5.Boyce, V., Futrell, R., & Levy, R. P. (2020). Maze Made Easy: Better and easier measurement of incremental processing difficulty. Journal of Memory and Language, 111, 104082. 10.1016/j.jml.2019.104082
+6.Büring, D. (2005). Binding Theory. Cambridge University Press. 10.1017/CBO9780511802669
+7.Chomsky, N. (1981). Lectures on Government and Binding: The Pisa Lectures. Foris.
+8.Chomsky, N. (1982). Some Concepts and Consequences of the Theory of Government and Binding. MIT Press.
+9.Clifton, C., Jr. (1993). Thematic roles in sentence parsing. Canadian Journal of Experimental Psychology, 47(2), 222–246. 10.1037/h0078817
+
+10.Clifton, C., Traxler, M. J., Taha Mohamed, M., Williams, R. S., Morris, R. K., & Rayner, K. (2003). The use of thematic role information in parsing: Syntactic processing autonomy revisited. Journal of Memory and Language, 49(3), 317–334. 10.1016/S0749-596X(03)00070-6
+11.Crocker, M. W. (1996). Computational psycholinguistics: An interdisciplinary approach to the study of language (Vol. 20). Springer Netherlands.
+12.Crocker, M. W. (2010). Computational Psycholinguistics. In The Handbook of Computational Linguistics and Natural Language Processing (pp. 482–513). 10.1002/9781444324044.ch17
+13.Crocker, M. W., & Brants, T. (2000). Wide-Coverage Probabilistic Sentence Processing. Journal of Psycholinguistic Research, 29(6), 647–669. 10.1023/A:1026560822390
+
+14.Ferreira, F., & Clifton, C. (1986). The independence of syntactic processing. Journal of Memory and Language, 25(3), 348–368. 10.1016/0749-596X(86)90006-9
+15.Ferreira, F., & Henderson, J. M. (1990). Use of Verb Information in Syntactic Parsing: Evidence From Eye Movements and Word-by-Word Self-Paced Reading. Journal of Experimental Psychology: Learning, Memory, and Cognition, 16(4), 555–568. 10.1037//0278-7393.16.4.555
+
+16.Ferreira, F., & Henderson, A. M. (1991). Recovery from misanalyses of garden-path sentences. Journal of Memory and Language, 30(6), 725–745. 10.1016/0749-596X(91)90034-H
+17.Ferreira, F., & Henderson, J. M. (1998). Syntactic reanalysis, thematic processing, and sentence comprehension. In Fodor J. D. & Ferreira F. (Eds.), Reanalysis in sentence processing (Vol. 21, pp. 73–100). Springer Netherlands. https://link.springer.com/chapter/10.1007/978-94-015-9070-9_3
+18.Fodor, J. D., & Ferreira, F. (1998). Reanalysis in Sentence Processing. Springer Netherlands. 10.1007/978-94-015-9070-9
+19.Forster, K. I., Guerrera, C., & Elliot, L. (2009). The maze task: Measuring forced incremental sentence processing time. Behavior Research Methods, 41(1), 163–171. 10.3758/BRM.41.1.163
+
+20.Frazier, L. (1979). On comprehending sentences: Syntactic parsing strategies [PhD Thesis, University of Connecticut; ]. https://opencommons.uconn.edu/dissertations/AAI7914150/
+21.Frazier, L. (1987). Sentence Processing: A Tutorial Review. In Coltheart M. (Ed.), Attention and Performance XII: The Psychology of Reading (pp. 559–586). Lawrence Erlbaum Associates.
+22.Frazier, L., & Clifton, C. (1996). Construal. MIT Press.
+23.Frazier, L., & Rayner, K. (1982). Making and correcting errors during sentence comprehension: Eye movements in the analysis of structurally ambiguous sentences. Cognitive Psychology, 14(2), 178–210. 10.1016/0010-0285(82)90008-1
+24.Frazier, M., Ackerman, L., Baumann, P., Potter, D., & Yoshida, M. (2015). Wh-filler-gap dependency formation guides reflexive antecedent search. Frontiers in Psychology, 6. 10.3389/fpsyg.2015.01504
+25.Fujita, H. (2021). On the parsing of garden-path sentences. Language, Cognition and Neuroscience, 36(10), 1234–1245. 10.1080/23273798.2021.1922727
+26.Fujita, H. (2023). Predictive structure building in language comprehension: A large sample study on incremental licensing and parallelism. Cognitive Processing, 24(2), 301–311. 10.1007/s10339-023-01130-8
+
+27.Fujita, H. (2024. a). Memory Retrieval in Online Sentence Parsing: Empirical Evidence, Computational Modelling, and Simulations. Computational Brain & Behavior, 7, 457–478. 10.1007/s42113-024-00206-8
+28.Fujita, H. (2024. b). Online revision process in clause-boundary garden-path sentences. Memory & Cognition, 52, 73–90. 10.3758/s13421-023-01444-0
+
+29.Fujita, H. (2025. a). Active dependency formation, maintenance cost and proactive retrieval interference. Language, Cognition and Neuroscience. 10.1080/23273798.2025.2522267
+30.Fujita, H. (2025. b). The L-maze task and web-based data collection in second language sentence processing research. Research Methods in Applied Linguistics, 4(3), 100251. 10.1016/j.rmal.2025.100251
+31.Fujita, H. (2026). Reassessing cumulative self-paced reading (SPR): Testing three variants shows cumulative SPR can be more useful than standard non-cumulative SPR for sentence-processing research, depending on presentation format. Behavior Research Methods, 58(7), 192. 10.3758/s13428-026-03044-7
+
+32.Fujita, H., & Cunnings, I. (2020). Reanalysis and lingering misinterpretation of linguistic dependencies in native and non-native sentence comprehension. Journal of Memory and Language, 115, 104154. 10.1016/j.jml.2020.104154
+33.Fujita, H., & Cunnings, I. (2021). Reanalysis processes in non-native sentence comprehension. Bilingualism: Language and Cognition, 24(4), 628–641. 10.1017/S1366728921000195
+34.Fujita, H., & Cunnings, I. (2022). Interference and filler-gap dependency formation in native and non-native language comprehension. Journal of Experimental Psychology: Learning, Memory, and Cognition, 48(5), 702–716. 10.1037/xlm0001134
+
+35.Fujita, H., & Cunnings, I. (2024). Subject-verb dependency formation and semantic interference in native and non-native language comprehension. Applied Psycholinguistics, 45(1), 81–109. 10.1017/S0142716423000498
+36.Fujita, H., & Yoshida, M. (2024). Online reflexive resolution and interference. Language, Cognition and Neuroscience, 39(4), 513–526. 10.1080/23273798.2024.2329269
+37.Fujita, H., & Yoshida, M. (2026. a). Active dependency formation and ambiguity resolution in real-time sentence processing. Memory & Cognition. 10.3758/s13421-026-01893-3
+38.Fujita, H., & Yoshida, M. (2026. b). Real-time resolution of VP ellipsis ambiguity and processing depth. Psychonomic Bulletin & Review, 33(3), 95. 10.3758/s13423-026-02873-z
+
+39.Garnsey, S. M., Pearlmutter, N. J., Myers, E., & Lotocky, M. A. (1997). The Contributions of Verb Bias and Plausibility to the Comprehension of Temporarily Ambiguous Sentences. Journal of Memory and Language, 37(1), 58–93. 10.1006/jmla.1997.2512
+40.Gibson, E. (1991). A Computational Theory of Human Linguistic Processing: Memory Limitations and Processing Breakdown [PhD Thesis]. Carnegie Mellon University.
+41.Gibson, E., & Warren, T. (2004). Reading-Time Evidence for Intermediate Linguistic Structure in Long-Distance Dependencies. Syntax, 7(1), 55–78. 10.1111/j.1368-0005.2004.00065.x
+42.Giskes, A., & Kush, D. (2021). Processing cataphors: Active antecedent search is persistent. Memory & Cognition, 49(7), 1370–1386. 10.3758/s13421-021-01176-z
+
+43.González Alonso, J., Cunnings, I., Fujita, H., Miller, D., & Rothman, J. (2021). Gender attraction in sentence comprehension. Glossa: A Journal of General Linguistics, 6(1), 20. 10.5334/gjgl.1300
+44.Gorrell, P. (1995). Syntax and Parsing. Cambridge University Press. Cambridge Core. 10.1017/CBO9780511627682
+45.Green, J. J. (2018). Adjunct Control: Syntax and processing [PhD Thesis]. University of Maryland.
+46.Hale, J. (2001). A probabilistic Earley parser as a psycholinguistic model. Proceedings of NAACL, 2, 159–166. 10.3115/1073336.1073357
+47.Hall, K., & Yoshida, M. (2021). Coreference and parallelism. Language, Cognition and Neuroscience, 36(3), 296–319. 10.1080/23273798.2020.1827154
+48.Holmes, V. M., Stowe, L., & Cupples, L. (1989). Lexical expectations in parsing complement-verb sentences. Journal of Memory and Language, 28(6), 668–689. 10.1016/0749-596X(89)90003-X
+49.Huang, K.-J., Arehalli, S., Kugemoto, M., Muxica, C., Prasad, G., Dillon, B., & Linzen, T. (2024). Large-scale benchmark yields no evidence that language model surprisal explains syntactic disambiguation difficulty. Journal of Memory and Language, 137, 104510. 10.1016/j.jml.2024.104510
+50.Jäger, L. A., Mertzen, D., Van Dyke, J. A., & Vasishth, S. (2020). Interference patterns in subject-verb agreement and reflexives revisited: A large-sample study. Journal of Memory and Language, 111, 104063. 10.1016/j.jml.2019.104063
+
+51.Kawasaki, N. (1993). Control and Arbitrary Interpretation in English [PhD Thesis]. University of Massachusetts.
+52.Kazanina, N., Lau, E. F., Lieberman, M., Yoshida, M., & Phillips, C. (2007). The effect of syntactic constraints on the processing of backwards anaphora. Journal of Memory and Language, 56(3), 384–409. 10.1016/j.jml.2006.09.003
+53.Keine, S. (2020). Locality Domains in Syntax: Evidence from Sentence Processing. Syntax, 23(2), 105–151. 10.1111/synt.12195
+54.Kennison, S. M. (2001). Limitations on the use of verb information during sentence comprehension. Psychonomic Bulletin & Review, 8(1), 132–138. 10.3758/BF03196149
+
+55.Kush, D., Lidz, J., & Phillips, C. (2017). Looking forwards and backwards: The real-time processing of Strong and Weak Crossover. Glossa: A Journal of General Linguistics, 2(1), 70. 10.5334/gjgl.280
+
+56.Landau, I. (2013). Control in Generative Grammar: A Research Companion. Cambridge University Press. Cambridge Core. 10.1017/CBO9781139061858
+57.Landau, I. (2021). A Selectional Theory of Adjunct Control. The MIT Press. 10.7551/mitpress/13925.001.0001
+58.Landau, I. (2025). Control. Cambridge University Press. Cambridge Core. 10.1017/9781009243124
+59.Levy, R. (2008). Expectation-based syntactic comprehension. Cognition, 106(3), 1126–1177. 10.1016/j.cognition.2007.05.006
+
+60.Martin, R. (2001). Null Case and the Distribution of PRO. Linguistic Inquiry, 32(1), 141–166. JSTOR. 10.1162/002438901554612
+61.McRae, K., & Matsuki, K. (2013). Constraint-based models of sentence processing. In Sentence processing. (pp. 51–77). Psychology Press.
+62.McRae, K., Spivey-Knowlton, M., & Tanenhaus, M. K. (1998). Modeling the Influence of Thematic Fit (and Other Constraints) in On-line Sentence Comprehension. Journal of Memory and Language, 38(3), 283–312. 10.1006/jmla.1997.2543
+63.Mitchell, D. C. (1987). Lexical guidance in human parsing: Locus and processing characteristics. In Coltheart M. (Ed.), Attention and Performance XII: The Psychology of Reading (pp. 601–618). Erlbaum.
+64.Omaki, A., Lau, E. F., Davidson White, I., Dakan, M. L., Apple, A., & Phillips, C. (2015). Hyper-active gap filling. Frontiers in Psychology, 06. 10.3389/fpsyg.2015.00384
+65.Parker, D. (2019). Cue Combinatorics in Memory Retrieval for Anaphora. Cognitive Science, 43(3), e12715. 10.1111/cogs.12715
+
+66.Phillips, C. (2006). The Real-Time Status of Island Phenomena. Language, 82(4), 795–823. 10.1353/lan.2006.0217
+67.Pickering, M. J., & Traxler, M. J. (1998). Plausibility and recovery from garden paths: An eye-tracking study. Journal of Experimental Psychology: Learning, Memory, and Cognition, 24(4), 940–961. 10.1037/0278-7393.24.4.940
+68.Pickering, M. J., & Traxler, M. J. (2003). Evidence against the use of subcategorisation frequency in the processing of unbounded dependencies. Language and Cognitive Processes, 18(4), 469–503. 10.1080/01690960344000017
+69.Pickering, M. J., Traxler, M. J., & Crocker, M. W. (2000). Ambiguity Resolution in Sentence Processing: Evidence against Frequency-Based Accounts. Journal of Memory and Language, 43(3), 447–475. 10.1006/jmla.2000.2708
+70.Pritchett, B. L. (1988). Garden Path Phenomena and the Grammatical Basis of Language Processing. Language, 64(3), 539. 10.2307/414532
+71.Pritchett, B. L. (1992). Grammatical Competence and Parsing Performance. University of Chicago Press.
+72.Qian, Z., Lee, E.-K., Lu, D. H.-Y., & Garnsey, S. M. (2019). Native and non-native (L1-Mandarin) speakers of English differ in online use of verb-based cues about sentence structure. Bilingualism: Language and Cognition, 22(5), 897–911. 10.1017/S1366728918001001
+73.R Core Team. (2025). R: A language and environment for statistical computing [Computer software]. R Foundation for Statistical Computing. https://www.R-project.org/
+74.Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., & Sutskever, I. (2019). Language Models are Unsupervised Multitask Learners.
+75.Rayner, K., & Frazier, L. (1987). Parsing temporarily ambiguous complements. The Quarterly Journal of Experimental Psychology Section A, 39(4), 657–673. 10.1080/14640748708401808
+76.Reed, L. A. (2014). Strengthening the PRO Hypothesis. De Gruyter Mouton. 10.1515/9781614510413
+77.Reinhart, T. (1976). The syntactic domain of anaphora [PhD Thesis]. Massachusetts Institute of Technology.
+78.Schmauder, A. R., & Egan, M. C. (1998). The influence of semantic fit on on-line sentence processing. Memory & Cognition, 26(6), 1304–1312. 10.3758/BF03201202
+
+79.Slattery, T. J., Sturt, P., Christianson, K., Yoshida, M., & Ferreira, F. (2013). Lingering misinterpretations of garden path sentences arise from competing syntactic representations. Journal of Memory and Language, 69(2), 104–120. 10.1016/j.jml.2013.04.001
+80.Spivey-Knowlton, M. (1996). Integration of visual and linguistic information: Human data and model simulations [PhD Thesis]. University of Rochester.
+81.Spivey-Knowlton, M., & Sedivy, J. C. (1995). Resolving attachment ambiguities with multiple constraints. Cognition, 55(3), 227–267. 10.1016/0010-0277(94)00647-4
+
+82.Spivey-Knowlton, M., & Tanenhaus, M. K. (1998). Syntactic Ambiguity Resolution in Discourse: Modeling the Effects of Referential Context and Lexical Frequency. Journal of Experimental Psychology: Learning, Memory, and Cognition, 24(6), 1521–1543. 10.1037/0278-7393.24.6.1521
+
+83.Sturt, P. (1997). Syntactic reanalysis in human language processing [PhD Thesis]. University of Edinburgh.
+84.Sturt, P. (2003). The time-course of the application of binding constraints in reference resolution. Journal of Memory and Language, 48(3), 542–562. 10.1016/S0749-596X(02)00536-3
+85.Sturt, P., Pickering, M. J., & Crocker, M. W. (1999). Structural Change and Reanalysis Difficulty in Language Comprehension. Journal of Memory and Language, 40(1), 136–150. 10.1006/jmla.1998.2606
+86.Tabor, W., & Hutchins, S. (2004). Evidence for Self-Organized Sentence Processing: Digging-In Effects. Journal of Experimental Psychology: Learning, Memory, and Cognition, 30(2), 431–450. 10.1037/0278-7393.30.2.431
+
+87.Tabor, W., & Tanenhaus, M. K. (1999). Dynamical Models of Sentence Processing. Cognitive Science, 23(4), 491–515. 10.1207/s15516709cog2304_5
+88.Tanenhaus, M. K., Spivey-Knowlton, M., & Hanna, J. E. (2000). Modeling thematic and discourse context effects with a multiple constraints approach: Implications for the architecture of the language comprehension system. In Architectures and mechanisms for language processing. (pp. 90–118). Cambridge University Press. 10.1017/CBO9780511527210.005
+89.Traxler, M. J., & Pickering, M. J. (1996). Case-marking in the Parsing of Complement Sentences: Evidence from Eye Movements. The Quarterly Journal of Experimental Psychology, 49A(4), 991–1004. 10.1080/713755674
+90.Trueswell, J. C., Tanenhaus, M. K., & Kello, C. (1993). Verb-Specific Constraints in Sentence Processing: Separating Effects of Lexical Preference From Garden-Paths. Journal of Experimental Psychology: Learning, Memory, and Cognition, 19(3), 528–553. 10.1037/0278-7393.19.3.528
+
+91.Truswell, R. (2014). Binding Theory. In Carnie A., Sato Y., & Siddiqi D. (Eds.), The Routledge Handbook of Syntax (Vol. 1, pp. 214–238). Routledge.
+92.van Gompel, R. P. G., & Pickering, M. J. (2001). Lexical guidance in sentence processing: A note on Adams, Clifton, and Mitchell (1998). Psychonomic Bulletin & Review, 8(4), 851–857. 10.3758/BF03196228
+
+93.Vasishth, S., Mertzen, D., Jäger, L. A., & Gelman, A. (2018). The statistical significance filter leads to overoptimistic expectations of replicability. Journal of Memory and Language, 103, 151–175. 10.1016/j.jml.2018.07.004
+94.Williams, E. (1992). Adjunct Control. In Larson R K., Iatridou S., Lahiri U., & Higginbotham J. (Eds.), Control and Grammar. Studies in Linguistics and Philosophy (Vol. 48, pp. 297–322). Springer. 10.1007/978-94-015-7959-9_9
+95.Witzel, N., Witzel, J., & Forster, K. (2012). Comparisons of Online Reading Paradigms: Eye Tracking, Moving-Window, and Maze. Journal of Psycholinguistic Research, 41(2), 105–128. 10.1007/s10936-011-9179-x
+
+96.Yoshida, M., Dickey, M. W., & Sturt, P. (2013). Predictive processing of syntactic structure: Sluicing and ellipsis in real-time sentence processing. Language and Cognitive Processes, 28(3), 272–302. 10.1080/01690965.2011.622905
+97.Zehr, J., & Schwarz, F. (2018). PennController for Internet Based Experiments (IBEX) [Computer software]. 10.17605/OSF.IO/MD832
+
+## Associated Data
+
+## Data Availability Statement
+Data, analysis code experimental materials, and simulation code are available at https://osf.io/4mkwf/.

@@ -1,0 +1,863 @@
+DOI: 10.5334/joc.252
+Journal: Journal of Cognition
+Title: Staggered Onsets of Processing Relevant and Irrelevant Stimulus Features Produce Different Dynamics of Congruency Effects
+License: CC BY (see the article)
+
+pmcJ CognJ Cogn3664jcog101732790Journal of Cognition2514-4820Ubiquity PressPMC9838228PMC9838228.1983822898382283669878310.5334/joc.2521VoRResearch Article
+
+## Staggered Onsets of Processing Relevant and Irrelevant Stimulus Features Produce Different Dynamics of Congruency Effectshttps://orcid.org/0000-0002-0488-2878HeuerHerbert1https://orcid.org/0000-0001-9624-6395SeegelkeChristian23https://orcid.org/0000-0003-3131-999XWührPeterpeter.wuehr@tu-dortmund.de41Leibniz Research Center for Working Environment and Human Factors (IfADo), DE2Department of Psychology, University of Salzburg, Salzburg, Austria3Centre for Cognitive Neuroscience, University of Salzburg, Salzburg, Austria4TU Dortmund University, DECORRESPONDING AUTHOR: Peter Wühr TU Dortmund University, DE peter.wuehr@tu-dortmund.de13120232023614255838115202225112022130120232401202302092025Copyright: © 2023 The Author(s)2023https://creativecommons.org/licenses/by/4.0/This is an open-access article distributed under the terms of the Creative Commons Attribution 4.0 International License (CC-BY 4.0), which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited. See http://creativecommons.org/licenses/by/4.0/.The dynamics of congruency effects in conflict tasks can be analyzed by means of delta plots which depict the reaction-time differences between incongruent and congruent conditions across the quantiles of the reaction-time distributions. Delta plots exhibit a variety of different shapes. Here we test the hypothesis that staggered onsets of processing task-relevant and task-irrelevant features for response selection (together with a declining influence of the irrelevant feature) produce such variety. For this purpose, staggered onsets were implemented in two extensions of the Leaky, Competing Accumulator model. We show the cardinal capability of these models to produce different shapes of delta plots with different assumptions about temporal offsets between processing relevant and irrelevant stimulus features. Applying the models to experimental data, we first show that they can reproduce the delta plots observed with a conflict task with stimulus size as the irrelevant feature. For this task congruency effects are delayed and appear only at longer reaction times. Second, we fit the models to the results of two new Simon-task experiments with an experimentally controlled temporal offset in addition to the internal one. The experimentally induced variations of the shape of delta plots for this task could be reasonably well fitted by one of the two models that assumed an early start of response selection as soon as either the relevant or the irrelevant stimulus feature becomes available. We conclude that delta plots are crucially shaped by staggered onsets of processing relevant and irrelevant features for response selection.
+Action and perceptionMathematical modelingResponse speed
+Deutsche Forschungsgemeinschaft10.13039/501100001659
+WU 357/7-1
+Technische Universität Dortmund/TU Dortmund University10.13039/501100016378
+Parts of the research reported in this article were supported by a grant (WU 357/7-1) from the “Deutsche Forschungsgemeinschaft” to Peter Wühr. Moreover, we acknowledge financial support by the “Deutsche Forschungsgemeinschaft” and Technische Universität Dortmund/TU Dortmund University within the funding program “Open Access Costs”.pmc-status-qastatus0pmc-status-liveyespmc-status-embargonopmc-status-releasedyespmc-prop-open-accessyespmc-prop-olfnopmc-prop-manuscriptnopmc-prop-legally-suppressednopmc-prop-has-pdfyespmc-prop-has-supplementnopmc-prop-pdf-onlynopmc-prop-suppress-copyrightnopmc-prop-is-real-versionnopmc-prop-is-scanned-articlenopmc-prop-preprintnopmc-prop-in-epmcyespmc-license-refCC BY
+
+## Introduction
+In conflict tasks, participants respond intentionally to a task-relevant feature of a stimulus, but in addition, there is an unintended influence of a task-irrelevant feature on reaction time and accuracy. A prominent example is the Simon task (Lu & Proctor, 1995; Simon, 1969). In this task, a typical relevant feature is the color of a circle, and the irrelevant feature is the position of the circle on the left or right side of a fixation point. When responses to two different colors are made with the left or right hand, the irrelevant feature dimension (left vs right position of the stimulus) overlaps with the spatial response dimension (left vs right position of the response key). With this dimensional overlap, the irrelevant stimulus feature can be congruent or incongruent with the relevant response feature and thereby facilitate or inhibit responding (cf. Kornblum, Hasbroucq, & Osman, 1990).
+The difference between congruent and incongruent conditions of a conflict task, the congruency effect, can be observed in mean reaction times and accuracies. However, the means of the reaction-time distributions provide no information on the dynamics of the congruency effect, that is, on its time course across the range of reaction times. Such information is provided by so-called effect functions (e.g., Wiegand & Wascher, 2005) or delta plots (e.g., Van den Wildenberg, Wylie, Forstmann, Burle, Hasbroucq, & Ridderinkhof, 2010) which show the congruency effect across the bins of vincentized reaction-time distributions (cf. Ratcliff, 1979). Here we give a brief overview of the variety of delta plots reported in the literature and propose a specific hypothesis to account for a major part of the diversity, namely staggered onsets of processing task-relevant and task-irrelevant features. We implement this hypothesis in two extensions of sequential-sampling models for conflict tasks and test it with four data sets, two taken from the literature and two new ones.
+
+## Dynamics of congruency effects
+Mean reaction times in congruent and incongruent conditions of conflict tasks fall short of exploiting the information inherent to the reaction-time distributions. This is amended by the analysis of congruency effects for vincentized distributions (or for selected quantiles of the distributions). In vincentizing a distribution, mean reaction times are computed for bins bounded by increasing quantiles. For example, quantiles can be defined by 20% steps, so that there are five bins. The results of such analyses are often presented in the format of delta plots where the sample means of the differences between the individual means in incongruent and congruent conditions are plotted against the sample means of the averages of these individual means for each of the bins of the reaction-time distributions. This type of analysis has been introduced by De Jong, Liang, and Lauber (1994). The results are considered to reflect the time course of congruency effects and thus the time course of the activation by irrelevant stimulus features (cf. Proctor, Miles, & Baroni, 2011).
+Delta plots are shaped by the differences between reaction-time distributions in incongruent and congruent conditions, and vice versa, they allow certain inferences about the relation between these distributions (Speckman, Rouder, Morey, & Pratte, 2008). For example, the variability of reaction times typically increases with the mean (Wagenmakers & Brown, 2007), and often not only mean reaction time is longer in the incongruent condition of a conflict task than in the congruent condition, but reaction-time variability is larger as well. A by-product of this difference is an increasing delta plot (Zhang & Kornblum, 1997). In fact, the most common type of delta plot is a monotonic increase with increasing reaction time, with congruency effects already present for the fastest responses. Such increase is typical for the Eriksen flanker task (Burle, Spieser, Servant, & Hasbroucq, 2014; Eriksen & Eriksen, 1974, Mittelstädt, Miller, Leuthold, Mackenzie, & Ulrich, 1921) or the Stroop task (Pratte, Rouder, Morey, & Feng, 2010; Stroop, 1935). However, the classical Simon task typically exhibits decreasing delta plots (Burle, Possamaï, Vidal, Bonnet, & Hasbroucq, 2002; De Jong et al., 1994; Mittelstädt et al., 2021; Wiegand & Wascher, 2007), though with vertically arranged positions of stimuli and responses delta plots tend to increase (cf. Töbel, Hübner, & Stürmer, 2014; Vallesi, Mapelli, Schiff, Amodio, & Umiltà, 2005; Wiegand & Wascher, 2005; for an exception see Wühr & Biebl, 2011). Decreasing delta plots have also been observed for Eriksen flanker task when arrows or orientations of gratings served as stimuli (Pratte, 2021).
+Reviewing a large range of Simon-task variants, Proctor et al. (2011) listed the following types of delta plots: decreasing, increasing, stable, stable then decreasing, stable then increasing, increasing then decreasing. Essentially all the observed delta plots – decreasing as well as increasing ones – start with a congruency effect already at the fastest bin of the reaction-time distributions. Contrary to this typical feature, in a re-analysis of data of Wühr and Seegelke (2018, Exp. 2) and Richter and Wühr (2022, Exp. 2), who studied a conflict task with color as the task-relevant stimulus feature and stimulus size as the task-irrelevant one, we observed delta plots that were initially close to zero, and congruency effects emerged only at longer reaction times. Similar delta plots with delayed appearance of congruency effects have been observed before in a variant of the Simon task when irrelevant spatial stimuli were presented with short delays after presentation of the relevant color stimuli (Burle, van den Wildenberg, & Ridderinkhoff, 2005). This similarity of findings suggests a role of a delayed onset of processing the irrelevant stimulus feature for the particular shape of delta plots with delayed congruency effects even when temporal offsets are not experimentally controlled. These findings motivated the current extensions of sequential-sampling models.
+
+## Theoretical implications of different shapes of delta plots
+Given the typical increase of the variability of reaction times with their mean (Wagenmakers & Brown, 2007), increasing delta plots appear more or less natural and do not call for explanations related to the nature of particular tasks. In contrast, decreasing delta plots violate the normal relation between means and variances of reaction times and call for a dedicated explanation. The currently prevailing account assumes initial activation by the irrelevant stimulus feature, which produces the congruency effect for the shortest reaction times, followed by subsequent suppression (e.g., Ridderinkhof, 2002; Van den Wildenberg et al., 2010) or decay (Hommel, 1994), which produces the decline of the congruency effect and – in case suppression is too strong – even its reversal (e.g., Hübner & Mishra, 2013). The activation-suppression hypothesis can be conceived as an extension of the dual-route model (Kornblum et al., 1990): the notion that relevant and irrelevant stimulus features are processed via distinct, but converging routes, is supplemented with the hypothesis of different dynamics by positing that the initial activation along the automatic route – and thus the activation by the irrelevant stimulus feature – is suppressed later on (cf. Kornblum, Stevens, Whipple, & Requin, 1999; Simon, Acosta, Mewaldt, & Speidel, 1976; Zorzi & Umiltá, 1995).
+The activation-suppression account of decreasing delta plots faces a somewhat subtle problem that is rooted in the fact that reaction times measure durations of processes, but not current states (cf., Heuer, 1981; McLeod, 1980). The analogy of a race illustrates the problem: immediately after the start, runner A (representing a congruent condition) is faster than runner B (representing an incongruent condition) as a result of the initial activation and inhibition, respectively, by the irrelevant stimulus feature. When the initial effect of the irrelevant stimulus feature is suppressed later, runner A will lose its advantage in terms of speed, but will nevertheless reach the finishing line earlier than runner B. Thus, the early activation/inhibition by congruent and incongruent task-irrelevant stimulus features will produce a reaction-time difference that will persist even when the effect of the irrelevant stimulus feature is fully suppressed later on. The reaction-time difference will be reduced only when the suppression of the instantaneous effect of the irrelevant feature is turned into its reversal so that an activating effect becomes inhibiting and vice versa. Suppression of the instantaneous influence of task-irrelevant stimulus features by itself cannot account for decreasing delta plots.
+The subtle problem of the activation-suppression account of decreasing delta plots becomes less subtle when one considers formal models of speeded decisions in conflict tasks. Sequential-sampling models are the dominant processing models for speeded decisions and thus for reaction-time tasks (Evans & Wagenmakers, 2020; Forstmann, Ratcliff, & Wagenmakers, 2016). Their basic assumption is the progressive accumulation of evidence (or activation) until a criterion is reached at which a response is initiated (cf. Bogacz, Brown, Moehlis, Holmes, & Cohen, 2006; Ratcliff, Smith, Brown, & McKoon, 2016; Smith & Ratcliff, 2004). Until about a decade ago, decreasing delta plots were considered to be at odds with this class of models (cf. Pratte et al., 2010).
+In more recent years, sequential-sampling models with suppression or passive decay of the activation by a task-irrelevant stimulus feature have been proposed for the Eriksen flanker task (e.g., Hübner, Steinhauser, & Lehle, 2010; White, Ratcliff, & Starns, 2011). For this task, delta plots typically do not decline. Decreasing delta plots, as observed for the Simon task, will emerge when the instantaneous effect of the irrelevant stimulus feature is not only suppressed, but even reversed, as implemented in the Diffusion Model for Conflict Tasks (DMC) by Ulrich, Schröter, Leuthold, and Birngruber (2015). In this model, a diffusion process and an influence of the irrelevant stimulus feature are superimposed, with the cumulative influence of the irrelevant feature taking the form of a re-scaled Gamma density function which increases and declines during a single speeded decision. The decline of this function implies that the instantaneous influence of the irrelevant stimulus feature is reversed, that is, the first derivative of the function becomes negative (Ulrich et al., 2015; Figure B1 and eq. 5). Although the model is quite powerful in accounting for different shapes of delta plots, the assumption that in the course of a rapid decision an inhibitory instantaneous influence of an irrelevant stimulus feature is inverted to become facilitating (and vice versa) lacks plausibility in our view.
+Figure 1External inputs to response codes, response-code activations, and differences between response-code activations for Model A (upper row of graphs) and Model B (lower row of graphs). Continuous lines are for correct responses, dashed lines for error responses. The first vertical dotted line marks the end of the lead of the irrelevant input, the second vertical dotted line marks the end of the decision (reaching the threshold). Parameters were λ = .2, β = .2, σn = 0, Irel = .7, ΔIirr = –.2, δ = .1, d = –.1, θ = 1. The figures show an incongruent trial only.
+Inputs and activations of response codes in Models A and BGiven suppression or passive decay of the instantaneous influence of an irrelevant stimulus feature, decreasing delta plots can also be explained without the assumption of an inversion of the irrelevant activation at longer reaction times. Specifically, they can result from a variable delay of processing the task-relevant stimulus feature during which the activation by the irrelevant stimulus feature is already partly suppressed (Miller & Schwarz, 2021; Wühr & Heuer, 2018). In fact, for the Simon task the assumption that processing of the irrelevant stimulus feature (stimulus position) starts earlier than processing of the relevant feature such as color or shape appears plausible, as argued, e.g., by Zorzi and Umiltá (1995).
+The variety of shapes of delta plots does not only call for an explanation of decreasing delta plots which violate the typical relation between reaction-time means and variances, but also for an explanation of the very existence of different shapes. Such accounts are of basically two types, namely in terms of qualitative differences such as different processes or codes involved (e.g., De Jong et al., 1994; Gade, Paelecke, & Rey-Mermet, 2020; Wiegand & Wascher, 2005; Wühr & Biebl, 2011) or in terms of quantitative differences such as variations of temporal overlap of processing relevant and irrelevant stimulus features (e.g., Mackenzie, Mittelstädt, Ulrich, & Leuthold, 2022). Although these two claims can be contrasted (e.g., Töbel, Hübner, & Stürmer, 2014), qualitative differences such as the involvement of spatial codes in the horizontal but verbal codes in the vertical Simon task (Gade et al., 2020; Wühr & Biebl, 2011) will likely go along with quantitative differences of the temporal overlap of processing relevant and irrelevant features. Here we shall focus on the role of such quantitative variations for the shape of delta plots, that is, for the time course of congruency effects.
+Variations of temporal overlap can result from faster or slower suppression (or decay) of the influence of the irrelevant stimulus feature or from staggered onsets of processing the relevant and irrelevant features. As noted above, for the classic Simon task processing of the irrelevant stimulus feature should lead processing of the relevant feature, but with a broader perspective on conflict tasks, processing delays of the different features should be variable and, depending on what these features are, the one or the other of them should lead systematically. Here we hypothesize that these variations give rise to a substantial part of the variety of delta plots observed for conflict tasks.
+The most obvious test of this hypothesis requires the introduction of stimulus-onset asynchronies between relevant and irrelevant stimulus features. Previous studies have probed the effects of such experimentally induced delays for different conflict tasks. Independent of the details of the procedure, the typical result both for the Simon task and the Eriksen flanker task is a reduced increase or stronger decrease of the delta plot when the irrelevant feature is presented in advance of the relevant one (e.g., Burle et al., 2005; Hübner & Töbel, 2019; Mackenzie et al., 2022); with a sufficient lead of the irrelevant feature the congruency effect can even be absent beginning already at the shortest reaction times (Hübner & Mishra, 2013). In contrast, when the irrelevant feature is presented after the relevant one, delta plots increase with sometimes a delayed appearance of congruency effects (e.g., Burle et al., 2005; Mackenzie et al, 2022). An exception from this pattern has been found for the Stroop task, suggesting that other factors than temporal overlap – and delays of processing in particular – also modulate the shape of delta plots (Mackenzie et al., 2022).
+Whereas stimulus-onset asynchronies (SOA) are a straightforward means to manipulate the order of processing onsets of relevant and irrelevant stimulus features, similar differences should also exist when irrelevant and relevant stimulus features are presented simultaneously, but processed differently before they start to exert an influence on response selection. For example, irrelevant stimulus position in a Simon task has a quite direct relation to the position of the left or right hand, whereas the relation of stimulus size to hand position is rather indirect. Thus, regarding the influence of the irrelevant stimulus feature on response selection, it appears plausible that the stimulus position leads the influence of a relevant feature such as color, whereas stimulus size lags. In a similar vein, Pratte (2021) speculated that the critical characteristic of those stimuli in the Eriksen flanker task that went along with decreasing instead of the typical increasing delta plots was their early processing in the visual cortex.
+Previously we had added a variable lead of processing the irrelevant feature to a sequential-sampling model to account for decreasing delta plots as observed in the classic Simon task (Wühr & Heuer, 2018). Here we generalize this approach and make use of two extensions of a sequential-sampling model that allow not only a lead of processing the irrelevant feature of a conflict task, but also the relevant feature. The purpose of these models is to demonstrate the power of staggered onsets of processing different stimulus features as an account of the observed variety of delta plots.
+
+## Leaky, competing accumulator models with staggered processing onsets
+Sequential-sampling models vary in detail (cf. Bogacz, Brown, Moehlis, Holmes, & Cohen, 2006; Evans & Wagenmakers, 2020; Ratcliff, Smith, Brown, & McKoon, 2016; Smith & Ratcliff, 2004). A basic distinction is between models with a single state (or decision) variable, also designated as random-walk models, and models with two or more state variables, also known as accumulator models (cf. Heath, 1984; Smith & Ratcliff, 2004). Perhaps the most popular and mathematically elaborated sequential-sampling model is of the first type, the diffusion model originally proposed by Ratcliff (1978; cf. Ratcliff & Tuerlinckx, 2002; Voss, Nagler, & Lerche, 2013). Accumulator models are less popular; currently prominent among them is the leaky competing accumulator (LCA) model proposed by Usher and McClelland (2001). Here we use extensions of this model as we have done before (e.g. Wühr & Heuer, 2017, 2018, 2020, 2022) to explore the consequences of staggered onsets of processing relevant and irrelevant stimulus features for the shapes of delta plots. Although we focus on the LCA model, we want to stress that the principle of staggered onsets can be applied to other types of sequential-sampling models as well, where it should produce comparable results.
+Our choice of the LCA model is motivated by the cumulative evidence of a tight relation between perceptual decisions and preparation of associated actions, as reviewed, e.g., by Verdonck, Loossens, and Philiastides (2021). For example, outcomes of perceptual decisions do not only depend on the sensory input, but also on the relative effort required by the associated actions (Hagura, Haggard, & Diedrichsen, 2017) and on the physical relation between them (Heuer, 1987; Wühr & Heuer, 2018). Furthermore, during rapid decisions, reflex gains are modulated depending on the forthcoming response (Selen, Shadlen, & Wolpert, 2012), and so is attention allocation to potential movement goals (Schonard, Heed, & Seegelke, 2022). In monkeys, decision-related increasing activity has been observed specifically in neurons of the lateral intraparietal cortex (LIP) whose response fields were related to the correct eye movement that served to indicate the direction of moving random dots (Steinemann, Stine, Trautmann, Zylberberg, Wolpert & Shadlen, 2022), and this decision-related activity was postponed when the eye-movement targets were presented with a delay (Shushruth, Zylberber, & Shadlen, 2022).
+The notion of an intricate relation between perceptual decisions and associated actions gave rise to extensions of sequential-sampling models which relate muscle activity and overt movements to different thresholds (Servant, White, Montagnini, & Burle, 2015; Servant, Logan, Gajdos, & Evans, 2021) or which add movement preparation (Verdonck et al., 2021; Heuer, 1995) or overt movement (Lepora & Pezzulo, 2015) to the basic perceptual decision. Even without action-related extensions, however, accumulator models can be conceptualized in a way that respects the tight relation between perceptual analysis and motor preparation. Specifically, the formally defined accumulators of the models can be conceived as response codes that are progressively activated by the perceptual input. The activation of these codes reflects the current state of motor preparation, which includes the modulation of reflex gains (e.g., Brunia, Haagh, & Scheirs, 1985) and the direction of attention to potential targets (e.g., Baldauf & Deubel 2010; A.Heuer, Crawford, & Schubö, 2017). Different costs associated with the alternative responses in a choice task can be modelled in terms of different thresholds for the response codes (cf. Hagura et al., 2017), and the physical relation between alternative actions can be modelled in terms of forward or lateral inhibition between them (e.g., Heuer, 1987; Wühr & Heuer, 2018). Lateral inhibition between response codes as a free parameter is a distinguishing feature of the LCA model.
+In the basic LCA model, noisy incremental activation is added to two response codes for correct and error responses, respectively, during each time step. A major component of the incremental activation is external input related to the task-relevant stimulus feature (‘relevant input’ for the sake of brevity). For conflict tasks, the basic model is extended by a second external input, which is related to the task-irrelevant feature (‘irrelevant input’). The irrelevant input differs from the relevant input by its dynamics: whereas the relevant input is time-invariant, the irrelevant input declines with the passage of time (cf. Hübner, Steinhauser, & Lehle, 2010; Kornblum et al., 1999; Ulrich et al., 2015; White, Ratcliff, & Starns, 2011; Zorzi & Umiltá, 1995), reflecting passive decay (e.g., Hommel, 1994) or active suppression (e.g., Van den Wildenberg et al., 2010). We previously added random delays of the relevant input to the model, which served to capture the declining delta plots observed in Simon tasks (Wühr & Heuer, 2018). Here we generalize the random delays of the relevant input to random temporal offsets between relevant and irrelevant external inputs, allowing not only lags of the relevant, but also of the irrelevant input. This generalization is essential for probing the hypothesis that different shapes of delta plots result from staggered onsets of processing relevant and irrelevant stimulus features.
+We implemented staggered onsets of relevant and irrelevant inputs in two LCA models for conflict tasks, which differ only with respect to processing leading irrelevant input. Model A is similar to the model of Wühr and Heuer (2018) in that activation of response codes starts only when the relevant input becomes available. The irrelevant input declines during its lead, but has not yet an effect on the activation of response codes. In Model B, activation of response codes starts immediately when the first of the two inputs becomes available, similar to a network model proposed by Zorzi and Umiltá (1995).
+The core of the LCA model is the difference equations that govern the incremental activations Δac(i) and Δae(i) of the two response codes for correct and error responses during each time interval i (cf. Usher & McClelland, 2001, Eq. 3):
+
+1a
+Δac(i)=[I(i)–λ ac(i)–β ae(i)]  (Δt/τ)+ξ(i)  √ (Δt/τ)\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+\Delta {\rm{a_c}(i) = [I(i)- \lambda\ {a_c}(i) - \beta\ {a_e}(i)]\,\,(\Delta t/\tau ) + \xi (i)\,\,\surd \,(\Delta t/\tau )}
+
+\end{document}
+
+1b
+Δae(i)=[(1−I(i))–λ ae(i)–β ac(i)]  (Δt/τ)+ξ(i)  √ (Δt/τ)\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+\Delta {\rm{a_e}(i) = [(1 - I(i)) - \lambda\ {a_e}(i) - \beta\ {a_c}(i)]\,\,(\Delta t/\tau ) + \xi (i)\,\,\surd \,(\Delta t/\tau )}
+
+\end{document}
+
+with self-inhibition gain λ, lateral-inhibition gain β, and Gaussian noise ξ(i) with zero mean and standard deviation σn. I(i) and 1–I(i) are the external inputs which add to 1 (cf., Usher & McClelland, 2001, p.559); for I(i) = 0.5 they are thus identical for the correct- and error-response codes, and for I(i) > 1 the external input to the error-response code, 1–I(i), becomes negative. Thus, in addition to the lateral inhibition with gain β there can also be forward inhibition of the error-response code when the external input to the correct-response code becomes sufficiently strong.
+The incremental activations of each response code (Eq. 1a, b) can be positive or negative. They are accumulated, beginning with ac(0) = ae(0) = 0. The total cumulated activation of each code is bounded to be non-negative:
+
+2a
+ac(i)=max  [ 0,  ac(i−1)+Δac(i)]\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+{\rm{{a}_{c}}\left(i \right)=max\,\,\left[ \,0,\,\,{{a}_{c}}\left(i-1 \right)+\Delta {{a}_{c}}\left(i \right) \right]}
+
+\end{document}
+
+2b
+ae(i)=max  [ 0,  ae(i−1)+Δae(i)].\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+{\rm{{a}_{e}}\left(i \right)=max\,\,\left[ \,0,\,\,{{a}_{e}}\left(i-1 \right)+\Delta {{a}_{e}}\left(i \right) \right].}
+
+\end{document}
+
+A response is initiated when the activation of the respective response code, ac(i) for correct responses or ae(i) for errors, reaches a threshold θ. To cover the duration of sensory processing and motor outflow, a non-decision or residual time R with uniform distribution is added to the time needed for the decision. The assumption of a uniform distribution (with mean μR and width wR) is somewhat arbitrary, but fairly common for sequential-sampling models (e.g. Ratcliff & McKoon, 2008), though not undebated (e.g. Verdonck & Tuerlinckx, 2016).
+For all simulations we set Δt = 0.001 and τ = 0.1, so that Δt/τ = 0.01. In the simulations we computed the incremental activations and updated the response-code activations in two steps for each cycle i. In the first step only the external inputs I(i) and 1–I(i) and the noise ξ(i) were used and the activations of the response codes were updated preliminarily. In the second step, the preliminary updates of the activations of the response codes were used to apply self-inhibitions and lateral inhibitions to the incremental activations, and then the response-code activations of cycle i–1 were updated by these increments.
+The basic LCA model is extended by the addition of a declining external input related to the task-irrelevant stimulus feature in conflict tasks and a variable offset D between processing the irrelevant and relevant inputs. These two extensions differ somewhat from those of the model of Wühr and Heuer (2018). First, rather than defining the total external input as a weighted mean of the time-invariant relevant and the exponentially declining irrelevant input, we here define the total input I(i) as the sum of two components: the time-invariant contribution Irel of the relevant stimulus feature (relevant activation) and the additive time-varying contribution g(t)*ΔIirr of the irrelevant stimulus feature (irrelevant activation), with g(t) declining exponentially. More important than this difference to the previous model is the difference with respect to the variable offset D: rather than a uniform distribution between a maximal lead of the irrelevant feature and a zero lead, we now assume a uniform distribution with mean μD and width wD. We define the time at which the relevant input becomes available as t = 0; with d < 0 the irrelevant input leads, and with d > 0 the relevant input leads. Models A and B differ with respect to the activation of the response codes for d < 0.
+For Model A, the incremental activations are zero for t ≤ 0; activation of the response codes starts only when the relevant input becomes available. For t > 0 and d < 0, the external input is I(t) = Irel + g(t) *ΔIirr, t = i*Δt, g(t)= e–(t–d)/δ with δ as the time constant of the exponential decline. In this model, the irrelevant input declines during the lead; at time t=0, when activation of the response codes starts, it is already smaller than its initial strength ΔIirr. With t > 0 and d > 0, that is, when the relevant input leads, I(t) = Irel for t ≤ d and I(t) = Irel + g(t)*ΔIirr, g(t) = e–(t–d)/δ, for t > d. In this case, the irrelevant input drives the incremental activations only after the (positive) delay d, beginning with its initial strength ΔIirr.
+Model B differs from Model A for leading irrelevant input (d < 0), but not for leading relevant input (d ≥ 0), in that incremental activation of response codes starts already when the irrelevant input becomes available. For d < t < 0 (d < 0), external input to the incremental activation is I(t) = 0.5 + g(t) *ΔIirr with g(t)= e–(t–d)/δ. At t = 0 the dummy input 0.5, which corresponds to an assumed relevant input that drives both response codes equally, is replaced by the actual Irel. Thus, during the lead of the irrelevant input, response codes are driven equally except for the additional influence of the irrelevant input. For an incongruent trial, Figure 1 illustrates the external inputs to the correct and error response codes, the total activations of these codes, and the difference between them.
+As shown in Figure 1, in Model A the leading irrelevant input does not result in response-code activation, which starts only when the relevant input becomes available (after 100 ms in the example); however, during the lead time the irrelevant input declines. (The initial time course of the external input is not shown in Figure 1 because it is not yet an input to the response codes). In Model B, in contrast, response-code activation starts already when only the irrelevant input is available; as soon as the relevant input becomes available, there is a discontinuity in the signal because the dummy of 0.5 is replaced by the actual Irel. Even before the relevant input becomes available, the activation of both response codes increases, mimicking non-specific preparation. In addition, there is an asymmetry between the activations depending on the irrelevant input. Importantly, in incongruent trials there is an initially stronger activation of the error-response code so that the difference between the activations of the codes shows an initial “dip” (rightmost graph of the lower row). As noted by Zorzi and Umilta (1995), such a dip matches the well-established initial dip of the lateralized readiness potential in incongruent trials of a Simon task (cf. Leuthold, 2011, for a review).
+Figure 2 illustrates basic types of delta plots that the models can produce. Each delta plot was derived from a congruent and an incongruent condition that differed only in the sign of ΔIirr, a simplification that we kept in fitting actual data. The main difference between the delta plots is in the mean temporal offsets μD: with negative μD (lead of the irrelevant input) declining delta plots can be observed, with μD = 0 delta plots will generally be increasing, and with positive μD congruency effects can be delayed. Note that both models are identical as long as the temporal offset D is always positive, which is the case for the dotted curves in Figure 2 (cf. Table 1). For Model A only the width of the distribution of the temporal offset was adjusted in addition to the mean to produce the declining delta plot. For Model B additional parameter adjustments were made to deal with the activation of the response codes during the lead of the irrelevant feature, namely an increase of the response threshold and an increase of Irel to avoid an excessive number of errors, particularly in incongruent conditions. For the declining delta plot also the time constant of the decay of the irrelevant input was adjusted. The residual duration μR was chosen as to make the shortest reaction times similar with the different model parameters. Thus, with Models A and B somewhat different parametrizations are required to produce basic shapes of delta plots.
+Figure 2Different shapes of delta plots generated with Models A and B, using the parameters listed in Table 1, showing decreasing (continuous lines), increasing (dashed lines), and delayed (dotted lines) congruency effects. For each congruent (positive ΔIirr) and incongruent condition (negative ΔIirr) 100,000 trials were simulated.
+Different shapes of delta plots generated with Models A and BTable 1Parameters used to generate the delta plots of Figure 2.
+
+MODEL AMODEL B
+
+PARAMETERDECREASINGINCREASINGDELAYEDDECREASINGINCREASINGDELAYED
+
+λ.25.25.25.25.25.25
+
+β.20.20.20.20.20.20
+
+σn.20.20.20.20.20.20
+
+Irel.70.70.701.20.70.70
+
+ΔIirr±.15±.15±.15±.15±.15±.15
+
+δ.10.10.10.05.10.10
+
+μD-.100.20-.300.20
+
+wD.20.10.10.20.10.10
+
+θ1.001.001.001.301.001.00
+
+μR.10.15.15.02.15.15
+
+wR000000
+
+Having shown that the models can produce different shapes of delta plots in principle, we applied them to data of four experiments with two different conflict tasks. In both tasks, the task-relevant feature was color. In one task, the task-irrelevant feature was stimulus size and in the other task, it was stimulus position (Simon task). Stimulus position has a quite direct relation to response position so that irrelevant input likely leads relevant input, resulting in the typical declining delta plots observed for the Simon task. In contrast, the relation of stimulus size to response position is rather indirect. It can be conceived as an instance of cross-modal correspondence although the associated features – size and position – are both visual (cf. Parise, 2016; Spence, 2011). Similar associations between magnitude of stimuli and lateral location of response keys have been observed for numbers in the well-known SNARC effect (Dehaene, Bossini, & Giroux, 1993) and for other stimuli that can be ordered on a magnitude dimension (e.g., Ren, Nicholls, Ma, & Chen, 2011; Walsh, 2003). Given the only indirect relation between stimulus size and response position, the irrelevant input could lag the relevant input, resulting in delayed congruency effects.
+
+## Study 1: Size as task-irrelevant stimulus feature
+We re-analyzed the data of two experiments that have been described in detail by Wühr and Seegelke (2018, Exp. 2) and Richter and Wühr (2022, Exp. 2). In the experiment of Wühr and Seegelke, the stimuli were green or red squares with side lengths of 20 or 40 mm; in the experiment of Richter and Wühr, the green or red squares had side lengths of 10, 20, 30, 40, 50 or 60 mm. Color was the task-relevant stimulus feature, and the mapping of the two colors to left-hand and right-hand responses was balanced across participants. In both experiments, the 4 or 12 color-size combinations were presented in random order in each block of trials (with the constraint of equal frequencies). Trials were classified as congruent when left-hand responses were made to small stimuli and right-hand responses to large stimuli; in incongruent trials, left-hand responses were made to large stimuli and right-hand responses to small stimuli.
+For the present re-analyses, we collapsed responses with the left and right hand. Thus, in the experiment of Wühr and Seegelke (2018, Exp. 2) there were a congruent condition, in which the left hand responded to stimuli of 20 mm side length and the right hand to stimuli of 40 mm side length, and an incongruent condition, in which the left hand responded to 40-mm stimuli and the right hand to 20-mm stimuli. For the data of Richter and Wühr (2022, Exp. 2) we defined three pairs of congruent and incongruent conditions which differed with respect to the size difference. With the large difference, the congruent condition covered left-hand responses to 10-mm stimuli and right-hand responses to 60-mm stimuli and the incongruent condition left-hand responses to 60-mm stimuli and right-hand responses to 10-mm stimuli; with the intermediate size difference, the congruent and incongruent conditions included stimuli with side lengths of 20 and 50 mm, and with the small difference, stimulus sizes were 30 and 40 mm. For each participant and for each of these conditions, we computed the percentage of error responses, the mean and standard deviation of reaction times of correct responses, the bin means of the vincentized distributions of correct reaction times (with bins bounded by 20, 40, 60, and 80% of the distributions), and the delta plot for each pair of congruent and incongruent conditions. We dropped responses with RTs < 100 ms from all analyses reported in this article.
+There are different ways of fitting sequential-sampling models to data, and none of them is without problems. Perhaps most important, for different types of sequential-sampling models and different fitting procedures, the parameters of simulated data sets cannot be reliably recovered (e.g. Hübner & Pelzer, 2020; Miletić et al., 2017; White et al., 2017). Among the other problems are the following: Different cost functions, which summarize the deviations between observed and predicted data, can produce different results because they place different weights on different aspects of the deviations. For locating the minimum of a multidimensional cost function, the risk of running into local minima is notorious. Even with a reasonable goodness-of-fit the parameter estimates can vary considerably (Miletić et al., 2017), suggesting “flat regions” of the multidimensional cost functions, that is, of the multidimensional surface where the minimum is sought. Fitting is particularly time-consuming for models for which there are no closed forms of the predicted distribution functions so that they have to be estimated by way of simulation of large numbers of trials. With such models, including the present ones, the search for a minimum of the cost function is analogous to finding the lowest point on a surface that changes its height at each measurement – with the variations being the stronger the smaller the simulated samples are. Thus, whatever fitting procedure is actually chosen, its results are afflicted with uncertainties.
+Here we chose a rather pragmatic approach to fitting the models, similar to the one of Ulrich et al. (2015). We minimized the weighted sum of the squared deviations from the data we were primarily interested in, namely the sample means of the individual relative error frequencies and the sample means of the individual bin means. More specifically, the minimized cost function was
+
+C=1000 11.22 m  A  withA = ∑j=1m[0.5 (pob.j−ppr.j)2+(P10ob.j−P10pr.j)2+  (P30ob.j− P30pr.j)2+  (P50ob.j− P50pr.j)2+  (P70ob.j−P70pr.j)2+   0.5 (P90ob.j−P90pr.j)2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+\begin{array}{*{20}{l}}
+{C = 1000\sqrt {\frac{1}{{1.22m}}A}\ {\rm{with}}}\\
+{A\; = \;\sum\nolimits_{j = 1}^m {\left[ {0.5{{\left( {{p_{ob.j}} - {p_{pr.j}}} \right)}^2} + {{\left( {P{{10}_{ob.j}} - P{{10}_{pr.j}}} \right)}^2} + {{\left( {P{{30}_{ob.j}} - P{{30}_{pr.j}}} \right)}^2}} \right.} }\\
+{\qquad \left. { + {{\left( {P{{50}_{ob.j}} - P{{50}_{pr.j}}} \right)}^2} + {{\left( {P{{70}_{ob.j}} - P{{70}_{pr.j}}} \right)}^2} + 0.5{{\left( {P{{90}_{ob.j}} - P{{90}_{pr.j}}} \right)}^2}} \right]}
+\end{array}
+
+\end{document}
+
+where j = 1, …,m are the experimental conditions, p is mean error probability, and P10, P30, P50, P70, and P90 are the sample means of the individual bin means in seconds (bins being bounded by the 2nd, 4th, 6th, and 8th deciles of the individual distributions of reaction times of correct responses). Subscripts ob and pr indicate the observed and predicted data, respectively. Multiplication by 1000 improves readability. We started each search with 1000 simulated trials per condition, which were increased up to 100,000 trials. For the search of the minimal costs we used the MATLAB function fminsearch; the search was ended when a criterion was reached that included changes of the parameters and the function value (parameters of fminsearch were TolX = 0.3 and TolFun = 0.15). In some cases, we stopped a search also when successive runs with 75 or 100 iterations did not result in a reduction of costs. After the end of the search, we used the parameter estimates to re-compute the minimal costs and the predictions with another run of 100,000 simulated trials.
+Table 2 presents the parameter estimates, which were constrained to be identical for congruent and incongruent conditions except for ΔIirr, which was positive for congruent and negative for incongruent conditions. Importantly, the mean temporal offset μD was positive, indicating a lagged influence of the irrelevant stimulus feature on activation of response codes, and the width wD of the distribution of lags did not include 0. Thus, all temporal offsets D were positive, that is, in a range where Model A and Model B are identical. Therefore, the parameter estimates for both models differ only by chance. (The parameters of Model B are listed first because for the Simon task, described below, this model provided a better fit when temporal offset D could be negative.) Across both experiments, the parameter estimates were similar with few exceptions. These mainly related to the processing of the task-irrelevant feature. In the experiment of Richter and Wühr with six different stimulus sizes, the irrelevant signals were stronger initially than in the experiment of Wühr and Seegelke with only two different stimulus sizes (except for the smallest size difference), but declined more rapidly: according to the different time constants of the exponential decline, about 37% of its initial values was reached already after 31 rather than 71 ms. In addition, the width of the temporal-offset distribution was larger.
+Table 2Parameter estimates for Model B (in brackets for model A). Congruent and incongruent conditions differed only in the algebraic sign of ΔIirr, positive values for congruent and negative values for incongruent conditions, respectively. For the data of Richter and Wühr (2022) the absolute value of ΔIirr could also vary across the three pairs of conditions with different size differences (sizes are italicized). Time parameters (δ, μD, wD, μR, and wR) are in seconds.
+
+PARAMETERWÜHR & SEEGELKERICHTER & WÜHR
+
+λ (self-inhibition gain)0.270 (0.269)0.269 (0.269)
+
+β (lateral-inhibition gain)0.349 (0.345)0.306 (0.305)
+
+σn (standard deviation of noise)0.282 (0.282)0.272 (0.265)
+
+Irel (relevant input)0.708 (0.707)0.719 (0.719)
+
+ΔIirr (irrelevant input) for sizes 20–40:± 0.064 (0.062)
+
+      10–60:± 0.127 (0.126)
+
+      20–50:± 0.141 (0.141)
+
+      30–40:± 0.042 (0.042)
+
+δ (time constant for irrelevant input)0.071 (0.069)0.031 (0.031)
+
+μD (mean temporal offset)0.180 (0.172)0.208 (0.208)
+
+wD (width of temporal-offset distribution)0.053 (0.052)0.093 (0.093)
+
+θ (response threshold)1.068 (1.070)1.018 (1.018)
+
+μR (mean residual time)0.180 (0.180)0.176 (0.176)
+
+wR (width of residual-time distribution)0.059 (0.060)0.063 (0.063)
+
+costs4.7 (4.7)6.0 (6.0)
+
+Table 3 shows the observed and predicted means of the individual error percentages (EP), of the individual mean reaction times of correct responses (MRT), and of the individual standard deviations of the reaction times (SDRT) for all pairs of congruent and incongruent conditions in both experiments. For the observed means, the standard errors are added. The predictions of Model A are in brackets; they differ from those of Model B slightly by chance. For Model B only one of the 24 predicted means deviated more than two standard errors from the observed mean, and six of the predicted means deviated more than one standard error. The observed and predicted distribution functions for reaction times as well as the delta plots are shown in Figure 3. The predictions are those of Model B, which were essentially indistinguishable from those of Model A. The observed and the predicted delta plots were quite similar. They gave evidence of delayed congruency effects, that is, there were no congruency effects for the shortest reaction times, but only for the higher quantiles of the reaction-time distributions.
+Table 3Observed and predicted mean error percentages (EP) as well as means of the individual means (MRT) and standard deviations (SDRT) of reaction times of correct trials (in milliseconds). For the observed means the standard errors are added. Predicted values of Model A are in brackets.
+
+OBSERVEDPREDICTED
+
+STIMULUS SIZES (MM)CONGRUENTINCONGRUENTCONGRUENTINCONGRUENT
+
+20–40EP (%)2.3 ± 0.453.0 ± 0.552.1 (2.2)3.0 (3.1)
+
+MRT (ms)394 ± 11.8403 ± 12.1392 (393)400 (400)
+
+SDRT (ms)98 ± 9.7107 ± 8.690 (91)100 (100)
+
+10–60EP (%)2.0 ± 0.393.0 ± 0.382.0 (1.8)3.0 (2.3)
+
+MRT(ms)374 ± 5.1377 ± 5.4368 (368)377 (373)
+
+SDRT (ms)86 ± 5.388 ± 4.777 (76)88 (83)
+
+20–50EP (%)1.9 ± 0.282.2 ± 0.362.0 (1.6)2.7 (2.3)
+
+MRT (ms)368 ± 5.1375 ± 5.8367 (368)372 (373)
+
+SDRT (ms)86 ± 5.195 ± 5.977 (75)84 (83)
+
+30–40EP (%)2.1 ± 0.352.4 ± 0.422.1 (1.9)2.4 (2.1)
+
+MRT (ms)370 ± 5.4374 ± 5.8369 (369)370 (371)
+
+SDRT (ms)91 ± 4.890 ± 5.279 (78)81 (80)
+
+Figure 3Upper row of graphs: observed (filled and open circles) and predicted (continuous and dashed lines) bin means in the format of cumulative distribution functions for congruent (filled and continuous) and incongruent (open and dashed) conditions. Lower row of graphs: Observed (filled circles) delta plots with 95% confidence range (t distributions) and predicted delta plots (continuous lines). Above each column of graphs stimulus sizes are given.
+Observed and predicted means and congruency effects from Study 1The re-analyses of the data of Wühr and Seegelke (2018, Exp.2) and Richter and Wühr (2022, Exp. 2) revealed delta plots for size as the irrelevant stimulus feature that showed no difference between congruent and incongruent conditions at the shortest reaction times. Rather a congruency effect emerged only at longer reaction times. This characteristic of the delta plots is consistent with the hypothesis of a lag of processing the task-irrelevant feature relative to processing the task-relevant feature, as indicated by the estimated mean temporal offset of the LCA models. A similar shape of delta plots has also been observed when irrelevant features were presented after the relevant ones in a Simon task or an Eriksen flanker task (Burle et al., 2005; Mackenzie et al., 2022). Our next step is fitting the models to a Simon task, for which we hypothesize a lead rather than a lag of processing the task-irrelevant stimulus feature when both features are presented simultaneously.
+
+## Study 2: Position as task-irrelevant stimulus feature
+In two Simon-task experiments, we varied the delay of the presentation of the task-irrelevant stimulus feature (position) relative to the presentation of the task-relevant feature (color). In Exp. 1, stimulus-onset asynchrony (SOA) was –200, –100, 0, +100, or +200 ms, and in Exp. 2, it was –300, –150, 0, +150 or +300 ms, with negative SOAs for leads of the irrelevant feature and positive SOAs for lags. By these SOAs, a constant external temporal offset between the relevant and the irrelevant stimulus feature was added to the variable internal one. As seems to be typical for the classical Simon task, the mean internal temporal offset should be negative rather than positive as found for size as the irrelevant stimulus feature. Therefore, differences between Model A and Model B should appear with SOA = 0, and even more so with negative SOAs. With positive SOAs, the total temporal offset will turn positive again, so that delta plots should increase above zero only at longer reaction times, like the delta plots seen with size as the task-irrelevant stimulus feature and in previous studies (e.g., Burle et al., 2005; Mackenzie et al, 2022).
+
+## Methods
+Twenty-nine students (20 female, 9 male) with mean age of 22 years (range 20 – 28 years) participated in Experiment 1, and 24 students (20 female, 4 male) with mean age of 24 years (range 20 – 32 years) participated in Experiment 2 for course credit. All participants were naïve with respect to the purpose of the study and reported normal (or corrected-to-normal) vision. One participant of each sample was excluded from the statistical analyses because of exceptionally long and variable reaction times; one of them had exceptionally large error rates as well so that the analyses were based on 28 and 23 participants, respectively.
+Participants sat in a dimly lit room in front of a 17-inch monitor with unconstrained viewing distance of approximately 50 cm. A computer program written in ERTS language (Experimental Run Time System; BeriSoft, Frankfurt am Main, Germany) controlled stimulus presentation and response registration. Participants responded by pressing the left and right control keys of a standard keyboard with the index fingers of their hands held in parallel. The mapping of responses to the task-relevant stimulus feature – the red or green color of a square – was balanced across participants. The task-irrelevant feature was the left or right position of the square.
+The two experiments were identical except for the SOAs of the relevant and the irrelevant stimulus feature. At the beginning of each experiment, the instructions were presented on the monitor. They described a typical sequence of events in each trial and the stimulus-response mapping. Participants read the instructions at leisure and pressed the space bar to start a practice block of 22 trials. The practice block was followed by ten experimental blocks, each consisting of 2 warm-up trials (which were not recorded) and 40 experimental trials (2 stimulus colors ⋅ 2 stimulus locations ⋅ 5 SOA conditions ⋅ 2 repetitions).
+Each trial started with a blank screen for 500 ms, after which a gray square with a side length of 15 mm (approximately 1.4°) was presented at screen center. The square changed its color to red or green 500 ms after its onset and stayed for another 500 ms. Depending on the SOA condition, the square jumped to a lateral position located 80 mm to the left or right of fixation 200/300 ms before (SOA: –200/–300), 100/150 ms before (SOA: –100/–150), simultaneously with (SOA: 0), 100/150 ms after (SOA: +100/+150), or 200/300 ms (SOA: +200/+300) after its color changed from gray to green or red. Independent of the SOA, the square was shown (in two colors at two locations) for a total of 1,000 ms in each trial.
+Response monitoring started with the presentation of the gray square at screen center and lasted for 2,000 ms. This allowed us to detect premature responses within a period of 500 ms before the square changed its color to red or green. An error message (in German) was presented for 2 seconds (a) if participants had pressed a wrong key, (b) if participants had responded prematurely or (c) if a response took longer than 1.5 s after presentation of the red or green color. Reaction time was measured from the onset of the task-relevant stimulus feature (green or red color of the square) or the onset of the task-irrelevant feature (lateral position of the square), whatever was first, until the keypress. In this way, we treat the experimentally defined temporal offset as if it were an internally generated offset, which differs from other studies in which presentation of the relevant feature triggered reaction-time measurements (e.g., Burle et al., 2005; Mackenzie et al., 2022). As the only consequence of this difference, reaction times for negative SOAs were longer than at SOAs ≥ 0 in the present experiments rather than shorter as when the SOA is not a part of the reaction time.
+For the analyses we collapsed right-hand and left-hand responses so that there were 10 experimental conditions: for each of the 5 SOAs there were congruent (square and correct response key in the same relative position: left-left or right-right) and incongruent (square and correct key in different relative positions: left-right or right-left) trials. For each condition and participant, we computed the error rate and the mean and standard deviation of reaction times of correct responses.1 From the bin means of each pair of congruent and incongruent conditions, we computed the delta plot for each participant and SOA and characterized its overall increase or decrease across reaction-time bins by the slope of a linear regression (cf. Mackenzie et al., 2022). For these dependent variables, we report the results of statistical analyses.
+Our main interest is in the variations of delta plots across SOAs and their modeling by way of staggered onsets of processing relevant and irrelevant stimulus features. Models A and B were fitted to the sample means of the relative frequencies of errors and of the bin means of each pair of congruent and incongruent conditions with a certain SOA by the same procedures as used for study 1. We fitted the models to the data of each SOA separately because fitting the models to all 10 conditions simultaneously turned out infeasible. Any attempt to keep the number of free parameters reasonably small requires the assumption that almost all model parameters are invariant across SOAs. This, however, is an unrealistic simplification because the different SOAs likely affect processing in more ways than just by variation of the temporal offset (cf. Mackenzie et al., 2022). For example, when the (task-irrelevant) position of the stimulus is presented in advance of the (task-relevant) color, it can serve as a warning signal for the forthcoming presentation of the relevant stimulus feature, and simultaneous presentation of stimulus features might change their processing as compared with successive presentation.
+
+## Results
+Tables 4 and 5 present the mean error percentages as well as the sample means of the individual means and standard deviations of reaction times of correct responses in Experiments 1 and 2. These three dependent variables were subjected to 2-way ANOVAs with the within-participant factors congruency and SOA. The sample means of the bin means are shown in Figures 4 and 5 as filled and open circles in the top and bottom row of graphs; the row of graphs in-between shows the delta plots derived from them. The slopes which served to indicate the overall increase or decrease of the delta plots were compared across SOAs by 1-way ANOVAs. When appropriate, we report the Greenhouse-Geisser-corrected p together with the correction factor ɛ; as effect size we report partial eta-squared.
+Table 4Observed and predicted results for Exp. 1; predicted results are those of Model B (predictions of Model A are in brackets).
+
+OBSERVEDPREDICTED
+
+SOA (MS)CONGRUENTINCONGRUENTCONGRUENTINCONGRUENT
+
+–200EP (%)5.4 ± 0.919.5 ± 1.233.4 (5.3)10.6 (9.4)
+
+MRT (ms)550 ± 5.5575 ± 6.8549 (557)567 (561)
+
+SDRT (ms)71 ± 4.167 ± 3.763 (60)59 (60)
+
+–100EP (%)4.9 ± 0.7711.2 ± 1.473.5 (4.0)12.4 (11.2)
+
+MRT (ms)462 ± 6.2492 ± 6.6461 (469)487 (478)
+
+SDRT (ms)74 ± 4.166 ± 3.664 (56)64 (56)
+
+0EP (%)1.3 ± 0.443.2 ± 0.790.7 (0.3)3.7 (3.2)
+
+MRT (ms)361 ± 5.5387 ± 6.2358 (360)385 (385)
+
+SDRT (ms)71 ± 3.771 ± 5.259 (50)63 (61)
+
++100EP (%)0.8 ± 0.352.5 ± 0.500.7 (0.6)2.6 (2.8)
+
+MRT (ms)384 ± 6.9410 ± 7.2383 (385)409 (409)
+
+SDRT (ms)65 ± 4.972 ± 4.260 (60)67 (66)
+
++200EP (%)1.3 ± 0.402.4 ± 0.501.0 (0.9)2.8 (2.6)
+
+MRT (ms)395 ± 6.0413 ± 8.7394 (393)410 (412)
+
+SDRT (ms)73 ± 4.087 ± 4.768 (71)80 (81)
+
+Table 5Observed and predicted results for Exp. 2; predicted results are those of Model B (predictions of Model A are in brackets).
+
+OBSERVEDPREDICTED
+
+SOA (MS)CONGRUENTINCONGRUENTCONGRUENTINCONGRUENT
+
+–300EP (%)7.1 ± 1.398.7 ± 1.385.9 (7.1)8.9 (8.8)
+
+MRT (ms)656 ± 6.1666 ± 7.3656 (659)663 (661)
+
+SDRT (ms)63 ± 3.170 ± 5.356 (53)54 (54)
+
+–150EP (%)6.3 ± 1.278.2 ± 1.154.9 (5.2)9.3 (9.1)
+
+MRT (ms)518 ± 5.5538 ± 7.3521 (523)530 (527)
+
+SDRT (ms)70 ± 5.263 ± 4.855 (51)53 (50)
+
+0EP (%)1.7 ± 0.436.1 ± 0.811.1 (0.5)6.2 (6.3)
+
+MRT (ms)375 ± 6.8403 ± 6.7374 (373)399 (398)
+
+SDRT (ms)64 ± 4.168 ± 4.151 (51)54 (54)
+
++150EP (%)1.0 ± 0.262.0 ± 0.520.7 (0.5)2.0 (1.8)
+
+MRT (ms)406 ± 7.9422 ± 7.8403 (402)422 (420)
+
+SDRT (ms)67 ± 4.079 ± 5.757 (58)79 (66)
+
++300EP (%)1.3 ± 0.351.0 ± 0.341.0 (1.1)1.5 (1.8)
+
+MRT (ms)421 ± 10.2421 ± 10.5416 (417)419 (419)
+
+SDRT (ms)75 ± 4.385 ± 4.663 (63)67 (69)
+
+Figure 4upper and lower row of graphs: Observed and predicted bin means of Exp. 1 plotted as cumulative distribution functions. Filled and open circles show observed means in congruent and incongruent conditions for each SOA, continuous and dashed lines show predicted means of model A (upper row) and Model B (lower row) for congruent and incongruent conditions, respectively. Middle row of graphs: Observed delta plots (filled circles) with 95% confidence band and predicted delta plots by Model A (continuous line) and model B (dotted line).
+Observed and predicted means and congruency effects for Experiment 1 in Study 2Figure 5upper and lower row of graphs: Observed and predicted bin means of Exp. 2 plotted as cumulative distribution functions. Filled and open circles show observed means in congruent and incongruent conditions for each SOA, continuous and dashed lines show predicted means of model A (upper row) and Model B (lower row) for congruent and incongruent conditions, respectively. Middle row of graphs: Observed delta plots (filled circles) with 95% confidence band and predicted delta plots by Model A (continuous line) and model B (dotted line).
+Observed and predicted means and congruency effects for Experiment 2 in Study 2Reaction times were slower in incongruent than in congruent conditions by 25 ms in Exp. 1, F(1,27) = 98.311, p < .001, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.785, MSE = 441.133, and by 15 ms in Exp. 2, F(1,22) = 60.125, p < .001, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.732, MSE = 213.836. Across SOAs, the congruency effect varied between 18 and 30 ms in Exp. 1, and between 0 and 27 ms in Exp. 2 with the more extreme SOAs. The interaction of congruency and SOAs was not significant in Exp. 1, F(4,108) = 1.424, p = .237, ɛ = .87, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.050, MSE = 187.231, but in Exp. 2, F(4,88) = 7.553, p < .001, ɛ = .91, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.256, MSE = 159.740. The shortest mean reaction time was observed with SOA=0 (374 and 389 ms in Exp. 1 and 2, respectively). It increased with increasing lead of the irrelevant feature (SOA < 0) by almost the duration of the lead, and it also increased with increasing lead of the relevant feature (SOA > 0). The main effect of SOA was significant in both experiments, F(4,108) = 921.347, p < .001, ɛ = .66, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.972, MSE = 360.411, and F(4,88) = 878.423, p < .001, ɛ = .44, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.976, MSE = 669.378, respectively.
+Error percentages were larger in incongruent than in congruent conditions by 3.0 % in Exp. 1, F(1,27) = 26.525, p < .001, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.496, MSE = 24.222, and by 1.7% in Exp. 2, F(1,22) = 10.846, p = .003, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.330, MSE = 15.204. In Exp. 1 the congruency effect was stronger for SOA < 0 than for SOA ≥ 0, paralleling the difference in overall error rates. Both the main effect of SOA, F(4,108) = 40.805, p < .001, ɛ = .61, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.602, MSE = 14.071, and the interaction of congruency and SOA, F(4,108) = 5.168, p = .003, ɛ = .70, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.161, MSE = 12.412, were significant. In Exp. 2 the pattern was different, with the largest congruency effect at SOA=0 and slightly smaller effects at SOA < 0 despite larger overall error rates. For SOA = +150 ms the congruency effect was small and for SOA = +300 ms it was absent, as was the congruency effect for mean reaction time. Again both the main effect of SOA, F(4,88) = 24.937, p < .001, ɛ = .53, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.531, MSE = 18.243, and the interaction of congruency and SOA, F(4,88) = 2.818, p = .049, ɛ = .71, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.114, MSE = 11.902, were significant.
+In Exp. 1, the mean standard deviation was smaller in incongruent than in congruent conditions for SOA < 0 and larger for SOA > 0; in Exp. 2 the smaller standard deviation in incongruent conditions was found only with SOA = –150 ms, but not with SOA = –300 ms. The interaction of congruency and SOA was significant for Exp. 1, F(4,108) = 3.589, p = .011, ɛ = .91, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.117, MSE = 315.140, but not for Exp. 2, F(4,88) = 1.798, p = .148, ɛ = .85, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.076, MSE = 372.919, whereas the main effect of congruency was significant only for Exp. 2, F(1,22) = 6.248, p = .020, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.221, MSE = 219.899, but not for Exp. 1, F(1,27) = 0.663, p = .423, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.024, MSE = 406.053 . In both experiments the main effect of SOA was significant primarily because of larger variability at SOAs of +150 ms and longer, F(4,108) = 3.361, p = .021, ɛ = .78, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.111, MSE = 374.001, for Exp. 1 and F(4,88) = 5.383, p = .004, ɛ = .64, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.197, MSE = 325.273, for Exp. 2.
+The delta plots shown in the middle row of graphs of Figures 4 and 5 (filled circles) confirm previous observations (e.g., Burle et al., 2005; Mackenzie et al., 2022): When irrelevant features lead (SOA < 0), congruency effects tend to decrease as reaction times become longer (after an initial increase that is strongest at SOA of –150 ms in Exp. 2, weaker at SOAs of –100 and –200 ms in Exp. 1, and absent at SOA of –300 ms in Exp. 2). When relevant features lead (SOA > 0), congruency effects tend to increase at longer reaction times. The overall tendencies to decrease or increase are indicated by the slopes of the delta plots. For the SOAs from –200 to +200 ms in Exp. 1, the mean slopes (with SE) were –0.015 ± 0.046, –0.103 ± 0.054, –0.057 ± 0.049, 0.146 ± 0.058, and 0.193 ± 0.044, and their variation across SOAs was significant, F(4,108) = 6.507, p < .001, ɛ = .93, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.194, MSE = 0.073. For Exp. 2 with a range of SOAs from -300 to +300 ms, the mean slopes were –0.013 ± 0.046, –0.019 ± 0.048, 0.045 ± 0.047, 0.198 ± 0.062, and 0.051 ± 0.047. Their variation across SOAs was significant as well, F(4,88) = 3.124, p = .026, ɛ = .84, 
+ηp2\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+\eta _{p}^{2}
+\end{document}
+ = 0.124, MSE = 0.056.
+In addition to the observed data, Tables 4 and 5 present the predictions of both models; the predicted bin means are shown in Figures 4 and 5. As described in more detail below, the fit of Model B was better than that of Model A for SOA ≤ 0 (for SOA > 0, that is, for positive temporal offsets the models become formally identical as soon as the constant positive experimental temporal offset is larger than the largest negative internal offset). The predicted error rates and mean reaction times of Model B were close to the observed data, but the reaction-time standard deviations were consistently underestimated. A systematic underestimation was also observed when the models were fit to the data obtained with irrelevant stimulus size (cf. Table 2). The reasons for this underestimation are not obvious. Possibly, it results from differences between congruent and incongruent conditions that are not captured by different signs of ΔIirr, which were the only differences in fitting the models to these conditions. For example, the decrease of the influence of the irrelevant stimulus feature could be faster when it is incongruent with the response location than when it is congruent.
+Tables 6 and 7 present the parameter estimates for Exp. 1 and 2. As indicated by the minimal costs, the fit of the models was better for positive SOAs than for negative ones. For negative SOAs (except for –300 in Exp. 2) the fit of Model B was better than that of Model A. For these SOAs, the predicted delta plots (middle row of graphs in Figures 4 and 5) of Model A deviated strongly from the observed ones (for the SOA of –150 ms, Exp. 2, the predicted delta plot of Model B did also deviate notably from the observed one). Therefore, we focus on the results obtained with Model B.
+Table 6Exp. 1, Parameter estimates for Model B (in brackets for model A). Congruent and incongruent conditions differed only in the algebraic sign of ΔIirr, positive values for congruent and negative values for incongruent conditions, respectively. Time parameters (δ, μD, wD, μR, and wR) are in seconds.
+
+SOA (MS)
+
+PARAMETER–200-1000+100+200
+
+λ.256 (.259).241 (.273).263 (.253).207 (.232).237 (.235)
+
+β.211 (.226).220 (.232).194 (.234).210 (.215).243 (.232)
+
+σn.184 (.199).202 (.203).222 (.234).257 (.266).235 (.258)
+
+Irel1.172 (.721).946 (.719).941 (.807).790 (.779).709 (.725)
+
+ΔIirr±.136 (.258)±.151 (.242)±.127 (±.221)±.141 (±.185)±.106 (±.094)
+
+δ.065 (.139).069 (.135).105 (.124).072 (.074).100 (.086)
+
+μD–.104 (–.095)–.084 (–.095)–.081 (–.081)–.101 (–.085)-.059 (-.103)
+
+wD.170 (.131).194 (.121).240 (.132).215 (.227).203 (.219)
+
+θ1.271 (.447)1.090 (.479)1.074 (.736)1.076 (.964)1.011 (1.071)
+
+μR.202 (.197).224 (.206).185 (.185).218 (.224).214 (.208)
+
+wR.076 (.140).090 (.124).081 (.107).093 (.049).119 (.103)
+
+costs9.6 (12.3)8.5 (13.9)7.5 (9.6)3.0 (2.5)4.0 (3.5)
+
+Table 7Exp. 2, Parameter estimates for Model B (in brackets for model A). Congruent and incongruent conditions differed only in the algebraic sign of ΔIirr, positive values for congruent and negative values for incongruent conditions, respectively. Time parameters (δ, μD, wD, μR, and wR) are in seconds.
+
+SOA (MS)
+
+PARAMETER–300–1500+150+300
+
+λ.180 (.216).187 (.257).228 (.224).233 (.191).225 (.224)
+
+β.128 (.253).196 (.242).184 (.214).198 (.168).200 (.237)
+
+σn.153 (.245).160 (.205).217 (.217).247 (.251).241 (.238)
+
+Irel1.215 (.726)1.106 (.736).996 (.765).775 (.759).735 (.729)
+
+ΔIirr.054 (.263).055 (.277).146 (.256).099 (.104).064 (.207)
+
+δ.068 (.136).075 (.119).097 (.103).078 (.104).145 (.122)
+
+μD–.120 (–.100)–.110 (–.102)–.098 (–.093)–.096 (–.090)-.082 (-.029)
+
+wD.136 (.110).143 (.108).209 (.081).307 (.266).229 (.163)
+
+θ1.584 (.596)1.216 (.437)1.040 (.687)1.019 (1.072)1.013 (1.008)
+
+μR.198 (.172).221 (.211).209 (.190).241 (.231).244 (.242)
+
+wR.084 (.091).101 (.112).057 (.117).083 (.078).110 (.096)
+
+costs5.4 (4.1)8.5 (10.0)4.3 (6.3)3.1 (3.5)4.7 (4.0)
+
+As the parameters of the present LCA models have functional meaning, their variations across experimental conditions should indicate functional variations. The caveat, however, is the noise of the parameter estimates and the risk of grossly wrong estimates, for example, when the cost minimization ended in a local minimum or somewhere on a flat multidimensional surface where the proper minimum could not be identified vis a vis noisy estimates of the surface. Despite these caveats, for some parameters there are systematic variations that are suggestive of functional variations.
+First, the mean temporal offset μD, which is an estimate of the internal component of the offset that is added to the experimentally controlled SOA, was negative for all conditions of both experiments, indicating an “internal” lead of the irrelevant feature. This is in contrast with the positive estimates for the experiments with size as irrelevant stimulus feature (cf. Table 1). For negative SOAs, when the irrelevant feature was presented before the relevant one, the lead tended to be larger. For the same conditions, the width of the distributions of the temporal offsets, wD, was smaller. This suggests that the relative lead of the irrelevant feature was longer and less variable when this feature was presented alone and before the relevant one than when it was presented while processing of the relevant feature was already on the way. For positive SOAs, the noise of the incremental activations was stronger than for negative SOAs, as indicated by a larger parameter σn.
+The relevant input Irel declined for Model B, but not for Model A, as the SOA turned from negative to positive. Only for Model B the activation of response codes starts as soon as the irrelevant input becomes available (cf. Figure 1), that is, for conditions with SOA≤0. This only slightly asymmetric activation would increase the error rate, more so in incongruent than in congruent conditions. In fact, an overall higher error rate for negative than for positive SOAs is quite a consistent finding (Burle et al., 2005; Mackenzie et al., 2022). With Model B, there are two countermeasures to prevent too high error rates. The first is a strong relevant input Irel, which has the effect of not only activating the correct-response code, but also inhibiting the error-response code (forward inhibition). The second countermeasure is an increase of the response threshold θ for negative SOAs. (Note that with Model A the response threshold for the very same SOAs is reduced to take account of the increased error rate.)
+The estimated initial strength of the irrelevant input, ΔIirr, behaved somewhat differently across the two experiments. In Exp. 2 it had a maximum at SOA = 0 and declined at negative and positive SOAs, that is, whenever the relevant and irrelevant stimulus feature were presented in succession rather than simultaneously. In Exp. 1, such a pattern was not present, but the variations of ΔIirr across SOAs appeared more erratic. The time parameter for the decay of the irrelevant input, δ, showed the same variation in both experiments: decay was fast for negative SOAs, slow for SOA = 0, and faster again for positive SOAs except for the longest ones of +200 and +300 ms, where the decay became slow again.
+
+## Discussion
+Delta plots for conflict tasks show the time course of congruency effects across percentile bins of the reaction-time distributions. Their shape varies across different types of conflict tasks and across different variants of the same type of task. What causes this variety of time courses of congruency effects across different types and variants of conflict tasks? In the following, we discuss the validity of the hypothesis that guided the present analyses, namely that staggered onsets of processing task-relevant and task-irrelevant features can account for a major part of the diversity. In closing, we briefly touch upon some limitations of the models that we used for the formal representation of the hypothesis.
+
+## Temporal overlap as a determinant of the shape of delta plots
+Different shapes of delta plots could arise because of qualitative differences between conflict tasks such as different processes or different codes involved (e.g., Gade et al., 2020; Pratte, 2021; Wiegand & Wascher, 2005; Wühr & Biebl, 2011). However, different shapes of delta plots can also be observed when temporal offsets between presentations of relevant and irrelevant stimulus features are introduced for otherwise identical tasks, suggesting a critical role of temporal overlap (e.g., Burle et al., 2005; Hübner & Mishra, 2013; Hübner & Töbel, 2019; MacKenzie et al., 2022). These two perspectives on the shape variations of delta plots are not mutually exclusive because qualitative differences likely give rise to quantitative differences in the temporal overlap of processing relevant and irrelevant stimulus features. Vice versa, different time courses of congruency effects could reflect different mechanism (cf. Vallesi, Mapelli, Schiff, Amodio, & Umiltà, 2005). Overall, the role of temporal overlap for the time course of congruency effects can hardly be called into question.
+Here we show a critical role of two manifestations of temporal overlap: the decay or suppression of the influence of the irrelevant feature and the temporal offset between the availabilities of relevant and irrelevant input for response selection. The declining influence of the irrelevant feature is widely accepted and an ingredient of several formal models (Hübner, Steinhauser, & Lehle, 2010; Ulrich et al., 2015; White, Ratcliff, & Starns, 2011; Zorzi & Umiltá, 1995). Critical evidence of such a decline has been the observation of decreasing congruency effects at longer reaction times. However, as explained in more detail above, increasing and decreasing influences of irrelevant stimulus features are not directly parallel to observed increases and declines of congruency effects. The reason is that the (theoretical) influence of irrelevant stimulus features represents instantaneous variations of the states of the processing system, whereas (observed) congruency effects are differences between reaction times, that is, between durations of processes that reflect variations of processing states in a cumulative manner. Therefore, a declining influence of irrelevant stimulus features cannot account for declining delta plots, except when the decline turns into a reversal of the instantaneous influence.
+Declining delta plots can be modelled when a variable lead of processing the irrelevant stimulus feature is added to the assumption of its declining influence (Miller & Schwarz, 2021; Wühr & Heuer, 2018). Here we extend the notion of a variable lead of processing the irrelevant feature to a variable temporal offset between processing relevant and irrelevant features. Taking the LCA model as an example of a sequential-sampling model, we show that the appropriately extended model can produce different shapes of delta plots, including delta plots with a delayed congruency effect as we found with size as relevant stimulus feature or with a Simon task and a delayed presentation of the irrelevant stimulus position. Importantly, the models cannot only produce different shapes of delta plots as they can be found for different types of task and experimental conditions, but also mimic the observed distribution functions with a reasonable degree of accuracy.
+
+## Staggered processing onsets in conflict tasks
+Staggered processing onsets of relevant and irrelevant stimulus features have been induced experimentally in different ways, resulting in different shapes of delta plots. However, staggered processing onsets likely exist also when the stimulus features are presented simultaneously. For example, Zorzi and Umiltá (1995) argued for a faster processing of the irrelevant stimulus feature than of the relevant one in the Simon task. In fact, for the present models the negative estimates of the mean temporal offsets between relevant and irrelevant activations of response codes were consistent with this suggestion, as were previous estimates with a slightly different variant of an LCA model (Wühr & Heuer, 2018). In contrast, with stimulus size as the irrelevant feature the estimates of the mean temporal offsets were positive, suggesting a faster processing of the relevant stimulus feature. A conspicuous difference between position and size as irrelevant stimulus features appears to be the complexity of translating them into activations of responses with the left or right hand.
+We are not aware of a systematic analysis of delta plots for different variants of conflict tasks from the perspective of hypothesized processing delays of task-relevant and task-irrelevant stimulus features for response selection – except for those studies in which temporal offsets are introduced explicitly. However, a few studies provide relevant data. For example, Mapelli, Rusconi, and Umiltá (2003) had their participants judge the parity of numbers 1–9 (without 5) which were presented to the left or right of the fixation point; responses were with the left or right hand. Thus, there were two irrelevant stimulus features, stimulus position and magnitude of the number presented. Both features could be congruent or incongruent with the response locations, allowing the determination both of the Simon effect (for stimulus position) and the SNARC effect (for number magnitude). Reaction-time distributions were split into 20% bins. The Simon effect varied significantly across bins and could even be reversed at the longest reaction times, whereas for the SNARC effect the variation across bins was not statistically significant (although the distribution functions for congruent and incongruent number magnitudes appear identical initially with an only slowly increasing SNARC effect as reaction times increase). The differences between Simon and SNARC effects have been confirmed by Gevers, Caessens, and Fias (2005), who also suggested that faster versus slower activations of spatial response codes could have played a role. This hypothesis is consistent with the present analysis according to which the differences between delta plots indicate a delay of processing the number magnitude and a lead of processing the number location relative to processing the relevant stimulus feature.
+Recent findings by Pratte (2021) suggest that the relative complexity of mapping relevant and irrelevant stimulus features to response codes may not be the only factor that determines temporal offsets. Pratte studied Eriksen flanker tasks with different types of stimuli, but with targets and flankers always being of the same type. For color and motion stimuli, delta plots were increasing, but for oriented gratings and arrows they were decreasing (after an initial increase). In these experiments, the complexity of mapping relevant and irrelevant stimulus features on the left and right responses should be the same for each stimulus type, so there is no obvious reason to assume consistent temporal offsets. As noted by Pratte, decreasing delta plots were observed for those features that are processed early in the visual cortex (location and orientation), whereas increasing delta plots were found for features that require higher-level processing (color, motion; also letters as they have been used in several studies). Somewhat speculatively, low-level and rapid irrelevant spatial information could affect response selection earlier via the involuntary, automatic route of the dual-route model than the relevant spatial information via the intentional route.
+The relation between experimentally controlled temporal offsets and different shapes of delta plots could be taken to suggest that shapes of delta plots could be used to infer temporal offsets that originate from different processing of simultaneously presented stimulus features. The findings of Pratte (2021), however, cast doubt on the validity of such inferences. First, there may be other and not yet known factors that shape delta plots. Second, and more important in the present context, temporal offsets exert their effects in combination with suppression of the irrelevant input. For example, without such suppression leads of the irrelevant input would not result in declining delta plots. Because of the combined effects of temporal offsets and suppression, the strength of suppression cannot be directly inferred from the slopes of delta plots (cf. Van den Wildenberg et al., 2010). For example, individual or group differences of the slopes could also reflect differences in temporal offsets rather than differences in the strength of suppression.
+
+## The extended LCA model
+We used extensions of the LCA model for a formal representation of the notion of staggered onsets of processing relevant and irrelevant stimulus features. Although we chose the LCA model for reasons explained in some detail above, we do not claim that it captures the existing data better than other models would do, particularly if staggered processing were added to them. Thus, it is not the model by itself that is important for our purpose, but what matters are the ideas that it formalizes – staggered onsets together with suppression (or decay) of irrelevant input.
+Despite the specific purpose of the extensions of the LCA model and the reservations against the estimated parameters, the model-based analyses allow some tentative conclusions. Here we briefly discuss the differences between Models A and B, which differ only for leads of the irrelevant stimulus feature. For the corresponding data sets, Model B provided a somewhat better fit than Model A, though there was still room for improvement. This is most obvious with the SOA of -150 ms where the shape of the observed delta plot is not well captured by the model (see Figure 5), although LCA models with staggered onsets in principle can also produce delta plots with inverted U-shapes. According to Model B, response-code activation does not wait until the relevant input is available (as in the model of Wühr & Heuer, 2018), but starts as soon as the leading irrelevant input is available (as in the model of Zorzi & Umiltá, 1995). A preference for the assumptions implemented by Model B may not only be based on its better fit, but also on some other parallels to experimental findings. As noted by Zorzi and Umiltá (1995), the differences between response-code activations are consistent with the well-known early “dip” in the lateralized readiness potential observed in the incongruent condition of the horizontal Simon task. The early activation implemented in Model B also results in a higher error rate which is typical for conditions in which irrelevant stimulus features are presented before relevant ones (Burle et al., 2005; Hübner & Mishra, 2013; MacKenzie et al., 2022).
+The models used for the present purpose have some limitations, and there are some obvious directions for improvement, which however, generally result in making them less tractable because of an increasing number of parameters. For example, the early activation implemented in Model B raises the error rate too much, and this excessive increase of the error rate is compensated by higher response thresholds and a stronger influence of the relevant stimulus feature, which has the effect of a forward inhibition of the error-response code. The excessive increase of the error rate could be avoided by downscaling of the external input during the time the relevant input is not yet available. An obvious limitation of the models, too, is that they cannot account for inversions of the Simon effect as reaction times increase. Different from, for example, the DMC of Ulrich et al. (2015), the instantaneous influence of the irrelevant stimulus can decline to zero in the present models, but not reverse. This could be remedied by the addition of another parameter, namely an asymptote for the decline.
+
+## Data Accessibility Statements
+The data used for Study 1 have been published on the Gesis/Datorium repository. The links to the data sets can be found in Wühr and Seegelke (2018) and in Wühr and Richter (2022). Both papers have been published with open access. The data used for Study 2 can be obtained from the third author (peter.wuehr@tu-dortmund.de) upon reasonable request.
+The programs, which were used for performing model simulations, can be obtained from the first author upon reasonable request.
+
+There were 26 trials without response, and 11 trials with RT < 100 ms in the dataset from Experiment 1 (total number of trials = 11,600). There were 7 trials without response, and 5 trials with RT < 100 ms in the dataset of Experiment 2 (total number of trials = 9,600).
+
+## Ethics and Consent
+Study 1 describes the re-analysis of experiments published elsewhere, for which ethical approval has been obtained. Study 2 describes the results of two experiments, for which ethical approval has not been obtained. However, all Experiments described here were conducted in accordance with the Declaration of Helsinki and the ethical guidelines of the “Deutsche Gesellschaft für Psychologie” (German Society for Psychology).
+
+## Funding Information
+Parts of the research reported in this article were supported by a grant (WU 357/7-1) from the “Deutsche Forschungsgemeinschaft” to Peter Wühr. Moreover, we acknowledge financial support by the “Deutsche Forschungsgemeinschaft” and Technische Universität Dortmund/TU Dortmund University within the funding program “Open Access Costs”.
+
+## Competing Interests
+The authors have no competing interests to declare.
+
+1Baldauf, D., & Deubel, H. (2010). Attentional landscapes in reaching and grasping. Vision Research, 50, 999–1013. DOI: 10.1016/j.visres.2010.02.00820219518
+2Bogacz, R., Brown, E., Moehlis, J., Holmes, P., & Cohen, J. D. (2006). The physics of optimal decision making: a formal analysis of models of performance in two-alternative forced-choice tasks. Psychological Review, 113, 700–765. DOI: 10.1037/0033-295X.113.4.70017014301
+3Brunia, C. H. M., Haagh, S. A. V. M., & Scheirs, J. G. M. (1985). Waiting to respond: Electrophysiological measurements in man during preparation for a voluntary movement. In: H.
+Heuer, U.
+Kleinbeck, & K.-H.
+Schmidt (Eds.), Motor behavior. programming, control, and acquisition. (pp. 35–78) Berlin: Springer. DOI: 10.1007/978-3-642-69749-4_2
+4Burle, B., Possamaï, C.-A., Vidal, F., Bonnet, M., & Hasbroucq, T. (2002). Executive control in the Simon effect: an electromyographic and distributional analysis. Psychological Research, 66, 324–336. DOI: 10.1007/s00426-002-0105-612466929
+5Burle, B., Spieser, L., Servant, M., & Hasbroucq, T. (2014). Distributional reaction time properties in the Eriksen task: marked differences or hidden similarities with the Simon task?
+Psychonomic Bulletin & Review, 21, 1003–1010. DOI: 10.3758/s13423-013-0561-624302468PMC4104006
+6Burle, B., van den Wildenberg, W., & Ridderinkhof, K. R. (2005). Dynamics of facilitation and interference in cue-priming and Simon tasks. European Journal of Cognitive Psychology, 17, 619–641. DOI: 10.1080/09541440540000121
+7De Jong, R., Liang, C.-C., & Lauber, E. (1994). Conditional and unconditional automaticity: A dual-process model of effects of spatial stimulus-response correspondence. Journal of Experimental Psychology: Human Perception and Performance, 20, 731–750. DOI: 10.1037/0096-1523.20.4.7318083631
+8Dehaene, S., Bossini, S., & Giraux, P. (1993). The mental representation of parity and number magnitude. Journal of Experimental Psychology: General, 122, 371–396. DOI: 10.1037/0096-3445.122.3.371
+9Eriksen, B. A., & Eriksen, C. W. (1974). Effects of noise letters upon the identification of a target letter in a nonsearch task. Perception & Psychophysics, 16, 143–149. DOI: 10.3758/BF03203267
+10Evans, N. J., & Wagenmakers, E. J. (2020). Evidence accumulation models: Current limitations and future directions. Quantitative Methods for Psychology, 16(2), 73–90. DOI: 10.20982/tqmp.16.2.p073
+11Forstmann, B. U., Ratcliff, R., & Wagenmakers, E. J. (2016). Sequential sampling models in cognitive neuroscience: Advantages, applications, and extensions. Annual Review of Psychology, 67, 641–666. DOI: 10.1146/annurev-psych-122414-033645PMC511276026393872
+12Gade, M., Paelecke, M., & Rey-Mermet, A. (2020). Simon Says—On the influence of stimulus arrangement, stimulus material and inner speech habits on the Simon effect. Journal of Experimental Psychology: Learning, Memory, and Cognition, 46, 1349–1363. DOI: 10.1037/xlm000078931750724
+13Gevers, W., Caessens, B., & Fias, W. (2005). Towards a common processing architecture underlying Simon and SNARC effects. European Journal of Cognitive Psychology, 17, 659–673. DOI: 10.1080/09541440540000112
+14Hagura, N., Haggard, P., & Diedrichsen, J. (2017). Perceptual decisions are biased by the cost to act. eLife, 6, e18422. DOI: 10.7554/eLife.1842228219479PMC5319835
+15Heath, R. A. (1984). Random-walk and accumulator models of psychophysical discrimination: a critical evaluation. Perception, 13, 57–65. DOI: 10.1068/p1300576473053
+16Heuer, A., Crawford, J. D., & Schubö, A. (2017). Action-relevance induces an attentional weighting of representations in visual working memory. Memory & Cognition, 45, 413–427. DOI: 10.3758/s13421-016-0670-327822732
+17Heuer, H. (1981). Über Beanspruchungsänderungen im Verlauf schneller gezielter Bewegungen. Zeitschrift für experimentelle und angewandte Psychologie, 28, 255–280
+18Heuer, H. (1987). Visual discrimination and response programming. Psychological Research, 49, 91–98. DOI: 10.1007/BF003086733671632
+19Heuer, H. (1995). Models for response-response compatibility: The effects of the relation between responses in a choice task. Acta Psychologica, 90, 315–332. DOI: 10.1016/0001-6918(95)00023-N
+20Hommel, B. (1994). Spontaneous decay of response-code activation. Psychological Research, 56, 261–268. DOI: 10.1007/BF004196568090861
+21Hübner, R., & Mishra, S. (2013). Evidence for strategic suppression of irrelevant activation in the Simon task. Acta Psychologica, 144, 166–172. DOI: 10.1016/j.actpsy.2013.05.01223831497
+22Hübner, R., & Pelzer, T. (2020). Improving parameter recovery for conflict drift-diffusion models. Behavior Research Methods, 52, 1848–1866. DOI: 10.3758/s13428-020-01366-832043224PMC7575478
+23Hübner, R., Steinhauser, M., & Lehle, C. (2010). A dual-stage two-phase model of selective attention. Psychological Review, 117, 759–784. DOI: 10.1037/a001947120658852
+24Hübner, R., & Töbel, L. (2019). Conflict resolution in the Eriksen flanker task: Similarities and differences to the Simon task. PLoS ONE, 14(3), e0214203. DOI: 10.1371/journal.pone.021420330921368PMC6438467
+25Kornblum, S., Hasbroucq, T., & Osman, A. (1990). Dimensional overlap: Cognitive basis for stimulus-response compatibility – A model and taxonomy. Psychological Review, 97, 253–270. DOI: 10.1037/0033-295X.97.2.2532186425
+26Kornblum, S., Stevens, G. T., Whipple, A., & Requin, J. (1999). The effects of irrelevant stimuli: 1. The time course of stimulus–stimulus and stimulus–response consistency effects with Stroop-like stimuli, Simon-like tasks, and their factorial combinations. Journal of Experimental Psychology: Human Perception and Performance, 25, 688–714. DOI: 10.1037/0096-1523.25.3.688
+27Lepora, N. F., & Pezzulo, G. (2015). Embodied choice: How action influences perceptual decision making. PLoS Computational Biology, 11(4), e1004110. DOI: 10.1371/journal.pcbi.100411025849349PMC4388485
+28Leuthold, H. (2011). The Simon effect in cognitive electrophysiology: a short review. Acta Psychologica, 136, 203–211. DOI: 10.1016/j.actpsy.2010.08.00120828671
+29Lu, C.-W., & Proctor, R. W. (1995). The influence of irrelevant location information on performance: A review of the Simon and spatial Stroop effects. Psychonomic Bulletin & Review, 2, 174–207. DOI: 10.3758/BF0321095924203654
+30Mackenzie, I. G., Mittelstädt, V., Ulrich, R., & Leuthold, H. (2022). The role of temporal order of relevant and irrelevant dimensions within conflict tasks. Journal of Experimental Psychology: Human Perception and Performance. DOI: 10.1037/xhp000103235980705
+31Mapelli, D., Rusconi, E., & Umiltà, C. (2003). The SNARC effect: an instance of the Simon effect?
+Cognition, 88, B1–B10. DOI: 10.1016/S0010-0277(03)00042-812804817
+32McLeod, P. M. (1980). What can probe RT tell us about attentional demands of movement? In: G. E.
+Stelmach & J.
+Requin (Eds.), Tutorials in Motor Behavior. (pp. 579–589). Amsterdam: North-Holland. DOI: 10.1016/S0166-4115(08)61971-8
+33Miletić, S., Turner, B. M., Forstmann, B. U., & van Maanen, L. (2017). Parameter recovery for the leaky competing accumulator model. Journal of Mathematical Psychology, 76, 25–50. DOI: 10.1016/j.jmp.2016.12.001
+34Miller, J., & Schwarz, W. (2021). Delta plots for conflict tasks: An activation-suppression race model. Psychonomic Bulletin & Review, 28, 1776–1795. DOI: 10.3758/s13423-021-01900-534327678
+35Mittelstädt, V., Miller, J., Leuthold, H., Mackenzie, I. G., & Ulrich, R. (2021). The time-course of distractor-based activation modulates effects of speed-accuracy tradeoffs in conflict tasks. Psychonomic Bulletin & Review. DOI: 10.3758/s13423-021-02003-xPMC916686834918279
+36Parise, C. V. (2016). Crossmodal correspondences: Standing issues and experimental guidelines. Multisensory Research, 29, 7–28. DOI: 10.1163/22134808-0000250227311289
+37Pratte, M. S. (2021). Eriksen flanker delta plot shapes depend on the stimulus. Attention, Perception, & Psychophysics, 83, 685–699. DOI: 10.3758/s13414-020-02166-033155124
+38Pratte, M. S., Rouder, J. N., Morey, R. D., & Feng, C. (2010). Exploring the differences in distributional properties between Stroop and Simon effects using delta plots. Attention, Perception, & Psychophysics, 72, 2013–2025. DOI: 10.3758/APP.72.7.201320952797
+39Proctor, R. W., Miles, J. D., & Baroni, G. (2011). Reaction time distribution analysis of spatial correspondence effects. Psychonomic Bulletin & Review, 18, 242–266. DOI: 10.3758/s13423-011-0053-521327376
+40Ratcliff, R. (1978). A theory of memory retrieval. Psychological Review, 85, 59–108. DOI: 10.1037/0033-295X.85.2.59
+41Ratcliff, R. (1979). Group reaction time distributions and an analysis of distribution statistics. Psychological Bulletin, 86, 446–461. DOI: 10.1037/0033-2909.86.3.446451109
+42Ratcliff, R., & McKoon, G. (2008). The diffusion decision model: Theory and data for two-choice decision tasks. Neural Computation, 20, 873–922. DOI: 10.1162/neco.2008.12-06-42018085991PMC2474742
+43Ratcliff, R., Smith, P. L., Brown, S. D., & McKoon, G. (2016). Diffusion decision model: current issues and history. Trends in Cognitive Sciences, 20, 260–281. DOI: 10.1016/j.tics.2016.01.00726952739PMC4928591
+44Ratcliff, R., & Tuerlinckx, F. (2002). Estimating parameters of the diffusion model: Approaches to dealing with contaminant reaction times and parameter variability. Psychonomic Bulletin & Review, 9, 438–481. DOI: 10.3758/BF0319630212412886PMC2474747
+45Ren, P., Nicholls, M. E., Ma, Y. Y., & Chen, L. (2011). Size matters: Non-numerical magnitude affects the spatial coding of response. PLoS One, 6(8), e23553. DOI: 10.1371/journal.pone.002355321853151PMC3154948
+46Richter, M., & Wühr, P. (2022). The nature of associations between physical stimulus size and left-right response codes. Journal of Cognition, 5, 1–18. DOI: 10.5334/joc.20636072110PMC9400664
+47Ridderinkhof, K. R. (2002). Activation and suppression in conflict tasks: Empirical clarification through distributional analyses. In: B.
+Hommel & W.
+Prinz (Eds.), Common mechanisms in perception and action: Attention and Performance XIX (pp. 494–519). Oxford, UK: Oxford University Press.
+48Schonard, C., Heed, T., & Seegelke, C. (2022). Allocation of visuospatial attention indexes evidence accumulation for reach decisions. bioRxiv. DOI: 10.1101/2022.05.06.490925PMC965120736302633
+49Selen, L. P. J., Shadlen, M. N., & Wolpert, D. M. (2012). Deliberation in the motor system: reflex gains track evolving evidence leading to a decision. Journal of Neuroscience, 32, 2276–2286. DOI: 10.1523/JNEUROSCI.5273-11.201222396403PMC3299561
+50Servant, M., Logan, G. D., Gajdos, T., & Evans, N. J. (2021). An integrated theory of deciding and acting. Journal of Experimental Psychology: General, 150, 2435–2454. DOI: 10.1037/xge000106334370503
+51Servant, M., White, C., Montagnini, A., & Burle, B. (2015). Using covert response activation to test latent assumptions of formal decision-making models in humans. Journal of Neuroscience, 35, 10371–10385. DOI: 10.1523/JNEUROSCI.0078-15.201526180211PMC6605344
+52Shushruth, S., Zylberberg, A., & Shadlen, M. N. (2022). Sequential sampling from memory underlies action selection during abstract decision-making. Current Biology, 32, 1949–1960. DOI: 10.1016/j.cub.2022.03.01435354066PMC9090972
+53Simon, J. R. (1969). Reaction toward the source of stimulation. Journal of Experimental Psychology, 81, 1974–1976. DOI: 10.1037/h00274485812172
+54Simon, J. R., Acosta, E., Mewaldt, S. P., & Speidel, C. R. (1976). The effect of an irrelevant directional cue on choice reaction time: Duration of the phenomenon and its relation to stages of processing. Perception & Psychophysics, 19, 16–22. DOI: 10.3758/BF03199380
+55Smith, P. L., & Ratcliff, R. (2004). Psychology and neurobiology of simple decisions. Trends in Neurosciences, 27, 161–168. DOI: 10.1016/j.tins.2004.01.00615036882
+56Speckman, P. L., Rouder, J. N., Morey, R. D., & Pratte, M. S. (2008). Delta plots and coherent distribution ordering. The American Statistician, 62, 262–266. DOI: 10.1198/000313008X333493
+57Spence, C. (2011). Crossmodal correspondences: a tutorial review. Attention, Perception, & Psychophysics, 73, 971–995. DOI: 10.3758/s13414-010-0073-721264748
+58Steinemann, N. A., Stine, G. M., Trautmann, E. M., Zylberberg, A., Wolpert, D. M., & Shadlen, M. N. (2022). Direct observation of the neural computations underlying a single decision. bioRxiv. DOI: 10.1101/2022.05.02.490321
+59Stroop, J. R. (1935). Studies of interference in serial verbal reactions. Journal of Experimental Psychology, 18, 643–662. DOI: 10.1037/h0054651
+60Töbel, L., Hübner, R., & Stürmer, B. (2014). Suppression of irrelevant activation in the horizontal and vertical Simon task differs quantitatively not qualitatively. Acta Psychologica, 152, 47–55. DOI: 10.1016/j.actpsy.2014.07.00725113126
+61Ulrich, R., Schröter, H., Leuthold, H., & Birngruber, T. (2015). Automatic and controlled stimulus processing in conflict tasks: superimposed diffusion processes and delta functions. Cognitive Psychology, 78, 148–174. DOI: 10.1016/j.cogpsych.2015.02.00525909766
+62Usher, M., & McClelland, J. L. (2001). The time course of perceptual choice: The leaky, competing accumulator model. Psychological Review, 108, 550–592. DOI: 10.1037/0033-295X.108.3.55011488378
+63Vallesi, A., Mapelli, D., Schiff, S., Amodio, P., & Umiltà, C. (2005). Horizontal and vertical Simon effect: Different underlying mechanisms?
+Cognition, 96, B33–B43. DOI: 10.1016/j.cognition.2004.11.00915833304
+64Van den Wildenberg, W. P., Wylie, S. A., Forstmann, B. U., Burle, B., Hasbroucq, T., & Ridderinkhof, K. R. (2010). To head or to heed? Beyond the surface of selective action inhibition: a review. Frontiers in Human Neuroscience, 4, 222. DOI: 10.3389/fnhum.2010.0022221179583PMC3004391
+65Verdonck, S., Loossens, T., & Philiastides, M. G. (2021). The Leaky Integrating Threshold and its impact on evidence accumulation models of choice response time (RT). Psychological Review, 128, 203–221. DOI: 10.1037/rev000025832915011
+66Verdonck, S., & Tuerlinckx, F. (2016). Factoring out nondecision time in choice reaction time data: Theory and implications. Psychological Review, 123, 208–218. DOI: 10.1037/rev000001926641558
+67Voss, A., Nagler, M., & Lerche, V. (2013). Diffusion models in experimental psychology. Experimental Psychology, 60, 385–402. DOI: 10.1027/1618-3169/a00021823895923
+68Wagenmakers, E. J., & Brown, S. (2007). On the linear relation between the mean and the standard deviation of a response time distribution. Psychological Review, 114, 830–841. DOI: 10.1037/0033-295X.114.3.83017638508
+69Walsh, V. (2003). A theory of magnitude: common cortical metrics of time, space and quantity. Trends in Cognitive Sciences, 7, 483–488. DOI: 10.1016/j.tics.2003.09.00214585444
+70White, C. N., Ratcliff, R., & Starns, J. J. (2011). Diffusion models of the flanker task: Discrete versus gradual attentional selection. Cognitive Psychology, 63, 210–238. DOI: 10.1016/j.cogpsych.2011.08.00121964663PMC3195995
+71White, C. N., Servant, M., & Logan, G. D. (2017). Testing the validity of conflict drift-diffusion models for use in estimating cognitive processes: A parameter-recovery study. Psychonomic Bulletin & Review, 25, 286–301. DOI: 10.3758/s13423-017-1271-2PMC578873828357629
+72Wiegand, K., & Wascher, E. (2005). Dynamic aspects of stimulus-response correspondence: eidence for two mechanisms involved in the Simon effect. Journal of Experimental Psychology: Human Perception and Performance, 31, 453–464. DOI: 10.1037/0096-1523.31.3.45315982125
+73Wiegand, K., & Wascher, E. (2007). Response coding in the Simon task. Psychological Research, 71, 401–410. DOI: 10.1007/s00426-005-0027-116315056
+74Wühr, P., & Biebl, R. (2011). The role of working memory in spatial S-R correspondence effects. Journal of Experimental Psychology: Human Perception and Performance, 37, 442–454. DOI: 10.1037/a002056320822296
+75Wühr, P., & Heuer, H. (2017). Response preparation, response conflict, and the effects of irrelevant flanker stimuli. Advances in Cognitive Psychology, 13, 70–82. DOI: 10.5709/acp-0208-328450974PMC5405448
+76Wühr, P., & Heuer, H. (2018). The impact of anatomical and spatial distance between responses on response conflict. Memory & Cognition, 46, 994–1009. DOI: 10.3758/s13421-018-0817-529777437
+77Wühr, P., & Heuer, H. (2020). To respond or not to respond? A model-based comparison between the processing of go, nogo, and neutral stimuli. Journal of Experimental Psychology: Human Perception and Performance, 46, 525–549. DOI: 10.1037/xhp000073132162965
+78Wühr, P., & Heuer, H. (2022). Mapping effects in choice-response and go/nogo variants of the lexical-decision task: A case for polarity correspondence. Quarterly Journal of Experimental Psychology, 75, 491–507. DOI: 10.1177/1747021821104386034414828
+79Wühr, P., & Seegelke, C. (2018). Compatibility between physical stimulus size and left-right responses: small is left and large is right. Journal of Cognition, 1, 1–17. DOI: 10.5334/joc.19PMC663436531517191
+80Zhang, J., & Kornblum, S. (1997). Distributional analysis and De Jong, Liang, and Lauber’s (1994) dual-process model of the Simon effect. Journal of Experimental Psychology: Human Perception and Performance, 23, 1543–1551. DOI: 10.1037/0096-1523.23.5.15438083631
+81Zorzi, M., & Umiltá, C. (1995). A computational model of the Simon effect. Psychological Research, 58, 193–205. DOI: 10.1007/BF004196348570787

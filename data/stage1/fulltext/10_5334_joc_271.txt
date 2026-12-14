@@ -1,0 +1,231 @@
+DOI: 10.5334/joc.271
+Journal: Journal of Cognition
+Title: TouchScope: A Passive-Haptic Device to Investigate Tactile Perception Using a Refreshable Braille Display
+License: CC BY (see the article)
+
+pmcJ CognJ Cogn3664jcog101732790Journal of Cognition2514-4820Ubiquity PressPMC10162198PMC10162198.110162198101621983715283310.5334/joc.2711VoRMethods Note
+
+## TouchScope: A Passive-Haptic Device to Investigate Tactile Perception Using a Refreshable Braille Displayhttps://orcid.org/0000-0002-6347-8111BacieroAna1https://orcid.org/0000-0002-3291-1365PereaManuel23https://orcid.org/0000-0002-3312-8559DuñabeitiaJon Andoni34https://orcid.org/0000-0003-4180-1560GómezPabloPablo.gomez@csusb.edu561Bournemouth University, United Kingdom2Universitat de València, Spain3Nebrija University, Spain4The Arctic University of Norway, Norway5C.S.U.S.B., Palm Desert Campus, United States6Skidmore College, NY, USACORRESPONDING AUTHOR: Pablo Gomez California State University San Bernardino, Palm Desert Campus, 37500 Cook, Palm Desert, CA, 92211, United States Pablo.gomez@csusb.edu14420232023614255832101720222732023140420230605202308052023Copyright: © 2023 The Author(s)2023https://creativecommons.org/licenses/by/4.0/This is an open-access article distributed under the terms of the Creative Commons Attribution 4.0 International License (CC-BY 4.0), which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited. See http://creativecommons.org/licenses/by/4.0/.The sense of touch is underrepresented in cognitive psychology research. One of the reasons is that controlling the timing of stimulus presentation, which is a hallmark of cognitive research, is significantly more difficult for tactile stimuli than visual or auditory stimuli. In the present work, we present a system to display tactile stimuli (braille cells) and collect response time with the capability for static and dynamic (passive haptic) stimuli prsentation that will contribute to the development of tactile research. While the system requires some construction, it can be put together with commercially available materials. Here, we present the step-by-step instructions for constructing the tool, the code used to control it, and some basic experiments to validate it. The data from the experiments show that the device can be used for a variety of tactile perception experiments.
+Tactile perceptionhaptic perceptionapparatusbraille
+Spanish Government
+RED2018-102615-TPID2020-116740GB-I00MCIN/AEI/10.13039/501100011033PGC2018-097145-B-I00
+Comunidad de Madrid10.13039/100012818
+H2019/HUM-5705
+National Science Foundation10.13039/100000001
+SMA - 2127135This research was partially funded by Grants RED2018-102615-T, PID2020-116740GB-I00 (funded by the MCIN/AE/10.13039/501100011033), and PGC2018-097145-B-I00 from the Spanish Government; H2019/HUM-5705 from the Comunidad de Madrid and Grant SMA – 2127135 from the National Science Foundation.pmc-status-qastatus0pmc-status-liveyespmc-status-embargonopmc-status-releasedyespmc-prop-open-accessyespmc-prop-olfnopmc-prop-manuscriptnopmc-prop-legally-suppressednopmc-prop-has-pdfyespmc-prop-has-supplementyespmc-prop-pdf-onlynopmc-prop-suppress-copyrightnopmc-prop-is-real-versionnopmc-prop-is-scanned-articlenopmc-prop-preprintnopmc-prop-in-epmcyespmc-license-refCC BYResearch on perception, attention and reading has been centred on the sense of vision, while tactile/haptic perception is understudied. Note that, in perception research, the term tactile is generally used to describe the sensations resulting from cutaneous stimulation, whereas the term haptic is used to describe those sensations that involve cutaneous stimulation and kinesthetics (see McGlone & Reilly, 2010; Wolfe et al., 2014).
+One of the reasons (among many) for this state in the field is that presenting stimuli to the sense of touch—while accurately controlling their presentation—is significantly more difficult than presenting and controlling visual or auditory stimuli. In the visual modality, at the cost of an inexpensive computer, scientists have access to many platforms to carry out two critical tasks for research: 1) selecting which stimulus is presented and 2) controlling for how long it is presented (e.g., PsychoPy: Peirce et al., 2019). This has allowed scholars to design several paradigms and techniques that carefully control the presentation of visual stimuli. For instance, reading researchers have developed methods such as masked priming (Forster & Davis, 1984), rapid serial visual presentation (Forster, 1970), moving window (McConkie & Rayner, 1975), or the gaze-contingent boundary change technique (Rayner 1975). Such control has allowed researchers to collect high-quality data, avoiding as much noise as possible, adequate for replicating effects and developing sophisticated computational models of word recognition and reading. Similarly, in auditory perception, even older technologies allow for some control over the timing of aural stimuli, like the classic dichotic listening tasks (Broadbent, 1958; Cherry, 1953), or more contemporary techniques like “subliminal” speech priming (Kouider & Dupoux, 2005).
+Although some paradigms allow tactile researchers to time the presentation of stimuli, there are no devices equivalent to simple computers, speakers, and monitors used for research in other sensory modalities. Here, we aim to contribute to making tactile research more straightforward by providing researchers with a system to select and present a tactile stimulus among a set of stimuli, with some control over the presentation timing. We use a refreshable braille display placed on a moving (or static) platform. This technology allows us to explore tactile perception phenomena, but its natural application is to study braille reading.
+
+## The Braille Writing System
+The braille writing system was invented around 200 years ago by Louis Braille. Different patterns of raised dots in a 2 × 3 matrix, the braille cell, represent the written symbols of language (e.g., a = ). One of the most common ways to access braille written information nowadays is via refreshable braille displays, which are electromechanical devices that allow braille readers to interact with computers, smartphones, and other gadgets (Perkins School for the Blind, International Council on English Braille & Library of Congress, 2013). Braille displays use 8-dot braille cells (i.e., 2 × 4 matrices; e.g., a = ), in which the bottom row is used, among other things, to make computer interaction easier or to represent some text characteristics that otherwise would need the use of another cell (e.g., uppercase A = ; rather than A =  in 6-dot braille cells). The braille writing system offers a great set of stimuli to researchers interested in the sense of touch, both those involved in reading research (e.g., Perea et al., 2012; Veispak et al., 2012) and those interested in tactile and haptic perception in general (see Baciero et al., 2021 for an example of tactile congruency effects, and Heller & Kennedy, 1990, for an example of tactile shape perception and perspective taking).
+
+## Requirements for a tactile stimulus presentation tool
+Any device to study tactile and haptic processes requires several features to accurately display and control the stimuli, similar to what researchers in the visual and auditory modalities have; this research aims to fulfill the following requirements:
+Stimulus control. The system has to allow researchers to control stimulus onset, speed of presentation (when involving movement), and trial duration.
+Trial customization. The tool should allow researchers to modify those parameters across trials.
+Modality appropriateness. The tool should allow the display of the stimuli through either friction with the skin or poking a specific location skin—note that these are crucial elements of haptic perception and braille reading.
+Automaticity. The tool needs to present the stimuli in an programmatic manner (as in the experiments in other modalies).
+Reproducibility and portability. Everybody should be able to build it and move it where needed at reasonable costs.
+It is important to note that vibration has traditionally been used to study tactile perception, and while our goal was not to implement vibration, the philosophy presented in this work can readily accommodate it.
+Advances in technology during approximately the last decade have allowed the creation of fully automated devices that researchers can use to investigate tactile perception in different areas. For instance, researchers on braille reading have designed tools that can automatically track finger movements, thus allowing precise hand movement analyses.1 For example, Breidegard et al. (2008) created an automatic finger tracking system that videotapes and tracks finger movements from above and below the hand. Hughes (2011) developed a tool to measure the finger’s movements using a digitalizing tablet and attaching a digitalizing pen to the participant’s index fingertip. Aranyanak and Reilly (2012) devised a finger-tracking system using a Wii-remote control that can be used with both paper and refreshable braille displays, and controls in a precise manner finger position within the word/text. Lei et al. (2019) tracked finger position by attaching electromagnetic sensors to the fingernails. Additionally, some refreshable braille displays (e.g., Active Braille; Help Tech., 2018) can track the finger’s position, thus providing information about reading flow and finger movements (see Perea et al., 2015).
+While all of these tools are great to analyze the reading movements and provide some stimulus control and customization, they do not offer precise control over the timing of the presentation, as the participant actively moves their hand to perceive the stimuli. Hence, they might not be the ideal tools for experiments with many trials, or those using electrophysiological techniques. The hand and finger movements that individuals make, result in extremely variable response times (see Lei et al., 2019). Furthermore, they may generate motor artifacts in electrophysiological measures, so finding/visualizing the underlying cognitive effects is challenging.
+Researchers on texture perception have developed other tools that overcome some of the limitations of finger-tracking using passive haptic perception (i.e., the perception mediated by variations in cutaneous stimulation and kinesthesis in which the perceiver does not have control over picking up stimulus information; Loomis & Lederman, 1986). For example, Reales-Avilés et al. (2010) developed a Tactile Spinning Wheel where different tactile stimuli fixed onto a rotating circular platform can be presented to the fingertips while controlling for spinning velocity and stimuli position. Oddo et al. (2011) and Moungou et al., (2016) designed robotic devices that slide stimuli against a finger-pad, controlling the sliding speed and force. Richardson et al., (2000) devised a “Tactile Display System” that can both track the finger movements (active) during tactile exploration of different stimuli and guide such finger movements (passive) controlling the speed and position. While these tools have proved to be vey useful in tactile perception research, they also present limitations in terms of the customizability and automaticity properties we look for in a system; besides, they use either proprietary or fixed hardware that lacks portability.
+To overcome these limitations, we have developed TouchScope, a passive-haptic-perception tool that can help researchers conduct experiments on braille reading, and tactile/haptic perception. This tool fulfills all requirements outlined above: 1) it allows the control of the stimuli presentation timing; 2) researchers can customize trial parameters; 3) it allows the display of stimuli through rubbing on the skin while controlling the hand/arm movements, thus allowing more precise response times and avoiding motor artifacts that may induce noise in cognitive neuroscience techniques; 4) it presents stimuli in an automated manner; and 5) it uses open-source software so it can be recreated in any other laboratory with no extra cost, and has a simple design that makes it portable. We hope that this device will improve our knowledge of the cognitive processes that underlie tactile/haptic phenomena by creating paradigms similar to those used in the visual modality.
+
+## TouchScope. The Device
+
+## Hardware
+The tool has three main components: 1) a motorized linear bearing; 2) an Arduino Uno board with a motor shield; and 3) a refreshable braille display (see Figure 1). These components are described below one by one.
+Figure 1Figure 1 Diagram of the TouchScope tool and its connections. A) Arduino Uno board and Adafruit motor shield. B) Motorized linear bearing. C) Refreshable braille display.
+Diagram of the TouchScope tool and its connections. A) Arduino Uno board and Adafruit motor shield. B) Motorized linear bearing. C) Refreshable braille display
+
+## Motorized linear bearing
+This is the mechanical part of the system and was created following Dring’s (2013) simple camera slider project (https://www.inventables.com/projects/simple-camera-slider; step-by-step instructions and technical drawings uploaded to our osf project too: https://osf.io/tyzvp/).
+In a nutshell, we used a NEMA 14 bipolar stepper motor – motor whose full rotation is divided into equal steps – that has 200 steps per revolution and attached to a 160 × 90 mm 4-wheel carriage. This carriage was placed on a rail – aluminium extrusion linear bearing. A 2 mm-pitch toothed belt surrounding the rail was connected to the stepper motor via an 18-tooth pulley, transferring the motor’s motion to the carriage and allowing linear (horizontal) movement (see Figure 2).
+Figure 2Main components of the motorized linear bearing. The main picture shows the linear bearing upside down while the picture in the top left corner shows the whole system in place (i.e., motorized linear bearing + refreshable braille display on top + circuit).
+Main components of the motorized linear bearing. The main picture shows the linear bearing upside down while the picture in the top left corner shows the whole system in place (i.e., motorized linear bearing + refreshable braille display on top + circuit)
+
+## Circuit
+The motor is connected to an Arduino Uno board, a circuit board (i.e., ATmega328-based microcontroller board) that is open-source and contains 14 digital input/output pins plus six analog inputs, a 16-MHz crystal oscillator, a USB connection, a power jack, an In-Circuit Serial Programming header, and a reset button (Arduino.cc., 2020). This board can be powered either from a USB connection or from an AC-to-DC adapter. The board can operate on an external supply of 6 to 20 volts. Each of the 14 digital pins operates at 5 Volts and can be used as an input or output (D’Ausilio, 2011). In addition, an Adafruit Motor Shield is attached to the board to drive the stepper motor, controlling the speed, direction, and distance of the movement.
+As shown in Figure 1, the moving platform is connected to the Arduino Uno board through the motor shield (to which the stepper motor is wired); the Arduino Uno board is powered via an AC-to-DC adapter and connected to a MacOS computer through a USB cable. The macOS system was chosen because it has a built-in accessibility feature (VoiceOver) that allows communication with the refreshable braille display.2
+
+## Braille display
+On top of the motorized carriage, we placed a refreshable braille display (Focus 40 Blue, Freedom Scientific). This braille display was connected to a computer through a USB cable.
+As already mentioned, TouchScope can be used not only to examine braille reading, but also to explore other tactile/haptic perception phenomena that can be examined by taking advantage of the textures that are allowed in braille.
+
+## Software
+TouchScope uses three pieces of software: 1) Arduino Integrated Development Environment (IDE); 2) an executable Bash script – a text file containing a sequence of commands that can be executed in the computer’s terminal; and 3) VoiceOver. Both the Arduino IDE and the Bash shell are open-source software, with plenty of information available on-line, and the VoiceOver utility, as stated above, is a tool fully integrated into the macOS X operating system. Hence, there is no extra cost associated with the operation of TouchScope.3
+
+## Arduino IDE
+Through the Arduino IDE (see appendix and osf repository for the commented code) we control the carriage speed (in rpm), distance (in steps), and direction of motion (left-right or right-left).
+To set up the speed and distance, we first need to calculate our device’s steps per millimeter with the following formula:
+
+Steps_per_revolution  microstepping_factorBelt_pitch   Pulley_teeth_number\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+\frac{{{\rm{Steps}}\_{\rm{per}}\_{\rm{revolution\ microstepping}}\_{\rm{factor}}}}{{{\rm{Belt}}\_{\rm{pitch\ Pulley}}\_{\rm{teeth}}\_{\rm{number}}}}
+
+\end{document}
+
+As stated above, we used a 200 steps/revolution stepper motor, an 18 teeth pulley, a 2 mm pitch belt, and no microstepping factor – although one could include this if wanted an even more precise movement control. Hence, our TouchScope moves 5.56 steps/mm. That is, 35.9 mm/revolution (i.e., 200 steps per revolution/5.56 steps per millimeter). Of course, these numbers would change if any pieces are modified (e.g., using a 20 teeth pulley, which is more common than the 18 teeth one, the carriage will move 40 mm/rev). Knowing this, we can calculate the rpm (speed) and steps (distance).4 For instance, to move the carriage for 50 mm at 40 mm per second we will need:
+- 56 steps_per_mm × 50 mm = 278 steps
+- 
+40mm_per_sec  60sec_per_min35.9mm_per_rev=66.9 rpm\documentclass[10pt]{article}
+\usepackage{wasysym}
+\usepackage[substack]{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage[mathscr]{eucal}
+\usepackage{mathrsfs}
+\usepackage{pmc}
+\usepackage[Euler]{upgreek}
+\pagestyle{empty}
+\oddsidemargin -1.0in
+\begin{document}
+
+\frac{{40{\rm{mm}}\_{\rm{per}}\_{\rm{sec}}60{\rm{sec}}\_{\rm{per}}\_{\rm{min}}}}{{35.9{\rm{mm}}\_{\rm{per}}\_{\rm{rev}}}} = 66.9\,rpm
+
+\end{document}
+
+Once these parameters have been set up, the code can be uploaded to the Arduino board’s memory. This only needs to be done once – unless one wants to change the parameters – and then the experimenter just needs to execute the bash script in the experimental session.
+
+## Bash script
+Through the executable Bash script we can: 1) trigger the movement of the platform via communication with the serial monitor of the Arduino IDE; 2) present the trials on the screen via the computer terminal; 3) record responses (e.g., keys pressed, response time) in separate files (see appendix and osf repository for the commented code).
+These software elements are synchronized to control the platform’s movement, stimuli presentation, and response recording. Specifically, through the Arduino IDE, we control the carriage speed (in rpm) and distance (in steps); and through the executable Bash script we can: 1) trigger the movement of the platform via communication with the serial monitor of the Arduino IDE; 2) present the trials on the screen via the computer terminal; and 3) record responses (e.g., keys pressed, response time) in separate files.
+In addition to the Arduino IDE and the Bash executable, we used the VoiceOver accessibility feature to send the stimuli from the computer terminal to the refreshable braille display. This feature just needs to be enabled in the computer before running the experiment.
+
+## Device Assessment
+To offer an idea of the usefulness of TouchScope in the study of haptic/tactile perception, we designed a study that examined the perceived similarity of pairs of braille letters using a same-different task, common in studies of visual letter similarity (e.g., Courrieu et al., 2004), with individuals with no prior knowledge of braille. The specific details are given in the online appendix (https://osf.io/tyzvp/). Here, we report a brief summary of the method and results.
+To be able to assess TouchScope’s value, we had two experimental procedures: some participants used the dynamic mode of TouchScope, hence doing the task via passive haptic braille perception (i.e., passive procedure), and others used the static mode of TouchScope, thus moving their finger across the refreshable braille display (i.e., active procedure). Our main goal was to compare participants’ performance between the two procedures (accuracy and response time variability).
+We used all possible 2-letter combinations: 676 pairs, out of which 26 were the same two letters (e.g., ), and 650 two different letters (e.g., ). Five lists of pairs were created (130 same,130 different pairs). Participants were 91 and 86 undergraduate students in the Active- and Passive-procedure, respectively. They were not braille readers.
+To touch the braille letters presented in the display, participants in the active procedure had to use the index finger of their dominant hand in a continuous left-to-right motion. Participants in the passive procedure placed their index fingertip on the start position and the braille display slided against it, moving for 5 cm at 38.9 mm/s. In both procedures, participants were instructed to use the middle and index fingers of the non-dominant hand to make responses by pressing the same and different keys (M and N, respectively) in the computer keyboard (see Figure 3).
+Figure 3Diagram of a different trial in the same/different judgement task. Stimuli perception was done with the index finger of the dominant hand, and responses with the non-dominant hand. Inter-trial-interval (ITI) was one second—this allowed participants to reset the finger’s position. Every time a new trial appeared on display, the dots’ sound rising signaled participants to start the finger motion.
+Diagram of a different trial in the same/different judgement task. Stimuli perception was done with the index finger of the dominant hand, and responses with the non-dominant hand. Inter-trial-interval (ITI) was one second—this allowed participants to reset the finger’s position. Every time a new trial appeared on display, the dots’ sound rising signaled participants to start the finger motionAfter performing quality control checks (Gomez et al, 2017), we analyzed accuracy and latency data using (generalized) linear mixed-effects models in R (R Core Team, 2020) with the lme4 (Bates et al., 2015) and lmerTest packages (Kuznetsova et al., 2017). The fixed-effect factors were Procedure and Trial type; Subject was the random factor. For the accuracy data, we employed the binomial distribution (see Tables 1 and 2).
+Table 1Accuracy results from the linear mixed model.
+
+VARIABLE
+b
+
+SE
+
+z
+
+p
+
+Accuracy
+
+      Procedure (active vs. passive)0.0650.0690.9400.347
+
+      Trial type (same vs. different)–0.1430.070–2.0570.040
+
+      Interaction (procedure*trial type)–0.2890.044–6.531< 0.001
+
+Note: Overall, accuracy did not differ between the procedure groups. While accuracy was lower for different than for same trials, this difference was larger for the passive group than for the active group (14.0% vs. 8.1%, respectively).
+Table 2Latency results from the linear mixed model.
+
+VARIABLE
+b
+
+SE
+
+t
+
+p
+
+Response time
+
+      Procedure (active vs. passive)0.0320.013–7.648< 0.001
+
+      Trial type (same vs. different)–0.030.03–1.1410.254
+
+      Interaction (procedure*trial type)0.010.020.7720.440
+
+Note: Overall, response times were longer for the active group than for the passive group. The other effects were not significant.
+The Pearson correlation coefficient for the accuracy measures per trial between both procedures (i.e., active and passive) shows a strong linear association, r = 0.761 (see Figure 4). Critically, data collected using the dynamic (passive) version of TouchScope had less response time variability (SDpassive = 0.902s vs. SDactive = 1.563s) at no cost in overall accuracy.
+Figure 4Scatterplot of the active and passive procedures. The x-axis shows the distribution of mean accuracy in the active condition and the y-axis shows the distribution of mean accuracy in the passive condition. Each data point represents a pair of letters, and the gray area represents the ±1 SE.
+Scatterplot of the active and passive procedures. The x-axis shows the distribution of mean accuracy in the active condition and the y-axis shows the distribution of mean accuracy in the passive condition. Each data point represents a pair of letters, and the gray area represents the ± 1 SE
+
+## Discussion
+The present article describes TouchScope, an easily reproducible system designed to control experiments on braille reading and tactile/haptic perception. To demonstrate its potential, we have shown that using the motorized mode of TouchScope in a same-different task does not alter participants’ accuracy and decreases the vast variability in response times relative to having participants actively move their fingers.
+Furthermore, the static mode of TouchScope has been shown to be a useful tool to examine both tactile perception and braille reading. To examine context effects in the tactile modality, Baciero et al. (2021) developed a tactile version of the well-known Flanker effect (Eriksen & Eriksen, 1974) using TouchScope to present the stimuli and record participants’ responses. They simultaneously presented a target dot pattern (e.g., ) to participants’ middle fingerpad, and distractor patterns to the adjacent index and ring fingers (i.e., congruent or incongruent with the target; e.g., , ). Participants had to identify the target stimulus by pressing the corresponding key on a computer keyboard. While there was a strong flanker effect, its temporal dynamics differ from those results found in the visual modality, thus suggesting the cognitive mechanisms that underlie this effect are guided by both modality-general and modality-specific processes. To examine braille orthographic processing, Baciero et al. (2022a, 2022b) tested skilled braille readers in two lexical decision studies. In the first one they created pseudowords by either transposing or replacing two adjacent letters of a word (e.g., aveinda vs. avearda, respectively. Baseword: avenida; avenue in Spanish). They found that transposed-letter pseudowords were classified less accurately and slower than replaced-letter pseudowords, showing that the noise associated with letter position coding in word recognition is not purely perceptual, and supporting the idea that serial order processing is a universal mechanism. In the second study (Baciero et al. 2022b), mispelled braille words were classified less accurately when the replaced letter was tactually similar to the original letter than when it was dissimilar5, thus revealing that the uncertainty during letter encoding in braille word recognition is not resolved as quickly as with common words in visual-word recognition (see Perea et al., 2022).
+In sum, we have described the development of a tool that we believe offers researchers the possibility to design and conduct tactile research: 1) with reasonable control of the timing of presentation of the stimuli; 2) with a combination of behavioral and cognitive neuroscience techniques (e.g., recording electrophysiological measures); and 3) minimizing human errors related to the manual change of stimulus between trials. We believe that TouchScope will enable researchers to design novel techniques that measure response time to infer the cognitive mechanisms that underlie different tactile abilities. We hope TouchScope helps to expand tactile and haptic related research.
+
+## Data Accessibility Statement
+The code used to program TouchScope’s movement, the data recording, the stimuli, data files, and the R code for data wrangling and analyses regarding the experimental study are available at https://osf.io/tyzvp/.
+
+## Additional File
+The additional file for this article can be found as follows:
+10.5334/joc.271.s1Appendix.Computer code for Arduino IDE and bash shell.
+
+Note that non-automated techniques have also been used to study braille reading, for example with video recording the participants’ hands while reading braille (e.g., Millar, 1997), and manually giving participats objects to test tactile memory (e.g., Santaniello et al., 2018). However, those techniques lack the automaticity requirement because they require the manual coding of video frames, or physical events, potentially leading to human error and differences in results due to having different coders.
+There is also free software for Windows: NVDA; although it is not built in the system. The version of the Mac OS in which the software’s device was implemented is Mojave.
+We hope that future versions of the tool can be operated via a unique software that englobes the tasks now performed by Bash and Arduino in order to create a friendlier environment.
+The maximum speed will depend on a combination of factors such as the type of stepper motor or the power supply, and these things could be modified, but for our purposes we tested it up to 200 rpm (120 mm/sec) and found reliable results.
+Braille letter similarity was taken from the similarity matrices described in Baciero (2022), Section 4.1.
+
+## Ethics and Consent
+This research was performed in accordance with the Declaration of Helsinki. And it was approved by DePaul University’s ethics committee (IRB) protocol # AB121216PSY. Participants received an informed consent form.
+
+## Funding Information
+This research was partially funded by Grants RED2018-102615-T, PID2020-116740GB-I00 (funded by the MCIN/AE/10.13039/501100011033), and PGC2018-097145-B-I00 from the Spanish Government; H2019/HUM-5705 from the Comunidad de Madrid and Grant SMA – 2127135 from the National Science Foundation.
+
+## Competing Interests
+The authors have no competing interests to declare.
+
+1Aranyanak, I., & Reilly, R. G. (2012). A system for tracking braille readers using a Wii Remote and a refreshable braille display. Behavior Research Methods, 45(1), 216–228. DOI: 10.3758/s13428-012-0235-822833354
+2Arduino.cc. (2020). Arduino Uno Rev3. https://store.arduino.cc/usa/arduino-uno-rev3
+3Baciero, A. (2022). How do we read through touch? Orthographic processing in braille reading. DePaul University & Nebrija University. TESEO. https://www.educacion.gob.es/teseo/imprimirFicheroTesis.do
+4Baciero, A., Gómez, P., Duñabeitia, J. A., & Perea, M. (2022a). Raeding with the fingres. Towards a universal model of letter position coding. Psychonomic Bulletin & Review, 29(6), 2275–2283. DOI: 10.3758/s13423-022-02078-035650465PMC9722860
+5Baciero, A., Gomez, P., Duñabeitia, J. A., & Perea, M. (2022b). Letter-similarity effects in braille word recognition. Quarterly Journal of Experimental Psychology, 174702182211421. DOI: 10.1177/17470218221142145PMC1028067436382890
+6Baciero, A., Uribe, I., & Gomez, P. (2021). The tactile Eriksen flanker effect: A time course analysis. Attention, Perception, & Psychophysics, 83, 1424–1434. DOI: 10.3758/s13414-020-02172-233442825
+7Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting Linear Mixed-Effects Models Usinglme4. Journal of Statistical Software, 67(1), 1–48. DOI: 10.18637/jss.v067.i01
+8Breidegard, B., Eriksson, Y., Fellenius, K., Holmqvist, K., Jönsson, B., & Strömqvist, S. (2008). Enlightened: The art of finger reading. Studia Linguistica, 62(3), 249–260. DOI: 10.1111/j.1467-9582.2008.00148.x
+9Broadbent, D. (1958). Perception and Communication. Pergamon Press. DOI: 10.1037/10037-000
+10Cherry, E. C. (1953). Some experiments on the recognition of speech, with one and two ears. The Journal of the Acoustical Society of America, 25, 975–979. DOI: 10.1121/1.1907229
+11Courrieu, P., Farioli, F., & Grainger, J. (2004). Inverse discrimination time as a perceptual distance for alphabetic characters. Visual Cognition, 11(7), 901–919. DOI: 10.1080/13506280444000049
+12D’Ausilio, A. (2011). Arduino: A low-cost multipurpose lab equipment. Behavior Research Methods, 44(2), 305–313. DOI: 10.3758/s13428-011-0163-z22037977
+13Dring, B. (August, 2013). Simple Camera Slider. Inventables. https://www.inventables.com/projects/simple-camera-slider#instructions
+14Eriksen, B. A., & Eriksen, C. W. (1974). Effects of noise letters upon the identification of a target letter in a nonsearch task. Perception & Psychophysics, 16(1), 143–149. DOI: 10.3758/bf03203267
+15Forster, K. I. (1970). Visual perception of rapidly presented word sequences of varying complexity. Perception & Psychophysics, 8(4), 215–221. DOI: 10.3758/BF03210208
+16Forster, K. I., & Davis, C. (1984). Repetition priming and frequency attenuation in lexical access. Journal of Experimental Psychology: Learning, Memory, and Cognition, 10(4), 680–698. DOI: 10.1037/0278-7393.10.4.680
+17Gomez, P., Anderson, A. R., & Baciero, A. (2017). Lessons for psychology laboratories from industrial laboratories. Research Ethics, 13(3–4), 155–160. DOI: 10.1177/1747016117693827
+18Heller, M. A., & Kennedy, J. M. (1990). Perspective taking, pictures, and the blind. Perception & Psychophysics, 48(5), 459–466. DOI: 10.3758/BF032115902247329
+19Help Tech. (2018). Active Braille. The flexible and mobile Braille display with patented ATC technology. https://handytech.de/uploads/341_en.pdf
+20Hughes, B. (2011). Movement kinematics of the braille-reading finger. Journal of Visual Impairment & Blindness, 105(6), 370–381. DOI: 10.1177/0145482X1110500608
+21Kouider, S., & Dupoux, E. (2005). Subliminal Speech Priming. Psychological Science, 16(8), 617–625. DOI: 10.1111/j.1467-9280.2005.01584.x16102064
+22Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest Package: Tests in Linear Mixed Effects Models. Journal of Statistical Software, 82(13), 1–26. DOI: 10.18637/jss.v082.i13
+23Lei, D., Stepien-Bernabe, N. N., Morash, V. S., & MacKeben, M. (2019). Effect of modulating braille dot height on reading regressions. PLOS ONE, 14(4), e0214799. DOI: 10.1371/journal.pone.021479930995244PMC6469841
+24Loomis, J. M., & Lederman, S. J. (1986). Tactual perception. In K. R.
+Boff, L.
+Kaufman, & J. P.
+Thomas (Eds.), Handbook of Perception and Human Performance, 2 (pp. 1–41). John Wiley & Sons.
+25McConkie, G. W., & Rayner, K. (1975). The span of the effective stimulus during a fixation in reading. Perception & Psychophysics, 17(6), 578–586. DOI: 10.3758/BF03203972
+26McGlone, F., & Reilly, D. (2010). The cutaneous sensory system. Neuroscience & Biobehavioral Reviews, 34(2), 148–159. DOI: 10.1016/j.neubiorev.2009.08.00419712693
+27Millar, S. (1997). Reading by touch. Routledge. DOI: 10.4324/9780203359440
+28Moungou, A., Thonnard, J. L., & Mouraux, A. (2016). EEG frequency tagging to explore the cortical activity related to the tactile exploration of natural textures. Scientific Reports, 6, 20738. DOI: 10.1038/srep2073826853820PMC4745109
+29Oddo, C. M., Beccai, L., Vitiello, N., Wasling, H. B., Wessberg, J., & Carrozza, M. C. (2011). A mechatronic platform for human touch studies. Mechatronics, 21(3), 604–613. DOI: 10.1016/j.mechatronics.2011.02.012
+30Peirce, J. W., Gray, J. R., Simpson, S., MacAskill, M. R., Höchenberger, R., Sogo, H., Kastman, E., & Lindeløv, J. (2019). PsychoPy2: Experiments in behavior made easy. Behavior Research Methods, 51(1), 195–203. DOI: 10.3758/s13428-018-01193-y30734206PMC6420413
+31Perea, M., Jiménez, M., Martín-Suesta, M., & Gómez, P. (2015). Letter position coding across modalities: Braille and sighted reading of sentences with jumbled words. Psychonomic Bulletin & Review, 22(2), 531–536. DOI: 10.3758/s13423-014-0680-824980219
+32Perea, M., Baciero, A., Labusch, M., Fernández-López, M., & Marcet, A. (2022). Are brand names special words? Letter visual-similarity affects the identification of brand names, but not common words. British Journal of Psychology, 113, 835–852. DOI: 10.1111/bjop.1255735107840PMC9545185
+33Perea, M., García-Chamorro, C., Martín-Suesta, M., & Gómez, P. (2012). Letter Position Coding Across Modalities: The Case of Braille Readers. PLoS ONE, 7(10), e45636. DOI: 10.1371/journal.pone.004563623071522PMC3467024
+34Perkins School for the Blind, International Council on English Braille, & Library of Congress. (2013). World braille usage (3rd ed.). UNESCO
+https://www.perkins.org/assets/downloads/worldbrailleusage/world-braille-usage-third-edition.pdf
+35R Core Team. (2020). R: A language and environment for statistical computing. Vienna, Austria: R Foundation for Statistical Computing. URL https://www.R-project.org/
+36Rayner, K. (1975). Parafoveal identification during a fixation in reading. Acta Psychologica, 39(4), 271–281. DOI: 10.1016/0001-6918(75)90011-61163280
+37Reales Avilés, J. M., Muñoz Muñoz, F., Kleinböhl, D., Sebastián, M., & Ballesteros Jiménez, S. (2010). A new device to present textured stimuli to touch with simultaneous EEG recording. Behavior Research Methods, 42(2), 547–555. DOI: 10.3758/BRM.42.2.54720479186
+38Richardson, B., Symmons, M., & Accardi, R. (2000). The TDS: a new device for comparing active and passive-guided touch. IEEE Transactions on Rehabilitation Engineering, 8(3), 414–417. DOI: 10.1109/86.86788311001521
+39Santaniello, G., Sebastian, M., Carretié, L., Fernández-Folgueiras, U., & Hinojosa, J. A. (2018). Haptic recognition memory following short-term visual deprivation: Behavioral and neural correlates from ERPs and alpha band oscillations. Biological Psychology, 133, 18-29. DOI: 10.1016/j.biopsycho.2018.01.00829360562
+40Veispak, A., Boets, B., & Ghesquiere, P. (2012). Parallel versus sequential processing in print and braille reading. Research in Developmental Disabilities, 33(6), 2153–2163. DOI: 10.1016/j.ridd.2012.06.01222776823
+41Wolfe, J., Kluender, K., Levi, D., Bartoshuk, L., Herz, R., Klatzky, R., & Merfeld, D. (Eds.) (2014). Sensation & Perception (5th ed). Oxford University Press.
