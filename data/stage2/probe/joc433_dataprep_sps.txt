@@ -1,10 +1,250 @@
 
 ==== dataprep.sps
-Encoding: UTF-8 
-First lines (raw):
 * Encoding: UTF-8.
 
 GET DATA  /TYPE=TXT
   /FILE='duration2.txt'
   /ENCODING='UTF-16LE'
   /DELCASE=LINE
+  /DELIMITERS="\t"
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /DATATYPEMIN PERCENTAGE=95.0
+  /VARIABLES=
+  Subject AUTO
+  AccP AUTO
+  Age AUTO
+  ErrorV AUTO
+  Handedness AUTO
+  Occupation AUTO
+  Sex AUTO
+  Block AUTO
+  Colour AUTO
+  contingency.ACC AUTO
+  contingency.CRESP AUTO
+  contingency.RESP AUTO
+  contWord AUTO
+  Correct AUTO
+  Data AUTO
+  Rare_C AUTO
+  Stim.ACC AUTO
+  Stim.CRESP AUTO
+  Stim.RESP AUTO
+  Stim.RT AUTO
+  Word AUTO
+  SessionTime AUTO
+  EndTime AUTO
+  /MAP.
+RESTORE.
+
+CACHE.
+EXECUTE.
+
+compute word = rtrim(word).
+
+compute b = 999.
+missing values b (999).
+
+compute b = trunc((block-1)/26) + 1.
+
+compute exp = 9.
+missing values exp (9).
+
+IF ((b>2) and (b<23)) exp = 1.
+
+
+compute RT = 99999.
+missing values RT (99999).
+
+compute ACC = 9.
+missing values ACC (9).
+
+IF (exp = 1) acc = stim.ACC.
+IF ((exp = 1) and (acc = 1)) RT = stim.RT.
+
+
+*OUTLIER ELIMINATION.
+ 
+EXAMINE var = RT BY subject  /Percentiles (25,75).
+ 
+MATCH FILES /FILE=*
+  /TABLE='perzentile2.sav'
+  /BY subject.
+ 
+compute iqa = p75 - p25.
+compute out = p75 + 1.5*iqa.
+compute far = p75 + 3*iqa.
+ 
+IF (RT > out) RT = 99999.
+IF (RT < 200) RT = 99999.
+
+*freq rt /histo.
+
+* %errors and outliers.
+
+freq stim.rt stim.acc rt acc.
+*crosstabs /tables rt BY acc.
+
+
+*FACTORS IN THE DESIGN.
+
+compute hilo = 9.
+MISSING VALUES hilo (9).
+
+IF (rare_c = 'False') hilo = 1.
+IF (rare_c = 'True') hilo = 2.
+
+compute distance = 999.
+MISSING VALUES distance (999).
+
+compute shortlong = 9.
+MISSING VALUES shortlong (9).
+
+compute lastocc = 9.
+MISSING VALUES lastocc (9).
+
+compute anf_mitte_end = 9.
+MISSING VALUES anf_mitte_end (9).
+
+compute success = 0.
+do repeat i=1 to 78.
+IF ((subject = lag(subject,i)) and (success=0) and (lag(word,i) = word) and (lag(b,i) = b)) shortlong = 1.
+IF ((subject = lag(subject,i)) and (success=0) and (lag(word,i) = word) and (lag(b,i) <> b)) shortlong = 2.
+IF ((subject = lag(subject,i)) and (success=0) and (lag(word,i) = word)) distance = i.
+IF ((subject = lag(subject,i)) and (success=0) and (lag(word,i) = word) and (lag(colour,i) = colour) and (lag(acc,i) = 1)) lastocc = 1.
+IF ((subject = lag(subject,i)) and (success=0) and (lag(word,i) = word) and (lag(colour,i) <> colour) and (lag(acc,i) = 1)) lastocc = 2.
+IF ((subject = lag(subject,i)) and (lag(word,i) = word)) success = success+1.
+IF ((lag(word,i) = 'XXXX') and (success = 0)) anf_mitte_end = 1.
+IF ((lag(word,i) = 'XXXX') and (success > 0) and (success < 5)) anf_mitte_end = 2.
+IF ((lag(word,i) = 'XXXX') and (success = 5)) anf_mitte_end = 3.
+end repeat.
+
+IF ((word = 'XXXX') or (b <= 2) or (b = 23)) hilo = 9.
+IF ((word = 'XXXX') or (b <= 2) or (b = 23)) lastocc = 9.
+IF ((word = 'XXXX') or (b <= 2) or (b = 23)) shortlong = 9.
+IF ((word = 'XXXX') or (b <= 2) or (b = 23)) distance = 999.
+IF ((word = 'XXXX') or (b <= 2) or (b = 23)) anf_mitte_end = 9.
+
+
+save outfile = 'tm2trials.sav'.
+
+
+
+
+
+* Kontingenzbewußtsein red = 1, yellow = 2, blue = 3, green = 4.
+
+compute leicht = 9.
+compute klein = 9.
+compute ganz = 9.
+compute warm = 9.
+compute rund = 9.
+compute offen = 9.
+compute klar = 9.
+compute weich = 9.
+
+missing values leicht to weich (9).
+
+IF ((word = 'leicht') and (rare_c = 'False') and (colour = 'RED')) leicht = 1.
+IF ((word = 'leicht') and (rare_c = 'False') and (colour = 'YELLOW')) leicht = 2.
+IF ((word = 'klein') and (rare_c = 'False') and (colour = 'RED')) klein = 1.
+IF ((word = 'klein') and (rare_c = 'False') and (colour = 'YELLOW')) klein = 2.
+IF ((word = 'ganz') and (rare_c = 'False') and (colour = 'RED')) ganz = 1.
+IF ((word = 'ganz') and (rare_c = 'False') and (colour = 'YELLOW')) ganz = 2.
+IF ((word = 'warm') and (rare_c = 'False') and (colour = 'RED')) warm = 1.
+IF ((word = 'warm') and (rare_c = 'False') and (colour = 'YELLOW')) warm = 2.
+
+IF ((word = 'rund') and (rare_c = 'False') and (colour = 'DODGERBLUE')) rund = 3.
+IF ((word = 'rund') and (rare_c = 'False') and (colour = 'LIME')) rund = 4.
+IF ((word = 'offen') and (rare_c = 'False') and (colour = 'DODGERBLUE')) offen = 3.
+IF ((word = 'offen') and (rare_c = 'False') and (colour = 'LIME')) offen = 4.
+IF ((word = 'klar') and (rare_c = 'False') and (colour = 'DODGERBLUE')) klar = 3.
+IF ((word = 'klar') and (rare_c = 'False') and (colour = 'LIME')) klar = 4.
+IF ((word = 'weich') and (rare_c = 'False') and (colour = 'DODGERBLUE')) weich = 3.
+IF ((word = 'weich') and (rare_c = 'False') and (colour = 'LIME')) weich = 4.
+
+*freq leicht klein ganz warm rund offen klar weich.
+
+
+compute cont_r = 9.
+MISSING VALUES cont_r (9).
+
+IF (char.index(contingency.resp,'RED') > 0) cont_r = 1.
+IF (char.index(contingency.resp,'YELLOW') > 0) cont_r = 2.
+IF (char.index(contingency.resp,'BLUE') > 0) cont_r = 3.
+IF (char.index(contingency.resp,'GREEN') > 0) cont_r = 4.
+
+*freq cont_r.
+
+compute leicht_r = 9.
+compute klein_r = 9.
+compute ganz_r = 9.
+compute warm_r = 9.
+compute rund_r = 9.
+compute offen_r = 9.
+compute klar_r = 9.
+compute weich_r = 9.
+
+missing values leicht_r to weich_r (9).
+
+IF (contWord = 'leicht') leicht_r = cont_r.
+IF (contWord = 'klein') klein_r = cont_r.
+IF (contWord = 'ganz') ganz_r = cont_r.
+IF (contWord = 'warm') warm_r = cont_r.
+IF (contWord = 'rund') rund_r = cont_r.
+IF (contWord = 'offen') offen_r = cont_r.
+IF (contWord = 'klar') klar_r = cont_r.
+IF (contWord = 'weich') weich_r = cont_r.
+
+*freq leicht_r klein_r ganz_r warm_r rund_r offen_r klar_r weich_r.
+
+AGGREGATE outfile = 'contingency_awareness.sav'
+  /BREAK subject
+  /leicht klein ganz warm rund offen klar weich = mean (leicht klein ganz warm rund offen klar weich)
+  /leicht_r klein_r ganz_r warm_r rund_r offen_r klar_r weich_r = mean (leicht_r klein_r ganz_r warm_r rund_r offen_r klar_r weich_r).
+
+get file = 'contingency_awareness.sav'.
+
+compute leicht_ca = 0.
+compute klein_ca = 0.
+compute ganz_ca = 0.
+compute warm_ca = 0.
+compute rund_ca = 0.
+compute offen_ca = 0.
+compute klar_ca = 0.
+compute weich_ca = 0.
+
+
+IF (leicht = leicht_r) leicht_ca = 1.
+IF (klein = klein_r) klein_ca = 1.
+IF (ganz = ganz_r) ganz_ca = 1.
+IF (warm = warm_r) warm_ca = 1.
+IF (rund = rund_r) rund_ca = 1.
+IF (offen = offen_r) offen_ca = 1.
+IF (klar = klar_r) klar_ca = 1.
+IF (weich = weich_r) weich_ca = 1.
+
+compute ca = sum(leicht_ca to weich_ca).
+
+*freq ca leicht_ca klein_ca ganz_ca warm_ca rund_ca offen_ca klar_ca weich_ca.
+
+
+*OVERALL contingency AWARENESS. 
+
+t-test testval 2 /var = ca.
+
+compute ca_prozent = ca/8.
+t-test testval .25 /var = ca_prozent.
+
+save outfile = 'ca_rev.sav'
+    /keep subject leicht_ca klein_ca ganz_ca warm_ca rund_ca offen_ca klar_ca weich_ca ca.
+
+
+get file = 'tm2trials.sav'.
+
+MATCH FILES /FILE=*
+  /TABLE='ca_rev.sav'
+  /BY subject.
+
+save outfile = 'tm2trials_ca.sav'.
+
