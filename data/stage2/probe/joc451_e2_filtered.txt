@@ -1,0 +1,113 @@
+
+==== data_filtered.rds
+18648 rows x 46 columns
+  id                             factor         37 distinct: 1, 2, 3, 5, 6, 7
+  condition                      character       3 distinct: word-pairs, singletons, new
+  trialID                        integer        72 distinct: 1, 2, 3, 4, 5, 6
+  position                       integer         6 distinct: 3, 2, 1, 6, 4, 5
+  index                          integer         7 distinct: 1, 2, 3, 4, 5, 6
+  word_encode                    character    1192 distinct: bottom, middle, threat, thesis, sense, wisdom
+  mem_encoding                   character       2 distinct: wm, ltm
+  mem_update                     character       3 distinct: wm, ltm, ltm_nr
+  word1                          character    1062 distinct: bottom, price, motor, mining, index, gate
+  word2                          character    1066 distinct: middle, threat, bag, guy, pity, inch
+  word3                          character    1072 distinct: threat, plant, dot, cry, rope, change
+  word4                          character    1067 distinct: thesis, label, task, youth, image, news
+  word5                          character    1067 distinct: sense, half, period, cab, clay, reader
+  word6                          character    1076 distinct: wisdom, grip, widow, salmon, brush, length
+  word7                          character    1053 distinct: smile, chap, pub, acts, estate, voting
+  col                            character       2 distinct: black, red
+  recall                         character    2369 distinct: bottom, middle, threat, thesis, wisdom, smile
+  correct_strict                 numeric         2 distinct: 1, 0
+  resp1                          character    1179 distinct: bottom, price, motor, mining, index, gate
+  resp2                          character    1184 distinct: middle, threat, bag, guy, pity, inch
+  resp3                          character    1205 distinct: threat, plant, hide, cry, rope, change
+  resp4                          character    1204 distinct: thesis, label, task, youth, index, news
+  resp5                          character    1209 distinct: wisdom, half, period, cab, clay, reader
+  resp6                          character    1217 distinct: smile, grip, widow, salmon, brush, lenth
+  resp7                          character    1150 distinct: smile, chap, pub, act, estate, voting
+  mem_recall                     character       1 distinct: WM
+  free_recall                    numeric         2 distinct: 1, 0
+  free_dist_true                 numeric         5 distinct: 1, 0, 2, 3, 4
+  ltm_trial_lure                 numeric         2 distinct: 0, 1
+  wm_trial_lure                  numeric         2 distinct: 0, 1
+  ltm_lure                       numeric         2 distinct: 0, 1
+  intrusion                      numeric         2 distinct: 0, 1
+  omission                       numeric         2 distinct: 0, 1
+  screen_id                      character       1 distinct: retrieval_ltm_all
+  ltm_pairs                      list           37 distinct: c("lady", "strike", "rose", "corner", "father", "menu", "hair", "brush", "wind",
+  rememb_ltm                     list           37 distinct: list("lady", "estate", "strike", "rice", "rose", "camp", "corner", "tool", "fath
+  free_correct                   numeric         2 distinct: 1, 0
+  correctRecall                  character    1676 distinct: bottom, middle, threat, thesis, wisdom, smile
+  distance_resp                  numeric        13 distinct: 0, 6, 4, 1, 3, 2
+  strict_recall                  numeric         2 distinct: 1, 0
+  resp_in_trial                  logical         2 distinct: TRUE, FALSE
+  resp_ltm_wm                    logical         2 distinct: FALSE, TRUE
+  errors                         character       6 distinct: no_error, wm_trial_lure, new_intrusion, ltm_lure, ltm_trial_lure, omission
+  LAG                            character      11 distinct: -2, -1, 0, +1, +2, +3
+  Pro_retro                      character       3 distinct: retroactive, ltm, proactive
+  filter_check                   logical         1 distinct: TRUE
+First rows:
+  id  condition trialID position index word_encode mem_encoding mem_update
+1  1 word-pairs       1        3     1      bottom           wm         wm
+2  1 word-pairs       1        3     2      middle           wm         wm
+3  1 word-pairs       1        3     3      threat          ltm        ltm
+4  1 word-pairs       1        3     4      thesis          ltm        ltm
+5  1 word-pairs       1        3     5       sense           wm         wm
+6  1 word-pairs       1        3     6      wisdom           wm         wm
+   word1  word2  word3  word4 word5  word6 word7   col recall correct_strict
+1 bottom middle threat thesis sense wisdom smile black bottom              1
+2 bottom middle threat thesis sense wisdom smile black middle              1
+3 bottom middle threat thesis sense wisdom smile   red threat              1
+4 bottom middle threat thesis sense wisdom smile   red thesis              1
+5 bottom middle threat thesis sense wisdom smile black wisdom              0
+6 bottom middle threat thesis sense wisdom smile black  smile              0
+   resp1  resp2  resp3  resp4  resp5 resp6 resp7 mem_recall free_recall
+1 bottom middle threat thesis wisdom smile smile         WM           1
+2 bottom middle threat thesis wisdom smile smile         WM           1
+3 bottom middle threat thesis wisdom smile smile         WM           1
+4 bottom middle threat thesis wisdom smile smile         WM           1
+5 bottom middle threat thesis wisdom smile smile         WM           0
+6 bottom middle threat thesis wisdom smile smile         WM           1
+  free_dist_true ltm_trial_lure wm_trial_lure ltm_lure intrusion omission
+1              1              0             0        0         0        0
+2              1              0             0        0         0        0
+3              1              0             0        0         0        0
+4              1              0             0        0         0        0
+5              0              0             1        0         0        0
+6              1              0             1        0         0        0
+          screen_id
+1 retrieval_ltm_all
+2 retrieval_ltm_all
+3 retrieval_ltm_all
+4 retrieval_ltm_all
+5 retrieval_ltm_all
+6 retrieval_ltm_all
+                                                                                                                                                                                                                                                                                                                                ltm_pairs
+1 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+2 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+3 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+4 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+5 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+6 lady, strike, rose, corner, father, menu, hair, brush, wind, reader, queen, site, bag, threat, favour, will, coin, cover, error, option, line, pack, pace, speed, estate, rice, camp, tool, self, vendor, stage, pool, space, waste, plant, focus, excuse, thesis, run, profit, merger, west, news, recipe, motor, adult, chaos, intent
+                                                                                                                                                                                                                                                                                                                               rememb_ltm
+1 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+2 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+3 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+4 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+5 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+6 lady, estate, strike, rice, rose, camp, corner, tool, father, self, menu, vendor, hair, stage, brush, pool, wind, space, reader, waste, queen, plant, site, focus, bag, excuse, threat, thesis, favour, run, will, profit, coin, merger, cover, west, error, news, option, recipe, line, motor, pack, adult, pace, chaos, speed, intent
+  free_correct correctRecall distance_resp strict_recall resp_in_trial
+1            1        bottom             0             1          TRUE
+2            1        middle             0             1          TRUE
+3            1        threat             0             1          TRUE
+4            1        thesis             0             1          TRUE
+5            0          <NA>             6             0          TRUE
+6            1        wisdom             6             0          TRUE
+  resp_ltm_wm        errors LAG   Pro_retro filter_check
+1       FALSE      no_error  -2 retroactive         TRUE
+2       FALSE      no_error  -1 retroactive         TRUE
+3        TRUE      no_error   0         ltm         TRUE
+4        TRUE      no_error   0         ltm         TRUE
+5       FALSE wm_trial_lure  +1   proactive         TRUE
+6       FALSE wm_trial_lure  +2   proactive         TRUE
