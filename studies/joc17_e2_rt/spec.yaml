@@ -1,0 +1,36 @@
+# Experiment 2: strategy execution latency; young vs older adults (between) after a successful
+# prior task or no prior task (between).
+id: joc17_e2_rt
+paper:
+  doi: 10.5334/joc.17
+  journal: Journal of Cognition
+  title: "Effects of Prior-Task Success on Young and Older Adults' Cognitive Performance: an Evaluation of the Strategy Hypothesis"
+experiment: 2
+data:
+  file: data/exe.csv
+  url: https://osf.io/download/4p6mt/
+  reader: {type: csv, dec: ","}
+  derive: []
+  filter: "Condition %in% c('control', 'success') & `outliers(3SD)` == 0"
+columns:
+  participant: "Subject#"
+  item: "Item#"
+  dv: "Latency (in ms)"
+  accuracy: "AccuracyResponse"
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: Condition, levels: [success, control]}
+  - {name: Group, column: Group, levels: [Young, Older]}
+covariates: []
+focal:
+  - {term: 'Condition:Group', type: interaction, predicted: faster strategy execution after prior-task success, in older adults only, family: prior-task success effect, variant: population}
+exclusions: {standard: true, rt_min: 200, rt_max: 15000, chance: 0.5}
+authors_exclusions: latency outliers flagged by the authors (outliers column)
+reported:
+  model: ANOVA on participant means
+  statistic: see paper
+  p: null
+  n: null
+notes: "Arithmetic estimation latencies run to many seconds, so the RT upper limit is 15 s instead of 3 s (deviation from the standard rule, noted). Semicolon/decimal-comma file: check the separator."
