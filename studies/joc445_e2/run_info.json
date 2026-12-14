@@ -1,9 +1,9 @@
 {
   "id": "joc445_e2",
-  "cache_key": "6d6ca87d20db3309645e3187943c4f42ece89a999d8770bab345136a90961406",
+  "cache_key": "17a9dff33d7b97ff7db4a0a92c98d06dbace555340c408aef7bdbc579c2f72f9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 12:05",
+  "date": "2026-12-14 12:29",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -12,7 +12,7 @@
   },
   "data_sha256": "2e5dc8e4d34d43549c5db98ab1004814ea3861ce55ea4ca922ad2c320ebe03ba",
   "status": "error",
-  "error": "error in evaluating the argument 'x' in selecting a method for function 'as.matrix': no applicable method for `@` applied to an object of class \"matrix\" [stage: gaussian lme_eff_sizes; in: .es2_extract < as.matrix < stats::vcov < vcov.merMod < .handleSimpleError < h < .handleSimpleError < h]",
+  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
   "diagnostics": {
     "rows_read": 12960,
     "columns": ["", "prolificID", "gender", "age", "dyslexie", "vision", "audition", "languemat", "mother", "father", "country_first", "l2_speak", "l2_listen", "Languestim", "stimuli_name", "TypeSyl1", "TypeSyl2", "Intensi1", "Intens2", "TypeEssai", "TypeEssai2", "correct", "correctResponse", "response", "response2", "StimGd", "l3", "l3_listen", "l4", "l4_listen", "l5", "l5_listen", "country_second", "country_third", "percentageFR", "percentageEN", "percentage_other", "percentage_othername", "taskorder"],
