@@ -52,7 +52,7 @@ describe <- function(p, label) {
   if (inherits(res, "try-error")) cat("ERROR:", conditionMessage(attr(res, "condition")), "\n")
 }
 
-if (sniff(path) == "zip") {
+if (sniff(path) == "zip" && !grepl("\\.(docx|xlsx|odt)$", member, ignore.case = TRUE)) {
   all <- utils::unzip(path, list = TRUE)$Name
   cat("Zip with", length(all), "members\n")
   sel <- if (nzchar(member)) grep(member, all, value = TRUE) else character(0)
