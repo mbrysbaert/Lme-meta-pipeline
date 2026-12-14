@@ -361,6 +361,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     focal <- vapply(spec$focal, function(f) f$term, "")
 
     out <- list(); flags <- list()
+    if (length(unique(stats::na.omit(d$dv))) < 2)
+      stop("the dependent variable has a single value after filtering: check the filter and the dv coding")
     set_stage("gaussian fit")
     ## Gaussian analysis: always
     g <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,

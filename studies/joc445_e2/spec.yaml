@@ -14,7 +14,7 @@ data:
   reader: {type: csv, encoding: UTF-8}
   derive:
     - {name: word_louder, expr: "as.integer(response2 == 'Mot')"}
-  filter: "TypeEssai == 'Identique' & TypeSyl1 != TypeSyl2"
+  filter: "Intensi1 == Intens2 & TypeSyl1 != TypeSyl2"
 columns:
   participant: prolificID
   item: stimuli_name
@@ -34,4 +34,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "word_louder = the participant chose the word as louder (response2 == 'Mot'). StimGd holds which of the two sounds was the word; check against the authors' script that response2 == 'Mot' means 'the word was louder'."
+notes: "Equal intensity is Intensi1 == Intens2 (TypeEssai codes whether the two sounds are the same type, not the same intensity). word_louder = the participant chose the word as louder (response2 == 'Mot'). StimGd holds which of the two sounds was the word; check against the authors' script that response2 == 'Mot' means 'the word was louder'."
