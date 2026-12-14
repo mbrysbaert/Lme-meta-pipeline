@@ -3,7 +3,7 @@
   "cache_key": "b081730bbc8495737697c85b216aaecb22b36284a8a920e3221dede26b4513e3",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 21:17",
+  "date": "2026-12-14 00:23",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,6 +11,27 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "6119101b62ab7d266836ff8c1f2f7f417c0bdee3a7d4cd96c81ab35de9fcffd7",
-  "status": "error",
-  "error": "no Gaussian model could be fitted: 0 (non-NA) cases [stage: gaussian fit; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]"
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 13852,
+    "participants_in": 50,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9261,
+    "error_trials": 1023,
+    "rt_outside_range": 0,
+    "rows_out": 12829,
+    "participants_out": 50
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Reward * Difficulty + (1 + re_Reward_1 + re_Difficulty_1 + re_Reward_x_Difficulty_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Reward", "Difficulty"],
+  "within_items": [],
+  "n_rows": 10
 }
