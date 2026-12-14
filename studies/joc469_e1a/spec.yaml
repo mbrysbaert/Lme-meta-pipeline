@@ -1,4 +1,4 @@
-# lexical decision at encoding (words: study == 'old'), clear, low-blur or high-blur
+# lexical decision at encoding (words: lex == 'm', as in the authors' code), clear, low-blur or high-blur
 id: joc469_e1a
 paper:
   doi: 10.5334/joc.469
@@ -10,7 +10,7 @@ data:
   url: https://osf.io/download/xv5bd/
   reader: {type: csv}
   derive: []
-  filter: "study == 'old'"
+  filter: "lex == 'm'"
 columns:
   participant: participant
   item: string
@@ -31,4 +31,4 @@ reported:
   statistic: see paper
   p: null
   n: 216
-notes: "The filter is my reading of the columns (study == 'old' taken as word trials; frequency NONE as the non-target category): check the row counts."
+notes: "Filters taken from the authors' analysis code (github.com/jgeller112/Disfluency_Ms, Disfluency_ms_RR1.qmd): lex == 'm' for words in the LDT, category == 'NONAN' in semantic categorization. The authors trim RTs to 200-2500 ms; we use the standard 200-3000."

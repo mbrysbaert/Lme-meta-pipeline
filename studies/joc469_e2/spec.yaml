@@ -1,4 +1,4 @@
-# semantic categorization; blur x word frequency (frequency is NONE for the other category)
+# semantic categorization; blur x word frequency (non-animal words, as in the authors' code)
 id: joc469_e2
 paper:
   doi: 10.5334/joc.469
@@ -10,7 +10,7 @@ data:
   url: https://osf.io/download/29hnd/
   reader: {type: csv}
   derive: []
-  filter: "frequency != 'NONE'"
+  filter: "category == 'NONAN'"
 columns:
   participant: participant
   item: target
@@ -34,4 +34,4 @@ reported:
   statistic: see paper
   p: null
   n: 432
-notes: "The filter is my reading of the columns (study == 'old' taken as word trials; frequency NONE as the non-target category): check the row counts."
+notes: "Filters taken from the authors' analysis code (github.com/jgeller112/Disfluency_Ms, Disfluency_ms_RR1.qmd): lex == 'm' for words in the LDT, category == 'NONAN' in semantic categorization. The authors trim RTs to 200-2500 ms; we use the standard 200-3000."
