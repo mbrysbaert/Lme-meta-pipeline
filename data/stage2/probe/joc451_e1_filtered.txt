@@ -1,0 +1,98 @@
+
+==== data_filtered.rds
+21969 rows x 31 columns
+  id                             factor         61 distinct: 1, 2, 3, 4, 8, 10
+  condition                      character       3 distinct: ltm_succ, ltm_single_succ, new
+  trialID                        numeric        60 distinct: 2, 4, 5, 7, 10, 11
+  position                       numeric         6 distinct: 2, 1, 3, 5, 4, 0
+  index                          numeric         6 distinct: 1, 2, 3, 4, 5, 6
+  word_encode                    character    1192 distinct: lawyer, lamp, tree, castle, comedy, bible
+  mem_encoding                   character       2 distinct: wm, ltm
+  mem_update                     character       3 distinct: wm, ltm, ltm_nr
+  ord_condition                  character       3 distinct: ACD, DAC, CDA
+  words_enc                      list         3660 distinct: c("lawyer", "lamp", "tree", "castle", "comedy", "bible"), c("energy", "cycle", "
+  type_test                      character       2 distinct: type, buttons
+  recall                         character    1745 distinct: lawyer, castle, tree, lamp, comedy, bible
+  free_correct                   numeric         2 distinct: 1, 0
+  strict_correct_2               numeric         2 distinct: 1, 0
+  strict_correct_1               numeric         2 distinct: 1, 0
+  dist_resp_strict               numeric        10 distinct: 0, 5, 4, 6, 3, 1
+  mem_recall_type                character       2 distinct: wm, ltm
+  ltm_words                      list           61 distinct: c("need", "safety", "pop", "matrix", "cheese", "squad", "guilt", "energy", "bed"
+  wm_ltm                         character       2 distinct: wm, ltm
+  resp_in_trial                  logical         2 distinct: TRUE, FALSE
+  resp_ltm_wm                    logical         2 distinct: FALSE, TRUE
+  omission                       numeric         2 distinct: 0, 1
+  ltm_trial_lure                 numeric         2 distinct: 0, 1
+  wm_trial_lure                  numeric         2 distinct: 0, 1
+  ltm_lure                       numeric         2 distinct: 0, 1
+  intrusion                      numeric         2 distinct: 0, 1
+  errors                         character       6 distinct: no_error, wm_trial_lure, ltm_trial_lure, new_intrusion, omission, ltm_lure
+  LAG                            character       9 distinct: -1, 0, +1, +2, +3, +4
+  Pro_retro                      character       3 distinct: retroactive, ltm, proactive
+  rememb_ltm                     list           61 distinct: list("need", "roll", "safety", "bowl", "pop", "pupil", "matrix", "target", "chee
+  filter_check                   logical         1 distinct: TRUE
+First rows:
+  id condition trialID position index word_encode mem_encoding mem_update
+1  1  ltm_succ       2        2     1      lawyer           wm         wm
+2  1  ltm_succ       2        2     2        lamp          ltm        ltm
+3  1  ltm_succ       2        2     3        tree          ltm        ltm
+4  1  ltm_succ       2        2     4      castle           wm         wm
+5  1  ltm_succ       2        2     5      comedy           wm         wm
+6  1  ltm_succ       2        2     6       bible           wm         wm
+  ord_condition                                 words_enc type_test recall
+1           ACD lawyer, lamp, tree, castle, comedy, bible      type lawyer
+2           ACD lawyer, lamp, tree, castle, comedy, bible      type castle
+3           ACD lawyer, lamp, tree, castle, comedy, bible      type   tree
+4           ACD lawyer, lamp, tree, castle, comedy, bible      type   lamp
+5           ACD lawyer, lamp, tree, castle, comedy, bible      type comedy
+6           ACD lawyer, lamp, tree, castle, comedy, bible      type  bible
+  free_correct strict_correct_2 strict_correct_1 dist_resp_strict
+1            1                1                1                0
+2            1                0                0                5
+3            1                1                1                0
+4            1                0                0                5
+5            1                1                1                0
+6            1                1                1                0
+  mem_recall_type
+1              wm
+2              wm
+3             ltm
+4             ltm
+5              wm
+6              wm
+                                                                                                                                                                                                                                                               ltm_words
+1 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+2 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+3 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+4 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+5 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+6 need, safety, pop, matrix, cheese, squad, guilt, energy, bed, light, sons, width, weight, lamp, lump, girl, bill, powder, guy, label, roll, bowl, pupil, target, blow, pan, seed, cycle, acts, forum, nation, sex, ratio, tree, lemon, pack, pair, terror, skin, uncle
+  wm_ltm resp_in_trial resp_ltm_wm omission ltm_trial_lure wm_trial_lure
+1     wm          TRUE       FALSE        0              0             0
+2    ltm          TRUE       FALSE        0              0             1
+3    ltm          TRUE        TRUE        0              0             0
+4     wm          TRUE        TRUE        0              1             0
+5     wm          TRUE       FALSE        0              0             0
+6     wm          TRUE       FALSE        0              0             0
+  ltm_lure intrusion         errors LAG   Pro_retro
+1        0         0       no_error  -1 retroactive
+2        0         0  wm_trial_lure   0         ltm
+3        0         0       no_error   0         ltm
+4        0         0 ltm_trial_lure  +1   proactive
+5        0         0       no_error  +2   proactive
+6        0         0       no_error  +3   proactive
+                                                                                                                                                                                                                                     rememb_ltm
+1 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+2 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+3 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+4 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+5 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+6 need, roll, safety, bowl, pop, pupil, matrix, target, cheese, blow, energy, cycle, bed, acts, light, forum, sons, nation, width, sex, weight, ratio, lamp, tree, lump, lemon, girl, pack, bill, pair, powder, terror, guy, skin, label, uncle
+  filter_check
+1         TRUE
+2         TRUE
+3         TRUE
+4         TRUE
+5         TRUE
+6         TRUE
