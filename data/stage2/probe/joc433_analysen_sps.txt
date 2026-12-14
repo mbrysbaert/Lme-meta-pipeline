@@ -1,10 +1,169 @@
 
 ==== analysen.sps
-Encoding: UTF-8 
-First lines (raw):
 * Encoding: UTF-8.
 
 get file = 'tm2trials_ca.sav'.
 
 
 IF (Word = 'leicht') ca_trial = leicht_ca.
+IF (Word = 'klein') ca_trial = klein_ca.
+IF (Word = 'ganz') ca_trial = ganz_ca.
+IF (Word = 'warm') ca_trial = warm_ca.
+IF (Word = 'rund') ca_trial = rund_ca.
+IF (Word = 'offen') ca_trial = offen_ca.
+IF (Word = 'klar') ca_trial = klar_ca.
+IF (Word = 'weich') ca_trial = weich_ca.
+
+
+
+* Analysen long distance.
+
+
+* hilo hi (1) = 4247, lo (2) = 4255, lastocc (1=same resp) = 3715 (2=diff resp) = 3714, ca_trial (0 = falsch) 4878 (1 = korrekt) 3624.
+
+compute hilo_long = 9.
+compute lastocc_long = 9.
+compute ca_long = 9.
+
+missing values hilo_long lastocc_long ca_long  (9).
+
+IF ((shortlong = 2) and (hilo = 1) and (acc = 1)) hilo_long = 4255/8502.
+IF ((shortlong = 2) and (hilo = 2) and (acc = 1)) hilo_long = -4247/8502.
+
+IF ((shortlong = 2) and (lastocc = 1) and (acc = 1)) lastocc_long = 3714/7429.
+IF ((shortlong = 2) and (lastocc = 2) and (acc = 1)) lastocc_long = -3715/7429.
+
+IF ((shortlong = 2) and (ca_trial = 0) and (acc = 1)) ca_long = -3624/8502.
+IF ((shortlong = 2) and (ca_trial = 1) and (acc = 1)) ca_long = 4878/8502.
+
+
+temp.
+sel if ((shortlong = 2) and (acc = 1)).
+desc hilo_long lastocc_long ca_long.
+
+
+*(1) Is there longterm CL.
+
+temp.
+sel if ((shortlong = 2) and (acc = 1) and (hilo < 3) and (ca_trial < 2)).
+mixed RT WITH hilo_long
+  /fixed hilo_long
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+*(2) Is there long distance episodic retrieval of the last occurrence - just to check.
+
+temp.
+sel if ((shortlong = 2) and (acc = 1) and (hilo < 3) and (ca_trial < 2)).
+mixed RT WITH hilo_long lastocc_long
+  /fixed hilo_long lastocc_long
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+*(3) Is longterm CL dependent on CA.
+
+temp.
+sel if ((shortlong = 2) and (acc = 1) and (hilo < 3) and (ca_trial < 2)).
+mixed RT WITH hilo_long ca_long
+  /fixed hilo_long ca_long hilo_long*ca_long
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+temp.
+sel if ((shortlong = 2) and (acc = 1) and (hilo < 3) and (ca_trial = 1)).
+mixed RT WITH hilo_long
+  /fixed hilo_long
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+temp.
+sel if ((shortlong = 2) and (acc = 1) and (hilo < 3) and (ca_trial = 0)).
+mixed RT WITH hilo_long
+  /fixed hilo_long
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+
+
+*Analysen short distance.
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial < 2)).
+freq hilo lastocc ca_trial.
+
+* hilo hi (1) = 29915, lo (2) = 12743, lastocc (1=same resp) = 20614 (2=diff resp) = 20699, ca_trial (0 = falsch) 24543 (1 = korrekt) 18115.
+* hilo hi (1) = 28935, lo (2) = 12378, lastocc (1=same resp) = 20614 (2=diff resp) = 20699, ca_trial (0 = falsch) 23717 (1 = korrekt) 17596
+
+compute hilo_short = 9.
+compute lastocc_short = 9.
+compute ca_short = 9.
+
+missing values hilo_short lastocc_short ca_short (9).
+
+IF ((shortlong = 1) and (hilo = 1) and (acc = 1)) hilo_short = 12378/41313.
+IF ((shortlong = 1) and (hilo = 2) and (acc = 1)) hilo_short = -28935/41313.
+
+IF ((shortlong = 1) and (lastocc = 1) and (acc = 1)) lastocc_short = 20699/41313.
+IF ((shortlong = 1) and (lastocc = 2) and (acc = 1)) lastocc_short = -20614/41313.
+
+IF ((shortlong = 1) and (ca_trial = 0) and (acc = 1)) ca_short = -17596/41313.
+IF ((shortlong = 1) and (ca_trial = 1) and (acc = 1)) ca_short = 23717/41313.
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial < 2)).
+desc hilo_short lastocc_short ca_short.
+
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial < 2)).
+mixed RT WITH hilo_short 
+  /fixed hilo_short 
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial < 2)).
+mixed RT WITH hilo_short lastocc_short
+  /fixed hilo_short lastocc_short
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial < 2)).
+mixed RT WITH hilo_short lastocc_short ca_short
+  /fixed hilo_short lastocc_short ca_short hilo_short*ca_short
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+temp.
+sel if ((shortlong = 1) and (acc = 1) and (lastocc < 3) and (hilo <3) and (ca_trial = 1)).
+mixed RT WITH hilo_short lastocc_short
+  /fixed hilo_short lastocc_short
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+temp.
+sel if ((shortlong = 1) and (acc = 0) and (lastocc < 3) and (hilo <3) and (ca_trial = 0)).
+mixed RT WITH hilo_short lastocc_short
+  /fixed hilo_short lastocc_short
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(subject) covtype(un).
+
+
+
+
