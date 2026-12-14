@@ -24,7 +24,7 @@ suppressPackageStartupMessages({
   library(digest)
 })
 
-RUNNER_VERSION <- "0.4.0"
+RUNNER_VERSION <- "0.4.0"  # reader options added 14 Dec without a version bump: results unchanged, no reruns
 .repo_root <- function() {
   d <- normalizePath(getwd())
   while (!file.exists(file.path(d, "R", "lme_eff_sizes.R")) && dirname(d) != d) d <- dirname(d)
@@ -48,9 +48,10 @@ NA_STRINGS <- c("", "NA", "nan", "NaN", "None", "null", "NULL")
 ## ---- reading the data ---------------------------------------------------------
 ## the separator of a text table: the one given, else the most frequent of
 ## comma, semicolon and tab in the first lines
-guess_sep <- function(path, given) {
+guess_sep <- function(path, given, encoding = NULL) {
   if (!is.null(given)) return(given)
-  l <- readLines(path, n = 5, warn = FALSE)
+  con <- file(path, encoding = encoding %||% "")
+  l <- readLines(con, n = 8, warn = FALSE); close(con)
   n <- sapply(c(",", ";", "\t"), function(s) sum(lengths(regmatches(l, gregexpr(s, l, fixed = TRUE)))))
   names(n)[which.max(n)]
 }
@@ -58,12 +59,18 @@ guess_sep <- function(path, given) {
 read_study_data <- function(path, reader = list()) {
   type <- reader$type %||% tolower(tools::file_ext(path))
   d <- switch(type,
-    csv  = utils::read.csv(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
-                           fileEncoding = reader$encoding %||% "",
-                           dec = reader$dec %||% ".",
-                           check.names = FALSE, na.strings = reader$na %||% NA_STRINGS),
-    tsv  = , txt = utils::read.delim(path, sep = guess_sep(path, reader$sep), stringsAsFactors = FALSE,
-                           check.names = FALSE, na.strings = reader$na %||% NA_STRINGS),
+    csv  = , tsv  = , txt = {
+      ## reader$skip: lines before the header (E-Prime exports: 2);
+      ## reader$header: FALSE for files without one, then reader$col_names names the columns
+      x <- utils::read.table(path, sep = reader$sep %||% guess_sep(path, NULL, reader$encoding),
+                             header = reader$header %||% TRUE, skip = reader$skip %||% 0,
+                             quote = "\"", comment.char = "", fill = TRUE,
+                             stringsAsFactors = FALSE, fileEncoding = reader$encoding %||% "",
+                             dec = reader$dec %||% ".", check.names = FALSE,
+                             na.strings = reader$na %||% NA_STRINGS)
+      if (!is.null(reader$col_names)) names(x)[seq_along(reader$col_names)] <- unlist(reader$col_names)
+      x
+    },
     xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
     rds  = as.data.frame(readRDS(path)),

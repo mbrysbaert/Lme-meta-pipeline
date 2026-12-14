@@ -45,8 +45,19 @@ describe <- function(p, label) {
     } else if (ext == "pdf" || kind == "pdf") {
       cat(head(system2("pdftotext", c("-layout", shQuote(p), "-"), stdout = TRUE), 400), sep = "\n")
     } else {
-      cat("First lines (raw):\n")
-      cat(head(readLines(p, n = 15, warn = FALSE, encoding = "UTF-8"), 15), sep = "\n")
+      b <- readBin(p, "raw", 2)
+      enc <- if (length(b) == 2 && b[1] == as.raw(0xff) && b[2] == as.raw(0xfe)) "UTF-16LE" else "UTF-8"
+      con <- file(p, encoding = enc); L <- readLines(con, n = 200, warn = FALSE); close(con)
+      cat("Encoding:", enc, "\nFirst lines (raw):\n"); cat(substr(head(L, 6), 1, 300), sep = "\n")
+      # the header is the first line with many separators (E-Prime exports start with two other lines)
+      sep <- if (sum(grepl("\t", L)) > sum(grepl(",", L))) "\t" else ","
+      k <- which(lengths(regmatches(L, gregexpr(sep, L))) >= 5)[1]
+      if (!is.na(k)) {
+        cat("\nHeader on line", k, "; separator", if (sep == "\t") "tab" else "comma", "\n")
+        d <- utils::read.table(p, sep = sep, header = TRUE, skip = k - 1, fileEncoding = enc, quote = "\"",
+                               comment.char = "", fill = TRUE, check.names = FALSE, nrows = 20000)
+        show_table(d)
+      }
     }
   }, silent = TRUE)
   if (inherits(res, "try-error")) cat("ERROR:", conditionMessage(attr(res, "condition")), "\n")
