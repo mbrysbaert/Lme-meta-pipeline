@@ -1,0 +1,35 @@
+# Global priming of hierarchical (Navon) patterns at SOA 40 ms,
+# single task (priming only).
+# Correct-response RTs as filtered by the authors.
+id: joc411_global40_single
+paper:
+  doi: 10.5334/joc.411
+  journal: Journal of Cognition
+  title: "In Search of an Integrative Method to Study Unconscious Processing: An Application of Bayesian and General Recognition Theory Models to the Processing of Hierarchical Patterns in the Absence of Awareness"
+experiment: 'global SOA 40 (single task)'
+data:
+  file: data/data_single_global_soa40.csv
+  url: https://osf.io/download/4ujs9/
+  reader: {type: csv}
+  derive: []
+  filter: "!is.na(RT)"
+columns:
+  participant: subject
+  item: null
+  dv: RT
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: condition, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: priming effect (slower responses for incongruent prime-target pairs)}
+exclusions: {standard: false}
+authors_exclusions: errors and RT outliers (2 SD per participant) removed by the authors; these are their filtered trials
+reported:
+  model: Bayesian correction of the Greenwald regression (priming against awareness)
+  statistic: see paper
+  p: null
+  n: null
+notes: "condition is 0/1 in the authors' file; 1 is taken as incongruent (check: C3 should be positive where priming is found). RTs are already filtered by the authors, so the standard rule is not applied again."
