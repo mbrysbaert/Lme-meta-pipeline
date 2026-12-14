@@ -1,0 +1,154 @@
+
+==== data_filtered.rds
+29400 rows x 73 columns
+  id                             factor         35 distinct: 25, 46, 34, 30, 43, 15
+  condi_ABCD                     character      33 distinct: BCAB, CCAC, CCBA, BDBA, BDBB, BCAA
+  condiID                        integer        33 distinct: 1, 14, 15, 9, 10, 0
+  structure                      character       4 distinct: B, D, C, A
+  condition                      character       3 distinct: new, intact, disrupted
+  blockID                        numeric        10 distinct: 1, 2, 3, 4, 5, 6
+  trialID                        integer        12 distinct: 1, 2, 3, 4, 5, 6
+  wordID                         numeric         7 distinct: 1, 2, 3, 4, 5, 6
+  wordsWm                        character    1192 distinct: soccer, wool, advice, past, sign, taxi
+  mem                            character       2 distinct: WM, LTM
+  mem_update                     character       3 distinct: WM, LTM, LTM_NR
+  expPart                        character       1 distinct: Experiment
+  ltmPosition                    character       5 distinct: 0, 3,4, 4,5, 1,2, 6,7
+  correct                        character    1192 distinct: soccer, wool, advice, past, sign, taxi
+  response                       character    2390 distinct: soccer, past, sheet, dog, win, bag
+  acc                            logical         2 distinct: TRUE, FALSE
+  rt                             integer      6618 distinct: 11104, 4302, 1447, 1549, 1516, 926
+  distance_wm                    numeric        10 distinct: 0, 4, 6, 2, 3, 5
+  strict_recall                  numeric         2 distinct: 1, 0
+  mem_recall                     character       2 distinct: WM, LTM
+  free_recall                    numeric         2 distinct: 1, 0
+  free_dist_true                 numeric         1 distinct: 0
+  ltm_trial_lure                 numeric         2 distinct: 0, 1
+  wm_trial_lure                  numeric         2 distinct: 0, 1
+  ltm_lure                       numeric         2 distinct: 0, 1
+  intrusion                      numeric         2 distinct: 0, 1
+  omission                       numeric         2 distinct: 0, 1
+  LtmWords                       list           35 distinct: c("road", "date", "sample", "wisdom", "dad", "Avenue", "seed", "grant", "rugby",
+  ltm1                           character      34 distinct: road, square, sector, dozen, drama, talent
+  ltm2                           character      34 distinct: lip, pair, wake, stand, event, report
+  ltm3                           character      35 distinct: date, end, soccer, oil, mass, sons
+  ltm4                           character      35 distinct: prey, tower, mum, wool, claim, knife
+  ltm5                           character      34 distinct: sample, sake, wire, power, crack, waves
+  ltm6                           character      34 distinct: bridge, trust, copy, rain, wives, flat
+  ltm7                           character      34 distinct: wisdom, enemy, museum, host, praise, margin
+  ltm8                           character      35 distinct: poll, lip, coach, notice, actor, corn
+  ltm9                           character      35 distinct: dad, watch, knee, goal, year, ages
+  ltm10                          character      35 distinct: nest, law, margin, lack, ring, asset
+  ltm11                          character      34 distinct: Avenue, ages, self, bond, mud, sound
+  ltm12                          character      34 distinct: shower, symbol, tiles, sense, goal, summit
+  ltm13                          character      35 distinct: seed, type, clash, server, rank, role
+  ltm14                          character      34 distinct: row, score, ace, cancer, tube, pole
+  ltm15                          character      35 distinct: grant, bond, act, aspect, cream, mist
+  ltm16                          character      35 distinct: pace, error, county, moon, poem, target
+  ltm17                          character      35 distinct: rugby, remedy, entry, misery, room, ward
+  ltm18                          character      35 distinct: output, neck, virus, worker, humour, speed
+  ltm19                          character      35 distinct: unix, sister, base, menu, age, input
+  ltm20                          character      35 distinct: spread, decade, pence, spring, stake, grant
+  ltm21                          character      35 distinct: flood, uncle, writer, rose, mayor, value
+  ltm22                          character      35 distinct: raid, lake, senate, strip, string, tank
+  ltm23                          character      35 distinct: spring, plan, beans, try, fabric, table
+  ltm24                          character      35 distinct: square, phrase, dog, remedy, Pope, shift
+  ltm25                          character      35 distinct: clinic, clerk, table, room, weapon, run
+  ltm26                          character      34 distinct: wives, deputy, Pope, change, fault, desire
+  ltm27                          character      34 distinct: squad, hill, deck, inside, worth, toy
+  ltm28                          character      34 distinct: kid, living, coup, poll, book, party
+  ltm29                          character      35 distinct: try, tunnel, need, pencil, branch, minute
+  ltm30                          character      35 distinct: local, spot, mine, bird, post, gold
+  ltm31                          character      34 distinct: policy, war, task, forest, path, packet
+  ltm32                          character      34 distinct: sheet, breath, jury, left, police, member
+  ltm33                          character      35 distinct: field, love, degree, wind, sign, origin
+  ltm34                          character      35 distinct: move, shit, past, asset, pity, shock
+  ltm35                          character      33 distinct: bay, sums, bowl, item, step, button
+  ltm36                          character      35 distinct: turn, gun, liver, tip, mail, ball
+  ltm37                          character      35 distinct: peace, rose, priest, chief, minute, breath
+  ltm38                          character      34 distinct: wish, ghost, skin, stream, policy, fate
+  ltm39                          character      34 distinct: driver, touch, mail, option, ladder, humour
+  ltm40                          character      34 distinct: basket, summer, plain, vision, ace, paper
+  rememb_ltm                     list           35 distinct: list("road", "lip", "date", "prey", "sample", "bridge", "wisdom", "poll", "dad",
+  position                       numeric         5 distinct: 0, 3, 4, 1, 6
+  LAG                            character      11 distinct: 0, -2, -1, +1, +2, +3
+  Pro_retro                      character       4 distinct: wm, retroactive, ltm, proactive
+  filter_check                   logical         1 distinct: TRUE
+First rows:
+  id condi_ABCD condiID structure condition blockID trialID wordID wordsWm mem
+1 25       BCAB       1         B       new       1       1      1  soccer  WM
+2 25       BCAB       1         B       new       1       1      2    wool  WM
+3 25       BCAB       1         B       new       1       1      3  advice  WM
+4 25       BCAB       1         B       new       1       1      4    past  WM
+5 25       BCAB       1         B       new       1       1      5    sign  WM
+6 25       BCAB       1         B       new       1       1      6    taxi  WM
+  mem_update    expPart ltmPosition correct response   acc    rt distance_wm
+1         WM Experiment           0  soccer   soccer  TRUE 11104           0
+2         WM Experiment           0    wool     past FALSE  4302           4
+3         WM Experiment           0  advice    sheet FALSE  1447           6
+4         WM Experiment           0    past      dog FALSE  1549           4
+5         WM Experiment           0    sign      win FALSE  1516           2
+6         WM Experiment           0    taxi      bag FALSE   926           3
+  strict_recall mem_recall free_recall free_dist_true ltm_trial_lure
+1             1         WM           1              0              0
+2             0         WM           0              0              0
+3             0        LTM           0              0              0
+4             0         WM           1              0              0
+5             0         WM           0              0              0
+6             0         WM           0              0              0
+  wm_trial_lure ltm_lure intrusion omission
+1             0        0         0        0
+2             0        0         1        0
+3             0        1         0        0
+4             1        0         0        0
+5             0        0         1        0
+6             0        0         1        0
+                                                                                                                                                                                                                                                                     LtmWords
+1 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+2 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+3 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+4 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+5 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+6 road, date, sample, wisdom, dad, Avenue, seed, grant, rugby, unix, flood, spring, clinic, squad, try, policy, field, bay, peace, driver, lip, prey, bridge, poll, nest, shower, row, pace, output, spread, raid, square, wives, kid, local, sheet, move, turn, wish, basket
+  ltm1 ltm2 ltm3 ltm4   ltm5   ltm6   ltm7 ltm8 ltm9 ltm10  ltm11  ltm12 ltm13
+1 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+2 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+3 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+4 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+5 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+6 road  lip date prey sample bridge wisdom poll  dad  nest Avenue shower  seed
+  ltm14 ltm15 ltm16 ltm17  ltm18 ltm19  ltm20 ltm21 ltm22  ltm23  ltm24  ltm25
+1   row grant  pace rugby output  unix spread flood  raid spring square clinic
+2   row grant  pace rugby output  unix spread flood  raid spring square clinic
+3   row grant  pace rugby output  unix spread flood  raid spring square clinic
+4   row grant  pace rugby output  unix spread flood  raid spring square clinic
+5   row grant  pace rugby output  unix spread flood  raid spring square clinic
+6   row grant  pace rugby output  unix spread flood  raid spring square clinic
+  ltm26 ltm27 ltm28 ltm29 ltm30  ltm31 ltm32 ltm33 ltm34 ltm35 ltm36 ltm37
+1 wives squad   kid   try local policy sheet field  move   bay  turn peace
+2 wives squad   kid   try local policy sheet field  move   bay  turn peace
+3 wives squad   kid   try local policy sheet field  move   bay  turn peace
+4 wives squad   kid   try local policy sheet field  move   bay  turn peace
+5 wives squad   kid   try local policy sheet field  move   bay  turn peace
+6 wives squad   kid   try local policy sheet field  move   bay  turn peace
+  ltm38  ltm39  ltm40
+1  wish driver basket
+2  wish driver basket
+3  wish driver basket
+4  wish driver basket
+5  wish driver basket
+6  wish driver basket
+                                                                                                                                                                                                                                          rememb_ltm
+1 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+2 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+3 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+4 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+5 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+6 road, lip, date, prey, sample, bridge, wisdom, poll, dad, nest, Avenue, shower, seed, row, grant, pace, rugby, output, unix, spread, spring, square, clinic, wives, squad, kid, policy, sheet, field, move, bay, turn, peace, wish, driver, basket
+  position LAG Pro_retro filter_check
+1        0   0        wm         TRUE
+2        0   0        wm         TRUE
+3        0   0        wm         TRUE
+4        0   0        wm         TRUE
+5        0   0        wm         TRUE
+6        0   0        wm         TRUE
