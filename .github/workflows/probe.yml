@@ -60,7 +60,7 @@ jobs:
           )
             echo "resolved to $URL"
           fi
-          curl -sL --retry 2 --max-time 300 -o probe_tmp/file "$URL"
+          curl -sL --retry 2 --max-time 300 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" -o probe_tmp/file "$URL"
           timeout 600 Rscript scripts/probe.R probe_tmp/file "$MEMBER" > "data/stage2/probe/$NAME.txt" 2>&1 || true
           head -c 60000 "data/stage2/probe/$NAME.txt" > tmp && mv tmp "data/stage2/probe/$NAME.txt"
       - name: Commit
