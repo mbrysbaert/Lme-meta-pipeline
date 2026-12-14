@@ -1,0 +1,37 @@
+{
+  "id": "joc433_e1",
+  "cache_key": "7412b8c3fd7dc1c475df686b6452b0e8c2ef6582f421ec9d9b420d140de641bb",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 12:03",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "1f0547de63f9b7efbca26bdfa6cf19a62a425f0fa0a599157b66745308256027",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 8800,
+    "participants_in": 110,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9661,
+    "error_trials": 298,
+    "rt_outside_range": 0,
+    "rows_out": 8075,
+    "participants_out": 110
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Contingency * Awareness + (1 | participant) + (1 | item)",
+      "fallback_step": 7,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": ["Contingency", "Awareness"],
+  "within_items": ["Contingency", "Awareness"],
+  "n_rows": 10
+}
