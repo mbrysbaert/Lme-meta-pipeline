@@ -1,0 +1,35 @@
+# Serial recall of chunkable or non-chunkable sequences in simple or complex
+# span tasks (four conditions, 1-4 in the file); outcome: sequence recalled in
+# correct order.
+id: joc31_e1
+paper:
+  doi: 10.5334/joc.31
+  journal: Journal of Cognition
+  title: Simple and Complex Working Memory Tasks Allow Similar Benefits of Information Compression
+experiment: 1
+data:
+  file: data/dataCompiled.csv
+  url: https://zenodo.org/api/records/1216986/files/dataCompiled.csv/content
+  reader: {type: csv}
+  derive: []
+  filter: "Condition %in% 1:4 & !is.na(correctOrder)"
+columns:
+  participant: name
+  item: null
+  dv: correctOrder
+  accuracy: null
+dv_type: accuracy
+factors:
+  # four conditions (task x material); sum coding, effect size is R2
+  - {name: Condition, column: Condition, levels: ['1', '2', '3', '4']}
+covariates: []
+focal:
+  - {term: Condition, type: main, predicted: higher span only in the condition combining a simple span task with chunkable items, family: chunking benefit in span tasks, variant: method}
+exclusions: {standard: true}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "The file codes the four conditions 1-4 without labels, so the 2 x 2 structure cannot be separated; Condition is analysed as one four-level factor (R2)."

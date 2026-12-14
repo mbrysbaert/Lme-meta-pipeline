@@ -1,0 +1,36 @@
+# Investment game: fictional study time invested for a first exam, with or
+# without the possibility of a resit, under three levels of depreciation.
+id: joc40_e1
+paper:
+  doi: 10.5334/joc.40
+  journal: Journal of Cognition
+  title: Controlling the Resit Effect by Means of Investment Depreciation
+experiment: 1
+data:
+  file: data/depreciation.csv
+  url: https://osf.io/download/m2wjy/
+  reader: {type: csv}
+  derive: []
+  filter: "!is.na(rt1) & resit_possib %in% c(0, 1)"
+columns:
+  participant: Subject
+  item: null
+  dv: rt1
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Resit, column: resit_possib, levels: ['1', '0']}
+  - {name: Depreciation, column: depreciation, levels: ['1', '0.5', '0']}
+covariates: []
+focal:
+  - {term: Resit, type: main, predicted: lower investment for the first exam when a resit is possible (resit effect), family: resit effect, variant: none}
+  - {term: 'Resit:Depreciation', type: interaction, predicted: depreciation reduces the resit effect}
+exclusions: {standard: false}
+authors_exclusions: outlier exclusion as in the paper is not applied
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "rt1 is taken as the investment (study time, in game units) for the first exam opportunity; check against the paper's codebook if results look odd."

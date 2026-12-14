@@ -37,6 +37,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
 | joc.422, 432, 438 | E5-request-form | PsychArchives: each file only through a download-request form (intended use emailed to the contributor); not automated, not requested (user decision 14 Dec) |
 | joc.22 (2018) | E9-not-categorical | focal analysis is a stepwise regression on continuous magnitude ratios |
+| joc.35 (2018) | E9-not-categorical | focal moderator is depressive symptoms as a continuous score (task x CES-D) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
