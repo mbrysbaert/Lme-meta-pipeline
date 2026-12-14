@@ -1,0 +1,38 @@
+# Experiment 1, ear (location) cues: voice-cueing task switching. Switch cost and its
+# reduction with preparation (cue-stimulus interval, CSI), on RT.
+id: joc412_e1_ear_rt
+paper:
+  doi: 10.5334/joc.412
+  journal: Journal of Cognition
+  title: Preparatory Switches of Auditory Spatial and Non-Spatial Attention Among Simultaneous Voices
+experiment: '1 (ear session)'
+data:
+  file: data/Experiment1.zip
+  url: https://osf.io/download/qduze/
+  reader: {type: zip, member: 'Exp1_EarSelectRawData\.txt$', member_type: txt, sep: "\t", skip: 2, encoding: UTF-16}
+  derive: []
+  filter: "Procedure == 'mainproc' & switch %in% c('rep', 'sw') & PreviousTrAcc == 'Use'"
+columns:
+  participant: Subject
+  item: null
+  dv: StimulusDisplay.RT
+  accuracy: StimulusDisplay.ACC
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Switch, column: switch, levels: [rep, sw]}
+  - {name: CSI, column: CSIx, levels: [1350, 750, 0]}
+covariates: []
+focal:
+  - {term: Switch, type: main, predicted: switch cost (slower and less accurate on switch trials)}
+  - {term: CSI, type: main, predicted: better performance with longer preparation}
+  - {term: 'Switch:CSI', type: interaction, predicted: smaller switch cost with longer CSI (RISC effect)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: trials after an error (PreviousTrAcc != 'Use') and the first trial of a block are not analysed (kept in the filter, as in task-switching practice)
+reported:
+  model: repeated-measures ANOVA on participant means
+  statistic: see paper
+  p: null
+  n: null
+notes: "E-Prime merged export (UTF-16, two lines before the header). Accuracy for the participant rule is computed over the analysed trials."
