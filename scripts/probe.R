@@ -1,0 +1,64 @@
+# Describe a downloaded file (or members of a zip) as plain text.
+# Usage: Rscript scripts/probe.R <file> [member-regex]
+args <- commandArgs(TRUE)
+path <- args[1]
+member <- if (length(args) > 1) args[2] else ""
+
+sniff <- function(p) {
+  b <- readBin(p, "raw", 8)
+  if (length(b) >= 2 && b[1] == as.raw(0x50) && b[2] == as.raw(0x4b)) return("zip")
+  if (length(b) >= 2 && b[1] == as.raw(0x1f) && b[2] == as.raw(0x8b)) return("gzip")  # .rds
+  if (length(b) >= 4 && rawToChar(b[1:4]) == "%PDF") return("pdf")
+  if (length(b) >= 4 && rawToChar(b[1:4]) %in% c("$FL2", "$FL3")) return("sav")
+  "other"
+}
+
+show_table <- function(d) {
+  cat(nrow(d), "rows x", ncol(d), "columns\n")
+  for (nm in names(d)) {
+    v <- d[[nm]]
+    u <- unique(v[!is.na(v)])
+    cat(sprintf("  %-30s %-10s %6d distinct: %s\n", nm, class(v)[1], length(u),
+                substr(paste(head(u, 6), collapse = ", "), 1, 80)))
+  }
+  cat("First rows:\n"); print(utils::head(d, 6))
+}
+
+describe <- function(p, label) {
+  cat("\n==== ", label, "\n", sep = "")
+  ext <- tolower(tools::file_ext(label))
+  kind <- sniff(p)
+  res <- try({
+    if (ext %in% c("rds") || (kind == "gzip" && ext == "")) {
+      o <- readRDS(p)
+      if (is.data.frame(o)) show_table(o) else str(o, max.level = 2, list.len = 40)
+    } else if (ext %in% c("rdata", "rda")) {
+      e <- new.env(); nms <- load(p, envir = e)
+      for (n in nms) { cat("-- object", n, "\n"); o <- e[[n]]
+        if (is.data.frame(o)) show_table(o) else str(o, max.level = 2, list.len = 40) }
+    } else if (ext %in% c("xlsx", "xls")) {
+      for (s in readxl::excel_sheets(p)) { cat("-- sheet", s, "\n"); show_table(as.data.frame(readxl::read_excel(p, sheet = s))) }
+    } else if (ext == "sav" || kind == "sav") {
+      show_table(as.data.frame(haven::read_sav(p)))
+    } else if (ext %in% c("docx", "doc", "odt", "rtf")) {
+      cat(system2("pandoc", c(shQuote(p), "-t", "plain"), stdout = TRUE), sep = "\n")
+    } else if (ext == "pdf" || kind == "pdf") {
+      cat(head(system2("pdftotext", c("-layout", shQuote(p), "-"), stdout = TRUE), 400), sep = "\n")
+    } else {
+      cat("First lines (raw):\n")
+      cat(head(readLines(p, n = 15, warn = FALSE, encoding = "UTF-8"), 15), sep = "\n")
+    }
+  }, silent = TRUE)
+  if (inherits(res, "try-error")) cat("ERROR:", conditionMessage(attr(res, "condition")), "\n")
+}
+
+if (sniff(path) == "zip") {
+  all <- utils::unzip(path, list = TRUE)$Name
+  cat("Zip with", length(all), "members\n")
+  sel <- if (nzchar(member)) grep(member, all, value = TRUE) else character(0)
+  if (!length(sel)) { cat(head(all, 300), sep = "\n"); quit(save = "no") }
+  dir.create(td <- tempfile())
+  for (m in head(sel, 12)) { utils::unzip(path, m, exdir = td); describe(file.path(td, m), m) }
+} else {
+  describe(path, if (nzchar(member)) member else basename(path))
+}

@@ -1,0 +1,67 @@
+name: Probe a data file
+
+# Downloads one file (optionally one member of a zip) and writes a plain
+# description of it to data/stage2/probe/<name>.txt: for tables the columns
+# and first rows, for .rds/.RData str(), for .docx/.pdf the text. Used to read
+# files that the inventory could not summarise (R objects, codebooks).
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Download address, or osf:<guid>:<path> (e.g. osf:u9368:/Data/E3.zip) to look the file up
+        required: true
+      member:
+        description: Regular expression for the zip member(s) to describe (empty = the file itself)
+        default: ""
+      name:
+        description: Name of the output file (e.g. joc464_e3_rds)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: sudo apt-get install -y -q pandoc poppler-utils >/dev/null
+      - run: Rscript -e 'install.packages(c("readxl","haven"))'
+      - name: Probe
+        env:
+          URL: ${{ inputs.url }}
+          MEMBER: ${{ inputs.member }}
+          NAME: ${{ inputs.name }}
+        run: |
+          mkdir -p probe_tmp data/stage2/probe
+          if [[ "$URL" == osf:* ]]; then
+            pip install -q pandas
+            URL=$(python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from inventory_data import osf_list
+          _, guid, path = os.environ["URL"].split(":", 2)
+          tok = None
+          if "?view_only=" in guid:
+              guid, tok = guid.split("?view_only=")
+          for f in osf_list(guid, tok):
+              if f["path"] == path:
+                  print(f.get("wb") or f["url"]); break
+          PY
+          )
+            echo "resolved to $URL"
+          fi
+          curl -sL --retry 2 -o probe_tmp/file "$URL"
+          Rscript scripts/probe.R probe_tmp/file "$MEMBER" > "data/stage2/probe/$NAME.txt" 2>&1 || true
+          head -c 60000 "data/stage2/probe/$NAME.txt" > tmp && mv tmp "data/stage2/probe/$NAME.txt"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stage2/probe
+          git commit -q -m "Probe: ${{ inputs.name }}" || exit 0
+          git pull -q --rebase -X theirs && git push -q
