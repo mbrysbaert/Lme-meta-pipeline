@@ -7,8 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       year:
-        description: Publication year
+        description: Publication year(s), e.g. 2025, 2018-2024 or 2018-2024,2026
         default: "2025"
+      issns:
+        description: Only these journals (comma-separated ISSNs; empty = all four)
+        default: ""
 
 permissions:
   contents: write
@@ -16,7 +19,7 @@ permissions:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +28,7 @@ jobs:
       - name: Harvest records
         env:
           YEAR: ${{ inputs.year }}
+          ISSNS: ${{ inputs.issns }}
         run: python scripts/harvest_stage1.py
       - name: Commit
         if: always()
@@ -33,5 +37,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/stage1
           git commit -m "Stage 1 harvest ${{ inputs.year }}" || echo "nothing to commit"
-          git pull --rebase
-          git push
+          for k in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && break; sleep $((k*7)); done

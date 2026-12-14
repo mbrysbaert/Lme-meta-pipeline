@@ -21,13 +21,25 @@ import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
-YEAR = int(os.environ.get("YEAR", "2025"))
+def _years(spec):
+    """'2025', '2018-2024' or '2018-2024,2026'."""
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.strip().partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
+YEARS = _years(os.environ.get("YEAR", "2025"))
 JOURNALS = {
     "2365-7464": "Cognitive Research: Principles and Implications",
     "2514-4820": "Journal of Cognition",
     "2363-8761": "Journal of Numerical Cognition",
     "2470-2986": "Open Mind",
 }
+# ISSNS: limit the harvest to some journals (comma-separated ISSNs)
+if os.environ.get("ISSNS"):
+    JOURNALS = {k: v for k, v in JOURNALS.items() if k in os.environ["ISSNS"].split(",")}
 OUT = "data/stage1"
 UA = "lme-meta-pipeline/0.1 (https://github.com/mbrysbaert/lme-meta-pipeline; mailto:marc.brysbaert@ugent.be)"
 REPO_PAT = re.compile(
@@ -61,8 +73,12 @@ def get(url, accept=None, tries=2, max_time=120):
 
 
 def crossref_items(issn):
+    return [it for y in YEARS for it in crossref_items_year(issn, y)]
+
+
+def crossref_items_year(issn, year):
     items, cursor = [], "*"
-    filt = f"from-pub-date:{YEAR}-01-01,until-pub-date:{YEAR}-12-31,type:journal-article"
+    filt = f"from-pub-date:{year}-01-01,until-pub-date:{year}-12-31,type:journal-article"
     while True:
         url = (f"https://api.crossref.org/journals/{issn}/works?filter={filt}&rows=200"
                f"&cursor={urllib.parse.quote(cursor)}&mailto=marc.brysbaert@ugent.be")
