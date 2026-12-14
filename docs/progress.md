@@ -35,6 +35,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
 | joc.408 E1 | E7-unusable | between-group design, answer-option columns of the seven problems undocumented |
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
+| joc.422, 432, 438 | E5-request-form | PsychArchives: each file only through a download-request form (intended use emailed to the contributor); not automated, not requested (user decision 14 Dec) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
@@ -78,7 +79,7 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.420 RT: keep the standard model (all data sets analysed the same way); the difference from the
   paper (random intercepts only) is documented, not corrected.
 - joc.446 accuracy: report both the Gaussian and the glmer result.
-- PsychArchives (joc.422, 432, 438): the user will check whether the files can be downloaded by hand.
+- PsychArchives (joc.422, 432, 438): excluded as E5-request-form (data only through a per-file request form). Report this as its own category.
 
 ## Journal of Cognition pilot: summary (14 Dec 2026)
 
@@ -89,8 +90,8 @@ runner 0.4.0), 14 excluded, 5 open.
 - Excluded (14): E3 one response per participant (joc.408 E2-3); E5 data not openly shared (joc.441, 442);
   E6 aggregated data only (joc.417, 428, 461); E7 data not usable as shared (joc.408 E1, 414, 437, 449, 457);
   E9 focal effect not a categorical contrast (joc.427, 445, 453, 467). joc.448 E2-3 excluded, E1 analysed.
-- Open (5): joc.436 (data only in a 650 MB zip), joc.439 (trial regularity must be rebuilt with the
-  authors' prepare-data.R), joc.422, 432, 438 (PsychArchives: no file list through its API).
+- Resolved 14 Dec: joc.439 analysed (authors' condition code via data.prepare); joc.436 excluded (650 MB zip);
+  joc.422, 432, 438 excluded (E5-request-form). Final: 24 papers analysed, 18 excluded.
 
 **Against the papers.** Most focal effects match the papers in direction and significance. Two exceptions:
 joc.420 RT (Group x Type interaction p = .37 here; the paper used random intercepts only) and
