@@ -1,0 +1,33 @@
+# Experiment 3: estimated time to complete the path (ms) for movers depicted with different motion cues.
+id: joc404_e3
+paper:
+  doi: 10.5334/joc.404
+  journal: Journal of Cognition
+  title: "Are We Moving Too Fast?: Representation of Speed in Static Images"
+experiment: 3
+data:
+  file: data/longview_e3.csv
+  url: https://dataverse.nl/api/access/datafile/402683
+  reader: {type: csv}
+  derive: []
+  filter: "!is.na(`Time Estimates`)"
+columns:
+  participant: ParticipantID
+  item: Scenario
+  dv: Time Estimates
+  accuracy: null
+dv_type: continuous
+factors:
+  # more than two levels: sum coding, the term's effect size is R2
+  - {name: Cue, column: Condition, levels: [object only, motion lines, several motion lines, backfix, suppletion]}
+covariates: []
+focal:
+  - {term: Cue, type: main, predicted: motion cues differ in how fast the mover is judged; slowest or longest for object only}
+exclusions: {standard: true}
+authors_exclusions: see paper; the authors' trial file (Longview Data)
+reported:
+  model: mixed models (see paper)
+  statistic: see paper
+  p: null
+  n: null
+notes: "Experiment 3 labels the no-cue condition 'none' in one file and 'object only' in the trial file; the trial file is used."
