@@ -271,15 +271,15 @@ def main():
             if raw is None:
                 md.append(f"- skipped (size): `{f['path']}`")
                 continue
-            if raw.lstrip()[:15].lower() == b"<!doctype html" and f.get("wb"):
+            if raw.lstrip()[:14].lower() == b"<!doctype html" and f.get("wb"):
                 # OSF sent its sign-in page: fetch the bytes from the storage server instead
                 try:
                     raw2 = http(f["wb"], binary=True, max_bytes=MAX_FILE)
-                    if raw2 and raw2.lstrip()[:15].lower() != b"<!doctype html":
+                    if raw2 and raw2.lstrip()[:14].lower() != b"<!doctype html":
                         raw, f["url"] = raw2, f["wb"]
                 except Exception as e:  # noqa: BLE001
                     md.append(f"- storage-server download failed: `{f['path']}` ({str(e)[:100]})")
-            if raw.lstrip()[:15].lower() == b"<!doctype html":
+            if raw.lstrip()[:14].lower() == b"<!doctype html":
                 md.append(f"- sign-in page instead of the file: `{f['path']}`")
                 continue
             used += len(raw); ndl += 1
