@@ -77,6 +77,11 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 2. Main effects vs interactions, translated into the number of participants needed for adequate power.
 3. How often C4_100 can be computed and how it compares with the study's own C4.
 4. Distributions of the r values of C1-C4 for pairwise (one-df) comparisons: needs more data.
+5. Presentation rule: show effect sizes as r = sqrt(R2) on a linear axis (unsigned for terms with more
+   than one df), not R2 and not on a log scale: readers read squared values between 0 and 1 linearly,
+   and R2 on a log axis compresses twice.
+6. Trials per participant per cell for each effect (from the saved es_*.rds): main effects pool cells,
+   interactions do not, so interactions typically have fewer trials per cell (C4_100/C4 median 1.36 vs 0.94).
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 
