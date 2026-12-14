@@ -48,7 +48,7 @@ describe <- function(p, label) {
       cat(head(strsplit(x, "\n")[[1]], 800), sep = "\n")
     } else if (ext %in% c("doc", "odt", "rtf")) {
       cat(system2("timeout", c("120", "pandoc", shQuote(p), "-t", "plain"), stdout = TRUE), sep = "\n")
-    } else if (ext %in% c("sps", "r", "rmd", "qmd", "md", "py", "do", "sas", "m", "jasp", "syntax", "json", "xml")) {
+    } else if (ext %in% c("sps", "r", "rmd", "qmd", "md", "py", "do", "sas", "m", "jasp", "syntax", "json", "xml", "html")) {
       cat(head(readLines(p, warn = FALSE), 700), sep = "\n")   # code and notes: the text itself
     } else if (ext == "pdf" || kind == "pdf") {
       cat(head(system2("pdftotext", c("-layout", shQuote(p), "-"), stdout = TRUE), 400), sep = "\n")
