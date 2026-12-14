@@ -1,0 +1,41 @@
+# Long-term contingency learning: RTs to the first occurrence of each
+# distractor word in a block (shortlong == 2), high- vs low-contingency
+# colour-word pairings, and whether the participant was aware of that word's
+# contingency (ca_trial, from the post-test).
+id: joc433_e1
+paper:
+  doi: 10.5334/joc.433
+  journal: Journal of Cognition
+  title: Long-term Contingency Learning Depends on Contingency Awareness
+experiment: 1
+data:
+  file: data/tm2trials_ca.sav
+  url: "osf:q6eur?view_only=cbb5fd11f29742e29944245e3bfa3fcd:/tm2trials_ca.sav"
+  reader: {type: sav}
+  derive:
+    # as in the authors' analysen_prolific.sps: awareness of the word shown on the trial
+    - {name: ca_trial, expr: "sapply(seq_along(Word), function(i) { v <- paste0(Word[i], '_ca'); if (v %in% names(raw)) raw[[v]][i] else NA })"}
+  filter: "shortlong == 2 & hilo %in% c(1, 2) & ca_trial %in% c(0, 1)"
+columns:
+  participant: Subject
+  item: Word
+  dv: RT
+  accuracy: ACC
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Contingency, column: hilo, levels: ['1', '2']}     # 1 = high (frequent pairing), 2 = low
+  - {name: Awareness, column: ca_trial, levels: ['1', '0']}
+covariates: []
+focal:
+  - {term: Contingency, type: main, predicted: faster responses for high-contingency pairings on first occurrences (long-term contingency learning)}
+  - {term: 'Contingency:Awareness', type: interaction, predicted: long-term contingency learning only for words whose contingency the participant was aware of}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: blocks 1, 2 and 23 and XXXX trials coded as missing (hilo = 9) by the authors; RT outliers per participant (their RT column)
+reported:
+  model: SPSS MIXED, random intercepts for participants, centred contrasts
+  statistic: see paper
+  p: null
+  n: 110
+notes: "Coding taken from the authors' dataprep_prolific.sps and analysen_prolific.sps (data/stage2/probe/). The dependent variable is their cleaned RT column."
