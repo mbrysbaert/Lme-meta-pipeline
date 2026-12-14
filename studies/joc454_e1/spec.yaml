@@ -1,0 +1,36 @@
+# Experiment 1, behavioural part: word associations to cue words after a
+# global context that matches one meaning (target) or not (control);
+# outcome is whether the association is consistent with the context.
+# The pupil data (the paper's main measure) are not shared as trials.
+id: joc454_e1
+paper:
+  doi: 10.5334/joc.454
+  journal: Journal of Cognition
+  title: Pupil Size Tracks the Effects of Global Context and Semantic Ambiguity on Word-Meaning Processing
+experiment: 1
+data:
+  file: data/task_consistency_e1.csv
+  url: "https://osf.io/download/6839dcab4bb5a2c722d6a439/?view_only=608c40bd7a2b4418826c7bb789a8057a"
+  reader: {type: csv}
+  derive: []
+  filter: "condition %in% c('target', 'control')"
+columns:
+  participant: id
+  item: cue
+  dv: consistency
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Context, column: condition, levels: [control, target]}
+covariates: []
+focal:
+  - {term: Context, type: main, predicted: more context-consistent associations after a matching global context}
+exclusions: {standard: true}
+authors_exclusions: two participants who did not follow instructions (see paper; check whether they are in the file)
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: 23
+notes: "Behavioural outcome only; the pupil effects are not analysable from the shared files."

@@ -1,0 +1,40 @@
+# Experiment 1: object-based correspondence effect with tool-object pairs.
+# Correspondence between response side and the tool handle side, by semantic
+# Category (same vs different) and Action alignment (aligned vs misaligned).
+id: joc435_e1_acc
+paper:
+  doi: 10.5334/joc.435
+  journal: Journal of Cognition
+  title: "Location Coding of Tool-Object Pairs Based on Perceptual Grouping: Evidence from Object-Based Correspondence Effect"
+experiment: 1
+data:
+  file: data/exp1_exp2_raw.xlsx
+  url: "osf:x75qh?view_only=d8e2aee2c90c4cd5877b98521ee575b6:/1 Exp1_Exp2_22+22ss raw - share.xlsx"
+  reader: {type: xlsx}
+  derive: []
+  filter: "Experiment == 1"
+columns:
+  participant: Subject
+  item: stimulus
+  dv: TargetRT.ACC
+  accuracy: TargetRT.ACC
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Correspondence, column: Correspondence, levels: ['2', '1']}
+  - {name: Category, column: Category, levels: [different, same]}
+  - {name: Action, column: Action, levels: [misaligned, aligned]}
+covariates: []
+focal:
+  - {term: Correspondence, type: main, predicted: better performance when response side corresponds to the handle side}
+  - {term: 'Correspondence:Category', type: interaction, predicted: correspondence effect only for semantically related pairs}
+  - {term: 'Correspondence:Action', type: interaction, predicted: correspondence effect depends on tool-object alignment}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: repeated-measures ANOVA (Experiment between participants)
+  statistic: see paper
+  p: null
+  n: 22
+notes: "Correspondence is coded 1/2 in the file; 1 is taken as corresponding (check: the main effect should favour it). The paper's four-way design is reduced to two-way terms with Correspondence."

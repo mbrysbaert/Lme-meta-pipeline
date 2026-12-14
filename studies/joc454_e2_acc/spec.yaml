@@ -1,0 +1,38 @@
+# Experiment 2, behavioural part: semantic relatedness judgements to
+# cue-probe pairs after a context that matches the probed meaning or not,
+# for ambiguous and non-ambiguous cue words.
+id: joc454_e2_acc
+paper:
+  doi: 10.5334/joc.454
+  journal: Journal of Cognition
+  title: Pupil Size Tracks the Effects of Global Context and Semantic Ambiguity on Word-Meaning Processing
+experiment: 2
+data:
+  file: data/task_priming_acc_e2.csv
+  url: "https://osf.io/download/66bcc7a696f6221ac50b54cf/?view_only=608c40bd7a2b4418826c7bb789a8057a"
+  reader: {type: csv}
+  derive: []
+  filter: "condition %in% c('matched', 'unmatched') & type %in% c('ambiguous', 'non-ambiguous')"
+columns:
+  participant: id
+  item: cue
+  dv: accuracy
+  accuracy: accuracy
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Context, column: condition, levels: [unmatched, matched]}
+  - {name: Ambiguity, column: type, levels: [ambiguous, non-ambiguous]}
+covariates: []
+focal:
+  - {term: Context, type: main, predicted: faster and more accurate responses after a congruent context}
+  - {term: 'Context:Ambiguity', type: interaction, predicted: larger context effect for ambiguous words}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: mixed models
+  statistic: faster and more accurate responses in context-congruent conditions
+  p: null
+  n: 32
+notes: "Behavioural outcome only; the pupil effects are not analysable from the shared files."

@@ -1,0 +1,37 @@
+# Experiment 2 (native English speakers): word-pseudoword pairs of equal
+# intensity; the outcome is whether the word was judged louder. The paper's
+# main test (bias against chance) is not a categorical term; the categorical
+# hypothesized effect is the difference between L1 and L2 stimuli.
+id: joc445_e2
+paper:
+  doi: 10.5334/joc.445
+  journal: Journal of Cognition
+  title: "Listening to Foreign Languages: Pump Up the Volume!"
+experiment: 2
+data:
+  file: data/analyses_e2.csv
+  url: "https://osf.io/download/6560a112a7a48314c571446c/?view_only=944a361f59984c618109411ccdd55836"
+  reader: {type: csv, encoding: UTF-8}
+  derive:
+    - {name: word_louder, expr: "as.integer(response2 == 'Mot')"}
+  filter: "TypeEssai == 'Identique' & TypeSyl1 != TypeSyl2"
+columns:
+  participant: prolificID
+  item: stimuli_name
+  dv: word_louder
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Language, column: Languestim, levels: [FR, EN]}
+covariates: []
+focal:
+  - {term: Language, type: main, predicted: stronger word-louder illusion for native-language (L1) stimuli}
+exclusions: {standard: true}
+authors_exclusions: see paper; the authors' analysis file
+reported:
+  model: GLMM on counts of word-louder responses
+  statistic: see paper
+  p: null
+  n: null
+notes: "word_louder = the participant chose the word as louder (response2 == 'Mot'). StimGd holds which of the two sounds was the word; check against the authors' script that response2 == 'Mot' means 'the word was louder'."
