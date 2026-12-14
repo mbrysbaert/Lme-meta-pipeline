@@ -1,13 +1,100 @@
-Zip with 12 members
-[Content_Types].xml
-_rels/.rels
-word/document.xml
-word/_rels/document.xml.rels
-word/theme/theme1.xml
-word/settings.xml
-word/styles.xml
-word/webSettings.xml
-word/fontTable.xml
-docProps/core.xml
-docProps/app.xml
-docProps/custom.xml
+
+==== Codebook.docx
+Code-book for the data-files
+# Data of EXPERIMENT 1 - collected from college students from the University of Zurich
+# The data was collected in the lab by Jeffrey Patch as part of his master's thesis in 2017.
+
+# Data of EXPERIMENT 2 - collected from college students from the University of Porto
+# The data was collected online in the fall semester of 2023.
+
+# Data of EXPERIMENT 3 – collected from college students from the University of Porto
+# The data was collected online in the spring semester of 2024
+# *********************************************************************************
+EXPERIMENT 1
+# *********************************************************************************
+# Note: individual files were generated in matlab. We are providing the individual files here
+# columns (in order of appearance in the data-file). Note that the data-file does not have headings.
+
+# id = participant number (from 1 to 31)
+# session = 1 or 2 (participants completed 2 sessions)
+# test = 0 (practice trials), 1 = test trials
+# color1-color4 = colors presented in items 1 to 4 (numbered from 1 to 12)
+# shape1-shape4 = shapes presented in items 1 to 4 (numbered from 1 to 12)
+# cued1-cued3: items cued in positions 1, 2, and 3 of the refreshing sequences
+# refCount1-refCount4: refreshing status of each memory item at the moment of test
+# refStatus = refreshing status of the probe
+# targetPos = original position of the item tested (note however that the probe was presented centrally)
+# targetShape = what was the original shape of the item to-be-tested
+# targetColor = what was the original color of the item to-be-tested
+# probeColor = color of the probe stimulus (the probe was presented in the center of the screen)
+# probeShape = shape of the probe stimulus
+# matchColor = does the color of the probe match the one of the target?
+# matchShape = does the shape of the probe match the one of the target?
+# correctResponse = 1 if probe color and shape matches the target; 0, otherwse
+# response = response given by the participant
+# accuracy = response was correct or not
+# RT = reaction time in seconds
+# *********************************************************************************
+EXPERIMENT 2
+# *********************************************************************************
+# Note: the original files were in json format. We have unpacked the files and stored them in RDS which is a format suitable for the R framework. There were some lists in the file which makes it cumbersome to store in csv. If you need assistance reading the data-file, please contact the main author.
+Additionally, it is worth noting that the file contains information about each screen presented in the experiment. To filter the data, one should take only the lines in which the sender was “Recognition” (see R script with the analyses).
+# code book: 
+# sender: name of the component (screen/loop/sequence) in the experimenter builder
+# type of component: (canvas, form, sequence, loop)
+# sender_id : number of the component in the flow order
+# response: response recorded in this screen
+# response_action: which action was recorded to classify the occurance of a response
+# ended_on: separates the ways in which a component can end: It might have been because a response was recorded, or that the component was terminated by a timeout;
+# duration
+# time_run: when a component is presented
+# time_render: records the frame at which information is shown
+# time_show: (default column in lab.js; I could not find info of what it means)
+# time_end: when it ends. If a response was recorded, this reflects the time of the response as closely as possible (duration is computed from the difference between this and time_run or time_render, if available)
+# time_commit: when the data was saved to the data store
+# timestamp: contains the absolute time at which the data were recorded.
+# time_switch: (default column in lab.js; I could not find info of what it means)
+# trial: trial number in the experiment
+# refCondition: refreshing condition (0, 1, or 2)
+# currentShapes: list of shapes used in the current trial
+# currentColors list of colors used in the current trial
+# memShape1 to memShape4: shape of items 1 to 4 (in serial order)
+# memColor1 to memColor4: color of items 1 to 4 (in serial order)
+# memObj1 to memObj4: name of the color and shape in memory items 1 to 4
+# cue1 to cue3: position of items cued to be refreshed (numbers start with 0)
+# probeType: Match or Mismatch
+# matchFeature: Both (for match probes), Color or Shape
+# probedItem: position of the items that was probed (0 to 3, corresponding to items 1 to 3)
+# probedShape: shape of the probe (from 0 to 9)
+# probeColor: color of the probe (from 0 to 9)
+# input: serial input position
+# correctResponse: Match or Mismatch
+# correct: if the response was correct (1 = TRUE) or not (0 = FALSE)
+# follow_cue: rating of how well the participants followed the think-of cues
+# fast_cue: rating of their perception of the velocity of the cue (too slow to too fast)
+# help_cue: ratin gof how helpful the cue was perceived to be
+# *********************************************************************************
+EXPERIMENT 3
+# *********************************************************************************
+
+# code book: 
+# IDCode: anonymous code provided to each participant
+# session: session number (1, 2 or 3)
+# id: participant number assigned when reading the data-file
+# sender: name of the component (task screen/loop/sequence) in the experimenter builder
+# sender_id: number of the component in the flow order
+# response: response recorded in this screen
+# response_action: which action was recorded to classify the occurrence of a response
+# ended_on: separates the ways in which a component can end: It might have been because a response was recorded, or that the component was terminated by a timeout;
+# duration: duration of the component
+# trial: trial number in the experiment (from 0 to 179); first four are practice
+# refCondition: refreshing condition (0, 1, or 2)
+# memShape1 to memShape 4: number of the shape presented at locations 1 to 4 on the screen (top-left to bottom-left)
+# memColor1 to memColor4: number of the color presented at locations 1 to 4
+# cue1 to cue3: position cued across the sequence of three cues (1-3 indicates the cue serial order)
+# probedItem: from 0 to 3 - indicating items 1 to 4
+# cueType: which feature served as the cue
+# correctResponse: the response that would be considered correct for this test
+# correct: if the response given matches the correct response (TRUE or FALSE)
+# anomCode: anonymous code provided to participants (same as IDCode)
+
