@@ -1,0 +1,37 @@
+{
+  "id": "joc21_e3b",
+  "cache_key": "c7804e89a32582eec0e1ef294eab735bb1f47c98d4c97d4d6ef8e3e43759b6ed",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 20:26",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f06b175aeab10746e272d7300d5b231a5f0ba405a2a0319e825a69caa657cbef",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4608,
+    "participants_in": 24,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.8748,
+    "error_trials": 577,
+    "rt_outside_range": 54,
+    "rows_out": 3977,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Probe", "SOA", "Context"],
+  "within_items": [],
+  "n_rows": 10
+}
