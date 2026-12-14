@@ -69,6 +69,25 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
+## Journal of Cognition pilot: summary (14 Dec 2026)
+
+**Flow.** 55 JoC 2025 articles harvested; 42 passed stage 1 (empirical, cognitive, trial-level data link).
+At stage 2: 23 papers analysed (80 analyses of experiments/outcomes, all run without errors on
+runner 0.4.0), 14 excluded, 5 open.
+
+- Excluded (14): E3 one response per participant (joc.408 E2-3); E5 data not openly shared (joc.441, 442);
+  E6 aggregated data only (joc.417, 428, 461); E7 data not usable as shared (joc.408 E1, 414, 437, 449, 457);
+  E9 focal effect not a categorical contrast (joc.427, 445, 453, 467). joc.448 E2-3 excluded, E1 analysed.
+- Open (5): joc.436 (data only in a 650 MB zip), joc.439 (trial regularity must be rebuilt with the
+  authors' prepare-data.R), joc.422, 432, 438 (PsychArchives: no file list through its API).
+
+**Against the papers.** Most focal effects match the papers in direction and significance. Two exceptions:
+joc.420 RT (Group x Type interaction p = .37 here; the paper used random intercepts only) and
+joc.446 accuracy (Relatedness x Frequency: Gaussian and glmer disagree in sign). joc.411's 0/1
+condition coding was inferred from the data (condition 1 faster = congruent).
+
+Full table: results/summary.md (C3 and C4 for each focal effect, both analyses).
+
 ## Results so far, compared with the papers
 
 The full table (every focal effect, both analyses, N and retained accuracy)
