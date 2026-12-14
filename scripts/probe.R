@@ -42,7 +42,7 @@ describe <- function(p, label) {
       show_table(as.data.frame(haven::read_sav(p)))
     } else if (ext %in% c("docx", "doc", "odt", "rtf")) {
       cat(system2("pandoc", c(shQuote(p), "-t", "plain"), stdout = TRUE), sep = "\n")
-    } else if (ext %in% c("sps", "r", "rmd", "qmd", "md", "py", "do", "sas", "m", "jasp", "syntax")) {
+    } else if (ext %in% c("sps", "r", "rmd", "qmd", "md", "py", "do", "sas", "m", "jasp", "syntax", "json", "xml")) {
       cat(head(readLines(p, warn = FALSE), 700), sep = "\n")   # code and notes: the text itself
     } else if (ext == "pdf" || kind == "pdf") {
       cat(head(system2("pdftotext", c("-layout", shQuote(p), "-"), stdout = TRUE), 400), sep = "\n")
