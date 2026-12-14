@@ -71,6 +71,15 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
+### Meta-analysis questions (user, 14 Dec)
+1. Distributions of C1-C4 (R2; log scale needed, which can mislead casual readers: report medians and
+   also show r for pairwise comparisons on a linear scale).
+2. Main effects vs interactions, translated into the number of participants needed for adequate power.
+3. How often C4_100 can be computed and how it compares with the study's own C4.
+4. Distributions of the r values of C1-C4 for pairwise (one-df) comparisons: needs more data.
+First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
+then possibly a second journal for comparison.
+
 ### Decisions of 14 Dec (user)
 - joc.436: left out and documented (data only in a 650 MB zip).
 - Authors' condition-allocation code may be reused (runner option `data.prepare`: an R script in the
