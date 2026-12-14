@@ -1,0 +1,38 @@
+{
+  "id": "joc454_e2_acc",
+  "cache_key": "bc781c8e3eeb29793cdf3bf87c22dd0ed65b50a68c54730c091329bb548a10bc",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 11:53",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8059dd79737ee4809613bf4b88a9af4a5ee139aa13fe4d72b6a9cf2e2cd122f1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2048,
+    "participants_in": 32,
+    "rows_out": 2048,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Context * Ambiguity + (1 + re_Context_1 || item) + (1 + re_Context_1 + re_Ambiguity_1 + re_Context_x_Ambiguity_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Context * Ambiguity + (1 | item) + (1 + re_Context_1 + re_Context_x_Ambiguity_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Context", "Ambiguity"],
+  "within_items": "Context",
+  "n_rows": 20
+}
