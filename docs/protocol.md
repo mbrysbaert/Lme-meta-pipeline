@@ -102,7 +102,7 @@ Every experiment is prepared by the same rules, so that differences between effe
 
 **Exclusions**
 
-- One standard rule for all experiments. When accuracy is the outcome, no participants are excluded. When response time is the outcome, participants at or below chance + 10 points accuracy (60% for two-choice tasks) are excluded, computed over all trials of the task; error trials and response times below 200 ms or above 3000 ms are removed trial by trial; and the accuracy of the retained participants is recorded as a flag for the meta-analysis (rule settled 13 December 2026).
+- One standard rule for all experiments. When accuracy is the outcome, no participants are excluded. When response time is the outcome, participants at or below chance + 10 points accuracy (60% for two-choice tasks) are excluded, computed over all trials of the task; error trials and response times below 200 ms or above the upper limit are removed trial by trial, the upper limit being 3000 ms or 2.5 times the task's median correct RT, whichever is larger (fixed for fast tasks, relative for slow ones; settled 14 December 2026); and the accuracy of the retained participants is recorded as a flag for the meta-analysis (rule settled 13 December 2026).
 - The authors' own exclusions are recorded in the extraction but not applied. Where the shared data already lack the participants or trials the authors excluded, the data are analysed as shared, and this is noted.
 
 **Dependent-variable routes**

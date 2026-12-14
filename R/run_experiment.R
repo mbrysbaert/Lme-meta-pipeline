@@ -111,6 +111,9 @@ apply_exclusions <- function(d, spec, acc_all = NULL) {
   ##   removed (only people not doing the task), errors and RTs outside
   ##   200-3000 ms are removed trial by trial, and the accuracy of the
   ##   retained participants is recorded as a flag for the meta-analysis.
+  ## RT upper limit (14 Dec 2026): max(rt_max, 2.5 x the median correct RT of
+  ## the analysed trials), rt_max = 3000 ms by default: fixed for fast tasks,
+  ## relative for slow ones (e.g. arithmetic estimation).
   log <- list(rows_in = nrow(d), participants_in = length(unique(d$participant)))
   rule <- spec$exclusions %||% list()
   if (!isFALSE(rule$standard) && identical(spec$dv_type, "rt")) {
@@ -125,7 +128,10 @@ apply_exclusions <- function(d, spec, acc_all = NULL) {
       log$error_trials <- sum(d$accuracy == 0, na.rm = TRUE)
       d <- d[!is.na(d$accuracy) & d$accuracy == 1, , drop = FALSE]
     }
-    lo <- rule$rt_min %||% 200; hi <- rule$rt_max %||% 3000
+    lo <- rule$rt_min %||% 200
+    med <- stats::median(d$dv[!is.na(d$dv) & d$dv >= lo])
+    hi <- max(rule$rt_max %||% 3000, 2.5 * med, na.rm = TRUE)
+    log$rt_median_correct <- round(med, 1); log$rt_max_used <- round(hi, 1)
     out <- d$dv < lo | d$dv > hi
     log$rt_outside_range <- sum(out, na.rm = TRUE)
     d <- d[!out, , drop = FALSE]
@@ -285,6 +291,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     spec = digest::digest(file = spec_file, algo = "sha256"),
     lme_eff_sizes = digest::digest(file = file.path(root, "R", "lme_eff_sizes.R"), algo = "sha256"),
     runner = RUNNER_VERSION)
+  if (identical(spec$dv_type, "rt"))  # RT rule of 14 Dec: RT analyses rerun once, others keep their key
+    key_parts$rt_rule <- "max(rt_max, 2.5 x median correct RT)"
   if (!is.null(spec$data$prepare))   # added only when used, so other keys are unchanged
     key_parts$prepare <- digest::digest(file = file.path(study_dir, spec$data$prepare), algo = "sha256")
   cache_key <- digest::digest(key_parts, algo = "sha256")

@@ -117,6 +117,7 @@ then possibly a second journal for comparison.
 - joc.420 RT: keep the standard model (all data sets analysed the same way); the difference from the
   paper (random intercepts only) is documented, not corrected.
 - joc.446 accuracy: report both the Gaussian and the glmer result.
+- RT upper limit: max(3000 ms, 2.5 x median correct RT of the analysed trials); all RT analyses rerun once under this rule (user, 14 Dec).
 - PsychArchives (joc.422, 432, 438): excluded as E5-request-form (data only through a per-file request form). Report this as its own category.
 
 ## Journal of Cognition pilot: summary (14 Dec 2026)
