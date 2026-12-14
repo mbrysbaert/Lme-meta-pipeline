@@ -26,11 +26,11 @@ factors:
 covariates: []
 focal:
   - {term: 'Condition:Group', type: interaction, predicted: faster strategy execution after prior-task success, in older adults only, family: prior-task success effect, variant: population}
-exclusions: {standard: true, rt_min: 200, rt_max: 15000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 15000, chance: 0.0}
 authors_exclusions: latency outliers flagged by the authors (outliers column)
 reported:
   model: ANOVA on participant means
   statistic: see paper
   p: null
   n: null
-notes: "Arithmetic estimation latencies run to many seconds, so the RT upper limit is 15 s instead of 3 s (deviation from the standard rule, noted). Semicolon/decimal-comma file: check the separator."
+notes: "Production task (participants type an estimate): chance is 0, so the participant rule keeps those above 10% correct. Arithmetic estimation latencies run to many seconds, so the RT upper limit is 15 s instead of 3 s (deviation from the standard rule, noted). Semicolon/decimal-comma file: check the separator."
