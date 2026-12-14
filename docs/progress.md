@@ -64,6 +64,8 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.404: three specs from the Dataverse trial files. joc.411: eight specs from the authors' filtered RTs (condition 0/1; 1 taken as incongruent, to check).
 - joc.439: raw SRT files on GitHub; trial regularity must be reconstructed from the sequence with the authors' prepare-data.R. Deferred: needs a 'prepare script' option in the runner.
 - joc.445: first filter wrong (TypeEssai is the pair type, not intensity); fixed to Intensi1 == Intens2.
+- PsychArchives (joc.422, 432, 438): the DataCite record points to a DSpace item whose REST API lists no files (bitstreams empty; dc.relation.uri points to a second handle). Not solved: ask the user.
+- joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
 ## Results so far, compared with the papers
