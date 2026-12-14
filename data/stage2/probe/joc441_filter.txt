@@ -1,0 +1,23 @@
+
+==== FILTER_DATA.csv
+Encoding: UTF-8 
+First lines (raw):
+{"status":"ERROR","code":403,"message":"Not authorized to access this object via this API endpoint. Please check your code for typos, or consult our API guide at http://guides.dataverse.org.","requestUrl":"http://entrepot.recherche.data.gouv.fr/api/v1/access/datafile/609056","requestMethod":"GET"}
+
+Header on line 1 ; separator comma 
+0 rows x 5 columns
+  {status:ERROR                  logical         0 distinct: 
+  code:403                       logical         0 distinct: 
+  message:Not authorized to access this object via this API endpoint. Please check your code for typos, or consult our API guide at http://guides.dataverse.org. logical         0 distinct: 
+  requestUrl:http://entrepot.recherche.data.gouv.fr/api/v1/access/datafile/609056 logical         0 distinct: 
+  requestMethod:GET}             logical         0 distinct: 
+First rows:
+[1] {status:ERROR                                                                                                                                                 
+[2] code:403                                                                                                                                                      
+[3] message:Not authorized to access this object via this API endpoint. Please check your code for typos, or consult our API guide at http://guides.dataverse.org.
+[4] requestUrl:http://entrepot.recherche.data.gouv.fr/api/v1/access/datafile/609056                                                                               
+[5] requestMethod:GET}                                                                                                                                            
+<0 rows> (or 0-length row.names)
+Warning message:
+In utils::read.table(p, sep = sep, header = TRUE, skip = k - 1,  :
+  incomplete final line found by readTableHeader on 'probe_tmp/file'
