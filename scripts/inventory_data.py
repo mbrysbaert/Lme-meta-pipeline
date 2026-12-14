@@ -111,6 +111,23 @@ def zenodo_list(rec):
             for f in js.get("files", [])]
 
 
+DATAVERSE = {"10.34894": "https://dataverse.nl", "10.57745": "https://entrepot.recherche.data.gouv.fr",
+             "10.7910": "https://dataverse.harvard.edu", "10.18710": "https://dataverse.no",
+             "10.11588": "https://heidata.uni-heidelberg.de"}
+
+
+def dataverse_list(host, doi):
+    js = json.loads(http(f"{host}/api/datasets/:persistentId/?persistentId=doi:{doi}"))
+    out = []
+    for f in js["data"]["latestVersion"]["files"]:
+        d = f["dataFile"]
+        name = d.get("originalFileName") or d["filename"]  # ingested tables: ask for the original file
+        out.append({"name": name, "path": "/" + (f.get("directoryLabel", "") + "/" if f.get("directoryLabel") else "") + name,
+                    "size": d.get("originalFileSize") or d.get("filesize", 0),
+                    "url": f"{host}/api/access/datafile/{d['id']}" + ("?format=original" if d.get("originalFileName") else "")})
+    return out
+
+
 def repositories(links):
     """Map the article's links onto repositories we can list."""
     out, seen = [], set()
@@ -126,6 +143,8 @@ def repositories(links):
             key = ("github", m.group(1), m.group(2).removesuffix(".git"))
         elif (m := re.search(r"zenodo\.org/(?:records?|record)/(\d+)|10\.5281/zenodo\.(\d+)", u)):
             key = ("zenodo", m.group(1) or m.group(2), None)
+        elif (m := re.search(r"(10\.\d{4,5})/([A-Za-z0-9./_-]+)", u)) and m.group(1) in DATAVERSE:
+            key = ("dataverse", f"{m.group(1)}/{m.group(2)}", DATAVERSE[m.group(1)])
         else:
             key = ("other", u, None)
         if key[:2] not in seen:
@@ -217,6 +236,9 @@ def main():
     maxn = int(sys.argv[2]) if len(sys.argv) > 2 else 10 ** 6
     os.makedirs(OUT, exist_ok=True)
     scr = list(csv.DictReader(open("data/stage1/screen.csv", encoding="utf-8")))
+    stmt = {x["doi"]: x.get("data_statement", "") for x in csv.DictReader(open("data/stage1/records.csv", encoding="utf-8"))}
+    for x in scr:
+        x["data_statement"] = stmt.get(x["doi"], "")
     todo = [r for r in scr if r["exclusion"] == "" and jsub.lower() in r["journal"].lower()][:maxn]
     man_file = "data/stage2/manifest.csv"
     manifest = list(csv.DictReader(open(man_file, encoding="utf-8"))) if os.path.exists(man_file) else []
@@ -233,7 +255,10 @@ def main():
         print(f"[{i}/{len(todo)}] {r['doi']}", file=sys.stderr, flush=True)
         md = [f"# {r['title']}", f"DOI: {r['doi']} · {r['journal']}", f"Repository links: {r['repository_links']}", ""]
         files, notes = [], []
-        for kind, a, b in repositories(r["repository_links"]):
+        # links in the data statement too (Dataverse DOIs are not in the stage-1 link list)
+        extra = " ".join("https://doi.org/" + d for d in re.findall(r"10\.\d{4,5}/[A-Za-z0-9./_-]+[A-Za-z0-9]", r.get("data_statement") or "")
+                         if d.split("/")[0] in DATAVERSE)
+        for kind, a, b in repositories(r["repository_links"] + " " + extra):
             try:
                 if kind == "osf":
                     fl = osf_list(a, b)
@@ -241,6 +266,8 @@ def main():
                     fl = github_list(a, b)
                 elif kind == "zenodo":
                     fl = zenodo_list(a)
+                elif kind == "dataverse":
+                    fl = dataverse_list(b, a)
                 else:
                     notes.append(f"not listed automatically: {a}")
                     continue
