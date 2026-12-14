@@ -82,6 +82,14 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
    and R2 on a log axis compresses twice.
 6. Trials per participant per cell for each effect (from the saved es_*.rds): main effects pool cells,
    interactions do not, so interactions typically have fewer trials per cell (C4_100/C4 median 1.36 vs 0.94).
+7. Interactions in disguise (user, 14 Dec): main effects that are really tests of moderation, i.e. the
+   paper tests an effect separately per group, condition, session or experiment and draws its
+   conclusion from the difference ("effect in A, not in B"). Coding: in the spec's focal entry add
+   `disguised: <name of the moderator>`; where the data allow, also fit the explicit interaction
+   (pooled spec with the moderator as a factor). Questions: how often does this happen; does the
+   effect appear in each subgroup; and how large is the real interaction compared with the main
+   effects. Candidates already in the 2025 set: joc.411 (priming in single vs dual task, analysed
+   separately), joc.412 (ear vs gender sessions), joc.451 (new words in LTM vs new lists per experiment).
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 
