@@ -1,0 +1,32 @@
+{
+  "id": "joc404_e3",
+  "cache_key": "13187ba96ebe29749f26f92efc6f8d6bdabd06e042bf1984785162fd5d62b751",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 12:38",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "bfea7c51af26c7f132f2531df79f0640e00b9f55fd490d8ded62f565d52f83ec",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 521,
+    "participants_in": 30,
+    "rows_out": 521,
+    "participants_out": 30
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Cue + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Cue",
+  "within_items": "Cue",
+  "n_rows": 5
+}
