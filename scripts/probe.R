@@ -40,8 +40,14 @@ describe <- function(p, label) {
       for (s in readxl::excel_sheets(p)) { cat("-- sheet", s, "\n"); show_table(as.data.frame(readxl::read_excel(p, sheet = s))) }
     } else if (ext == "sav" || kind == "sav") {
       show_table(as.data.frame(haven::read_sav(p)))
-    } else if (ext %in% c("docx", "doc", "odt", "rtf")) {
-      cat(system2("pandoc", c(shQuote(p), "-t", "plain"), stdout = TRUE), sep = "\n")
+    } else if (ext == "docx") {
+      # the text of word/document.xml, one paragraph per line (no pandoc needed)
+      td <- tempfile(); utils::unzip(p, "word/document.xml", exdir = td)
+      x <- paste(readLines(file.path(td, "word/document.xml"), warn = FALSE, encoding = "UTF-8"), collapse = "")
+      x <- gsub("</w:p>", "\n", x); x <- gsub("<w:tab/>", "\t", x); x <- gsub("<[^>]+>", "", x)
+      cat(head(strsplit(x, "\n")[[1]], 800), sep = "\n")
+    } else if (ext %in% c("doc", "odt", "rtf")) {
+      cat(system2("timeout", c("120", "pandoc", shQuote(p), "-t", "plain"), stdout = TRUE), sep = "\n")
     } else if (ext %in% c("sps", "r", "rmd", "qmd", "md", "py", "do", "sas", "m", "jasp", "syntax", "json", "xml")) {
       cat(head(readLines(p, warn = FALSE), 700), sep = "\n")   # code and notes: the text itself
     } else if (ext == "pdf" || kind == "pdf") {
