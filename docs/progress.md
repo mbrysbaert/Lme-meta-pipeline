@@ -106,6 +106,11 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
    Questions: how many distinct effect families does cognitive psychology study, once variants are
    grouped; does the effect replicate in each variant; and how do variant effect sizes compare with
    the family's (and the original's). The 2025 specs are to be coded afterwards from the papers.
+9. Variance components (user, 14 Dec): for interpreting C1-C4, the shares of item intercepts, participant
+   intercepts, slopes and residual. Collected from the saved es_*.rds into results/varcomp.csv
+   (R/collect_varcomp.R, run by the workflow). The fitted structure (fallback_step) is recorded too,
+   because a dropped slope leaves its variance in the residual. Note: specs without an item column
+   (about half) have no item variance by construction.
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 

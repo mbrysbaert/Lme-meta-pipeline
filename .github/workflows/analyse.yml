@@ -65,6 +65,7 @@ jobs:
             fi
           done
           Rscript R/run_all.R "$FOLDER"   # rebuilds the tables from the cached results
+          Rscript R/collect_varcomp.R   # variance components of every analysis -> results/varcomp.csv
       - name: Keep fitted models
         uses: actions/upload-artifact@v4
         with:
