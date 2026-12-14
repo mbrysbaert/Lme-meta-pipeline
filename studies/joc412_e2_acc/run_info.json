@@ -1,0 +1,38 @@
+{
+  "id": "joc412_e2_acc",
+  "cache_key": "99b66da6e08e749bef9f6e6457edca557742461c8ab0a6835df46ce3ece72dfa",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 09:33",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d48428078df3c173137ec933cf316302a4f522ca112433cd5e5ca54ba6c044c4",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 26816,
+    "participants_in": 36,
+    "rows_out": 26816,
+    "participants_out": 36
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Switch * CSI + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Switch * CSI + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Switch", "CSI"],
+  "within_items": [],
+  "n_rows": 30
+}
