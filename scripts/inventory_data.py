@@ -159,6 +159,31 @@ def read_table(name, raw):
     return None
 
 
+def rescue(name, raw):
+    """A file whose extension lies: an 'xlsx' that is old-style xls, csv or html,
+    or an 'sav' that is zsav/compressed. Returns a data frame or None."""
+    tries = []
+    if raw[:4] == b"\xd0\xcf\x11\xe0":
+        tries.append(("xls", lambda: pd.read_excel(io.BytesIO(raw), engine="xlrd")))
+    if raw[:2] == b"PK":
+        tries.append(("xlsx", lambda: pd.read_excel(io.BytesIO(raw), engine="openpyxl")))
+    if raw.lstrip()[:1] == b"<":
+        tries.append(("html", lambda: pd.read_html(io.BytesIO(raw))[0]))
+    if raw[:4] == b"$FL2" or raw[:4] == b"$FL3":
+        import pyreadstat
+        tries.append(("sav", lambda: _via_tmp(raw, ".sav", lambda p: pyreadstat.read_sav(p)[0])))
+    tries.append(("text", lambda: read_table(os.path.splitext(name)[0] + ".csv", raw)))
+    for how, fn in tries:
+        try:
+            df = fn()
+            if df is not None and df.shape[1] > 1:
+                df.attrs["read_as"] = how
+                return df
+        except Exception:  # noqa: BLE001
+            pass
+    return None
+
+
 def _via_tmp(raw, ext, fn):
     with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as fh:
         fh.write(raw)
@@ -189,6 +214,11 @@ def main():
     todo = [r for r in scr if r["exclusion"] == "" and jsub.lower() in r["journal"].lower()][:maxn]
     man_file = "data/stage2/manifest.csv"
     manifest = list(csv.DictReader(open(man_file, encoding="utf-8"))) if os.path.exists(man_file) else []
+    # third argument: DOIs (or key fragments such as joc.408) to inventory again
+    redo = [x.strip().lower() for x in (sys.argv[3] if len(sys.argv) > 3 else "").split(",") if x.strip()]
+    if redo:
+        todo = [r for r in scr if any(x in r["doi"].lower() for x in redo)]
+        manifest = [m for m in manifest if not any(x in m["doi"].lower() for x in redo)]
     done = {m["doi"] for m in manifest}
     for i, r in enumerate(todo, 1):
         if r["doi"] in done:
@@ -260,7 +290,11 @@ def main():
                 if df is not None and df.shape[1] > 1:
                     md.append(summarise(df, f"{f['path']} | url={f['url']}")); ntab += 1
             except Exception as e:  # noqa: BLE001
-                md.append(f"- unreadable: `{f['path']}` ({str(e)[:100]})")
+                df = rescue(f["name"], raw)
+                if df is not None:
+                    md.append(summarise(df, f"{f['path']} | url={f['url']} | read as {df.attrs.get('read_as')}")); ntab += 1
+                else:
+                    md.append(f"- unreadable: `{f['path']}` ({str(e)[:100]}; {len(raw)} bytes, starts {raw[:40]!r})")
         with open(f"{OUT}/{key}.md", "w", encoding="utf-8") as fh:
             fh.write("\n".join(md))
         manifest.append({"doi": r["doi"], "key": key, "journal": r["journal"], "n_files": len(files),

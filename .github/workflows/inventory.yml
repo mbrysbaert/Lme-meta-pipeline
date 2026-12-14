@@ -11,6 +11,9 @@ on:
       max:
         description: Maximum number of articles in this run
         default: "1000"
+      redo:
+        description: Comma-separated DOIs or fragments (joc.408) to inventory again
+        default: ""
 
 permissions:
   contents: write
@@ -24,11 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas openpyxl xlrd pyreadstat pyreadr pyarrow
+      - run: pip install pandas openpyxl xlrd pyreadstat pyreadr pyarrow lxml
       - name: Inventory
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/inventory_data.py "${{ inputs.journal }}" "${{ inputs.max }}"
+        run: python scripts/inventory_data.py "${{ inputs.journal }}" "${{ inputs.max }}" "${{ inputs.redo }}"
       - name: Commit
         if: always()
         run: |
