@@ -1,0 +1,32 @@
+{
+  "id": "joc411_local53_single",
+  "cache_key": "583e1d8c9d7bd2ba7573f865fbf0dea9b28e0908a8261c11d35201bdda8c05e5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 12:39",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0418e3a6ea4ec07bc5b9356442aba48d2e0a10e77ec0bdf8cd4d09389919e06c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5459,
+    "participants_in": 23,
+    "rows_out": 5459,
+    "participants_out": 23
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency + (1 + re_Congruency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": [],
+  "n_rows": 5
+}
