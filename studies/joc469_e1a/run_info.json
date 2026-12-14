@@ -1,9 +1,9 @@
 {
   "id": "joc469_e1a",
-  "cache_key": "6e6993dc9e20ffb3318155b8d1bd96fe2090096d8346acb2f39b197062941a18",
+  "cache_key": "4b2b161eb098fb6eedb42305a5c056b55d75d8b4234e20c46eadde50081d8258",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 06:44",
+  "date": "2026-12-14 08:41",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -13,19 +13,19 @@
   "data_sha256": "b5a5e10fa47f3f915f377a15820b60029fa289a8903558e97af8bbc93aa0f538",
   "status": "ok",
   "exclusions": {
-    "rows_in": 30408,
-    "participants_in": 181,
+    "rows_in": 18144,
+    "participants_in": 216,
     "accuracy_cutoff": 0.6,
     "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9309,
-    "error_trials": 2101,
-    "rt_outside_range": 443,
-    "rows_out": 27864,
-    "participants_out": 181
+    "accuracy_retained": 0.9486,
+    "error_trials": 933,
+    "rt_outside_range": 137,
+    "rows_out": 17074,
+    "participants_out": 216
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Blur + (1 + re_Blur_1 + re_Blur_2 || item) + (1 + re_Blur_1 + re_Blur_2 || participant)",
+      "formula": "dv ~ Blur + (1 + re_Blur_1 + re_Blur_2 || participant) + (1 + re_Blur_1 + re_Blur_2 || item)",
       "fallback_step": 2,
       "converged": true,
       "note": ""
