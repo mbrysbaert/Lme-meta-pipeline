@@ -76,8 +76,10 @@ def osf_list(guid, token, seen=None, depth=0):
                 if a["kind"] == "folder":
                     walk(it["relationships"]["files"]["links"]["related"]["href"] + (f"&view_only={token}" if token else ""))
                 else:
+                    wb = it["links"].get("upload")  # WaterButler address: serves the bytes without the web page
                     files.append({"name": a["name"], "path": a["materialized_path"], "size": a.get("size") or 0,
-                                  "url": it["links"]["download"] + (q if token else "")})
+                                  "url": it["links"]["download"] + (q if token else ""),
+                                  "wb": (wb + (q if token else "")) if wb else None})
             url = page["links"].get("next")
 
     try:
@@ -265,6 +267,17 @@ def main():
                 continue
             if raw is None:
                 md.append(f"- skipped (size): `{f['path']}`")
+                continue
+            if raw.lstrip()[:15].lower() == b"<!doctype html" and f.get("wb"):
+                # OSF sent its sign-in page: fetch the bytes from the storage server instead
+                try:
+                    raw2 = http(f["wb"], binary=True, max_bytes=MAX_FILE)
+                    if raw2 and raw2.lstrip()[:15].lower() != b"<!doctype html":
+                        raw, f["url"] = raw2, f["wb"]
+                except Exception as e:  # noqa: BLE001
+                    md.append(f"- storage-server download failed: `{f['path']}` ({str(e)[:100]})")
+            if raw.lstrip()[:15].lower() == b"<!doctype html":
+                md.append(f"- sign-in page instead of the file: `{f['path']}`")
                 continue
             used += len(raw); ndl += 1
             if is_doc and ext in (".md", ".txt", ".rmd", ".qmd"):
