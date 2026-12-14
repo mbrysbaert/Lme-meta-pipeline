@@ -1,0 +1,38 @@
+# Experiment 3B: as 3A, other version. Task 2 (recognition) RTs.
+id: joc21_e3b
+paper:
+  doi: 10.5334/joc.21
+  journal: Journal of Cognition
+  title: "On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm"
+experiment: '3B'
+data:
+  file: data/LocRecPRP3a.dat
+  url: https://osf.io/download/8wcyn/
+  reader: {type: txt, sep: "", header: false, col_names: [id, trial, order, condition, probe, SOA, sp_test, sp_origin, tone, RT, correct]}
+  derive: []
+  filter: "probe %in% c(2, 3)"
+columns:
+  participant: id
+  item: null
+  dv: RT
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Probe, column: probe, levels: ['2', '3']}
+  - {name: SOA, column: SOA, levels: ['1.2', '0.6', '0.3', '0.1']}
+  - {name: Context, column: condition, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: Probe, type: main, predicted: intrusion cost, family: intrusion cost in recognition, variant: method}
+  - {term: 'Probe:SOA', type: interaction, predicted: intrusion cost larger at short SOA}
+  - {term: 'Probe:Context', type: interaction, predicted: intrusion cost depends on whether new probes occur}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: participants who did not do task 1 removed by the author (documentation)
+reported:
+  model: Bayesian ANOVA-type models (see paper)
+  statistic: see paper
+  p: null
+  n: null
+notes: "Headerless file; column names from LocRecPRP.Datadocumentation.docx (data/stage2/probe/joc21_doc.txt). Task-2 RTs in seconds."

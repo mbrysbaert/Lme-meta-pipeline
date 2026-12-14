@@ -1,0 +1,36 @@
+# Experiment 2: set-size effect on positive probes by SOA. Task 2 (recognition) RTs.
+id: joc21_e2
+paper:
+  doi: 10.5334/joc.21
+  journal: Journal of Cognition
+  title: "On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm"
+experiment: '2'
+data:
+  file: data/LocRecPRP2.dat
+  url: https://osf.io/download/wh83p/
+  reader: {type: txt, sep: "", header: false, col_names: [id, trial, order, probe, SOA, setsize, sp_test, sp_origin, tone, RT, correct]}
+  derive: []
+  filter: "probe == 1"
+columns:
+  participant: id
+  item: null
+  dv: RT
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SetSize, column: setsize, levels: ['2', '4']}
+  - {name: SOA, column: SOA, levels: ['1.2', '0.6', '0.3', '0.1']}
+covariates: []
+focal:
+  - {term: SetSize, type: main, predicted: slower recognition of larger memory sets, family: set-size effect in recognition, variant: method}
+  - {term: 'SetSize:SOA', type: interaction, predicted: additive with SOA (retrieval requires central capacity)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: participants who did not do task 1 removed by the author (documentation)
+reported:
+  model: Bayesian ANOVA-type models (see paper)
+  statistic: see paper
+  p: null
+  n: null
+notes: "Headerless file; column names from LocRecPRP.Datadocumentation.docx (data/stage2/probe/joc21_doc.txt). Task-2 RTs in seconds."
