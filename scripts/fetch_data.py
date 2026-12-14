@@ -10,6 +10,15 @@ import urllib.request
 
 import yaml
 
+
+def _safe_load(fh):
+    # a broken spec should not stop the downloads for all others
+    try:
+        return yaml.safe_load(fh)
+    except yaml.YAMLError as e:
+        print(f"spec could not be parsed, skipped: {getattr(fh, 'name', '?')}: {e}")
+        return {}
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _osf_cache = {}
 
@@ -36,7 +45,7 @@ base = sys.argv[1] if len(sys.argv) > 1 else "studies"
 failed = 0
 for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursive=True)):
     folder = os.path.dirname(spec_file)
-    spec = yaml.safe_load(open(spec_file, encoding="utf-8"))
+    spec = _safe_load(open(spec_file, encoding="utf-8"))
     data = spec.get("data") or {}
     pairs = [(f.get("url"), f.get("file")) for f in data.get("files") or []] or [(data.get("url"), data.get("file"))]
     for url, name in pairs:

@@ -25,7 +25,7 @@ factors:
 covariates: []
 focal:
   - {term: Probe, type: main, predicted: intrusion cost (slower rejection of intrusion than new probes), family: intrusion cost in recognition, variant: method}
-  - {term: 'Probe:SOA', type: interaction, predicted: intrusion cost larger at short SOA (familiarity accrues during the PRP: over-additive interaction)}
+  - {term: 'Probe:SOA', type: interaction, predicted: intrusion cost larger at short SOA (familiarity accrues during the PRP; over-additive interaction)}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: participants who did not do task 1 removed by the author (documentation)
 reported:
