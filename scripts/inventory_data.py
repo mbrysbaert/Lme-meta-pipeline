@@ -137,7 +137,10 @@ def repositories(links):
 def read_table(name, raw):
     ext = os.path.splitext(name.lower())[1]
     if ext in (".csv", ".tsv", ".txt", ".dat"):
-        txt = raw.decode("utf-8", "replace")
+        if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):   # E-Prime exports are UTF-16
+            txt = raw.decode("utf-16", "replace")
+        else:
+            txt = raw.decode("utf-8", "replace")
         sample = txt[:20000]
         sep = "\t" if sample.count("\t") > sample.count(",") and sample.count("\t") > sample.count(";") else (
             ";" if sample.count(";") > sample.count(",") else ",")
