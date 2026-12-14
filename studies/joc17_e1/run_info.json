@@ -1,0 +1,38 @@
+{
+  "id": "joc17_e1",
+  "cache_key": "a10ed0863857db32d2f6c271d8e174e9f6cca4ba5c0f13dd39ca25033340bbb4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 18:30",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2035b78e2c02aee6e7d0b342b074515acd421d479ec37c2c8ef8a9ea66e4b446",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2944,
+    "participants_in": 92,
+    "rows_out": 1471,
+    "participants_out": 92
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Condition * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Condition * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": [],
+  "within_items": ["Condition", "Group"],
+  "n_rows": 10
+}
