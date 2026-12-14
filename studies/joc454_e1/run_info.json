@@ -1,0 +1,38 @@
+{
+  "id": "joc454_e1",
+  "cache_key": "17fb1e27f81b66c6b4f792dc42b8912ecefd9467c5545c7a9646e2966bd0a7ca",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 11:53",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ff8ce1ba873e7cce6faaf1847b85bf38920e247bbb805b6f9622839ddb982df0",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1600,
+    "participants_in": 25,
+    "rows_out": 1600,
+    "participants_out": 25
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Context + (1 + re_Context_1 | item) + (1 + re_Context_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Context + (1 + re_Context_1 || item) + (1 + re_Context_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Context",
+  "within_items": "Context",
+  "n_rows": 10
+}
