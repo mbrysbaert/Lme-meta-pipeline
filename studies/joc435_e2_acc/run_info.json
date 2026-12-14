@@ -1,0 +1,38 @@
+{
+  "id": "joc435_e2_acc",
+  "cache_key": "6b6207c11779218eb70e3fe93f868becac83315b114ee0331de2ce8f08e74731",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 11:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ca470bf84a5042b0a681893f3de3cf3606ef6be6d20d53d147c44d000d66b398",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 12672,
+    "participants_in": 22,
+    "rows_out": 12672,
+    "participants_out": 22
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Correspondence * Category * Action + (1 | item) + (1 + re_Correspondence_1 + re_Correspondence_x_Category_1 + re_Correspondence_x_Action_1 || participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Correspondence * Category * Action + (1 | item) + (1 + re_Correspondence_1 || participant)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Correspondence", "Category", "Action"],
+  "within_items": "Correspondence",
+  "n_rows": 30
+}
