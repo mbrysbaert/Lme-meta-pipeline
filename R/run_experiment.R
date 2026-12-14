@@ -279,12 +279,15 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
   if (length(miss)) stop("data file not found: ", paste(miss, collapse = ", "))
   data_file <- data_files[1]
 
-  cache_key <- digest::digest(list(
+  key_parts <- list(
     data = if (length(data_files) == 1L) digest::digest(file = data_file, algo = "sha256") else
       unname(vapply(data_files, digest::digest, "", file = TRUE, algo = "sha256")),
     spec = digest::digest(file = spec_file, algo = "sha256"),
     lme_eff_sizes = digest::digest(file = file.path(root, "R", "lme_eff_sizes.R"), algo = "sha256"),
-    runner = RUNNER_VERSION), algo = "sha256")
+    runner = RUNNER_VERSION)
+  if (!is.null(spec$data$prepare))   # added only when used, so other keys are unchanged
+    key_parts$prepare <- digest::digest(file = file.path(study_dir, spec$data$prepare), algo = "sha256")
+  cache_key <- digest::digest(key_parts, algo = "sha256")
   info_file <- file.path(study_dir, "run_info.json")
   if (!force && file.exists(info_file)) {
     old <- jsonlite::read_json(info_file)
@@ -310,7 +313,18 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
         x <- read_study_data(f, spec$data$reader %||% list()); x$.source <- basename(f); x }))
     ## derived columns (e.g. a condition coded from a stimulus value), then
     ## the row filter; both are R expressions evaluated within the data
-    .diag$rows_read <- nrow(raw); .diag$columns <- utils::head(names(raw), 60)
+    .diag$rows_read <- nrow(raw)
+    ## data$prepare: an R script in the study folder, adapted from the authors'
+    ## own preparation code, that receives `raw` and leaves the trial table in
+    ## `data` (used where conditions must be rebuilt as the authors did)
+    if (!is.null(spec$data$prepare)) {
+      set_stage("prepare script")
+      pe <- new.env(parent = globalenv()); pe$raw <- raw
+      sys.source(file.path(study_dir, spec$data$prepare), envir = pe)
+      raw <- as.data.frame(pe$data)
+      .diag$rows_prepared <- nrow(raw)
+    }
+    .diag$columns <- utils::head(names(raw), 60)
     for (dv in spec$data$derive %||% list())
       raw[[dv$name]] <- with(raw, eval(parse(text = dv$expr)))
     ## participant accuracy for the exclusion rule: over all trials of the

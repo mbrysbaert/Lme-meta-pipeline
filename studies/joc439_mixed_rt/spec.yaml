@@ -1,0 +1,164 @@
+# Serial response time task with a response deadline; mixed-deterministic materials: deterministic vs random blocks (from the second block pair on),
+# by instructions (sequence concealed vs revealed, between participants).
+# Trial regularity and context are rebuilt with the authors' own code (prepare.R).
+id: joc439_mixed_rt
+paper:
+  doi: 10.5334/joc.439
+  journal: Journal of Cognition
+  title: How Implicit Sequence Learning and Explicit Sequence Knowledge Are Expressed in a Serial Response Time Task
+experiment: 'mixed deterministic materials'
+data:
+  files:
+    - {file: data/1.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/1.csv}
+    - {file: data/2.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/2.csv}
+    - {file: data/3.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/3.csv}
+    - {file: data/4.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/4.csv}
+    - {file: data/5.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/5.csv}
+    - {file: data/6.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/6.csv}
+    - {file: data/7.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/7.csv}
+    - {file: data/8.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/8.csv}
+    - {file: data/9.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/9.csv}
+    - {file: data/10.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/10.csv}
+    - {file: data/11.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/11.csv}
+    - {file: data/12.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/12.csv}
+    - {file: data/13.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/13.csv}
+    - {file: data/14.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/14.csv}
+    - {file: data/15.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/15.csv}
+    - {file: data/16.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/16.csv}
+    - {file: data/17.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/17.csv}
+    - {file: data/18.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/18.csv}
+    - {file: data/19.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/19.csv}
+    - {file: data/20.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/20.csv}
+    - {file: data/22.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/22.csv}
+    - {file: data/23.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/23.csv}
+    - {file: data/24.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/24.csv}
+    - {file: data/25.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/25.csv}
+    - {file: data/26.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/26.csv}
+    - {file: data/27.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/27.csv}
+    - {file: data/28.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/28.csv}
+    - {file: data/29.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/29.csv}
+    - {file: data/30.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/30.csv}
+    - {file: data/31.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/31.csv}
+    - {file: data/33.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/33.csv}
+    - {file: data/35.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/35.csv}
+    - {file: data/36.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/36.csv}
+    - {file: data/37.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/37.csv}
+    - {file: data/38.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/38.csv}
+    - {file: data/39.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/39.csv}
+    - {file: data/40.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/40.csv}
+    - {file: data/41.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/41.csv}
+    - {file: data/42.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/42.csv}
+    - {file: data/43.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/43.csv}
+    - {file: data/45.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/45.csv}
+    - {file: data/46.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/46.csv}
+    - {file: data/47.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/47.csv}
+    - {file: data/48.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/48.csv}
+    - {file: data/49.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/49.csv}
+    - {file: data/50.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/50.csv}
+    - {file: data/51.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/51.csv}
+    - {file: data/52.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/52.csv}
+    - {file: data/53.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/53.csv}
+    - {file: data/54.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/54.csv}
+    - {file: data/55.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/55.csv}
+    - {file: data/56.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/56.csv}
+    - {file: data/57.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/57.csv}
+    - {file: data/58.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/58.csv}
+    - {file: data/59.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/59.csv}
+    - {file: data/60.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/60.csv}
+    - {file: data/61.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/61.csv}
+    - {file: data/62.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/62.csv}
+    - {file: data/63.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/63.csv}
+    - {file: data/64.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/64.csv}
+    - {file: data/65.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/65.csv}
+    - {file: data/66.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/66.csv}
+    - {file: data/67.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/67.csv}
+    - {file: data/68.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/68.csv}
+    - {file: data/69.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/69.csv}
+    - {file: data/70.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/70.csv}
+    - {file: data/71.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/71.csv}
+    - {file: data/72.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/72.csv}
+    - {file: data/73.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/73.csv}
+    - {file: data/74.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/74.csv}
+    - {file: data/75.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/75.csv}
+    - {file: data/76.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/76.csv}
+    - {file: data/77.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/77.csv}
+    - {file: data/78.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/78.csv}
+    - {file: data/79.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/79.csv}
+    - {file: data/80.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/80.csv}
+    - {file: data/81.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/81.csv}
+    - {file: data/82.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/82.csv}
+    - {file: data/83.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/83.csv}
+    - {file: data/84.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/84.csv}
+    - {file: data/85.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/85.csv}
+    - {file: data/86.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/86.csv}
+    - {file: data/87.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/87.csv}
+    - {file: data/88.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/88.csv}
+    - {file: data/89.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/89.csv}
+    - {file: data/90.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/90.csv}
+    - {file: data/91.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/91.csv}
+    - {file: data/92.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/92.csv}
+    - {file: data/93.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/93.csv}
+    - {file: data/94.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/94.csv}
+    - {file: data/95.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/95.csv}
+    - {file: data/97.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/97.csv}
+    - {file: data/98.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/98.csv}
+    - {file: data/99.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/99.csv}
+    - {file: data/101.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/101.csv}
+    - {file: data/102.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/102.csv}
+    - {file: data/103.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/103.csv}
+    - {file: data/104.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/104.csv}
+    - {file: data/105.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/105.csv}
+    - {file: data/106.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/106.csv}
+    - {file: data/107.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/107.csv}
+    - {file: data/108.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/108.csv}
+    - {file: data/109.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/109.csv}
+    - {file: data/110.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/110.csv}
+    - {file: data/111.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/111.csv}
+    - {file: data/112.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/112.csv}
+    - {file: data/113.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/113.csv}
+    - {file: data/114.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/114.csv}
+    - {file: data/115.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/115.csv}
+    - {file: data/116.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/116.csv}
+    - {file: data/117.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/117.csv}
+    - {file: data/118.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/118.csv}
+    - {file: data/119.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/119.csv}
+    - {file: data/120.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/120.csv}
+    - {file: data/121.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/121.csv}
+    - {file: data/122.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/122.csv}
+    - {file: data/123.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/123.csv}
+    - {file: data/124.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/124.csv}
+    - {file: data/125.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/125.csv}
+    - {file: data/126.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/126.csv}
+    - {file: data/127.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/127.csv}
+    - {file: data/128.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/128.csv}
+    - {file: data/129.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/129.csv}
+    - {file: data/130.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/130.csv}
+    - {file: data/131.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/131.csv}
+    - {file: data/132.csv, url: https://raw.githubusercontent.com/methexp/cpl-public/main/studies/cpl8/data-raw/132.csv}
+  reader: {type: csv}
+  prepare: prepare.R
+  derive: []
+  filter: "material == 'mixed deterministic' & block_pair > 1"
+columns:
+  participant: sid
+  item: null
+  dv: response_time
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Context, column: context, levels: [deterministic, random]}
+  - {name: Instructions, column: instructions, levels: [sequence concealed, sequence revealed]}
+covariates: []
+focal:
+  - {term: Context, type: main, predicted: faster and more accurate responses in deterministic than in random blocks}
+  - {term: 'Context:Instructions', type: interaction, predicted: larger deterministic-block benefit when the sequence is revealed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.1667}
+authors_exclusions: "the authors' rules (exclude-data.R) - participants 1-5 (RTs rounded), too slow (>30% deadline misses) or too many errors (>50%) in any block pair after the first, incomplete data, lab-log exclusions"
+reported:
+  model: hierarchical drift-diffusion model (Bayesian)
+  statistic: see paper
+  p: null
+  n: null
+notes: "Six response locations: chance is 1/6. Accuracy for the participant rule is over all trials. Response deadline 0.5-0.9 s: the standard 3000 ms upper limit does not bind."

@@ -35,6 +35,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
 | joc.408 E1 | E7-unusable | between-group design, answer-option columns of the seven problems undocumented |
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
+| joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
 | joc.445 | E9-not-categorical | main test is a response bias against chance; the L1-L2 contrast could not be coded (word-louder responses not identifiable on equal-intensity trials) |
@@ -68,6 +69,16 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - PsychArchives (joc.422, 432, 438): the DataCite record points to a DSpace item whose REST API lists no files (bitstreams empty; dc.relation.uri points to a second handle). Not solved: ask the user.
 - joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
+
+### Decisions of 14 Dec (user)
+- joc.436: left out and documented (data only in a 650 MB zip).
+- Authors' condition-allocation code may be reused (runner option `data.prepare`: an R script in the
+  study folder, adapted from the authors' code, that rebuilds conditions); the analysis itself stays
+  ours and the same for all data sets. First use: joc.439.
+- joc.420 RT: keep the standard model (all data sets analysed the same way); the difference from the
+  paper (random intercepts only) is documented, not corrected.
+- joc.446 accuracy: report both the Gaussian and the glmer result.
+- PsychArchives (joc.422, 432, 438): the user will check whether the files can be downloaded by hand.
 
 ## Journal of Cognition pilot: summary (14 Dec 2026)
 
