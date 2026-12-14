@@ -1,0 +1,24 @@
+{
+  "id": "joc445_e1",
+  "cache_key": "1305748ff497fdc1183e727d5519f2c1c2bd5d8a0688c63c673f69be7cfc1795",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 11:53",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "aebc23d40c7f2e0f1e587079d5faa03756ae0a28a524beb06ca43e9a7b57ecdd",
+  "status": "error",
+  "error": "error in evaluating the argument 'x' in selecting a method for function 'as.matrix': no applicable method for `@` applied to an object of class \"matrix\" [stage: gaussian lme_eff_sizes; in: .es2_extract < as.matrix < stats::vcov < vcov.merMod < .handleSimpleError < h < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 11304,
+    "columns": ["", "prolificID", "gender", "age", "dyslexie", "vision", "audition", "languemat", "mother", "father", "country_first", "l2_speak", "l2_listen", "Languestim", "stimuli_name", "TypeSyl1", "TypeSyl2", "Intensi1", "Intens2", "TypeEssai", "TypeEssai2", "correct", "correctResponse", "response", "response2", "StimGd", "l3", "l3_listen", "l4", "l4_listen", "l5", "l5_listen", "country_second", "country_third", "percentageFR", "percentageEN", "percentage_other", "percentage_othername", "taskorder"],
+    "rows_after_filter": 2512,
+    "dv_values": "0",
+    "dv_missing": 0,
+    "rows_after_exclusions": 2512
+  }
+}
