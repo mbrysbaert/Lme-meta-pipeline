@@ -77,9 +77,10 @@ def osf_list(guid, token, seen=None, depth=0):
                     walk(it["relationships"]["files"]["links"]["related"]["href"] + (f"&view_only={token}" if token else ""))
                 else:
                     wb = it["links"].get("upload")  # WaterButler address: serves the bytes without the web page
+                    def tok(u):  # OSF sometimes already puts the token in its links; twice makes it invalid
+                        return u + (q if token and "view_only=" not in u else "") if u else None
                     files.append({"name": a["name"], "path": a["materialized_path"], "size": a.get("size") or 0,
-                                  "url": it["links"]["download"] + (q if token else ""),
-                                  "wb": (wb + (q if token else "")) if wb else None})
+                                  "url": tok(it["links"]["download"]), "wb": tok(wb)})
             url = page["links"].get("next")
 
     try:
