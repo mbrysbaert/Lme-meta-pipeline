@@ -1,0 +1,33 @@
+# benefit for the new words: new words in LTM lists vs lists of new words only. Conditions: new lists, singletons, word pairs.
+id: joc451_e2_new
+paper:
+  doi: 10.5334/joc.451
+  journal: Journal of Cognition
+  title: The Flexibility of Working Memory in Drawing on Episodic Long-Term Memory Representations in Serial Recall
+experiment: 2
+data:
+  file: data/data_filtered_e2.rds
+  url: "osf:r8tyc:/Experiment 2/Data/data_filtered.rds"
+  reader: {type: rds}
+  derive: []
+  filter: "mem_encoding == 'wm'"
+columns:
+  participant: id
+  item: word_encode
+  dv: strict_recall
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: condition, levels: [new, singletons, word-pairs]}
+covariates: []
+focal:
+  - {term: Condition, type: main, predicted: better recall of new words in lists that also hold LTM words than in lists of new words only (freed WM capacity)}
+exclusions: {standard: true}
+authors_exclusions: the authors' filtered file (data_filtered.rds)
+reported:
+  model: Bayesian hierarchical logistic regression (brms), maximal participant random effects; Savage-Dickey BFs
+  statistic: see paper
+  p: null
+  n: null
+notes: "Strict serial recall is taken as strict_recall (the authors' column name; check against their scripts). Serial position is not modelled; the authors' separate position-by-position models of proactive/retroactive benefits are not reproduced."

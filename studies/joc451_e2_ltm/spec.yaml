@@ -1,0 +1,35 @@
+# LTM benefit: pre-learnt vs new words within the lists that hold LTM words. Conditions: new lists, singletons, word pairs.
+id: joc451_e2_ltm
+paper:
+  doi: 10.5334/joc.451
+  journal: Journal of Cognition
+  title: The Flexibility of Working Memory in Drawing on Episodic Long-Term Memory Representations in Serial Recall
+experiment: 2
+data:
+  file: data/data_filtered_e2.rds
+  url: "osf:r8tyc:/Experiment 2/Data/data_filtered.rds"
+  reader: {type: rds}
+  derive: []
+  filter: "condition != 'new'"
+columns:
+  participant: id
+  item: word_encode
+  dv: strict_recall
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: WordType, column: mem_encoding, levels: [wm, ltm]}
+  - {name: Condition, column: condition, levels: [singletons, word-pairs]}
+covariates: []
+focal:
+  - {term: WordType, type: main, predicted: better serial recall of pre-learnt (LTM) words than of new words in the same lists}
+  - {term: 'WordType:Condition', type: interaction, predicted: LTM benefit differs between the two LTM conditions}
+exclusions: {standard: true}
+authors_exclusions: the authors' filtered file (data_filtered.rds)
+reported:
+  model: Bayesian hierarchical logistic regression (brms), maximal participant random effects; Savage-Dickey BFs
+  statistic: see paper
+  p: null
+  n: null
+notes: "Strict serial recall is taken as strict_recall (the authors' column name; check against their scripts). Serial position is not modelled; the authors' separate position-by-position models of proactive/retroactive benefits are not reproduced."
