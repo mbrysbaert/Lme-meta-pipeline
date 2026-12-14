@@ -31,6 +31,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.427 | E9-analysis | focal effects are slopes of ratings over rating positions (continuous predictor) |
 | joc.428 | E6-aggregated | participant-level means only |
 | joc.437 | E7-unusable | raw lab.js event logs; colour response error must be reconstructed from colour-wheel angles |
+| joc.448 E2, E3 | E7-unusable | the past/future coding of the words is only in Experiment 1's file (could be recovered from its word list); E1 analysed |
 | joc.449 | E7-unusable | eye-tracking event files per participant and block (335 files); the focal measures are gaze reactivation indices |
 | joc.453 | E9-analysis | focal test is learning of a delayed-reward choice against chance; no categorical contrast |
 | joc.461 | E6-aggregated | one row per participant (percent recalled) |
@@ -45,27 +46,24 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 
 ## Results so far, compared with the papers
 
-C3 r of the Gaussian analysis (R2 for terms with more than one degree of
-freedom); p from the same model. "Check" compares direction and
-significance with the paper.
+The full table (every focal effect, both analyses, N and retained accuracy)
+is generated in results/summary.md by scripts/summarise.py. Checks against
+the papers (14 Dec, runner 0.4.0, settled exclusion rule):
 
-| Experiment | Focal effect | C3 | p | Paper | Check |
-| --- | --- | --- | --- | --- | --- |
-| joc406_e1_ori | Cardinality | .59 | 1e-11 | t(107) = -13.25, p < .001 | match |
-| joc406_e1_ori | WordPrompt | -.07 | .46 | p = .52 | match |
-| joc406_e1_loc | Cardinality | .34 | 4e-7 | t(104) = -11.83, p < .001 | match |
-| joc406_e1_loc | WordPrompt | .12 | .17 | p = .16 | match |
-| joc420_e1_acc | Group x Type | R2 .36 | 3e-14 | interaction reported | match |
-| joc420_e1_rt | Group x Type | R2 .00 | .55 | F(6, 16178) = 7.31, p < .001 | mismatch: 19 of 112 participants removed by the 70% rule (decision pending) |
-| joc423_e1-e4 | Cue, Cue x Novelty | -.04 to .03 | .19 to .99 | no cue effect, no interaction | match |
-| joc423_e1-e4 | Novelty | .01 to .10 | 1e-6 to .42 | novelty effect on RT | match (RT); accuracy mixed, as in the paper |
-| joc456_e1/e2 rt | Congruency x PartnerTask | .01, .02 | .28, .24 | not significant (failed replication) | match |
-| joc458_e1_vision | Group x Posture | -.21 | 3e-4 | chi2(1) = 9.14, p = .003 | match |
-| joc458_e1_all | Group x PhraseType x Posture | R2 .01 | .004 | chi2(2) = 6.00, p < .05 | match |
-| joc462_e1a | Suffix x SerialPosition | R2 .01 | .023 | Bayesian: no difference for the last item | direction-only (small effect significant here) |
-| joc462_e1b | Suffix x SerialPosition | R2 .00 | .28 | Bayesian: no difference | match |
-| joc416_e2 | Match (attraction) | .27 | 6e-6 | gender attraction reported | match |
-| joc415_e1 rt/acc | Reward, Reward x Difficulty | -.01 to .02 | .32 to .85 | effects defined across experiments (horizon) | not checkable here |
-
-Accuracy specs of joc.446 and joc.456 had their factor levels in the RT
-order (sign reversed); corrected 13 Dec and rerun.
+| Experiment | Key result | Check |
+| --- | --- | --- |
+| joc406 (2) | cardinality C3 .59 / .34, p < 1e-6; prompt n.s. | match |
+| joc415 E1-E4 | reward effects small (C3 <= .06), mostly n.s. within experiments | not checkable: the paper's test is across experiments |
+| joc416 E1, E2 | attraction (Match) C3 .40 and .27, p < 1e-5 | match |
+| joc420 acc | group x type R2 .36, p < 1e-13 | match |
+| joc420 rt | group x type R2 .003, p = .37 (110 of 112 participants kept) | mismatch: not the exclusion rule; the paper used random intercepts only (F with 16,178 df), the standard model has by-participant slopes for type |
+| joc423 E1-E4 | no cue effect, no cue x novelty; novelty effect on RT | match |
+| joc446 rt | relatedness C3 .22, p < 1e-12; relatedness x eccentricity p = .004 | match |
+| joc446 acc | relatedness x frequency: Gaussian C3 -.11 (p = .006), glmer +.13 (p = .74) | the two analyses disagree in sign: to inspect |
+| joc448 E1 | time x side congruency n.s. (low temporal demand) | match (predicted absent) |
+| joc455 E1, E2 | pretesting effect C3 .42 / .47; interactions marginal | match |
+| joc456 E1, E2 | congruency x partner task n.s. | match (failed replication) |
+| joc458 | group x posture (vision phrases) C3 -.21, p < .001 | match |
+| joc459 | plausibility x feedback C3 .09, p < 1e-5 | match |
+| joc462 E1a/E1b/E2 | suffix effects; E1a suffix x position small but significant | mostly match |
+| joc466 E1a, E1b | i-phonemes: valence C3 .15 / .20, p < .01; o-phonemes n.s. | match |

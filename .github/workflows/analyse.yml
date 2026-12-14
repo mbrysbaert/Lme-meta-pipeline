@@ -34,6 +34,8 @@ jobs:
       FOLDER: ${{ inputs.folder || 'studies' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main            # always the newest state, not the commit that triggered the run
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -58,7 +60,8 @@ jobs:
             git add "$dir" 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -q -m "Analysis: $dir"
-              git pull -q --rebase && git push -q || echo "push failed for $dir"
+              # this run's results win a conflict on its own study folder
+              git pull -q --rebase -X theirs && git push -q || { git rebase --abort 2>/dev/null; echo "push failed for $dir"; }
             fi
           done
           Rscript R/run_all.R "$FOLDER"   # rebuilds the tables from the cached results
