@@ -1,0 +1,37 @@
+# semantic categorization; blur x word frequency (frequency is NONE for the other category)
+id: joc469_e2
+paper:
+  doi: 10.5334/joc.469
+  journal: Journal of Cognition
+  title: A Distributional Response Time Analysis of the Perceptual Disfluency Effect
+experiment: '2'
+data:
+  file: data/SC_rt_cleaned.csv
+  url: https://osf.io/download/29hnd/
+  reader: {type: csv}
+  derive: []
+  filter: "frequency != 'NONE'"
+columns:
+  participant: participant
+  item: target
+  dv: rt
+  accuracy: corr
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Blur, column: blur, levels: [C, LB, HB]}
+  - {name: Frequency, column: frequency, levels: [HIGH, LOW]}
+covariates: []
+focal:
+  - {term: 'Blur', type: main, predicted: slower responses to blurred words}
+  - {term: 'Frequency', type: main, predicted: slower responses to low-frequency words}
+  - {term: 'Blur:Frequency', type: interaction, predicted: larger blur effect for low-frequency words (stage-specific account)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: accuracy below 80% and repeat participants removed; 36 participants randomly kept per list (the shared file is that sample)
+reported:
+  model: ex-Gaussian Bayesian mixed models (mu, sigma, tau) and drift diffusion
+  statistic: see paper
+  p: null
+  n: 432
+notes: "The filter is my reading of the columns (study == 'old' taken as word trials; frequency NONE as the non-target category): check the row counts."

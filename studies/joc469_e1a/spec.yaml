@@ -1,0 +1,34 @@
+# lexical decision at encoding (words: study == 'old'), clear, low-blur or high-blur
+id: joc469_e1a
+paper:
+  doi: 10.5334/joc.469
+  journal: Journal of Cognition
+  title: A Distributional Response Time Analysis of the Perceptual Disfluency Effect
+experiment: '1A'
+data:
+  file: data/cleaned_context_rt.csv
+  url: https://osf.io/download/xv5bd/
+  reader: {type: csv}
+  derive: []
+  filter: "study == 'old'"
+columns:
+  participant: participant
+  item: string
+  dv: rt
+  accuracy: corr
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Blur, column: blur, levels: [C, LB, HB]}
+covariates: []
+focal:
+  - {term: 'Blur', type: main, predicted: slower responses to blurred words, most for high blur}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: accuracy below 80% and repeat participants removed; 36 participants randomly kept per list (the shared file is that sample)
+reported:
+  model: ex-Gaussian Bayesian mixed models (mu, sigma, tau) and drift diffusion
+  statistic: see paper
+  p: null
+  n: 216
+notes: "The filter is my reading of the columns (study == 'old' taken as word trials; frequency NONE as the non-target category): check the row counts."

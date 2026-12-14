@@ -32,6 +32,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.428 | E6-aggregated | participant-level means only |
 | joc.437 | E7-unusable | raw lab.js event logs; colour response error must be reconstructed from colour-wheel angles |
 | joc.448 E2, E3 | E7-unusable | the past/future coding of the words is only in Experiment 1's file (could be recovered from its word list); E1 analysed |
+| joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
 | joc.449 | E7-unusable | eye-tracking event files per participant and block (335 files); the focal measures are gaze reactivation indices |
 | joc.453 | E9-analysis | focal test is learning of a delayed-reward choice against chance; no categorical contrast |
 | joc.461 | E6-aggregated | one row per participant (percent recalled) |
