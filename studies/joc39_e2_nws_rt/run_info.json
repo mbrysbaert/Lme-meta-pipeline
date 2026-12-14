@@ -1,0 +1,37 @@
+{
+  "id": "joc39_e2_nws_rt",
+  "cache_key": "1d149d77f221c9aace6e74eebc31345a3ebaef5f7d08a38dc58fb4082ad0d5c4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-14 20:39",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ad8a35b6b8c0deaef3305416bf372dd674c08f22643679ba9339097233453eb0",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2970,
+    "participants_in": 97,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9259,
+    "error_trials": 220,
+    "rt_outside_range": 0,
+    "rows_out": 2750,
+    "participants_out": 97
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Prime",
+  "within_items": "Prime",
+  "n_rows": 5
+}
