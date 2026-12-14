@@ -90,6 +90,14 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
    effect appear in each subgroup; and how large is the real interaction compared with the main
    effects. Candidates already in the 2025 set: joc.411 (priming in single vs dual task, analysed
    separately), joc.412 (ear vs gender sessions), joc.451 (new words in LTM vs new lists per experiment).
+8. Effect families and variants (user, 14 Dec): many "main effects" are an established effect tested in a
+   new population (children, older adults, L2 speakers), a new language or material, or with a new
+   tool/paradigm: implicitly a comparison with the original finding. Coding per focal effect:
+   `family:` the canonical effect (e.g. semantic priming, switch cost, testing effect, Stroop
+   congruency), and `variant:` none / population / language / material / method / moderator.
+   Questions: how many distinct effect families does cognitive psychology study, once variants are
+   grouped; does the effect replicate in each variant; and how do variant effect sizes compare with
+   the family's (and the original's). The 2025 specs are to be coded afterwards from the papers.
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 
