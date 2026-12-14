@@ -1,0 +1,170 @@
+Zip with 49 members
+
+==== raw data/Exp2_RawData.txt
+Encoding: UTF-16LE 
+First lines (raw):
+D:\Exp2_RawData.emrg2
+This file contained edited data.
+ExperimentName	Subject	Session	Clock.Information	DataFile.Basename	Display.RefreshRate	ExperimentVersion	Group	RandomSeed	RuntimeCapabilities	RuntimeVersion	RuntimeVersionExpected	SessionDate	SessionStartDateTimeUtc	SessionTime	StudioVersion	Block	bk	BlankDisplay.OnsetDelay	BlankDisplay.OnsetTime	co
+Main_GenderDichotic_s01	1	1	<?xml version="1.0"?>\n<Clock xmlns:dt="urn:schemas-microsoft-com:datatypes"><Description dt:dt="string">E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt="int">0</Timestamp><DateUtc dt:dt="string">2017-12-01T10:07:31Z</DateUtc></StartTime><Frequency
+Main_GenderDichotic_s01	1	1	<?xml version="1.0"?>\n<Clock xmlns:dt="urn:schemas-microsoft-com:datatypes"><Description dt:dt="string">E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt="int">0</Timestamp><DateUtc dt:dt="string">2017-12-01T10:07:31Z</DateUtc></StartTime><Frequency
+Main_GenderDichotic_s01	1	1	<?xml version="1.0"?>\n<Clock xmlns:dt="urn:schemas-microsoft-com:datatypes"><Description dt:dt="string">E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt="int">0</Timestamp><DateUtc dt:dt="string">2017-12-01T10:07:31Z</DateUtc></StartTime><Frequency
+
+Header on line 3 ; separator tab 
+20000 rows x 57 columns
+  ExperimentName                 character      25 distinct: Main_GenderDichotic_s01, Main_GenderDichotic_s02, Main_GenderDichotic_s03, Main_
+  Subject                        integer        25 distinct: 1, 2, 3, 4, 5, 6
+  Session                        integer         1 distinct: 1
+  Clock.Information              character      25 distinct: <?xml version=1.0?>\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Descri
+  DataFile.Basename              character      25 distinct: Main_GenderDichotic_s01-1-1, Main_GenderDichotic_s02-2-1, Main_GenderDichotic_s0
+  Display.RefreshRate            numeric         6 distinct: 60.024, 60.023, 60.025, 60.021, 60.02, 60.022
+  ExperimentVersion              character       3 distinct: 1.0.0.210, 1.0.0.208, 1.0.0.209
+  Group                          integer         1 distinct: 1
+  RandomSeed                     integer        25 distinct: -305742699, -1391101534, 762213220, -2018492832, -973668775, -2132726704
+  RuntimeCapabilities            character       1 distinct: Standard
+  RuntimeVersion                 character       1 distinct: 2.0.10.356
+  RuntimeVersionExpected         character       1 distinct: 2.0.10.356
+  SessionDate                    character      11 distinct: 12-01-2017, 12-04-2017, 12-05-2017, 01-26-2018, 01-29-2018, 12-06-2017
+  SessionStartDateTimeUtc        character      25 distinct: 01/12/2017 10:07:31, 01/12/2017 10:12:25, 01/12/2017 11:22:08, 04/12/2017 13:17:
+  SessionTime                    character      25 distinct: 10:07:31, 10:12:25, 11:22:08, 13:17:32, 14:00:30, 11:50:00
+  StudioVersion                  character       1 distinct: 2.0.10.252
+  Block                          integer       804 distinct: 1, 2, 3, 4, 5, 6
+  bk                             integer        15 distinct: 1, 2, 3, 4, 5, 6
+  BlankDisplay.OnsetDelay        integer        25 distinct: 13, 12, 14, 16, 19, 20
+  BlankDisplay.OnsetTime         integer     19932 distinct: 52890, 57704, 61986, 68517, 72832, 76830
+  congr                          character       3 distinct: , inc, con
+  corresp                        character       2 distinct: v, m
+  CSIx                           integer         3 distinct: 1350, 750, 0
+  cueCode                        integer         2 distinct: 2, 1
+  CueDisplay.OnsetDelay          integer         3 distinct: 0, -1, 1
+  CueDisplay.OnsetTime           integer     13277 distinct: 48208, 53723, 58537, 62819, 69350, 73665
+  cueFile                        character       4 distinct: cue1m.jpg, cue2f.jpg, cue1f.jpg, cue2m.jpg
+  Fixate.OnsetDelay              integer         2 distinct: 8, 9
+  Fixate.OnsetTime               integer     19952 distinct: 47908, 53423, 58237, 62519, 69050, 73365
+  irrelNum                       integer         8 distinct: 6, 9, 7, 4, 2, 3
+  irrStim                        character      96 distinct: x6m9R.wav, x6f5R.wav, x6m6R.wav, x6f9R.wav, x6m4R.wav, x6f2R.wav
+  PreviousTrAcc                  character       3 distinct: , Use, Bad
+  Procedure                      character       1 distinct: mainproc
+  RCI                            integer         3 distinct: 500, 1100, 1850
+  RelGenTrans                    character       3 distinct: , EarRep, EarSw
+  relNum                         integer         8 distinct: 5, 8, 9, 6, 7, 4
+  relSide                        character       3 distinct: , f, m
+  relStim                        character      96 distinct: x6f4L.wav, x6m6L.wav, x6f5L.wav, x6m8L.wav, x6m7L.wav, x6f9L.wav
+  Running                        character       1 distinct: TrialList
+  StimulusDisplay.ACC            integer         2 distinct: 1, 0
+  StimulusDisplay.CRESP          character       2 distinct: v, m
+  StimulusDisplay.DurationError  integer         2 distinct: -999999, 0
+  StimulusDisplay.OnsetDelay     integer         2 distinct: 0, -1
+  StimulusDisplay.OnsetTime      integer     19952 distinct: 49558, 55072, 59887, 64168, 70699, 75014
+  StimulusDisplay.OnsetToOnsetTime integer         3 distinct: 0, 4015, 4016
+  StimulusDisplay.RESP           character       3 distinct: v, m, 
+  StimulusDisplay.RT             integer      2279 distinct: 3319, 2620, 2085, 2316, 2120, 1797
+  StimulusDisplay.RTTime         integer     19902 distinct: 52877, 57692, 61972, 66484, 72819, 76811
+  switch                         character       3 distinct: , sw, rep
+  tr                             integer        61 distinct: 1, 2, 3, 4, 5, 6
+  TrialList                      integer       804 distinct: 1, 2, 3, 4, 5, 6
+  TrialList.Cycle                integer         1 distinct: 1
+  TrialList.Sample               integer       804 distinct: 1, 2, 3, 4, 5, 6
+  WhichGenRel_f_1                integer         2 distinct: 2, 1
+  CorrespOfDimens                character       3 distinct: Filler, One, Both
+  StimRep                        character       2 distinct: NoStRep, StRep
+  RespRep                        character       2 distinct: NoResRep, ResRep
+First rows:
+           ExperimentName Subject Session
+1 Main_GenderDichotic_s01       1       1
+2 Main_GenderDichotic_s01       1       1
+3 Main_GenderDichotic_s01       1       1
+4 Main_GenderDichotic_s01       1       1
+5 Main_GenderDichotic_s01       1       1
+6 Main_GenderDichotic_s01       1       1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     Clock.Information
+1 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+2 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+3 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+4 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+5 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+6 <?xml version=1.0?>\\n<Clock xmlns:dt=urn:schemas-microsoft-com:datatypes><Description dt:dt=string>E-Prime Primary Realtime Clock</Description><StartTime><Timestamp dt:dt=int>0</Timestamp><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></StartTime><FrequencyChanges><FrequencyChange><Frequency dt:dt=r8>3117392</Frequency><Timestamp dt:dt=r8>192967159748</Timestamp><Current dt:dt=r8>0</Current><DateUtc dt:dt=string>2017-12-01T10:07:31Z</DateUtc></FrequencyChange></FrequencyChanges></Clock>\\n
+            DataFile.Basename Display.RefreshRate ExperimentVersion Group
+1 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+2 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+3 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+4 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+5 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+6 Main_GenderDichotic_s01-1-1              60.024         1.0.0.210     1
+  RandomSeed RuntimeCapabilities RuntimeVersion RuntimeVersionExpected
+1 -305742699            Standard     2.0.10.356             2.0.10.356
+2 -305742699            Standard     2.0.10.356             2.0.10.356
+3 -305742699            Standard     2.0.10.356             2.0.10.356
+4 -305742699            Standard     2.0.10.356             2.0.10.356
+5 -305742699            Standard     2.0.10.356             2.0.10.356
+6 -305742699            Standard     2.0.10.356             2.0.10.356
+  SessionDate SessionStartDateTimeUtc SessionTime StudioVersion Block bk
+1  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     1  1
+2  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     2  1
+3  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     3  1
+4  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     4  1
+5  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     5  1
+6  12-01-2017     01/12/2017 10:07:31    10:07:31    2.0.10.252     6  1
+  BlankDisplay.OnsetDelay BlankDisplay.OnsetTime congr corresp CSIx cueCode
+1                      13                  52890             v 1350      NA
+2                      12                  57704   inc       v 1350       2
+3                      14                  61986   inc       v 1350       1
+4                      16                  68517   inc       m 1350       2
+5                      13                  72832   con       v 1350       1
+6                      19                  76830   inc       v 1350       2
+  CueDisplay.OnsetDelay CueDisplay.OnsetTime   cueFile Fixate.OnsetDelay
+1                     0                48208 cue1m.jpg                 8
+2                     0                53723 cue2f.jpg                 9
+3                     0                58537 cue1f.jpg                 8
+4                     0                62819 cue2m.jpg                 8
+5                     0                69350 cue1f.jpg                 8
+6                     0                73665 cue2f.jpg                 8
+  Fixate.OnsetTime irrelNum   irrStim PreviousTrAcc Procedure RCI RelGenTrans
+1            47908       NA x6m9R.wav                mainproc 500            
+2            53423        6 x6f5R.wav           Use  mainproc 500      EarRep
+3            58237        6 x6m6R.wav           Use  mainproc 500       EarSw
+4            62519        9 x6f9R.wav           Use  mainproc 500      EarRep
+5            69050        7 x6f9R.wav           Bad  mainproc 500       EarSw
+6            73365        4 x6m4R.wav           Use  mainproc 500       EarSw
+  relNum relSide   relStim   Running StimulusDisplay.ACC StimulusDisplay.CRESP
+1     NA         x6f4L.wav TrialList                   1                     v
+2      5       f x6m6L.wav TrialList                   1                     v
+3      5       f x6f5L.wav TrialList                   1                     v
+4      8       m x6m8L.wav TrialList                   0                     m
+5      9       f x6m7L.wav TrialList                   1                     v
+6      9       f x6f9L.wav TrialList                   1                     v
+  StimulusDisplay.DurationError StimulusDisplay.OnsetDelay
+1                       -999999                          0
+2                       -999999                         -1
+3                       -999999                          0
+4                       -999999                         -1
+5                       -999999                         -1
+6                       -999999                         -1
+  StimulusDisplay.OnsetTime StimulusDisplay.OnsetToOnsetTime
+1                     49558                                0
+2                     55072                                0
+3                     59887                                0
+4                     64168                                0
+5                     70699                                0
+6                     75014                                0
+  StimulusDisplay.RESP StimulusDisplay.RT StimulusDisplay.RTTime switch tr
+1                    v               3319                  52877         1
+2                    v               2620                  57692     sw  2
+3                    v               2085                  61972    rep  3
+4                    v               2316                  66484     sw  4
+5                    v               2120                  72819     sw  5
+6                    v               1797                  76811    rep  6
+  TrialList TrialList.Cycle TrialList.Sample WhichGenRel_f_1 CorrespOfDimens
+1         1               1                1               2          Filler
+2         2               1                2               2             One
+3         3               1                3               1             One
+4         4               1                4               1             One
+5         5               1                5               2            Both
+6         6               1                6               1             One
+  StimRep  RespRep
+1 NoStRep NoResRep
+2 NoStRep   ResRep
+3   StRep   ResRep
+4 NoStRep NoResRep
+5   StRep NoResRep
+6   StRep   ResRep
