@@ -22,7 +22,7 @@ permissions:
 
 # runs of this workflow wait for each other (they commit the same files)
 concurrency:
-  group: probe
+  group: probe-${{ inputs.name }}
   cancel-in-progress: false
 
 jobs:
