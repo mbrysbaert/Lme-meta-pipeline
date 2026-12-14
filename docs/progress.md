@@ -45,6 +45,16 @@ all trials of the task, errors and RTs outside 200-3000 ms removed trial by
 trial, and the retained participants' accuracy recorded (column
 accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 
+### 14 Dec, batch 3 and 4 notes
+- joc.463: all 56 shared session files are the spontaneous-microsaccade experiment; one spec.
+- joc.469: filters taken from the authors' code (lex == 'm' for words; category == 'NONAN').
+- joc.451: six specs from the authors' filtered .rds files (LTM benefit; benefit for new words).
+- joc.412: E-Prime merged exports (UTF-16, two lines before the header); E1 ear and gender sessions and E2, RT and accuracy.
+- joc.464: E3 from the authors' final .rds; E1/E2 are headerless text files, waiting for the codebook.
+- joc.408, 433, 435, 445, 454: OSF answered with its sign-in page; the inventory now falls back to the storage server (rerun in progress).
+- joc.436: data only in a 650 MB zip (above the download limit); to decide.
+- New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
+
 ## Results so far, compared with the papers
 
 The full table (every focal effect, both analyses, N and retained accuracy)
