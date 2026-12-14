@@ -79,6 +79,11 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
   Repositories not yet supported: figshare (added 14 Dec: joc.11, 20, 36, 48), UCLan data repository (joc.9, 15), openICPSR (joc.8, login), journal supplementary files (joc.19, 33).
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
+### At the end of the project (user, 14 Dec)
+- Deposit everything on Zenodo: repository snapshot (specs, prepare scripts, runner, results, es_*.rds),
+  and the fitted models (fit_*.rds), which are now only GitHub workflow artifacts with limited retention.
+  Download those artifacts regularly until then.
+
 ### Meta-analysis questions (user, 14 Dec)
 1. Distributions of C1-C4 (R2; log scale needed, which can mislead casual readers: report medians and
    also show r for pairwise comparisons on a linear scale).
