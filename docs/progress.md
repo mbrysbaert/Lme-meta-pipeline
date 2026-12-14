@@ -33,6 +33,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.437 | E7-unusable | raw lab.js event logs; colour response error must be reconstructed from colour-wheel angles |
 | joc.448 E2, E3 | E7-unusable | the past/future coding of the words is only in Experiment 1's file (could be recovered from its word list); E1 analysed |
 | joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
+| joc.408 E1 | E7-unusable | between-group design, answer-option columns of the seven problems undocumented |
+| joc.408 E2, E3 | E3-repeated | one test score per participant |
 | joc.449 | E7-unusable | eye-tracking event files per participant and block (335 files); the focal measures are gaze reactivation indices |
 | joc.453 | E9-analysis | focal test is learning of a delayed-reward choice against chance; no categorical contrast |
 | joc.461 | E6-aggregated | one row per participant (percent recalled) |
@@ -53,6 +55,10 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.464: E3 from the authors' final .rds; E1/E2 are headerless text files, waiting for the codebook.
 - joc.408, 433, 435, 445, 454: OSF answered with its sign-in page; the inventory now falls back to the storage server (rerun in progress).
 - joc.436: data only in a 650 MB zip (above the download limit); to decide.
+- joc.433: coding taken from the authors' SPSS syntax (first occurrences, awareness per word).
+- joc.435 (4 specs), joc.445 (2: the categorical effect is L1 vs L2 stimuli; the main test against chance is not a categorical term), joc.454 (3, behavioural outcomes only; pupil data not shared as trials).
+- OSF sign-in pages were caused by the view_only token being added twice; fixed.
+- Batch 5: Dataverse added to the inventory (joc.404, 441); joc.411, 439, 442 being redone. PsychArchives (joc.422, 432, 438) has no simple file API: open.
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
 ## Results so far, compared with the papers
