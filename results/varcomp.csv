@@ -23,6 +23,9 @@
 "joc19_e1_acc","gaussian","gaussian",3599,24,NA,0,0,0.000820863252712082,0.00180602545685078,0.0386193679365272,0.00339796839521661,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.0199,0.0438,0.9363
 "joc19_e1_acc","route","binomial",3599,24,NA,0,0,0.625430130311344,0.661355412241832,3.28986813369645,0.00272156909843631,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.1367,0.1445,0.7188
 "joc19_e1_rt","gaussian","gaussian",3446,24,NA,0,0,2100.38389747818,1823.93646247471,13174.2931809715,0.0148436096848493,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.1228,0.1067,0.7705
+"joc19_e2_acc","gaussian","gaussian",5600,40,NA,0,0,0.000590229133394244,0.000525233249350795,0.0292313663757681,0.000469266720198845,1,"dv ~ SizeCompat + (1 + re_SizeCompat_1 | participant)",0,0,0.0194,0.0173,0.9632
+"joc19_e2_acc","route","binomial",5600,40,NA,0,0,0.507900015724442,0.735129497967087,3.28986813369645,0.00117730438280679,1,"dv ~ SizeCompat + (1 + re_SizeCompat_1 | participant)",0,0,0.112,0.1622,0.7258
+"joc19_e2_rt","gaussian","gaussian",5424,40,NA,0,0,4965.68798022363,0,14919.5380870772,0.00100005383931563,3,"dv ~ SizeCompat + (1 | participant)",0,0,0.2497,0,0.7503
 "joc21_e1","gaussian","gaussian",3023,24,NA,0,0,86134.6540586301,10034.3304295456,114351.086927213,0.136831132693657,4,"dv ~ Probe * SOA + (1 + re_Probe_1 || participant)",0,0,0.4092,0.0477,0.5432
 "joc21_e2","gaussian","gaussian",2641,24,NA,0,0,80490.8878349412,0,141248.457569084,0.138654560393222,5,"dv ~ SetSize * SOA + (1 | participant)",0,0,0.363,0,0.637
 "joc21_e3a","gaussian","gaussian",3935,23,NA,0,0,81902.5860064719,3944.21790040984,144817.597805704,0.138091336742257,5,"dv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",0,0,0.3551,0.0171,0.6278
@@ -186,6 +189,8 @@
 "joc48_e2_acc","gaussian","gaussian",5749,24,NA,0,0,0.00237858636766405,0,0.0549136477012786,2.73893850911637e-05,3,"dv ~ CuedDistractor + (1 | participant)",0,0,0.0415,0,0.9585
 "joc48_e2_acc","route","binomial",5749,24,NA,0,0,0.631231562803602,0,3.28986813369645,2.97643426792687e-05,3,"dv ~ CuedDistractor + (1 | participant)",0,0,0.161,0,0.839
 "joc48_e2_rt","gaussian","gaussian",5399,24,NA,0,0,4885.89974589708,261.163143613413,21110.4362419488,0.000136746636289795,1,"dv ~ CuedDistractor + (1 + re_CuedDistractor_1 | participant)",0,0,0.1861,0.0099,0.804
+"joc53_e1_rt","gaussian","gaussian",1509,48,50,132.085160231057,0,14578.1273954771,966.663073760596,27720.0290319887,0.0272136146758511,7,"dv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 || participant)",0.003,0,0.3359,0.0223,0.6388
+"joc53_e2_rt","gaussian","gaussian",1532,72,50,179.832121973371,0,48124.0754209673,0,97145.280517176,0.00468808312557627,8,"dv ~ StopAssociation * Distractor * Instruction + (1 | participant) + (1 | item)",0.0012,0,0.3309,0,0.6679
 "joc63_e1a_rt","gaussian","gaussian",5989,40,NA,0,0,15641.9529896644,3678.86389548063,115169.419343884,0.0183987216455138,2,"dv ~ Compatibility * Condition + (1 + re_Compatibility_1 + re_Condition_1 + re_Compatibility_x_Condition_1 || participant)",0,0,0.1163,0.0274,0.8563
 "joc63_e1b_rt","gaussian","gaussian",3169,40,NA,0,0,38617.9103959064,3907.13470616904,116186.503922787,0.00508702779466789,1,"dv ~ Compatibility + (1 + re_Compatibility_1 | participant)",0,0,0.2433,0.0246,0.7321
 "joc63_e2_rt","gaussian","gaussian",21198,48,NA,0,0,10073.5884943856,3314.11526777793,74656.4151296445,0.00466084724568086,2,"dv ~ Compatibility * Condition + (1 + re_Compatibility_1 + re_Condition_1 + re_Condition_2 + re_Compatibility_x_Condition_1 + re_Compatibility_x_Condition_2 || participant)",0,0,0.1144,0.0376,0.8479
