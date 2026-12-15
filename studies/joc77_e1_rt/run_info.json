@@ -1,0 +1,39 @@
+{
+  "id": "joc77_e1_rt",
+  "cache_key": "d73622a7409727c62e973eba6f006cdbdf7241eff780d1ac5a7886867398a797",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 07:07",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "9de8647f7c27f8101fc1f0b90361fa1fd3d8a50792aca0c384043a437001cbc6",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5400,
+    "participants_in": 15,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9728,
+    "error_trials": 147,
+    "rt_median_correct": 582,
+    "rt_max_used": 3000,
+    "rt_outside_range": 8,
+    "rows_out": 5245,
+    "participants_out": 15
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Breathing * SetSize * Feature + (1 + re_Breathing_1 + re_Breathing_2 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Breathing", "SetSize", "Feature"],
+  "within_items": [],
+  "n_rows": 15
+}
