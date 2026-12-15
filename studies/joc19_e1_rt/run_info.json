@@ -1,0 +1,39 @@
+{
+  "id": "joc19_e1_rt",
+  "cache_key": "128a39e325538e9c62b2a9a5a1c28df1751c21bcbddf157326932d091c8e30f3",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 13:27",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "adb7aabd6263d907682522997ddeb47926a8857e5138c51b4efa2331c7eb8422",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3599,
+    "participants_in": 24,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9583,
+    "error_trials": 150,
+    "rt_median_correct": 376,
+    "rt_max_used": 3000,
+    "rt_outside_range": 3,
+    "rows_out": 3446,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Mapping + (1 + re_Mapping_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Mapping",
+  "within_items": [],
+  "n_rows": 5
+}
