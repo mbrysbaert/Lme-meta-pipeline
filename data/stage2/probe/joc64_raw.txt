@@ -1,0 +1,70 @@
+
+==== raw.dat
+Encoding: UTF-8 
+First lines (raw):
+1	Day1	17	SS	3	6	1	7	8	2	9	5	REM:	3	6	1	7	8	4	5	6	Score	5	721	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	Mund.aif	
+1	Day1	18	DEV	1	4	5	8	6	2	3	7	REM:	1	4	5	8	7	9	3	4	Score	5	824	Chef.aif	Chef.aif	Chef.aif	Chef.aif	Chef.aif	Chef.aif	Mund.aif	Chef.aif	Chef.aif	Chef.aif	
+1	Day1	19	CS	4	2	5	7	9	3	1	6	REM:	4	2	5	7	8	5	4	3	Score	4	1025	Typ.aif	Mund.aif	Hof.aif	Wind.aif	Haut.aif	Dank.aif	Ruf.aif	Rand.aif	Berg.aif	Chef.aif	
+1	Day1	20	CS	1	8	5	3	2	6	9	7	REM:	1	8	5	3	8	9	5	4	Score	4	721	Mund.aif	Ruf.aif	Wind.aif	Dank.aif	Zeug.aif	Typ.aif	Gold.aif	Chef.aif	Rand.aif	Haut.aif	
+1	Day1	21	CS	4	3	2	6	9	1	5	8	REM:	4	3	2	6	9	2	3	5	Score	5	672	Chef.aif	Gold.aif	Zeug.aif	Berg.aif	Haut.aif	Typ.aif	Ruf.aif	Rand.aif	Wind.aif	Mund.aif	
+1	Day1	22	SS	1	7	4	9	6	5	8	2	REM:	1	7	4	9	4	5	7	8	Score	5	1009	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	Ruf.aif	
+
+Header on line 1 ; separator tab 
+13103 rows x 35 columns
+  1                              integer       273 distinct: 1, 2, 3, 4, 5, 6
+  Day1                           character       2 distinct: Day1, Day2
+  17                             integer        24 distinct: 18, 19, 20, 21, 22, 23
+  SS                             character       3 distinct: DEV, CS, SS
+  3                              integer         9 distinct: 1, 4, 7, 9, 6, 8
+  6                              integer         9 distinct: 4, 2, 8, 3, 7, 6
+  1                              integer       273 distinct: 1, 2, 3, 4, 5, 6
+  7                              integer         9 distinct: 8, 7, 3, 6, 9, 2
+  8                              integer         9 distinct: 6, 9, 2, 4, 8, 1
+  2                              integer         9 distinct: 2, 3, 6, 1, 5, 9
+  9                              integer         9 distinct: 3, 1, 9, 5, 8, 7
+  5                              integer         9 distinct: 7, 6, 8, 2, 5, 1
+  REM:                           character       1 distinct: REM:
+  3                              integer         9 distinct: 1, 4, 7, 9, 6, 8
+  6                              integer         9 distinct: 4, 2, 8, 3, 7, 6
+  1                              integer       273 distinct: 1, 2, 3, 4, 5, 6
+  7                              integer         9 distinct: 8, 7, 3, 6, 9, 2
+  8                              integer         9 distinct: 6, 9, 2, 4, 8, 1
+  4                              integer         9 distinct: 9, 5, 2, 6, 3, 8
+  5                              integer         9 distinct: 7, 6, 8, 2, 5, 1
+  6                              integer         9 distinct: 4, 2, 8, 3, 7, 6
+  Score                          character       1 distinct: Score
+  5                              integer         9 distinct: 7, 6, 8, 2, 5, 1
+  721                            integer      1491 distinct: 824, 1025, 721, 672, 1009, 1049
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+  Mund.aif                       character      12 distinct: Chef.aif, Typ.aif, Mund.aif, Ruf.aif, Haut.aif, Rand.aif
+                                 NULL            0 distinct: 
+First rows:
+  1 Day1 17  SS 3 6 1 7 8 2 9 5 REM: 3 6 1 7 8 4 5 6 Score 5  721 Mund.aif
+1 1 Day1 18 DEV 1 4 5 8 6 2 3 7 REM: 1 4 5 8 7 9 3 4 Score 5  824 Chef.aif
+2 1 Day1 19  CS 4 2 5 7 9 3 1 6 REM: 4 2 5 7 8 5 4 3 Score 4 1025  Typ.aif
+3 1 Day1 20  CS 1 8 5 3 2 6 9 7 REM: 1 8 5 3 8 9 5 4 Score 4  721 Mund.aif
+4 1 Day1 21  CS 4 3 2 6 9 1 5 8 REM: 4 3 2 6 9 2 3 5 Score 5  672 Chef.aif
+5 1 Day1 22  SS 1 7 4 9 6 5 8 2 REM: 1 7 4 9 4 5 7 8 Score 5 1009  Ruf.aif
+6 1 Day1 23  CS 7 6 4 2 9 5 3 8 REM: 7 6 4 2 5 6 9 2 Score 4 1049  Typ.aif
+  Mund.aif Mund.aif Mund.aif Mund.aif Mund.aif Mund.aif Mund.aif Mund.aif
+1 Chef.aif Chef.aif Chef.aif Chef.aif Chef.aif Mund.aif Chef.aif Chef.aif
+2 Mund.aif  Hof.aif Wind.aif Haut.aif Dank.aif  Ruf.aif Rand.aif Berg.aif
+3  Ruf.aif Wind.aif Dank.aif Zeug.aif  Typ.aif Gold.aif Chef.aif Rand.aif
+4 Gold.aif Zeug.aif Berg.aif Haut.aif  Typ.aif  Ruf.aif Rand.aif Wind.aif
+5  Ruf.aif  Ruf.aif  Ruf.aif  Ruf.aif  Ruf.aif  Ruf.aif  Ruf.aif  Ruf.aif
+6 Mund.aif Zeug.aif Chef.aif Dank.aif Rand.aif Gold.aif  Hof.aif Berg.aif
+  Mund.aif   
+1 Chef.aif NA
+2 Chef.aif NA
+3 Haut.aif NA
+4 Mund.aif NA
+5  Ruf.aif NA
+6 Haut.aif NA
