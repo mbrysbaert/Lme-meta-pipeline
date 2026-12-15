@@ -21,15 +21,15 @@ dv_type: rt
 rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Compatibility, column: COMP, levels: ['1', '0']}
+  - {name: Compatibility, column: COMP, levels: ['0', '1']}
 covariates: []
 focal:
   - {term: Compatibility, type: main, predicted: "slower responses on trials incompatible with the instructed mapping", family: automatic effects of instructions, variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: see paper
 reported:
   model: see paper
   statistic: see paper
   p: null
   n: null
-notes: "COMP = 1 taken as compatible and DUMMY == 1 as filler/dummy trials (no codebook): check the sign and row counts."
+notes: "COMP = 0 is compatible: the first run gave consistently faster RTs for COMP = 0 in all four experiments, so COMP = 1 is incompatible. Accuracy for the participant rule is over the analysed trials (dummy trials excluded). COMP = 1 first taken as compatible and DUMMY == 1 as filler/dummy trials (no codebook): check the sign and row counts."

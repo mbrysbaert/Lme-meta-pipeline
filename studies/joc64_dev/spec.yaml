@@ -1,0 +1,35 @@
+# Preregistered replication of the auditory deviant effect: serial recall of
+# eight digits with irrelevant sound; deviant vs steady-state sequences.
+# Outcome: score per trial (digits recalled in the correct position).
+id: joc64_dev
+paper:
+  doi: 10.5334/joc.64
+  journal: Journal of Cognition
+  title: "Preregistered Replication of the Auditory Deviant Effect: A Robust Benchmark Finding"
+experiment: 1
+data:
+  file: data/BENCHMARK_RAW_DATA.txt
+  url: "osf:hyp94:/BENCHMARK_RAW_DATA.txt"
+  reader: {type: txt, sep: "\t", header: false, col_names: [Subject, Session, Trial, Condition, P1, P2, P3, P4, P5, P6, P7, P8, REM, R1, R2, R3, R4, R5, R6, R7, R8, Score, Ndigits, RT, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]}
+  derive: []
+  filter: "Condition %in% c('SS', 'DEV')"
+columns:
+  participant: Subject
+  item: null
+  dv: Score
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sound, column: Condition, levels: ['DEV', SS]}
+covariates: []
+focal:
+  - {term: Sound, type: main, predicted: "poorer serial recall with deviant than with steady-state sound", family: auditory deviant effect, variant: none}
+exclusions: {standard: false}
+authors_exclusions: "participants missing session 2 and one who turned off the sound were removed before sharing"
+reported:
+  model: repeated-measures ANOVA (preregistered)
+  statistic: see paper
+  p: null
+  n: 273
+notes: "Headerless file; columns from INFO_BENCHMARK_RAWDATA.dat (data/stage2/probe/joc64_info.txt). Score taken as the number of digits recalled in the correct position."
