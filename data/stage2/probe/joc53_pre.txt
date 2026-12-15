@@ -1,0 +1,36 @@
+
+==== pre.rdata
+-- object input 
+72000 rows x 17 columns
+  part                           factor          3 distinct: 1, 2, 3
+  block                          integer         5 distinct: 1, 2, 3, 4, 5
+  distract                       factor          2 distinct: 1, 0
+  type                           factor          3 distinct: 0, 20, 80
+  stim                           integer        50 distinct: 50, 38, 27, 34, 2, 10
+  word                           factor         50 distinct: flag, bowl, coin, mast, wasp, wolf
+  signal                         factor          2 distinct: nosignal, signal
+  reqSOA                         integer        22 distinct: 0, 250, 200, 50, 150, 100
+  correct                        integer         3 distinct: 0, 2, 1
+  resp                           integer         4 distinct: 0, 1, 2, 9
+  rt                             integer       928 distinct: 0, 911, 735, 953, 1056, 1147
+  trueSOA                        integer       402 distinct: 0, 213, 227, 160, 40, 54
+  subject                        factor         48 distinct: 1, 10, 11, 12, 13, 14
+  mapping                        numeric         2 distinct: 2, 1
+  condition                      factor          2 distinct: 1, 2
+  miss                           numeric         2 distinct: 1, 0
+  p.respond                      numeric         2 distinct: 0, 1
+First rows:
+  part block distract type stim word   signal reqSOA correct resp   rt trueSOA
+1    1     1        1    0   50 flag nosignal      0       0    0    0       0
+2    1     1        0   20   38 bowl nosignal      0       2    1  911       0
+3    1     1        0   80   27 coin nosignal      0       2    1  735       0
+4    1     1        1   20   34 mast nosignal      0       2    1  953       0
+5    1     1        1   80    2 wasp nosignal      0       2    2 1056       0
+6    1     1        0   20   34 mast   signal      0       2    0    0       0
+  subject mapping condition miss p.respond
+1       1       2         1    1         0
+2       1       2         1    0         0
+3       1       2         1    0         0
+4       1       2         1    0         0
+5       1       2         1    0         0
+6       1       2         1    0         0
