@@ -128,6 +128,9 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
     the specs mostly lack ("see paper"); plan a reading pass over the papers' results sections at the
     end, with the list of focal effects per paper as input. Dependence: several effects per paper,
     so bootstrap by paper (or one effect per paper per analysis).
+    Priority (user, 15 Dec): version (a), our own consistent reanalysis, and its patterns (main vs
+    interaction, families, variants) rather than absolute levels; (b) the comparison with reported
+    statistics is secondary, done at the end if at all.
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 
