@@ -121,6 +121,13 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
    (R/collect_varcomp.R, run by the workflow). The fitted structure (fallback_step) is recorded too,
    because a dropped slope leaves its variance in the residual. Note: specs without an item column
    (about half) have no item variance by construction.
+10. z-curve (user, 15 Dec): main effects vs interactions. Two versions: (a) on our reanalysis p values
+    (all hypothesized effects, unselected; z = qnorm(1 - p/2)); (b) on the authors' reported test
+    statistics for the same effects (selected by publication). The difference between the two is
+    itself informative. Needs: the reported statistic per focal effect (test, df, value, p), which
+    the specs mostly lack ("see paper"); plan a reading pass over the papers' results sections at the
+    end, with the list of focal effects per paper as input. Dependence: several effects per paper,
+    so bootstrap by paper (or one effect per paper per analysis).
 First audit (JoC 2025, 163 effects / 24 papers): see the 14 Dec message; next step is JoC 2018-2026 in full,
 then possibly a second journal for comparison.
 
