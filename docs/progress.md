@@ -50,6 +50,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.9 (2018) | E6-aggregated | UCLan file holds solution rates (CRATs) per participant |
 | joc.15 (2018) | E6-aggregated | UCLan file holds proportion correct per participant and sound condition |
 | joc.92, 98, 104, 130 (2020) | E6-aggregated | participant-level summary tables only (joc.104: pilot summary) |
+| joc.119 (2020) | E5-not-shared | no data link; the supplementary DOI resolves to a web page |
+| joc.123 (2020) | E6-aggregated | supplement holds summary tables only |
+| joc.127 (2020) | E9-not-categorical | psychophysical threshold estimation over a continuous rotation range, 5 observers |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
