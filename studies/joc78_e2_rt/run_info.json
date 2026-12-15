@@ -1,0 +1,39 @@
+{
+  "id": "joc78_e2_rt",
+  "cache_key": "a736bc257993d605a02a3fcdd2cc01e991dfe65fbe9672aec5bac9c6c22c587d",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 07:08",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "9dffd62c5d4c4ae4b22c9ff6964717652b921b6a7411cd154549771a3146b1f7",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 11784,
+    "participants_in": 22,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9469,
+    "error_trials": 626,
+    "rt_median_correct": 560,
+    "rt_max_used": 3000,
+    "rt_outside_range": 1,
+    "rows_out": 11157,
+    "participants_out": 22
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Compatibility + (1 + re_Compatibility_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Compatibility",
+  "within_items": [],
+  "n_rows": 5
+}
