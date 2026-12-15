@@ -1,0 +1,39 @@
+{
+  "id": "joc11_e2_noncontouter_rt",
+  "cache_key": "24d020fc772ea511b3f8c52f4952901f9e4df62320799630345f29b8031e441b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 00:59",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0d0ebe8230b2c58383c343a7a0dc4edc46732d4a5874c7189ac24969f265fea1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1248,
+    "participants_in": 47,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9323,
+    "error_trials": 81,
+    "rt_median_correct": 544.3,
+    "rt_max_used": 3000,
+    "rt_outside_range": 1,
+    "rows_out": 1114,
+    "participants_out": 45
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Prime",
+  "within_items": [],
+  "n_rows": 5
+}
