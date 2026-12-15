@@ -1,0 +1,39 @@
+{
+  "id": "joc115_e1a_rt",
+  "cache_key": "2caabf856f12a4187f554a70660da91d824b5d1ce96f9e04cbb579309ffc7942",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 19:44",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "a0a2c0cc60351bdbf450fbf5d6b3e5319080ae6e09c9248ac10e217c78ecace4",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 8064,
+    "participants_in": 12,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9483,
+    "error_trials": 417,
+    "rt_median_correct": 492.3,
+    "rt_max_used": 3000,
+    "rt_outside_range": 1,
+    "rows_out": 7646,
+    "participants_out": 12
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Sequence + (1 | participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Sequence",
+  "within_items": [],
+  "n_rows": 5
+}
