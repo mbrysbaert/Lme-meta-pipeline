@@ -1,0 +1,41 @@
+# Visual search while breathing through the mouth (nasal plug), through the
+# nose (mouth taped) or without modification; set size 9 vs 31 and target
+# feature (search difficulty). RT of correct target-present and -absent trials.
+id: joc77_e1_rt
+paper:
+  doi: 10.5334/joc.77
+  journal: Journal of Cognition
+  title: Task Difficulty Modulates the Disrupting Effects of Oral Respiration on Visual Search Performance
+experiment: 1
+data:
+  file: data/RawData.xlsx
+  url: https://osf.io/download/xch6g/
+  reader: {type: xlsx}
+  derive:
+    - {name: correct, expr: "as.integer(`correct/incorrect` == 'correct')"}
+  filter: "!is.na(`RTs (msec)`)"
+columns:
+  participant: ID
+  item: null
+  dv: "RTs (msec)"
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Breathing, column: breath_technique, levels: [control, mouth_tape, nasal_plug]}
+  - {name: SetSize, column: set_size, levels: ['9', '31']}
+  - {name: Feature, column: target_feature, levels: [colour, shape, orientation, conjunction]}
+covariates: []
+focal:
+  - {term: Breathing, type: main, predicted: "slower search with oral breathing (nasal plug)", family: respiration effects on cognition, variant: method}
+  - {term: 'Breathing:SetSize', type: interaction, predicted: "oral breathing increases the search slope"}
+  - {term: 'Breathing:Feature', type: interaction, predicted: "disruption by oral breathing grows with task difficulty"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: repeated-measures ANOVA on slopes and intercepts
+  statistic: see paper
+  p: null
+  n: 15
+notes: "Target presence is not modelled (pooled). Breathing has three levels, so its effect size is R2."

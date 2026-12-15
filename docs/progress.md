@@ -42,6 +42,11 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.4 (2018) | E9-not-categorical | focal effects are temporal-context (central tendency, serial dependence) effects of continuous durations |
 | joc.5, 12, 34, 43 (2018) | E6-aggregated | participant-level means per condition only |
 | joc.41 (2018) | E7-unusable | no trial-level table in the shared files (pupil traces / scripts) |
+| joc.66 (2019) | E9-not-categorical | individual differences (Gf, WMC) as continuous predictors of RT |
+| joc.67 (2019) | E9-not-categorical | database of item norms |
+| joc.80 (2019) | E9-not-categorical | item-level memorability correlations |
+| joc.82, 83 (2019) | E6-aggregated | participant-level scores only |
+| joc.19, 33 (2018) | E5-not-shared | statement says 'additional files', but the article page lists none |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |

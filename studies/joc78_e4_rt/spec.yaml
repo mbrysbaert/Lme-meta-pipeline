@@ -1,0 +1,35 @@
+# Experiment 4: diagnostic task of the instruction-implementation paradigm;
+# RT on trials compatible vs incompatible with the instructed mapping (COMP).
+id: joc78_e4_rt
+paper:
+  doi: 10.5334/joc.78
+  journal: Journal of Cognition
+  title: "On the Assimilation of Instructions: Stimulus-response Associations are Implemented but not Stimulus-task Associations"
+experiment: 4
+data:
+  file: data/diagnostic_E4.dat
+  url: https://osf.io/download/fsngh/
+  reader: {type: txt}
+  derive: []
+  filter: "COMP %in% c(0, 1) & DUMMY == 0"
+columns:
+  participant: PPN
+  item: null
+  dv: RT
+  accuracy: CORR
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Compatibility, column: COMP, levels: ['1', '0']}
+covariates: []
+focal:
+  - {term: Compatibility, type: main, predicted: "slower responses on trials incompatible with the instructed mapping", family: automatic effects of instructions, variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "COMP = 1 taken as compatible and DUMMY == 1 as filler/dummy trials (no codebook): check the sign and row counts."
