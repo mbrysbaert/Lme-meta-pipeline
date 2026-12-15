@@ -1,0 +1,39 @@
+{
+  "id": "joc53_e1_rt",
+  "cache_key": "a644f2d171a4de36799299a837340d8affe5b32961ef72d37f61dcf600fc4530",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 16:13",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8dd327a35e056b5bf0de6dcbc5303687f1eb9d6ac0e30a0c7be608f214ab2c1c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 16501,
+    "participants_in": 48,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 1.9083,
+    "error_trials": 0,
+    "rt_median_correct": 758,
+    "rt_max_used": 3000,
+    "rt_outside_range": 4,
+    "rows_out": 1509,
+    "participants_out": 48
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 || participant)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["StopAssociation", "Distractor"],
+  "within_items": ["StopAssociation", "Distractor", "Instruction"],
+  "n_rows": 15
+}
