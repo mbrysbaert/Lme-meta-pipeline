@@ -25,6 +25,7 @@
 "joc115_e2c_rt","gaussian","gaussian",7500,12,NA,0,0,49355.4439292979,0,164226.660073021,0.00127330619799462,3,"dv ~ Sequence + (1 | participant)",0,0,0.2311,0,0.7689
 "joc115_e3a_rt","gaussian","gaussian",7459,12,NA,0,0,17491.9474769723,213.386322912093,281389.69547027,0.000563640369493867,1,"dv ~ Sequence + (1 + re_Sequence_1 | participant)",0,0,0.0585,7e-04,0.9408
 "joc115_e3b_rt","gaussian","gaussian",7565,12,NA,0,0,46233.8049047522,166.839437696327,216297.522317235,0.000209324148720457,1,"dv ~ Sequence + (1 + re_Sequence_1 | participant)",0,0,0.176,6e-04,0.8234
+"joc121_e1_rt1","gaussian","gaussian",33731,48,NA,0,0,13554.6797071853,16817.0010818493,62724.57921984,0.0104919132990046,1,"dv ~ Compatibility * BlockType + (1 + re_Compatibility_1 + re_BlockType_1 + re_Compatibility_x_BlockType_1 | participant)",0,0,0.1456,0.1806,0.6738
 "joc17_e1","gaussian","gaussian",1471,92,16,0.0191180452568322,0,0.0136471243571742,0,0.171516339237968,0.00534889429242394,4,"dv ~ Condition * Group + (1 | participant) + (1 | item)",0.0936,0,0.0668,0,0.8396
 "joc17_e1","route","binomial",1471,92,16,0.593980309887886,0,0.482271961450391,0,3.28986813369645,0.00629770045731229,4,"dv ~ Condition * Group + (1 | participant) + (1 | item)",0.136,0,0.1105,0,0.7535
 "joc17_e2_rt","gaussian","gaussian",99,74,42,1403495.97556996,0,25612244.3178557,0,557326.582758611,0.309334842961492,4,"dv ~ Condition * Group + (1 | participant) + (1 | item)",0.0509,0,0.9289,0,0.0202
