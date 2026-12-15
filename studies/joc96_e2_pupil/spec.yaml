@@ -1,0 +1,37 @@
+# Experiment 2: oddball (target proportion 25/50/75%) and decision (go/no-go)
+# effects on pupil dilation; outcome is the mean baseline-corrected pupil size
+# per trial.
+id: joc96_e2_pupil
+paper:
+  doi: 10.5334/joc.96
+  journal: Journal of Cognition
+  title: "Decision Making and Oddball Effects on Pupil Size: Evidence for a Sequential Process"
+experiment: 2
+data:
+  file: data/PupildataExperiment2.xlsx
+  url: https://osf.io/download/k3z5p/
+  reader: {type: xlsx}
+  derive: []
+  filter: "!is.na(Mean)"
+columns:
+  participant: ID
+  item: null
+  dv: Mean
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Proportion, column: ProportionTargets, levels: ['75', '50', '25']}
+  - {name: Stimulus, column: TargetDistractor, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: 'Proportion:Stimulus', type: interaction, predicted: "larger pupil dilation for the rare stimulus type (oddball effect)", family: oddball effect on pupil size, variant: method}
+  - {term: Stimulus, type: main, predicted: "larger dilation for targets (decision/response)"}
+exclusions: {standard: false}
+authors_exclusions: see paper; the authors' trial-wise pupil file
+reported:
+  model: repeated-measures ANOVA
+  statistic: see paper
+  p: null
+  n: null
+notes: "TargetDistractor 1 taken as target. The oddball effect is the interaction of stimulus type with target proportion (R2, three levels)."
