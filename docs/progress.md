@@ -47,6 +47,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.80 (2019) | E9-not-categorical | item-level memorability correlations |
 | joc.82, 83 (2019) | E6-aggregated | participant-level scores only |
 | joc.33 (2018) | E7-unusable | supplementary zip (doi 10.5334/joc.33.s2) holds a MATLAB .mat file only |
+| joc.15 (2018) | E6-aggregated | UCLan file holds proportion correct per participant and sound condition |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |

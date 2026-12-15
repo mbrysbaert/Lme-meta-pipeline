@@ -1,0 +1,35 @@
+# Experiment 1: size judgements (small/large square) with left/right keys;
+# compatible (small-left, large-right) vs incompatible mapping. RT.
+id: joc19_e1_rt
+paper:
+  doi: 10.5334/joc.19
+  journal: Journal of Cognition
+  title: "Compatibility between Physical Stimulus Size and Left-right Responses: Small is Left and Large is Right"
+experiment: 1
+data:
+  file: data/joc19_s1.csv
+  url: https://doi.org/10.5334/joc.19.s1
+  reader: {type: csv, sep: ";"}
+  derive: []
+  filter: "Mapping %in% c('compatible', 'incompatible')"
+columns:
+  participant: Participant
+  item: null
+  dv: RT
+  accuracy: Accuracy
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Mapping, column: Mapping, levels: [compatible, incompatible]}
+covariates: []
+focal:
+  - {term: Mapping, type: main, predicted: "better performance with the compatible size-location mapping (small left, large right)", family: magnitude-space compatibility (SNARC-like), variant: material}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "Data from the journal's supplementary file (doi 10.5334/joc.19.s1)."

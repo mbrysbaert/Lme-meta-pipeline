@@ -10,7 +10,7 @@ experiment: 1
 data:
   file: data/BENCHMARK_RAW_DATA.txt
   url: "osf:hyp94:/BENCHMARK_RAW_DATA.txt"
-  reader: {type: txt, sep: "\t", header: false, col_names: [Subject, Session, Trial, Condition, P1, P2, P3, P4, P5, P6, P7, P8, REM, R1, R2, R3, R4, R5, R6, R7, R8, Score, Ndigits, RT, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]}
+  reader: {type: txt, sep: "\t", header: false, col_names: [Subject, Session, Trial, Condition, P1, P2, P3, P4, P5, P6, P7, P8, REM, R1, R2, R3, R4, R5, R6, R7, R8, ScoreLabel, Score, RT, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10]}
   derive: []
   filter: "Condition %in% c('SS', 'CS')"
 columns:
@@ -32,4 +32,4 @@ reported:
   statistic: see paper
   p: null
   n: 273
-notes: "Headerless file; columns from INFO_BENCHMARK_RAWDATA.dat (data/stage2/probe/joc64_info.txt). Score taken as the number of digits recalled in the correct position."
+notes: "Headerless file; columns from INFO_BENCHMARK_RAWDATA.dat, plus a literal Score label column before the score that the description does not mention (data/stage2/probe/joc64_info.txt). Score taken as the number of digits recalled in the correct position."
