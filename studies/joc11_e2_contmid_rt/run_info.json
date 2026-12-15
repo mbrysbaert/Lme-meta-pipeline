@@ -1,0 +1,39 @@
+{
+  "id": "joc11_e2_contmid_rt",
+  "cache_key": "c7630e1c764190cc8817cf0a3b2b586b58388590ee6cc6dd7ad3ffa8879fdc5a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 00:58",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0d0ebe8230b2c58383c343a7a0dc4edc46732d4a5874c7189ac24969f265fea1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1248,
+    "participants_in": 47,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9365,
+    "error_trials": 76,
+    "rt_median_correct": 543.8,
+    "rt_max_used": 3000,
+    "rt_outside_range": 0,
+    "rows_out": 1120,
+    "participants_out": 45
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Prime",
+  "within_items": [],
+  "n_rows": 5
+}
