@@ -46,7 +46,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.67 (2019) | E9-not-categorical | database of item norms |
 | joc.80 (2019) | E9-not-categorical | item-level memorability correlations |
 | joc.82, 83 (2019) | E6-aggregated | participant-level scores only |
-| joc.19, 33 (2018) | E5-not-shared | statement says 'additional files', but the article page lists none |
+| joc.33 (2018) | E7-unusable | supplementary zip (doi 10.5334/joc.33.s2) holds a MATLAB .mat file only |
+| joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
+| joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |
@@ -82,6 +84,8 @@ accuracy_retained) as a flag for the meta-analysis. All experiments are rerun.
 - joc.464 E1 (headerless MATLAB files, column names from the codebook plus a trial column) and E2 (lab.js rds) specs written.
 - JoC 2018 open: joc.49 (finger-number congruency must be rebuilt per participant from counting hand), joc.46 (mouse-tracking .RDS; focal cues partly continuous), joc.16 (raw eye-tracking zip, skipped for size).
   Repositories not yet supported: figshare (added 14 Dec: joc.11, 20, 36, 48), UCLan data repository (joc.9, 15), openICPSR (joc.8, login), journal supplementary files (joc.19, 33).
+- Journal supplementary files: the article XML lists <supplementary-material> with DOIs 10.5334/joc.N.sK, which resolve to the files (joc.33 checked). joc.19 being checked.
+- joc.135 (2020) deferred: visual-world eye tracking (fixation reports).
 - New tools: probe workflow (describe one file, R object or codebook: data/stage2/probe/), runner reader options skip/header/col_names/encoding, osf:<guid>:<path> addresses in specs.
 
 ### At the end of the project (user, 14 Dec)

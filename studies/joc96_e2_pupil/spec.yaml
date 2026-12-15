@@ -21,7 +21,7 @@ columns:
 dv_type: continuous
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Proportion, column: ProportionTargets, levels: ['75', '50', '25']}
+  - {name: Proportion, column: ProportionTargets, levels: ['75', '25']}
   - {name: Stimulus, column: TargetDistractor, levels: ['0', '1']}
 covariates: []
 focal:
@@ -34,4 +34,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "TargetDistractor 1 taken as target. The oddball effect is the interaction of stimulus type with target proportion (R2, three levels)."
+notes: "TargetDistractor 1 taken as target. The oddball effect is the interaction of stimulus type with target proportion (Experiment 2 has 25% and 75% targets only)."
