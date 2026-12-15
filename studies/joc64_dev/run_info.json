@@ -1,0 +1,24 @@
+{
+  "id": "joc64_dev",
+  "cache_key": "fe60a8b1b59d4250ca504c1497df4088ac17d1f9e63e08f7d2eb5b35d242587f",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 10:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "1933e0a3bab619eab08a615d99d0efd1319cce74828ce4089df4fc53e5a26bbd",
+  "status": "error",
+  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 13104,
+    "columns": ["Subject", "Session", "Trial", "Condition", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "REM", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "Score", "Ndigits", "RT", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "V35"],
+    "rows_after_filter": 8736,
+    "dv_values": "Score",
+    "dv_missing": 8736,
+    "rows_after_exclusions": 0
+  }
+}
