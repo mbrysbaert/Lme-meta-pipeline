@@ -1,0 +1,38 @@
+{
+  "id": "joc48_e1_acc",
+  "cache_key": "b2bb7fa994198130049f06709e26de04be16c031d20f1e5e2e6d7f2374b3efbe",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 01:01",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "480448ac3790d986e3a2dd2bf2d0ebb5e4f3a117647b60e8474199a5188e8441",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5818,
+    "participants_in": 24,
+    "rows_out": 5775,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ CuedDistractor + (1 + re_CuedDistractor_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ CuedDistractor + (1 | participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "CuedDistractor",
+  "within_items": [],
+  "n_rows": 10
+}
