@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -37,13 +38,24 @@ def http(url, binary=False, max_bytes=None):
     if os.environ.get("GITHUB_TOKEN") and "api.github.com" in url:
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     req = urllib.request.Request(url, headers=headers)
-    for k in range(3):
+    if "api.osf.io" in url:
+        time.sleep(0.7)  # OSF allows about 100 API requests a minute without a token
+    for k in range(6):
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 data = r.read(max_bytes + 1 if max_bytes else -1)
                 if max_bytes and len(data) > max_bytes:
                     return None
                 return data if binary else data.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 429:  # rate limited: wait as asked, or a minute
+                wait = int(e.headers.get("Retry-After") or 60)
+                time.sleep(min(wait, 300))
+                continue
+            if e.code in (403, 404, 410):
+                break
+            time.sleep(2 * (k + 1))
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(2 * (k + 1))
