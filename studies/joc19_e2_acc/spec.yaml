@@ -1,0 +1,36 @@
+# Experiment 2: colour judgements (left/right keys) on small or large squares;
+# size is irrelevant. Compatible = small-left or large-right response.
+id: joc19_e2_acc
+paper:
+  doi: 10.5334/joc.19
+  journal: Journal of Cognition
+  title: "Compatibility between Physical Stimulus Size and Left-right Responses: Small is Left and Large is Right"
+experiment: 2
+data:
+  file: data/joc19_s2.csv
+  url: https://doi.org/10.5334/joc.19.s2
+  reader: {type: csv, sep: ";"}
+  derive:
+    - {name: SizeCompat, expr: "ifelse((Stimulus_Size == 'small' & Correct_Key == 'left') | (Stimulus_Size == 'large' & Correct_Key == 'right'), 'compatible', 'incompatible')"}
+  filter: "Stimulus_Size %in% c('small', 'large')"
+columns:
+  participant: Participant
+  item: null
+  dv: Accuracy
+  accuracy: Accuracy
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SizeCompat, column: SizeCompat, levels: [incompatible, compatible]}
+covariates: []
+focal:
+  - {term: SizeCompat, type: main, predicted: "irrelevant size still favours small-left and large-right responses (Simon-like)", family: magnitude-space compatibility (SNARC-like), variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "Compatibility derived from stimulus size and the correct key."

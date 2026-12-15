@@ -12,7 +12,7 @@ data:
   url: https://osf.io/download/k3z5p/
   reader: {type: xlsx}
   derive: []
-  filter: "!is.na(Mean)"
+  filter: "!is.na(Mean) & ProportionTargets %in% c(25, 75)"
 columns:
   participant: ID
   item: null

@@ -1,0 +1,40 @@
+# Experiment 2: stop-signal task with words associated with stopping on 80%
+# or 0% of trials; no-signal RT, with or without distractors, in an instructed
+# or uninstructed (between-participant) condition.
+id: joc53_e2_rt
+paper:
+  doi: 10.5334/joc.53
+  journal: Journal of Cognition
+  title: Instructed and Acquired Contingencies in Response-Inhibition Tasks
+experiment: 2
+data:
+  file: data/ECG_LearningDistract003_Preprocess.RData
+  url: "https://osf.io/download/cqnaf/?view_only=131cbcc73fce4abfbfc34375819ecaad"
+  reader: {type: rdata, object: input}
+  derive: []
+  filter: "signal == 'nosignal' & type %in% c('0', '80') & rt > 0"
+columns:
+  participant: subject
+  item: word
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: StopAssociation, column: type, levels: ['0', '80']}
+  - {name: Distractor, column: distract, levels: ['0', '1']}
+  - {name: Instruction, column: condition, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: StopAssociation, type: main, predicted: "slower no-signal responses to stop-associated (80%) words", family: stimulus-stop association slowing, variant: none}
+  - {term: 'StopAssociation:Distractor', type: interaction, predicted: "larger distractor interference for stop-associated words (widening of attention)"}
+  - {term: 'StopAssociation:Instruction', type: interaction, predicted: "slowing larger when the contingency is instructed"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: the authors' preprocessed data
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: 48
+notes: "correct takes values 0/1/2 in the file; the runner counts 1 as correct (2 probably codes a premature or wrong-key response): check. Instruction condition 1/2 labels unknown, so the sign of that interaction is not interpretable."
