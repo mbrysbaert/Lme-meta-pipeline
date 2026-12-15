@@ -1,0 +1,38 @@
+{
+  "id": "joc19_e2_acc",
+  "cache_key": "0f00b82d07a35b97e5de64506281f4fb9485a17506e95da63790128d20eef254",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 16:11",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "25219553c6c34788a84118f47eab6e3ccf806f4b6508109feda283d407b17476",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5600,
+    "participants_in": 40,
+    "rows_out": 5600,
+    "participants_out": 40
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SizeCompat + (1 + re_SizeCompat_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ SizeCompat + (1 + re_SizeCompat_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "SizeCompat",
+  "within_items": [],
+  "n_rows": 10
+}
