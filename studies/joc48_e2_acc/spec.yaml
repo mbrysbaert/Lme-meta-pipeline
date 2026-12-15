@@ -1,0 +1,37 @@
+# Experiment 2: spatial cueing in mixed search displays; on invalid trials
+# the cue lands on an easy or a difficult distractor. Dwelling hypothesis:
+# longer RT when the cued distractor is harder to reject.
+id: joc48_e2_acc
+paper:
+  doi: 10.5334/joc.48
+  journal: Journal of Cognition
+  title: Testing the Attentional Dwelling Hypothesis of Attentional Capture
+experiment: 2
+data:
+  file: data/JOC_2018_E2.xls
+  url: https://ndownloader.figshare.com/files/13458167
+  reader: {type: xls}
+  derive:
+    - {name: cued, expr: "sapply(seq_along(CueLocation), function(i) tolower(as.character(raw[[paste0('Color_in_', CueLocation[i])]][i])))"}
+  filter: "practice == 0 & Searchtype == 'mixed' & cued %in% c('easy', 'difficult')"
+columns:
+  participant: Subject
+  item: null
+  dv: RespAC
+  accuracy: RespAC
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CuedDistractor, column: cued, levels: [difficult, easy]}
+covariates: []
+focal:
+  - {term: CuedDistractor, type: main, predicted: "slower responses when the cue captured attention to a difficult distractor (attentional dwelling)", family: attentional capture by cues, variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: repeated-measures ANOVA (pre-registered)
+  statistic: see paper
+  p: null
+  n: 24
+notes: "The cued item is read from the display column at the cue location (Color_in_1-4); trials where it is the target (valid cues) are left out by the filter."

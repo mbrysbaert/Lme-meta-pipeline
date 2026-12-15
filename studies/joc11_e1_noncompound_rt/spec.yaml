@@ -1,0 +1,38 @@
+# Experiment 1 (embedded-word primes): masked priming in lexical decision; compound nonword prime
+# vs unrelated prime, RT to word targets.
+id: joc11_e1_noncompound_rt
+paper:
+  doi: 10.5334/joc.11
+  journal: Journal of Cognition
+  title: "Taking the Book from the Bookshelf: Masked Constituent Priming Effects from Compound Words and Nonwords"
+experiment: 1
+data:
+  file: data/exp1.csv
+  url: https://ndownloader.figshare.com/files/10240224
+  reader: {type: csv}
+  derive:
+    - {name: prime_t, expr: "trimws(primetype)"}
+    - {name: target_t, expr: "trimws(desc)"}
+    - {name: correct, expr: "1 - error"}
+  filter: "target_t == 'RW' & prime_t %in% c('noncompound', 'unrelated')"
+columns:
+  participant: ID
+  item: itemN
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Prime, column: prime_t, levels: ['noncompound', 'unrelated']}
+covariates: []
+focal:
+  - {term: Prime, type: main, predicted: "priming by compound nonword primes relative to unrelated primes", family: masked constituent priming, variant: material}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: linear mixed models on inverse RT
+  statistic: see paper
+  p: null
+  n: null
+notes: "One spec per prime-control contrast, as in the paper."

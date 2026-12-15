@@ -1,0 +1,36 @@
+# Experiment 1: acceptability ratings (1-7) of be-passives and get-passives,
+# with or without a by-phrase (agent adjunct).
+id: joc36_e1
+paper:
+  doi: 10.5334/joc.36
+  journal: Journal of Cognition
+  title: "One Step at a Time: Representational Overlap Between Active Voice, Be-passive, and Get-passive Forms in English"
+experiment: 1
+data:
+  file: data/getbe.xlsx
+  url: https://ndownloader.figshare.com/files/9684046
+  reader: {type: xlsx}
+  derive: []
+  filter: "!is.na(Rating)"
+columns:
+  participant: Subject
+  item: Item
+  dv: Rating
+  accuracy: null
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Passive, column: Passive-type, levels: [get, be]}
+  - {name: Adjunct, column: Adjunct-type, levels: [By, no_By]}
+covariates: []
+focal:
+  - {term: Passive, type: main, predicted: "be-passives rated more acceptable than get-passives", family: passive acceptability, variant: none}
+  - {term: 'Passive:Adjunct', type: interaction, predicted: "a by-phrase lowers acceptability more for get-passives"}
+exclusions: {standard: true}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "Experiment 1 only (ratings); the later experiments are priming studies whose data are not in this file."
