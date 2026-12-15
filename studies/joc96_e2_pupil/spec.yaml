@@ -12,7 +12,7 @@ data:
   url: https://osf.io/download/k3z5p/
   reader: {type: xlsx}
   derive: []
-  filter: "!is.na(Mean) & ProportionTargets %in% c(25, 75) & TargetDistractor %in% c(0, 1)"
+  filter: "!is.na(Mean) & Probability %in% c(0, 1) & GoNoGo %in% c(0, 1)"
 columns:
   participant: ID
   item: null
@@ -21,12 +21,13 @@ columns:
 dv_type: continuous
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Proportion, column: ProportionTargets, levels: ['75', '25']}
-  - {name: Stimulus, column: TargetDistractor, levels: ['0', '1']}
+  - {name: Rare, column: Probability, levels: ['0', '1']}
+  - {name: Go, column: GoNoGo, levels: ['0', '1']}
 covariates: []
 focal:
-  - {term: 'Proportion:Stimulus', type: interaction, predicted: "larger pupil dilation for the rare stimulus type (oddball effect)", family: oddball effect on pupil size, variant: method}
-  - {term: Stimulus, type: main, predicted: "larger dilation for targets (decision/response)"}
+  - {term: Rare, type: main, predicted: "larger pupil dilation for rare stimuli (oddball effect)", family: oddball effect on pupil size, variant: method}
+  - {term: Go, type: main, predicted: "larger dilation when a response (decision) is required"}
+  - {term: 'Rare:Go', type: interaction, predicted: "oddball and decision effects combine (sequential processing)"}
 exclusions: {standard: false}
 authors_exclusions: see paper; the authors' trial-wise pupil file
 reported:
@@ -34,4 +35,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "TargetDistractor 1 taken as target. The oddball effect is the interaction of stimulus type with target proportion (Experiment 2 has 25% and 75% targets only)."
+notes: "Experiment 2 crosses stimulus probability (rare = 1, taken from the Probability column) with go/no-go independently; the file has no TargetDistractor column."
