@@ -1,6 +1,6 @@
 {
   "id": "joc96_e2_pupil",
-  "cache_key": "34c8756b92f052f6b187e74505e3b18f9e2299247fd5266127b048a93f0d7eed",
+  "cache_key": "ff404a7667c743ad86bfe3b3f876dbda8fb2b3129b292e6ad1fd485eb4f01d33",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
   "date": "2026-12-15 19:28",
@@ -11,10 +11,22 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "ed118fd7b5265cb7b1ae4435a2bc62ede69e3d4ae1d8e950b624050e0aef3ae2",
-  "status": "error",
-  "error": "object 'TargetDistractor' not found [stage: start; in: with.default < eval < eval < eval < eval < %in% < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 7052,
-    "columns": ["ProportionTargets", "GoNoGo", "Probability", "Block1TargetDistractor", "ID", "Mean", "Frame 1", "Frame 2", "Frame 3", "Frame 4", "Frame 5", "Frame 6", "Frame 7", "Frame 8", "Frame 9", "Frame 10", "Frame 11", "Frame 12", "Frame 13", "Frame 14", "Frame 15", "Frame 16", "Frame 17", "Frame 18", "Frame 19", "Frame 20", "Frame 21", "Frame 22", "Frame 23", "Frame 24", "Frame 25", "Frame 26", "Frame 27", "Frame 28", "Frame 29", "Frame 30", "Frame 31", "Frame 32", "Frame 33", "Frame 34", "Frame 35", "Frame 36", "Frame 37", "Frame 38", "Frame 39", "Frame 40", "Frame 41", "Frame 42", "Frame 43", "Frame 44", "Frame 45", "Frame 46", "Frame 47", "Frame 48", "Frame 49", "Frame 50", "Frame 51", "Frame 52", "Frame 53", "Frame 54"]
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 7052,
+    "participants_in": 25,
+    "rows_out": 7052,
+    "participants_out": 25
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Rare * Go + (1 + re_Rare_1 + re_Go_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Rare", "Go"],
+  "within_items": [],
+  "n_rows": 15
 }
