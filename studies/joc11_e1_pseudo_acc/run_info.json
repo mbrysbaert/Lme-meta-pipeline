@@ -1,0 +1,38 @@
+{
+  "id": "joc11_e1_pseudo_acc",
+  "cache_key": "94a9ff847453728a52ce324325cbc62de08823a11fe6e6f6384de29b0a904ed5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-15 00:58",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8d6006d7eb1ccd16df4b86be14650305560b018a0328704cddc730782a78f582",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2080,
+    "participants_in": 80,
+    "rows_out": 2080,
+    "participants_out": 80
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Prime",
+  "within_items": [],
+  "n_rows": 10
+}
