@@ -1,0 +1,37 @@
+# Experiment 2c: task switching between three tasks (car colour, brand,
+# scene) ; N-2 repetition cost = slower RT on ABA than CBA sequences
+# (backward inhibition).
+id: joc115_e2c_rt
+paper:
+  doi: 10.5334/joc.115
+  journal: Journal of Cognition
+  title: "Cognitive Multitasking: Inhibition in Task Switching Depends on Stimulus Complexity"
+experiment: '2c'
+data:
+  file: data/Exp-2c.csv
+  url: https://osf.io/download/8gptd/
+  reader: {type: csv}
+  prepare: prepare.R
+  derive: []
+  filter: "!is.na(seq)"
+columns:
+  participant: Subject
+  item: null
+  dv: rt_ms
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sequence, column: seq, levels: [CBA, ABA]}
+covariates: []
+focal:
+  - {term: Sequence, type: main, predicted: "N-2 repetition cost (slower ABA than CBA): present with complex scenes, absent with simple stimuli", family: N-2 repetition cost (backward inhibition), variant: material, disguised: stimulus complexity across experiments}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: repeated-measures ANOVA
+  statistic: see paper
+  p: null
+  n: 12
+notes: "Sequence coded with prepare.R from the task order within participant and block; trials after an error are not removed (the paper may have)."
