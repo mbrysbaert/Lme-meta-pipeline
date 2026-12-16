@@ -1,0 +1,39 @@
+{
+  "id": "joc143_online_rt",
+  "cache_key": "7fab58db105a48989529baf0ae452eebcef017c069e2f9a89e152508d86ec2c1",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 01:41",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "807426f2993eb4a2e42a06defe61a8040d6e42c7e3f8b895d7c86b16c18f917f",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 52879,
+    "participants_in": 62,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 4,
+    "accuracy_retained": 0.9122,
+    "error_trials": 4576,
+    "rt_median_correct": 707,
+    "rt_max_used": 3000,
+    "rt_outside_range": 7,
+    "rows_out": 47523,
+    "participants_out": 60
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * PrevCongruency * Order + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "PrevCongruency", "Order"],
+  "within_items": [],
+  "n_rows": 15
+}
