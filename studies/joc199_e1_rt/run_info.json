@@ -1,0 +1,39 @@
+{
+  "id": "joc199_e1_rt",
+  "cache_key": "c171cb271df0486d6cd39ba54e802b2111526ab0fa112ef8ddbdfc2a0f0c9425",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 20:34",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2875d1bc6dda285453e10230893f92f3e3fd711f4937e54c628f573971b4c173",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5760,
+    "participants_in": 36,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.888,
+    "error_trials": 627,
+    "rt_median_correct": 685.9,
+    "rt_max_used": 3000,
+    "rt_outside_range": 0,
+    "rows_out": 4973,
+    "participants_out": 35
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ ProbeType * Delay + (1 + re_ProbeType_1 || participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["ProbeType", "Delay"],
+  "within_items": ["ProbeType", "Delay"],
+  "n_rows": 10
+}
