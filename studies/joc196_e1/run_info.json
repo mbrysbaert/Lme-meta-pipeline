@@ -1,0 +1,38 @@
+{
+  "id": "joc196_e1",
+  "cache_key": "1d205c830df7a8d952702e766412a5246ca64f92ec23febeef3df02520bf00b6",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 20:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "94ae4fe131df6df1606b20f1dd7788abdfca9de472ed6f3a6caba137cd788bc2",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2760,
+    "participants_in": 46,
+    "rows_out": 2760,
+    "participants_out": 46
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Resit + (1 + re_Resit_1 | item) + (1 + re_Resit_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Resit + (1 + re_Resit_1 | item) + (1 + re_Resit_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Resit",
+  "within_items": "Resit",
+  "n_rows": 10
+}
