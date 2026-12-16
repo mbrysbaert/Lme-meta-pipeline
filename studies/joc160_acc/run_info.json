@@ -1,0 +1,38 @@
+{
+  "id": "joc160_acc",
+  "cache_key": "8cf287e4190baf98c6718e2a3bf0eab9475f1f4fe901adb08978401ed2b28e9c",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 10:36",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": ["638682967586f6a1ca0c81f6cdf24972c9a070a4caed75b3ad3942c2168ce4fa", "e29c8849211405f1b7b13fab6a6b346db224f3b85ce9996c1757a3a5dbf1763a", "8127bbea51e164310b7b922ca1f99308cde7e6ea9c3087c27f41bacb79805362", "314c6264d5cb71b0cb036c57f03404ea2dac2347b18c16d777442a63a09dd20d", "1cf0ef69e86acbde298e2bf6ff3591180c1d103e568dbc87837e248678f83a73", "cf2ccd5dbd0a3c9e67db37dda3467463cee7df39bfd87ab229672f3d92366e60", "af3045c9b2af29d77bbba96f39c13b1ff1421a4c6e0a78ada0948da06f4111a0", "b94a59188cba39b3b47faf2fc3d670beeb099a1add37055cff7357d38810b9ef", "c97b6be1a8bc57c7030d28fa85469faada723acde2eb6aad4a4588e40aaf76d1", "aa0cbb6e0cb442a19e05fd54488bdea121bb347ddffcbf9c4fcf054abe85d228", "725846f91c13a039f18766b73440f2ec7368e7b661019e5d3904261ed09687e5", "58c25aee068f9eb2abfd6bd4256a33581a519e4f921cbdea435ec9e0ea319a53", "40d31c9feee1f05a3b260691360e81a002b43376a0ce61d86193c966abb992fb", "ce567c3fc6aad7eb79d2574753277550bb4060bf18ae17a7e47d293406bab933", "ccc87d9065ed811f1cad2a3ccbec0bc055b6b78266d9ca90c3bc2bd04912ce8b", "d1086a3e93cecc24aa2503c1964378c84ab0fe912e6b206949c186e002e0ab99", "d743e2491035c07205d98e0378501b4446feb95926ad836eb62262b5eb46003c", "ee0f61302a49a6bdeb7933e32949ee929a9631e4a1c0fcf9a9a541b724646ece", "7fa311d18c0bdf8cdedd5a92a02073c8ab4f3968102e18fca460e19be5845d62", "04b07d77458851c13ee1f8aa6908203c939819cc3fb5f92a9d08b4a0a4439288", "24d46a2d223f658ff422e818760c6dae4e5d4f9e4167991870d973777337d813", "b6a3069fdf1b85e1e7fe1426f4ad048ff56fed8d160927144c0987c827e38782", "4375ebaa918b512271fb7d09eec5967f70cc9a684750d6501e87e4e0752003e2", "4b098f73b32bda540d41c5ae55aad914cdfa19f1af778d1f7c80d6bc76d2e21a", "d1c453caedec97a8f4a7da251ca2d5a43e63014545f2fd49ab0b07c1d2631c6d", "77cb382003a4d6003fa364927d58e0bd1ce2fd5dddf190d0a36e5db1679fa4c9", "b78d2d0e4bb5e4e3e66194b638265d8754e8e8ac4b1556768969809208dd9147", "635c16e6942cecc079f42268149a9899165223cb40b47bf38b653a12b2a3cc5d", "e6cad344b744d04201ec6063e52223e235a0a4e5849ad3e9702f556890437f6b", "8dca242d824b55fa39bec24d626e93e11a7be298a18bbb9387a5bf2d94affca0", "742d911868c0d0f487cccf1809725d077b57419ab3fd632bdb6caf273cab4942", "89acae395de2ad6fc03c022b0ce97398470459e4ebd69679b4d202e310c74335", "25c1a253c7ccaa816885c81ff84a81aef11e20d7bc757ddde49aed082b5b2963", "a2f5bb59247296029e787d75b92c40a1823f0dea3d8ef62950acc3977f4ffb29", "7b1340a468237ec50f3a3cc7d4a56bcc384d6940b4223228b9eb5137b8023f37", "ac7502e51faa909b589d3855a5378c4135743cdca43d9316ee581d8b0fc45660", "14aa4c7b724d0e1cc735621aca08b84ebeb3e78bd652d8d18db538edb81e509e", "560bc9ef3083ae0574ed10889caf7701d97f6d76c37874fd098d7667b2002701", "8aec7b65d7c8e4188e7c701bf5fcaa5dff3ba17bb832ce42129ffa36eac62888"],
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3900,
+    "participants_in": 39,
+    "rows_out": 3900,
+    "participants_out": 39
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Transposition * Congruency + (1 | item) + (1 + re_Transposition_1 + re_Congruency_1 + re_Transposition_x_Congruency_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Transposition * Congruency + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Transposition", "Congruency"],
+  "within_items": [],
+  "n_rows": 30
+}
