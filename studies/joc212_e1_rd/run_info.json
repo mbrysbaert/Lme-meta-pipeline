@@ -1,0 +1,32 @@
+{
+  "id": "joc212_e1_rd",
+  "cache_key": "0458cb4247f4dd3f3cc7ba532c2538a0c908b962cb77520f72d5cfcce2de3705",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 23:02",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f5dd19dccd37a3d5f3b1074091bcfc11b0516de51188a2c6f00cf42cb658de2b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 15250,
+    "participants_in": 40,
+    "rows_out": 15250,
+    "participants_out": 40
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ TargetRep * DistractorRep + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["TargetRep", "DistractorRep"],
+  "within_items": [],
+  "n_rows": 10
+}
