@@ -1,9 +1,9 @@
 {
   "id": "joc153_e2_rt",
-  "cache_key": "c983a67d75e23d42c784a48b80bceafd542301e8811381475a759d035f562cbc",
+  "cache_key": "3ab7e6ae524267f88b24c4967f7ec62c04b021bfba148a8dab219fb06ed80840",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 10:39",
+  "date": "2026-12-16 14:23",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,7 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "9d505fae0b6eda802fc63b906fb2261449099efe2068338dfafde9c05ed24e37",
-  "status": "error",
-  "error": "unsupported data format: dat [stage: start; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < read_study_data < stop < .handleSimpleError < h]",
-  "diagnostics": []
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 8384,
+    "participants_in": 131,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 34,
+    "accuracy_retained": 0.8462,
+    "error_trials": 955,
+    "rt_median_correct": 883.5,
+    "rt_max_used": 3000,
+    "rt_outside_range": 3,
+    "rows_out": 5250,
+    "participants_out": 97
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Affix * Position * Grade + (1 | item) + (1 | participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Affix", "Position"],
+  "within_items": "Grade",
+  "n_rows": 15
 }
