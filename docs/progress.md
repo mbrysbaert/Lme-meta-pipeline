@@ -65,6 +65,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.198 (2021) | E4-nodata | "available by email and on OSF" without a link |
 | joc.152 (2021) | E6-aggregated | one recall score per participant and session |
 | joc.203 (2021) | E6-aggregated | ERP condition means per participant |
+| joc.173 (2021) | E3-repeated | the focal choice (own observation vs crowd) is one decision per participant |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -246,3 +247,10 @@ joc.153: .dat files are whitespace-separated (reader sep "").
 joc.160: guessed coding confirmed by the effect direction (repet = transposed
 letters: slower and less accurate); congruency null, as in the paper.
 joc.153: reader needs type csv for .dat files.
+joc.177 deferred: per-trial rows hold ratingGood/ratingBad (self) and
+...Other columns; mapping of the rating columns to focus (self / teammate /
+outgroup) differs by experiment and needs the paper's design per experiment
+(probe: data/stage2/probe/joc177_exp1.txt).
+joc.190 matches the paper (overlap effect in Exp 1-3, none in control Exp 4).
+joc.153: all null in our analysis (paper: Exp 1 position-specific suffix
+effect, not replicated in Exp 2); levels look right, effect direction n.s.

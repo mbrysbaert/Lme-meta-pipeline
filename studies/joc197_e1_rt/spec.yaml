@@ -1,0 +1,39 @@
+# Action planning (Stoet & Hommel paradigm): plan Action A, execute Action B,
+# then A. Partial feature overlap between A and B vs none; the overlapping
+# feature is vertical (spatial blocks) or temporal (short/long keypress).
+# Action B performance analysed (the authors used balanced integration scores).
+id: joc197_e1_rt
+paper:
+  doi: 10.5334/joc.197
+  journal: Journal of Cognition
+  title: "Beyond Left and Right: Binding and Retrieval of Spatial and Temporal Features of Planned Actions"
+experiment: 1
+data:
+  file: data/feature_types_exp1_data.csv
+  url: https://osf.io/download/kd6xa/
+  derive:
+    - {name: accB, expr: "as.integer(respB.error == 0)"}
+    - {name: rtB, expr: "ifelse(respB.rt < 0, NA, respB.rt * 1000)"}
+columns:
+  participant: participant
+  item: null
+  dv: rtB
+  accuracy: accB
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Overlap, column: Overlap, levels: ['2', '1']}
+  - {name: FeatureType, column: blockcondition, levels: [temporal, spatial]}
+covariates: []
+focal:
+  - {term: Overlap, type: main, predicted: "partial-overlap costs for Action B", family: partial-overlap cost in action planning, variant: method}
+  - {term: 'Overlap:FeatureType', type: interaction, predicted: "overlap costs differ between vertical (spatial) and temporal features"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+authors_exclusions: see the preregistration (osf.io/7qyh4)
+reported:
+  model: rmANOVA on balanced integration scores
+  statistic: see paper
+  p: null
+  n: null
+notes: "Guess: Overlap 1 = partial overlap, 2 = no overlap; check against the effect direction. The authors analysed BIS (RT and errors combined); we analyse RT and accuracy separately. Experiment 3 includes hand-repetition trials, not filtered here."
