@@ -243,3 +243,6 @@ only when that side meets the target.
 joc.129 flag: only 9 of the 16 participants (SNo) remain after the
 switch/modality filter; to check which trials carry Switch codes.
 joc.153: .dat files are whitespace-separated (reader sep "").
+joc.160: guessed coding confirmed by the effect direction (repet = transposed
+letters: slower and less accurate); congruency null, as in the paper.
+joc.153: reader needs type csv for .dat files.
