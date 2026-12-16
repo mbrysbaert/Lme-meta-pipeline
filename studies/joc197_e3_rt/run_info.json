@@ -1,0 +1,24 @@
+{
+  "id": "joc197_e3_rt",
+  "cache_key": "4c973013638360d1ab5ee8af05178ef35e6f4a825faf412b49d8d5f790960f8e",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 16:58",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "b810bb7bc71e5cb69333c97245184db13641e8ec2f8cafcc459c539c50318e8a",
+  "status": "error",
+  "error": "replacement has 0 rows, data has 12246 [stage: exclusions and coding; in: doTryCatch < withCallingHandlers < code_factors < [[<- < [[<-.data.frame < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 13568,
+    "columns": ["participant", "randomgroup", "blockcondition", "blocknumber", "subblock", "hand_overlap", "feature_overlap", "hand_A", "feature_A", "hand_B", "feature_B", "respB.error", "respB.corr", "respB.corrdur", "respB.keys", "respB.rt", "respB.duration", "respA.error", "respA.corr", "respA.corrdur", "respA.keys", "respA.irt", "respA.duration", "age", "gender"],
+    "rows_after_filter": 13568,
+    "dv_values": ["758", "547", "620", "523", "824", "737"],
+    "dv_missing": 164,
+    "rows_after_exclusions": 12246
+  }
+}
