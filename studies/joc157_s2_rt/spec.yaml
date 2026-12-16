@@ -1,0 +1,34 @@
+# Study 2: symbolic number ordering, RT by direction and distance (the paper's
+# replication of earlier behavioural effects).
+id: joc157_s2_rt
+paper:
+  doi: 10.5334/joc.157
+  journal: Journal of Cognition
+  title: Symbolic Number Ordering and its Underlying Strategies Examined Through Self-Reports
+experiment: 'study 2, RT'
+data:
+  file: data/Study2_data.csv
+  url: https://osf.io/download/9dw7s/?view_only=b95fd149f71645d28999caaf63b300ce
+columns:
+  participant: Subject
+  item: Triplet
+  dv: RT
+  accuracy: ACC_trial
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Direction, column: Direction, levels: [Ascending, Descending, Mixed]}
+  - {name: Distance, column: Distance, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: Direction, type: main, predicted: "ordering RT depends on direction", family: number ordering (direction) effect, variant: method}
+  - {term: 'Direction:Distance', type: interaction, predicted: "distance effect differs between ordered and non-ordered triplets (reverse distance effect)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: median RTs of correct responses
+reported:
+  model: repeated-measures ANOVA
+  statistic: "F(2,118) = 9.51 (interaction)"
+  p: null
+  n: 60
+notes: "Direction has 3 levels (R2)."

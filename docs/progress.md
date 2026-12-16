@@ -56,6 +56,10 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.103 (2020) | E9-not-categorical | focal question is whether the amount of overt rehearsal predicts span (continuous, individual differences) |
 | joc.125 (2020) | E3-repeated | between-participant message conditions with one pre/post attitude score per person |
 | joc.137 (2021) | E9-not-categorical | voluntary task switching; focal effects are continuous parameters (SOA increase, switch rates) |
+| joc.176 (2021) | E9-not-categorical | focal effects are learning curves over miniblocks (continuous progress), fitted as learning parameters |
+| joc.183 (2021) | E4-nodata | the only OSF link is a cited reference (Prasad & Linzen), not the idiom study's data |
+| joc.200 (2021) | E9-not-categorical | focal effect is the numerical distance effect on log distance (continuous) |
+| joc.202 (2021) | E9-not-categorical | focal claim is that subconscious corrections occur at all (an existence claim), not a condition contrast |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -202,3 +206,10 @@ the papers (14 Dec, runner 0.4.0, settled exclusion rule):
 | joc459 | plausibility x feedback C3 .09, p < 1e-5 | match |
 | joc462 E1a/E1b/E2 | suffix effects; E1a suffix x position small but significant | mostly match |
 | joc466 E1a, E1b | i-phonemes: valence C3 .15 / .20, p < .01; o-phonemes n.s. | match |
+
+Notes (16 Dec): the sav reader drops SPSS value labels (haven::zap_labels), so
+specs map the numeric codes by hand (joc.129, joc.145). New runner option
+data.aux: extra tables read only by the prepare script (joc.161). joc.167
+deferred: the choice on each trial has to be rebuilt from cumulative counts,
+group from the zip folder. joc.121: Compatibility levels swapped after the
+first run (coding inferred from the effect direction).

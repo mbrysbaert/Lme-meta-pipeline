@@ -1,0 +1,34 @@
+# Study 2: symbolic number ordering (is the digit triplet in order?); after
+# each trial participants chose their strategy. Memory retrieval (1) vs the rest.
+id: joc157_s2_mem
+paper:
+  doi: 10.5334/joc.157
+  journal: Journal of Cognition
+  title: Symbolic Number Ordering and its Underlying Strategies Examined Through Self-Reports
+experiment: 'study 2, strategy'
+data:
+  file: data/Study2_data.csv
+  url: https://osf.io/download/9dw7s/?view_only=b95fd149f71645d28999caaf63b300ce
+  derive:
+    - {name: memory, expr: "as.integer(Strategy == 1)"}
+columns:
+  participant: Subject
+  item: Triplet
+  dv: memory
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Direction, column: Direction, levels: [Mixed, Descending, Ascending]}
+  - {name: Distance, column: Distance, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: Direction, type: main, predicted: "memory retrieval used more for ordered (ascending) triplets", family: strategy use in number ordering, variant: method}
+  - {term: Distance, type: main, predicted: "memory retrieval used more for consecutive triplets", family: strategy use in number ordering, variant: method}
+exclusions: {standard: true}
+authors_exclusions: none stated for strategy use
+reported:
+  model: logistic regression
+  statistic: "chi2 = 70.24 (main effects)"
+  p: null
+  n: 61
+notes: "dv is strategy choice (1 = memory retrieval, as in the paper's order), analysed with the accuracy route (glmer binomial). Direction has 3 levels (R2)."

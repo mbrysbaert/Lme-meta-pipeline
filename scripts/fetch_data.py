@@ -48,6 +48,7 @@ for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursi
     spec = _safe_load(open(spec_file, encoding="utf-8"))
     data = spec.get("data") or {}
     pairs = [(f.get("url"), f.get("file")) for f in data.get("files") or []] or [(data.get("url"), data.get("file"))]
+    pairs += [(f.get("url"), f.get("file")) for f in data.get("aux") or []]
     for url, name in pairs:
         if not url or not name:
             continue

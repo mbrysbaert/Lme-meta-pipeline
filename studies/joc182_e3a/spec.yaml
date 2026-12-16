@@ -1,0 +1,58 @@
+# Additional singleton visual search (open dataset). Attentional capture:
+# slower search when a colour singleton distractor is present. Experiment 3a: colour history within participants.
+id: joc182_e3a
+paper:
+  doi: 10.5334/joc.182
+  journal: Journal of Cognition
+  title: "Classic Visual Search Effects in an Additional Singleton Task: An Open Dataset"
+experiment: '3a'
+data:
+  files:
+    - {file: data/1_search_3a.csv, url: https://osf.io/download/twmx5/}
+    - {file: data/2_search_3a.csv, url: https://osf.io/download/60831abf14350e001a6b2e34/}
+    - {file: data/3_search_3a.csv, url: https://osf.io/download/b4chq/}
+    - {file: data/4_search_3a.csv, url: https://osf.io/download/60831ac070d5da009727e390/}
+    - {file: data/5_search_3a.csv, url: https://osf.io/download/kj9yb/}
+    - {file: data/6_search_3a.csv, url: https://osf.io/download/h6zy4/}
+    - {file: data/7_search_3a.csv, url: https://osf.io/download/m89vd/}
+    - {file: data/8_search_3a.csv, url: https://osf.io/download/qtavu/}
+    - {file: data/9_search_3a.csv, url: https://osf.io/download/s5utv/}
+    - {file: data/10_search_3a.csv, url: https://osf.io/download/zg8k3/}
+    - {file: data/11_search_3a.csv, url: https://osf.io/download/60831ac870d5da0094281133/}
+    - {file: data/12_search_3a.csv, url: https://osf.io/download/y6b5h/}
+    - {file: data/13_search_3a.csv, url: https://osf.io/download/ruznc/}
+    - {file: data/14_search_3a.csv, url: https://osf.io/download/60831acb5120020082bca734/}
+    - {file: data/15_search_3a.csv, url: https://osf.io/download/60831acb5120020083bca881/}
+    - {file: data/16_search_3a.csv, url: https://osf.io/download/vwshj/}
+    - {file: data/17_search_3a.csv, url: https://osf.io/download/qv29z/}
+    - {file: data/18_search_3a.csv, url: https://osf.io/download/60831acf512002007fbcb1f0/}
+    - {file: data/19_search_3a.csv, url: https://osf.io/download/60831ad070d5da009827e59b/}
+    - {file: data/20_search_3a.csv, url: https://osf.io/download/9na3x/}
+    - {file: data/21_search_3a.csv, url: https://osf.io/download/60831ad014350e00156b2ec7/}
+    - {file: data/22_search_3a.csv, url: https://osf.io/download/u7khv/}
+    - {file: data/23_search_3a.csv, url: https://osf.io/download/60831ad314350e00196b2eec/}
+    - {file: data/24_search_3a.csv, url: https://osf.io/download/dh8y5/}
+  filter: "response_made == 1"
+columns:
+  participant: uniqueID
+  item: null
+  dv: rt
+  accuracy: acc
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: distractor, levels: [absent, present]}
+  - {name: History, column: color_history, levels: [constant, variable]}
+covariates: []
+focal:
+  - {term: Distractor, type: main, predicted: "slower RT with a singleton distractor (attentional capture)", family: attentional capture by a colour singleton, variant: method}
+  - {term: 'Distractor:History', type: interaction, predicted: "less capture when display colours are constant"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see the authors' MATLAB scripts
+reported:
+  model: repeated-measures ANOVA / t tests
+  statistic: see paper
+  p: null
+  n: null
+notes: "participant = uniqueID (subject numbers restart per experiment). Trials without a response removed before the RT rule. Experiment 3a: colour history within participants."

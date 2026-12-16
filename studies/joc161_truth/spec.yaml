@@ -1,0 +1,37 @@
+# Registered Report: illusory truth effect at four intersession intervals
+# (immediately, 1 day, 1 week, 1 month); truth ratings on a 7-point scale.
+id: joc161_truth
+paper:
+  doi: 10.5334/joc.161
+  journal: Journal of Cognition
+  title: "The Trajectory of Truth: A Longitudinal Study of the Illusory Truth Effect"
+experiment: 1
+data:
+  file: data/ANON_ratings.csv
+  url: https://osf.io/download/2aenr/
+  aux:
+    - {name: sessions, file: data/ANON_sessions.csv, url: https://osf.io/download/hznjv/}
+    - {name: phases, file: data/ANON_phases.csv, url: https://osf.io/download/794u6/}
+    - {name: lists, file: data/stimulus_lists.zip, url: https://osf.io/download/znx2m/, reader: {type: zip, member: 'presentation_lists\.csv$', member_type: csv}}
+  prepare: prepare.R
+columns:
+  participant: ID
+  item: stim_id
+  dv: rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Repetition, column: repetition, levels: [new, repeated]}
+  - {name: Interval, column: interval, levels: [1month, 1week, 1day, immediate]}
+covariates: []
+focal:
+  - {term: Repetition, type: main, predicted: "repeated statements rated truer (H1)", family: illusory truth effect, variant: method}
+  - {term: 'Repetition:Interval', type: interaction, predicted: "the truth effect diminishes as the interval grows (H2)"}
+exclusions: {standard: true}
+authors_exclusions: sessions and phases with keep = FALSE in the authors' files (n = 567 analysed)
+reported:
+  model: cumulative logistic mixed model
+  statistic: "chi2(1) = 169.91 (repetition)"
+  p: null
+  n: 567
+notes: "Repetition derived from the list's phase-1 exposure set (presentation_lists.csv). Interval has 4 levels (contr.sum, R2)."

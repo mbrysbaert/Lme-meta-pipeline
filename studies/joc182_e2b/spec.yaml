@@ -1,0 +1,56 @@
+# Additional singleton visual search (open dataset). Attentional capture:
+# slower search when a colour singleton distractor is present. Experiment 2b: long intertrial intervals; shape type within participants.
+id: joc182_e2b
+paper:
+  doi: 10.5334/joc.182
+  journal: Journal of Cognition
+  title: "Classic Visual Search Effects in an Additional Singleton Task: An Open Dataset"
+experiment: '2b'
+data:
+  files:
+    - {file: data/1_search_2b.csv, url: https://osf.io/download/60830fc45120020074bcb562/}
+    - {file: data/2_search_2b.csv, url: https://osf.io/download/8ztxy/}
+    - {file: data/3_search_2b.csv, url: https://osf.io/download/ruqbz/}
+    - {file: data/4_search_2b.csv, url: https://osf.io/download/we4x3/}
+    - {file: data/5_search_2b.csv, url: https://osf.io/download/bx8vh/}
+    - {file: data/6_search_2b.csv, url: https://osf.io/download/n4ch7/}
+    - {file: data/7_search_2b.csv, url: https://osf.io/download/rv3g7/}
+    - {file: data/8_search_2b.csv, url: https://osf.io/download/u7xsk/}
+    - {file: data/9_search_2b.csv, url: https://osf.io/download/xyzps/}
+    - {file: data/10_search_2b.csv, url: https://osf.io/download/2mkwt/}
+    - {file: data/11_search_2b.csv, url: https://osf.io/download/3e52y/}
+    - {file: data/12_search_2b.csv, url: https://osf.io/download/hjnc3/}
+    - {file: data/13_search_2b.csv, url: https://osf.io/download/kedy5/}
+    - {file: data/14_search_2b.csv, url: https://osf.io/download/cwaej/}
+    - {file: data/15_search_2b.csv, url: https://osf.io/download/3xesr/}
+    - {file: data/16_search_2b.csv, url: https://osf.io/download/yt52j/}
+    - {file: data/17_search_2b.csv, url: https://osf.io/download/fv72e/}
+    - {file: data/18_search_2b.csv, url: https://osf.io/download/3gqh6/}
+    - {file: data/19_search_2b.csv, url: https://osf.io/download/nwydf/}
+    - {file: data/20_search_2b.csv, url: https://osf.io/download/kyhe8/}
+    - {file: data/21_search_2b.csv, url: https://osf.io/download/r24k5/}
+    - {file: data/22_search_2b.csv, url: https://osf.io/download/d87j4/}
+  filter: "response_made == 1"
+columns:
+  participant: uniqueID
+  item: null
+  dv: rt
+  accuracy: acc
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: distractor, levels: [absent, present]}
+  - {name: Shape, column: shape_type, levels: [homogeneous, heterogeneous]}
+covariates: []
+focal:
+  - {term: Distractor, type: main, predicted: "slower RT with a singleton distractor (attentional capture)", family: attentional capture by a colour singleton, variant: method}
+  - {term: 'Distractor:Shape', type: interaction, predicted: "less capture with heterogeneous shapes"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see the authors' MATLAB scripts
+reported:
+  model: repeated-measures ANOVA / t tests
+  statistic: see paper
+  p: null
+  n: null
+notes: "participant = uniqueID (subject numbers restart per experiment). Trials without a response removed before the RT rule. Experiment 2b: long intertrial intervals; shape type within participants."

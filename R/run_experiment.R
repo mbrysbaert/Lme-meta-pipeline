@@ -295,6 +295,15 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     key_parts$rt_rule <- "max(rt_max, 2.5 x median correct RT)"
   if (!is.null(spec$data$prepare))   # added only when used, so other keys are unchanged
     key_parts$prepare <- digest::digest(file = file.path(study_dir, spec$data$prepare), algo = "sha256")
+  ## data$aux: further tables that only the prepare script reads (as aux[["name"]])
+  aux_files <- if (!is.null(spec$data$aux))
+    stats::setNames(file.path(study_dir, vapply(spec$data$aux, function(f) f$file, "")),
+                    vapply(spec$data$aux, function(f) f$name %||% basename(f$file), "")) else character(0)
+  if (length(aux_files)) {
+    miss <- aux_files[!file.exists(aux_files)]
+    if (length(miss)) stop("aux file not found: ", paste(miss, collapse = ", "))
+    key_parts$aux <- unname(vapply(aux_files, digest::digest, "", file = TRUE, algo = "sha256"))
+  }
   cache_key <- digest::digest(key_parts, algo = "sha256")
   info_file <- file.path(study_dir, "run_info.json")
   if (!force && file.exists(info_file)) {
@@ -328,6 +337,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     if (!is.null(spec$data$prepare)) {
       set_stage("prepare script")
       pe <- new.env(parent = globalenv()); pe$raw <- raw
+      pe$aux <- lapply(as.list(aux_files), function(f) {
+        r <- spec$data$aux[[match(f, aux_files)]]$reader %||% list(); read_study_data(f, r) })
       sys.source(file.path(study_dir, spec$data$prepare), envir = pe)
       raw <- as.data.frame(pe$data)
       .diag$rows_prepared <- nrow(raw)

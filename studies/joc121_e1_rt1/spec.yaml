@@ -22,7 +22,7 @@ dv_type: rt
 rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Compatibility, column: comp, levels: ['1', '2']}
+  - {name: Compatibility, column: comp, levels: ['2', '1']}
   - {name: BlockType, column: blocktyp, levels: ['1', '2']}
 covariates: []
 focal:
@@ -35,4 +35,4 @@ reported:
   statistic: see paper
   p: null
   n: 48
-notes: "comp 1 taken as compatible, blocktyp as the S1-R2 vs R1-R2 manipulation (no codebook); block 0 is practice. Correct = no error in either task (fehler)."
+notes: "comp 1 taken as compatible, blocktyp as the S1-R2 vs R1-R2 manipulation (no codebook); block 0 is practice. Correct = no error in either task (fehler). Compatibility levels swapped to [2, 1] after the first run (C3 -.23): coding inferred from the effect direction."

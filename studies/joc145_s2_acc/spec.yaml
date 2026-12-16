@@ -12,9 +12,9 @@ data:
   url: https://osf.io/download/4zm3f/
   reader: {type: sav}
   derive:
-    - {name: correct, expr: "as.integer(as.character(haven::as_factor(Richtigkeit)) == 'richtig')"}
-    - {name: transition, expr: "as.character(haven::as_factor(Aufgabenwiederholung))"}
-    - {name: expect, expr: "as.character(haven::as_factor(haeufigkeit))"}
+    - {name: correct, expr: "as.integer(Richtigkeit == 1)"}
+    - {name: transition, expr: "c('Wiederholung', 'Wechsel')[match(Aufgabenwiederholung, c(1, 2))]"}
+    - {name: expect, expr: "c('haeufig', 'selten')[match(haeufigkeit, c(1, 2))]"}
   filter: "Block > 0 & transition %in% c('Wiederholung', 'Wechsel') & expect %in% c('haeufig', 'selten')"
 columns:
   participant: Versuchsperson

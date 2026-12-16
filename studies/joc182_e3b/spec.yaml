@@ -1,0 +1,58 @@
+# Additional singleton visual search (open dataset). Attentional capture:
+# slower search when a colour singleton distractor is present. Experiment 3b: colour history within participants (the distance gradient is not analysed).
+id: joc182_e3b
+paper:
+  doi: 10.5334/joc.182
+  journal: Journal of Cognition
+  title: "Classic Visual Search Effects in an Additional Singleton Task: An Open Dataset"
+experiment: '3b'
+data:
+  files:
+    - {file: data/1_search_3b.csv, url: https://osf.io/download/cun85/}
+    - {file: data/2_search_3b.csv, url: https://osf.io/download/jkufv/}
+    - {file: data/3_search_3b.csv, url: https://osf.io/download/dwqru/}
+    - {file: data/4_search_3b.csv, url: https://osf.io/download/dq9kg/}
+    - {file: data/5_search_3b.csv, url: https://osf.io/download/79vkd/}
+    - {file: data/6_search_3b.csv, url: https://osf.io/download/hmfnu/}
+    - {file: data/7_search_3b.csv, url: https://osf.io/download/j6v8w/}
+    - {file: data/8_search_3b.csv, url: https://osf.io/download/qkuhr/}
+    - {file: data/9_search_3b.csv, url: https://osf.io/download/4c8fk/}
+    - {file: data/10_search_3b.csv, url: https://osf.io/download/9x6tg/}
+    - {file: data/11_search_3b.csv, url: https://osf.io/download/vq73f/}
+    - {file: data/12_search_3b.csv, url: https://osf.io/download/s2tdy/}
+    - {file: data/13_search_3b.csv, url: https://osf.io/download/tc93u/}
+    - {file: data/14_search_3b.csv, url: https://osf.io/download/h273f/}
+    - {file: data/15_search_3b.csv, url: https://osf.io/download/q6thx/}
+    - {file: data/16_search_3b.csv, url: https://osf.io/download/60831ca55120020079bcd8c2/}
+    - {file: data/17_search_3b.csv, url: https://osf.io/download/7kt5r/}
+    - {file: data/18_search_3b.csv, url: https://osf.io/download/adthv/}
+    - {file: data/19_search_3b.csv, url: https://osf.io/download/d32rz/}
+    - {file: data/20_search_3b.csv, url: https://osf.io/download/af5gd/}
+    - {file: data/21_search_3b.csv, url: https://osf.io/download/qe7kh/}
+    - {file: data/22_search_3b.csv, url: https://osf.io/download/hm792/}
+    - {file: data/23_search_3b.csv, url: https://osf.io/download/9y8pz/}
+    - {file: data/24_search_3b.csv, url: https://osf.io/download/60831cac14350e00196b35db/}
+  filter: "response_made == 1"
+columns:
+  participant: uniqueID
+  item: null
+  dv: rt
+  accuracy: acc
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: distractor, levels: [absent, present]}
+  - {name: History, column: color_history, levels: [constant, variable]}
+covariates: []
+focal:
+  - {term: Distractor, type: main, predicted: "slower RT with a singleton distractor (attentional capture)", family: attentional capture by a colour singleton, variant: method}
+  - {term: 'Distractor:History', type: interaction, predicted: "less capture when display colours are constant"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see the authors' MATLAB scripts
+reported:
+  model: repeated-measures ANOVA / t tests
+  statistic: see paper
+  p: null
+  n: null
+notes: "participant = uniqueID (subject numbers restart per experiment). Trials without a response removed before the RT rule. Experiment 3b: colour history within participants (the distance gradient is not analysed)."
