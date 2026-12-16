@@ -218,3 +218,15 @@ Candidate journal (user, 16 Dec): Journal of Vision (ARVO, open access, ISSN
 1534-7362) to screen after JoC is complete. Expect many psychophysics papers
 with few observers and continuous predictors (thresholds, psychometric fits),
 so a higher E9 rate than JoC.
+Harvest filter for JoV: exclude the Vision Sciences Society meeting abstracts
+(published as JoV issues, thousands per year, own DOIs).
+
+Stopping rule (user, 16 Dec): track how many papers are needed for stable
+estimates. Per journal, after each batch, bootstrap by paper the key
+quantities (median r for C3 and C4, main vs interaction, the C4_100/C4
+ratio) and plot CI width against the number of papers. Work backwards from
+2026 and stop a journal once the CI widths level off (target to be set with
+the user, e.g. median r within +/- .02). Caveat: going backwards from 2026
+describes recent practice; earlier years are then sampled only if needed.
+JoC continues to completion (2018-2026) as decided on 14 Dec, as the
+reference journal.
