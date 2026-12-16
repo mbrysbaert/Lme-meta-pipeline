@@ -113,6 +113,10 @@
 "joc21_e2","gaussian","gaussian",2641,24,NA,0,0,80490.8878349412,0,141248.457569084,0.138654560393222,5,"dv ~ SetSize * SOA + (1 | participant)",0,0,0.363,0,0.637
 "joc21_e3a","gaussian","gaussian",3935,23,NA,0,0,81902.5860064719,3944.21790040984,144817.597805704,0.138091336742257,5,"dv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",0,0,0.3551,0.0171,0.6278
 "joc21_e3b","gaussian","gaussian",3977,24,NA,0,0,84003.2267066018,12629.0310867775,147539.975921282,0.0973007867075516,5,"dv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",0,0,0.344,0.0517,0.6042
+"joc212_e1_rd","gaussian","gaussian",15250,40,NA,0,0,56.1711316296154,0,397.241387936843,0.000198110902794271,4,"dv ~ TargetRep * DistractorRep + (1 | participant)",0,0,0.1239,0,0.8761
+"joc212_e1_rt","gaussian","gaussian",23542,40,4,346.003328926794,0,6981.10117013729,0,24682.061440792,0.000790860063031491,6,"dv ~ ResponseRep * DistractorRep + (1 | participant) + (1 | item)",0.0108,0,0.2181,0,0.7711
+"joc212_e2_rd","gaussian","gaussian",17366,45,NA,0,0,10.2521049929825,0.880459667518767,239.916335581578,0.00110602290739506,3,"dv ~ TargetRep * DistractorRep + (1 + re_TargetRep_1 + re_DistractorRep_1 || participant)",0,0,0.0408,0.0035,0.9557
+"joc212_e2_rt","gaussian","gaussian",26044,45,4,338.024990929126,0,5262.97479617064,254.80249486169,24713.273152354,0.00132636481804838,5,"dv ~ ResponseRep * DistractorRep + (1 + re_ResponseRep_x_DistractorRep_1 || participant) + (1 | item)",0.0111,0,0.1722,0.0083,0.8084
 "joc31_e1","gaussian","gaussian",7027,94,NA,0,0,0.000831874431310109,0,0.240303679716448,0.0283233323960749,3,"dv ~ Condition + (1 | participant)",0,0,0.0034,0,0.9966
 "joc31_e1","route","binomial",7027,94,NA,0,0,0.0135324488172931,0,3.28986813369645,0.02757970183066,3,"dv ~ Condition + (1 | participant)",0,0,0.0041,0,0.9959
 "joc36_e1","gaussian","gaussian",617,78,16,0.0815506657495096,0.538637936873373,1.1900163552072,4.06704061124845,0.961840509569537,0.180465025914617,3,"dv ~ Passive * Adjunct + (1 + re_Passive_1 + re_Adjunct_1 + re_Passive_x_Adjunct_1 || participant) + (1 + re_Passive_1 + re_Adjunct_1 || item)",0.0119,0.0788,0.174,0.5947,0.1406
