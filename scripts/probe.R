@@ -39,7 +39,9 @@ describe <- function(p, label) {
     } else if (ext %in% c("xlsx", "xls")) {
       for (s in readxl::excel_sheets(p)) { cat("-- sheet", s, "\n"); show_table(as.data.frame(readxl::read_excel(p, sheet = s))) }
     } else if (ext == "sav" || kind == "sav") {
-      show_table(as.data.frame(haven::read_sav(p)))
+      d <- haven::read_sav(p)
+      for (nm in names(d)) { lb <- attr(d[[nm]], "labels"); if (!is.null(lb)) cat("labels", nm, ":", paste(names(lb), "=", lb, collapse = "; "), "\n") }
+      show_table(as.data.frame(d))
     } else if (ext == "docx") {
       # the text of word/document.xml, one paragraph per line (no pandoc needed)
       td <- tempfile(); utils::unzip(p, "word/document.xml", exdir = td)
