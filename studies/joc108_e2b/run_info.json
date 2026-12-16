@@ -1,9 +1,9 @@
 {
   "id": "joc108_e2b",
-  "cache_key": "6cb1f273f5d30dca995d0b9b2dfff3f383c40da23ea94b522e14fc648b8e9ed7",
+  "cache_key": "2d844d551a824b05a58c3ac3d030826ca5f9e0ef18230832ff59611394ccd0bc",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 22:25",
+  "date": "2026-12-16 01:21",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,10 +11,22 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "04f23cf45a24854e67fb5cf77a9f6e2438456881e93dd5da89ce5d69d273b621",
-  "status": "error",
-  "error": "object 'err1' not found [stage: start; in: with < with.default < eval < eval < eval < eval < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 6360,
-    "columns": "sub block trial load study1 resp1 err1 rt1 study2 resp2 err2 rt2 study3 resp3 err3 rt3 dacc1 drt1 dacc2 drt2 dacc3 drt3 dacc4 drt4 dacc5 drt5 dacc6 drt6 dacc"
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 6360,
+    "participants_in": 53,
+    "rows_out": 6360,
+    "participants_out": 53
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Load + (1 + re_Load_1 + re_Load_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Load",
+  "within_items": [],
+  "n_rows": 5
 }
