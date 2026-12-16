@@ -1,0 +1,83 @@
+
+==== file
+labels Geschlecht : männlich = 1; weiblich = 2; andere = 3 
+labels Haendigkeit : links = 1; rechts = 2; beidhändig = 3 
+labels Aufgabe : Parität = 1; Größe = 2; Innerouter = 3 
+labels Aufgabenwiederholung : Wiederholung = 1; Wechsel = 2 
+labels haeufigkeit : haeufig = 1; selten = 2 
+labels Richtigkeit : falsch = 0; richtig = 1 
+labels Zahlwiederholung : Wiederholung = 1; Wechsel = 2 
+labels Fehlernachfolger : Trial nach einem Fehler = 0; Trial nach einer korrekten Antwort = 1 
+labels lostfocusnachfolger : Trial nach einem gelungenen Fokus = 0; Trial nach Fokusverlust = 1 
+labels Outlier : kein Outlier = 0; Fehler = 1; z <-3 oder > 3 = 2; RT < 100 = 3; Fehlernachfolger = 4; Zahlwiederholung = 5; Trial < 4 = 6; Übungsblock = 7 
+labels Transition_n1 : Wiederholung n1 = 1; Wechsel n1 = 2 
+labels Transition_n2 : Wiederholung n2 = 1; Wechsel n2 = 2 
+labels Backward_n2 : Repetition = 1; Switch = 2 
+labels Aufteilung : Kurz_Repetition = 1; Lang_Repetition = 2 
+92160 rows x 30 columns
+  RT                             numeric     78240 distinct: 1613.955000008, 714.10000004107, 1339.5500000333, 1038.4900000063, 1955.40500001
+  time_elapsed                   numeric     89536 distinct: 99594, 101120, 104274, 107135, 110912, 114180
+  Alter                          numeric        39 distinct: 31, 45, 32, 18, 33, 23
+  Geschlecht                     haven_labelled      3 distinct: 1, 2, 3
+  Haendigkeit                    haven_labelled      3 distinct: 2, 1, 3
+  Versuchsperson                 character     192 distinct: 5c297af370d93a00012161a4, 5d7cde38777f45001655d46c, 5cdf0e4b025b0b0001e9242d, 5e
+  cond                           numeric       192 distinct: 1, 4, 2, 3, 8, 20
+  Block                          numeric         4 distinct: -1, 1, 2, 3
+  Zahl                           numeric         8 distinct: 3, 2, 4, 7, 8, 9
+  Aufgabe                        haven_labelled      3 distinct: 1, 3, 2
+  Aufgabenwiederholung           haven_labelled      2 distinct: 1, 2
+  haeufigkeit                    haven_labelled      2 distinct: 2, 1
+  Trial                          numeric       120 distinct: 1, 2, 3, 4, 5, 6
+  Vorperiode                     numeric         2 distinct: 500, 1500
+  lostfocus                      numeric         2 distinct: 1, 0
+  Richtigkeit                    haven_labelled      2 distinct: 1, 0
+  Vorgaengerzahl                 numeric         8 distinct: 3, 2, 4, 7, 8, 9
+  Zahlwiederholung               haven_labelled      3 distinct: 0, 2, 1
+  Fehlernachfolger               haven_labelled      2 distinct: 1, 0
+  lostfocusnachfolger            haven_labelled      2 distinct: 1, 0
+  FiltervariableZ                numeric         7 distinct: 6, 5, 0, 4, 1, 3
+  filter_$                       numeric         2 distinct: 0, 1
+  z                              numeric     56072 distinct: -1.21560085556691, -0.49675178405109, 0.400631624659349, -0.869137358831201, 0.8
+  Outlier                        haven_labelled      8 distinct: 7, 6, 0, 5, 2, 1
+  Vorgaengeraufgabe              numeric         3 distinct: 1, 3, 2
+  Vorvorgaengeraufgabe           numeric         3 distinct: 1, 3, 2
+  Transition_n1                  haven_labelled      3 distinct: 0, 1, 2
+  Transition_n2                  haven_labelled      3 distinct: 0, 1, 2
+  Backward_n2                    haven_labelled      3 distinct: 0, 1, 2
+  Aufteilung                     haven_labelled      2 distinct: 2, 1
+First rows:
+        RT time_elapsed Alter Geschlecht Haendigkeit           Versuchsperson
+1 1613.955        99594    31          1           2 5c297af370d93a00012161a4
+2  714.100       101120    31          1           2 5c297af370d93a00012161a4
+3 1339.550       104274    31          1           2 5c297af370d93a00012161a4
+4 1038.490       107135    31          1           2 5c297af370d93a00012161a4
+5 1955.405       110912    31          1           2 5c297af370d93a00012161a4
+6 1449.480       114180    31          1           2 5c297af370d93a00012161a4
+  cond Block Zahl Aufgabe Aufgabenwiederholung haeufigkeit Trial Vorperiode
+1    1    -1    3       1                   NA          NA     1        500
+2    1    -1    2       1                    1           2     2        500
+3    1    -1    4       1                    1           1     3       1500
+4    1    -1    3       1                    1           1     4       1500
+5    1    -1    7       3                    2           2     5       1500
+6    1    -1    3       3                    1           1     6       1500
+  lostfocus Richtigkeit Vorgaengerzahl Zahlwiederholung Fehlernachfolger
+1         1           1             NA                0               NA
+2         0           1              3                2                1
+3         0           1              2                2                1
+4         0           1              4                2                1
+5         0           1              3                2                1
+6         0           1              7                2                1
+  lostfocusnachfolger FiltervariableZ filter_$  z Outlier Vorgaengeraufgabe
+1                  NA               6        0 NA       7                NA
+2                   1               6        0 NA       7                 1
+3                   0               6        0 NA       7                 1
+4                   0               6        0 NA       7                 1
+5                   0               6        0 NA       7                 1
+6                   0               6        0 NA       7                 3
+  Vorvorgaengeraufgabe Transition_n1 Transition_n2 Backward_n2 Aufteilung
+1                   NA             0             0           0          2
+2                   NA             1             0           0          2
+3                    1             1             1           0          2
+4                    1             1             1           0          2
+5                    1             2             2           0          2
+6                    1             1             2           0          2
