@@ -13,7 +13,7 @@ data:
   reader: {type: sav}
   derive:
     - {name: correct, expr: "1L - as.integer(Fehler)"}
-    - {name: sw, expr: "as.character(Switch)"}
+    - {name: sw, expr: "as.character(haven::as_factor(Switch))"}
   filter: "sw %in% c('Repeat', 'Switch') & Modality %in% c(1, 2)"
 columns:
   participant: SNo
