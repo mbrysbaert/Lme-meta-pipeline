@@ -1,9 +1,9 @@
 {
   "id": "joc129_e1_rt",
-  "cache_key": "a0ecfb5a90c9f55729ce95866d04c8cb4db8721b5c798061d1a4c38e21dc5668",
+  "cache_key": "a407b12d3870b4fde9892078658d63ff297f651a16263fc4bfbd5e8512436a7d",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 04:50",
+  "date": "2026-12-16 07:32",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,14 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "c473951b5a14cac3723dc0a2697093155116f346cf543eef03e3a51943336b3a",
-  "status": "error",
-  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 8640,
-    "columns": ["SNo", "Blk", "Spec", "Trl", "F1", "Ans", "rt", "R2", "K1", "K2", "Block", "schema", "V1", "Blocktyp", "filter_$", "Pedalseite", "VKseite", "KorrSeite", "Fehler", "Modality", "lag1", "Switch", "ausreiss"],
-    "rows_after_filter": 0,
-    "dv_values": [],
-    "dv_missing": 0,
-    "rows_after_exclusions": 0
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5192,
+    "participants_in": 9,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9911,
+    "error_trials": 46,
+    "rt_median_correct": 444.1,
+    "rt_max_used": 3000,
+    "rt_outside_range": 24,
+    "rows_out": 5122,
+    "participants_out": 9
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Switch * Modality + (1 + re_Switch_1 + re_Modality_1 + re_Switch_x_Modality_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Switch", "Modality"],
+  "within_items": [],
+  "n_rows": 15
 }
