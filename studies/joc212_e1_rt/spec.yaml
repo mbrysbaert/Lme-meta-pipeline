@@ -1,0 +1,35 @@
+# Manipulation check: distractor-response binding in RT (target-change trials):
+# distractor repetition helps response repetitions and hurts response changes.
+id: joc212_e1_rt
+paper:
+  doi: 10.5334/joc.212
+  journal: Journal of Cognition
+  title: "Binding and Retrieval of Response Durations: Subtle Evidence for Episodic Processing of Continuous Movement Features"
+experiment: 1
+data:
+  file: data/Exp_1_Raw.dat
+  url: https://osf.io/download/m6xuq/
+  reader: {type: csv, sep: ""}
+  filter: "TarRep == 0 & RespRep %in% c(0, 1) & OKN1 == 1"
+columns:
+  participant: Subject
+  item: Target
+  dv: RT
+  accuracy: OK
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: ResponseRep, column: RespRep, levels: ['1', '0']}
+  - {name: DistractorRep, column: DistRep, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: 'ResponseRep:DistractorRep', type: interaction, predicted: "distractor-response binding (manipulation check)", family: distractor-response binding, variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: rmANOVA
+  statistic: see paper
+  p: null
+  n: 40
+notes: "Trials after an error excluded (OKN1 == 1)."

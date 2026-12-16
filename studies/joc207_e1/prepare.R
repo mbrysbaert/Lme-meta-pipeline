@@ -1,3 +1,6 @@
+## headers and values carry literal quotes in these .txt files: strip them
+names(raw) <- gsub("^X\\.|\\.$", "", gsub("[\"']", "", names(raw)))
+for (v in names(raw)) if (is.character(raw[[v]])) raw[[v]] <- gsub("\"", "", raw[[v]])
 ## joc.207 Exp 1: one row per trial with presented (Sol1-5) and recalled
 ## (Rsp1-5) words; reshaped to one row per serial position, correct = word
 ## recalled in its own position. Trial number = row order within participant.

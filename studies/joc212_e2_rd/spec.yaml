@@ -1,0 +1,37 @@
+# Binding of response durations (RD): 4 target letters mapped to 2 keys,
+# superimposed distractor shapes. Response-repetition trials: is the duration
+# of the repeated keypress more similar to the previous one when the target
+# (or the distractor) repeats? DV = |RD(n) - RD(n-1)| in ms.
+id: joc212_e2_rd
+paper:
+  doi: 10.5334/joc.212
+  journal: Journal of Cognition
+  title: "Binding and Retrieval of Response Durations: Subtle Evidence for Episodic Processing of Continuous Movement Features"
+experiment: 2
+data:
+  file: data/Exp_2_Raw.dat
+  url: https://osf.io/download/3dzhy/
+  reader: {type: csv, sep: ""}
+  prepare: prepare.R
+  filter: "RespRep == 1"
+columns:
+  participant: Subject
+  item: null
+  dv: absdRD
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TargetRep, column: TarRep, levels: ['1', '0']}
+  - {name: DistractorRep, column: DistRep, levels: ['1', '0']}
+covariates: []
+focal:
+  - {term: TargetRep, type: main, predicted: "more similar durations when the target repeats (target-RD binding)", family: stimulus-response binding of response duration, variant: method}
+  - {term: DistractorRep, type: main, predicted: "more similar durations when the distractor repeats (distractor-RD binding)", family: stimulus-response binding of response duration, variant: method}
+exclusions: {standard: true}
+authors_exclusions: errors on trial n or n-1 excluded (as here); see paper for outlier rules
+reported:
+  model: rmANOVA
+  statistic: see paper
+  p: null
+  n: 45
+notes: "Separator guessed as whitespace (sep \"\"). RTUp taken as the response duration in ms."
