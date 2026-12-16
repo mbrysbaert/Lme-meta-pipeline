@@ -1,0 +1,38 @@
+{
+  "id": "joc196_e2",
+  "cache_key": "1e0c979af4174cadd330317d8ae37f50c4fba8c427dd1a8f46e3d130c6dc44fe",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 20:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "b281b49c0e8dcb8093291c6ff1dc3afc9ccc25c56b5b00b5ba053e638afec56d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2340,
+    "participants_in": 39,
+    "rows_out": 2340,
+    "participants_out": 39
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Resit + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv ~ Resit + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Resit",
+  "within_items": "Resit",
+  "n_rows": 10
+}
