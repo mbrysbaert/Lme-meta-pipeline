@@ -213,3 +213,8 @@ data.aux: extra tables read only by the prepare script (joc.161). joc.167
 deferred: the choice on each trial has to be rebuilt from cumulative counts,
 group from the zip folder. joc.121: Compatibility levels swapped after the
 first run (coding inferred from the effect direction).
+
+Candidate journal (user, 16 Dec): Journal of Vision (ARVO, open access, ISSN
+1534-7362) to screen after JoC is complete. Expect many psychophysics papers
+with few observers and continuous predictors (thresholds, psychometric fits),
+so a higher E9 rate than JoC.
