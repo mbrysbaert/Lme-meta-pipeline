@@ -1,0 +1,38 @@
+{
+  "id": "joc148_e2",
+  "cache_key": "7bddc7ebfa9a90c7667287ce107680acee282fb4bad0bec5e31268789c4c7d55",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 04:46",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "426890033701643236ef9044477bcaaacf7361d4beedfcefb57ccdcc1b1cc80a",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 18480,
+    "participants_in": 22,
+    "rows_out": 18200,
+    "participants_out": 22
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ State + Position_cent + (1 + re_State_1 | item) + (1 + re_State_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ State + Position_cent + (1 + re_State_1 | item) + (1 + re_State_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "State",
+  "within_items": "State",
+  "n_rows": 10
+}
