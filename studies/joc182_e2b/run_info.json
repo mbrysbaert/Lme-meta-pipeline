@@ -1,0 +1,39 @@
+{
+  "id": "joc182_e2b",
+  "cache_key": "ec49a237d7b8bffc16bba0b761804c54ede6fbe9d652201fa5e4b21f6bd79de5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 08:11",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": ["ce9cfed46955998e7e6a6399e7619c44a27206ea6d5b60c58201812ac702c837", "6e73c57a7e84b5a4c6da67efbd1d4411aa834a7a0d9566ec7e5cb8afbdd8cdcc", "747ec1aefa7049ed55c28da651b4c90ed0bcb2ccb1c8cf4fa6dd7997c9c7b4e4", "c2293c2adf2a2ceade39a5a8b62f75cd290a085bf2f310c1681dece4bd62d47d", "d014aec6f565a156ddea4827041b5f7a3002b9684f585a8940d6cf94d35e856c", "8f53d03f4a4ac980b25d4edce6ad023e782ebcd9f47be904c9b5a9ff25e63336", "2bc2ec93891fd0c6fd44b325ed97d52600baa0b9908afe209dc0347f03643992", "caccf535bc4f68037d47969c48a6cb5ece941cde2770293b9c952e66d4453922", "421b53a364dff80e4fa99f3e5ad326220bf6aa5e5ef0c70f73c4d9ce32870798", "56a243642f4d54b1bb0a1affb1d29142dc82ddf48463b1c15e3a7e092add3465", "9045cd73e619c303f5412a24e87783c62b9504cf25e2ecd702ecd89ea55a4c94", "68350cfababaf110dcfcd623f6dbaca115c3ec5f5fc505e2c5fe21f5db8d2bd8", "90e4b0b270be7cc40ee846fd13a17266bc42f9f2ea1dcc00deda3e3555c52973", "028edfe2a87463bc17d4c1fc1aef6362c90556092c847624cfedd3474fd61c44", "2aa5e914d52fd2873c1551699aeaabbed50360fcb6f5a360255cc1055857ed5f", "f4339fc85ebabc22abfe72146e010b32b79121f1b894bb3f34ffc8283c470f34", "eacf76669b2a186899f65f52ae2423d1c7635431bffb21d1fcdcd513cc3d5746", "b580b4862feb25a999108dd39afd12a5414e2098a4e3c05577e395265c63b468", "86ae0bedbe5b4f1f9dd848f24f6b30c996bce5fd8e575edd3922cbccef1200a0", "18017852ef33807bd153dac4a28eef570fccbf4fe9df6c8743b169814ee0671c", "2c87788bb7612d2c4975b935fdf106e665195e5e847839d914a464c690c25b92", "598a342fb3c61e3a2e5986c277e557ef71750bfc3c6ae10e0053c4ea520cea6c"],
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 13613,
+    "participants_in": 22,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9212,
+    "error_trials": 1073,
+    "rt_median_correct": 854.8,
+    "rt_max_used": 3000,
+    "rt_outside_range": 59,
+    "rows_out": 12481,
+    "participants_out": 22
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Distractor * Shape + (1 + re_Distractor_1 + re_Shape_1 + re_Distractor_x_Shape_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Distractor", "Shape"],
+  "within_items": [],
+  "n_rows": 10
+}
