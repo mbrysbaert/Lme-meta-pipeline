@@ -55,6 +55,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.127 (2020) | E9-not-categorical | psychophysical threshold estimation over a continuous rotation range, 5 observers |
 | joc.103 (2020) | E9-not-categorical | focal question is whether the amount of overt rehearsal predicts span (continuous, individual differences) |
 | joc.125 (2020) | E3-repeated | between-participant message conditions with one pre/post attitude score per person |
+| joc.137 (2021) | E9-not-categorical | voluntary task switching; focal effects are continuous parameters (SOA increase, switch rates) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |

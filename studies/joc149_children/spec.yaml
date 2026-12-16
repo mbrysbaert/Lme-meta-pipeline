@@ -1,0 +1,34 @@
+# Holistic event memory in children: retrieval accuracy (4AFC) for associations
+# from events encoded simultaneously vs separately.
+id: joc149_children
+paper:
+  doi: 10.5334/joc.149
+  journal: Journal of Cognition
+  title: The Formation and Retrieval of Holistic Event Memories Across Development
+experiment: 'children'
+data:
+  file: data/accData_children.csv
+  url: https://osf.io/download/hnp8a/
+  reader: {type: csv}
+  derive: []
+  filter: "encodeType %in% c('sim', 'sep')"
+columns:
+  participant: ID
+  item: eventNo
+  dv: acc
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Encoding, column: encodeType, levels: [sep, sim]}
+covariates: []
+focal:
+  - {term: Encoding, type: main, predicted: "better retrieval for events encoded simultaneously", family: holistic event memory, variant: population, disguised: age group (children vs adults)}
+exclusions: {standard: true}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "The paper's holistic-retrieval measure (dependency between retrievals within an event) is not modelled here; accuracy by encoding type is."

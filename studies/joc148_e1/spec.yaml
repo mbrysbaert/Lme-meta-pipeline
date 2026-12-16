@@ -1,0 +1,34 @@
+# Experiment 1: reachability judgements for food pictures at seven distances,
+# hungry vs satiated (Condition); does hunger extend perceived reach?
+id: joc148_e1
+paper:
+  doi: 10.5334/joc.148
+  journal: Journal of Cognition
+  title: "Reaching Out for Food: How Food Incentives Modulate Peripersonal Space Perception"
+experiment: 1
+data:
+  file: data/REACH_EXP1.xlsx
+  url: https://osf.io/download/adhj6/
+  reader: {type: xlsx}
+  derive: []
+  filter: "Condition %in% c('HUN', 'SAT')"
+columns:
+  participant: ID
+  item: Items
+  dv: Response
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: State, column: Condition, levels: [SAT, HUN]}
+covariates: [{name: Position_cent}]
+focal:
+  - {term: State, type: main, predicted: "more items judged reachable when hungry", family: peripersonal space modulation, variant: material}
+exclusions: {standard: false}
+authors_exclusions: see paper
+reported:
+  model: GLMM
+  statistic: see paper
+  p: null
+  n: 15
+notes: "Response 1 = judged reachable. Distance enters as a centred covariate (Position_cent). Food category not modelled."
