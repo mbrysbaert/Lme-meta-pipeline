@@ -1,0 +1,31 @@
+# Study-test blocks with or without a resit opportunity (within participants).
+# First-attempt test accuracy (10 four-alternative items per test).
+id: joc196_e2
+paper:
+  doi: 10.5334/joc.196
+  journal: Journal of Cognition
+  title: "Second Chances in Learning: Does a Resit Prospect Lower Study-Time Investments and Lead to a Reduced Performance?"
+experiment: 2
+data:
+  file: data/dataTest_Exp2_SCiL_Nijenkamp_etal.csv
+  url: https://osf.io/download/e9yd7/
+  filter: "chance == 1"
+columns:
+  participant: subject
+  item: correctResponse
+  dv: correctness
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Resit, column: nChances, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: Resit, type: main, predicted: "lower first-attempt performance when a resit is available", family: resit (second-chance) effect on learning, variant: method}
+exclusions: {standard: true}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "Study time (the paper's other focal measure) is one value per block and is not analysed here."

@@ -1,0 +1,33 @@
+# Serial recall of 5-word lists mixing phonologically similar (S) and
+# dissimilar (D) nouns; three list types. Critical: recall of the middle
+# item (position 3) depending on whether similar items precede or follow it.
+id: joc207_e1
+paper:
+  doi: 10.5334/joc.207
+  journal: Journal of Cognition
+  title: Evidence Against Novelty-Gated Encoding in Serial Recall
+experiment: 1
+data:
+  file: data/Experiment1.txt
+  url: https://osf.io/download/7uca5/
+  prepare: prepare.R
+  filter: "pos == 3"
+columns:
+  participant: id
+  item: word
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: ListType, column: Similarity, levels: ['1', '2', '3']}
+covariates: []
+focal:
+  - {term: ListType, type: main, predicted: "novelty-gated encoding: middle item recalled worse when preceded by similar items (not supported)", family: novelty-gated encoding in serial recall, variant: method}
+exclusions: {standard: true}
+authors_exclusions: none
+reported:
+  model: Bayesian GLM
+  statistic: "BF for pairwise comparisons at position 3 ambiguous"
+  p: null
+  n: 31
+notes: "List type has 3 levels (R2); mapping of codes 1-3 to list compositions not given in the data. Trial order assumed = row order."

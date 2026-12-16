@@ -1,0 +1,32 @@
+# Serial recall of 6-item mixed lists with two items from each stimulus
+# class (reanalysis of Farrell & Oberauer, 2013): is an item recalled worse
+# when it is the second rather than the first of its class on the list?
+id: joc207_e2
+paper:
+  doi: 10.5334/joc.207
+  journal: Journal of Cognition
+  title: Evidence Against Novelty-Gated Encoding in Serial Recall
+experiment: 2
+data:
+  file: data/Experiment2.txt
+  url: https://osf.io/download/gt9hn/
+  filter: "!(serpos %in% c('1', '6', 1, 6))"
+columns:
+  participant: subject
+  item: null
+  dv: a
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CategoryPosition, column: catpos, levels: [second, first]}
+covariates: []
+focal:
+  - {term: CategoryPosition, type: main, predicted: "second item of a class recalled worse (novelty-gated encoding; not supported)", family: novelty-gated encoding in serial recall, variant: method}
+exclusions: {standard: true}
+authors_exclusions: serial positions 1 and 6 excluded (as here)
+reported:
+  model: Bayesian GLM
+  statistic: "evidence against the main effect of within-category position"
+  p: null
+  n: 20
+notes: "Experiment previously published (Farrell & Oberauer, 2013); reanalysis."

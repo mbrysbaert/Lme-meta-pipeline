@@ -11,6 +11,7 @@ experiment: 3
 data:
   file: data/feature_types_exp3_data.csv
   url: https://osf.io/download/brf6g/
+  filter: "hand_A != hand_B"
   derive:
     - {name: accB, expr: "as.integer(respB.error == 0)"}
     - {name: rtB, expr: "ifelse(respB.rt < 0, NA, respB.rt * 1000)"}
@@ -21,7 +22,7 @@ columns:
 dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Overlap, column: Overlap, levels: ['1', '2']}
+  - {name: Overlap, column: feature_overlap, levels: ['1', '2']}
   - {name: FeatureType, column: blockcondition, levels: [temporal, spatial]}
 covariates: []
 focal:
@@ -34,4 +35,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "Guess: Overlap 1 = partial overlap, 2 = no overlap; check against the effect direction. The authors analysed BIS (RT and errors combined); we analyse RT and accuracy separately. Experiment 3 includes hand-repetition trials, not filtered here."
+notes: "Guess: Overlap 1 = partial overlap, 2 = no overlap; check against the effect direction. The authors analysed BIS (RT and errors combined); we analyse RT and accuracy separately. Experiment 3: hand-alternation trials only (hand_A != hand_B), as in the paper; overlap column feature_overlap."

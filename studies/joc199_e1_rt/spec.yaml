@@ -1,0 +1,36 @@
+# Item recognition after 4-letter lists; positive probes that were the
+# last-presented vs another list item, at several delays before the probe.
+# Last-presented benefit and its time course.
+id: joc199_e1_rt
+paper:
+  doi: 10.5334/joc.199
+  journal: Journal of Cognition
+  title: The Time-Course of the Last-Presented Benefit in Working Memory
+experiment: 1
+data:
+  file: data/data_exp1.csv
+  url: https://osf.io/download/2c65e/?view_only=892fa50f9b25460fb2161a1f46c1caa1
+  filter: "ProbeType %in% c('presented_last', 'presented_other')"
+columns:
+  participant: Subject
+  item: Probe
+  dv: RT
+  accuracy: Correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: ProbeType, column: ProbeType, levels: [presented_last, presented_other]}
+  - {name: Delay, column: Delay}
+covariates: []
+focal:
+  - {term: ProbeType, type: main, predicted: "faster/more accurate recognition of the last-presented item", family: last-presented (recency) benefit in item recognition, variant: method}
+  - {term: 'ProbeType:Delay', type: interaction, predicted: "the last-presented benefit changes with the delay before the probe"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: 36
+notes: "Positive probes only. Delay has 4 levels (contr.sum, R2)."

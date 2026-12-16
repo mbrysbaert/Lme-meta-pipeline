@@ -1,0 +1,33 @@
+# Complex span: 5 consonants, each followed by distractor words read aloud.
+# Conditions: 1 word, 4 same, 4 rhyming, 4 different (codes 1-4 assumed in
+# the order announced). Critical: 4 rhyming vs 4 different distractors.
+id: joc207_e3
+paper:
+  doi: 10.5334/joc.207
+  journal: Journal of Cognition
+  title: Evidence Against Novelty-Gated Encoding in Serial Recall
+experiment: 3
+data:
+  file: data/Experiment3.txt
+  url: https://osf.io/download/a6ps2/
+  prepare: prepare.R
+  filter: "cond %in% c(3, 4)"
+columns:
+  participant: id
+  item: null
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: DistractorSimilarity, column: cond, levels: ['4', '3']}
+covariates: []
+focal:
+  - {term: DistractorSimilarity, type: main, predicted: "less interference from similar (rhyming) than dissimilar distractors (novelty gating; not supported)", family: novelty-gated encoding in serial recall, variant: complex span}
+exclusions: {standard: true}
+authors_exclusions: none
+reported:
+  model: Bayesian GLM
+  statistic: "no evidence for a difference (similar vs dissimilar)"
+  p: null
+  n: 30
+notes: "Condition codes assumed: 1 = one word, 2 = four same, 3 = four rhyming, 4 = four different (order of the announcement in the paper)."
