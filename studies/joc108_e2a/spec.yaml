@@ -10,7 +10,7 @@ experiment: '2a'
 data:
   file: data/RickerVergauwe2020E2a.txt
   url: https://osf.io/download/qr627/
-  reader: {type: txt}
+  reader: {type: txt, sep: ""}
   derive:
     - {name: abs_err, expr: "(abs(err1) + abs(err2) + abs(err3)) / 3"}
   filter: "!is.na(abs_err) & load %in% c(1, 2, 3)"

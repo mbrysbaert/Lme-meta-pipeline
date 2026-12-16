@@ -26,7 +26,7 @@ factors:
   - {name: Sequence, column: seq, levels: [CBA, ABA]}
 covariates: []
 focal:
-  - {term: Sequence, type: main, predicted: "N-2 repetition cost (slower ABA than CBA): present with complex scenes, absent with simple stimuli", family: N-2 repetition cost (backward inhibition), variant: material, disguised: stimulus complexity across experiments}
+  - {term: Sequence, type: main, predicted: "N-2 repetition cost (slower ABA than CBA); the paper reports none in Experiment 1 (cars in a driving scene) and robust costs in Experiments 2 (faces) and 3 (cars without scene)", family: N-2 repetition cost (backward inhibition), variant: material, disguised: stimulus complexity across experiments}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see paper
 reported:
