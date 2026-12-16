@@ -1,0 +1,41 @@
+# Task switching (parity / magnitude) where the pre-target interval predicts a
+# switch or a repetition with 90% probability; switch costs for expected
+# (frequent) vs unexpected (rare) transitions. Session 2 data.
+id: joc145_s2_acc
+paper:
+  doi: 10.5334/joc.145
+  journal: Journal of Cognition
+  title: "Time-Based Transition Expectancy in Task Switching: Do We Need to Know the Task to Switch to?"
+experiment: 'session 2'
+data:
+  file: data/Session2_FINAL.sav
+  url: https://osf.io/download/4zm3f/
+  reader: {type: sav}
+  derive:
+    - {name: correct, expr: "as.integer(as.character(Richtigkeit) == 'richtig')"}
+    - {name: transition, expr: "as.character(Aufgabenwiederholung)"}
+    - {name: expect, expr: "as.character(haeufigkeit)"}
+  filter: "Block > 0 & transition %in% c('Wiederholung', 'Wechsel') & expect %in% c('haeufig', 'selten')"
+columns:
+  participant: Versuchsperson
+  item: null
+  dv: correct
+  accuracy: correct
+dv_type: accuracy
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Transition, column: transition, levels: [Wechsel, Wiederholung]}
+  - {name: Expectancy, column: expect, levels: [haeufig, selten]}
+covariates: []
+focal:
+  - {term: Transition, type: main, predicted: "switch costs", family: task-switch cost, variant: method}
+  - {term: 'Transition:Expectancy', type: interaction, predicted: "smaller switch costs when the transition was expected (frequent for that interval)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: null
+notes: "German labels: Wiederholung = repetition, Wechsel = switch, haeufig = frequent (expected), selten = rare. Session 1 file not used."

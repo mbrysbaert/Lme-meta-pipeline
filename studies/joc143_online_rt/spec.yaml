@@ -1,0 +1,40 @@
+# Prime-target task (arrow primes, letter targets) with prime-target or
+# target-prime order; online experiment. Congruency effect, its dependence on
+# temporal order and on the previous trial's congruency (sequential adaptation).
+id: joc143_online_rt
+paper:
+  doi: 10.5334/joc.143
+  journal: Journal of Cognition
+  title: "Multiple Routes to Control in the Prime-Target Task: Congruence Sequence Effects Emerge Due to Modulation of Irrelevant Prime Activity and Utilization of Temporal Order Information"
+experiment: '2 (online)'
+data:
+  file: data/PrimeTargetCombined.csv
+  url: https://osf.io/download/t9fjx/
+  reader: {type: csv}
+  derive: []
+  filter: "experiment == 'online' & acc_prev == 1"
+columns:
+  participant: subject
+  item: null
+  dv: rt
+  accuracy: acc
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: congruency, levels: [con, inc]}
+  - {name: PrevCongruency, column: congruency_prev, levels: [inc, con]}
+  - {name: Order, column: ord, levels: [targetPrime, primeTarget]}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: "congruency effect", family: congruency effect (flanker/prime), variant: method}
+  - {term: 'Congruency:PrevCongruency', type: interaction, predicted: "smaller congruency effect after incongruent trials (congruency sequence effect)"}
+  - {term: 'Congruency:Order', type: interaction, predicted: "congruency effect depends on the temporal order of prime and target"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: trials after errors removed (acc_prev), as usual for sequence effects
+reported:
+  model: see paper
+  statistic: see paper
+  p: null
+  n: 62
+notes: "Which experiment is online is taken from the experiment column; the paper's N are 41 and 62."

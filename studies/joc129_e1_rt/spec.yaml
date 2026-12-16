@@ -1,0 +1,41 @@
+# Experiment 1: crossmodal task switching (visual/auditory stimuli, vocal or
+# manual responses); modality-compatible vs incompatible mappings; switch
+# costs by modality compatibility.
+id: joc129_e1_rt
+paper:
+  doi: 10.5334/joc.129
+  journal: Journal of Cognition
+  title: "Crossmodal Effects in Task Switching: Modality Compatibility with Vocal and Pedal Responses"
+experiment: 1
+data:
+  file: data/Data_EXP1.sav
+  url: https://osf.io/download/5faa604ad1894f01c268bd1f/?view_only=9c3f52cfc43d471688f45422d73cacbd
+  reader: {type: sav}
+  derive:
+    - {name: correct, expr: "1L - as.integer(Fehler)"}
+    - {name: sw, expr: "as.character(Switch)"}
+  filter: "sw %in% c('Repeat', 'Switch') & Modality %in% c(1, 2)"
+columns:
+  participant: SNo
+  item: null
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Switch, column: sw, levels: [Repeat, Switch]}
+  - {name: Modality, column: Modality, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: Switch, type: main, predicted: "switch costs", family: task-switch cost, variant: method}
+  - {term: Modality, type: main, predicted: "slower responses with modality-incompatible mappings", family: modality compatibility effect, variant: method}
+  - {term: 'Switch:Modality', type: interaction, predicted: "larger switch costs with modality-incompatible mappings"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: outliers flagged by the authors (ausreiss) are all 0 in the file
+reported:
+  model: repeated-measures ANOVA
+  statistic: see paper
+  p: null
+  n: 16
+notes: "Modality 1/2 taken as compatible/incompatible (no codebook): the sign of the Modality effect tells whether that holds. Experiment 2 (82 columns) not yet specified."
