@@ -230,3 +230,8 @@ the user, e.g. median r within +/- .02). Caveat: going backwards from 2026
 describes recent practice; earlier years are then sampled only if needed.
 JoC continues to completion (2018-2026) as decided on 14 Dec, as the
 reference journal.
+Refinement (user, 16 Dec): precision differs between main effects and
+interactions because their numbers differ. The stopping rule is applied to
+the scarcer category (per journal, whichever of main / interaction effects
+has the wider CI, i.e. usually the one with fewer papers); a journal stops
+only when that side meets the target.
