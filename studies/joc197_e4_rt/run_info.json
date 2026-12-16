@@ -1,0 +1,39 @@
+{
+  "id": "joc197_e4_rt",
+  "cache_key": "6ff4935bdb414a7cfb29faf333bb65198107c63d34ff1d541d9140ed81253422",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 16:59",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "058b0ecb8244e988a35fa5d677feae64aa579d91bd32cc2fa6ecb8c933e8f1e9",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 16640,
+    "participants_in": 52,
+    "accuracy_cutoff": 0.35,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.8822,
+    "error_trials": 1922,
+    "rt_median_correct": 557,
+    "rt_max_used": 3000,
+    "rt_outside_range": 26,
+    "rows_out": 14372,
+    "participants_out": 51
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Overlap * FeatureType + (1 + re_Overlap_1 + re_FeatureType_1 + re_Overlap_x_FeatureType_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Overlap", "FeatureType"],
+  "within_items": [],
+  "n_rows": 10
+}
