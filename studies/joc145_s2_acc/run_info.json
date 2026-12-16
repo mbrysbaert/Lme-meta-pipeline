@@ -1,0 +1,24 @@
+{
+  "id": "joc145_s2_acc",
+  "cache_key": "b389c5f9eed37059d5baf8f35a4197649fdbc10e545335a670add1288c4802fc",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-16 01:44",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "1ba945a1d2001f169ea0dc726df7a8f3c2310967c3facdd17c6e46837b498eab",
+  "status": "error",
+  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 92160,
+    "columns": ["RT", "time_elapsed", "Alter", "Geschlecht", "Haendigkeit", "Versuchsperson", "cond", "Block", "Zahl", "Aufgabe", "Aufgabenwiederholung", "haeufigkeit", "Trial", "Vorperiode", "lostfocus", "Richtigkeit", "Vorgaengerzahl", "Zahlwiederholung", "Fehlernachfolger", "lostfocusnachfolger", "FiltervariableZ", "filter_$", "z", "Outlier", "Vorgaengeraufgabe", "Vorvorgaengeraufgabe", "Transition_n1", "Transition_n2", "Backward_n2", "Aufteilung"],
+    "rows_after_filter": 0,
+    "dv_values": [],
+    "dv_missing": 0,
+    "rows_after_exclusions": 0
+  }
+}
