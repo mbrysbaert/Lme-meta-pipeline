@@ -10,7 +10,7 @@ experiment: 2
 data:
   file: data/LetterSearch_Data_Experiment-2.dat
   url: https://osf.io/download/u8ey6/
-  reader: {type: csv, sep: ","}
+  reader: {sep: ""}
   filter: "TrialStatus == 'Target'"
 columns:
   participant: Subject

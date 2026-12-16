@@ -60,6 +60,11 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.183 (2021) | E4-nodata | the only OSF link is a cited reference (Prasad & Linzen), not the idiom study's data |
 | joc.200 (2021) | E9-not-categorical | focal effect is the numerical distance effect on log distance (continuous) |
 | joc.202 (2021) | E9-not-categorical | focal claim is that subconscious corrections occur at all (an existence claim), not a condition contrast |
+| joc.128, 133, 142 (2021) | E5-not-shared | OSF project private (API 401) |
+| joc.141, 179 (2021) | E5-not-shared | UK Data Service ReShare (registration and login required) |
+| joc.198 (2021) | E4-nodata | "available by email and on OSF" without a link |
+| joc.152 (2021) | E6-aggregated | one recall score per participant and session |
+| joc.203 (2021) | E6-aggregated | ERP condition means per participant |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -235,3 +240,6 @@ interactions because their numbers differ. The stopping rule is applied to
 the scarcer category (per journal, whichever of main / interaction effects
 has the wider CI, i.e. usually the one with fewer papers); a journal stops
 only when that side meets the target.
+joc.129 flag: only 9 of the 16 participants (SNo) remain after the
+switch/modality filter; to check which trials carry Switch codes.
+joc.153: .dat files are whitespace-separated (reader sep "").

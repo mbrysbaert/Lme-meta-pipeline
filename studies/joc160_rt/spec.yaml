@@ -1,0 +1,75 @@
+# Lexical decision on road signs in a driving simulator. Critical nonwords:
+# transposed-letter vs substituted-letter, from basewords congruent or
+# incongruent with driving. Nonword (critical) trials only.
+id: joc160_rt
+paper:
+  doi: 10.5334/joc.160
+  journal: Journal of Cognition
+  title: "Single Word Reading in the \"Real\" World: Effects of Transposed-Letters"
+experiment: 1
+data:
+  files:
+    - {file: data/2020_05_29_12_25_12.csv, url: https://osf.io/download/ruyxf/}
+    - {file: data/2020_05_29_13_45_23.csv, url: https://osf.io/download/j9pkc/}
+    - {file: data/2020_05_29_14_12_32.csv, url: https://osf.io/download/5ed360dd17ac9e03cd621fb6/}
+    - {file: data/2020_05_29_15_57_02.csv, url: https://osf.io/download/ewqpd/}
+    - {file: data/2020_05_29_16_02_53.csv, url: https://osf.io/download/4njq2/}
+    - {file: data/2020_05_30_18_24_53.csv, url: https://osf.io/download/5ed360df17ac9e03c2627731/}
+    - {file: data/2020_05_30_18_37_31.csv, url: https://osf.io/download/5ed360e0aeeb6d03cf086ec6/}
+    - {file: data/2020_06_01_19_40_55.csv, url: https://osf.io/download/ydpsz/}
+    - {file: data/2020_06_01_22_38_15.csv, url: https://osf.io/download/9ua6j/}
+    - {file: data/2020_06_02_09_47_56.csv, url: https://osf.io/download/fxdma/}
+    - {file: data/2020_06_02_12_38_18.csv, url: https://osf.io/download/h5e3v/}
+    - {file: data/2020_06_02_20_45_06.csv, url: https://osf.io/download/tk8nv/}
+    - {file: data/2020_06_02_22_28_35.csv, url: https://osf.io/download/5efaec678955ea0052eb1975/}
+    - {file: data/2020_06_03_11_11_32.csv, url: https://osf.io/download/5efaec659fceff016d8308d5/}
+    - {file: data/2020_06_03_15_27_50.csv, url: https://osf.io/download/4ta7v/}
+    - {file: data/2020_06_04_12_34_24.csv, url: https://osf.io/download/5efaec6a9fceff016d8308dd/}
+    - {file: data/2020_06_04_13_36_04.csv, url: https://osf.io/download/5efaec6b761b2c01ac5caec8/}
+    - {file: data/2020_06_05_13_31_55.csv, url: https://osf.io/download/5efaec6a8955ea0051eb0b0f/}
+    - {file: data/2020_06_06_19_54_18.csv, url: https://osf.io/download/x7qrs/}
+    - {file: data/2020_06_07_22_04_12.csv, url: https://osf.io/download/rtkza/}
+    - {file: data/2020_06_08_13_51_12.csv, url: https://osf.io/download/5efaec6d761b2c01b25c892d/}
+    - {file: data/2020_06_08_16_41_47.csv, url: https://osf.io/download/5efaec6d9fceff017283057f/}
+    - {file: data/2020_06_10_14_24_32.csv, url: https://osf.io/download/5efaec6e761b2c01ab5c9f97/}
+    - {file: data/2020_06_22_16_58_59.csv, url: https://osf.io/download/ubg6k/}
+    - {file: data/2020_06_29_18_11_45.csv, url: https://osf.io/download/g7ch9/}
+    - {file: data/2020_06_29_18_15_36.csv, url: https://osf.io/download/7qgkn/}
+    - {file: data/2020_06_29_18_23_42.csv, url: https://osf.io/download/bkeuf/}
+    - {file: data/2020_06_29_18_26_00.csv, url: https://osf.io/download/w29zh/}
+    - {file: data/2020_06_29_18_31_35.csv, url: https://osf.io/download/qxusd/}
+    - {file: data/2020_06_29_18_35_59.csv, url: https://osf.io/download/2csv7/}
+    - {file: data/2020_06_29_18_39_15.csv, url: https://osf.io/download/e3ykc/}
+    - {file: data/2020_06_29_18_51_44.csv, url: https://osf.io/download/9sk8n/}
+    - {file: data/2020_06_29_18_54_41.csv, url: https://osf.io/download/5efaec769fceff017182f996/}
+    - {file: data/2020_06_29_19_27_16.csv, url: https://osf.io/download/dae8k/}
+    - {file: data/2020_06_29_19_39_34.csv, url: https://osf.io/download/geum6/}
+    - {file: data/2020_06_29_22_33_28.csv, url: https://osf.io/download/rcqyp/}
+    - {file: data/2020_06_29_23_12_26.csv, url: https://osf.io/download/m6jz8/}
+    - {file: data/2020_06_30_00_08_15.csv, url: https://osf.io/download/z83jm/}
+    - {file: data/2020_06_30_06_35_54.csv, url: https://osf.io/download/x7q48/}
+  filter: "cond %in% c('repet', 'insert')"
+columns:
+  participant: .source
+  item: item
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Transposition, column: cond, levels: [insert, repet]}
+  - {name: Congruency, column: exp, levels: [exp, unex]}
+covariates: []
+focal:
+  - {term: Transposition, type: main, predicted: "transposed-letter nonwords harder to reject than substituted-letter nonwords", family: transposed-letter effect, variant: context (driving simulator)}
+  - {term: Congruency, type: main, predicted: "nonwords from driving-congruent basewords harder to reject"}
+  - {term: 'Transposition:Congruency', type: interaction, predicted: "larger transposed-letter effect for congruent basewords"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: (g)lmer
+  statistic: see paper
+  p: null
+  n: null
+notes: "One file per participant (participant = file). Guess: cond 'repet' = transposed letters, 'insert' = substituted letters; 'exp' = congruent with driving. Check the effect direction."
