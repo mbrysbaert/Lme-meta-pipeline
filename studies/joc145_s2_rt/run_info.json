@@ -1,9 +1,9 @@
 {
   "id": "joc145_s2_rt",
-  "cache_key": "680c45c2f17f40cfb606dc20bf9f39c80f3ba8b862892dd6378c2775881a1deb",
+  "cache_key": "5369407ec05ffdd320baad4690e7ae35633477b07db968fb772c618892ceb7e4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 04:50",
+  "date": "2026-12-16 07:34",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,14 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "1ba945a1d2001f169ea0dc726df7a8f3c2310967c3facdd17c6e46837b498eab",
-  "status": "error",
-  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 92160,
-    "columns": ["RT", "time_elapsed", "Alter", "Geschlecht", "Haendigkeit", "Versuchsperson", "cond", "Block", "Zahl", "Aufgabe", "Aufgabenwiederholung", "haeufigkeit", "Trial", "Vorperiode", "lostfocus", "Richtigkeit", "Vorgaengerzahl", "Zahlwiederholung", "Fehlernachfolger", "lostfocusnachfolger", "FiltervariableZ", "filter_$", "z", "Outlier", "Vorgaengeraufgabe", "Vorvorgaengeraufgabe", "Transition_n1", "Transition_n2", "Backward_n2", "Aufteilung"],
-    "rows_after_filter": 0,
-    "dv_values": [],
-    "dv_missing": 0,
-    "rows_after_exclusions": 0
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 68544,
+    "participants_in": 192,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9766,
+    "error_trials": 1604,
+    "rt_median_correct": 1003.8,
+    "rt_max_used": 3000,
+    "rt_outside_range": 1558,
+    "rows_out": 65382,
+    "participants_out": 192
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Transition * Expectancy + (1 + re_Transition_1 + re_Expectancy_1 + re_Transition_x_Expectancy_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Transition", "Expectancy"],
+  "within_items": [],
+  "n_rows": 10
 }
