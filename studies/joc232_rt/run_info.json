@@ -1,0 +1,39 @@
+{
+  "id": "joc232_rt",
+  "cache_key": "0495f216d0e5ad87b8f4fc4d60ce44df705cb0072c74359eb9bdbb4e5b3a9584",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 10:50",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "6659e6201757f46f731182b10502d871b110a749767f993c59867d3c5e2b6cd7",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 98100,
+    "participants_in": 109,
+    "accuracy_cutoff": 0.433,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 1,
+    "error_trials": 0,
+    "rt_median_correct": 501,
+    "rt_max_used": 3000,
+    "rt_outside_range": 1186,
+    "rows_out": 96914,
+    "participants_out": 109
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * List + (1 + re_Congruency_1 + re_List_1 + re_Congruency_x_List_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "List"],
+  "within_items": ["Congruency", "List"],
+  "n_rows": 10
+}
