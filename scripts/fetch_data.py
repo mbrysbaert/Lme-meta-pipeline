@@ -7,6 +7,7 @@ import glob
 import os
 import sys
 import urllib.request
+import urllib.error
 
 import yaml
 
@@ -41,6 +42,26 @@ def resolve(url):
     raise RuntimeError(f"{path} not found in OSF project {guid}")
 
 UA = "lme-meta-pipeline/0.1 (https://github.com/mbrysbaert/lme-meta-pipeline)"
+import time, shutil
+fetched = {}   # url -> local path already downloaded in this run (same file used by several specs)
+
+
+def get(url):
+    """Download with pacing; on 429 wait Retry-After (or 60 s), up to 6 tries."""
+    for attempt in range(6):
+        time.sleep(1.0)
+        req = urllib.request.Request(resolve(url), headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or e.code >= 500:
+                wait = min(int(e.headers.get("Retry-After") or 60), 300)
+                print(f"  {e.code} on {url}; waiting {wait} s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise
+    raise RuntimeError("still rate-limited after 6 tries")
 base = sys.argv[1] if len(sys.argv) > 1 else "studies"
 failed = 0
 for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursive=True)):
@@ -56,14 +77,17 @@ for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursi
         if os.path.exists(target):
             continue
         os.makedirs(os.path.dirname(target), exist_ok=True)
+        if url in fetched and os.path.exists(fetched[url]):
+            shutil.copyfile(fetched[url], target)
+            print(f"copied {target}")
+            continue
         try:
-            req = urllib.request.Request(resolve(url), headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=300) as r:
-                raw = r.read()
+            raw = get(url)
             if raw.lstrip()[:14].lower() == b"<!doctype html" and not name.lower().endswith((".html", ".htm")):
                 raise RuntimeError("got a web page (sign-in?) instead of the file")
             with open(target, "wb") as fh:
                 fh.write(raw)
+            fetched[url] = target
             print(f"downloaded {target} ({os.path.getsize(target)} bytes)")
         except Exception as e:  # noqa: BLE001
             failed += 1

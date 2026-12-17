@@ -1,0 +1,34 @@
+# Selective contingency learning: distractor letters predict the response
+# (valid vs invalid trials); only the salient distractor's contingency is
+# expected to be learned. Experiment 1.
+id: joc227_e1_acc
+paper:
+  doi: 10.5334/joc.227
+  journal: Journal of Cognition
+  title: "Being in the Know: The Role of Awareness and Retrieval of Transient Stimulus-Response Bindings in Selective Contingency Learning"
+experiment: 1
+data:
+  file: data/DataForMLM_Exp1.csv
+  url: https://osf.io/download/6ndm5/
+  filter: "TRUE"
+columns:
+  participant: participant
+  item: Target
+  dv: ACC_trials
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Validity, column: Validity, levels: [invalid, valid]}
+  - {name: Saliency, column: sal, levels: ['-1', '1']}
+covariates: []
+focal:
+  - {term: Validity, type: main, predicted: "contingency learning (valid better than invalid)", family: contingency learning, variant: method}
+  - {term: 'Validity:Saliency', type: interaction, predicted: "contingency learning only for the salient distractor (selective)"}
+exclusions: {standard: true}
+authors_exclusions: the authors' prepared MLM file is the input
+reported:
+  model: multilevel model
+  statistic: see paper
+  p: null
+  n: 70
+notes: "Saliency from the authors' sal column (+1 = salient assumed)."

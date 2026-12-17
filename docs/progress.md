@@ -275,3 +275,9 @@ target and response sequence) over datasets with different layouts (prime-
 probe files in Exp 2/A/B).
 joc.218 deferred: lagged prime-probe miniblocks with numeric lag codes
 (300000, 180000, ...); needs the authors' coding scheme.
+Infrastructure (17 Dec): OSF returned 429 for many downloads in one run
+(every run re-downloaded all data). fetch_data.py now paces requests, retries
+429/5xx with Retry-After, copies a file already fetched for another spec;
+analyse.yml keeps studies/*/data in the Actions cache between runs.
+joc.225 deferred: headerless force-sensor files (FB2019/FB2021); column
+meanings needed.
