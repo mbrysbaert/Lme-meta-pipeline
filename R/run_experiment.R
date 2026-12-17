@@ -11,7 +11,7 @@
 ##
 ## Writes into the study folder:
 ##   fit_gaussian.rds, es_gaussian.rds   (always)
-##   fit_route.rds, es_route.rds         (accuracy: glmer; ordinal: clmm)
+##   fit_route.rds, es_route.rds         (accuracy: glmer; ordinal: clmm; rt: lmer on -1000/RT)
 ##   results.csv                          (focal effects, all coefficients)
 ##   run_info.json                        (cache key, versions, exclusions,
 ##                                         random structure used, flags)
@@ -299,6 +299,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     runner = RUNNER_VERSION)
   if (identical(spec$dv_type, "rt"))  # RT rule of 14 Dec: RT analyses rerun once, others keep their key
     key_parts$rt_rule <- "max(rt_max, 2.5 x median correct RT)"
+  if (identical(spec$dv_type, "rt"))  # 17 Dec (user): -1000/RT route added; RT analyses rerun once
+    key_parts$rt_route <- "inverse: -1000/RT (ms)"
   if (!is.null(spec$data$prepare))   # added only when used, so other keys are unchanged
     key_parts$prepare <- digest::digest(file = file.path(study_dir, spec$data$prepare), algo = "sha256")
   ## data$aux: further tables that only the prepare script reads (as aux[["name"]])
@@ -426,6 +428,22 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
         saveRDS(r$fit, file.path(study_dir, "fit_route.rds"), compress = "xz")
         saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
         out$route <- focal_rows(es_r, focal, "route: glmer binomial")
+        flags$route <- list(formula = r$formula, fallback_step = r$step, converged = r$ok,
+                            note = r$note %||% "")
+      }
+    } else if (identical(spec$dv_type, "rt")) {
+      ## 17 Dec (user): RT also as -1000/RT (responses per second, sign kept so that
+      ## slower = higher); same trials, fixed and random structure as the Gaussian model
+      d$dv_inv <- -1000 / d$dv
+      set_stage("inverse-RT fit")
+      r <- fit_with_fallback(d, "dv_inv", fixed_rhs, p_terms, i_terms, has_item, focal,
+                             "gaussian", rc$cols)
+      set_stage("inverse-RT lme_eff_sizes")
+      if (!is.null(r$fit)) {
+        es_r <- lme_eff_sizes(r$fit, id = "participant", data = d, html = FALSE, quiet = TRUE)
+        saveRDS(r$fit, file.path(study_dir, "fit_route.rds"), compress = "xz")
+        saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
+        out$route <- focal_rows(es_r, focal, "route: lmer -1000/RT")
         flags$route <- list(formula = r$formula, fallback_step = r$step, converged = r$ok,
                             note = r$note %||% "")
       }

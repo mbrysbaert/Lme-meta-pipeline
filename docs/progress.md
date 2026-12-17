@@ -402,6 +402,15 @@ JoC 2023 remaining (triage from inventories, 17 Dec; to confirm per paper):
   100 rows), 321, 266, 309 (490 rows), 323, 324, 316, 256, 250.
 - then joc.259 (low priority, trial-level re-operationalisation) and joc.215.
 
+RT route (user, 17 Dec): every RT analysis is now fitted twice, lmer on raw RT
+(ms, 'gaussian') and lmer on -1000/RT ('route: lmer -1000/RT'; responses per
+second, sign kept so slower = higher), same trials and fallback sequence.
+Rationale: transformed RTs usually give larger standardised effects (less
+skew and heteroscedasticity); reporting both pre-empts the criticism of a
+suboptimal analysis, and the comparison raw vs inverse is itself reported,
+separately for main effects and interactions (removable interactions).
+Cache key of RT specs extended, so all RT analyses rerun once (17-18 Dec).
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):

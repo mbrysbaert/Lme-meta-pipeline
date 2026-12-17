@@ -110,7 +110,7 @@ Every experiment is prepared by the same rules, so that differences between effe
 | Dependent variable | Gaussian analysis (always) | Route-specific analysis | Scale of the effect sizes |
 | --- | --- | --- | --- |
 | Continuous (scores, ratings treated as interval) | `lmer` on the raw scores | none: the Gaussian analysis is the route | units of the variable |
-| Response times | `lmer` on raw RTs | shifted lognormal, log(rt − δ): deferred to a later round | ms (Gaussian) |
+| Response times | `lmer` on raw RTs | `lmer` on −1000/RT (responses per second, sign kept: slower = higher), same trials and model structure (17 Dec, user); shifted lognormal still deferred | ms (Gaussian); 1/s (route) |
 | Binary accuracy | `lmer` on 0/1 (linear probability) | `glmer`, binomial logit | proportion correct (both) |
 | Ordinal ratings (few categories) | `lmer` on the rating values | `ordinal::clmm`, logit, random intercepts only | rating points / latent scale |
 
@@ -118,7 +118,7 @@ Response times are analysed for correct trials only.
 
 Every experiment gets the Gaussian analysis, also when another route suits the dependent variable better. The route-specific models often carry less information: `clmm`, for example, fits random intercepts only, so its C4 assumes that participants do not differ in the effect. Running both shows how far the indicated analysis departs from the Gaussian one.
 
-The shifted-lognormal route needs an estimate of δ for each experiment, which takes long to compute. It is deferred: in the first round, response times get the Gaussian analysis only.
+Both RT analyses are always reported (raw RT and −1000/RT; user decision 17 Dec): transformation changes effect sizes, and interactions can appear or vanish with the scale, which the meta-analysis reports for main effects and interactions separately. The shifted-lognormal route needs an estimate of δ for each experiment, which takes long to compute. It is deferred: in the first round, response times get the Gaussian analysis only.
 
 ## Analysis
 
