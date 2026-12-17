@@ -1,9 +1,9 @@
 {
   "id": "joc219_e2",
-  "cache_key": "cc5b03bfa81ca6f2ea64bb604f82c408d2b1e6c5f4b9a5263439079fac9dc41d",
+  "cache_key": "7f0eac2762a9fd808104d57cfb155bd22dc03e0d9d9c7fac713f3517eb1a7783",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 02:19",
+  "date": "2026-12-17 08:25",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "65269aa84c56dbea909a56b027b6309a86aed59fa1dc429bf0d00f43e2a108e2",
-  "status": "error",
-  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 20300,
-    "rows_prepared": 7560,
-    "columns": ["Subject_Number", "Session_Name_", "word", "image", "stimulus_language", "cue_image", "block", "trialnum", "soundfile", "trial_transition", "RT", "LATENCY", "TARGET_ON_TIME", "exclude_RT", "lookup", "accuracy", "error_1", "sequenz_number", "num_rep", "language_for_accuracy", "trialtransition_for_accuracy", "LexTale_G", "LexTale_E", "MedianLexG", "MedianLexE", "micro_issue", "predictability", "transition", "correct", "participant", "item", "rt"],
-    "rows_after_filter": 7560,
-    "dv_values": ["871", "992", "1133", "539", "434", "1055"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 0
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 7560,
+    "participants_in": 35,
+    "accuracy_cutoff": 0.1,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9808,
+    "error_trials": 145,
+    "rt_median_correct": 993,
+    "rt_max_used": 3000,
+    "rt_outside_range": 14,
+    "rows_out": 7401,
+    "participants_out": 35
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Predictability * Transition + (1 + re_Predictability_1 || participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Predictability", "Transition"],
+  "within_items": ["Predictability", "Transition"],
+  "n_rows": 10
 }
