@@ -348,7 +348,9 @@ delayed free recall, overall and conditionalised on correct immediate recall,
 Exp 1-4 Load x Distractors, Exp 5 Load x Free time, Exp 6 (one-way, 3 blocks)
 as two contrasts (Load at long free time; Free time at high load). Codes from
 the authors' 01_wrangling.R (read with the new probe mode member = raw).
-joc.259 (2023) deferred, QUESTION FOR THE USER: the focal tests are Fisher
+joc.259 (2023) DECIDED (user, 17 Dec): analyse trial by trial at LOW priority
+(after the other 2023 papers), flagged 'focal claim re-operationalised'.
+Original note: the focal tests are Fisher
 tests on the proportion of participants per pool (lab students, web students,
 Prolific, MTurk) whose data show each benchmark (verbal disruption, RT
 primacy): one classification per participant (E3-like). A trial-level
