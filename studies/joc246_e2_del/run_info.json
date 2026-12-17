@@ -1,0 +1,38 @@
+{
+  "id": "joc246_e2_del",
+  "cache_key": "a7620b3b78ae7c75d2eb4e40651bca116ddbec993aecf43799c47fbc66e743b0",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 22:07",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2812b68cf3de4737f467f5a891ff34acc2e489f4008f3df753f58bb040442457",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 15120,
+    "participants_in": 84,
+    "rows_out": 15120,
+    "participants_out": 84
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ ItemType * Load * Presentations + (1 | item) + (1 + re_Load_1 + re_Presentations_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ ItemType * Load * Presentations + (1 | item) + (1 | participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Load", "Presentations"],
+  "within_items": ["Load", "Presentations"],
+  "n_rows": 50
+}
