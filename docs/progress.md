@@ -68,6 +68,17 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.173 (2021) | E3-repeated | the focal choice (own observation vs crowd) is one decision per participant |
 | joc.209 (2022) | E9-not-categorical | focal predictors are bigram-frequency measures (ABF, minBF; continuous) |
 | joc.222 (2022) | E9-not-categorical | serial dependence: bias as a function of the orientation difference (continuous, DoG fits) |
+| joc.215, 217, 220, 233 (2022) | E5-request-form | PsychArchives (as joc.422, 432, 438) |
+| joc.206 (2022) | E5-not-shared | SowiDataNet\|datorium (GESIS): download requires a GESIS registration and login (as UK Data Service, joc.141) |
+| joc.204, 224, 243 (2022) | E5-not-shared | OSF project private (API 401); joc.224's second link (a6yuw) is the preregistration, no files |
+| joc.210 (2022) | E7-unusable | raw Presentation logs (146) and EyeLink .asc files only (as joc.414) |
+| joc.226 (2022) | E6-aggregated | figshare xlsx: one row per participant (test scores, ISV summaries) |
+| joc.230 (2022) | E6-aggregated | WSU repository (doi 10.7273/000001465): E-DataAid means by subject x session x condition |
+| joc.234 (2022) | E7-unusable | data only in one 698 MB zip (as joc.436) |
+| joc.189 (2022) | E6-aggregated | OSF Data_JoCognition.csv: mean RT per participant and condition (C, NC); the GitHub link (robotology/speech) is the robot's speech software, not data |
+| joc.216 (2022) | E6-aggregated | data only inside JASP files: 64 rows x 18 columns, one per subject (scores per list/test) |
+| joc.236 (2022) | E7-unusable | raw EyeLink .asc files only for the attention-bias task (as joc.210); other tables per participant |
+| joc.247 (2022) | E6-aggregated | one xlsx per experiment, 22 rows x 9 columns (participant x condition means) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
