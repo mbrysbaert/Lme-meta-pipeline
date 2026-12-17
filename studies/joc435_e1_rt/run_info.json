@@ -1,9 +1,9 @@
 {
   "id": "joc435_e1_rt",
-  "cache_key": "210715867a6176e54c85832ca13aed8326deead37b3012f5175a80c997f09cba",
+  "cache_key": "d7dbec0913a527e2defd82cdbf4bf8ecf5abecc651a5302a38df4bdb2d34b3f2",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:08",
+  "date": "2026-12-17 23:00",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 7,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Correspondence * Category * Action + (1 | item) + (1 + re_Correspondence_1 || participant)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Correspondence", "Category", "Action"],
   "within_items": "Correspondence",
-  "n_rows": 15
+  "n_rows": 30
 }
