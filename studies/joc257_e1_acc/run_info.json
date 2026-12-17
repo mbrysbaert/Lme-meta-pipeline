@@ -1,0 +1,38 @@
+{
+  "id": "joc257_e1_acc",
+  "cache_key": "e1d0ab781e626189ae3c1f1b57ea315c45a4367d126061dc573a0a23bcd68994",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 17:03",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "52595fc4db0e75e7ec7396004eb421814752fc07ca308ddef54cf926bdc3d009",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 13966,
+    "participants_in": 34,
+    "rows_out": 13966,
+    "participants_out": 34
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SetSize * Updating * UpdateSwitch + (1 + re_SetSize_1 + re_Updating_1 + re_UpdateSwitch_1 + re_SetSize_x_Updating_1 + re_SetSize_x_UpdateSwitch_1 + re_Updating_x_UpdateSwitch_1 + re_SetSize_x_Updating_x_UpdateSwitch_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ SetSize * Updating * UpdateSwitch + (1 + re_SetSize_1 + re_Updating_1 + re_UpdateSwitch_1 + re_SetSize_x_Updating_1 + re_SetSize_x_UpdateSwitch_1 + re_Updating_x_UpdateSwitch_1 + re_SetSize_x_Updating_x_UpdateSwitch_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["SetSize", "Updating", "UpdateSwitch"],
+  "within_items": [],
+  "n_rows": 20
+}
