@@ -319,6 +319,14 @@ _of_stimulus. The run of the old specs was cancelled before any result.
 joc.244 re-analysis (Schuch & Konrad 2017 + Schuch 2016 young adults, N = 56):
 two .sav files pooled by prepare.R (aux set2); 2 x 2 N-X contrast, lag > 2
 face repetitions removed (as in the paper). Specs joc244_re_rt / _acc.
+joc.244 E1 (N-X specs, 17 Dec): RT N-2 repetition cost p = 1e-20, Episodic
+p = 4e-15, interaction p = .93 (paper p < .001, < .001, .14): match.
+Accuracy: N-2 repetition BENEFIT (ABA more accurate, r = -.05, p = .005;
+glmer p = .0006), as in the paper (p = .011; against the prediction);
+Episodic p = 1e-34 (match); interaction p = .049 / glmer .007 vs paper .065
+(direction-only). Both E1 models fell back to intercepts only (fallback step
+6: 3-level factor x crossed faces), so the p values of the main effects are
+liberal.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
