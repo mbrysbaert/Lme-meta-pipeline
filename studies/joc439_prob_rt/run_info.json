@@ -1,9 +1,9 @@
 {
   "id": "joc439_prob_rt",
-  "cache_key": "278b775afee11f2b61e81c20723bdff67e3537d1702ac7d122334a6d2f012cf6",
+  "cache_key": "ef476fea6da913091a61d2f1b98202dee21e3a68355903a2544bd5d28b441eea",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:14",
+  "date": "2026-12-17 23:11",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Regularity * Instructions + (1 + re_Regularity_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Regularity",
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
