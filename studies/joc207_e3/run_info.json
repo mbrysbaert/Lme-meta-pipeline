@@ -1,9 +1,9 @@
 {
   "id": "joc207_e3",
-  "cache_key": "ec39344165fb43c447bc3480fd38a21c8e2fc563b2a8caf7470ddb8518c7a65a",
+  "cache_key": "7b17d2ff70027bc16d7fdf8ab3018901e13c4b3279e1894b1930a9dadecbe3e4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 23:06",
+  "date": "2026-12-17 02:16",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,9 +11,28 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "3394dd28bf55df4e5b366156491104713ef5618aee83f6620e66c3ffc614a835",
-  "status": "error",
-  "error": "arguments imply differing number of rows: 1444, 0, 1 [stage: prepare script; in: eval < eval < lapply < FUN < data.frame < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 1444
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3610,
+    "participants_in": 30,
+    "rows_out": 3610,
+    "participants_out": 30
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ DistractorSimilarity + (1 + re_DistractorSimilarity_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ DistractorSimilarity + (1 + re_DistractorSimilarity_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "DistractorSimilarity",
+  "within_items": [],
+  "n_rows": 10
 }
