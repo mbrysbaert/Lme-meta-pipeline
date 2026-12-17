@@ -73,7 +73,12 @@ read_study_data <- function(path, reader = list()) {
     },
     xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
-    rds  = as.data.frame(readRDS(path)),
+    rds  = {
+      x <- readRDS(path)
+      ## authors' fitted lme4 model: use its trial-level model frame (joc.261)
+      if (inherits(x, "merMod")) x <- stats::model.frame(x)
+      as.data.frame(x)
+    },
     rdata = , rda = {
       e <- new.env(); nm <- load(path, envir = e)
       obj <- if (!is.null(reader$object)) e[[reader$object]] else

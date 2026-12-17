@@ -31,6 +31,7 @@ describe <- function(p, label) {
   res <- try({
     if (ext %in% c("rds") || (kind == "gzip" && ext == "")) {
       o <- readRDS(p)
+      if (inherits(o, "merMod")) { cat("Fitted model:", deparse(stats::formula(o)), "\nModel frame:\n"); o <- stats::model.frame(o) }
       if (is.data.frame(o)) show_table(o) else str(o, max.level = 2, list.len = 40)
     } else if (ext %in% c("rdata", "rda")) {
       e <- new.env(); nms <- load(p, envir = e)

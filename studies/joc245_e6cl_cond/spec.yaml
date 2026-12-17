@@ -1,0 +1,31 @@
+# Complex span (4 words, distractors after each), then delayed free recall per
+# block. Exp 6: one-way design; contrast low vs high load at long free time (blocks B vs C). DV: delayed recall conditionalised on correct immediate serial recall.
+id: joc245_e6cl_cond
+paper:
+  doi: 10.5334/joc.245
+  journal: Journal of Cognition
+  title: "How does Working Memory Promote Traces in Episodic Memory?"
+experiment: '6cl'
+data:
+  file: data/Exp_all_memData.csv
+  url: https://osf.io/download/yg8bw/
+  filter: "exp == 6 & ft == 2 & ISR == 1 & !is.na(DFR)"
+columns:
+  participant: id
+  item: word
+  dv: DFR
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher (better recall) comes LAST (coded +0.5)
+  - {name: Load, column: cl, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: Load, type: main, predicted: "better delayed recall after low cognitive load distractors (more attentional refreshing)", family: cognitive load effect on delayed recall, variant: method}
+exclusions: {standard: true}
+authors_exclusions: "none (practice trials removed)"
+reported:
+  model: Bayesian rmANOVA on proportions (Table 3)
+  statistic: "see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall but ambiguous on conditionalised recall; Exp 4 # distractors effect on conditionalised recall only; Exp 5-6 no CL or FT effects"
+  p: null
+  n: 24
+notes: "Authors' wrangled file (all experiments). Codes from 01_wrangling.R: cl 1 = low load, 2 = high; ro = distractors per word; ft 1 = short, 2 = long free time (Table 1). Conditionalised: words correctly recalled in immediate serial recall (ISR == 1)."

@@ -1,0 +1,31 @@
+# Complex span (4 words, distractors after each), then delayed free recall per
+# block. Exp 6: one-way design; contrast short vs long free time at high load (blocks A vs C). DV: delayed recall (overall).
+id: joc245_e6ft_all
+paper:
+  doi: 10.5334/joc.245
+  journal: Journal of Cognition
+  title: "How does Working Memory Promote Traces in Episodic Memory?"
+experiment: '6ft'
+data:
+  file: data/Exp_all_memData.csv
+  url: https://osf.io/download/yg8bw/
+  filter: "exp == 6 & cl == 2 & !is.na(DFR)"
+columns:
+  participant: id
+  item: word
+  dv: DFR
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher (better recall) comes LAST (coded +0.5)
+  - {name: FreeTime, column: ft, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: FreeTime, type: main, predicted: "better delayed recall with more free time after distractors", family: free time effect on delayed recall, variant: none}
+exclusions: {standard: true}
+authors_exclusions: "none (practice trials removed)"
+reported:
+  model: Bayesian rmANOVA on proportions (Table 3)
+  statistic: "see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall but ambiguous on conditionalised recall; Exp 4 # distractors effect on conditionalised recall only; Exp 5-6 no CL or FT effects"
+  p: null
+  n: 24
+notes: "Authors' wrangled file (all experiments). Codes from 01_wrangling.R: cl 1 = low load, 2 = high; ro = distractors per word; ft 1 = short, 2 = long free time (Table 1). "

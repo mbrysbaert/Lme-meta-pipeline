@@ -339,6 +339,24 @@ joc.263 (2023): span scores in the paper; here trial-level recall success
 (digit positions >= 2, loads 1-3) reshaped from wide columns in prepare.R.
 joc.273 (2023): 5 specs (visual recall error, arithmetic and reading accuracy
 and RT); space-separated quoted files (sep ""), reading file latin1.
+joc.245 (2023): 14 specs from the authors' wrangled Exp_all_memData.csv:
+delayed free recall, overall and conditionalised on correct immediate recall,
+Exp 1-4 Load x Distractors, Exp 5 Load x Free time, Exp 6 (one-way, 3 blocks)
+as two contrasts (Load at long free time; Free time at high load). Codes from
+the authors' 01_wrangling.R (read with the new probe mode member = raw).
+joc.259 (2023) deferred, QUESTION FOR THE USER: the focal tests are Fisher
+tests on the proportion of participants per pool (lab students, web students,
+Prolific, MTurk) whose data show each benchmark (verbal disruption, RT
+primacy): one classification per participant (E3-like). A trial-level
+reanalysis (Pool x Trial type; Pool x Serial position) is possible from the
+long-format xlsx files but measures the hypothesis differently.
+joc.261 (2023): focal measures (saccade-effect congruency, first-saccade
+latency) exist only as eye-tracking samples, but the authors' fitted lme4
+models (results/*.rds) carry the trial-level model frames. Runner: the rds
+reader now takes model.frame() of a fitted merMod; probe.R describes it.
+Specs next, once the factor codes are probed.
+Probe workflow: member = raw prints a file as plain text (R scripts); lme4
+installed.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
