@@ -1,0 +1,27 @@
+
+==== file
+Loading required namespace: lmerTest
+Fitted model: FirstEffectCongruentSacStartTimeAnticipatoryInterval ~ AECompatibility *      AEDelay2 + ((1 | Subject) + (0 + re1.AECompatibility1 | Subject)) +      ((1 | Subject) + (0 + re2.AEDelay21 | Subject)) 
+Model frame:
+3785 rows x 6 columns
+  FirstEffectCongruentSacStartTimeAnticipatoryInterval numeric       956 distinct: 1156, 913, 469, 417, 1062, 1059
+  AECompatibility                factor          2 distinct: R-E incompatible, R-E compatible
+  AEDelay2                       factor          2 distinct: 800 ms, 200 ms
+  Subject                        factor         23 distinct: 071qx5x984z2u79, 0xu6eqdzxn0zcq9, 18vf3n1dmkujanq, 297r6gm406dfn5g, 4gz34ge6km61
+  re1.AECompatibility1           numeric         2 distinct: -1, 1
+  re2.AEDelay21                  numeric         2 distinct: -1, 1
+First rows:
+   FirstEffectCongruentSacStartTimeAnticipatoryInterval  AECompatibility
+15                                                 1156 R-E incompatible
+23                                                  913 R-E incompatible
+48                                                  469 R-E incompatible
+53                                                  417 R-E incompatible
+55                                                 1062 R-E incompatible
+57                                                 1059 R-E incompatible
+   AEDelay2         Subject re1.AECompatibility1 re2.AEDelay21
+15   800 ms 071qx5x984z2u79                   -1            -1
+23   800 ms 071qx5x984z2u79                   -1            -1
+48   800 ms 071qx5x984z2u79                   -1            -1
+53   800 ms 071qx5x984z2u79                   -1            -1
+55   800 ms 071qx5x984z2u79                   -1            -1
+57   800 ms 071qx5x984z2u79                   -1            -1
