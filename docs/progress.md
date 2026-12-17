@@ -67,6 +67,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.203 (2021) | E6-aggregated | ERP condition means per participant |
 | joc.173 (2021) | E3-repeated | the focal choice (own observation vs crowd) is one decision per participant |
 | joc.209 (2022) | E9-not-categorical | focal predictors are bigram-frequency measures (ABF, minBF; continuous) |
+| joc.222 (2022) | E9-not-categorical | serial dependence: bias as a function of the orientation difference (continuous, DoG fits) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -281,3 +282,9 @@ Infrastructure (17 Dec): OSF returned 429 for many downloads in one run
 analyse.yml keeps studies/*/data in the Actions cache between runs.
 joc.225 deferred: headerless force-sensor files (FB2019/FB2021); column
 meanings needed.
+joc.221: masked priming clear (RT p = 2e-13), differs by prime type; no
+L1/L2 difference in the priming profile (p = .14).
+joc.227 Exp 2: selective contingency learning in accuracy (Validity x
+Saliency p = 4e-7); RT validity effect in the unexpected direction (valid
+slower, p = .03); to watch. Exp 1 now uses the Saliency column (sal held other
+values).

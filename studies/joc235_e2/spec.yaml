@@ -1,0 +1,35 @@
+# Simple RT with two equiprobable foreperiods (50 / 200 ms), mixed. Variable-
+# foreperiod effect (slower after the short FP) and sequential foreperiod
+# effect (slower when the previous FP was longer). Experiment 2.
+id: joc235_e2
+paper:
+  doi: 10.5334/joc.235
+  journal: Journal of Cognition
+  title: "Change of Variable-Foreperiod Effects within an Experiment: A Bayesian Modeling Approach"
+experiment: 2
+data:
+  file: data/Raw Data (MS E2).csv
+  url: https://osf.io/download/dzb4n/?view_only=a3a7d05f2798445885eb2b88a795640f
+  prepare: prepare.R
+columns:
+  participant: Subject
+  item: null
+  dv: RT
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: FP, column: FP, levels: ['200', '50']}
+  - {name: PrevFP, column: prevFP, levels: ['50', '200']}
+covariates: []
+focal:
+  - {term: FP, type: main, predicted: "slower responses after the short foreperiod (variable-foreperiod effect)", family: variable-foreperiod effect, variant: method}
+  - {term: 'FP:PrevFP', type: interaction, predicted: "asymmetric sequential foreperiod effect (larger at the short FP)", family: sequential foreperiod effect, variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0}
+authors_exclusions: the posted file is already trimmed by the authors
+reported:
+  model: Bayesian hierarchical model
+  statistic: see paper
+  p: null
+  n: null
+notes: "Simple RT, no accuracy column. Previous FP derived from consecutive trial numbers. The paper's main question (change of the effects over blocks) is continuous and not analysed."

@@ -10,7 +10,7 @@ experiment: 1
 data:
   file: data/DataForMLM_Exp1.csv
   url: https://osf.io/download/6ndm5/
-  filter: "TRUE"
+  filter: "Saliency %in% c('Salient', 'NonSalient')"
 columns:
   participant: participant
   item: Target
@@ -19,7 +19,7 @@ dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Validity, column: Validity, levels: [invalid, valid]}
-  - {name: Saliency, column: sal, levels: ['-1', '1']}
+  - {name: Saliency, column: Saliency, levels: [NonSalient, Salient]}
 covariates: []
 focal:
   - {term: Validity, type: main, predicted: "contingency learning (valid better than invalid)", family: contingency learning, variant: method}
@@ -31,4 +31,4 @@ reported:
   statistic: see paper
   p: null
   n: 70
-notes: "Saliency from the authors' sal column (+1 = salient assumed)."
+notes: "Rows with Saliency coded as a letter (G/V) left out (as in Exp 2); the sal column held values outside -1/1."
