@@ -1,0 +1,43 @@
+
+==== file
+labels tasksequence : ABA = 1; CBA = 2 
+labels N2_response_transition : N2_response_repetition = 1; N2_response_switch = 2 
+labels episodic_match_of_response : episodic match of response = 1; episodic mismatch of response = 2 
+labels episodic_match_of_stimulus : episodic match of stimulus = 1 
+7680 rows x 14 columns
+  Subject                        character      32 distinct: E-01, E-02, E-03, E-04, E-05, E-06
+  block                          numeric         4 distinct: 1, 2, 3, 4
+  trialnr                        numeric        60 distinct: 1, 2, 3, 4, 5, 6
+  task                           character       3 distinct: cue_red, cue_blue, cue_yellow
+  face_identity                  character      40 distinct: o_m_003, y_m_003, y_m_005, y_f_008, o_f_004, y_m_010
+  rt                             numeric      5618 distinct: 1774, 1818.1, 1004, 1902.4, 1829.1, 1831.1
+  response                       numeric         2 distinct: 2, 1
+  correct_response               numeric         2 distinct: 2, 1
+  error                          numeric         2 distinct: 0, 1
+  programming_error              numeric         2 distinct: 0, 1
+  tasksequence                   haven_labelled      3 distinct: 0, 2, 1
+  N2_response_transition         haven_labelled      3 distinct: 0, 2, 1
+  episodic_match_of_response     haven_labelled      3 distinct: 0, 2, 1
+  episodic_match_of_stimulus     haven_labelled      2 distinct: 0, 1
+First rows:
+  Subject block trialnr       task face_identity     rt response
+1    E-01     1       1    cue_red       o_m_003 1774.0        2
+2    E-01     1       2   cue_blue       y_m_003 1818.1        1
+3    E-01     1       3 cue_yellow       y_m_005 1004.0        1
+4    E-01     1       4   cue_blue       y_f_008 1902.4        2
+5    E-01     1       5 cue_yellow       o_f_004 1829.1        1
+6    E-01     1       6    cue_red       y_m_010 1831.1        1
+  correct_response error programming_error tasksequence N2_response_transition
+1                2     0                 0            0                      0
+2                1     0                 0            0                      0
+3                1     0                 0            2                      2
+4                2     0                 0            1                      2
+5                1     0                 0            1                      1
+6                1     0                 0            2                      2
+  episodic_match_of_response episodic_match_of_stimulus
+1                          0                          0
+2                          0                          0
+3                          2                          0
+4                          2                          0
+5                          1                          0
+6                          2                          0
