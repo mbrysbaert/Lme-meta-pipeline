@@ -1,0 +1,25 @@
+{
+  "id": "joc232_acc",
+  "cache_key": "1ad172d16c664537992f7a0fbb6beab8290e369057d3ef51bc31c1d6c45c179d",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 10:50",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "6659e6201757f46f731182b10502d871b110a749767f993c59867d3c5e2b6cd7",
+  "status": "error",
+  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 99819,
+    "rows_prepared": 98100,
+    "columns": ["ExperimentName", "Subject", "Age", "Group", "Handedness", "ProlificID", "SessionStartDateTimeUtc", "SessionTime", "Sex", "Studiengang", "vpcode", "Block", "Trial", "fragetext", "Procedure_Block_", "Running_Block_", "sld2items_Choice1_ValueLabel", "sld2items_Choice1_ValueOrdinal", "sld2items_RESP", "sld3items_Choice1_ValueLabel", "sld3items_Choice1_ValueOrdinal", "sld3items_RESP", "StroopBlockCounterbalance", "theEcho_RESP", "Condition_Trial_", "CorrectResp_Trial_", "firstACC_Trial_", "firstRT_Trial_", "Procedure_Trial_", "Running_Trial_", "sldPause_DEVICE", "StroopColor_Trial_", "StroopSlide_RESP_Trial_", "StroopSlide_RT_Trial_", "StroopWord_Trial_", "correct", "rt", "congruency", "list", "word"],
+    "rows_after_filter": 98100,
+    "dv_values": "1",
+    "dv_missing": 0,
+    "rows_after_exclusions": 98100
+  }
+}
