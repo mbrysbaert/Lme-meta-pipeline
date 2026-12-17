@@ -1,0 +1,39 @@
+{
+  "id": "joc273_math_rt",
+  "cache_key": "89a68d0b60163721d213f6c14d3b46fea1eceb88a8ad0a05130730d6f5b17ce8",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 17:12",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f4c65fa317d7cdd5c822703e6194b1ef935d5f46bdd654d8ec49ec575382db01",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 13560,
+    "participants_in": 113,
+    "accuracy_cutoff": 0.35,
+    "participants_low_accuracy": 7,
+    "accuracy_retained": 0.6833,
+    "error_trials": 4028,
+    "rt_median_correct": 4669.5,
+    "rt_max_used": 11673.8,
+    "rt_outside_range": 0,
+    "rows_out": 8692,
+    "participants_out": 106
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Music + (1 + re_Music_1 + re_Music_2 | item) + (1 + re_Music_1 + re_Music_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Music",
+  "within_items": "Music",
+  "n_rows": 5
+}
