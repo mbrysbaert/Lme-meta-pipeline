@@ -1,9 +1,9 @@
 {
   "id": "joc423_e4_rt",
-  "cache_key": "a4fe4795996f7677d9f580030f8abd752e491582d852f02b62daf3f35332a40b",
+  "cache_key": "6ba7297d53dac003c2e43fed8f7bc372e88ea8c14c4ea0156d72bd6a85bdde5a",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:08",
+  "date": "2026-12-17 22:58",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Cue * Novelty + (1 + re_Cue_1 + re_Novelty_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Cue", "Novelty"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
