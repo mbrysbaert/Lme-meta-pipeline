@@ -411,6 +411,14 @@ suboptimal analysis, and the comparison raw vs inverse is itself reported,
 separately for main effects and interactions (removable interactions).
 Cache key of RT specs extended, so all RT analyses rerun once (17-18 Dec).
 
+Registration (user, 17 Dec): the project was NOT preregistered (the 13 Dec
+protocol planned it but it was never filed). A draft registration following
+the OSF Secondary Data Preregistration template is kept as a Claude doc:
+https://claude.ai/artifact/1cNiZ1Kig6JLA27JhgJecb . To be submitted on OSF by
+the user when JoC is complete, before any other journal is screened. Keep its
+decision log (Part 7) up to date with every protocol change. Open: sampling
+rule (user leans to a fixed sample per journal matched to JoC, ~100 papers).
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
