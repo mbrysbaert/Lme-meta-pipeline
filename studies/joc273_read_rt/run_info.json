@@ -1,9 +1,9 @@
 {
   "id": "joc273_read_rt",
-  "cache_key": "3621d38e9b747c8b30e74d8797a8129e9c7f35d79e02ec42758fe57932a43cb5",
+  "cache_key": "0f052a97fa126e8d961216aff22750bde55eb9ff556619a8812548cf57cb819b",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 17:45",
+  "date": "2026-12-17 22:52",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 3,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Music + (1 + re_Music_1 + re_Music_2 | item) + (1 + re_Music_1 + re_Music_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Music",
   "within_items": "Music",
-  "n_rows": 5
+  "n_rows": 10
 }
