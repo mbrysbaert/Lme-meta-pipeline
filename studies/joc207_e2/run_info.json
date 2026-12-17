@@ -1,9 +1,9 @@
 {
   "id": "joc207_e2",
-  "cache_key": "34fe9b958548152acef40a84256d84cb3dfa899c41f889e2ee4f939ae02bba51",
+  "cache_key": "a958a06b8f56ba7c5aa1f227caf52c909f8f717196bf72c366f1f6ea11a55bd9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 23:06",
+  "date": "2026-12-17 02:16",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,9 +11,28 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "5d15f4cad82cbd4281241852e6682477c2e4b7112d95b44bb217ef88f7448bf8",
-  "status": "error",
-  "error": "replacement has 0 rows, data has 10800 [stage: prepare script; in: sys.source < eval < eval < $<- < $<-.data.frame < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 10800
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 7200,
+    "participants_in": 20,
+    "rows_out": 7200,
+    "participants_out": 20
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ CategoryPosition + (1 + re_CategoryPosition_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ CategoryPosition + (1 + re_CategoryPosition_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "CategoryPosition",
+  "within_items": [],
+  "n_rows": 10
 }
