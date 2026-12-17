@@ -79,6 +79,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.216 (2022) | E6-aggregated | data only inside JASP files: 64 rows x 18 columns, one per subject (scores per list/test) |
 | joc.236 (2022) | E7-unusable | raw EyeLink .asc files only for the attention-bias task (as joc.210); other tables per participant |
 | joc.247 (2022) | E6-aggregated | one xlsx per experiment, 22 rows x 9 columns (participant x condition means) |
+| joc.265 (2023) | E6-aggregated | xlsx files of participant means and RT/PE bin summaries only |
+| joc.273 verbal recall (2023) | E6-aggregated | one proportion recalled per participant and block; the other three tasks analysed |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -332,6 +334,11 @@ trials without each sequence's first trial; SS2 item-repetition trials only
 (paper); lag-2 subset rebuilt in prepare.R (two preceding trials of the same
 updating condition). The authors' R scripts could not be read through the probe
 (read as a table); filters follow the paper's text.
+joc.263 (2023): span scores in the paper; here trial-level recall success
+(RepCorrTrial) for Exp 1 (Face x CL) and Exp 2 (Face), and Exp 2 parity RTs
+(digit positions >= 2, loads 1-3) reshaped from wide columns in prepare.R.
+joc.273 (2023): 5 specs (visual recall error, arithmetic and reading accuracy
+and RT); space-separated quoted files (sep ""), reading file latin1.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).

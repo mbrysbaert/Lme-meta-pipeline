@@ -1,0 +1,31 @@
+# Background sound (silence, instrumental lo-fi music, music with Portuguese
+# lyrics) in blocks, within participants, online; four tasks in two sessions.
+id: joc273_visual
+paper:
+  doi: 10.5334/joc.273
+  journal: Journal of Cognition
+  title: "Should We Turn off the Music? Music with Lyrics Interferes with Cognitive Tasks"
+experiment: 'visual recall'
+data:
+  file: data/All_Data_Visual.csv
+  url: "osf:xcv6e:/Data/All_Data_Visual.csv"
+  reader: {type: csv, sep: "", encoding: UTF-8}
+columns:
+  participant: anomID
+  item: object
+  dv: recallError
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum (3 levels)
+  - {name: Music, column: block, levels: [silence, lofi, music]}
+covariates: []
+focal:
+  - {term: Music, type: main, predicted: "larger colour recall error with background music, most with lyrics", family: irrelevant sound / background music effect, variant: material}
+exclusions: {standard: true}
+authors_exclusions: "outlier detection per task (see paper); none of ours beyond the standard rule"
+reported:
+  model: Bayesian rmANOVA (3 levels)
+  statistic: "Music effect on rescaled recall error: strong evidence (Table 1); lyrics vs silence d = -.33, instrumental d = -.23"
+  p: null
+  n: null
+notes: "Recall error in degrees (0-180; the paper rescales it to 0-1, higher = better). block 'music' = music with lyrics, 'lofi' = instrumental."

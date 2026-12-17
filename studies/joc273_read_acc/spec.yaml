@@ -1,0 +1,31 @@
+# Background sound (silence, instrumental lo-fi music, music with Portuguese
+# lyrics) in blocks, within participants, online; four tasks in two sessions.
+id: joc273_read_acc
+paper:
+  doi: 10.5334/joc.273
+  journal: Journal of Cognition
+  title: "Should We Turn off the Music? Music with Lyrics Interferes with Cognitive Tasks"
+experiment: 'reading comprehension'
+data:
+  file: data/All_Data_Read.csv
+  url: "osf:xcv6e:/Data/All_Data_Read.csv"
+  reader: {type: csv, sep: "", encoding: latin1}
+columns:
+  participant: anomID
+  item: sentence
+  dv: score
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum (3 levels)
+  - {name: Music, column: blockName, levels: [Snt_Music, Snt_LoFi, Snt_Silent]}
+covariates: []
+focal:
+  - {term: Music, type: main, predicted: "lower accuracy with background music, most with lyrics", family: irrelevant sound / background music effect, variant: material}
+exclusions: {standard: true}
+authors_exclusions: "outlier detection per task (see paper); none of ours beyond the standard rule"
+reported:
+  model: Bayesian rmANOVA (3 levels)
+  statistic: "Proportion correct: substantial evidence for a music effect (instrumental .95 > lyrics .93; lyrics vs silence d = -.19)"
+  p: null
+  n: null
+notes: "Sentence completion, 4 options; score 1 = correct. File not UTF-8 (read as latin1). Snt_Music = music with lyrics."

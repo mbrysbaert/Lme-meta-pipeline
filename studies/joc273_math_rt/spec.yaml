@@ -1,0 +1,33 @@
+# Background sound (silence, instrumental lo-fi music, music with Portuguese
+# lyrics) in blocks, within participants, online; four tasks in two sessions.
+id: joc273_math_rt
+paper:
+  doi: 10.5334/joc.273
+  journal: Journal of Cognition
+  title: "Should We Turn off the Music? Music with Lyrics Interferes with Cognitive Tasks"
+experiment: 'arithmetic'
+data:
+  file: data/All_Data_Math.csv
+  url: "osf:xcv6e:/Data/All_Data_Math.csv"
+  reader: {type: csv, sep: "", encoding: UTF-8}
+columns:
+  participant: anomID
+  item: operation
+  dv: duration
+  accuracy: score
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum (3 levels)
+  - {name: Music, column: blockName, levels: [Op_Silent, Op_LoFi, Op_Music]}
+covariates: []
+focal:
+  - {term: Music, type: main, predicted: "slower correct responses with background music, most with lyrics", family: irrelevant sound / background music effect, variant: material}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+authors_exclusions: "outlier detection per task (see paper); none of ours beyond the standard rule"
+reported:
+  model: Bayesian rmANOVA (3 levels)
+  statistic: "Time to respond correctly: strong evidence against a music effect (4.79 / 4.80 / 4.77 s)"
+  p: null
+  n: null
+notes: "Response time of correct answers (paper: time to respond correctly). Upper RT limit by the standard rule (2.5 x median)."
