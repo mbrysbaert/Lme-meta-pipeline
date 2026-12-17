@@ -1,0 +1,39 @@
+{
+  "id": "joc257_e2_rt",
+  "cache_key": "29df4ae1120c6df81b7c4cbc228c135d27282b9a8ea6910a2af7754f86b232ad",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 17:09",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ccd0aabbed99eace0cf663a8de05b0c043aba1ece4cef30766cccc339c96af4a",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 14204,
+    "participants_in": 30,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9471,
+    "error_trials": 752,
+    "rt_median_correct": 599,
+    "rt_max_used": 3000,
+    "rt_outside_range": 85,
+    "rows_out": 13367,
+    "participants_out": 30
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Updating * UpdateSwitch + (1 + re_Updating_1 + re_UpdateSwitch_1 + re_Updating_x_UpdateSwitch_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Updating", "UpdateSwitch"],
+  "within_items": [],
+  "n_rows": 10
+}
