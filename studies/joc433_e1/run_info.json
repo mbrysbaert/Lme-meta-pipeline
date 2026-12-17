@@ -1,9 +1,9 @@
 {
   "id": "joc433_e1",
-  "cache_key": "cdebe6d861ce539a0faf8ca8753f90be448ab542b07dab0efe4f294b86ab1daf",
+  "cache_key": "c01e353afb19115b3acf50a9cb4aa39b91a6504e643b3987ba83e4f109311088",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:08",
+  "date": "2026-12-17 22:58",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 7,
       "converged": false,
       "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv_inv ~ Contingency * Awareness + (1 | participant) + (1 | item)",
+      "fallback_step": 7,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
     }
   },
   "within_participants": ["Contingency", "Awareness"],
   "within_items": ["Contingency", "Awareness"],
-  "n_rows": 10
+  "n_rows": 20
 }
