@@ -288,3 +288,10 @@ joc.227 Exp 2: selective contingency learning in accuracy (Validity x
 Saliency p = 4e-7); RT validity effect in the unexpected direction (valid
 slower, p = .03); to watch. Exp 1 now uses the Saliency column (sal held other
 values).
+joc.232: accuracy spec removed (every remaining trial correct in the posted
+file); RT shows the PC effect (Congruency x List p = 5e-12).
+joc.227 Exp 1: same pattern as Exp 2 (selective learning in accuracy; RT
+validity effect reversed, p = 4e-5). Flag: the RT reversal in both
+experiments suggests the Validity label may not mean the same in RT; left as is.
+joc.235: Exp 1 variable-FP effect reversed (short FP faster, p = 9e-19) while
+Exp 4 (same FPs) shows the usual direction; flag.

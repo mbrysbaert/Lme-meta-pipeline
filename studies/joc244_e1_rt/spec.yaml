@@ -1,0 +1,43 @@
+# Task switching with three face-judgement tasks: N-2 task repetitions (ABA)
+# vs N-2 switches (CBA), crossed with N-2 response and stimulus repetition
+# (episodic interference account). Experiment 1.
+id: joc244_e1_rt
+paper:
+  doi: 10.5334/joc.244
+  journal: Journal of Cognition
+  title: "N-2 Repetition Costs in Task Switching: Task Inhibition or Interference Between Task Episodes?"
+experiment: 1
+data:
+  file: data/Raw-Data-Experiment1-Participants-No1-to-No40.sav
+  url: https://osf.io/download/hk473/
+  derive:
+    - {name: sequence, expr: "c('ABA', 'CBA')[match(tasksequence, c(1, 2))]"}
+    - {name: resptrans, expr: "c('rep', 'sw')[match(N2_response_transition, c(1, 2))]"}
+    - {name: stimtrans, expr: "c('rep', 'sw')[match(N2_stimulus_transition, c(1, 2))]"}
+    - {name: correct, expr: "as.integer(error == 0)"}
+  filter: "!is.na(sequence) & !is.na(resptrans) & !is.na(stimtrans) & programming_error == 0"
+columns:
+  participant: Subject
+  item: face
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sequence, column: sequence, levels: [CBA, ABA]}
+  - {name: ResponseN2, column: resptrans, levels: [rep, sw]}
+  - {name: StimulusN2, column: stimtrans, levels: [rep, sw]}
+covariates: []
+focal:
+  - {term: Sequence, type: main, predicted: "N-2 repetition cost (ABA worse than CBA)", family: N-2 task repetition cost, variant: method}
+  - {term: 'Sequence:ResponseN2', type: interaction, predicted: "N-2 repetition cost depends on N-2 response repetition (episodic interference)"}
+  - {term: 'Sequence:StimulusN2', type: interaction, predicted: "N-2 repetition cost depends on N-2 stimulus repetition (episodic interference)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: see paper
+reported:
+  model: rmANOVA
+  statistic: see paper
+  p: null
+  n: 40
+notes: "SPSS value labels mapped by hand from a probe (tasksequence 1 = ABA, 2 = CBA; transitions 1 = repetition, 2 = switch). The two reanalysed 2021 data sets are not included yet."

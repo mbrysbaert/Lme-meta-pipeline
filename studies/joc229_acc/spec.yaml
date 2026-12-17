@@ -1,0 +1,35 @@
+# Orientation discrimination with a spatial cue of varying validity (.8,
+# .5, .2) and reward values for target/distractor colours (4 configurations),
+# pre-registered, n = 149. Group-level 3 x 4 design.
+id: joc229_acc
+paper:
+  doi: 10.5334/joc.229
+  journal: Journal of Cognition
+  title: On the Influence of Spatial and Value Attentional Cues Across Individuals
+experiment: 1
+data:
+  file: data/raw_data.RData
+  url: https://raw.githubusercontent.com/kel-github/attention-clusters/main/clusters/derivatives/raw_data.RData
+  reader: {type: rdata}
+columns:
+  participant: sub
+  item: null
+  dv: resp
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Certainty, column: cert, levels: ['.2', '.5', '.8']}
+  - {name: Value, column: reward_type}
+covariates: []
+focal:
+  - {term: Certainty, type: main, predicted: "spatial cueing effect (better with higher cue certainty)", family: spatial cueing (Posner) effect, variant: method}
+  - {term: Value, type: main, predicted: "incentive value of target/distractor colours modulates performance", family: value-driven attention, variant: method}
+  - {term: 'Certainty:Value', type: interaction, predicted: "spatial and value cues combine (additive vs interactive)"}
+exclusions: {standard: true}
+authors_exclusions: see the preregistration
+reported:
+  model: rmANOVA (3 x 4)
+  statistic: see paper
+  p: null
+  n: 149
+notes: "Accuracy column assumed to be resp (1 = correct). Both factors have more than 2 levels (R2). The paper's cluster analysis of individual differences is not analysed."
