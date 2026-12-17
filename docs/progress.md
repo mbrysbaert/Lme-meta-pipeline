@@ -264,3 +264,14 @@ n.s.), no distractor-RD binding; distractor-response binding in RT clear.
 joc.207: files are space-separated with quoted strings (reader sep "").
 joc.219: random block = penultimate block vs adjacent predictable blocks;
 accuracy codes guessed.
+joc.207: Exp 2 shows a within-category position effect (first better than
+second, p = .0001; the paper reports Bayesian evidence against novelty
+gating); Exp 1 and 3 n.s.
+joc.219: Exp 3 random block much slower (p = 3e-9) with an interaction with
+transition; Exp 1 n.s. Exp 2 accuracy code switched to 1 = correct (code 0
+removed every trial).
+joc.213 deferred: three-trial sequence analyses (n-2 accuracy x n-1/n
+target and response sequence) over datasets with different layouts (prime-
+probe files in Exp 2/A/B).
+joc.218 deferred: lagged prime-probe miniblocks with numeric lag codes
+(300000, 180000, ...); needs the authors' coding scheme.
