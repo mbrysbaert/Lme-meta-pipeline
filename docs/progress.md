@@ -354,7 +354,8 @@ joc.261 (2023): focal measures (saccade-effect congruency, first-saccade
 latency) exist only as eye-tracking samples, but the authors' fitted lme4
 models (results/*.rds) carry the trial-level model frames. Runner: the rds
 reader now takes model.frame() of a fitted merMod; probe.R describes it.
-Specs next, once the factor codes are probed.
+Specs next, once the factor codes are probed. The latency models are afex
+mixed objects (x$full_model, needs lmerTest); runner and probe handle both.
 Probe workflow: member = raw prints a file as plain text (R scripts); lme4
 installed.
 

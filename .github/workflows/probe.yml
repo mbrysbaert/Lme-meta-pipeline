@@ -35,7 +35,7 @@ jobs:
         with:
           use-public-rspm: true
       - run: sudo apt-get install -y -q pandoc poppler-utils >/dev/null
-      - run: Rscript -e 'install.packages(c("readxl","haven","lme4"))'
+      - run: Rscript -e 'install.packages(c("readxl","haven","lme4","lmerTest"))'
       - name: Probe
         env:
           URL: ${{ inputs.url }}

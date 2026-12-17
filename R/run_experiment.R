@@ -76,6 +76,7 @@ read_study_data <- function(path, reader = list()) {
     rds  = {
       x <- readRDS(path)
       ## authors' fitted lme4 model: use its trial-level model frame (joc.261)
+      if (inherits(x, "mixed") || (is.list(x) && !is.null(x$full_model))) x <- x$full_model  # afex::mixed
       if (inherits(x, "merMod")) x <- stats::model.frame(x)
       as.data.frame(x)
     },
