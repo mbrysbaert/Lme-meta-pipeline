@@ -1,0 +1,35 @@
+{
+  "id": "joc235_e4",
+  "cache_key": "d403be242694696b14d878ca9076136da9c38c2557d6d7b880b334ced2a45fd5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 10:55",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "53c19f175bbf80f4b268e663d4fe957ce7882bff315c1d2a3caec868cae1d5f0",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 23022,
+    "participants_in": 76,
+    "rt_median_correct": 419,
+    "rt_max_used": 3000,
+    "rt_outside_range": 0,
+    "rows_out": 23022,
+    "participants_out": 76
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ FP * PrevFP + (1 + re_FP_1 + re_PrevFP_1 + re_FP_x_PrevFP_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["FP", "PrevFP"],
+  "within_items": [],
+  "n_rows": 10
+}
