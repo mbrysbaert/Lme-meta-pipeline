@@ -1,0 +1,894 @@
+==== raw text
+#-------------------------------------------------------------------------------------------------------------
+### Refreshing x Covert Retrieval x Free Time project
+#-------------------------------------------------------------------------------------------------------------
+# Loaiza, Oftinger, & Camos
+# this is the analysis script for all 6 experiments' wrangled raw data
+
+# ************************************************************************************************************
+# Setting up -------------------------------------------------------------------------------------------------
+# ************************************************************************************************************
+
+### packages -------------------------------------------------------------------------------------------------
+
+pkgs <- c("Rmisc", "tidyverse", "BayesFactor", "readxl", "psych", "cowplot") 
+#install.packages(pkgs) # install packages if they are not already installed
+purrr::map(pkgs, library, character.only = TRUE)
+
+### working directories and functions ------------------------------------------------------------------------
+
+# parameters for the script
+compileData <- FALSE # read in the raw data (TRUE) or merged anonymized data (FALSE)
+saveData    <- FALSE # save the data?
+mySeedRepro <- 123   # for reproducible results
+
+# directories
+myDir  <- dirname(rstudioapi::getSourceEditorContext()$path) # set to local directory
+setwd(myDir)
+input    <- file.path(myDir, "/data/wrangled/")
+output   <- file.path(myDir, "/output/")
+
+# functions
+source("functions/plotTheme.R")
+source("functions/ggplot_smooth_func.R")
+
+# files 
+files_all <- list.files(path = input, pattern = "*_rawData.xlsx", full.names = TRUE)
+
+
+# ************************************************************************************************************
+# Data wrangling ---------------------------------------------------------------------------------------------
+# ************************************************************************************************************
+
+### READING IN THE DATA >>------------------------------------------------------------------------------------
+
+if (compileData){
+  # processing task data
+  data_proc <- map_dfr(files_all, read_excel, sheet = "procTask") %>% select(-answer) # we don't need the answer in Exps 4 and 6
+  data_proc <- data_proc %>% select(-`...15`) # some blank nameless variable got read in
+  data_proc
+  
+  # memory data -- eprime (1-3, 6) and matlab experiments (4 and 5) are slightly different in structure
+  data_mem <- map_dfr(files_all[c(1:3, 6)], read_excel, sheet = "mem")
+  data_mem <- data_mem %>% 
+    select(-c(`...18`,  # some blank nameless variable got read in 
+              wmRecallRT)) %>% # we won't use this variable and we want to bind rows efficiently
+    rename(outputPos = DFRorder) # rename for binding rows later
+  
+  data_wm <- map_dfr(files_all[c(4, 5)], read_excel, sheet = "WM") 
+  data_em <- map_dfr(files_all[c(4, 5)], read_excel, sheet = "EM")
+  data_em <- data_em %>% select(-c(`...17`, `...18`)) # some blank nameless variable got read in 
+  
+  data_wm <- left_join(data_wm, data_em, by = c("exp", "id", "block", "cl", "ro", "ft", "trial", "sp", "word")) %>%
+    select(-c(ELI, PLI, inputPos, taskCRP, lagCRP, emRT, emRecall)) # these are not needed when we eventually bind rows with the others
+  data_mem <- bind_rows(data_mem, data_wm)
+  rm(data_wm, data_em)
+  
+  # rearrange the columns sensibly
+  data_proc <- data_proc %>% relocate(ft, .after = "ro")
+  data_mem  <- data_mem %>% relocate(ft, .after = "ro")
+  data_proc
+  data_mem
+  
+  if (saveData){
+    write_csv(data_proc, file = file.path(input, "Exp_all_procData.csv"))
+    write_csv(data_mem, file = file.path(input, "Exp_all_memData.csv"))
+  }
+  
+} else {
+  
+  data_proc <- read_csv(file = file.path(input, "Exp_all_procData.csv"))
+  data_mem  <- read_csv(file = file.path(input, "Exp_all_memData.csv"))
+  
+}
+
+### check for complete data
+table(data_mem$exp, data_mem$id)
+table(data_proc$exp, data_proc$id)
+
+table(data_mem$exp, data_mem$block)
+table(data_proc$exp, data_proc$block)
+
+### fill in free time (FT) variable when there are NAs
+data_mem$ft <- ifelse(is.na(data_mem$ft), 0, data_mem$ft)
+data_proc$ft <- ifelse(is.na(data_proc$ft), 0, data_proc$ft)
+
+table(data_mem$exp, data_mem$cl, data_mem$ft)
+table(data_proc$exp, data_proc$cl, data_proc$ft)
+
+# check again
+data_mem[!complete.cases(data_mem),] # exp 5 subject 23 had an experiment crash during the last block
+data_excl <- data_mem[!complete.cases(data_mem),] %>% select(exp, id)
+
+### remove them
+data_mem  <- anti_join(data_mem, data_excl, by = c("exp", "id"))
+data_proc <- anti_join(data_proc, data_excl, by = c("exp", "id"))
+data_mem[!complete.cases(data_mem),]
+data_mem
+data_proc
+
+
+### MORE VARIABLES TO CREATE >>-------------------------------------------------------------------------------
+
+### add column to correct for testing effect
+data_mem$teDFR <- ifelse(data_mem$IFR_input == 1, data_mem$DFR, NA)
+
+sum(is.na(data_mem$teDFR))/nrow(data_mem) # ~23% of the data overall were excluded
+sum(is.na(data_mem$teDFR[data_mem$exp == 1]))/nrow(data_mem[data_mem$exp == 1,]) # E1: 21%
+sum(is.na(data_mem$teDFR[data_mem$exp == 2]))/nrow(data_mem[data_mem$exp == 2,]) # E2: 18%
+sum(is.na(data_mem$teDFR[data_mem$exp == 3]))/nrow(data_mem[data_mem$exp == 3,]) # E3: 14%
+sum(is.na(data_mem$teDFR[data_mem$exp == 4]))/nrow(data_mem[data_mem$exp == 4,]) # E4: 34%
+sum(is.na(data_mem$teDFR[data_mem$exp == 5]))/nrow(data_mem[data_mem$exp == 5,]) # E5: 32%
+sum(is.na(data_mem$teDFR[data_mem$exp == 6]))/nrow(data_mem[data_mem$exp == 6,]) # E6: 20%
+
+### get processing times on the same ms scale in E4 and E5
+data_proc <- data_proc %>%
+  mutate(RT = ifelse(exp == 4 | exp == 5, RT*1000, RT))
+hist(data_proc$RT)
+
+### remove RTs < 100 ms 
+data_proc <- data_proc %>%
+  mutate(RT = ifelse(RT < 100, NA, RT))
+sum(is.na(data_proc$RT))/nrow(data_proc) # ~3% of the data excluded for being too fast
+sum(data_proc$TO)/nrow(data_proc) # ~3% of the data will be excluded for time outs
+
+### get total time allotted for each distractor across experiments
+data_proc <- data_proc %>%
+  mutate(ptTime = ifelse(exp == 1 | exp == 3 | exp == 4 | (exp == 5 & cl == 2) | (exp == 6 & cl == 1), 1000,
+                         ifelse((exp == 2 & cl == 2) | (exp == 6 & cl == 2), 800, 
+                                ifelse(exp == 2 & cl == 1, 1500,
+                                       ifelse(exp == 5 & cl == 1, 1250, NA))))) 
+sum(is.na(data_proc$ptTime))
+
+### find the free time leftover 
+data_proc <- data_proc %>%
+  mutate(timeLeft = ptTime - RT)
+hist(data_proc$timeLeft)
+
+
+### GETTING DATA FOR ANALYSIS >>------------------------------------------------------------------------------ 
+
+### aggregate memory and processing task performance across trials 
+data_agg <- data_mem %>%
+  group_by(exp, id, cl, ro, ft) %>%
+  summarize(recall_ISR = mean(ISR), recall_IFR = mean(IFR_input), 
+            recall_DFR = mean(DFR), recall_teDFR = mean(teDFR, na.rm = TRUE), # memory performance
+            .groups = "drop")
+
+data_proc %>% 
+  filter(RT > 100 & TO != 1) %>%
+  group_by(exp, id, cl, ro, ft) %>%
+  summarize(proc_acc = mean(acc),
+            proc_RT = mean(RT), .groups = "drop") %>%
+  left_join(data_agg, by = c("exp", "id", "cl", "ro", "ft")) -> data_agg
+
+data_agg
+
+### by serial position for the accumulated time analysis 
+data_sp <- data_mem %>%
+  group_by(exp, id, block, trial, cl, ro, ft, sp) %>%
+  summarize(recall_ISR = mean(ISR), recall_IFR = mean(IFR_input), 
+            recall_DFR = mean(DFR), recall_teDFR = mean(teDFR, na.rm = TRUE), # memory performance
+            .groups = "drop")
+
+data_proc %>%
+  group_by(exp, id, block, trial, cl, ro, ft, sp) %>%
+  summarize(timeLeft = sum(timeLeft, na.rm = TRUE), .groups = "drop") %>%
+  left_join(data_sp, by = c("exp", "block", "trial", "id", "cl", "ro", "ft", "sp")) -> data_sp
+
+data_sp
+
+### accumulated free time -- loop through and add the previous times left to the accumulated time across each trial
+data_sp <- data_sp %>%
+  group_by(exp, id, block, trial, cl, ro, ft) %>%
+  mutate(accTime = ifelse(sp == 1, timeLeft+lead(timeLeft,1)+lead(timeLeft,2)+lead(timeLeft,3),
+                          ifelse(sp == 2, timeLeft+lead(timeLeft,1)+lead(timeLeft,2),
+                                 ifelse(sp == 3, timeLeft+lead(timeLeft,1),
+                                        ifelse(sp == 4, timeLeft, NA)))))
+data_sp
+any(is.na(data_sp$accTime))
+hist(data_sp$accTime)
+
+# # this is the logic of the last code
+# d <- tibble(x = 1:8, y = rep(c(1,2), each = 4), z = rep(c(1,2,3,4), times = 2))
+# d
+# d %>% group_by(y) %>% mutate(x2 = ifelse(z == 1, x+lead(x,1)+lead(x,2)+lead(x,3), 
+#                                          ifelse(z == 2, x+lead(x,1)+lead(x,2), 
+#                                                 ifelse(z == 3, x+lead(x,1),
+#                                                        ifelse(z == 4, x, NA)))))
+
+data_sp <- data_sp %>%
+  group_by(exp, id, cl, ro, ft, sp) %>%
+  summarize(recall_DFR = mean(recall_DFR),
+            recall_teDFR = mean(recall_teDFR, na.rm = TRUE),
+            accTime = mean(accTime), .groups = "drop")
+
+### factors, labels
+data_agg <- data_agg %>% mutate(cond = ifelse(exp == 6 & cl == 1 & ft == 2, 2, # create a new condition variable for E6: fast-3 (1), slow-3 (2), fast-6 (3)
+                                              ifelse(exp == 6 & cl == 2 & ft == 1, 1,
+                                                     ifelse(exp == 6 & cl == 2 & ft == 2, 3, 0)))) 
+
+vars <- c("id", "exp", "cl", "ro", "ft", "sp", "cond")
+data_agg[names(data_agg) %in% vars] <- map(data_agg[names(data_agg) %in% vars], as.factor)
+data_sp[names(data_sp) %in% vars] <- map(data_sp[names(data_sp) %in% vars], as.factor)
+data_agg
+data_sp
+
+### checks
+table(data_agg$exp, data_agg$id)
+table(data_sp$exp, data_sp$id)
+table(data_agg$exp, data_agg$cond)
+
+
+# ************************************************************************************************************
+# Data analysis ----------------------------------------------------------------------------------------------
+# ************************************************************************************************************
+
+### PROCESSING TASK >>----------------------------------------------------------------------------------------
+
+### RTs 
+
+set.seed(mySeedRepro)
+bf_E1_RTs <- anovaBF(proc_RT ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_RTs <- anovaBF(proc_RT ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_RTs <- anovaBF(proc_RT ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_RTs <- anovaBF(proc_RT ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_RTs <- anovaBF(proc_RT ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_RTs <- anovaBF(proc_RT ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_RTs
+max(bf_E1_RTs)
+bf_E1_RTs[4]/bf_E1_RTs[3]
+by(data_agg$proc_RT[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_RTs
+max(bf_E2_RTs)
+bf_E2_RTs[1]/bf_E2_RTs[3]
+by(data_agg$proc_RT[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_RTs
+max(bf_E3_RTs)
+bf_E3_RTs[1]/bf_E3_RTs[3]
+by(data_agg$proc_RT[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_RTs
+max(bf_E4_RTs)
+bf_E4_RTs[1]/bf_E4_RTs[3]
+by(data_agg$proc_RT[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_RTs
+max(bf_E5_RTs)
+bf_E5_RTs[1]/bf_E5_RTs[3]
+by(data_agg$proc_RT[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_RTs
+by(data_agg$proc_RT[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+
+if (saveData){
+  file2save <- "output/BF_procTask_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Performance on Processing Task - RTs\n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_RTs, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_RTs, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_RTs, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_RTs, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_RTs, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_RTs, file = file2save, append = TRUE)
+}
+
+### accuracy
+
+set.seed(mySeedRepro)
+bf_E1_ACC <- anovaBF(proc_acc ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_ACC <- anovaBF(proc_acc ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_ACC <- anovaBF(proc_acc ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_ACC <- anovaBF(proc_acc ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_ACC <- anovaBF(proc_acc ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_ACC <- anovaBF(proc_acc ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_ACC
+max(bf_E1_ACC)
+bf_E1_ACC[1]/bf_E1_ACC[3]
+by(data_agg$proc_acc[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_ACC
+max(bf_E2_ACC)
+bf_E2_ACC[3]/bf_E2_ACC[4]
+by(data_agg$proc_acc[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_ACC
+max(bf_E3_ACC)
+bf_E3_ACC[4]/bf_E3_ACC[3]
+by(data_agg$proc_acc[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_ACC
+max(bf_E4_ACC)
+bf_E4_ACC[1]/bf_E4_ACC[3]
+by(data_agg$proc_acc[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_ACC
+max(bf_E5_ACC)
+bf_E5_ACC[1]/bf_E5_ACC[2]
+by(data_agg$proc_acc[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_ACC
+by(data_agg$proc_acc[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+
+if (saveData){
+  file2save <- "output/BF_procTask_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Performance on Processing Task - accuracy\n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_ACC, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_ACC, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_ACC, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_ACC, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_ACC, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_ACC, file = file2save, append = TRUE)
+}
+
+
+### IMMEDIATE RECALL >>--------------------------------------------------------------------------------------- 
+
+### serial scoring
+
+set.seed(mySeedRepro)
+bf_E1_ISR <- anovaBF(recall_ISR ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_ISR <- anovaBF(recall_ISR ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_ISR <- anovaBF(recall_ISR ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_ISR <- anovaBF(recall_ISR ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_ISR <- anovaBF(recall_ISR ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_ISR <- anovaBF(recall_ISR ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_ISR
+max(bf_E1_ISR)
+bf_E1_ISR[1]/bf_E1_ISR[3]
+by(data_agg$recall_ISR[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_ISR
+max(bf_E2_ISR)
+bf_E2_ISR[1]/bf_E2_ISR[3]
+by(data_agg$recall_ISR[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_ISR
+max(bf_E3_ISR)
+bf_E3_ISR[1]/bf_E3_ISR[4]
+by(data_agg$recall_ISR[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_ISR
+max(bf_E4_ISR)
+bf_E4_ISR[1]/bf_E4_ISR[3]
+by(data_agg$recall_ISR[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_ISR
+max(bf_E5_ISR)
+bf_E5_ISR[1]/bf_E5_ISR[2]
+by(data_agg$recall_ISR[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_ISR
+by(data_agg$recall_ISR[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+
+if (saveData){
+  file2save <- "output/BF_immRecall_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Immediate recall - serial scoring \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_ISR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_ISR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_ISR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_ISR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_ISR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_ISR, file = file2save, append = TRUE)
+}
+
+### free scoring
+
+set.seed(mySeedRepro)
+bf_E1_IFR <- anovaBF(recall_IFR ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_IFR <- anovaBF(recall_IFR ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_IFR <- anovaBF(recall_IFR ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_IFR <- anovaBF(recall_IFR ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_IFR <- anovaBF(recall_IFR ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_IFR <- anovaBF(recall_IFR ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_IFR
+max(bf_E1_IFR)
+bf_E1_IFR[3]/bf_E1_IFR[1]
+by(data_agg$recall_IFR[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_IFR
+max(bf_E2_IFR)
+bf_E2_IFR[1]/bf_E2_IFR[3]
+by(data_agg$recall_IFR[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_IFR
+max(bf_E3_IFR)
+bf_E3_IFR[4]/bf_E3_IFR[1]
+by(data_agg$recall_IFR[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_IFR
+max(bf_E4_IFR)
+bf_E4_IFR[1]/bf_E4_IFR[3]
+by(data_agg$recall_IFR[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_IFR
+max(bf_E5_IFR)
+bf_E5_IFR[1]/bf_E5_IFR[2]
+by(data_agg$recall_IFR[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_IFR
+by(data_agg$recall_IFR[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+bf_E6_IFR_1v2 <- ttestBF(data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "1"], 
+                         data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "2"], paired = TRUE)
+bf_E6_IFR_1v3 <- ttestBF(data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "1"], 
+                         data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "3"], paired = TRUE)
+bf_E6_IFR_2v3 <- ttestBF(data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "2"], 
+                         data_agg$recall_IFR[data_agg$exp == "6" & data_agg$cond == "3"], paired = TRUE)
+bf_E6_IFR_1v2
+bf_E6_IFR_1v3
+bf_E6_IFR_2v3
+
+if (saveData){
+  file2save <- "output/BF_immRecall_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Immediate recall - free scoring \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_IFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_IFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_IFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_IFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_IFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_IFR, file = file2save, append = TRUE)
+}
+
+
+### DELAYED RECALL >>-----------------------------------------------------------------------------------------
+
+### -------> separate data of experiments 1-4 and 5-6 for plotting ease
+
+data_exp1to4_long <- data_agg %>%
+  filter(exp == "1" | exp == "2" | exp == "3" | exp == "4") %>%
+  mutate(ro = ifelse(ro == "1", "1",
+                     ifelse(ro == "3" & exp != "4", "1",
+                            ifelse(ro == "6", "2", "2")))) %>%
+  droplevels() %>%
+  select(exp:ro, recall_DFR:recall_teDFR) %>%
+  pivot_longer(cols = recall_DFR:recall_teDFR, names_to = "measure", values_to = "mean") %>%
+  mutate(exp = factor(exp, labels = c("Exp1", "Exp2", "Exp3", "Exp4")),
+         cl = factor(cl, labels = c("low", "high")),
+         ro = factor(ro, labels = c("low", "high")),
+         measure = factor(measure, labels = c("Overall", "Conditionalized")))
+  
+data_exp1to4_long
+table(data_exp1to4_long$exp, data_exp1to4_long$cl)
+table(data_exp1to4_long$exp, data_exp1to4_long$ro)
+table(data_exp1to4_long$exp, data_exp1to4_long$cl, data_exp1to4_long$ro)
+
+data_exp5to6_long <- data_agg %>%
+  filter(exp == "5" | exp == "6") %>%
+  select(exp:cl, ft, cond, recall_DFR:recall_teDFR) %>%
+  pivot_longer(cols = recall_DFR:recall_teDFR, names_to = "measure", values_to = "mean") %>%
+  mutate(exp = factor(exp, labels = c("Exp5", "Exp6")),
+         cl = factor(cl, labels = c("low", "high")),
+         ft = factor(ft, labels = c("low", "high")),
+         cond = factor(cond, labels = c("NA", "High CL/\nLow FT", "Low CL/\nHigh FT", "High CL/\nHigh FT")),
+         measure = factor(measure, labels = c("Overall", "Conditionalized"))) %>% 
+  droplevels()
+
+data_exp5to6_long
+table(data_exp5to6_long$exp, data_exp5to6_long$cl)
+table(data_exp5to6_long$exp, data_exp5to6_long$ft)
+table(data_exp5to6_long$exp, data_exp5to6_long$cl, data_exp5to6_long$ft)
+table(data_exp5to6_long$exp, data_exp5to6_long$cond)
+
+data_exp1to4_agg <- data_exp1to4_long %>%
+  split(list(.$exp, .$measure)) %>%
+  map(~summarySEwithin(data = ., measurevar = "mean", withinvars = c("cl", "ro"), idvar = "id")) %>%
+  enframe() %>%
+  unnest(value) %>%
+  separate(col = name, into = c("exp", "measure")) %>%
+  mutate(exp = factor(exp, labels = c("Exp1", "Exp2", "Exp3", "Exp4")),
+         measure = factor(measure, labels = c("Conditionalized", "Overall")),
+         measure = factor(measure, levels = c("Overall", "Conditionalized")))
+data_exp1to4_agg
+
+data_exp5to6_agg <- data_exp5to6_long %>%
+  split(list(.$exp, .$measure)) %>%
+  map(~summarySEwithin(data = ., measurevar = "mean", withinvars = c("cl", "ft", "cond"), idvar = "id")) %>%
+  enframe() %>%
+  unnest(value) %>%
+  separate(col = name, into = c("exp", "measure")) %>%
+  mutate(exp = factor(exp, labels = c("Exp5", "Exp6")),
+         measure = factor(measure, labels = c("Conditionalized", "Overall")),
+         measure = factor(measure, levels = c("Overall", "Conditionalized")))
+data_exp5to6_agg
+
+plot_DFR_exp1to4 <- ggplot(data_exp1to4_agg, aes(x = cl, y = mean, shape = ro, color = ro)) +
+  facet_grid(exp ~ measure) +
+  geom_point(size = 4, position = position_dodge(width = 0.5)) +
+  geom_point(data = data_exp1to4_long, position = position_jitterdodge(dodge.width = 0.5), alpha = 0.3) +
+  geom_errorbar(aes(ymin = mean-ci, ymax = mean+ci), position = position_dodge(width = 0.5), width = 0.3) +
+  scale_y_continuous("Proportion of Delayed Free Recall\n", limits = c(0, 1)) + 
+  scale_shape_manual(name = "Number of distractors", values = c(16, 17)) +
+  scale_color_manual(name = "Number of distractors", values = c("gray60", "black")) +
+  xlab("\nCognitive Load (CL)")
+plot_DFR_exp1to4 <- plotTheme(plot_DFR_exp1to4, legPos = c(0.2, 0.17), legDir = "vertical", size = 16, legTitle = element_text(size = 16))
+x11()
+plot_DFR_exp1to4  
+
+plot_DFR_exp5 <- ggplot(subset(data_exp5to6_agg, exp == "Exp5"), 
+                        aes(x = cl, y = mean, shape = ft, color = ft)) +
+  facet_grid(exp ~ measure) +
+  geom_point(size = 4, position = position_dodge(width = 0.5)) +
+  geom_point(data = subset(data_exp5to6_long, exp == "Exp5"), position = position_jitterdodge(dodge.width = 0.5), alpha = 0.3) +
+  geom_errorbar(aes(ymin = mean-ci, ymax = mean+ci), position = position_dodge(width = 0.5), width = 0.3) +
+  scale_y_continuous("Proportion of Delayed Free Recall\n", limits = c(0, 1)) + 
+  scale_shape_manual(name = "Free time (FT)", values = c(16, 17)) +
+  scale_color_manual(name = "Free time (FT)", values = c("gray60", "black")) +
+  xlab("\nCognitive Load (CL)")
+plot_DFR_exp5 <- plotTheme(plot_DFR_exp5, legPos = c(0.2, 0.8), legDir = "vertical", size = 16, legTitle = element_text(size = 16))
+x11()
+plot_DFR_exp5  
+
+plot_DFR_exp6 <- ggplot(subset(data_exp5to6_agg, exp == "Exp6"), 
+                        aes(x = cond, y = mean, shape = cond, color = cond)) +
+  facet_grid(exp ~ measure) +
+  geom_point(size = 4, position = position_dodge(width = 0.5)) +
+  geom_point(data = subset(data_exp5to6_long, exp == "Exp6"), position = position_jitterdodge(dodge.width = 1), alpha = 0.3) +
+  geom_errorbar(aes(ymin = mean-ci, ymax = mean+ci), position = position_dodge(width = 1), width = 0.3) +
+  scale_y_continuous("Proportion of Delayed Free Recall\n", limits = c(0, 1)) + 
+  scale_shape_manual(name = "Cognitive load (CL)/free time (FT) condition", values = c(25, 17, 1)) +
+  scale_color_manual(name = "Cognitive load (CL)/free time (FT) condition", values = c("black", "gray60", "black")) +
+  xlab("\nCognitive load (CL)/free time (FT) condition")
+plot_DFR_exp6 <- plotTheme(plot_DFR_exp6, legPos = "none", legDir = "none", size = 16, legTitle = element_text(size = 16), stripX = element_blank())
+x11()
+plot_DFR_exp6 
+
+# combined plot
+plot_DFR_exp5to6 <- ggdraw() +
+  draw_plot(plot_DFR_exp5, 0, 0.5, 1, 0.5) +
+  draw_plot(plot_DFR_exp6, 0, 0, 1, 0.5)
+plot_DFR_exp5to6
+
+if (saveData){
+  ggsave(file.path(output, "plot_DFR_E1-E4.jpg"), plot = plot_DFR_exp1to4, height = 20, width = 20, units = "cm", dpi = 300)
+  ggsave(file.path(output, "plot_DFR_E5-E6.jpg"), plot = plot_DFR_exp5to6, height = 20, width = 20, units = "cm", dpi = 300)
+}
+
+### free scoring
+
+set.seed(mySeedRepro)
+bf_E1_DFR <- anovaBF(recall_DFR ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_DFR <- anovaBF(recall_DFR ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_DFR <- anovaBF(recall_DFR ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_DFR <- anovaBF(recall_DFR ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_DFR <- anovaBF(recall_DFR ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_DFR <- anovaBF(recall_DFR ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_DFR
+max(bf_E1_DFR)
+bf_E1_DFR[2]/bf_E1_DFR[1]
+by(data_agg$recall_DFR[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_DFR
+max(bf_E2_DFR)
+bf_E2_DFR[1]/bf_E2_DFR[3]
+by(data_agg$recall_DFR[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_DFR
+max(bf_E3_DFR)
+bf_E3_DFR[1]/bf_E3_DFR[3]
+by(data_agg$recall_DFR[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_DFR
+max(bf_E4_DFR)
+bf_E4_DFR[1]/bf_E4_DFR[3]
+by(data_agg$recall_DFR[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_DFR
+max(bf_E5_DFR)
+bf_E5_DFR[2]/bf_E5_DFR[1]
+by(data_agg$recall_DFR[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_DFR
+by(data_agg$recall_DFR[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+
+if (saveData){
+  file2save <- "output/BF_delRecall_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Delayed recall - free scoring \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_DFR, file = file2save, append = TRUE)
+}
+
+### free scoring corrected for accurate initial recall
+
+set.seed(mySeedRepro)
+bf_E1_teDFR <- anovaBF(recall_teDFR ~ cl * ro + id, data = subset(data_agg, exp == "1"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E2_teDFR <- anovaBF(recall_teDFR ~ cl * ro + id, data = subset(data_agg, exp == "2"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E3_teDFR <- anovaBF(recall_teDFR ~ cl * ro + id, data = subset(data_agg, exp == "3"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E4_teDFR <- anovaBF(recall_teDFR ~ cl * ro + id, data = subset(data_agg, exp == "4"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E5_teDFR <- anovaBF(recall_teDFR ~ cl * ft + id, data = subset(data_agg, exp == "5"), whichRandom = "id", iterations = 100000)
+set.seed(mySeedRepro)
+bf_E6_teDFR <- anovaBF(recall_teDFR ~ cond + id, data = subset(data_agg, exp == "6"), whichRandom = "id", iterations = 100000)
+
+bf_E1_teDFR
+max(bf_E1_teDFR)
+bf_E1_teDFR[2]/bf_E1_teDFR[3]
+by(data_agg$recall_teDFR[data_agg$exp == 1], data_agg[data_agg$exp == 1, c("cl", "ro")], describe)  
+
+bf_E2_teDFR
+max(bf_E2_teDFR)
+bf_E2_teDFR[1]/bf_E2_teDFR[3]
+by(data_agg$recall_teDFR[data_agg$exp == 2], data_agg[data_agg$exp == 2, c("cl", "ro")], describe)  
+
+bf_E3_teDFR
+max(bf_E3_teDFR)
+bf_E3_teDFR[1]/bf_E3_teDFR[3]
+by(data_agg$recall_teDFR[data_agg$exp == 3], data_agg[data_agg$exp == 3, c("cl", "ro")], describe)  
+
+bf_E4_teDFR
+max(bf_E4_teDFR)
+bf_E4_teDFR[2]/bf_E4_teDFR[3]
+by(data_agg$recall_teDFR[data_agg$exp == 4], data_agg[data_agg$exp == 4, c("cl", "ro")], describe)  
+
+bf_E5_teDFR
+max(bf_E5_teDFR)
+bf_E5_teDFR[1]/bf_E5_teDFR[3]
+by(data_agg$recall_teDFR[data_agg$exp == 5], data_agg[data_agg$exp == 5, c("cl", "ft")], describe)  
+
+bf_E6_teDFR
+by(data_agg$recall_teDFR[data_agg$exp == 6], data_agg[data_agg$exp == 6, c("cond")], describe)  
+
+if (saveData){
+  file2save <- "output/BF_delRecall_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Delayed recall - free scoring corrected for accurate initial recall \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 1\n", file = file2save, append = TRUE)
+  capture.output(bf_E1_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 2\n", file = file2save, append = TRUE)
+  capture.output(bf_E2_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 3\n", file = file2save, append = TRUE)
+  capture.output(bf_E3_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 4\n", file = file2save, append = TRUE)
+  capture.output(bf_E4_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 5\n", file = file2save, append = TRUE)
+  capture.output(bf_E5_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nExp 6\n", file = file2save, append = TRUE)
+  capture.output(bf_E6_teDFR, file = file2save, append = TRUE)
+}
+
+
+### ACCUMULATED FREE TIME >>----------------------------------------------------------------------------------
+
+### plot
+
+data_sp_exp1to4_agg <- data_sp %>%
+  filter(exp == "1" | exp == "2" | exp == "3" | exp == "4") %>%
+  droplevels() %>%
+  group_by(exp, cl, ro, sp) %>%
+  summarize(recall_DFR = mean(recall_DFR),
+            recall_teDFR = mean(recall_teDFR, na.rm = TRUE),
+            accTime = mean(accTime), .groups = "drop") %>%
+  pivot_longer(cols = recall_DFR:recall_teDFR, names_to = "measure", values_to = "mean") %>%
+  mutate(accTime = accTime/1000,
+         measure = factor(measure, labels = c("Overall", "Conditionalized")),
+         cl = factor(cl, labels = c("low CL", "high CL")),
+         ro = ifelse(exp == "Exp4" & ro == "3", "2", 
+                     ifelse(exp != "Exp4" & ro == "6", "2", "1")),
+         ro = factor(ro, labels = c("low distractors", "high distractors"))) %>%
+  unite(CLxRO, c("cl", "ro"), sep = "-") %>%
+  mutate(CLxRO = factor(CLxRO),
+         logAccTime = log(accTime))
+data_sp_exp1to4_agg
+
+plot_accTime_exp1to4 <- ggplot(data_sp_exp1to4_agg, aes(x = accTime, y = mean, group = measure, color = CLxRO, shape = sp)) +
+  facet_wrap(~ measure) +
+  geom_point(size = 3, position = position_dodge(width = 0.3)) +
+  geom_smooth(method = "lm", formula = (y ~ log(x)), color = "black", fill = "lightgrey") +
+  stat_smooth_func(geom = "text", method = "lm", formula = (y ~ log(x)), parse = TRUE, xpos = 10, ypos = 0.05, show.legend = FALSE) +
+  scale_shape_manual(guide = "none", values = c(49:52)) + # to designate which serial position it was
+  scale_colour_manual(values = c("#000000", "#009E73", "#0072B2", "#CC79A7")) +
+  guides(color = guide_legend(nrow = 4)) +
+  scale_y_continuous("Proportion of Delayed Free Recall\n", lim = c(0, 0.7), breaks = seq(0, 0.7, 0.2)) +
+  xlab("\nAccumulated Free Time (s)")
+plot_accTime_exp1to4 <- plotTheme(plot_accTime_exp1to4, legPos = c(0.25, 0.85), legDir = "vertical", size = 16, legTitle = element_blank())
+x11()
+plot_accTime_exp1to4
+
+data_sp_exp5to6_agg <- data_sp %>%
+  filter(exp == "5" | exp == "6") %>%
+  droplevels() %>%
+  group_by(exp, cl, ft, sp) %>%
+  summarize(recall_DFR = mean(recall_DFR),
+            recall_teDFR = mean(recall_teDFR, na.rm = TRUE),
+            accTime = mean(accTime), .groups = "drop") %>%
+  pivot_longer(cols = recall_DFR:recall_teDFR, names_to = "measure", values_to = "mean") %>%
+  mutate(accTime = accTime/1000,
+         measure = factor(measure, labels = c("Overall", "Conditionalized")),
+         cl = factor(cl, labels = c("low CL", "high CL")),
+         ft = factor(ft, labels = c("low free time", "high free time"))) %>%
+  unite(CLxFT, c("cl", "ft"), sep = "-") %>%
+  mutate(CLxFT = factor(CLxFT),
+         logAccTime = log(accTime))
+data_sp_exp5to6_agg
+
+plot_accTime_exp5to6 <- ggplot(data_sp_exp5to6_agg, aes(x = accTime, y = mean, group = measure, color = CLxFT, shape = sp)) +
+  facet_wrap(~ measure) +
+  geom_point(size = 3, position = position_dodge(width = 0.3)) +
+  geom_smooth(method = "lm", formula = (y ~ log(x)), color = "black", fill = "lightgrey") +
+  stat_smooth_func(geom = "text", method = "lm", formula = (y ~ log(x)), parse = TRUE, xpos = 5, ypos = 0.05, show.legend = FALSE) +
+  scale_shape_manual(guide = "none", values = c(49:52)) + # to designate which serial position it was
+  scale_colour_manual(values = c("#000000", "#009E73", "#0072B2", "#CC79A7")) +
+  guides(color = guide_legend(nrow = 4)) +
+  scale_y_continuous("Proportion of Delayed Free Recall\n", lim = c(0, 0.7), breaks = seq(0, 0.7, 0.2)) +
+  xlab("\nAccumulated Free Time (s)")
+plot_accTime_exp5to6 <- plotTheme(plot_accTime_exp5to6, legPos = c(0.25, 0.85), legDir = "vertical", size = 16, legTitle = element_blank())
+x11()
+plot_accTime_exp5to6
+
+### analysis
+
+set.seed(mySeedRepro)
+bf_E1toE4_accTime_DFR <- regressionBF(mean ~ accTime, data = data_sp_exp1to4_agg[data_sp_exp1to4_agg$measure == "Overall",])
+bf_E1toE4_accTime_DFR
+set.seed(mySeedRepro)
+bf_E1toE4_accTime_teDFR <- regressionBF(mean ~ accTime, data = data_sp_exp1to4_agg[data_sp_exp1to4_agg$measure == "Conditionalized",])
+bf_E1toE4_accTime_teDFR
+
+set.seed(mySeedRepro)
+bf_E1toE4_logaccTime_DFR <- regressionBF(mean ~ logAccTime, data = data_sp_exp1to4_agg[data_sp_exp1to4_agg$measure == "Overall",])
+bf_E1toE4_logaccTime_DFR
+set.seed(mySeedRepro)
+bf_E1toE4_logaccTime_teDFR <- regressionBF(mean ~ logAccTime, data = data_sp_exp1to4_agg[data_sp_exp1to4_agg$measure == "Conditionalized",])
+bf_E1toE4_logaccTime_teDFR
+
+bf_E1toE4_logaccTime_DFR/bf_E1toE4_accTime_DFR
+bf_E1toE4_logaccTime_teDFR/bf_E1toE4_accTime_teDFR
+
+set.seed(mySeedRepro)
+bf_E5toE6_accTime_DFR <- regressionBF(mean ~ accTime, data = data_sp_exp5to6_agg[data_sp_exp5to6_agg$measure == "Overall",])
+bf_E5toE6_accTime_DFR
+set.seed(mySeedRepro)
+bf_E5toE6_accTime_teDFR <- regressionBF(mean ~ accTime, data = data_sp_exp5to6_agg[data_sp_exp5to6_agg$measure == "Conditionalized",])
+bf_E5toE6_accTime_teDFR
+
+set.seed(mySeedRepro)
+bf_E5toE6_logaccTime_DFR <- regressionBF(mean ~ logAccTime, data = data_sp_exp5to6_agg[data_sp_exp5to6_agg$measure == "Overall",])
+bf_E5toE6_logaccTime_DFR
+set.seed(mySeedRepro)
+bf_E5toE6_logaccTime_teDFR <- regressionBF(mean ~ logAccTime, data = data_sp_exp5to6_agg[data_sp_exp5to6_agg$measure == "Conditionalized",])
+bf_E5toE6_logaccTime_teDFR
+
+bf_E5toE6_logaccTime_DFR/bf_E5toE6_accTime_DFR
+bf_E5toE6_logaccTime_teDFR/bf_E5toE6_accTime_teDFR
+
+if (saveData){
+  ggsave(file.path(output, "plot_DFR_accTime_E1-E4.jpg"), plot = plot_accTime_exp1to4, height = 15, width = 20, units = "cm", dpi = 300)
+  ggsave(file.path(output, "plot_DFR_accTime_E5-E6.jpg"), plot = plot_accTime_exp5to6, height = 15, width = 20, units = "cm", dpi = 300)
+  file2save <- "output/BF_accTime_results.txt"
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Accumulated free time - Experiments 1-4 \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLinear relationship - overall delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E1toE4_accTime_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLogarithmic relationship - overall delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E1toE4_accTime_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLinear relationship - conditionalized delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E1toE4_logaccTime_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLogarithmic relationship - conditionalized delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E1toE4_logaccTime_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\n### Accumulated free time - Experiments 5-6 \n", file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLinear relationship - overall delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E5toE6_accTime_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLogarithmic relationship - overall delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E5toE6_accTime_teDFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLinear relationship - conditionalized delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E5toE6_logaccTime_DFR, file = file2save, append = TRUE)
+  cat("\n#######################################################\n", file = file2save, append = TRUE)
+  cat("\nLogarithmic relationship - conditionalized delayed recall\n", file = file2save, append = TRUE)
+  capture.output(bf_E5toE6_logaccTime_teDFR, file = file2save, append = TRUE)
+}
