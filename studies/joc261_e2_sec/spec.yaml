@@ -1,0 +1,35 @@
+# Online webcam eye tracking: left/right key presses produce a coloured effect at
+# a response-effect compatible or incompatible location after 200 or 800 ms.
+# DV: congruency of the first anticipatory saccade with the future effect location (1 = towards it).
+id: joc261_e2_sec
+paper:
+  doi: 10.5334/joc.261
+  journal: Journal of Cognition
+  title: "Anticipatory Saccades Towards the Future Consequences of One’s Actions – an Online Eye Tracking Study"
+experiment: 2
+data:
+  file: data/OnlineAntiEye_EffectDelay_m1_SEC.rds
+  url: "osf:avfbx:/results/Experiment 2/OnlineAntiEye_EffectDelay_m1_SEC.rds"
+  reader: {type: rds}
+columns:
+  participant: Subject
+  item: null
+  dv: SaccadeEffectCongruencyFirstSac
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); delay: no prediction for congruency, 800 ms last
+  - {name: AECompatibility, column: AECompatibility, levels: [R-E incompatible, R-E compatible]}
+  - {name: AEDelay, column: AEDelay2, levels: ['200 ms', '800 ms']}
+covariates: []
+focal:
+  - {term: AECompatibility, type: main, predicted: "more first saccades towards the future effect location when it is spatially response-effect compatible", family: anticipatory saccades to action effects, variant: method}
+  - {term: AEDelay, type: main, predicted: "effect delay modulates anticipatory saccades (no directional prediction for congruency)", family: anticipatory saccades to action effects, variant: method}
+  - {term: 'AECompatibility:AEDelay', type: interaction, predicted: "compatibility effect depends on effect delay"}
+exclusions: {standard: true}
+authors_exclusions: "practice and first trial per block, premature and omitted responses; saccade detection and selection by the authors"
+reported:
+  model: GLMM (congruency) / LMM (latency), lme4
+  statistic: "Compatibility z = 7.25, p < .001 (OR = 2.96); interaction z = 2.66, p = .008; delay z = 0.17, p = .86"
+  p: null
+  n: 23
+notes: "Trial-level data taken from the model frame of the authors' fitted lme4/afex model (results/*.rds); the raw data are eye-tracking samples only. Each row is the first saccade of a trial (trials without a saccade absent)."

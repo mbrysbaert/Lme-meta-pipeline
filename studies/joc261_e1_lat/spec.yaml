@@ -1,0 +1,35 @@
+# Online webcam eye tracking: left/right key presses produce a coloured effect at
+# a response-effect compatible or incompatible location after 200 or 800 ms.
+# DV: latency of the first effect-congruent saccade (ms).
+id: joc261_e1_lat
+paper:
+  doi: 10.5334/joc.261
+  journal: Journal of Cognition
+  title: "Anticipatory Saccades Towards the Future Consequences of One’s Actions – an Online Eye Tracking Study"
+experiment: 1
+data:
+  file: data/OnlineAntiEye_EffectDelay_m2_SACLatency.rds
+  url: "osf:avfbx:/results/Experiment 1/OnlineAntiEye_EffectDelay_m2_SACLatency.rds"
+  reader: {type: rds}
+columns:
+  participant: Subject
+  item: null
+  dv: FirstEffectCongruentSacStartTimeAnticipatoryInterval
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); delay: no prediction for congruency, 800 ms last
+  - {name: AECompatibility, column: AECompatibility, levels: [R-E incompatible, R-E compatible]}
+  - {name: AEDelay, column: AEDelay2, levels: ['200 ms', '800 ms']}
+covariates: []
+focal:
+  - {term: AEDelay, type: main, predicted: "later anticipatory saccades for the long (800 ms) than the short (200 ms) effect delay", family: anticipatory saccades to action effects, variant: method}
+  - {term: AECompatibility, type: main, predicted: "compatibility modulates the latency of effect-congruent saccades", family: anticipatory saccades to action effects, variant: method}
+  - {term: 'AECompatibility:AEDelay', type: interaction, predicted: "delay effect depends on compatibility"}
+exclusions: {standard: true}
+authors_exclusions: "practice and first trial per block, premature and omitted responses; saccade detection and selection by the authors"
+reported:
+  model: GLMM (congruency) / LMM (latency), lme4
+  statistic: "see paper Table 4 (effect delay on first effect-congruent saccade latency)"
+  p: null
+  n: 24
+notes: "Trial-level data taken from the model frame of the authors' fitted lme4/afex model (results/*.rds); the raw data are eye-tracking samples only. Latency treated as a continuous outcome (saccade start time, not a manual RT): no RT trimming."

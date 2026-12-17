@@ -382,6 +382,16 @@ Three access levels, checked record by record (17 Dec):
 - Level 1 (Scientific Use Licence): joc.432 (16034), 438 (14467).
   E5-request-form.
 
+joc.261 (2023): 4 specs (Exp 1-2 saccade-effect congruency, glmer route; first
+effect-congruent saccade latency, continuous, no RT trimming) from the model
+frames of the authors' fitted models (reader rds -> model.frame).
+joc.246 (2023): 4 specs (Exp 1-2 immediate serial and delayed recall; item
+type x load x consolidation / presentations), registered report.
+joc.215 (2022, PsychArchives Level 0) to do: 90 online PsychoPy CSVs + 10
+offline files in one zip; conditions must be rebuilt following the authors'
+dataPreprocessing_online.py (distractor keys from stimulus names); the
+result xlsx files are participant-level.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
