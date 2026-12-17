@@ -1,0 +1,35 @@
+# Spanish lexical decision; words and nonwords shown intact or with the lower half of
+# the letters shifted (subtle (small) shift of the lower half). Words: Distortion x Frequency (HF vs LF).
+id: joc322_e1_words_rt
+paper:
+  doi: 10.5334/joc.322
+  journal: Journal of Cognition
+  title: "Examining Letter Detector Tolerance through Offset Letter Halves: Evidence from Lexical Decision"
+experiment: 1
+data:
+  file: data/mergedYOU.csv
+  url: "https://osf.io/download/rw54h/?view_only=cbc0190333a74eb0833c66938c3d730d"
+  filter: "frequency != 'NW'"
+columns:
+  participant: subject
+  item: item
+  dv: RT
+  accuracy: accuracy
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher (RT: slower; accuracy: more accurate) comes LAST (coded +0.5)
+  - {name: Distortion, column: condition, levels: [intact, shifted]}
+  - {name: Frequency, column: frequency, levels: [HF, LF]}
+covariates: []
+focal:
+  - {term: Distortion, type: main, predicted: "small reading cost for words with the lower half of the letters shifted (letter detectors partly tolerant)", family: letter distortion cost in visual word recognition, variant: method}
+  - {term: 'Distortion:Frequency', type: interaction, predicted: "no interaction if the cost arises only at the letter level (LCD model); an interaction would place it at the lexical level"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "latency analyses: error trials and RTs below 250 ms"
+reported:
+  model: Bayesian (brms) ex-Gaussian / logistic mixed models
+  statistic: "RT: frequency b = 45.2, CrI [39.2, 51.1]; distortion b = 5.6, CrI [2.7, 8.5]; interaction CrI includes 0. Accuracy: frequency b = -1.50; distortion b = -0.21, CrI [-0.58, 0.15]; no interaction"
+  p: null
+  n: 78
+notes: "Distortion is in column condition (shifted/intact) in Exp 1 and in column format in Exp 2 (the files swap the two column names). "

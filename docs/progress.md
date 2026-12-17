@@ -80,6 +80,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.247 (2022) | E6-aggregated | one xlsx per experiment, 22 rows x 9 columns (participant x condition means) |
 | joc.265 (2023) | E6-aggregated | xlsx files of participant means and RT/PE bin summaries only |
 | joc.273 verbal recall (2023) | E6-aggregated | one proportion recalled per participant and block; the other three tasks analysed |
+| joc.306 (2023) | E9-analysis | focal measures are mixture-model parameters (capacity, precision) estimated per participant and session (as joc.467) |
+| joc.311 (2023) | E9-not-categorical | all experiments test proactive interference as a slope over trial number within mini-blocks (alone or x task) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -418,6 +420,9 @@ https://claude.ai/artifact/1cNiZ1Kig6JLA27JhgJecb . To be submitted on OSF by
 the user when JoC is complete, before any other journal is screened. Keep its
 decision log (Part 7) up to date with every protocol change. Open: sampling
 rule (user leans to a fixed sample per journal matched to JoC, ~100 papers).
+joc.322 (2023): 8 specs (Exp 1-2 x words: Distortion x Frequency / nonwords:
+Distortion x RT, accuracy). The two data files swap the column names
+condition/format; Exp 2 RT in seconds.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
