@@ -1,9 +1,9 @@
 {
   "id": "joc420_e1_rt",
-  "cache_key": "6f50e8bc8a8621cc6787b19b138512befe0fcdebb1aa1cee6410f7c9ad303f8a",
+  "cache_key": "1a1b1882da17e67234b8c8703add01c75d9c89de81b31aa45d012b73215d37c0",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:06",
+  "date": "2026-12-17 22:56",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 || item) + (1 + re_Type_1 + re_Type_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Type",
   "within_items": "Group",
-  "n_rows": 10
+  "n_rows": 20
 }
