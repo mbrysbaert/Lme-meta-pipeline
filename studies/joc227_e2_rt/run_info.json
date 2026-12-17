@@ -1,0 +1,39 @@
+{
+  "id": "joc227_e2_rt",
+  "cache_key": "9ba5e324a356d3b7b21370986055461ffac06071497549e3ec134c2b8c836330",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 09:07",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "715078b3f82e0019cb102240a528a8961b74bef80813d588fb0a44e73ee2cb84",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 14472,
+    "participants_in": 67,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9455,
+    "error_trials": 789,
+    "rt_median_correct": 559.4,
+    "rt_max_used": 3000,
+    "rt_outside_range": 72,
+    "rows_out": 13611,
+    "participants_out": 67
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Validity * Saliency + (1 + re_Validity_1 + re_Validity_x_Saliency_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Validity", "Saliency"],
+  "within_items": ["Validity", "Saliency"],
+  "n_rows": 10
+}
