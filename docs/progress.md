@@ -329,7 +329,7 @@ Episodic p = 1e-34 (match); interaction p = .049 / glmer .007 vs paper .065
 (direction-only). Both E1 models fell back to intercepts only (fallback step
 6: 3-level factor x crossed faces), so the p values of the main effects are
 liberal.
-joc.244 re-analysis (N = 56): RT N-2 repetition cost r = .10, p = 4e-12;
+joc.244 re-analysis (N = 56): RT N-2 repetition cost r = .10, p = 4e-8;
 Sequence x Episodic p = .74 (paper p < .01, F < 1): match. Errors: repetition
 cost p = .003 (glmer p = .08), interaction p = .16 / glmer p = 1.0 (paper
 p < .01 and p = .25): match (glmer direction-only for the main effect).
