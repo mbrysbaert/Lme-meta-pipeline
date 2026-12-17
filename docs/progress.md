@@ -295,3 +295,34 @@ validity effect reversed, p = 4e-5). Flag: the RT reversal in both
 experiments suggests the Validity label may not mean the same in RT; left as is.
 joc.235: Exp 1 variable-FP effect reversed (short FP faster, p = 9e-19) while
 Exp 4 (same FPs) shows the usual direction; flag.
+
+## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
+Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
+- Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
+  C1 .037 / .018; C2 .044 / .020; C3 .094 (.071-.138) / .045 (.025-.062);
+  C4 .39 (.27-.49) / .17 (.11-.23). Close to the 2025-only pilot.
+- Participants for 80% power from C4 (one-df, approx N = 7.85(1-R2)/R2 + 1):
+  main median 52 (IQR 13-323), interactions 482 (149-1500).
+- C4_100 computable for 72% of main effects, 42% of interactions; median
+  C4_100/C4 = .98 (main), 1.22 (interactions).
+- One-df effects (312): quartiles r C3 main .04/.08/.21, int .015/.033/.076;
+  C4 main .15/.37/.63, int .07/.13/.23.
+- Precision: at 60 papers the CI of median C4 r is .22 wide (main) and .12
+  (interactions), relative width ~.6; falls ~1/sqrt(papers); halving needs
+  ~250 papers. The interaction side (34 papers with C4) sets the stopping point.
+- z-curve 2.0 on our reanalysis p (zcurve 2.6, clustered bootstrap by paper):
+  main ODR .62, EDR .43 [.20, 1.00], ERR .89 [.76, .99]; interactions ODR .37,
+  EDR .23 [.08, .89], ERR .77 [.59, .92]. Input is unselected, so ODR vs EDR is
+  not publication bias.
+- Signed z (one-df): against prediction main 20% (3% significant), interactions
+  38% (9%); interaction direction not coded in specs (to add: predicted
+  direction field for interactions). Some codings were set from the observed
+  direction (joc.78, 121, 160, 197, 411): bias towards 'as predicted'.
+- Folded-normal mixtures on all |z| (z > 6 censored): main effects best fit by
+  one broad curve of true effects (SD 4.4; ~9% near 0, ~2/3 beyond 1.96); null
+  spike 8% [0, .26], not needed (bootstrap LR p = .14). Interactions need a
+  null spike: 45% [.22, .64] + broad curve (p = .005); 'tiny but non-zero'
+  (z ~ .8) fits almost as well. deconvolveR (signed, one-df): mean true z 2.25
+  (main) vs 1.01 (interactions).
+- Next audit: signed analysis with interaction directions; trials per cell
+  from the fitted models; include joc.229, 244 and later papers.
