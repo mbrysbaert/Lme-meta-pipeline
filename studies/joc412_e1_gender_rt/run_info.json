@@ -1,9 +1,9 @@
 {
   "id": "joc412_e1_gender_rt",
-  "cache_key": "3ebb9e1a90215293b45db67232d551ddd931d21f9f135688104975edcc04ff8f",
+  "cache_key": "f22bc863939a64548ef3448ebe99b8ab10ff53442c1c387c72b1f8cb97519550",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:05",
+  "date": "2026-12-17 22:54",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 3,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Switch * CSI + (1 + re_Switch_1 + re_CSI_1 + re_CSI_2 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Switch", "CSI"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
