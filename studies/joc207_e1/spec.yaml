@@ -10,6 +10,7 @@ experiment: 1
 data:
   file: data/Experiment1.txt
   url: https://osf.io/download/7uca5/
+  reader: {type: csv, sep: ""}
   prepare: prepare.R
   filter: "pos == 3"
 columns:

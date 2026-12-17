@@ -10,6 +10,7 @@ experiment: 2
 data:
   file: data/Experiment2.txt
   url: https://osf.io/download/gt9hn/
+  reader: {type: csv, sep: ""}
   prepare: prepare.R
   filter: "!(serpos %in% c('1', '6', 1, 6))"
 columns:

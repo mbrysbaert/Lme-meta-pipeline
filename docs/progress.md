@@ -259,3 +259,8 @@ joc.208 deferred: focal effect is a sample-by-sample pupil trace (raw
 eye-tracking files needed; as joc.56).
 joc.207: the .txt files keep literal quotes in headers and values; prepare
 scripts strip them.
+joc.212 matches the paper: subtle target-RD binding (Exp 2 p = .003, Exp 1
+n.s.), no distractor-RD binding; distractor-response binding in RT clear.
+joc.207: files are space-separated with quoted strings (reader sep "").
+joc.219: random block = penultimate block vs adjacent predictable blocks;
+accuracy codes guessed.

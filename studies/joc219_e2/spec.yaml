@@ -1,0 +1,37 @@
+# Picture naming in L1/L2 in mixed blocks; the language sequence is
+# predictable except in the penultimate block. Random block vs the adjacent
+# predictable blocks; language repetition vs switch trials. RT.
+id: joc219_e2
+paper:
+  doi: 10.5334/joc.219
+  journal: Journal of Cognition
+  title: "Assessing Proactive Language Control: Does Predictability of Language Sequences Benefit Language Switching?"
+experiment: 2
+data:
+  file: data/Experiment2_Raw Data.txt
+  url: https://osf.io/download/b28jv/?view_only=66ca70209a0542de9cf7838db3502c94
+  reader: {type: csv}
+  prepare: prepare.R
+columns:
+  participant: participant
+  item: item
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Predictability, column: predictability, levels: [predictable, random]}
+  - {name: Transition, column: transition, levels: [R, S]}
+covariates: []
+focal:
+  - {term: Predictability, type: main, predicted: "faster naming with a predictable language sequence (proactive control; not supported)", family: predictability benefit in language switching, variant: method}
+  - {term: 'Predictability:Transition', type: interaction, predicted: "switch-specific predictability benefit"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0}
+authors_exclusions: see paper
+reported:
+  model: rmANOVA
+  statistic: see paper
+  p: null
+  n: 35
+notes: "Random block = penultimate block (max block - 1), compared with the blocks before and after. Accuracy coding guessed (error/accuracy code 0 = correct); check accuracy_retained. Transition: Exp 1 language_transition 1 = repetition assumed; Exp 2-3 R/S. Production task: chance 0."

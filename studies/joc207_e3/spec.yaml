@@ -10,6 +10,7 @@ experiment: 3
 data:
   file: data/Experiment3.txt
   url: https://osf.io/download/a6ps2/
+  reader: {type: csv, sep: ""}
   prepare: prepare.R
   filter: "cond %in% c(3, 4)"
 columns:
