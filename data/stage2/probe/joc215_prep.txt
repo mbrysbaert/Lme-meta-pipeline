@@ -1,0 +1,576 @@
+Zip with 121 members
+
+==== Context_variability/dataPreprocessing_online.py
+import pandas as pd
+import numpy as np
+import glob, os
+result = pd.DataFrame(columns = ('filename','Group_set','Basic_set','age','time','IR_correct_abs_1122_prime','IR_wrong_abs_1122_prime','IR_errorrate_1122_prime','IR_RT_1122_prime','IR_correct_abs_1122_probe','IR_wrong_abs_1122_probe','IR_errorrate_1122_probe','IR_RT_1122_probe','IR_Attprime_1122','IR_Ignprime_1122','IR_Ignprobe_1122','IR_neutral_1122','IRC_correct_abs_1122_prime','IRC_wrong_abs_1122_prime','IRC_errorrate_1122_prime','IRC_RT_1122_prime','IRC_correct_abs_1122_probe','IRC_wrong_abs_1122_probe','IRC_errorrate_1122_probe','IRC_RT_1122_probe','IRC_Attprime_1122','IRC_Ignprime_1122','IRC_Ignprobe_1122','IRC_neutral_1122','AR_correct_abs_1122_prime','AR_wrong_abs_1122_prime','AR_errorrate_1122_prime','AR_RT_1122_prime','AR_correct_abs_1122_probe','AR_wrong_abs_1122_probe','AR_errorrate_1122_probe','AR_RT_1122_probe','AR_Attprime_1122','AR_Ignprime_1122','AR_Ignprobe_1122','AR_neutral_1122','ARC_correct_abs_1122_prime','ARC_wrong_abs_1122_prime','ARC_errorrate_1122_prime','ARC_RT_1122_prime','ARC_correct_abs_1122_probe','ARC_wrong_abs_1122_probe','ARC_errorrate_1122_probe','ARC_RT_1122_probe','ARC_Attprime_1122','ARC_Ignprime_1122','ARC_Ignprobe_1122','ARC_neutral_1122','IR_correct_abs_1221_prime','IR_wrong_abs_1221_prime','IR_errorrate_1221_prime','IR_RT_1221_prime','IR_correct_abs_1221_probe','IR_wrong_abs_1221_probe','IR_errorrate_1221_probe','IR_RT_1221_probe','IR_Attprime_1221','IR_Ignprime_1221','IR_Ignprobe_1221','IR_neutral_1221','IRC_correct_abs_1221_prime','IRC_wrong_abs_1221_prime','IRC_errorrate_1221_prime','IRC_RT_1221_prime','IRC_correct_abs_1221_probe','IRC_wrong_abs_1221_probe','IRC_errorrate_1221_probe','IRC_RT_1221_probe','IRC_Attprime_1221','IRC_Ignprime_1221','IRC_Ignprobe_1221','IRC_neutral_1221','AR_correct_abs_1221_prime','AR_wrong_abs_1221_prime','AR_errorrate_1221_prime','AR_RT_1221_prime','AR_correct_abs_1221_probe','AR_wrong_abs_1221_probe','AR_errorrate_1221_probe','AR_RT_1221_probe','AR_Attprime_1221','AR_Ignprime_1221','AR_Ignprobe_1221','AR_neutral_1221','ARC_correct_abs_1221_prime','ARC_wrong_abs_1221_prime','ARC_errorrate_1221_prime','ARC_RT_1221_prime','ARC_correct_abs_1221_probe','ARC_wrong_abs_1221_probe','ARC_errorrate_1221_probe','ARC_RT_1221_probe','ARC_Attprime_1221','ARC_Ignprime_1221','ARC_Ignprobe_1221','ARC_neutral_1221'))
+path = r'D:\Context_variability_final\puredata_for_psychArchive_final'
+file = glob.glob(os.path.join(path,"PARTICIPANT_Context_Variability**.csv"))
+for f in file:
+    df = pd.read_csv(f)
+    age = df['Alter*'][0]
+    gender = df['Geschlecht*'][0]
+    criteria = df['primecontext']>0
+    puredata_all = df[criteria][['trialtype','random_for_group','random_for_set','primecontext','prime','corrAnsprime','primetstop','primestimmuliresponse.keys','primestimmuliresponse.corr','primestimmuliresponse.rt','primewrongkey','probecontext','probe','corrAnsprobe','probetstop','probestimuliresponse.keys','probestimuliresponse.corr','probestimuliresponse.rt','probewrongkey']]
+    puredata_all.to_csv('puredata.csv')
+    puredata = pd.read_csv('puredata.csv')
+    Group_set = puredata['random_for_group'][0]
+    Basic_set = puredata['random_for_set'][0]
+    tstart = puredata['primetstop'][0]
+    tend = puredata['probetstop'][383]
+    time = (tend-tstart)/60
+    #add keys to distractors:
+    #prime
+    def prime(x):
+        if "L_A_B" in x:
+            return 'v'
+        elif "L_A_C" in x:
+            return 'j'
+        elif "L_A_D" in x:
+            return 'n'
+        elif "L_B_A" in x:
+            return 'f'
+        elif "L_B_C" in x:
+            return 'j'
+        elif "L_B_D" in x:
+            return 'n'
+        elif "L_C_A" in x:
+            return 'f'
+        elif "L_C_B" in x:
+            return 'v'
+        elif "L_C_D" in x:
+            return 'n'
+        elif "L_D_A" in x:
+            return 'f'
+        elif "L_D_B" in x:
+            return 'v'
+        elif "L_D_C" in x:
+            return 'j'
+        elif "R_A_B" in x:
+            return 'f'
+        elif "R_A_C" in x:
+            return 'f'
+        elif "R_A_D" in x:
+            return 'f'
+        elif "R_B_A" in x:
+            return 'v'
+        elif "R_B_C" in x:
+            return 'v'
+        elif "R_B_D" in x:
+            return 'v'
+        elif "R_C_A" in x:
+            return 'j'
+        elif "R_C_B" in x:
+            return 'j'
+        elif "R_C_D" in x:
+            return 'j'
+        elif "R_D_A" in x:
+            return 'n'
+        elif "R_D_B" in x:
+            return 'n'
+        else:
+            return 'n'
+        
+    puredata['primedis'] = puredata['prime'].apply(prime)
+    #probe
+    def probe(x):
+        if "L_A_B" in x:
+            return 'v'
+        elif "L_A_C" in x:
+            return 'j'
+        elif "L_A_D" in x:
+            return 'n'
+        elif "L_B_A" in x:
+            return 'f'
+        elif "L_B_C" in x:
+            return 'j'
+        elif "L_B_D" in x:
+            return 'n'
+        elif "L_C_A" in x:
+            return 'f'
+        elif "L_C_B" in x:
+            return 'v'
+        elif "L_C_D" in x:
+            return 'n'
+        elif "L_D_A" in x:
+            return 'f'
+        elif "L_D_B" in x:
+            return 'v'
+        elif "L_D_C" in x:
+            return 'j'
+        elif "R_A_B" in x:
+            return 'f'
+        elif "R_A_C" in x:
+            return 'f'
+        elif "R_A_D" in x:
+            return 'f'
+        elif "R_B_A" in x:
+            return 'v'
+        elif "R_B_C" in x:
+            return 'v'
+        elif "R_B_D" in x:
+            return 'v'
+        elif "R_C_A" in x:
+            return 'j'
+        elif "R_C_B" in x:
+            return 'j'
+        elif "R_C_D" in x:
+            return 'j'
+        elif "R_D_A" in x:
+            return 'n'
+        elif "R_D_B" in x:
+            return 'n'
+        else:
+            return 'n'
+    puredata['probedis'] = puredata['probe'].apply(probe)      
+
+    #separate puredata into IR_all, IRC_all, AR_all, ARC_all
+    IR_all = puredata.loc[(puredata['trialtype'].str.startswith('I'))&(puredata['trialtype'].str.endswith('R'))]
+    IRC_all = puredata.loc[(puredata['trialtype'].str.startswith('I'))&(puredata['trialtype'].str.endswith('C'))]
+    AR_all = puredata.loc[(puredata['trialtype'].str.startswith('A'))&(puredata['trialtype'].str.endswith('R'))]
+    ARC_all = puredata.loc[(puredata['trialtype'].str.startswith('A'))&(puredata['trialtype'].str.endswith('C'))]
+
+    #separate trials according to contexts
+    IR_same = IR_all.loc[(IR_all['primecontext']==IR_all['probecontext'])]
+    IR_diff = IR_all.loc[(IR_all['primecontext']!=IR_all['probecontext'])]
+    IRC_same = IRC_all.loc[(IRC_all['primecontext']==IRC_all['probecontext'])]
+    IRC_diff = IRC_all.loc[(IRC_all['primecontext']!=IRC_all['probecontext'])]
+    AR_same = AR_all.loc[(AR_all['primecontext']==AR_all['probecontext'])]
+    AR_diff = AR_all.loc[(AR_all['primecontext']!=AR_all['probecontext'])]
+    ARC_same = ARC_all.loc[(ARC_all['primecontext']==ARC_all['probecontext'])]
+    ARC_diff = ARC_all.loc[(ARC_all['primecontext']!=ARC_all['probecontext'])]
+
+    #preprocess IR trials with contexts same
+    #prime_fehler
+    IR_correct_abs_1122_prime = IR_same['primestimmuliresponse.corr'].sum()
+    IR_wrong_abs_1122_prime = 48 - IR_correct_abs_1122_prime
+    IR_errorrate_1122_prime = IR_wrong_abs_1122_prime/48
+
+    #probe_fehler
+    IR_pureprobe_1122 = IR_same.loc[IR_same['primestimmuliresponse.corr']>0]
+    IR_correct_abs_1122_probe = IR_pureprobe_1122['probestimuliresponse.corr'].sum()
+    IR_wrong_abs_1122_probe = IR_correct_abs_1122_prime - IR_correct_abs_1122_probe
+    IR_errorrate_1122_probe = IR_wrong_abs_1122_probe/IR_correct_abs_1122_prime  
+
+    #prime_rt
+
+    IR_RT_1122_prime = IR_pureprobe_1122['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    IR_correctprobe_1122 = IR_pureprobe_1122.loc[IR_pureprobe_1122['probestimuliresponse.corr']>0]
+
+    IR_RT_1122_probe = IR_correctprobe_1122['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    IR_Attprime_1122 = 0
+    IR_Ignprime_1122 = 0
+    IR_Ignprobe_1122 = 0
+    IR_neutral_1122 = 0
+    IR_wrong_abs_1122_probe_trials = IR_pureprobe_1122.loc[IR_pureprobe_1122['probestimuliresponse.corr']== 0]
+    m = int(IR_wrong_abs_1122_probe)
+    for i in range(1,m+1):
+        u = IR_wrong_abs_1122_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = IR_wrong_abs_1122_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = IR_wrong_abs_1122_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = IR_wrong_abs_1122_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = IR_wrong_abs_1122_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             IR_Attprime_1122 = IR_Attprime_1122 + 1
+            elif s == r:
+             IR_Ignprime_1122 = IR_Ignprime_1122 + 1
+            elif s == t:
+             IR_Ignprobe_1122 = IR_Ignprobe_1122 + 1
+            else:
+             IR_neutral_1122 = IR_neutral_1122 + 1
+    
+    #preprocess IRC trials with contexts same
+    #prime_fehler
+    IRC_correct_abs_1122_prime = IRC_same['primestimmuliresponse.corr'].sum()
+    IRC_wrong_abs_1122_prime = 48 - IRC_correct_abs_1122_prime
+    IRC_errorrate_1122_prime = IRC_wrong_abs_1122_prime/48
+
+    #probe_fehler
+    IRC_pureprobe_1122 = IRC_same.loc[IRC_same['primestimmuliresponse.corr']>0]
+    IRC_correct_abs_1122_probe = IRC_pureprobe_1122['probestimuliresponse.corr'].sum()
+    IRC_wrong_abs_1122_probe = IRC_correct_abs_1122_prime - IRC_correct_abs_1122_probe
+    IRC_errorrate_1122_probe = IRC_wrong_abs_1122_probe/IRC_correct_abs_1122_prime  
+
+    #prime_rt
+
+    IRC_RT_1122_prime = IRC_pureprobe_1122['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    IRC_correctprobe_1122 = IRC_pureprobe_1122.loc[IRC_pureprobe_1122['probestimuliresponse.corr']>0]
+
+    IRC_RT_1122_probe = IRC_correctprobe_1122['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    IRC_Attprime_1122 = 0
+    IRC_Ignprime_1122 = 0
+    IRC_Ignprobe_1122 = 0
+    IRC_neutral_1122 = 0
+    IRC_wrong_abs_1122_probe_trials = IRC_pureprobe_1122.loc[IRC_pureprobe_1122['probestimuliresponse.corr']== 0]
+    m = int(IRC_wrong_abs_1122_probe)
+    for i in range(1,m+1):
+        u = IRC_wrong_abs_1122_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = IRC_wrong_abs_1122_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = IRC_wrong_abs_1122_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = IRC_wrong_abs_1122_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = IRC_wrong_abs_1122_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             IRC_Attprime_1122 = IRC_Attprime_1122 + 1
+            elif s == r:
+             IRC_Ignprime_1122 = IRC_Ignprime_1122 + 1
+            elif s == t:
+             IRC_Ignprobe_1122 = IRC_Ignprobe_1122 + 1
+            else:
+             IRC_neutral_1122 = IRC_neutral_1122 + 1
+    #preprocess AR trials with contexts same
+    #prime_fehler
+    AR_correct_abs_1122_prime = AR_same['primestimmuliresponse.corr'].sum()
+    AR_wrong_abs_1122_prime = 48 - AR_correct_abs_1122_prime
+    AR_errorrate_1122_prime = AR_wrong_abs_1122_prime/48
+
+    #probe_fehler
+    AR_pureprobe_1122 = AR_same.loc[AR_same['primestimmuliresponse.corr']>0]
+    AR_correct_abs_1122_probe = AR_pureprobe_1122['probestimuliresponse.corr'].sum()
+    AR_wrong_abs_1122_probe = AR_correct_abs_1122_prime - AR_correct_abs_1122_probe
+    AR_errorrate_1122_probe = AR_wrong_abs_1122_probe/AR_correct_abs_1122_prime  
+
+    #prime_rt
+
+    AR_RT_1122_prime = AR_pureprobe_1122['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    AR_correctprobe_1122 = AR_pureprobe_1122.loc[AR_pureprobe_1122['probestimuliresponse.corr']>0]
+
+    AR_RT_1122_probe = AR_correctprobe_1122['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    AR_Attprime_1122 = 0
+    AR_Ignprime_1122 = 0
+    AR_Ignprobe_1122 = 0
+    AR_neutral_1122 = 0
+    AR_wrong_abs_1122_probe_trials = AR_pureprobe_1122.loc[AR_pureprobe_1122['probestimuliresponse.corr']== 0]
+    m = int(AR_wrong_abs_1122_probe)
+    for i in range(1,m+1):
+        u = AR_wrong_abs_1122_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = AR_wrong_abs_1122_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = AR_wrong_abs_1122_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = AR_wrong_abs_1122_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = AR_wrong_abs_1122_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             AR_Attprime_1122 = AR_Attprime_1122 + 1
+            elif s == r:
+             AR_Ignprime_1122 = AR_Ignprime_1122 + 1
+            elif s == t:
+             AR_Ignprobe_1122 = AR_Ignprobe_1122 + 1
+            else:
+             AR_neutral_1122 = AR_neutral_1122 + 1
+
+   #preprocess ARC trials with contexts same
+    #prime_fehler
+    ARC_correct_abs_1122_prime = ARC_same['primestimmuliresponse.corr'].sum()
+    ARC_wrong_abs_1122_prime = 48 - ARC_correct_abs_1122_prime
+    ARC_errorrate_1122_prime = ARC_wrong_abs_1122_prime/48
+
+    #probe_fehler
+    ARC_pureprobe_1122 = ARC_same.loc[ARC_same['primestimmuliresponse.corr']>0]
+    ARC_correct_abs_1122_probe = ARC_pureprobe_1122['probestimuliresponse.corr'].sum()
+    ARC_wrong_abs_1122_probe = ARC_correct_abs_1122_prime - ARC_correct_abs_1122_probe
+    ARC_errorrate_1122_probe = ARC_wrong_abs_1122_probe/ARC_correct_abs_1122_prime  
+
+    #prime_rt
+
+    ARC_RT_1122_prime = ARC_pureprobe_1122['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    ARC_correctprobe_1122 = ARC_pureprobe_1122.loc[ARC_pureprobe_1122['probestimuliresponse.corr']>0]
+
+    ARC_RT_1122_probe = ARC_correctprobe_1122['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    ARC_Attprime_1122 = 0
+    ARC_Ignprime_1122 = 0
+    ARC_Ignprobe_1122 = 0
+    ARC_neutral_1122 = 0
+    ARC_wrong_abs_1122_probe_trials = ARC_pureprobe_1122.loc[ARC_pureprobe_1122['probestimuliresponse.corr']== 0]
+    m = int(ARC_wrong_abs_1122_probe)
+    for i in range(1,m+1):
+        u = ARC_wrong_abs_1122_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = ARC_wrong_abs_1122_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = ARC_wrong_abs_1122_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = ARC_wrong_abs_1122_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = ARC_wrong_abs_1122_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             ARC_Attprime_1122 = ARC_Attprime_1122 + 1
+            elif s == r:
+             ARC_Ignprime_1122 = ARC_Ignprime_1122 + 1
+            elif s == t:
+             ARC_Ignprobe_1122 = ARC_Ignprobe_1122 + 1
+            else:
+             ARC_neutral_1122 = ARC_neutral_1122 + 1
+    #preprocess IR trials with contexts diff
+    #prime_fehler
+    IR_correct_abs_1221_prime = IR_diff['primestimmuliresponse.corr'].sum()
+    IR_wrong_abs_1221_prime = 48 - IR_correct_abs_1221_prime
+    IR_errorrate_1221_prime = IR_wrong_abs_1221_prime/48
+
+    #probe_fehler
+    IR_pureprobe_1221 = IR_diff.loc[IR_diff['primestimmuliresponse.corr']>0]
+    IR_correct_abs_1221_probe = IR_pureprobe_1221['probestimuliresponse.corr'].sum()
+    IR_wrong_abs_1221_probe = IR_correct_abs_1221_prime - IR_correct_abs_1221_probe
+    IR_errorrate_1221_probe = IR_wrong_abs_1221_probe/IR_correct_abs_1221_prime  
+
+    #prime_rt
+
+    IR_RT_1221_prime = IR_pureprobe_1221['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    IR_correctprobe_1221 = IR_pureprobe_1221.loc[IR_pureprobe_1221['probestimuliresponse.corr']>0]
+
+    IR_RT_1221_probe = IR_correctprobe_1221['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    IR_Attprime_1221 = 0
+    IR_Ignprime_1221 = 0
+    IR_Ignprobe_1221 = 0
+    IR_neutral_1221 = 0
+    IR_wrong_abs_1221_probe_trials = IR_pureprobe_1221.loc[IR_pureprobe_1221['probestimuliresponse.corr']== 0]
+    m = int(IR_wrong_abs_1221_probe)
+    for i in range(1,m+1):
+        u = IR_wrong_abs_1221_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = IR_wrong_abs_1221_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = IR_wrong_abs_1221_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = IR_wrong_abs_1221_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = IR_wrong_abs_1221_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             IR_Attprime_1221 = IR_Attprime_1221 + 1
+            elif s == r:
+             IR_Ignprime_1221 = IR_Ignprime_1221 + 1
+            elif s == t:
+             IR_Ignprobe_1221 = IR_Ignprobe_1221 + 1
+            else:
+             IR_neutral_1221 = IR_neutral_1221 + 1
+    
+    #preprocess IRC trials with contexts diff
+    #prime_fehler
+    IRC_correct_abs_1221_prime = IRC_diff['primestimmuliresponse.corr'].sum()
+    IRC_wrong_abs_1221_prime = 48 - IRC_correct_abs_1221_prime
+    IRC_errorrate_1221_prime = IRC_wrong_abs_1221_prime/48
+
+    #probe_fehler
+    IRC_pureprobe_1221 = IRC_diff.loc[IRC_diff['primestimmuliresponse.corr']>0]
+    IRC_correct_abs_1221_probe = IRC_pureprobe_1221['probestimuliresponse.corr'].sum()
+    IRC_wrong_abs_1221_probe = IRC_correct_abs_1221_prime - IRC_correct_abs_1221_probe
+    IRC_errorrate_1221_probe = IRC_wrong_abs_1221_probe/IRC_correct_abs_1221_prime  
+
+    #prime_rt
+
+    IRC_RT_1221_prime = IRC_pureprobe_1221['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    IRC_correctprobe_1221 = IRC_pureprobe_1221.loc[IRC_pureprobe_1221['probestimuliresponse.corr']>0]
+
+    IRC_RT_1221_probe = IRC_correctprobe_1221['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    IRC_Attprime_1221 = 0
+    IRC_Ignprime_1221 = 0
+    IRC_Ignprobe_1221 = 0
+    IRC_neutral_1221 = 0
+    IRC_wrong_abs_1221_probe_trials = IRC_pureprobe_1221.loc[IRC_pureprobe_1221['probestimuliresponse.corr']== 0]
+    m = int(IRC_wrong_abs_1221_probe)
+    for i in range(1,m+1):
+        u = IRC_wrong_abs_1221_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = IRC_wrong_abs_1221_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = IRC_wrong_abs_1221_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = IRC_wrong_abs_1221_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = IRC_wrong_abs_1221_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             IRC_Attprime_1221 = IRC_Attprime_1221 + 1
+            elif s == r:
+             IRC_Ignprime_1221 = IRC_Ignprime_1221 + 1
+            elif s == t:
+             IRC_Ignprobe_1221 = IRC_Ignprobe_1221 + 1
+            else:
+             IRC_neutral_1221 = IRC_neutral_1221 + 1
+    #preprocess AR trials with contexts diff
+    #prime_fehler
+    AR_correct_abs_1221_prime = AR_diff['primestimmuliresponse.corr'].sum()
+    AR_wrong_abs_1221_prime = 48 - AR_correct_abs_1221_prime
+    AR_errorrate_1221_prime = AR_wrong_abs_1221_prime/48
+
+    #probe_fehler
+    AR_pureprobe_1221 = AR_diff.loc[AR_diff['primestimmuliresponse.corr']>0]
+    AR_correct_abs_1221_probe = AR_pureprobe_1221['probestimuliresponse.corr'].sum()
+    AR_wrong_abs_1221_probe = AR_correct_abs_1221_prime - AR_correct_abs_1221_probe
+    AR_errorrate_1221_probe = AR_wrong_abs_1221_probe/AR_correct_abs_1221_prime  
+
+    #prime_rt
+
+    AR_RT_1221_prime = AR_pureprobe_1221['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    AR_correctprobe_1221 = AR_pureprobe_1221.loc[AR_pureprobe_1221['probestimuliresponse.corr']>0]
+
+    AR_RT_1221_probe = AR_correctprobe_1221['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    AR_Attprime_1221 = 0
+    AR_Ignprime_1221 = 0
+    AR_Ignprobe_1221 = 0
+    AR_neutral_1221 = 0
+    AR_wrong_abs_1221_probe_trials = AR_pureprobe_1221.loc[AR_pureprobe_1221['probestimuliresponse.corr']== 0]
+    m = int(AR_wrong_abs_1221_probe)
+    for i in range(1,m+1):
+        u = AR_wrong_abs_1221_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = AR_wrong_abs_1221_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = AR_wrong_abs_1221_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = AR_wrong_abs_1221_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = AR_wrong_abs_1221_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             AR_Attprime_1221 = AR_Attprime_1221 + 1
+            elif s == r:
+             AR_Ignprime_1221 = AR_Ignprime_1221 + 1
+            elif s == t:
+             AR_Ignprobe_1221 = AR_Ignprobe_1221 + 1
+            else:
+             AR_neutral_1221 = AR_neutral_1221 + 1
+
+   #preprocess ARC trials with contexts diff
+    #prime_fehler
+    ARC_correct_abs_1221_prime = ARC_diff['primestimmuliresponse.corr'].sum()
+    ARC_wrong_abs_1221_prime = 48 - ARC_correct_abs_1221_prime
+    ARC_errorrate_1221_prime = ARC_wrong_abs_1221_prime/48
+
+    #probe_fehler
+    ARC_pureprobe_1221 = ARC_diff.loc[ARC_diff['primestimmuliresponse.corr']>0]
+    ARC_correct_abs_1221_probe = ARC_pureprobe_1221['probestimuliresponse.corr'].sum()
+    ARC_wrong_abs_1221_probe = ARC_correct_abs_1221_prime - ARC_correct_abs_1221_probe
+    ARC_errorrate_1221_probe = ARC_wrong_abs_1221_probe/ARC_correct_abs_1221_prime  
+
+    #prime_rt
+
+    ARC_RT_1221_prime = ARC_pureprobe_1221['primestimmuliresponse.rt'].mean()-0.828
+
+    #probe_rt
+    ARC_correctprobe_1221 = ARC_pureprobe_1221.loc[ARC_pureprobe_1221['probestimuliresponse.corr']>0]
+
+    ARC_RT_1221_probe = ARC_correctprobe_1221['probestimuliresponse.rt'].mean()-0.828
+
+    #specify errors
+    ARC_Attprime_1221 = 0
+    ARC_Ignprime_1221 = 0
+    ARC_Ignprobe_1221 = 0
+    ARC_neutral_1221 = 0
+    ARC_wrong_abs_1221_probe_trials = ARC_pureprobe_1221.loc[ARC_pureprobe_1221['probestimuliresponse.corr']== 0]
+    m = int(ARC_wrong_abs_1221_probe)
+    for i in range(1,m+1):
+        u = ARC_wrong_abs_1221_probe_trials['probewrongkey'][i-1:i]
+        u = np.array(u)
+        u = u.tolist()
+        if u == ['no']:
+            s = ARC_wrong_abs_1221_probe_trials['probestimuliresponse.keys'][i-1:i]
+            s = np.array(s)
+            s = s.tolist()
+            q = ARC_wrong_abs_1221_probe_trials['primestimmuliresponse.keys'][i-1:i]
+            q = np.array(q)
+            q = q.tolist()
+            r = ARC_wrong_abs_1221_probe_trials['primedis'][i-1:i]
+            r = np.array(r)
+            r = r.tolist()
+            t = ARC_wrong_abs_1221_probe_trials['probedis'][i-1:i]
+            t = np.array(t)
+            t = t.tolist()
+            if s == q:
+             ARC_Attprime_1221 = ARC_Attprime_1221 + 1
+            elif s == r:
+             ARC_Ignprime_1221 = ARC_Ignprime_1221 + 1
+            elif s == t:
+             ARC_Ignprobe_1221 = ARC_Ignprobe_1221 + 1
+            else:
+             ARC_neutral_1221 = ARC_neutral_1221 + 1
+    #save the results
+    result = result.append(pd.DataFrame({'filename':[f],'Group_set':[Group_set],'Basic_set':[Basic_set],'age':[age],'time':[time],'IR_correct_abs_1122_prime':[IR_correct_abs_1122_prime],'IR_wrong_abs_1122_prime':[IR_wrong_abs_1122_prime],'IR_errorrate_1122_prime':[IR_errorrate_1122_prime],'IR_RT_1122_prime':[IR_RT_1122_prime],'IR_correct_abs_1122_probe':[IR_correct_abs_1122_probe],'IR_wrong_abs_1122_probe':[IR_wrong_abs_1122_probe],'IR_errorrate_1122_probe':[IR_errorrate_1122_probe],'IR_RT_1122_probe':[IR_RT_1122_probe],'IR_Attprime_1122':[IR_Attprime_1122],'IR_Ignprime_1122':[IR_Ignprime_1122],'IR_Ignprobe_1122':[IR_Ignprobe_1122],'IR_neutral_1122':[IR_neutral_1122],'IRC_correct_abs_1122_prime':[IRC_correct_abs_1122_prime],'IRC_wrong_abs_1122_prime':[IRC_wrong_abs_1122_prime],'IRC_errorrate_1122_prime':[IRC_errorrate_1122_prime],'IRC_RT_1122_prime':[IRC_RT_1122_prime],'IRC_correct_abs_1122_probe':[IRC_correct_abs_1122_probe],'IRC_wrong_abs_1122_probe':[IRC_wrong_abs_1122_probe],'IRC_errorrate_1122_probe':[IRC_errorrate_1122_probe],'IRC_RT_1122_probe':[IRC_RT_1122_probe],'IRC_Attprime_1122':[IRC_Attprime_1122],'IRC_Ignprime_1122':[IRC_Ignprime_1122],'IRC_Ignprobe_1122':[IRC_Ignprobe_1122],'IRC_neutral_1122':[IRC_neutral_1122],'AR_correct_abs_1122_prime':[AR_correct_abs_1122_prime],'AR_wrong_abs_1122_prime':[AR_wrong_abs_1122_prime],'AR_errorrate_1122_prime':[AR_errorrate_1122_prime],'AR_RT_1122_prime':[AR_RT_1122_prime],'AR_correct_abs_1122_probe':[AR_correct_abs_1122_probe],'AR_wrong_abs_1122_probe':[AR_wrong_abs_1122_probe],'AR_errorrate_1122_probe':[AR_errorrate_1122_probe],'AR_RT_1122_probe':[AR_RT_1122_probe],'AR_Attprime_1122':[AR_Attprime_1122],'AR_Ignprime_1122':[AR_Ignprime_1122],'AR_Ignprobe_1122':[AR_Ignprobe_1122],'AR_neutral_1122':[AR_neutral_1122],'ARC_correct_abs_1122_prime':[ARC_correct_abs_1122_prime],'ARC_wrong_abs_1122_prime':[ARC_wrong_abs_1122_prime],'ARC_errorrate_1122_prime':[ARC_errorrate_1122_prime],'ARC_RT_1122_prime':[ARC_RT_1122_prime],'ARC_correct_abs_1122_probe':[ARC_correct_abs_1122_probe],'ARC_wrong_abs_1122_probe':[ARC_wrong_abs_1122_probe],'ARC_errorrate_1122_probe':[ARC_errorrate_1122_probe],'ARC_RT_1122_probe':[ARC_RT_1122_probe],'ARC_Attprime_1122':[ARC_Attprime_1122],'ARC_Ignprime_1122':[ARC_Ignprime_1122],'ARC_Ignprobe_1122':[ARC_Ignprobe_1122],'ARC_neutral_1122':[ARC_neutral_1122],'IR_correct_abs_1221_prime':[IR_correct_abs_1221_prime],'IR_wrong_abs_1221_prime':[IR_wrong_abs_1221_prime],'IR_errorrate_1221_prime':[IR_errorrate_1221_prime],'IR_RT_1221_prime':[IR_RT_1221_prime],'IR_correct_abs_1221_probe':[IR_correct_abs_1221_probe],'IR_wrong_abs_1221_probe':[IR_wrong_abs_1221_probe],'IR_errorrate_1221_probe':[IR_errorrate_1221_probe],'IR_RT_1221_probe':[IR_RT_1221_probe],'IR_Attprime_1221':[IR_Attprime_1221],'IR_Ignprime_1221':[IR_Ignprime_1221],'IR_Ignprobe_1221':[IR_Ignprobe_1221],'IR_neutral_1221':[IR_neutral_1221],'IRC_correct_abs_1221_prime':[IRC_correct_abs_1221_prime],'IRC_wrong_abs_1221_prime':[IRC_wrong_abs_1221_prime],'IRC_errorrate_1221_prime':[IRC_errorrate_1221_prime],'IRC_RT_1221_prime':[IRC_RT_1221_prime],'IRC_correct_abs_1221_probe':[IRC_correct_abs_1221_probe],'IRC_wrong_abs_1221_probe':[IRC_wrong_abs_1221_probe],'IRC_errorrate_1221_probe':[IRC_errorrate_1221_probe],'IRC_RT_1221_probe':[IRC_RT_1221_probe],'IRC_Attprime_1221':[IRC_Attprime_1221],'IRC_Ignprime_1221':[IRC_Ignprime_1221],'IRC_Ignprobe_1221':[IRC_Ignprobe_1221],'IRC_neutral_1221':[IRC_neutral_1221],'AR_correct_abs_1221_prime':[AR_correct_abs_1221_prime],'AR_wrong_abs_1221_prime':[AR_wrong_abs_1221_prime],'AR_errorrate_1221_prime':[AR_errorrate_1221_prime],'AR_RT_1221_prime':[AR_RT_1221_prime],'AR_correct_abs_1221_probe':[AR_correct_abs_1221_probe],'AR_wrong_abs_1221_probe':[AR_wrong_abs_1221_probe],'AR_errorrate_1221_probe':[AR_errorrate_1221_probe],'AR_RT_1221_probe':[AR_RT_1221_probe],'AR_Attprime_1221':[AR_Attprime_1221],'AR_Ignprime_1221':[AR_Ignprime_1221],'AR_Ignprobe_1221':[AR_Ignprobe_1221],'AR_neutral_1221':[AR_neutral_1221],'ARC_correct_abs_1221_prime':[ARC_correct_abs_1221_prime],'ARC_wrong_abs_1221_prime':[ARC_wrong_abs_1221_prime],'ARC_errorrate_1221_prime':[ARC_errorrate_1221_prime],'ARC_RT_1221_prime':[ARC_RT_1221_prime],'ARC_correct_abs_1221_probe':[ARC_correct_abs_1221_probe],'ARC_wrong_abs_1221_probe':[ARC_wrong_abs_1221_probe],'ARC_errorrate_1221_probe':[ARC_errorrate_1221_probe],'ARC_RT_1221_probe':[ARC_RT_1221_probe],'ARC_Attprime_1221':[ARC_Attprime_1221],'ARC_Ignprime_1221':[ARC_Ignprime_1221],'ARC_Ignprobe_1221':[ARC_Ignprobe_1221],'ARC_neutral_1221':[ARC_neutral_1221]}))
+
+#write into an csv
+result.to_csv('online_results.csv')
