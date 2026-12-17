@@ -1,0 +1,320 @@
+==== raw text
+#-------------------------------------------------------------------------------------------------------------
+### Attentional Refreshing x Covert Retrieval project
+#-------------------------------------------------------------------------------------------------------------
+# Loaiza, Oftinger, & Camos
+# this script wrangles the raw eprime data (E1, E2, E3, E6) files for later analysis in the next script
+# E4-E5 were collected with MATLAB and the data were wrangled during offline coding of the recall responses
+
+# ************************************************************************************************************
+# Setting up -------------------------------------------------------------------------------------------------
+# ************************************************************************************************************
+
+### packages -------------------------------------------------------------------------------------------------
+
+pkgs <- c("tidyverse", "rprime", "wrapr") 
+#install.packages(pkgs) # install packages if they are not already installed
+purrr::map(pkgs, library, character.only = TRUE)
+
+### working directories and functions ------------------------------------------------------------------------
+
+# parameters for the script
+compileData <- FALSE # read in the raw data (TRUE) or the processed data (FALSE)
+saveData    <- FALSE # save the data?
+
+# directories
+myDir  <- dirname(rstudioapi::getSourceEditorContext()$path) # set to local directory
+setwd(myDir)
+input    <- file.path(myDir, "/data/")
+
+# functions
+source("functions/readEprimeFiles.R")
+
+
+# ************************************************************************************************************
+# Data wrangling ---------------------------------------------------------------------------------------------
+# ************************************************************************************************************
+
+### E-prime, the devil's software (#neveragain) --------------------------------------------------------------
+
+if (compileData){
+  # eprime files 
+  files_E1 <- list.files(file.path(input, "E1"), pattern = "*.txt", full.names = TRUE)
+  files_E2 <- list.files(file.path(input, "E2"), pattern = "*.txt", full.names = TRUE)
+  files_E3 <- list.files(file.path(input, "E3"), pattern = "*.txt", full.names = TRUE)
+  files_E6 <- list.files(file.path(input, "E6"), pattern = "*.txt", full.names = TRUE)
+  
+  # read in the files -- this takes a while
+  data_E1 <- map_dfr(files_E1, readEprimeFiles)
+  data_E2 <- map_dfr(files_E2, readEprimeFiles)
+  data_E3 <- map_dfr(files_E3, readEprimeFiles)
+  data_E6 <- map_dfr(files_E6, readEprimeFiles)
+  
+  # wrangle one experiment at a time given that they're all a little different 
+  
+  # select the columns that we want for a tibble
+  data_E1 <- data_E1 %>%
+    select(Subject, Sex, Age, ResearcherID, # basic exp/ID info
+           Eprime.LevelName, Procedure, Running, Cycle,
+           num, pos, ptask1slide.ACC, ptask1slide.RT,
+           wordset1, words1, words2, words3, words4,
+           recallstate, Recall.RESP, Recall.RT,
+           FullString) %>%
+    # fill in the NAs with the ID info all the way down
+    fill(Subject, Sex, Age, ResearcherID, wordset1, .direction = "updown") %>%
+    # create new important variables
+    mutate(block = ifelse(str_detect(Running, "trial1"), Running, NA),
+           trial = ifelse(str_detect(Procedure, "wordproc") & str_detect(Eprime.LevelName, "trial1"), Cycle, NA)) %>%
+    # flag the practice trials for removal
+    mutate(trial = ifelse(str_detect(Running, "Prac|prac|listex|Header|ExpList"), 0, trial),
+           trial = ifelse(Procedure == "DR", -1, trial)) %>% # make sure we keep the delayed recall
+    fill(block, trial, .direction = "down") %>%
+    filter(trial != 0, Procedure != "ptask1", Procedure != "distracterproc1", Procedure != "recallproc",
+           Running != "loc3trials", Running != "loc6trials", Running != "par3trials", Running != "par6trials") %>%
+    # give more sensible names
+    rename(id = Subject, acc = ptask1slide.ACC, RT = ptask1slide.RT, sp = recallstate, digit = num,
+           wmRecall = Recall.RESP, wmRecallRT = Recall.RT, DFR = FullString, cond = block) %>%
+    # extract Exp and SP
+    mutate(exp = 1, sp = as.numeric(str_extract(sp, "\\d"))) %>%
+    select(-c(Cycle, Eprime.LevelName, Running)) %>%
+    # identify the IVs, blocks, etc.
+    mutate(cl = ifelse(cond == "loc3trial1" | cond == "loc6trial1", 1, 2),
+           ro = ifelse(cond == "loc3trial1" | cond == "PAR3trial1", 3, 6)) %>%
+    group_by(cl, ro) %>%
+    mutate(cb = cur_group_id()) 
+    
+  # create a variable that has the words, then remove unnecessary variables
+  data_E1$word <- NA
+  for (i in 1:nrow(data_E1)){
+    data_E1$word[i] <- data_E1[i, paste0("words", data_E1$wordset1[i])]
+  }
+  data_E1 <- data_E1 %>% 
+    select(-c(wordset1, words1, words2, words3, words4)) %>%
+    mutate(word = as.character(word))
+  
+  # checks
+  table(data_E1$id)
+  table(data_E1$cb)
+    
+  # arrange columns sensibly
+  data_E1 <- data_E1[, c("exp", "id", "Sex", "Age", "ResearcherID", "cb", "trial", "cl", "ro",
+                         "Procedure", "word", "digit", "pos", "acc", "RT", "sp", "wmRecall", "wmRecallRT", "DFR")]
+  
+  data_E1_ptask  <- data_E1 %>% filter(Procedure == "ptaskproc1") %>% select(exp, id, cb, trial, cl, ro, digit, pos, acc, RT)
+  data_E1_recall <- data_E1 %>% filter(Procedure != "ptaskproc1") %>% 
+    select(exp, id, cb, cl, ro, trial, sp, word, wmRecall, wmRecallRT, DFR) %>%
+    mutate_at(c("sp", "wmRecall", "wmRecallRT"), funs(lead), n = 4) %>%
+    mutate(sp = ifelse(!(is.na(DFR)), -1, sp),
+           word = ifelse(!(is.na(DFR)), -1, word),
+           wmRecall = ifelse(!(is.na(DFR)), -1, wmRecall),
+           wmRecallRT = ifelse(!(is.na(DFR)), -1, wmRecallRT)) %>%
+    drop_na(sp:wmRecallRT)
+  
+  if (saveData){
+    write_csv(data_E1, file = file.path(input, "E1/Exp1_rawData.csv"))
+    write_csv(data_E1_ptask, file = file.path(input, "E1/Exp1_ptask.csv"))
+    write_csv(data_E1_recall, file = file.path(input, "E1/Exp1_recall.csv"))
+  }
+  
+  # select the columns that we want for a tibble
+  data_E2 <- data_E2 %>%
+    select(Subject, Sex, Age, ResearcherID, # basic exp/ID info
+           Eprime.LevelName, Procedure, Running, Cycle,
+           Parity, ptask.ACC, ptask.RT,
+           wordset, words1, words2, words3, words4,
+           recallstate, Recall.RESP, Recall.RT,
+           FullString) %>%
+    # fill in the NAs with the ID info all the way down
+    fill(Subject, Sex, Age, ResearcherID, wordset, .direction = "updown") %>%
+    # create new important variables
+    mutate(block = ifelse(str_detect(Running, "trial1"), Running, NA),
+           trial = ifelse(str_detect(Procedure, "wordproc") & str_detect(Eprime.LevelName, "trial1"), Cycle, NA)) %>%
+    # flag the practice trials for removal
+    mutate(trial = ifelse(str_detect(Running, "Prac|prac|listex|Header|ExpList"), 0, trial),
+           trial = ifelse(Procedure == "DR", -1, trial)) %>% # make sure we keep the delayed recall
+    fill(block, trial, .direction = "down") %>%
+    filter(trial != 0, Procedure != "ptaskSL", Procedure != "ptaskFA", Procedure != "distracterproc1", Procedure != "recallproc", 
+           Running != "PAR3SLtrials", Running != "PAR6SLtrials", Running != "PAR3FAtrials", Running != "PAR6trials") %>%
+    # give more sensible names
+    rename(id = Subject, acc = ptask.ACC, RT = ptask.RT, sp = recallstate, digit = Parity,
+           wmRecall = Recall.RESP, wmRecallRT = Recall.RT, DFR = FullString, cond = block) %>%
+    # extract Exp and SP
+    mutate(exp = 2, sp = as.numeric(str_extract(sp, "\\d"))) %>%
+    select(-c(Cycle, Eprime.LevelName, Running)) %>%
+    # identify the IVs, blocks, etc.
+    mutate(cl = ifelse(cond == "PAR3SLtrial1" | cond == "PAR6SLtrial1", 1, 2),
+           ro = ifelse(cond == "PAR3SLtrial1" | cond == "PAR3FAtrial1", 3, 6)) %>%
+    group_by(cl, ro) %>%
+    mutate(cb = cur_group_id()) 
+  
+  # create a variable that has the words, then remove unnecessary variables
+  data_E2$word <- NA
+  for (i in 1:nrow(data_E2)){
+    data_E2$word[i] <- data_E2[i, paste0("words", data_E2$wordset[i])]
+  }
+  data_E2 <- data_E2 %>% 
+    select(-c(wordset, words1, words2, words3, words4)) %>%
+    mutate(word = as.character(word))
+  
+  # checks
+  table(data_E2$id)
+  table(data_E2$cb)
+  
+  # arrange columns sensibly
+  data_E2 <- data_E2[, c("exp", "id", "Sex", "Age", "ResearcherID", "cb", "trial", "cl", "ro",
+                         "Procedure", "word", "digit", "acc", "RT", "sp", "wmRecall", "wmRecallRT", "DFR")]
+  
+  data_E2_ptask  <- data_E2 %>% filter(Procedure == "ptaskproc") %>% select(exp, id, cb, trial, cl, ro, digit, acc, RT)
+  data_E2_recall <- data_E2 %>% filter(Procedure != "ptaskproc") %>% 
+    select(exp, id, cb, cl, ro, trial, sp, word, wmRecall, wmRecallRT, DFR) %>%
+    mutate_at(c("sp", "wmRecall", "wmRecallRT"), funs(lead), n = 4) %>%
+    mutate(sp = ifelse(!(is.na(DFR)), -1, sp),
+           word = ifelse(!(is.na(DFR)), -1, word),
+           wmRecall = ifelse(!(is.na(DFR)), -1, wmRecall),
+           wmRecallRT = ifelse(!(is.na(DFR)), -1, wmRecallRT)) %>%
+    drop_na(sp:wmRecallRT)
+  
+  if (saveData){
+    write_csv(data_E2, file = file.path(input, "E2/Exp2_rawData.csv"))
+    write_csv(data_E2_ptask, file = file.path(input, "E2/Exp2_ptask.csv"))
+    write_csv(data_E2_recall, file = file.path(input, "E2/Exp2_recall.csv"))
+  }
+  
+  # select the columns that we want for a tibble
+  data_E3 <- data_E3 %>%
+    select(Subject, Sex, Age, ResearcherID, # basic exp/ID info
+           Eprime.LevelName, Procedure, Running, Cycle,
+           num, ptask.ACC, ptask.RT,
+           wordset, words1, words2, words3, words4,
+           recallstate, Recall.RESP, Recall.RT,
+           FullString) %>%
+    # fill in the NAs with the ID info all the way down
+    fill(Subject, Sex, Age, ResearcherID, wordset, .direction = "updown") %>%
+    # create new important variables
+    mutate(block = ifelse(str_detect(Running, "trial1"), Running, NA),
+           trial = ifelse(str_detect(Procedure, "wordproc") & str_detect(Eprime.LevelName, "trial1"), Cycle, NA)) %>%
+    # flag the practice trials for removal
+    mutate(trial = ifelse(str_detect(Running, "Prac|prac|listex|Header|ExpList"), 0, trial),
+           trial = ifelse(Procedure == "DR", -1, trial)) %>% # make sure we keep the delayed recall
+    fill(block, trial, .direction = "down") %>%
+    filter(trial != 0, Procedure != "ptaskSL", Procedure != "ptask1", Procedure != "distracterproc1", Procedure != "recallproc", 
+           Running != "SRT3trials", Running != "SRT6trials", Running != "PAR3trials", Running != "PAR6trials") %>%
+    # give more sensible names
+    rename(id = Subject, acc = ptask.ACC, RT = ptask.RT, sp = recallstate, digit = num,
+           wmRecall = Recall.RESP, wmRecallRT = Recall.RT, DFR = FullString, cond = block) %>%
+    # extract Exp and SP
+    mutate(exp = 3, sp = as.numeric(str_extract(sp, "\\d"))) %>%
+    select(-c(Cycle, Eprime.LevelName, Running)) %>%
+    # identify the IVs, CBs, etc.
+    mutate(cl = ifelse(cond == "SRT3trial1" | cond == "SRT6trial1", 1, 2),
+           ro = ifelse(cond == "SRT3trial1" | cond == "PAR3trial1", 3, 6)) %>%
+    group_by(cl, ro) %>%
+    mutate(cb = cur_group_id()) 
+  
+  # create a variable that has the words, then remove unnecessary variables
+  data_E3$word <- NA
+  for (i in 1:nrow(data_E3)){
+    data_E3$word[i] <- data_E3[i, paste0("words", data_E3$wordset[i])]
+  }
+  data_E3 <- data_E3 %>% 
+    select(-c(wordset, words1, words2, words3, words4)) %>%
+    mutate(word = as.character(word))
+  
+  # checks
+  table(data_E3$id)
+  table(data_E3$cb)
+  
+  # arrange columns sensibly
+  data_E3 <- data_E3[, c("exp", "id", "Sex", "Age", "ResearcherID", "cb", "trial", "cl", "ro",
+                         "Procedure", "word", "digit", "acc", "RT", "sp", "wmRecall", "wmRecallRT", "DFR")]
+  
+  data_E3_ptask  <- data_E3 %>% filter(Procedure == "ptaskproc") %>% select(exp, id, cb, trial, cl, ro, digit, acc, RT)
+  data_E3_recall <- data_E3 %>% filter(Procedure != "ptaskproc") %>% 
+    select(exp, id, cb, cl, ro, trial, sp, word, wmRecall, wmRecallRT, DFR) %>%
+    mutate_at(c("sp", "wmRecall", "wmRecallRT"), funs(lead), n = 4) %>%
+    mutate(sp = ifelse(!(is.na(DFR)), -1, sp),
+           word = ifelse(!(is.na(DFR)), -1, word),
+           wmRecall = ifelse(!(is.na(DFR)), -1, wmRecall),
+           wmRecallRT = ifelse(!(is.na(DFR)), -1, wmRecallRT)) %>%
+    drop_na(sp:wmRecallRT)
+  
+  if (saveData){
+    write_csv(data_E3, file = file.path(input, "E3/Exp3_rawData.csv"))
+    write_csv(data_E3_ptask, file = file.path(input, "E3/Exp3_ptask.csv"))
+    write_csv(data_E3_recall, file = file.path(input, "E3/Exp3_recall.csv"))
+  }
+  
+  # select the columns that we want for a tibble
+  data_E6 <- data_E6 %>%
+    select(Subject, Sex, Age, ResearcherID, # basic exp/ID info
+           Eprime.LevelName, Procedure, Running, Cycle,
+           num, ptask.ACC, ptask.RT,
+           wordset2, words1, words2, words3,
+           recallstate, Recall.RESP, Recall.RT,
+           FullString) %>%
+    # fill in the NAs with the ID info all the way down
+    fill(Subject, Sex, Age, ResearcherID, wordset2, .direction = "updown") %>%
+    # create new important variables
+    mutate(block = ifelse(str_detect(Running, "trial1"), Running, NA),
+           trial = ifelse(str_detect(Procedure, "wordproc") & str_detect(Eprime.LevelName, "trial1"), Cycle, NA)) %>%
+    # flag the practice trials for removal
+    mutate(trial = ifelse(str_detect(Running, "Prac|prac|listex|Header|ExpList"), 0, trial),
+           trial = ifelse(Procedure == "DR", -1, trial)) %>% # make sure we keep the delayed recall
+    fill(block, trial, .direction = "down") %>%
+    filter(trial != 0, Procedure != "ptaskB", Procedure != "ptaskAC", Procedure != "distracterproc1", Procedure != "recallproc", 
+           Running != "condAtrials", Running != "condBtrials", Running != "condCtrials") %>%
+    # give more sensible names
+    rename(id = Subject, acc = ptask.ACC, RT = ptask.RT, sp = recallstate, digit = num,
+           wmRecall = Recall.RESP, wmRecallRT = Recall.RT, DFR = FullString, cond = block) %>%
+    # extract Exp and SP
+    mutate(exp = 6, sp = as.numeric(str_extract(sp, "\\d"))) %>%
+    select(-c(Cycle, Eprime.LevelName, Running)) %>%
+    # identify the IVs, CBs, etc.
+    mutate(cl = ifelse(cond == "condBtrial1", 1, 2),
+           ro = ifelse(cond == "condAtrial1" | cond == "condBtrial1", 3, 6),
+           ft = ifelse(cond == "condAtrial1", 1, 2)) %>%
+    group_by(cl, ft) %>%
+    mutate(cb = cur_group_id()) 
+  
+  # create a variable that has the words, then remove unnecessary variables
+  data_E6$word <- NA
+  for (i in 1:nrow(data_E6)){
+    data_E6$word[i] <- data_E6[i, paste0("words", data_E6$wordset2[i])]
+  }
+  data_E6 <- data_E6 %>% 
+    select(-c(wordset2, words1, words2, words3)) %>%
+    mutate(word = as.character(word))
+  
+  # checks
+  table(data_E6$id)
+  table(data_E6$cb)
+  
+  # arrange columns sensibly
+  data_E6 <- data_E6[, c("exp", "id", "Sex", "Age", "ResearcherID", "cb", "trial", "cl", "ro", "ft",
+                         "Procedure", "word", "digit", "acc", "RT", "sp", "wmRecall", "wmRecallRT", "DFR")]
+  
+  data_E6_ptask  <- data_E6 %>% filter(Procedure == "ptaskproc") %>% select(exp, id, cb, trial, cl, ro, ft, digit, acc, RT)
+  data_E6_recall <- data_E6 %>% filter(Procedure != "ptaskproc") %>% 
+    select(exp, id, cb, cl, ro, ft, trial, sp, word, wmRecall, wmRecallRT, DFR) %>%
+    mutate_at(c("sp", "wmRecall", "wmRecallRT"), funs(lead), n = 4) %>%
+    mutate(sp = ifelse(!(is.na(DFR)), -1, sp),
+           word = ifelse(!(is.na(DFR)), -1, word),
+           wmRecall = ifelse(!(is.na(DFR)), -1, wmRecall),
+           wmRecallRT = ifelse(!(is.na(DFR)), -1, wmRecallRT)) %>%
+    drop_na(sp:wmRecallRT)
+  
+  if (saveData){
+    write_csv(data_E6, file = file.path(input, "E6/Exp6_rawData.csv"))
+    write_csv(data_E6_ptask, file = file.path(input, "E6/Exp6_ptask.csv"))
+    write_csv(data_E6_recall, file = file.path(input, "E6/Exp6_recall.csv"))
+  }
+  
+} else {
+  
+  # processed raw data
+  data_E1 <- read_csv(file.path(input, "E1/Exp1_rawData.csv"))
+  data_E2 <- read_csv(file.path(input, "E2/Exp2_rawData.csv"))
+  data_E3 <- read_csv(file.path(input, "E3/Exp3_rawData.csv"))
+  data_E6 <- read_csv(file.path(input, "E6/Exp6_rawData.csv"))
+  
+}
