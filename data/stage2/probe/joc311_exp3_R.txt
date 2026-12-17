@@ -1,0 +1,88 @@
+==== raw text
+# Experiment 3 in Oberauer & Bartsch, "When does episodic memory contribute to performance in tests of working memory?"
+# February 2023
+
+rm(list=ls())
+graphics.off()
+
+library(brms)
+
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))  # sets the directory of location of this script as the current directory
+
+WordData <- read.table("PI.SerialRecall.Exp3.SerialRecall.txt", header=T)
+WordData$trialIndex <- WordData$trialIndex + 1   # trialIndex starts from 0 -> needs to be incremented to run from 1 to 4
+SpatData <- read.table("PI.SerialRecall.Exp3.SpatialReprod.txt", header=T)
+SpatData$trialIndex <- SpatData$trialIndex + 1   # trialIndex starts from 0 -> needs to be incremented to run from 1 to 4
+
+WordData$nCorrect <- WordData$correct
+WordData$nTest <- 1  # default, just to create the variable
+WordData$ztrialIndex <- (WordData$trialIndex - 2.5)/sd(WordData$trialIndex) # z-transformed linear contrast
+WordData$zSerpos <- NA
+for (ttype in 1:2) WordData$zSerpos <- (WordData$SerialPositionTested - mean(WordData$SerialPositionTested) )/sd(WordData$SerialPositionTested)
+# z-standardize 
+
+aggDatWord <- aggregate(cbind(nCorrect, nTest) ~ ID + ztrialIndex + zSerpos, data=WordData, FUN=sum) 
+
+SpatData <- subset(SpatData, !is.na(SpatData$MeanDistance))
+SpatData$ztrialIndex <- (SpatData$trialIndex - 2.5)/sd(SpatData$trialIndex) # z-transformed linear contrast
+SpatData$zerror <- (SpatData$MeanDistance - mean(SpatData$MeanDistance))/sd(SpatData$MeanDistance)
+
+####### Prepare BRMS ################################################
+
+options (mc.cores=parallel::detectCores()) # Run on multiple cores
+nIter <- 20000
+nChains <- 8
+
+### Set the default priors: 
+fixefPrior <- set_prior("cauchy(0,0.5)", class="b")  
+ranefPrior <- set_prior("gamma(1,0.01)", class="sd")  
+# moderately uninformative prior on standard deviation of random effects
+
+############ Full model ################################################
+
+Mfull.word <-  brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos + ztrialIndex:zSerpos +
+                (1 + ztrialIndex + zSerpos || ID),
+              data = aggDatWord, prior = c(fixefPrior, ranefPrior),
+              family=binomial(link="logit"),control=list(adapt_delta=0.95),
+              iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoPI.word <-  brm(nCorrect|trials(nTest) ~  zSerpos + ztrialIndex:zSerpos + 
+                     (1 + ztrialIndex + zSerpos || ID),
+                   data = aggDatWord, prior = c(fixefPrior, ranefPrior),
+                   family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+
+Mfull.spat <-  brm(zerror ~  ztrialIndex + 
+                     (1 + ztrialIndex || ID),
+                   data = SpatData, prior = c(fixefPrior, ranefPrior),
+                   control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+
+MnoPI.spat <-  brm(zerror ~  1 + 
+                     (1 + ztrialIndex || ID),
+                   data = SpatData, prior = c(ranefPrior),
+                   control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+
+BF.PI.word <- bayes_factor(Mfull.word, MnoPI.word)  # 0.06
+BF.PI.spat <- bayes_factor(Mfull.spat, MnoPI.spat)  # 19.1
+
+# Test individual differences (random slopes) of PI effect for list recall
+
+MnoRSPI.word <- brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos +
+                        ztrialIndex:zSerpos + 
+                        (1 + zSerpos || ID),
+                      data = aggDatWord, prior = c(fixefPrior, ranefPrior),
+                      family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.RSPI.word <- bayes_factor(Mfull.word, MnoRSPI.word)  # 78733
+
+posts <- posterior_summary(Mfull.word, pars="ztrialIndex")
+PI.effects <- as.data.frame(posts[paste0("r_ID[", unique(aggDatWord$ID), ",ztrialIndex]"), ] + posts["b_ztrialIndex", "Estimate"])
+PI.effects <- PI.effects[order(PI.effects$Estimate), ]
+save(PI.effects, file="PI.indivEffects.Exp3.RData")
+
