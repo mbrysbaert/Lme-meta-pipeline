@@ -1,0 +1,24 @@
+{
+  "id": "joc227_e1_rt",
+  "cache_key": "528076bb2b0ec9142e77af077f0d6bf31fbbabdb58e8970171dcf5efcf6f749f",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 09:03",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d2eedc547c3d5baa4a3b7806573cdfee13c6fc99a05398e6a799ed26ce2b9630",
+  "status": "error",
+  "error": "factor Saliency: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 29120,
+    "columns": ["", "ResponseType", "RT_io", "CorrectAnswer", "Distance", "Distance_type", "Condition", "ACC_trials", "Validity", "Saliency", "SalD", "NSalD", "Target", "RT_Trials", "participant", "val", "sal"],
+    "rows_after_filter": 29120,
+    "dv_values": ["775.020000059158", "695.130000007339", "688.745000050403", "514.860000112094", "656.284999917261", "505.119999987073"],
+    "dv_missing": 1867,
+    "rows_after_exclusions": 27022
+  }
+}
