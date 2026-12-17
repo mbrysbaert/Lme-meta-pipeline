@@ -73,7 +73,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.210 (2022) | E7-unusable | raw Presentation logs (146) and EyeLink .asc files only (as joc.414) |
 | joc.226 (2022) | E6-aggregated | figshare xlsx: one row per participant (test scores, ISV summaries) |
 | joc.230 (2022) | E6-aggregated | WSU repository (doi 10.7273/000001465): E-DataAid means by subject x session x condition |
-| joc.234 (2022) | E7-unusable | data only in one 698 MB zip (as joc.436) |
+| joc.234 (2022) | E7-unusable | 698 MB zip checked (17 Dec): ExperimentalData.csv has per-trial conditions and event times only; the focal kinematic indices (digit separation, object roll) must be computed from raw marker trajectories (MotionData.csv), as joc.225 |
 | joc.189 (2022) | E6-aggregated | OSF Data_JoCognition.csv: mean RT per participant and condition (C, NC); the GitHub link (robotology/speech) is the robot's speech software, not data |
 | joc.216 (2022) | E6-aggregated | data only inside JASP files: 64 rows x 18 columns, one per subject (scores per list/test) |
 | joc.236 (2022) | E7-unusable | raw EyeLink .asc files only for the attention-bias task (as joc.210); other tables per participant |
