@@ -11,7 +11,7 @@ on:
         description: Download address, or osf:<guid>:<path> (e.g. osf:u9368:/Data/E3.zip) to look the file up
         required: true
       member:
-        description: Regular expression for the zip member(s) to describe (empty = the file itself)
+        description: Regular expression for the zip member(s) to describe (empty = the file itself; raw = print the file as plain text)
         default: ""
       name:
         description: Name of the output file (e.g. joc464_e3_rds)
@@ -35,7 +35,7 @@ jobs:
         with:
           use-public-rspm: true
       - run: sudo apt-get install -y -q pandoc poppler-utils >/dev/null
-      - run: Rscript -e 'install.packages(c("readxl","haven"))'
+      - run: Rscript -e 'install.packages(c("readxl","haven","lme4"))'
       - name: Probe
         env:
           URL: ${{ inputs.url }}
@@ -61,7 +61,12 @@ jobs:
             echo "resolved to $URL"
           fi
           curl -sL --retry 2 --max-time 300 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" -o probe_tmp/file "$URL"
-          timeout 600 Rscript scripts/probe.R probe_tmp/file "$MEMBER" > "data/stage2/probe/$NAME.txt" 2>&1 || true
+          if [ "$MEMBER" = "raw" ]; then
+            # plain text as downloaded (R/Python scripts, codebooks)
+            { echo "==== raw text"; iconv -f utf-8 -t utf-8 -c probe_tmp/file; } > "data/stage2/probe/$NAME.txt"
+          else
+            timeout 600 Rscript scripts/probe.R probe_tmp/file "$MEMBER" > "data/stage2/probe/$NAME.txt" 2>&1 || true
+          fi
           head -c 60000 "data/stage2/probe/$NAME.txt" > tmp && mv tmp "data/stage2/probe/$NAME.txt"
       - name: Commit
         run: |
