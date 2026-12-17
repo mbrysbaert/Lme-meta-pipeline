@@ -392,6 +392,16 @@ offline files in one zip; conditions must be rebuilt following the authors'
 dataPreprocessing_online.py (distractor keys from stimulus names); the
 result xlsx files are participant-level.
 
+JoC 2023 remaining (triage from inventories, 17 Dec; to confirm per paper):
+- likely trial-level: joc.306 (70k rows), 311 (4 tables), 322 (25k rows),
+  255 (22k rows x 365 cols, wide), 271 (TouchScope, 45k rows), 284 (62k
+  rows), 275 (93 files of 2-2.6k rows), 282, 317 (93-column tables), 264.
+- repository not listed: joc.318 (Mendeley Data), 314 (GitHub dcp-lab org:
+  find the paper's own repo).
+- likely aggregated or not categorical: joc.307 (460 rows), 254 (norms,
+  100 rows), 321, 266, 309 (490 rows), 323, 324, 316, 256, 250.
+- then joc.259 (low priority, trial-level re-operationalisation) and joc.215.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
