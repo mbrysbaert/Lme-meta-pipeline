@@ -394,6 +394,33 @@ Checked record by record on psycharchives.org:
   them through the form: joc.432 (16034), joc.438 (14467). Their bitstream
   links are NOT to be used without the user's request.
 
+Checks of the first 2023 batch (17 Dec, 30 analyses, all ok):
+- joc.257: Exp 1 RT Set-Size x Updating r = -.27, p = 5e-9 (paper F = 64.09,
+  p < .001) and update-switch cost p = 4e-13: match. Exp 2 RT updating benefit
+  p = .01 (paper .023), switch cost p = 6e-8: match; accuracy updating benefit
+  glmer p = .001 (paper .001): match. Exp 3 RT updating p = .026, switch
+  p = 4e-9 (paper both < .001): match. Exp 3 accuracy updating p = .011 /
+  glmer .002 vs paper p = .157: mismatch (significant here). Exp 3 lag-2
+  Updating x Lag2 (the paper's novel finding) p = .26 vs paper p = .005:
+  MISMATCH. Likely reasons: we keep all 32 participants (paper: 20, 12 below
+  80% accuracy dropped) and sequences with incorrect final recall (authors'
+  script keeps only recall_ACC == 1). Not corrected (standard exclusions).
+- joc.263: Exp 1 other-race effect on trial-level recall p = .0004 (paper
+  BF10 = 2.8e3), no load effect, no interaction: match. Exp 2 ORE p = 4e-6
+  (BF10 = 991): match. Exp 2 parity RTs: no face effect (match), load effect
+  p = .014 vs paper BFexcl = 5.0: mismatch.
+- joc.273: arithmetic accuracy and RT n.s. (paper: evidence against): match;
+  reading accuracy music effect p = 2e-5 (substantial evidence): match;
+  reading RT n.s.: match; visual recall error p = .0016 (strong evidence):
+  match.
+- joc.245: Exp 1 no load effect (match); Exp 2-3 load effect on overall
+  delayed recall p = .002 / .003 (match), conditionalised p = .04 / .13
+  (paper: ambiguous): match. Exp 4: load on overall recall p = .048 (paper: no
+  substantial effect) and # distractors on conditionalised recall p = .31
+  (paper: substantial effect): two mismatches. Exp 1 conditionalised
+  # distractors p = .046 (paper: ambiguous or null). Exp 5-6: no load or
+  free-time effects: match.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
