@@ -35,7 +35,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
 | joc.408 E1 | E7-unusable | between-group design, answer-option columns of the seven problems undocumented |
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
-| joc.422, 432, 438 | E5-request-form | PsychArchives: each file only through a download-request form (intended use emailed to the contributor); not automated, not requested (user decision 14 Dec) |
+| joc.432, 438 | E5-request-form | PsychArchives Sharing Level 1 (Scientific Use Licence): download through the archive's request form; not requested (user decision 14 Dec). Checked file by file 17 Dec |
 | joc.22 (2018) | E9-not-categorical | focal analysis is a stepwise regression on continuous magnitude ratios |
 | joc.35 (2018) | E9-not-categorical | focal moderator is depressive symptoms as a continuous score (task x CES-D) |
 | joc.7 (2018) | E6-aggregated | only error counts per participant and condition (ID.xlsx) |
@@ -68,7 +68,6 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.173 (2021) | E3-repeated | the focal choice (own observation vs crowd) is one decision per participant |
 | joc.209 (2022) | E9-not-categorical | focal predictors are bigram-frequency measures (ABF, minBF; continuous) |
 | joc.222 (2022) | E9-not-categorical | serial dependence: bias as a function of the orientation difference (continuous, DoG fits) |
-| joc.215, 217, 220, 233 (2022) | E5-request-form | PsychArchives (as joc.422, 432, 438) |
 | joc.206 (2022) | E5-not-shared | SowiDataNet\|datorium (GESIS): download requires a GESIS registration and login (as UK Data Service, joc.141) |
 | joc.204, 224, 243 (2022) | E5-not-shared | OSF project private (API 401); joc.224's second link (a6yuw) is the preregistration, no files |
 | joc.210 (2022) | E7-unusable | raw Presentation logs (146) and EyeLink .asc files only (as joc.414) |
@@ -363,6 +362,35 @@ Specs next, once the factor codes are probed. The latency models are afex
 mixed objects (x$full_model, needs lmerTest); runner and probe handle both.
 Probe workflow: member = raw prints a file as plain text (R scripts); lme4
 installed.
+
+### PsychArchives re-checked (17 Dec, user)
+The 14 Dec E5-request-form code was applied to all PsychArchives papers, but it
+holds only for files at Sharing Level 1 (Scientific Use). Files at Level 0/0+
+(Public Use, CC-BY/CC-BY-SA) download directly from the record's Download
+button (pada.psycharchives.org/bitstream/<id>; works from GitHub Actions).
+Checked record by record on psycharchives.org:
+- Public, to be specified (direct links):
+  - joc.215 (psycharchives.5605): Context_variability.zip
+    https://pada.psycharchives.org/bitstream/78970ddc-7083-4887-b11c-9fe4efccf233
+  - joc.217 (5364): Data-Experiment1_Raw.csv cc813aec-6ffc-4586-b9f8-144b4b9ab64a;
+    Data-Experiment2_Raw.csv 503030d2-533e-4cd0-96d2-fb01903dad0c; analysis files
+    7918d6e0-bcb4-46f3-ba14-d6e94fa30850, 10674ed8-247c-4688-8958-9c1349cb1fff;
+    Codebook.txt 24c928e0-9dd7-48ce-a172-6e23982ca3af
+  - joc.220 (5240): B5_rwth.csv 7c9c92b7-9858-40ab-9abf-ccef517e9a54 and B5_Pro.csv
+    0c6cc261-e134-421c-8d12-4ccb501ce1c1 (Exp 1); FU1_Pro+Extern.csv
+    7dcbeddf-4987-4c60-ac42-0ecac12a319c (Exp 2); codebook.pdf
+    c2c05527-1f91-4c6f-b700-0a5e1ba9adfd
+  - joc.233 (5356): Exp1 raw 502c868a-797b-47a9-aced-cfccd5f4beed; Exp2 raw
+    e1f6e30a-963d-448f-b7f4-d49baffa09bb; analysis files
+    ff62bc9b-0232-445b-8e7c-0fb95bef839a, 6c214d9f-4242-402a-ad29-fccf17b6800d;
+    Codebook.txt 55259143-e14c-457e-9917-dac9db779ceb
+  - joc.422 (15927): Experiment1_RawData.csv b95eb9fc-c72a-48d6-a444-5bb45d52413e;
+    Experiment2_RawData.csv 6322d3f3-adbe-4a6d-9c3b-ce3b1cbf0f82; ReadMe.txt
+    527c8388-4fac-48a8-9a7b-e4f9e912c871 (15928 = code record)
+  (all ids: https://pada.psycharchives.org/bitstream/<id>)
+- Level 1 (Scientific Use), stay E5-request-form unless the user requests
+  them through the form: joc.432 (16034), joc.438 (14467). Their bitstream
+  links are NOT to be used without the user's request.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
