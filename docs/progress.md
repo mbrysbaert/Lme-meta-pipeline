@@ -424,6 +424,21 @@ joc.322 (2023): 8 specs (Exp 1-2 x words: Distortion x Frequency / nonwords:
 Distortion x RT, accuracy). The two data files swap the column names
 condition/format; Exp 2 RT in seconds.
 
+Next 2023 steps (17 Dec, late):
+- joc.271 deferred: Procedure (active vs passive touch, between participants;
+  column Experiment 1/2, mapping not stated in paper or appendix) x Trial type
+  (same/different, IT1 == IT2) on accuracy and RT (s), authors' DataClean12.RData.
+  Map the Experiment code by group size (active N = 91, passive N = 86), never
+  by the direction of the results.
+- joc.284: one trial-level table (651 participants); focal 3-way Required
+  response x Effect prime x Instructed response and the 4-way with the 3
+  between-subject instruction conditions (preregistered, osf.io/qfmc6). Probe
+  Codebook.xlsx for the column meanings first.
+- joc.275: 93 per-participant xlsx files (data.files stacking; check that the
+  participant id comes from the file name).
+- RT route (-1000/RT) reruns are queued behind the long run 50141226920
+  (joc.246 Exp 1 fits); check that 'route: lmer -1000/RT' rows appear.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
