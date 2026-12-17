@@ -295,6 +295,19 @@ validity effect reversed, p = 4e-5). Flag: the RT reversal in both
 experiments suggests the Validity label may not mean the same in RT; left as is.
 joc.235: Exp 1 variable-FP effect reversed (short FP faster, p = 9e-19) while
 Exp 4 (same FPs) shows the usual direction; flag.
+joc.229 (17 Dec run): RT Certainty p = 1e-11, Value p = 4e-9 (paper 1e-10,
+1e-16): match; Certainty x Value p = .008 here vs p = .08 in the paper
+(direction-only; the paper's RT trimming differs). Accuracy shows the inverse
+pattern, as in the paper; both accuracy models fell back to random intercepts
+only (fallback step 3), hence the extreme p values (1e-25, 1e-98).
+joc.244 E1 respecified (17 Dec): the first specs crossed N-2 response x N-2
+stimulus transition (the supplement's N-2 contrast, 2 x 2 x 2); the paper's
+focal design is the N-X contrast, Task Transition x Episodic Match (full /
+task-relevant / mismatch), rebuilt from episodic_match_of_response and
+_of_stimulus. The run of the old specs was cancelled before any result.
+joc.244 re-analysis (Schuch & Konrad 2017 + Schuch 2016 young adults, N = 56):
+two .sav files pooled by prepare.R (aux set2); 2 x 2 N-X contrast, lag > 2
+face repetitions removed (as in the paper). Specs joc244_re_rt / _acc.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).

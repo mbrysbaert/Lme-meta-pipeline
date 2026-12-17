@@ -1,6 +1,8 @@
-# Task switching with three face-judgement tasks: N-2 task repetitions (ABA)
-# vs N-2 switches (CBA), crossed with N-2 response and stimulus repetition
-# (episodic interference account). Experiment 1.
+# Task switching with three face-judgement tasks (age, gender, expression),
+# pre-registered. Focal design (N-X contrast): N-2 Task Transition (ABA vs CBA)
+# x Episodic Match with the last episode of the same task (full match:
+# response and face repeat; match of task-relevant features: response repeats,
+# face differs; mismatch: neither). Experiment 1, N = 40.
 id: joc244_e1_rt
 paper:
   doi: 10.5334/joc.244
@@ -12,10 +14,9 @@ data:
   url: https://osf.io/download/hk473/
   derive:
     - {name: sequence, expr: "c('ABA', 'CBA')[match(tasksequence, c(1, 2))]"}
-    - {name: resptrans, expr: "c('rep', 'sw')[match(N2_response_transition, c(1, 2))]"}
-    - {name: stimtrans, expr: "c('rep', 'sw')[match(N2_stimulus_transition, c(1, 2))]"}
+    - {name: episodic, expr: "ifelse(episodic_match_of_response == 1 & episodic_match_of_stimulus == 1, 'full', ifelse(episodic_match_of_response == 1 & episodic_match_of_stimulus == 2, 'relevant', ifelse(episodic_match_of_response == 2 & episodic_match_of_stimulus == 2, 'mismatch', NA)))"}
     - {name: correct, expr: "as.integer(error == 0)"}
-  filter: "!is.na(sequence) & !is.na(resptrans) & !is.na(stimtrans) & programming_error == 0"
+  filter: "!is.na(sequence) & !is.na(episodic) & programming_error == 0"
 columns:
   participant: Subject
   item: face
@@ -24,20 +25,19 @@ columns:
 dv_type: rt
 rt_unit: ms
 factors:
-  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 3 levels
   - {name: Sequence, column: sequence, levels: [CBA, ABA]}
-  - {name: ResponseN2, column: resptrans, levels: [rep, sw]}
-  - {name: StimulusN2, column: stimtrans, levels: [rep, sw]}
+  - {name: Episodic, column: episodic, levels: [full, relevant, mismatch]}
 covariates: []
 focal:
-  - {term: Sequence, type: main, predicted: "N-2 repetition cost (ABA worse than CBA)", family: N-2 task repetition cost, variant: method}
-  - {term: 'Sequence:ResponseN2', type: interaction, predicted: "N-2 repetition cost depends on N-2 response repetition (episodic interference)"}
-  - {term: 'Sequence:StimulusN2', type: interaction, predicted: "N-2 repetition cost depends on N-2 stimulus repetition (episodic interference)"}
+  - {term: Sequence, type: main, predicted: "N-2 task repetition cost (ABA worse than CBA)", family: N-2 task repetition cost, variant: method}
+  - {term: Episodic, type: main, predicted: "performance worse with more mismatching features between the current and the last episode of the same task", family: episodic retrieval (feature binding) effect, variant: method}
+  - {term: 'Sequence:Episodic', type: interaction, predicted: "pre-registered: N-2 repetition cost smaller for full episodic matches (and smaller for relevant matches than for mismatches)"}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
-authors_exclusions: see paper
+authors_exclusions: "first two trials per block, two trials after an error, RT > 3 SD from the participant's mean; programming-error trials and the trial after them"
 reported:
-  model: rmANOVA
-  statistic: see paper
+  model: rmANOVA 2 x 3 (N-X contrast)
+  statistic: "RT: Transition F(1,39) = 26.73, p < .001; Episodic F(2,78) = 18.60, p < .001; interaction F(2,78) = 2.15, p = .14"
   p: null
   n: 40
-notes: "SPSS value labels mapped by hand from a probe (tasksequence 1 = ABA, 2 = CBA; transitions 1 = repetition, 2 = switch). The two reanalysed 2021 data sets are not included yet."
+notes: "SPSS value labels mapped by hand from a probe (data/stage2/probe/joc244_e1.txt): tasksequence 1 = ABA, 2 = CBA; episodic_match_of_response / _of_stimulus 1 = match, 2 = mismatch (response mismatch with face match cannot occur). The N-2 contrast of the supplement (N-2 response/stimulus transition) is not analysed. Paper's trials after programming errors not removed here."

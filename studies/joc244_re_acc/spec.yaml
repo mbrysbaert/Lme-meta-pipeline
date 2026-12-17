@@ -1,0 +1,43 @@
+# Re-analysis in joc.244 of two published task-switching data sets (young
+# adults of Schuch & Konrad, 2017, and Schuch, 2016; pooled, N = 56): N-2 Task
+# Transition (ABA vs CBA) x Episodic Match of the task-relevant features
+# (response/category) with the last episode of the same task (N-X contrast).
+# Face identity always differs (lag > 2 face repetitions removed, as in the paper).
+id: joc244_re_acc
+paper:
+  doi: 10.5334/joc.244
+  journal: Journal of Cognition
+  title: "N-2 Repetition Costs in Task Switching: Task Inhibition or Interference Between Task Episodes?"
+experiment: 're-analysis'
+data:
+  file: data/Analysis-2021-Raw-Data-Set-No1-Young-Adults-No1-to-No32.sav
+  url: "osf:qp5eh:/Analysis-2021-Raw-Data-Set-No1-Young-Adults-No1-to-No32.sav"
+  aux:
+    - {name: set2, file: data/Analysis-2021-Raw-Data-Set-No2-Young-Adults-No1-to-No24.sav, url: "osf:qp5eh:/Analysis-2021-Raw-Data-Set-No2-Young-Adults-No1-to-No24.sav"}
+  prepare: prepare.R
+  derive:
+    - {name: sequence, expr: "c('ABA', 'CBA')[match(tasksequence, c(1, 2))]"}
+    - {name: episodic, expr: "c('match', 'mismatch')[match(episodic_match_of_response, c(1, 2))]"}
+    - {name: correct, expr: "as.integer(error == 0)"}
+  filter: "!is.na(sequence) & !is.na(episodic) & episodic_match_of_stimulus != 1 & programming_error == 0"
+columns:
+  participant: Subject
+  item: face_identity
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sequence, column: sequence, levels: [ABA, CBA]}
+  - {name: Episodic, column: episodic, levels: [mismatch, match]}
+covariates: []
+focal:
+  - {term: Sequence, type: main, predicted: "N-2 task repetition cost (ABA worse than CBA)", family: N-2 task repetition cost, variant: none}
+  - {term: 'Sequence:Episodic', type: interaction, predicted: "N-2 repetition cost larger for episodic mismatches than for matches of the task-relevant features (episodic contribution)"}
+exclusions: {standard: true}
+authors_exclusions: "first two trials per block, two trials after an error, RT > 3 SD from the participant's mean, lag > 2 face repetitions"
+reported:
+  model: rmANOVA 2 x 2 (N-X contrast)
+  statistic: "Errors: Transition F(1,55) = 11.09, p < .01; Episodic F(1,55) = 16.54, p < .01; interaction F(1,55) = 1.38, p = .25"
+  p: null
+  n: 56
+notes: "Two .sav files pooled by prepare.R. SPSS labels from probes (data/stage2/probe/joc244_re1.txt, joc244_re2.txt): tasksequence 1 = ABA, 2 = CBA; episodic_match_of_response 1 = match, 2 = mismatch; episodic_match_of_stimulus 1 = face repeated at the last episode of the task (removed). The Episodic main effect is not hypothesised (reported, errors only). Interaction predicted direction: +0.5 x +0.5 = ABA x mismatch for RT (cost larger with mismatch)."
