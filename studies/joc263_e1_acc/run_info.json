@@ -1,0 +1,38 @@
+{
+  "id": "joc263_e1_acc",
+  "cache_key": "eec85103555539bbd15b059c0f0f130c98d08d8c77557ca6c282d3fc666db320",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-17 17:10",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "cff62a609630c7caa5fec4d7df4ba4a172ad1fb902da887b3a7a6529c2181a09",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2652,
+    "participants_in": 40,
+    "rows_out": 2652,
+    "participants_out": 40
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Face * Load + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Face * Load + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Face", "Load"],
+  "within_items": [],
+  "n_rows": 30
+}
