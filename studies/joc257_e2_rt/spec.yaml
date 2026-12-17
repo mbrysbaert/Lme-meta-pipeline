@@ -1,0 +1,35 @@
+# Minimal updating task: choice RT to X/O (Exp 3: X/O/Z) with a frame cue to
+# update the item into WM or not; probed recall at the end of each sequence.
+id: joc257_e2_rt
+paper:
+  doi: 10.5334/joc.257
+  journal: Journal of Cognition
+  title: "Updating, Fast and Slow: Items, but Not Item-Context Bindings, are Quickly Updated Into Working Memory as Part of Response Selection"
+experiment: 2
+data:
+  file: data/Exp2.csv
+  url: https://osf.io/download/dzgpv/
+  filter: "isRecall == 0 & Trial > 1"
+columns:
+  participant: Subject
+  item: null
+  dv: RT
+  accuracy: ACC
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher (RT: slower; accuracy: more accurate) comes LAST (coded +0.5)
+  - {name: Updating, column: Updating, levels: [update, no_update]}
+  - {name: UpdateSwitch, column: UpdateSwitch, levels: [repeat, switch]}
+covariates: []
+focal:
+  - {term: Updating, type: main, predicted: "update trials faster than no-update trials when only items (no bindings) are updated (SS1)", family: WM updating benefit, variant: none}
+  - {term: UpdateSwitch, type: main, predicted: "switch cost between update and no-update trials (WM gate switching)", family: update-switch cost (WM gating), variant: method}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "participants below 80% accuracy in the choice task or in recall"
+reported:
+  model: rmANOVA
+  statistic: "RT: Updating F(1,27) = 5.78, p = .023 (update faster); Update-Switch F(1,27) = 47.85; interaction F < 1. Accuracy: Updating F(1,27) = 12.96, p = .001; interaction F(1,27) = 5.36, p = .028"
+  p: null
+  n: 28
+notes: "SS1 only (direct replication of the Exp 1 SS1 updating benefit). Choice trials without each sequence's first trial. Paper excluded 2 of 30 participants."

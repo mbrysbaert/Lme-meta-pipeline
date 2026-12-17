@@ -327,6 +327,11 @@ Episodic p = 1e-34 (match); interaction p = .049 / glmer .007 vs paper .065
 (direction-only). Both E1 models fell back to intercepts only (fallback step
 6: 3-level factor x crossed faces), so the p values of the main effects are
 liberal.
+joc.257 (2023): 8 specs (Exp 1-3 RT/accuracy, Exp 3 lag-2 RT/accuracy). Choice
+trials without each sequence's first trial; SS2 item-repetition trials only
+(paper); lag-2 subset rebuilt in prepare.R (two preceding trials of the same
+updating condition). The authors' R scripts could not be read through the probe
+(read as a table); filters follow the paper's text.
 
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).

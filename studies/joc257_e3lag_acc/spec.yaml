@@ -1,0 +1,33 @@
+# Minimal updating task: choice RT to X/O (Exp 3: X/O/Z) with a frame cue to
+# update the item into WM or not; probed recall at the end of each sequence.
+id: joc257_e3lag_acc
+paper:
+  doi: 10.5334/joc.257
+  journal: Journal of Cognition
+  title: "Updating, Fast and Slow: Items, but Not Item-Context Bindings, are Quickly Updated Into Working Memory as Part of Response Selection"
+experiment: 3
+data:
+  file: data/Exp3.csv
+  url: https://osf.io/download/38scn/
+  prepare: prepare.R
+  filter: "isRecall == 0 & Trial > 1 & same_run & !is.na(Lag2)"
+columns:
+  participant: Subject
+  item: null
+  dv: ACC
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher (RT: slower; accuracy: more accurate) comes LAST (coded +0.5)
+  - {name: Updating, column: Updating, levels: [no_update, update]}
+  - {name: Lag2, column: Lag2, levels: [switch, repeat]}
+covariates: []
+focal:
+  - {term: 'Updating:Lag2', type: interaction, predicted: "lag-2 repetition benefit in update trials only (the updated item is quickly in WM)"}
+exclusions: {standard: true}
+authors_exclusions: "participants below 80% accuracy in the choice task or in recall"
+reported:
+  model: rmANOVA
+  statistic: "RT: Updating x Lag-2 F(1,19) = 9.91, p = .005 (lag-2 repetition 709 vs switch 767 ms in update trials; none in no-update); accuracy: Lag-2 main F(1,19) = 5.63, p = .028, interaction p = .31"
+  p: null
+  n: 20
+notes: "Lag-2 analysis: only trials whose two preceding trials (same sequence) had the same updating condition (prepare.R: same_run), lag-2 repetition (XOX) vs switch (ZOX) from the authors' Lag2 column."
