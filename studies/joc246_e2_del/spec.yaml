@@ -1,0 +1,38 @@
+# Registered report: complex span with words vs pseudowords (French), parity
+# task at high vs low cognitive load; Exp 1 short-term consolidation interval,
+# Exp 2 number of presentations of the memoranda. DV: delayed recall (1 vs 3 presentations).
+id: joc246_e2_del
+paper:
+  doi: 10.5334/joc.246
+  journal: Journal of Cognition
+  title: "Attentional Refreshing in the Absence of Long-Term Memory Content: Role of Short-Term and Long-Term Consolidation"
+experiment: 2
+data:
+  file: data/E2_data_memory.csv
+  url: https://osf.io/download/6arxn/
+  filter: "presentation %in% c(1, 3)"
+columns:
+  participant: subjectID
+  item: item
+  dv: delayed
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher (better recall) comes LAST (coded +0.5); contr.sum for > 2 levels
+  - {name: ItemType, column: itemType, levels: [Pseudowords, Words]}
+  - {name: Load, column: cl, levels: [high, low]}
+  - {name: Presentations, column: presentation, levels: ['1', '3']}
+covariates: []
+focal:
+  - {term: ItemType, type: main, predicted: "better recall of words than pseudowords (LTM support)", family: lexicality effect in serial recall, variant: method}
+  - {term: Load, type: main, predicted: "poorer recall under high cognitive load (less refreshing)", family: cognitive load effect (TBRS), variant: material}
+  - {term: 'ItemType:Load', type: interaction, predicted: "cognitive load effect for words but not for pseudowords (unfamiliar material cannot be refreshed)"}
+  - {term: Presentations, type: main, predicted: "better recall with more presentations of the memoranda", family: repetition (Hebb-type) learning effect, variant: method}
+  - {term: 'ItemType:Load:Presentations', type: interaction, predicted: "load effect for repeated pseudowords but not for pseudowords presented once"}
+exclusions: {standard: true}
+authors_exclusions: "see the registered report"
+reported:
+  model: Bayesian ANOVA on percentage correct per participant and cell
+  statistic: "Item type BFincl = 3.6e3; presentations BFincl = 1.2e26; load BFexcl = 6.28; load x item type inconclusive (BFexcl = 2.09); triple BFexcl = 3.41"
+  p: null
+  n: 84
+notes: "Authors' cleaned trial files (osf.io/gctkx, Experiment 2/Analyses). Interactions were also tested on logit scores in the paper (survivability)."

@@ -1,0 +1,37 @@
+# Registered report: complex span with words vs pseudowords (French), parity
+# task at high vs low cognitive load; Exp 1 short-term consolidation interval,
+# Exp 2 number of presentations of the memoranda. DV: delayed recall.
+id: joc246_e1_del
+paper:
+  doi: 10.5334/joc.246
+  journal: Journal of Cognition
+  title: "Attentional Refreshing in the Absence of Long-Term Memory Content: Role of Short-Term and Long-Term Consolidation"
+experiment: 1
+data:
+  file: data/E1_data_memory.csv
+  url: https://osf.io/download/t5yh8/
+columns:
+  participant: subjectID
+  item: item
+  dv: delayed
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher (better recall) comes LAST (coded +0.5); contr.sum for > 2 levels
+  - {name: ItemType, column: itemType, levels: [Pseudowords, Words]}
+  - {name: Load, column: cl, levels: [high, low]}
+  - {name: Consolidation, column: consolidation, levels: ['0', '600', '2400', '4800']}
+covariates: []
+focal:
+  - {term: ItemType, type: main, predicted: "better recall of words than pseudowords (LTM support)", family: lexicality effect in serial recall, variant: method}
+  - {term: Load, type: main, predicted: "poorer recall under high cognitive load (less refreshing)", family: cognitive load effect (TBRS), variant: material}
+  - {term: 'ItemType:Load', type: interaction, predicted: "cognitive load effect for words but not for pseudowords (unfamiliar material cannot be refreshed)"}
+  - {term: Consolidation, type: main, predicted: "better recall with longer short-term consolidation intervals", family: short-term consolidation effect, variant: material}
+  - {term: 'ItemType:Load:Consolidation', type: interaction, predicted: "load effect for pseudowords appears at longer consolidation intervals (refreshing depends on WM stability)"}
+exclusions: {standard: true}
+authors_exclusions: "see the registered report"
+reported:
+  model: Bayesian ANOVA on percentage correct per participant and cell
+  statistic: "Item type BFincl = 21.7; consolidation BFincl = 6.1e4; load BFexcl = 6.41; unexpected load x consolidation BFincl = 141"
+  p: null
+  n: 80
+notes: "Authors' cleaned trial files (osf.io/gctkx, Experiment 1/Analyses). Interactions were also tested on logit scores in the paper (survivability)."
