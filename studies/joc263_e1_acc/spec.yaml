@@ -1,0 +1,33 @@
+# Complex span with Asian vs Caucasian faces (blocked) and a parity task at
+# low vs high cognitive load (pace); serial recognition of the faces.
+id: joc263_e1_acc
+paper:
+  doi: 10.5334/joc.263
+  journal: Journal of Cognition
+  title: "Is the Other-Race Effect in Working Memory Due to Attentional Refreshing?"
+experiment: 1
+data:
+  file: data/RawDataExperiment1_ComplexSpan.csv
+  url: https://osf.io/download/sqtpb/
+columns:
+  participant: NumSujet
+  item: null
+  dv: RepCorrTrial
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Face, column: Block, levels: [Asian, Occ]}
+  - {name: Load, column: Pace, levels: [RAPIDE, LENT]}
+covariates: []
+focal:
+  - {term: Face, type: main, predicted: "other-race effect: Caucasian (own-race) faces recalled better", family: other-race effect, variant: method}
+  - {term: Load, type: main, predicted: "lower recall under high cognitive load (fast pace: fewer refreshing opportunities)", family: cognitive load effect in complex span, variant: material}
+  - {term: 'Face:Load', type: interaction, predicted: "if the ORE is due to refreshing, it depends on the cognitive load"}
+exclusions: {standard: true}
+authors_exclusions: "participants below 70% correct in the parity task (none)"
+reported:
+  model: Bayesian rmANOVA on span scores (2 x 2)
+  statistic: "Face BF10 = 2.8e3 (Caucasian 3.6 vs Asian 3.1); CL BFexcl = 5.8; interaction weak evidence against"
+  p: null
+  n: 40
+notes: "The paper's outcome is a span score per participant and cell (successful trials / 3); here the trial-level success (all faces in the correct position, RepCorrTrial), all list lengths (1-6). Pace LENT = low CL, RAPIDE = high CL."

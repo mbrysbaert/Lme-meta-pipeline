@@ -1,0 +1,37 @@
+# Brown-Peterson task: parity-judgement RTs during retention as a function of
+# face type and memory load (refreshing efficiency).
+id: joc263_e2_rt
+paper:
+  doi: 10.5334/joc.263
+  journal: Journal of Cognition
+  title: "Is the Other-Race Effect in Working Memory Due to Attentional Refreshing?"
+experiment: 2
+data:
+  file: data/RawDataExperiment2_BrownPeterson.csv
+  url: https://osf.io/download/ep2kx/
+  prepare: prepare.R
+  filter: "position >= 2 & Span <= 3"
+columns:
+  participant: NumSujet
+  item: null
+  dv: rt
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher (slower) comes LAST (coded +0.5); contr.sum for Load
+  - {name: Face, column: Block, levels: [Caucasian, Asian]}
+  - {name: Load, column: Span, levels: ['1', '2', '3']}
+covariates: []
+focal:
+  - {term: Face, type: main, predicted: "other-race faces need more refreshing: slower subsequent parity RTs", family: other-race effect, variant: method}
+  - {term: Load, type: main, predicted: "slower parity RTs with more faces to refresh", family: memory load effect on concurrent processing, variant: material}
+  - {term: 'Face:Load', type: interaction, predicted: "load effect larger for other-race faces"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "participants below 70% parity accuracy; memory loads 4-6 dropped (too few perfect recalls)"
+reported:
+  model: Bayesian rmANOVA 2 x 3 on mean Subsequent-RTs
+  statistic: "Face BFexcl = 6.1; Load BFexcl = 5.0; interaction evidence against"
+  p: null
+  n: 32
+notes: "Wide parity columns (RTparityK, RepCorrParityK) reshaped to one row per digit by prepare.R; Subsequent-RTs = digit positions 2 and later; loads 1-3 as in the paper. Initial-RTs (position 1, load effect BF10 = 2.7e4) not analysed (not an ORE hypothesis)."

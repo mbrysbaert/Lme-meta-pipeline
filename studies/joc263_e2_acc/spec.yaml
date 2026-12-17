@@ -1,0 +1,30 @@
+# Brown-Peterson task with Asian vs Caucasian faces (blocked), list lengths 1-6,
+# 12-s parity task between presentation and serial recognition.
+id: joc263_e2_acc
+paper:
+  doi: 10.5334/joc.263
+  journal: Journal of Cognition
+  title: "Is the Other-Race Effect in Working Memory Due to Attentional Refreshing?"
+experiment: 2
+data:
+  file: data/RawDataExperiment2_BrownPeterson.csv
+  url: https://osf.io/download/ep2kx/
+columns:
+  participant: NumSujet
+  item: null
+  dv: RepCorrTrial
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Face, column: Block, levels: [Asian, Caucasian]}
+covariates: []
+focal:
+  - {term: Face, type: main, predicted: "other-race effect: Caucasian (own-race) faces recalled better", family: other-race effect, variant: method}
+exclusions: {standard: true}
+authors_exclusions: "participants below 70% correct in the parity task"
+reported:
+  model: Bayesian paired t-test on span scores
+  statistic: "Face BF10 = 991 (Caucasian 4.1 vs Asian 3.6)"
+  p: null
+  n: 32
+notes: "Trial-level success (RepCorrTrial) at all list lengths instead of the span score."
