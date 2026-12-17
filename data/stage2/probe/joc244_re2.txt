@@ -1,0 +1,43 @@
+
+==== file
+labels tasksequence : ABA = 1; CBA = 2 
+labels N2_response_transition : N2_response_repetition = 1; N2_response_switch = 2 
+labels episodic_match_of_response : episodic match of response = 1; episodic mismatch of response = 2 
+labels episodic_match_of_stimulus : episodic match of stimulus = 1 
+5760 rows x 14 columns
+  Subject                        character      24 distinct: Eneu-01, Eneu-02, Eneu-03, Eneu-04, Eneu-05, Eneu-06
+  block                          numeric         4 distinct: 1, 2, 3, 4
+  trialnr                        numeric        60 distinct: 1, 2, 3, 4, 5, 6
+  task                           character       3 distinct: cue_red, cue_blue, cue_yellow
+  face_identity                  character      40 distinct: o_m_003, y_m_003, y_m_005, y_f_008, o_f_004, y_m_010
+  rt                             numeric      4415 distinct: 1446, 575, 635, 1403, 2406, 1177
+  response                       numeric         2 distinct: 2, 1
+  correct_response               numeric         2 distinct: 2, 1
+  error                          numeric         2 distinct: 0, 1
+  programming_error              numeric         2 distinct: 0, 1
+  tasksequence                   haven_labelled      3 distinct: 0, 2, 1
+  N2_response_transition         haven_labelled      3 distinct: 0, 2, 1
+  episodic_match_of_response     haven_labelled      3 distinct: 0, 2, 1
+  episodic_match_of_stimulus     haven_labelled      2 distinct: 0, 1
+First rows:
+  Subject block trialnr       task face_identity   rt response correct_response
+1 Eneu-01     1       1    cue_red       o_m_003 1446        2                2
+2 Eneu-01     1       2   cue_blue       y_m_003  575        1                1
+3 Eneu-01     1       3 cue_yellow       y_m_005  635        1                1
+4 Eneu-01     1       4   cue_blue       y_f_008 1403        2                2
+5 Eneu-01     1       5 cue_yellow       o_f_004 2406        1                1
+6 Eneu-01     1       6    cue_red       y_m_010 1177        1                1
+  error programming_error tasksequence N2_response_transition
+1     0                 0            0                      0
+2     0                 0            0                      0
+3     0                 0            2                      2
+4     0                 0            1                      2
+5     0                 0            1                      1
+6     0                 0            2                      2
+  episodic_match_of_response episodic_match_of_stimulus
+1                          0                          0
+2                          0                          0
+3                          2                          0
+4                          2                          0
+5                          1                          0
+6                          2                          0
