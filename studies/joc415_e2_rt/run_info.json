@@ -1,9 +1,9 @@
 {
   "id": "joc415_e2_rt",
-  "cache_key": "d5f2d179be08fecae8c235e3ae34b76dd6ca7be9b0f719bc4ca655af50c797b9",
+  "cache_key": "5e7eac16cdf4292c6badadbf113e3b8687c3c76e901b1e96cec0125615a870a4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:05",
+  "date": "2026-12-17 22:56",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Reward * Difficulty + (1 + re_Reward_1 + re_Difficulty_1 + re_Reward_x_Difficulty_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Reward", "Difficulty"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
