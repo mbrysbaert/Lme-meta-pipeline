@@ -1,0 +1,229 @@
+==== raw text
+### Load packages and data
+
+pacman::p_load(tidyverse, afex, emmeans, tidylog)
+dat <- read.csv("Exp3.csv")
+
+
+### Remove first trial from each segment
+dat <- dat %>%
+  filter(Trial!=1)
+
+### Accuracy tables
+# Recall accuracy - end of segment
+recallACC <- dat %>%
+  filter(isRecall == 1) %>% 
+  group_by(Subject) %>% 
+  summarise(mean = mean(recall_ACC))
+
+# Choice accuracy - within segment
+choiceACC <- dat %>% 
+  filter(isRecall == 0) %>% 
+  group_by(Subject) %>% 
+  summarise(mean = mean(ACC))
+
+
+### Remove low-accuracy subjects
+# Identify sub 0.8 accuracy subjects
+bad_subjects <- unique(c(recallACC$Subject[recallACC$mean < 0.8], choiceACC$Subject[choiceACC$mean < 0.8]))
+
+# Remove them
+dat <- dat %>% 
+  filter(!Subject %in% bad_subjects)
+
+
+
+##### Choice RT analysis -----
+
+# Cleaning data
+
+
+(unique(dat$Subject))
+dat_choiceRT_Exp3 <- dat %>%
+  filter(isRecall == 0) %>% # Remove recall trials
+  filter(recall_ACC == 1) %>% # Remove segments with incorrect recall
+  mutate(ACC_prev = lag(ACC)) %>% # Calculate post error
+  filter(ACC == 1 & ACC_prev == 1) %>% # Remove error & post error trials
+  group_by(Subject, UpdateSwitch, Updating) %>% # Group for Z-score calculations
+  mutate(choice_ZRT = scale(RT)) %>% # Calculate Z-scores 
+  filter(abs(choice_ZRT)<2) # Remove >2SD 
+
+
+# Anova
+aov_choiceRT <- aov_ez(id = "Subject", 
+                       dv = "RT",
+                       data = dat_choiceRT_Exp3,
+                       within = c("Updating","UpdateSwitch"),
+                       anova_table = list(es = "pes") )
+
+aov_choiceRT
+emmeans(aov_choiceRT, c("Updating"))
+emmeans(aov_choiceRT, c("UpdateSwitch"))
+
+
+
+##### Choice Error analysis -----
+
+# Filter recall steps
+dat_choiceError <- dat %>%
+  filter(isRecall==0)
+
+# ANOVA
+aov_ChoiceError <- aov_ez(id = "Subject", 
+                          dv = "ACC",
+                          data = dat_choiceError,
+                          within = c("Updating","UpdateSwitch"),
+                          anova_table = list(es = "pes", correction = "none") )
+aov_ChoiceError
+
+emmeans(aov_ChoiceError, c("Updating"))
+emmeans(aov_ChoiceError, c("Updating","UpdateSwitch"))
+joint_tests(aov_ChoiceError, by = "UpdateSwitch")
+
+
+
+##### Lag-2 repetition analysis -----
+
+# RT
+
+# Cleaning data
+dat_choiceRT_Exp3_Lag2 <- dat %>%
+  filter(isRecall == 0) %>% # Remove recall trials
+  filter(recall_ACC == 1) %>% # Remove segments with incorrect recall
+  mutate(ACC_prev = lag(ACC)) %>% # Calculate post error
+  filter(ACC == 1 & ACC_prev == 1) %>% # Remove error & post error trials
+  filter(!is.na(Lag2 )) %>% 
+  group_by(Subject, Updating, Lag2) %>% # Group for Z-score calculations
+  mutate(choice_ZRT = scale(RT)) %>% # Calculate Z-scores 
+  filter(abs(choice_ZRT)<2) # Remove >2SD
+
+# Anova
+aov_choiceRT_Lag2 <- aov_ez(id = "Subject", 
+                       dv = "RT",
+                       data = dat_choiceRT_Exp3_Lag2,
+                       within = c("Updating","Lag2"),anova_table = list(es = "pes", correction = "none")                        )
+
+aov_choiceRT_Lag2
+
+emmeans(aov_choiceRT_Lag2,c("Updating"))
+emmeans(aov_choiceRT_Lag2,c("Updating","Lag2"))
+joint_tests(aov_choiceRT_Lag2, by = "Updating")
+
+
+# ACC
+
+dat_choiceACC_Exp3_Lag2 <- dat %>%
+  filter(isRecall == 0) %>% # Remove recall trials
+  filter(recall_ACC == 1) %>% # Remove segments with incorrect recall
+  filter(!is.na(Lag2 )) 
+
+# Anova
+aov_choiceACC_Lag2 <- aov_ez(id = "Subject", 
+                          dv = "ACC",
+                          data = dat_choiceACC_Exp3_Lag2,
+                          within = c("Updating","Lag2"),anova_table = list(es = "pes", correction = "none")                        )
+
+aov_choiceACC_Lag2
+emmeans(aov_choiceACC_Lag2,c("Lag2"))
+
+
+# Figure 3
+
+mean_dat_choiceRT_Exp3_Lag2 <- dat_choiceRT_Exp3_Lag2 %>% 
+  group_by(Subject, Lag2, Updating) %>% 
+  summarise(meanRT = mean(RT)) %>% 
+  group_by(Updating,Lag2) %>% 
+  mutate(grandRT= mean(meanRT)) 
+
+
+mean_dat_choiceRT_Exp3_Lag2_effects <- mean_dat_choiceRT_Exp3_Lag2 %>% 
+  group_by(Subject, Updating) %>% 
+  summarise(effect = mean(meanRT[Lag2=="repeat"]) - mean(meanRT[Lag2=="switch"])) %>%  
+  mutate(effectDirection = ifelse(effect > 0, 1, 2))
+
+mean_dat_choiceRT_Exp3_Lag2 <- merge(mean_dat_choiceRT_Exp3_Lag2, mean_dat_choiceRT_Exp3_Lag2_effects, by = c("Subject","Updating"))
+
+within_ci_dat <- afex_plot(aov_choiceRT_Lag2, x= "Lag2", trace = "Updating", error = "within", return = "data")$means |> 
+  mutate(Lag2 = recode(Lag2, switch = "switch", repeat. = "repeat")) |> 
+  select(Lag2, Updating, lower, upper)
+
+mean_dat_choiceRT_Exp3_Lag2 <- mean_dat_choiceRT_Exp3_Lag2 %>%  # for facet names
+  left_join(within_ci_dat, by = c("Updating", "Lag2")) |> 
+  mutate(Updating = recode(Updating, update= "update", no_update = "no-update"))
+
+
+Fig3 <- ggplot(mean_dat_choiceRT_Exp3_Lag2,aes(Lag2, meanRT)) +
+  geom_errorbar(aes(ymin=lower, ymax=upper), width = 0.05,  position=position_nudge(x = c(-0.15, 0.15))) +
+  geom_boxplot(aes(y=grandRT),  width = 0.15, position=position_nudge(x = c(-0.15, 0.15)))+
+  geom_point(alpha = .4)+
+  geom_line(aes(group=Subject), alpha = .6 ,color = "darkgray")+
+ # scale_color_manual(values = c("black","darkgray"))+
+  facet_wrap(.~Updating,nrow = 1)+
+  scale_x_discrete(labels=c("repeat" = paste("Lag-2","\n", "repeat"), "switch" = paste("Lag-2","\n", "switch")))+
+  scale_y_continuous(breaks = round(seq(500,1500, by = 100),1))+
+  labs(x = "", y = "mean (RT)")+
+  theme(axis.title.y = element_text(size = 18)) +
+  theme(axis.title.x = element_text(size = 18)) +
+  theme(axis.text = element_text(size = 14)) +
+  theme(strip.text = element_text(size = 14))+
+  theme(strip.background = element_rect(fill = "white"))+
+  theme(panel.background = element_rect(fill = "white", colour = "black"))+
+  theme(legend.position = "none")
+Fig3
+
+# ggsave("Figure3.jpg", dpi = 700)
+
+
+
+
+##### probe analysis
+
+dat <- dat %>%     # calculate the number of *previous* no-update trials in a row
+  mutate(prev_no_update = case_when(
+    (lag(Updating) == "no_update" & lag(Updating,2) == "no_update" & lag(Updating,3) == "no_update") ~ 3,
+    (lag(Updating) == "no_update" & lag(Updating,2) == "no_update") ~ 2,
+    (lag(Updating) == "no_update")  ~ 1,
+    TRUE ~ 0))
+
+probe_RT_Exp3 <- dat %>% 
+  filter(isRecall == T) %>% 
+  filter(prev_no_update !=0) %>% 
+  filter(SetSize ==1) %>% 
+  filter(recall_ACC == 1) %>% # Remove sequences with incorrect recall
+  group_by(Subject, prev_no_update) %>% # Group for Z-score calculations
+  mutate(recall_ZRT = scale(recall_RT)) %>% # Calculate Z-scores 
+  filter(abs(recall_ZRT)<2)  # Remove >2SD
+
+
+# Anova
+aov_recallRT <- aov_ez(id = "Subject", 
+                       dv = "recall_RT",
+                       data = probe_RT_Exp3,
+                       within = c("prev_no_update"),anova_table = list(es = "pes", correction = "none")                        )
+
+aov_recallRT
+
+em <- emmeans(aov_recallRT,"prev_no_update")
+
+contrast(em,"poly")
+
+
+
+# Probe ACC
+
+probe_ACC_Exp3 <- dat %>% 
+  filter(isRecall == T) %>% 
+  filter(prev_no_update !=0) 
+
+
+
+# Anova
+aov_recallACC <- aov_ez(id = "Subject", 
+                        dv = "recall_ACC",
+                        data = probe_ACC_Exp3,
+                        within = c("prev_no_update"),anova_table = list(es = "pes", correction = "none")                        )
+
+aov_recallACC
+
+emmeans(aov_recallACC,"prev_no_update")
+
