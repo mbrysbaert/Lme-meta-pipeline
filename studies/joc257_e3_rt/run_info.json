@@ -1,9 +1,9 @@
 {
   "id": "joc257_e3_rt",
-  "cache_key": "3a522233b6cb56003b1cf5b7c34eafb148685951d2831e325e5bf94f3849dc3c",
+  "cache_key": "5444959c04791e63ad40051b18ada8c316f957e01f83f4526647ec6cbed73aab",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 17:09",
+  "date": "2026-12-17 22:50",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Updating * UpdateSwitch + (1 + re_Updating_1 + re_UpdateSwitch_1 + re_Updating_x_UpdateSwitch_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Updating", "UpdateSwitch"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
