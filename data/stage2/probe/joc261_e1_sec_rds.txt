@@ -1,5 +1,35 @@
 
 ==== file
-Loading required namespace: lme4
-Failed with error:  ‘there is no package called ‘lme4’’
-ERROR: unable to load required package ‘lme4’ 
+Formal class 'glmerMod' [package "lme4"] with 13 slots
+  ..@ resp   :Reference class 'glmResp' [package "lme4"] with 11 fields
+  .. ..and 43 methods, of which 29 are  possibly relevant
+  ..@ Gp     : int [1:2] 0 24
+  ..@ call   : language glmer(formula = SaccadeEffectCongruencyFirstSac ~ AECompatibility * AEDelay2 +      (1 | Subject), data = eyedata| __truncated__ ...
+  ..@ frame  :'data.frame':	3516 obs. of  4 variables:
+  .. ..- attr(*, "terms")=Classes 'terms', 'formula'  language SaccadeEffectCongruencyFirstSac ~ AECompatibility * AEDelay2 + (1 + Subject)
+  .. .. .. ..- attr(*, "variables")= language list(SaccadeEffectCongruencyFirstSac, AECompatibility, AEDelay2, Subject)
+  .. .. .. ..- attr(*, "factors")= int [1:4, 1:4] 0 1 0 0 0 0 1 0 0 0 ...
+  .. .. .. .. ..- attr(*, "dimnames")=List of 2
+  .. .. .. ..- attr(*, "term.labels")= chr [1:4] "AECompatibility" "AEDelay2" "Subject" "AECompatibility:AEDelay2"
+  .. .. .. ..- attr(*, "order")= int [1:4] 1 1 1 2
+  .. .. .. ..- attr(*, "intercept")= int 1
+  .. .. .. ..- attr(*, "response")= int 1
+  .. .. .. ..- attr(*, ".Environment")=<environment: R_GlobalEnv> 
+  .. .. .. ..- attr(*, "predvars")= language list(SaccadeEffectCongruencyFirstSac, AECompatibility, AEDelay2, Subject)
+  .. .. .. ..- attr(*, "dataClasses")= Named chr [1:4] "numeric" "factor" "factor" "character"
+  .. .. .. .. ..- attr(*, "names")= chr [1:4] "SaccadeEffectCongruencyFirstSac" "AECompatibility" "AEDelay2" "Subject"
+  .. .. .. ..- attr(*, "predvars.fixed")= language list(SaccadeEffectCongruencyFirstSac, AECompatibility, AEDelay2)
+  .. .. .. ..- attr(*, "predvars.random")= language list(SaccadeEffectCongruencyFirstSac, Subject)
+  .. ..- attr(*, "formula")=Class 'formula'  language SaccadeEffectCongruencyFirstSac ~ AECompatibility * AEDelay2 + (1 | Subject)
+  .. .. .. ..- attr(*, ".Environment")=<environment: R_GlobalEnv> 
+  ..@ flist  :List of 1
+  .. ..- attr(*, "assign")= int 1
+  ..@ cnms   :List of 1
+  ..@ lower  : num 0
+  ..@ theta  : num 0.183
+  ..@ beta   : num [1:4] 0.12472 0.1234 -0.00714 -0.03044
+  ..@ u      : num [1:24] 0.4107 0.4142 -0.0603 0.6323 -0.3596 ...
+  ..@ devcomp:List of 2
+  ..@ pp     :Reference class 'merPredD' [package "lme4"] with 18 fields
+  .. ..and 45 methods, of which 31 are  possibly relevant
+  ..@ optinfo:List of 8
