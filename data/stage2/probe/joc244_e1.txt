@@ -1,0 +1,45 @@
+
+==== file
+labels tasksequence : ABA = 1; CBA = 2 
+labels N2_response_transition : N2_response_repetition = 1; N2_response_switch = 2 
+labels N2_stimulus_transition : N2_stimulus_repetition = 1; N2_stimulus_switch = 2 
+labels episodic_match_of_response : episodic match of response = 1; episodic mismatch of response = 2 
+labels episodic_match_of_stimulus : episodic match of stimulus = 1; episodic mismatch of stimulus = 2 
+76239 rows x 15 columns
+  Subject                        numeric        40 distinct: 1, 2, 3, 4, 5, 6
+  block                          numeric        16 distinct: 1, 2, 3, 4, 5, 6
+  trialnr                        numeric       120 distinct: 1, 2, 3, 4, 5, 6
+  task                           character       6 distinct: cue_blue, cue_yellow, cue_red, o_f_002_h_, y_m_007_a_, y_f_002_h_
+  face                           character      43 distinct: o_f_001, y_m_001, y_f_001, y_m_006, o_f_006, o_m_006
+  rt                             numeric     18616 distinct: 1440.7, 1569.9, 3013.8, 1744.8, 3198, 2481.3
+  response                       numeric         2 distinct: 2, 1
+  correct_response               numeric         2 distinct: 2, 1
+  error                          numeric         2 distinct: 0, 1
+  programming_error              numeric         2 distinct: 0, 1
+  tasksequence                   haven_labelled      3 distinct: 0, 2, 1
+  N2_response_transition         haven_labelled      3 distinct: 0, 1, 2
+  N2_stimulus_transition         haven_labelled      3 distinct: 0, 1, 2
+  episodic_match_of_response     haven_labelled      3 distinct: 0, 1, 2
+  episodic_match_of_stimulus     haven_labelled      3 distinct: 0, 2, 1
+First rows:
+  Subject block trialnr       task    face     rt response correct_response
+1       1     1       1   cue_blue o_f_001 1440.7        2                2
+2       1     1       2 cue_yellow y_m_001 1569.9        1                1
+3       1     1       3    cue_red o_f_001 3013.8        2                2
+4       1     1       4 cue_yellow y_m_001 1744.8        1                1
+5       1     1       5    cue_red o_f_001 3198.0        2                2
+6       1     1       6 cue_yellow y_f_001 2481.3        1                1
+  error programming_error tasksequence N2_response_transition
+1     0                 0            0                      0
+2     0                 0            0                      0
+3     0                 0            2                      1
+4     0                 0            1                      1
+5     0                 0            1                      1
+6     0                 0            1                      1
+  N2_stimulus_transition episodic_match_of_response episodic_match_of_stimulus
+1                      0                          0                          0
+2                      0                          1                          2
+3                      1                          2                          2
+4                      1                          1                          1
+5                      1                          1                          1
+6                      2                          1                          2
