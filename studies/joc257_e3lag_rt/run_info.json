@@ -1,9 +1,9 @@
 {
   "id": "joc257_e3lag_rt",
-  "cache_key": "126dffad715d441f671f6de04bde7735cc2201ac4e906d1574e3963ad20adb8d",
+  "cache_key": "91f268ffbd033068d27a03a1e3dde5795e79919be7b1df9fd0fc95a699ff30b9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 17:10",
+  "date": "2026-12-17 22:50",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Updating * Lag2 + (1 + re_Updating_x_Lag2_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Updating", "Lag2"],
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
