@@ -1,0 +1,181 @@
+==== raw text
+# Experiment 2a in Oberauer & Bartsch, "When does episodic memory contribute to performance in tests of working memory?"
+# February 2023
+
+rm(list=ls())
+graphics.off()
+
+library(brms)
+
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))  # sets the directory of location of this script as the current directory
+
+Data <- read.table("PI.SerialRecall.Exp2a.txt", header=T)
+Data$trialIndex <- Data$trialIndex + 1   # trialIndex starts from 0 -> needs to be incremented to run from 1 to 4
+
+### prepare for brms
+
+Data$nCorrect <- Data$correct
+Data$nTest <- 1
+Data$ztestType <- 2*Data$testType - 3  # maps 1 (serial recall) and 2 (object-probed recall) onto -1 and 1, respectively
+Data$ztrialIndex <- (Data$trialIndex - 2.5)/sd(Data$trialIndex) # z-transformed linear contrast
+Data$zSerpos <- NA
+for (ttype in 1:2) Data[Data$testType==ttype, ]$zSerpos <- (Data[Data$testType==ttype,]$SerialPositionTested - mean(Data[Data$testType==ttype,]$SerialPositionTested) )/sd(Data[Data$testType==ttype,]$SerialPositionTested)
+# z-standardize within each test type, as they have different list lengths
+
+aggDat <- aggregate(cbind(nCorrect, nTest) ~ ID + ztestType + ztrialIndex + zSerpos, data=Data, FUN=sum) 
+
+####### Prepare BRMS ################################################
+
+options (mc.cores=parallel::detectCores()) # Run on multiple cores
+nIter <- 20000
+nChains <- 8
+
+### Set the default priors: 
+fixefPrior <- set_prior("cauchy(0,0.5)", class="b")  
+ranefPrior <- set_prior("gamma(1,0.01)", class="sd")  
+# moderately uninformative prior on standard deviation of random effects
+
+############ Full model ################################################
+
+Mfull <-  brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos +
+                ztestType:ztrialIndex:zSerpos +
+                (1 + ztestType + ztrialIndex + zSerpos + 
+                   ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+              data = aggDat, prior = c(fixefPrior, ranefPrior),
+              family=binomial(link="logit"),control=list(adapt_delta=0.95),
+              iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoRS2way <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                   ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos +
+                   ztestType:ztrialIndex:zSerpos +
+                   (1 + ztestType + ztrialIndex + zSerpos || ID),
+                 data = aggDat, prior = c(fixefPrior, ranefPrior),
+                 family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                 iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.RS2way <- bayes_factor(Mfull, MnoRS2way)  # Exp. 2: huge 
+
+### Fixed effects
+
+Mno3way <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                 ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos +
+                 (1 + ztestType + ztrialIndex + zSerpos + 
+                    ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+               data = aggDat, prior = c(fixefPrior, ranefPrior),
+               family=binomial(link="logit"),control=list(adapt_delta=0.95),
+               iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.3way <- bayes_factor(Mfull, Mno3way)  # Exp2: 0.03 -> drop  
+BF.no3way <- bayes_factor(Mno3way, Mfull) # Exp2: 30.4
+
+
+MnoPIxTest <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                    ztrialIndex:zSerpos + ztestType:zSerpos +
+                    (1 + ztestType + ztrialIndex + zSerpos + 
+                       ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+                  data = aggDat, prior = c(fixefPrior, ranefPrior),
+                  family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                  iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoPIxSerpos <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                 ztestType:ztrialIndex + ztestType:zSerpos +
+                 (1 + ztestType + ztrialIndex + zSerpos + 
+                    ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+               data = aggDat, prior = c(fixefPrior, ranefPrior),
+               family=binomial(link="logit"),control=list(adapt_delta=0.95),
+               iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoTestxSerpos <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex + zSerpos +
+                 ztestType:ztrialIndex + ztrialIndex:zSerpos + 
+                 (1 + ztestType + ztrialIndex + zSerpos + 
+                    ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+               data = aggDat, prior = c(fixefPrior, ranefPrior),
+               family=binomial(link="logit"),control=list(adapt_delta=0.95),
+               iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.PIxTest <- bayes_factor(Mfull, MnoPIxTest)  # Exp2: 0.19   
+BF.PIxSerpos <- bayes_factor(Mfull, MnoPIxSerpos)  # Exp2: 0.003  
+BF.TestxSerpos <- bayes_factor(Mfull, MnoTestxSerpos)  # Exp2: 0.2  
+
+
+### Main effects
+
+MnoPI <- brm(nCorrect|trials(nTest) ~  ztestType + zSerpos +
+                        (1 + ztestType + ztrialIndex + zSerpos + 
+                           ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+                      data = aggDat, prior = c(fixefPrior, ranefPrior),
+                      family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoTest <- brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos +
+                        (1 + ztestType + ztrialIndex + zSerpos + 
+                           ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+                      data = aggDat, prior = c(fixefPrior, ranefPrior),
+                      family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MnoSerpos <- brm(nCorrect|trials(nTest) ~  ztestType + ztrialIndex +
+                        (1 + ztestType + ztrialIndex + zSerpos + 
+                           ztestType:ztrialIndex + ztrialIndex:zSerpos + ztestType:zSerpos || ID),
+                      data = aggDat, prior = c(fixefPrior, ranefPrior),
+                      family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.PI <- bayes_factor(MnoPIxSerpos, MnoPI)  # 5002053
+BF.Test <- bayes_factor(MnoPIxSerpos, MnoTest)  # 5064
+BF.Serpos <- bayes_factor(MnoPIxSerpos, MnoSerpos)  # 2153.6
+
+#### Main effects of PI in each condition
+
+MSerialfull <- brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos +
+                     ztrialIndex:zSerpos + 
+                     (1 + ztrialIndex + zSerpos || ID),
+                   data = subset(aggDat, ztestType==-1), prior = c(fixefPrior, ranefPrior),
+                   family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MSerialNoPI <- brm(nCorrect|trials(nTest) ~  zSerpos +
+                     ztrialIndex:zSerpos + 
+                     (1 + ztrialIndex + zSerpos || ID),
+                   data = subset(aggDat, ztestType==-1), prior = c(fixefPrior, ranefPrior),
+                   family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MObjectfull <- brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos +
+                     ztrialIndex:zSerpos + 
+                     (1 + ztrialIndex + zSerpos || ID),
+                   data = subset(aggDat, ztestType==1), prior = c(fixefPrior, ranefPrior),
+                   family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+MObjectNoPI <- brm(nCorrect|trials(nTest) ~  zSerpos +
+                     ztrialIndex:zSerpos + 
+                     (1 + ztrialIndex + zSerpos || ID),
+                   data = subset(aggDat, ztestType==1), prior = c(fixefPrior, ranefPrior),
+                   family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+
+BF.Serial.PI <- bayes_factor(MSerialfull, MSerialNoPI)  # Exp2: 28.7
+BF.Object.PI <- bayes_factor(MObjectfull, MObjectNoPI)  # Exp2: 359078
+
+# Test individual differences (random slopes) of PI effect for serial recall
+
+MSerial.noRSPI <- brm(nCorrect|trials(nTest) ~  ztrialIndex + zSerpos +
+                        ztrialIndex:zSerpos + 
+                        (1 + zSerpos || ID),
+                      data = subset(aggDat, ztestType==-1), prior = c(fixefPrior, ranefPrior),
+                      family=binomial(link="logit"),control=list(adapt_delta=0.95),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+BF.Serial.RSPI <- bayes_factor(MSerialfull, MSerial.noRSPI)  # 4.2
+
+nsubj <- length(unique(aggDat$ID))
+posts <- posterior_summary(MSerialfull, pars="ztrialIndex")
+PI.effects <- as.data.frame(posts[paste0("r_ID[", 1:nsubj, ",ztrialIndex]"), ] + posts["b_ztrialIndex", "Estimate"])
+PI.effects <- PI.effects[order(PI.effects$Estimate), ]
+save(PI.effects, file="PI.indivEffects.Exp2a.RData")
+
+
+
