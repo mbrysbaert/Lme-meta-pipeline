@@ -1,9 +1,9 @@
 {
   "id": "joc232_rt",
-  "cache_key": "0495f216d0e5ad87b8f4fc4d60ce44df705cb0072c74359eb9bdbb4e5b3a9584",
+  "cache_key": "f07a26607614d4a328a7eb05bd77411170d959a3644b0a5253429b78e0732953",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 10:50",
+  "date": "2026-12-18 02:26",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 4,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * List + (1 + re_Congruency_1 + re_List_1 + re_Congruency_x_List_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Congruency", "List"],
   "within_items": ["Congruency", "List"],
-  "n_rows": 10
+  "n_rows": 20
 }
