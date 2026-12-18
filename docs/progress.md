@@ -478,6 +478,11 @@ folder until the marker is removed (or force). QUESTION FOR THE USER: give
 joc.284 a lighter start (e.g. begin at random intercepts plus the focal
 within-slopes) or a longer cap for this paper only, or leave it unanalysed.
 
+joc.271 check (18 Dec): RT procedure effect r = .59, p = 3e-16 (active slower;
+paper t = -7.65, p < .001), interaction n.s.: match. Accuracy: procedure n.s.
+(match); Procedure x Trial type glmer p = .014 / Gaussian .052 vs paper
+z = -6.53, p < .001: same direction, weaker.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
