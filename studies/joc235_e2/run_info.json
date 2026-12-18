@@ -1,9 +1,9 @@
 {
   "id": "joc235_e2",
-  "cache_key": "49db2ccb9e6332b30d01db7c85894e91318e4c28a5571afacb8d405c4dbd4097",
+  "cache_key": "806d1f76765f85f4311581f18347e857c65c11543ace874cc7aeb23487f44a90",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 10:55",
+  "date": "2026-12-18 02:38",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -27,9 +27,15 @@
       "fallback_step": 4,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ FP * PrevFP + (1 + re_FP_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["FP", "PrevFP"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
