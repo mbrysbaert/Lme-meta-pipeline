@@ -1,0 +1,743 @@
+==== raw text
+### DOCUMENT DETAILS ################################################################################################################################
+
+# Project: Sleep protects against forgetting of new meanings for familiar words learned through stories [Experiment 2].
+# Authors: Rachael C Hulme and Jennifer M Rodd
+# Project link: https://osf.io/m3pj6/
+# Date of uploading to OSF: 02 March 2022
+# Title of Analysis: Experiment 2 - Semantic Relatedness Judgement
+# R Version: 3.3.1 (2016-06-21) -- "Bug in Your Hair"
+# lme4 Version: 1.1.12 -- published 2016-04-16
+
+### NOTES ###########################################################################################################################################
+
+# This script analyses the RT and accuracy data for the semantic relatedness judgement measure (Experiment 2) using linear mixed effects modelling 
+# (LME). 
+# It starts with reading in the data and trimming out trials that are faster than 300ms or slower than 2500ms, and selecting only related ("yes") 
+# trials (and only correct trials for the RT analysis). For the RT analysis, raw RTs are compared with log- and inverse-transformed RTs to meet the 
+# assumptions of normality and homogeneity of variance (homoscedasticity).
+# Both the RT and accuracy analyses use the model with the most complex random effects structure that will converge. Following this, significance of 
+# the fixed effects and interactions is determined using likelihood ratio tests.
+
+### MODEL SELECTION PROCEDURE #######################################################################################################################
+
+# LME Random Effects Structure Selection Procedure (following Barr et al., 2013):
+#
+# (1.) Maximal model - All RIs and R slopes (no need to include random effects for 'control predictors' not of theoretical interest; Barr et al., 
+#                      2013).
+#                    - Use 'bobyqa' as optimiser for this and all models.
+# (2.) Full model without random correlations
+# (3.) Full model with no RIs (Be careful using this model, may not be appropriate for between subjects/items designs; see Barr et al., 2013.)
+# (4.) Start data-driven forward model selection procedure:-
+#     (a.) RIs only model first.
+#     (b.) Build models with each individual slope.
+#     (c.) Compare each of the individual slope models to the RIs-only model with LHR tests, using a relatively liberal alpha-level of 0.2 (as 
+#          recommended by Matuschek et al., 2017 and Barr et al., 2013).
+#         - If none of the individual slope models is p<0.2, then use RIs-only as final model.
+#         - If any of the individual slope models is a sig. improvement (p<0.2) - Take the individual slope with the lowest p-value first (as it has 
+#           the strongest evidence for inclusion) and compare this to models with this slope + any other slope that converged individually, keep 
+#           going with this procedure taking the model with the lowest p-value in each case until there is no sig. improvement, this will determine 
+#           the final model.
+#           Like this:-
+#         e.g. *NB - alpha-level = 0.2*
+#               (i.) RIs only   vs.   RIs + slope1 - p=0.05 * (lowest p-value)
+#                                     RIs + slope2 - p=0.7 ns
+#                                     RIs + slope3 - p=0.1 *
+#                                     RIs + slope4 - p=0.5 ns
+#                                     RIs + slope5 - p=0.15 *
+#
+#               (ii.) RIs + slope1    vs.   RIs + slope1 + slope3 - p=0.1 * (lowest p-value)
+#                                           RIs + slope1 + slope5 - p=0.15 *
+#
+#               (iii.) RIs + slope1 + slope3    vs.   RIs + slope1 + slope3 + slope5 - p=0.4 ns
+#                       |
+#                       |--> so the final model is: RIs + slope1 + slope3
+#
+# N.B. For control predictors, which can cause massive convergence problems and over-conservativity, Barr et al.'s suggestion (2013, p275) was 
+#      adopted:
+#
+#             "...we propose the working assumption that it is not essential for one to specify random effects for control predictors to avoid
+#             anti-conservative inference, as long as interactions between the control predictors and the factors of interest are not present
+#             in the model (or justified by the data)."
+#
+# References:
+#   Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random effects structure for confirmatory hypothesis testing: Keep it maximal.
+#     Journal of memory and language, 68(("[path to working directory]")3), 255-278.
+#   Matuschek, H., Kliegl, R., Vasishth, S., Baayen, H., & Bates, D. (2017). Balancing Type I error and power in linear mixed models.
+#     Journal of Memory and Language, 94, 305-315.
+
+### SET-UP ##########################################################################################################################################
+
+# Install and load the required package, check version:
+install.packages("lme4")
+library(lme4)
+packageVersion("lme4") # lme4 Version = 1.1.12
+
+# Set the file path for the working directory:
+setwd("[path to working directory]")
+
+# Read in data from .csv file:
+SR_Data <- read.csv("Expt2_Semantic_Relatedness_Data.csv", head = TRUE)
+
+# Reminder of how the factors have been handcoded:
+# Sleep Group:
+#                          AM                      PM
+#                         -0.5                     0.5
+# Training Time Delay Contrast 1:
+#                   Untrained (0 hours)      12 hours       24 hours
+#                          0.67                -0.33          -0.33
+# Training Time Delay Contrast 2:
+#                   Untrained (0 hours)      12 hours       24 hours
+#                           0                  -0.5            0.5
+
+### RT ANALYSIS #####################################################################################################################################
+
+# Trimming:
+# First of all trim out trials that are faster than 300ms or slower than 2500ms, then select only correct, related trials for the RT analysis.
+SR_Data_Trimmed <- subset(SR_Data, RT >= 300 & RT <= 2500)
+SR_Data_Trimmed_Correct_Related <- subset(SR_Data_Trimmed, Accuracy == 1 & Trial.Type == "related")
+
+# Transformation:
+# Next need to decide whether to use the raw, log-, or inverse-transformed RTs for analysis.
+# To check the assumptions of normality and homogeneity of variance (homoscedasticity), the first step constructs the maximal model (or most complex 
+# model that will converge), then makes a histogram of the residuals and predicted-vs-residual plot to check.
+
+### RAW RTs:-
+
+# Step1 - full model [handcoded predictors]:
+Raw_SR_RT_Full_Model <- lmer(RT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                               (1 + Handcoded.Delay.1 + Handcoded.Delay.2|Participant.ID) +  
+                               (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2|Target.Word), 
+                             data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# While the above model converged, need to fit model with random correlations removed for comparison with inverse-transformed RTs.
+
+# Step 2 - remove the random correlations:
+Raw_SR_RT_Full_Model_NoCorr <- lmer(RT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                      (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) + 
+                                      (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                    data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                    control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Check assumptions:
+Residuals.Raw_SR_RT_Full_Model_NoCorr <- residuals(Raw_SR_RT_Full_Model_NoCorr)
+hist(Residuals.Raw_SR_RT_Full_Model_NoCorr)
+plot(Raw_SR_RT_Full_Model_NoCorr)
+
+### LOG RTs:-
+
+# Step1 - full model [handcoded predictors]:
+Log_SR_RT_Full_Model <- lmer(logRT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                               (1 + Handcoded.Delay.1 + Handcoded.Delay.2|Participant.ID) + 
+                               (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2|Target.Word), 
+                             data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# While the above model converged, need to fit model with random correlations removed for comparison with inverse-transformed RTs.
+
+# Step 2 - remove the random correlations:
+Log_SR_RT_Full_Model_NoCorr <- lmer(logRT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 +
+                                      (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) + 
+                                      (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                    data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                    control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Check assumptions:
+Residuals.Log_SR_RT_Full_Model_NoCorr <- residuals(Log_SR_RT_Full_Model_NoCorr)
+hist(Residuals.Log_SR_RT_Full_Model_NoCorr)
+plot(Log_SR_RT_Full_Model_NoCorr)
+
+### INV RTs:-
+
+# Step1 - full model [handcoded predictors]:
+Inv_SR_RT_Full_Model <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                               (1 + Handcoded.Delay.1 + Handcoded.Delay.2|Participant.ID) + 
+                               (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2|Target.Word), 
+                             data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                             control = lmerControl(optCtrl = list(maxfun=50000))) # Doesn't converge
+
+# Step 2 - doesn't converge - remove the random correlations:
+Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                      (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) + 
+                                      (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                    data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                    control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Check assumptions:
+Residuals.Inv_SR_RT_Full_Model_NoCorr <- residuals(Inv_SR_RT_Full_Model_NoCorr)
+hist(Residuals.Inv_SR_RT_Full_Model_NoCorr)
+plot(Inv_SR_RT_Full_Model_NoCorr)
+
+# The inverse-transformed RTs most closely meet the assumptions for normality and homoscedasticity, so the above will be used as the final model for
+# the analysis.
+
+### RT ANALYSIS STAGE 1: DETERMINE SIGNIFICANCE OF FIXED EFFECTS & INTERACTIONS #####################################################################
+
+# Model to get result for fixed effect of Sleep Group:
+Inv_SR_RT_Full_Model_NoCorr_Sleep <- lmer(invRT ~ Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                            (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                            (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                          data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                          control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for fixed effect of Training Time Delay:
+Inv_SR_RT_Full_Model_NoCorr_Delay <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                            (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                            (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                          data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                          control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for Sleep Group x Training Time Delay interaction:
+Inv_SR_RT_Full_Model_NoCorr_Interaction <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + 
+                                                  (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) + 
+                                                  (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                                data = SR_Data_Trimmed_Correct_Related, REML = FALSE,
+                                                control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Likelihood ratio tests to determine significance of main effects and interactions:
+
+# Result for effect of Sleep Group:
+anova(Inv_SR_RT_Full_Model_NoCorr, Inv_SR_RT_Full_Model_NoCorr_Sleep)
+#                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)  
+# Inv_SR_RT_Full_Model_NoCorr_Sleep  13 964.02 1035.8 -469.01   938.02                           
+# Inv_SR_RT_Full_Model_NoCorr        14 960.94 1038.3 -466.47   932.94 5.0772      1    0.02424 *
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+# Result for effect of Training Time Delay:
+anova(Inv_SR_RT_Full_Model_NoCorr, Inv_SR_RT_Full_Model_NoCorr_Delay)
+#                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# Inv_SR_RT_Full_Model_NoCorr_Delay  12 958.82 1025.1 -467.41   934.82                         
+# Inv_SR_RT_Full_Model_NoCorr        14 960.94 1038.3 -466.47   932.94 1.8762      2     0.3914
+
+# Result for Sleep Group x Training Time Delay interaction:
+anova(Inv_SR_RT_Full_Model_NoCorr, Inv_SR_RT_Full_Model_NoCorr_Interaction)
+#                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)  
+# Inv_SR_RT_Full_Model_NoCorr_Delay  12 961.56 1027.8 -468.78   937.56                           
+# Inv_SR_RT_Full_Model_NoCorr        14 960.94 1038.3 -466.47   932.94 4.6207      2    0.09923 .
+# ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+### RT ANALYSIS STAGE 2: PLANNED FOLLOW-UP ANALYSES (2x2 INTERACTIONS) ##############################################################################
+
+# Pairwise comparisons are made of the three 2x2 interactions between pairs of Training Time Delays and the two Sleep Groups.
+
+# Subset data only for levels of Training Time Delay needed (untrained and 12hr):
+Untrained_12hr_Subset_Related_SR_DATA <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == 0 | Training.Time.Delay == 12)
+
+# Need to change the handcoding for this contrast:
+for (i in 1:nrow(Untrained_12hr_Subset_Related_SR_DATA)){
+  if (Untrained_12hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 0){
+    Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- -0.5
+  }
+  if (Untrained_12hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 12){
+    Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- 0.5
+  }
+}
+
+# Need to change the handcoding for the interaction:
+Untrained_12hr_Subset_Related_SR_DATA$Handcoded.TrainingXSleep <- Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Sleep.Group * Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training
+
+# Reorder columns getting rid of unneeded old handcoding for Delay + interactions:
+Untrained_12hr_Subset_Related_SR_DATA <- subset(Untrained_12hr_Subset_Related_SR_DATA, select = c(Participant.ID, Version, Sleep.Group, Training.Time.Delay, 
+                                                                                                  Time.of.Day, Story, Item.Type, Trained.Or.Not, Block.Position,
+                                                                                                  Trial.Type, Target.Word, Probe.Word, Accuracy, RT,
+                                                                                                  logRT, invRT, Cued.Recall.Accuracy, Handcoded.Sleep.Group, 
+                                                                                                  Handcoded.Training, Handcoded.TrainingXSleep))
+
+# Full model with subset data for the untrained and 12hr levels of Training Time Delay:
+Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training + Handcoded.TrainingXSleep + 
+                                                            (1 + Handcoded.Training||Participant.ID) +  
+                                                            (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                          data = Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                          control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for 2x2 interaction between Training Time Delay (untrained & 12hr) and Sleep Group:
+Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training + 
+                                                                        (1 + Handcoded.Training||Participant.ID) + 
+                                                                        (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                                      data = Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for 2x2 interaction between Training Time Delay (untrained & 12hr) and Sleep Group (Bonferroni correct to 0.05/3):
+anova(Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr, Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction)
+#                                                                 Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)  
+# Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction    8 649.32 690.29 -316.66   633.32                           
+# Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr                9 647.42 693.52 -314.71   629.42 3.9012      1    0.04825 *
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+# Subset data only for levels of Training Time Delay needed (untrained and 24hr):
+Untrained_24hr_Subset_Related_SR_DATA <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == 0 | Training.Time.Delay == 24)
+
+# Need to change the handcoding for this contrast:
+for (i in 1:nrow(Untrained_24hr_Subset_Related_SR_DATA)){
+  if (Untrained_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 0){
+    Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- -0.5
+  }
+  if (Untrained_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 24){
+    Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- 0.5
+  }
+}
+
+# Need to change the handcoding for the interaction:
+Untrained_24hr_Subset_Related_SR_DATA$Handcoded.TrainingXSleep <- Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Sleep.Group * Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training
+
+# Reorder columns getting rid of unneeded old handcoding for Delay + interactions:
+Untrained_24hr_Subset_Related_SR_DATA <- subset(Untrained_24hr_Subset_Related_SR_DATA, select = c(Participant.ID, Version, Sleep.Group, Training.Time.Delay, 
+                                                                                                  Time.of.Day, Story, Item.Type, Trained.Or.Not, Block.Position,
+                                                                                                  Trial.Type, Target.Word, Probe.Word, Accuracy, RT,
+                                                                                                  logRT, invRT, Cued.Recall.Accuracy, Handcoded.Sleep.Group, 
+                                                                                                  Handcoded.Training, Handcoded.TrainingXSleep))
+
+# Full model with subset data for the untrained and 24hr levels of Training Time Delay:
+Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training + Handcoded.TrainingXSleep + 
+                                                            (1 + Handcoded.Training||Participant.ID) + 
+                                                            (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                          data = Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                          control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for 2x2 interaction between Training Time Delay (untrained & 24hr) and Sleep Group:
+Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training +  
+                                                                        (1 + Handcoded.Training||Participant.ID) +  
+                                                                        (1 + Handcoded.Sleep.Group||Target.Word),  
+                                                                      data = Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for 2x2 interaction between Training Time Delay (untrained & 24hr) and Sleep Group (Bonferroni correct to 0.05/3):
+anova(Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction)
+#                                                                 Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction    8 736.91 777.87 -360.45   720.91                         
+# Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr                9 736.64 782.72 -359.32   718.64 2.2669      1     0.1322
+
+# Subset data only for levels of Training Time Delay needed (12hr and 24hr):
+Trained_12hr_24hr_Subset_Related_SR_DATA <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == 12 | Training.Time.Delay == 24)
+
+# Need to change the handcoding for this contrast:
+for (i in 1:nrow(Trained_12hr_24hr_Subset_Related_SR_DATA)){
+  if (Trained_12hr_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 12){
+    Trained_12hr_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- -0.5
+  }
+  if (Trained_12hr_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 24){
+    Trained_12hr_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- 0.5
+  }
+}
+
+# Need to change the handcoding for the interaction:
+Trained_12hr_24hr_Subset_Related_SR_DATA$Handcoded.TrainingXSleep <- Trained_12hr_24hr_Subset_Related_SR_DATA$Handcoded.Sleep.Group * Trained_12hr_24hr_Subset_Related_SR_DATA$Handcoded.Training
+
+# Reorder columns getting rid of unneeded old handcoding for delay + interactions:
+Trained_12hr_24hr_Subset_Related_SR_DATA <- subset(Trained_12hr_24hr_Subset_Related_SR_DATA, select = c(Participant.ID, Version, Sleep.Group, Training.Time.Delay, 
+                                                                                                        Time.of.Day, Story, Item.Type, Trained.Or.Not, Block.Position,
+                                                                                                        Trial.Type, Target.Word, Probe.Word, Accuracy, RT,
+                                                                                                        logRT, invRT, Cued.Recall.Accuracy, Handcoded.Sleep.Group, 
+                                                                                                        Handcoded.Training, Handcoded.TrainingXSleep))
+
+# Full model with subset data for the 12hr and 24hr levels of Training Time Delay:
+Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training + Handcoded.TrainingXSleep + 
+                                                               (1 + Handcoded.Training||Participant.ID) +  
+                                                               (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                             data = Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for 2x2 interaction between Training Time Delay (12hr & 24hr) and Sleep Group:
+Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction <- lmer(invRT ~ Handcoded.Sleep.Group + Handcoded.Training +  
+                                                                           (1 + Handcoded.Training||Participant.ID) +  
+                                                                           (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                                         data = Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                         control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for 2x2 interaction between Training Time Delay (12hr & 24hr) and Sleep Group (Bonferroni correct to 0.05/3):
+anova(Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction)
+#                                                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Interaction    8 637.88 678.77 -310.94   621.88                         
+# Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr                9 639.69 685.70 -310.85   621.69 0.1873      1     0.6652
+
+### RT ANALYSIS STAGE 3: PLANNED FOLLOW-UP ANALYSES (SIMPLE EFFECTS) ################################################################################
+
+# N.B. Results for the simple effects analyses of the differences between the two Sleep Groups within the three levels of Training Time Delay are 
+# compared against Bonferroni-corrected sig. level of 0.017
+
+# Subset only the data for untrained condition:
+Untrained_Subset_Related_Trimmed_Corr_SR_Data <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == "0")
+
+# Subset only the data for the 12hr Delay condition:
+Delay12hr_Subset_Related_Trimmed_Corr_SR_Data <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == "12")
+
+# Subset only the data for the 24hr Delay condition:
+Delay24hr_Subset_Related_Trimmed_Corr_SR_Data <- subset(SR_Data_Trimmed_Correct_Related, Training.Time.Delay == "24")
+
+# Full model with subset data for the Untrained condition:
+Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + 
+                                                       (1|Participant.ID) + 
+                                                       (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                     data = Untrained_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                     control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of Sleep Group for the Untrained condition:
+Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep <- lmer(invRT ~ + 
+                                                       (1|Participant.ID) + 
+                                                       (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                     data = Untrained_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                     control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of Sleep Group for the Untrained condition (Bonferroni correct to 0.05/3):
+anova(Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr, Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep)
+#                                                     npar    AIC    BIC  logLik deviance  Chisq Df  Pr(>Chisq) 
+# Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep    5 416.32 438.51 -203.16   406.32          
+# Untrained_Subset_Inv_SR_RT_Full_Model_NoCorr          6 411.18 437.81 -199.59   399.18 7.1421  1  0.007529 **
+# ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+# Full model with subset data for the 12hr Delay condition:
+Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + 
+                                                       (1|Participant.ID) + 
+                                                       (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                     data = Delay12hr_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                     control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of Sleep Group for the 12hr Delay condition:
+Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep <- lmer(invRT ~ + 
+                                                       (1|Participant.ID) + 
+                                                       (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                     data = Delay12hr_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                     control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of Sleep Group for the 12hr Delay condition (Bonferroni correct to 0.05/3):
+anova(Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr, Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep)
+#                                                   npar    AIC    BIC  logLik deviance  Chisq Df  Pr(>Chisq)
+# Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep    5 324.18 346.28 -157.09   314.18          
+# Delay12hr_Subset_Inv_SR_RT_Full_Model_NoCorr          6 324.00 350.52 -156.00   312.00 2.1774  1  0.1401
+
+# Full model with subset data for the 24hr Delay condition:
+Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Sleep.Group + 
+                                                       (1|Participant.ID) + 
+                                                       (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                     data = Delay24hr_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                     control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of Sleep Group for the 24hr Delay condition:
+Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep <- lmer(invRT ~ + 
+                                                             (1|Participant.ID) + 
+                                                             (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                           data = Delay24hr_Subset_Related_Trimmed_Corr_SR_Data, REML = FALSE,
+                                                           control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of Sleep Group for the 24hr Delay condition (Bonferroni correct to 0.05/3):
+anova(Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep)
+#                                                    npar    AIC    BIC  logLik deviance  Chisq Df  Pr(>Chisq) 
+# Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Sleep    5 386.89 408.98 -188.45   376.89          
+# Delay24hr_Subset_Inv_SR_RT_Full_Model_NoCorr          6 385.05 411.55 -186.53   373.05 3.8436  1  0.04994 *
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+### OLD - RT ANALYSIS STAGE 3: PLANNED FOLLOW-UP ANALYSES (SIMPLE EFFECTS) ##########################################################################
+
+# N.B. These are the preregistered simple effects analyses that are not included in the paper; these results can be found in the supplementary 
+# materials on the OSF.
+
+# N.B. Results for the simple effects analyses of the differences between the two levels of Training Time Delay within the two Sleep Groups are 
+# compared against Bonferroni-corrected sig. level of 0.017
+
+# Subset data for AM group from the subset of data for untrained and 12hr Training Time Delays:
+AM_Untrained_12hr_Subset_Related_SR_DATA <- subset(Untrained_12hr_Subset_Related_SR_DATA, Sleep.Group == "AM")
+
+# Full model with subset data for the AM group for the untrained and 12hr levels of Training Time Delay:
+AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training + 
+                                                               (1 + Handcoded.Training||Participant.ID) + 
+                                                               (1|Target.Word), 
+                                                             data = AM_Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of untrained vs. 12hr Training Time Delay for the AM group:
+AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                        (1 + Handcoded.Training||Participant.ID) +  
+                                                                        (1|Target.Word),  
+                                                                      data = AM_Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of untrained vs. 12hr Training Time Delay for the AM group (Bonferroni correct to 0.05/6):
+anova(AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr, AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                 Df    AIC    BIC  logLik deviance Chisq Chi Df Pr(>Chisq)
+# AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training    5 388.91 411.21 -189.45   378.91                        
+# AM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr             6 390.91 417.67 -189.45   378.91 1e-04      1     0.9907
+
+# Subset data for AM group from the subset of data for untrained and 24hr Training Time Delays:
+AM_Untrained_24hr_Subset_Related_SR_DATA <- subset(Untrained_24hr_Subset_Related_SR_DATA, Sleep.Group == "AM")
+
+# Full model with subset data for the AM group for the untrained and 24hr levels of Training Time Delay:
+AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training +  
+                                                               (1 + Handcoded.Training||Participant.ID) +  
+                                                               (1|Target.Word),  
+                                                             data = AM_Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of untrained vs. 24hr Training Time Delay for the AM group:
+AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                        (1 + Handcoded.Training||Participant.ID) +  
+                                                                        (1|Target.Word),  
+                                                                      data = AM_Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of untrained vs. 24hr Training Time Delay for the AM group (Bonferroni correct to 0.05/6):
+anova(AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                 Df    AIC    BIC  logLik deviance Chisq Chi Df Pr(>Chisq)
+# AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training    5 427.23 449.50 -208.61   417.23                        
+# AM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr             6 429.16 455.89 -208.58   417.16  0.07      1     0.7913
+
+# Subset data for AM group from the subset of data for 12hr and 24hr Training Time Delays:
+AM_Trained_12hr_24hr_Subset_Related_SR_DATA <- subset(Trained_12hr_24hr_Subset_Related_SR_DATA, Sleep.Group == "AM")
+
+# Full model with subset data for the AM group for the 12hr and 24hr levels of Training Time Delay:
+AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training + 
+                                                                  (1 + Handcoded.Training||Participant.ID) + 
+                                                                  (1|Target.Word),  
+                                                                data = AM_Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of untrained vs. 24hr Training Time Delay for the AM group:
+AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                           (1 + Handcoded.Training||Participant.ID) +  
+                                                                           (1|Target.Word),  
+                                                                         data = AM_Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                         control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of 12hr vs. 24hr Training Time Delay for the AM group (Bonferroni correct to 0.05/6):
+anova(AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training    5 336.47 358.69 -163.23   326.47                         
+# AM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr             6 338.02 364.68 -163.01   326.02 0.4462      1     0.5042
+
+# Subset data for PM group from the subset of data for untrained and 12hr Training Time Delays:
+PM_Untrained_12hr_Subset_Related_SR_DATA <- subset(Untrained_12hr_Subset_Related_SR_DATA, Sleep.Group == "PM")
+
+# Full model with subset data for the PM group for the untrained and 12hr levels of Training Time Delay:
+PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training +  
+                                                               (1 + Handcoded.Training||Participant.ID) +  
+                                                               (1|Target.Word), 
+                                                             data = PM_Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of untrained vs. 12hr Training Time Delay for the PM group:
+PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                        (1 + Handcoded.Training||Participant.ID) +  
+                                                                        (1|Target.Word), 
+                                                                      data = PM_Untrained_12hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of untrained vs. 12hr Training Time Delay for the PM group (Bonferroni correct to 0.05/6):
+anova(PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr, PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                 Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)  
+# PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training    5 264.62 286.61 -127.31   254.62                           
+# PM_Untrained_12hr_Subset_Inv_SR_RT_Full_Model_NoCorr             6 262.72 289.10 -125.36   250.72 3.9045      1    0.04816 *
+#   ---
+#   Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+# Subset data for PM group from the subset of data for untrained and 24hr Training Time Delays:
+PM_Untrained_24hr_Subset_Related_SR_DATA <- subset(Untrained_24hr_Subset_Related_SR_DATA, Sleep.Group == "PM")
+
+# Full model with subset data for the PM group for the untrained and 24hr levels of Training Time Delay:
+PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training + 
+                                                               (1 + Handcoded.Training||Participant.ID) + 
+                                                               (1|Target.Word), 
+                                                             data = PM_Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                             control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of untrained vs. 24hr Training Time Delay for the PM group:
+PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                        (1 + Handcoded.Training||Participant.ID) +  
+                                                                        (1|Target.Word), 
+                                                                      data = PM_Untrained_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                      control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of untrained vs. 24hr Training Time Delay for the PM group (Bonferroni correct to 0.05/6):
+anova(PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                    Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training       5 315.34 337.33 -152.67   305.34                         
+# PM_Untrained_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr                6 316.09 342.48 -152.05   304.09 1.2483      1     0.2639
+
+# Subset data for PM group from the subset of data for 12hr and 24hr Training Time Delays:
+PM_Trained_12hr_24hr_Subset_Related_SR_DATA <- subset(Trained_12hr_24hr_Subset_Related_SR_DATA, Sleep.Group == "PM")
+
+# Full model with subset data for the PM group for the 12hr and 24hr levels of Training Time Delay:
+PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr <- lmer(invRT ~ Handcoded.Training + 
+                                                                  (1 + Handcoded.Training||Participant.ID) + 
+                                                                  (1|Target.Word), 
+                                                                data = PM_Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for simple effect of 12hr vs. 24hr Training Time Delay for the PM group:
+PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training <- lmer(invRT ~  +  
+                                                                           (1 + Handcoded.Training||Participant.ID) + 
+                                                                           (1|Target.Word), 
+                                                                         data = PM_Trained_12hr_24hr_Subset_Related_SR_DATA, REML = FALSE,
+                                                                         control = lmerControl(optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for simple effect of untrained vs. 24hr Training Time Delay for the PM group (Bonferroni correct to 0.05/6):
+anova(PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr, PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training)
+#                                                                     Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr_Training    5 306.74 328.70 -148.37   296.74                         
+# PM_Trained_12hr_24hr_Subset_Inv_SR_RT_Full_Model_NoCorr             6 307.33 333.68 -147.66   295.33 1.4133      1     0.2345
+
+### ACCURACY ANALYSIS ###############################################################################################################################
+
+# Trimming:
+# First of all trim out trials that are faster than 300ms or slower than 2500ms, then select only related trials for the accuracy analysis.
+SR_Data_Trimmed <- subset(SR_Data, RT >= 300 & RT <= 2500)
+SR_Data_Trimmed_Related <- subset(SR_Data_Trimmed, Trial.Type == "related")
+
+### ACCURACY - DETERMINE RANDOM EFFECTS STRUCTURE ###################################################################################################
+
+# Step1 - full model [handcoded predictors]:
+SR_Acc_Full_Model <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                             (1 + Handcoded.Delay.1 + Handcoded.Delay.2|Participant.ID) +  
+                             (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2|Target.Word), 
+                           data = SR_Data_Trimmed_Related, 
+                           family = binomial(link = logit),
+                           control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # Doesn't converge
+
+# Step 2 - doesn't converge - remove the random correlations:
+SR_Acc_Full_Model_NoCorr <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                    (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                    (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                  data = SR_Data_Trimmed_Related, 
+                                  family = binomial(link = logit),
+                                  control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+### ACCURACY ANALYSIS STAGE 1 - DETERMINE SIGNIFICANCE OF FIXED EFFECTS & INTERACTIONS ##############################################################
+
+# Model to get result for fixed effect of Sleep Group:
+SR_Acc_Full_Model_NoCorr_Sleep <- glmer(Accuracy ~ Handcoded.Delay.1 + Handcoded.Delay.2 + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                          (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                          (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                        data = SR_Data_Trimmed_Related, 
+                                        family = binomial(link = logit),
+                                        control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for fixed effect of Training Time Delay:
+SR_Acc_Full_Model_NoCorr_Delay <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Interaction.1 + Handcoded.Interaction.2 + 
+                                          (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                          (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                        data = SR_Data_Trimmed_Related, 
+                                        family = binomial(link = logit),
+                                        control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for Sleep Group x Training Time Delay interaction:
+SR_Acc_Full_Model_NoCorr_Interaction <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Delay.1 + Handcoded.Delay.2 +  
+                                                (1 + Handcoded.Delay.1 + Handcoded.Delay.2||Participant.ID) +  
+                                                (1 + Handcoded.Sleep.Group + Handcoded.Delay.2 + Handcoded.Interaction.2||Target.Word), 
+                                              data = SR_Data_Trimmed_Related, 
+                                              family = binomial(link = logit),
+                                              control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Likelihood ratio tests to determine significance of main effects and interactions:
+
+# Result for effect of Sleep Group:
+anova(SR_Acc_Full_Model_NoCorr, SR_Acc_Full_Model_NoCorr_Sleep)
+#                                Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# SR_Acc_Full_Model_NoCorr_Sleep 12 1125.9 1193.2 -550.95   1101.9                         
+# SR_Acc_Full_Model_NoCorr       13 1127.7 1200.6 -550.86   1101.7 0.1814      1     0.6701
+
+# Result for effect of Training Time Delay:
+anova(SR_Acc_Full_Model_NoCorr, SR_Acc_Full_Model_NoCorr_Delay)
+#                                Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# SR_Acc_Full_Model_NoCorr_Delay 11 1125.2 1186.8 -551.58   1103.2                         
+# SR_Acc_Full_Model_NoCorr       13 1127.7 1200.6 -550.86   1101.7 1.4428      2     0.4861
+
+# Result for Sleep Group x Training Time Delay interaction:
+anova(SR_Acc_Full_Model_NoCorr, SR_Acc_Full_Model_NoCorr_Interaction)
+#                                      Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr(>Chisq)
+# SR_Acc_Full_Model_NoCorr_Interaction 11 1124.1 1185.8 -551.06   1102.1                         
+# SR_Acc_Full_Model_NoCorr             13 1127.7 1200.6 -550.86   1101.7 0.4062      2     0.8162
+
+### ACCURACY ANALYSIS STAGE 2: PLANNED FOLLOW-UP ANALYSES (2x2 INTERACTIONS) ########################################################################
+
+# Pairwise comparisons are made of the three 2x2 interactions between pairs of Training Time Delays and the two Sleep Groups.
+
+# Subset data only for levels of Training Time Delay needed (untrained and 12hr):
+Untrained_12hr_Subset_Related_SR_DATA <- subset(SR_Data_Trimmed_Related, Training.Time.Delay == 0 | Training.Time.Delay == 12)
+
+# Need to change the handcoding for this contrast:
+for (i in 1:nrow(Untrained_12hr_Subset_Related_SR_DATA)){
+  if (Untrained_12hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 0){
+    Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- -0.5
+  }
+  if (Untrained_12hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 12){
+    Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- 0.5
+  }
+}
+
+# Need to change the handcoding for the interaction:
+Untrained_12hr_Subset_Related_SR_DATA$Handcoded.TrainingXSleep <- Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Sleep.Group * Untrained_12hr_Subset_Related_SR_DATA$Handcoded.Training
+
+# Reorder columns getting rid of unneeded old handcoding for Delay + interactions:
+Untrained_12hr_Subset_Related_SR_DATA <- subset(Untrained_12hr_Subset_Related_SR_DATA, select = c(Participant.ID, Version, Sleep.Group, Training.Time.Delay, 
+                                                                                                  Time.of.Day, Story, Item.Type, Trained.Or.Not, Block.Position,
+                                                                                                  Trial.Type, Target.Word, Probe.Word, Accuracy, RT,
+                                                                                                  logRT, invRT, Cued.Recall.Accuracy, Handcoded.Sleep.Group, 
+                                                                                                  Handcoded.Training, Handcoded.TrainingXSleep))
+
+# Full model with subset data for the untrained and 12hr levels of Training Time Delay:
+Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Training + Handcoded.TrainingXSleep + 
+                                                          (1 + Handcoded.Training||Participant.ID) +  
+                                                          (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                        data = Untrained_12hr_Subset_Related_SR_DATA, 
+                                                        family = binomial(link = logit),
+                                                        control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for 2x2 interaction between Training Time Delay (untrained & 12hr) and Sleep Group:
+Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr_Interaction <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Training +  
+                                                                      (1 + Handcoded.Training||Participant.ID) +  
+                                                                      (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                                    data = Untrained_12hr_Subset_Related_SR_DATA, 
+                                                                    family = binomial(link = logit),
+                                                                    control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for 2x2 interaction between Training Time Delay (untrained & 12hr) and Sleep Group (Bonferroni correct to 0.05/3):
+anova(Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr, Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr_Interaction)
+#                                                            Df    AIC    BIC  logLik deviance  Chisq Chi Df   Pr(>Chisq)
+# Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr_Interaction  7 728.31 764.72 -357.15   714.31              
+# Untrained_12hr_Subset_SR_Acc_Full_Model_NoCorr              8 730.21 771.83 -357.11   714.21 0.0972      1   0.7552
+
+# Subset data only for levels of Training Time Delay needed (untrained and 24hr):
+Untrained_24hr_Subset_Related_SR_DATA <- subset(SR_Data_Trimmed_Related, Training.Time.Delay == 0 | Training.Time.Delay == 24)
+
+# Need to change the handcoding for this contrast:
+for (i in 1:nrow(Untrained_24hr_Subset_Related_SR_DATA)){
+  if (Untrained_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 0){
+    Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- -0.5
+  }
+  if (Untrained_24hr_Subset_Related_SR_DATA$Training.Time.Delay[i] == 24){
+    Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training[i] <- 0.5
+  }
+}
+
+# Need to change the handcoding for the interaction:
+Untrained_24hr_Subset_Related_SR_DATA$Handcoded.TrainingXSleep <- Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Sleep.Group * Untrained_24hr_Subset_Related_SR_DATA$Handcoded.Training
+
+# Reorder columns getting rid of unneeded old handcoding for Delay + interactions:
+Untrained_24hr_Subset_Related_SR_DATA <- subset(Untrained_24hr_Subset_Related_SR_DATA, select = c(Participant.ID, Version, Sleep.Group, Training.Time.Delay, 
+                                                                                                  Time.of.Day, Story, Item.Type, Trained.Or.Not, Block.Position,
+                                                                                                  Trial.Type, Target.Word, Probe.Word, Accuracy, RT,
+                                                                                                  logRT, invRT, Cued.Recall.Accuracy, Handcoded.Sleep.Group, 
+                                                                                                  Handcoded.Training, Handcoded.TrainingXSleep))
+
+# Full model with subset data for the untrained and 24hr levels of Training Time Delay:
+Untrained_24hr_Subset_SR_Acc_Full_Model_NoCorr <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Training + Handcoded.TrainingXSleep + 
+                                                          (1 + Handcoded.Training||Participant.ID) +  
+                                                          (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                        data = Untrained_24hr_Subset_Related_SR_DATA, 
+                                                        family = binomial(link = logit),
+                                                        control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Model to get result for 2x2 interaction between Training Time Delay (untrained & 24hr) and Sleep Group:
+Untrained_24hr_Subset_SR_Acc_Full_Model_NoCorr_Interaction <- glmer(Accuracy ~ Handcoded.Sleep.Group + Handcoded.Training +  
+                                                                      (1 + Handcoded.Training||Participant.ID) +  
+                                                                      (1 + Handcoded.Sleep.Group||Target.Word), 
+                                                                    data = Untrained_24hr_Subset_Related_SR_DATA, 
+                                                                    family = binomial(link = logit),
+                                                                    control = glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun=50000))) # CONVERGES
+
+# Result for 2x2 interaction between Training Time Delay (untrained & 24hr) and Sleep Group (Bonferroni correct to 0.05/3):
+anova(Untrained_24hr_Subset_SR_Acc_Full_Model_NoCorr, Untrained_24hr_Subset_SR_Acc_Full_Model_NoCorr_Interaction
