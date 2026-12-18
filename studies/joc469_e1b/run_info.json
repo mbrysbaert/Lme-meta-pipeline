@@ -1,9 +1,9 @@
 {
   "id": "joc469_e1b",
-  "cache_key": "f4e7f5462a3ccbad36664ad644e7b756b3c9743892b173c560124fcf7ed8198b",
+  "cache_key": "2f39b93f79f058f5fa90392cd347c31e110867391b939ac090fe68c7d75fccb3",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:56",
+  "date": "2026-12-18 00:35",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Blur + (1 + re_Blur_1 + re_Blur_2 || participant) + (1 + re_Blur_1 + re_Blur_2 || item)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Blur",
   "within_items": "Blur",
-  "n_rows": 5
+  "n_rows": 10
 }
