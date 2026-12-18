@@ -1,9 +1,9 @@
 {
   "id": "joc21_e3a",
-  "cache_key": "bf43375aad7e7d436c07473c3a5726b4fe9a5d360b89c7b4b4ec969dc00af29c",
+  "cache_key": "2e1abb595b1d6482fc916b5e2d8f4fde468d09ad1e3a485d83f545b917a6d870",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:02",
+  "date": "2026-12-18 02:19",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Probe", "SOA", "Context"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
