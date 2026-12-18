@@ -1,9 +1,9 @@
 {
   "id": "joc157_s2_rt",
-  "cache_key": "6c38e928621e94b6d69f09b4fa850ecc2b2ce67ff64387fdb8d0f67371310234",
+  "cache_key": "25b5d973be5058e4badc6c306344fe81083c60e122e2b2cea5115ee178258f78",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 07:35",
+  "date": "2026-12-18 01:57",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Direction * Distance + (1 + re_Direction_1 + re_Direction_2 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Direction", "Distance"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
