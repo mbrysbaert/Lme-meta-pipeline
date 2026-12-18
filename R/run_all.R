@@ -16,8 +16,15 @@ force <- "--force" %in% args
 source("R/run_experiment.R")
 
 dirs <- dirname(list.files(base, pattern = "^spec\\.yaml$", recursive = TRUE, full.names = TRUE))
-status <- vapply(dirs, function(s) tryCatch(run_experiment(s, force = force, quiet = FALSE),
-                                            error = function(e) "error"), "")
+## --tables-only: no fitting, only rebuild the tables from cached results (used by the workflow,
+## whose loop already fitted each experiment under the 100-minute cap). Experiments with a TIMEOUT
+## marker are never fitted here unless --force.
+tables_only <- "--tables-only" %in% args
+status <- vapply(dirs, function(s) {
+  if (tables_only) return("skipped")
+  if (file.exists(file.path(s, "TIMEOUT")) && !force) return("skipped")
+  tryCatch(run_experiment(s, force = force, quiet = FALSE), error = function(e) "error")
+}, "")
 
 dir.create("results", showWarnings = FALSE)
 tabs <- lapply(dirs, function(s) {

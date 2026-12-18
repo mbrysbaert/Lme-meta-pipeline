@@ -516,3 +516,18 @@ Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
   (main) vs 1.01 (interactions).
 - Next audit: signed analysis with interaction directions; trials per cell
   from the fitted models; include joc.229, 244 and later papers.
+
+## Check-in 18 Dec, 17:17
+
+- Run 50302578458 sat for three hours without committing anything: after the
+  per-experiment loop (which skipped joc.284 by its TIMEOUT markers), the final
+  `run_all.R` call refitted every uncached experiment itself, with no cap and
+  ignoring TIMEOUT. It fitted joc284_acc with the old (maximal) start in 2 h 06
+  ("ok") and was 53 min into joc284_rt when I cancelled it; nothing was
+  committed (results are only committed per experiment by the loop). Fix:
+  the workflow now calls `run_all.R --tables-only` (no fitting), and `run_all.R`
+  skips TIMEOUT folders unless --force. Pending run 50303554720 (old code)
+  cancelled; fresh run dispatched with joc282 (8) and joc.284 (lighter start).
+- Note for joc.284: the maximal-start accuracy model does converge given ~2 h,
+  so the cap, not the model, was the limit. The user's decision (lighter start)
+  stands; reported as a deviation.
