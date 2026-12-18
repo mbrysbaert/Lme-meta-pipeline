@@ -1,0 +1,379 @@
+==== raw text
+---
+title: "Landmark sequence learning from real-world route navigation and the impact of navigation aid visualisation style"
+author: "Christopher Hilton"
+output: html_document
+---
+
+ <font size="4"> Packages </font> 
+
+```{r libraries}
+# libraries
+library(tidyverse) 
+library(effsize) 
+library(reshape2) 
+library(lme4) 
+library(lmerTest)
+library(effects) 
+library(car) 
+library(patchwork) 
+```
+
+
+ <font size="4"> Sequence data overview </font> 
+ 
+ Read in and create variable for counterbalance condition.
+
+```{r sequence-data-organisation}
+# read data
+sequenceDat = read.csv("./sequence.csv")
+
+# get counterbalance condition
+subj = unique(sequenceDat$ID)
+conditionOrder = c()
+for(x in 1:length(subj)){
+  
+  datTMP = subset(sequenceDat, sequenceDat$ID == subj[x])
+  
+  if(datTMP$Condition[1] == "Realistic"){
+    
+    conditionOrderTMP = rep(1, 10)
+    
+  }else conditionOrderTMP = rep(2, 10)
+  
+  conditionOrder = c(conditionOrder, conditionOrderTMP)
+  
+}
+
+sequenceDat$conditionOrder = as.factor(conditionOrder) # 1 = realistic came first, 2 = abstract came first
+
+```
+
+
+Take a look at overall performance for abstract and realistic landmarks
+
+```{r}
+### overall condition
+# aggregate 
+sequenceDatOverallConditionAgg = sequenceDat %>%
+  group_by(ID, Condition) %>%
+  summarise(perf = mean(Is_Correct))
+
+mean(sequenceDatOverallConditionAgg$perf[sequenceDatOverallConditionAgg$Condition == 'Realistic'])
+mean(sequenceDatOverallConditionAgg$perf[sequenceDatOverallConditionAgg$Condition == 'Abstract'])
+
+# plot
+ggplot(data = sequenceDatOverallConditionAgg, aes(x = Condition, y = perf)) +
+  geom_boxplot()+
+  labs(x = "Condition", y = "Proportion placed correctly", title = " ")+ 
+  coord_cartesian(ylim = c(0, 1))+
+  theme(text = element_text(size=12), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"))
+
+
+```
+
+
+Take a look at overall performance as a function of serial position
+
+```{r}
+### overall serial position
+# aggregate 
+sequenceDatOverallSerialAgg = sequenceDat %>%
+  group_by(LM_Sequence) %>%
+  summarise(perf = mean(Is_Correct))
+
+# plot
+ggplot(data = sequenceDatOverallSerialAgg, aes(x = LM_Sequence, y = perf)) +
+  geom_line(stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_point(stat = "summary", fun = "mean", size = .55)+
+  labs(x = "Serial Position", y = "Proportion placed correctly", title = " ")+ 
+  coord_cartesian(ylim = c(0, 1))+
+  scale_x_continuous(breaks = c(1:10))+
+  theme(text = element_text(size=12), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"))
+```
+
+ <font size="4"> Serial position functions by condition </font> 
+
+
+Take a look at performance for the different counterbalance conditions as a function of serial position
+
+```{r}
+### serial position by condition order
+# aggregate
+sequenceDatConditionSerialAgg = sequenceDat %>%
+  group_by(LM_Sequence, conditionOrder) %>%
+  summarise(perf = mean(Is_Correct))
+
+#  plots
+ggplot(data = sequenceDatConditionSerialAgg, aes(x = LM_Sequence, y = perf, colour = conditionOrder)) +
+  geom_line(stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_point(stat = "summary", fun = "mean", size = .55)+
+  labs(x = "Serial Position", y = "Proportion placed correctly", title = " ", colour = "Condition Order")+ 
+  scale_colour_manual(values=c("#0072B2", "#000000"), labels=c("Realistic first", "Realistic last"))+  
+  coord_cartesian(ylim = c(0, 1))+
+  scale_x_continuous(breaks = c(1:10))+
+  theme(text = element_text(size=12), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"))
+```
+
+
+Test the primacy and recency effects
+
+```{r}
+# aggregate and test primacy and recency effects
+sequenceDatConditionRecencyAgg = sequenceDat %>%
+  filter(LM_Sequence == 9 | LM_Sequence == 10) %>%
+  group_by(ID, conditionOrder) %>%
+  summarise(perf = mean(Is_Correct))
+
+t.test(formula = perf~conditionOrder, data = sequenceDatConditionRecencyAgg)
+cohen.d(formula = perf~conditionOrder, data = sequenceDatConditionRecencyAgg)
+
+sequenceDatConditionPrimacyAgg = sequenceDat %>%
+  filter(LM_Sequence == 1 | LM_Sequence == 2) %>%
+  group_by(ID, conditionOrder) %>%
+  summarise(perf = mean(Is_Correct))
+
+t.test(formula = perf~conditionOrder, data = sequenceDatConditionPrimacyAgg)
+cohen.d(formula = perf~conditionOrder, data = sequenceDatConditionPrimacyAgg)
+
+```
+
+
+Take a more detailed look at trends using polynomial functions in LMMs
+
+```{r}
+### lmer trend analysis
+sequenceDat$LM_Sequence = as.factor(sequenceDat$LM_Sequence)
+sequenceDat$conditionOrder = as.factor(sequenceDat$conditionOrder)
+
+contrasts(sequenceDat$LM_Sequence,  how.many = 3) <- contr.poly(10)
+contrasts(sequenceDat$conditionOrder) <- contr.sum(2)
+
+sequenceSerialPositionTrendModel = glmer(formula = Is_Correct ~ LM_Sequence * conditionOrder + (1|ID), data = sequenceDat, family = 'binomial')
+summary(sequenceSerialPositionTrendModel)
+```
+
+Follow up those interactions by looking at trends separately for the different conditions
+
+```{r}
+# follow up interactions
+# realistic first
+sequenceDatRealisticFirst = subset(sequenceDat, sequenceDat$conditionOrder == 1)
+sequenceSerialPositionRealisticFirstTrendModel = glmer(formula = Is_Correct ~ LM_Sequence + (1|ID), data = sequenceDatRealisticFirst, family = 'binomial')
+summary(sequenceSerialPositionRealisticFirstTrendModel)
+
+# abstract first
+sequenceDatAbstractFirst = subset(sequenceDat, sequenceDat$conditionOrder == 2)
+sequenceSerialPositionAbstractFirstTrendModel = glmer(formula = Is_Correct ~ LM_Sequence + (1|ID), data = sequenceDatAbstractFirst, family = 'binomial')
+summary(sequenceSerialPositionAbstractFirstTrendModel)
+
+
+
+```
+
+
+Visualise those model trends with the real data
+
+```{r}
+
+# data frame for effects plotting
+serialPositionTrendEffects= as.data.frame(allEffects(sequenceSerialPositionTrendModel)[[1]])
+serialPositionTrendEffects$LM_Sequence <- as.numeric(as.character(serialPositionTrendEffects$LM_Sequence))
+serialPositionTrendEffects$conditionOrder <- as.factor(as.character(serialPositionTrendEffects$conditionOrder))
+
+# make the plot
+ggplot() +
+  geom_line(data = sequenceDatConditionSerialAgg, aes(x = LM_Sequence, y = perf, linetype = "dashed", colour = conditionOrder),  stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_line(data = serialPositionTrendEffects, aes(x = LM_Sequence, y = fit, linetype = "solid", colour = conditionOrder),  stat = "summary", fun = "mean", size =1, alpha = .6)+
+  geom_point(data = sequenceDatConditionSerialAgg, aes(x = LM_Sequence, y = perf, group = conditionOrder, colour = conditionOrder), stat = "summary", fun = "mean", size = .55)+
+  geom_point(data = serialPositionTrendEffects, aes(x = LM_Sequence, y = fit, group = conditionOrder, colour = conditionOrder), stat = "summary", fun = "mean", size = .55)+
+  labs(x = "Serial Position", y = "Proportion placed correctly", title = " ", linetype = "Data source", colour = "Condition Order")+ 
+  scale_linetype_manual(labels=c("Serial position data", "Trend coefficients"), values = c("solid", "dashed")) +
+  scale_colour_manual(values=c("#0072B2", "#000000"), labels=c("Realistic first", "Realistic last"))+
+  coord_cartesian(ylim = c(0, 1))+
+  scale_x_continuous(breaks = c(1:10))+
+  theme(text = element_text(size=12), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"))
+
+```
+
+ <font size="4"> Lag CRPs </font> 
+
+Compute the lag-CRPs
+
+``` {r}
+### sequence CRP
+# making CRP lag dataframe
+# calculate lags
+sequenceLag = c()
+
+for(i in 1:length(sequenceDat$LM_Answer)){
+  
+  partNum = sequenceDat$ID[i]
+  condition = sequenceDat$conditionOrder[i]
+  
+  currentItem = sequenceDat$LM_Answer[i]
+  nextItem = sequenceDat$LM_Answer[i + 1]
+  
+  CRPlag = c()
+  
+  if(!is.na(sequenceDat$ID[i + 1])){
+    
+    itemLag = nextItem - currentItem
+    
+    CRPlag = cbind(CRPlag, partNum, condition, itemLag)
+    
+  }
+  
+  sequenceLag = rbind(sequenceLag, CRPlag)
+  
+}
+
+# put data frame together and fill in missing values (i.e. lags that never occurred)
+sequenceLag <- as.data.frame(sequenceLag)
+sequenceLagWide <- dcast(sequenceLag, partNum +  condition ~ itemLag)
+sequenceLagWide$'-8' <- as.integer(rep(0, nrow(sequenceLagWide)))
+sequenceLagWide$'-9' <- as.integer(rep(0, nrow(sequenceLagWide)))
+sequenceLagWide <- sequenceLagWide[,c("partNum", "condition", "-9", "-8", "-7", "-6", "-5",
+                                      "-4", "-3", "-2", "-1", "1", "2", "3", "4", "5", "6", "7", "8", "9")]
+sequenceLagMelt <- melt(sequenceLagWide, id = c("partNum", "condition"), variable.name="lag", value.name="frequency")
+
+# set data types and organise data frame
+sequenceLag <- arrange(sequenceLagMelt, partNum, lag)
+sequenceLag$frequency <- as.numeric(sequenceLag$frequency)
+sequenceLag$condition <- as.factor(sequenceLag$condition)
+sequenceLag$lag = as.factor(sequenceLag$lag)
+
+# conditionalise the lags (i.e. divide the frequency of each lag by the number of opportunities to make that lag)
+chancesLag = c(1,2,3,4,5,6,7,8,9,9,8,7,6,5,4,3,2,1)
+chancesLag = rep(chancesLag, length(unique(sequenceLag$partNum)))
+sequenceLag$chances <- chancesLag
+sequenceLag$CRP <-sequenceLag$frequency/sequenceLag$chances
+
+rm(sequenceLagWide, sequenceLagMelt)
+
+
+```
+
+Plot lag-CRPs
+
+``` {r}
+# first find out the CRPs for lags -1 and 1 (to use as positions for white lines)
+averages = sequenceLag %>%
+  group_by(condition, lag) %>%
+  summarise(lagMean = mean(CRP))
+sequenceLag$lag = as.factor(sequenceLag$lag)
+
+# plot sequence lag CRP
+ggplot(data = sequenceLag, aes(x = lag, y = CRP, group = condition, colour = condition)) +
+  geom_line(stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_point(stat = "summary", fun = "mean", size = 1.5)+
+  geom_segment(aes(x = 9, y = 0.08212560, xend = 10, yend = 0.41545894, condition=1), colour = "white",inherit.aes=FALSE, size = 0.55)+ 
+  geom_segment(aes(x = 9, y = 0.09661836, xend = 10, yend = 0.47826087, condition=2), colour = "white",inherit.aes=FALSE, size = 0.55)+ 
+  labs(x = "Lag", y = "Conditionalised response probability", title = "", , colour = "Condition") +
+  scale_colour_manual(values=c("#0072B2", "#000000"), labels=c("Realistic first", "Realistic last"))+
+  theme(text = element_text(size=10), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"))
+
+```
+
+Test lag +1 
+
+``` {r}
+# test lag plus one as a measure of chaining/relative sequence learning
+sequenceLagPlus1 = subset(sequenceLag, sequenceLag$lag == 1)
+
+t.test(formula = CRP ~ condition, data = sequenceLagPlus1)
+cohen.d(formula = CRP ~ condition, data = sequenceLagPlus1)
+
+```
+
+Test directionality of lags
+
+``` {r}
+# forwards vs backwards errors
+sequenceLag$lag = as.numeric(as.character(sequenceLag$lag))
+
+sequenceLag$direction[sequenceLag$lag < 0] = 'backwards'
+sequenceLag$direction[sequenceLag$lag > 0] = 'forwards'
+
+sequenceLagDir = sequenceLag %>%
+  filter(!is.na(direction))%>% 
+  group_by(partNum, condition, direction) %>%
+  summarise(CRP = mean(CRP))
+
+sequenceLagDir$direction = as.factor(sequenceLagDir$direction)
+sequenceLagDir$condition = as.factor(sequenceLagDir$condition)
+
+contrasts(sequenceLagDir$direction) = contr.sum(2)
+contrasts(sequenceLagDir$condition) = contr.sum(2)
+
+lagDirectionModel = lmer(formula = CRP ~  direction * condition + (1|partNum), data = sequenceLagDir)
+
+summary(lagDirectionModel)
+
+plot(allEffects(lagDirectionModel))
+
+# check the same thing but with lag +1 removed
+
+sequenceLagNo1 = subset(sequenceLag, sequenceLag$lag != 1)
+
+sequenceLagNo1Dir = sequenceLagNo1 %>%
+  filter(!is.na(direction))%>%
+  group_by(partNum, condition, direction) %>%
+  summarise(CRP = mean(CRP))
+
+sequenceLagNo1Dir$direction = as.factor(sequenceLagNo1Dir$direction)
+sequenceLagNo1Dir$condition = as.factor(sequenceLagNo1Dir$condition)
+
+contrasts(sequenceLagNo1Dir$direction) = contr.sum(2)
+contrasts(sequenceLagNo1Dir$condition) = contr.sum(2)
+
+lagDirectionNo1Model = lmer(formula = CRP ~  direction * condition + (1|partNum), data = sequenceLagNo1Dir)
+
+summary(lagDirectionNo1Model)
+
+plot(allEffects(lagDirectionNo1Model)) 
+
+
+```
+
+Plot for paper
+
+```{r}
+# put plots together for the paper
+# serial position curves
+serialPosPlot = ggplot() +
+  geom_line(data = sequenceDatConditionSerialAgg, aes(x = LM_Sequence, y = perf, colour = conditionOrder),  stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_point(data = sequenceDatConditionSerialAgg, aes(x = LM_Sequence, y = perf, colour = conditionOrder), stat = "summary", fun = "mean", size = .55)+
+  labs(x = "Serial Position", y = "Proportion placed correctly", title = "A", colour = "Condition Order")+ 
+  scale_colour_manual(values=c("#0072B2", "#000000"), labels=c("Realistic first", "Realistic last"))+
+  coord_cartesian(ylim = c(0, 1))+
+  scale_x_continuous(breaks = c(1:10))+
+  theme(text = element_text(size=10), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"), legend.position = c(.2,.2))
+
+# sequence lag CRP
+sequenceLag$lag = as.factor(sequenceLag$lag)
+
+lagPlot = ggplot(data = sequenceLag, aes(x = lag, y = CRP, group = condition, colour = condition)) +
+  geom_line(stat = "summary", fun = "mean", size = .55, alpha = 1)+
+  geom_segment(aes(x = 9, y = 0.08212560, xend = 10, yend = 0.41545894, condition=1), colour = "white",inherit.aes=FALSE, size = 0.55)+ 
+  geom_segment(aes(x = 9, y = 0.09661836, xend = 10, yend = 0.47826087, condition=2), colour = "white",inherit.aes=FALSE, size = 0.55)+ 
+  geom_point(stat = "summary", fun = "mean", size = 1.5)+
+  labs(x = "Lag", y = "Conditionalised response probability", title = "B", colour = "Condition") +
+  scale_colour_manual(values=c("#0072B2", "#000000"), labels=c("Realistic first", "Realistic last"))+
+  theme(text = element_text(size=10), panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+        panel.background = element_blank(), axis.line = element_line(colour = "black"),  legend.position = "none")
+
+
+multiPlot = serialPosPlot + lagPlot
+multiPlot
+
+
+# ggsave(plot = multiPlot, file = "./plot.jpg", height = 10, width=18, units = "cm", dpi = 600)
+```
+
