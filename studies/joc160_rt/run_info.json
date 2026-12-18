@@ -1,9 +1,9 @@
 {
   "id": "joc160_rt",
-  "cache_key": "3b5ec12383d92eecf8505d2ce8998738215ed934b5f4f19c7bb233d0f73e764a",
+  "cache_key": "4badad0fbf571187f7c4afd0fc14304c1cdecdd7365b1ec065726abb6a37c709",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 10:36",
+  "date": "2026-12-18 01:57",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Transposition * Congruency + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Transposition", "Congruency"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
