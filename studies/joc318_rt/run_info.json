@@ -1,0 +1,45 @@
+{
+  "id": "joc318_rt",
+  "cache_key": "17e19f5691e74fa9044b9eaacad8cba784bc32dad8c362e1a0fe0970083b64d5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 17:13",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "7972d01feb039f1683acf0ed816ffd6715d265dec05cc23756e3192dfc8f7ba3",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 19200,
+    "participants_in": 24,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9597,
+    "error_trials": 774,
+    "rt_median_correct": 878.1,
+    "rt_max_used": 3000,
+    "rt_outside_range": 0,
+    "rows_out": 18426,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Instruction * SOA + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * Instruction * SOA + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "Instruction", "SOA"],
+  "within_items": [],
+  "n_rows": 20
+}
