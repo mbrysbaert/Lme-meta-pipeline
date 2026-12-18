@@ -426,11 +426,10 @@ Distortion x RT, accuracy). The two data files swap the column names
 condition/format; Exp 2 RT in seconds.
 
 Next 2023 steps (17 Dec, late):
-- joc.271 deferred: Procedure (active vs passive touch, between participants;
-  column Experiment 1/2, mapping not stated in paper or appendix) x Trial type
-  (same/different, IT1 == IT2) on accuracy and RT (s), authors' DataClean12.RData.
-  Map the Experiment code by group size (active N = 91, passive N = 86), never
-  by the direction of the results.
+- joc.271: DONE (18 Dec), 2 specs (accuracy, RT in s): Procedure (active vs
+  passive touch) x Trial type. Experiment code 1 = active, 2 = passive, from
+  group sizes (cleaned 88 vs 84; paper 91 active, 86 passive), via the new probe
+  mode member = count:Experiment:Subject.
 - joc.284: DONE (18 Dec), 2 specs (accuracy, RT): Required x Prime x
   Instructed and the 4-way with Condition; required response derived as in
   the authors' Experiment 2.Rmd (probe with member = raw and the view-only key:

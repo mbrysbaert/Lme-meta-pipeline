@@ -1,0 +1,39 @@
+# Same/different judgements of two braille letters, felt either actively (finger moves
+# across a static refreshable braille display) or passively (the TouchScope display moves
+# under a still finger); procedure between participants, trial type within.
+id: joc271_acc
+paper:
+  doi: 10.5334/joc.271
+  journal: Journal of Cognition
+  title: "TouchScope: A Passive-Haptic Device to Investigate Tactile Perception Using a Refreshable Braille Display"
+experiment: 1
+data:
+  file: data/DataClean12.RData
+  url: "osf:tyzvp:/DataClean12.RData"
+  reader: {type: rdata}
+  derive:
+    - {name: procedure, expr: "c('active', 'passive')[match(Experiment, c(1, 2))]"}
+    - {name: trial_type, expr: "ifelse(IT1 == IT2, 'same', 'different')"}
+    - {name: pair, expr: "paste0(IT1, IT2)"}
+columns:
+  participant: Subject
+  item: pair
+  dv: accuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (+0.5); with no prediction, the first-named level
+  # ("active vs. passive", "same vs. different") gets +0.5
+  - {name: Procedure, column: procedure, levels: [passive, active]}
+  - {name: TrialType, column: trial_type, levels: [different, same]}
+covariates: []
+focal:
+  - {term: Procedure, type: main, predicted: "no accuracy cost of passive touch (null predicted)", family: active vs passive touch, variant: method}
+  - {term: 'Procedure:TrialType', type: interaction, predicted: "procedure changes the same/different difference"}
+exclusions: {standard: true}
+authors_exclusions: "invalid key presses (DataClean12: 172 of 178 participants kept)"
+reported:
+  model: GLMM (accuracy) / LMM (RT)
+  statistic: "Accuracy: procedure z = 0.94, p = .347; trial type z = -2.06, p = .040; interaction z = -6.53, p < .001 (same-different gap larger for passive)"
+  p: null
+  n: 177
+notes: "Experiment code 1 = active, 2 = passive, from group sizes (cleaned data: 88 vs 84 participants; paper: 91 active, 86 passive before cleaning; probe data/stage2/probe/joc271_counts.txt), not from results. "
