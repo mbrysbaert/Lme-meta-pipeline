@@ -1,0 +1,36 @@
+# Stop-signal task, Experiment 2 (consecutive blocks of each type, each with its own practice): stop-signal frequency high (50%) vs low (20%),
+# within participants. Go trials only. The paper's focal measure (SSRT, integration method) is a
+# per-participant estimate, not a trial-level outcome (E9-analysis for that effect); the go-trial
+# effects of frequency were also predicted and tested (paired t-tests, Table 2) and are analysed here.
+id: joc264_e2_acc
+paper:
+  doi: 10.5334/joc.264
+  journal: Journal of Cognition
+  title: "Proactively Adjusting Stopping: Response Inhibition is Faster when Stopping Occurs Frequently"
+experiment: 2
+data:
+  file: data/Data.zip
+  url: https://osf.io/download/bmu2k/
+  reader: {type: zip, member: 'Experiment 2/SST_data_[0-9]+\.csv$', member_type: csv}
+  derive:
+    - {name: correct, expr: "as.integer(correct == 'true')"}
+    - {name: omission, expr: "as.integer(response == 'undefined')"}
+  filter: "!(as.character(block_i) %in% c('undefined', '0', 'NA')) & !is.na(block_i) & signal == 'no' & response != 'undefined'"
+columns:
+  participant: participantID
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Frequency, column: frequency, levels: [low_frequency, high_frequency]}
+covariates: []
+focal:
+  - {term: Frequency, type: main, predicted: "fewer choice errors when stop signals are frequent", family: proactive inhibitory control}
+exclusions: {standard: true}
+authors_exclusions: "incomplete data, p(respond|signal) outside .3-.7, go accuracy < .90, context-independence violations, go-RT slowing, unfocused/non-fullscreen, missing SSDs (9 participants in Exp 1); practice block removed"
+reported:
+  model: paired t-test on participant means
+  statistic: "choice errors t(45) = -3.90, p < .001, dz = -0.58 (1.2% vs 2.0%)"
+  p: null
+  n: 46
+notes: "Practice block (block_i 0) and non-trial rows removed. No item factor (stimulus = left/right arrow). Focal SSRT effect not analysable at trial level: Exp 2 SSRT t(45) reported in Table 2."

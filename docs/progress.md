@@ -531,3 +531,11 @@ Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Note for joc.284: the maximal-start accuracy model does converge given ~2 h,
   so the cap, not the model, was the limit. The user's decision (lighter start)
   stands; reported as a deviation.
+
+joc.264 (2023): 6 specs (Exp 1-2 x go RT, go choice accuracy, go omissions;
+Frequency high vs low within participants; go trials, practice block removed;
+no item factor). The title's focal effect (faster SSRT with frequent stopping)
+is a per-participant integration-method estimate, not a trial-level outcome:
+that effect is E9-analysis; the go-trial effects of frequency were predicted
+and tested in the paper (Table 2) and are analysed. Data: OSF vfm8b
+'2. Data.zip' (per-participant jsPsych CSVs).
