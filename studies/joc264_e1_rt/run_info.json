@@ -1,0 +1,45 @@
+{
+  "id": "joc264_e1_rt",
+  "cache_key": "72816333641bfb01c64a0b70ca4bbe4d72d6b68f736ac9ab930302bde5503dbe",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 17:00",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "56564c21c024917ef9266d4fd019f1e105bd0e3bf42e3d9e10c0f4141973bb0e",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 41574,
+    "participants_in": 50,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9599,
+    "error_trials": 1632,
+    "rt_median_correct": 425,
+    "rt_max_used": 3000,
+    "rt_outside_range": 59,
+    "rows_out": 39051,
+    "participants_out": 49
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Frequency + (1 + re_Frequency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Frequency + (1 + re_Frequency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Frequency",
+  "within_items": [],
+  "n_rows": 10
+}
