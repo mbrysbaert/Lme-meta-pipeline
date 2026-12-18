@@ -74,3 +74,12 @@ about 40-50% of main-effect medians.
   the intercepts become the main noise: hence the small C1 -> C2 step but the large C3 -> C4 step
   (C4/C3 ~3.5 at the medians). Intercepts matter for designs that compare participants (C3), not
   for trial-level noise.
+
+## 7. The power of averaging (C4 vs C4_100)
+
+- Interim medians: C4_100 barely differs from C4 (main .372 vs .350; interaction .146 vs .152;
+  sets not identical). Suggests many studies already average out most trial noise, after which
+  the participants' true variation in the effect (slope variance) is the ceiling that only more
+  participants address. Final analysis: C4 vs C4_100 per effect against the original trials per
+  condition (author's point: averaging is relied on but rarely taken into account; the reason
+  C4_100 was proposed).
