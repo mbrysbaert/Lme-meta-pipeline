@@ -1,0 +1,727 @@
+==== zip listing
+Archive:  probe_tmp/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    10784  2022-10-24 09:54   3. Analyses/analyze_Experiment1.R
+    11190  2022-10-24 09:54   3. Analyses/analyze_Experiment2.R
+       84  2022-06-07 17:28   3. Analyses/READ_ME.txt
+---------                     -------
+    22058                     3 files
+
+==== raw text: 3. Analyses/analyze_Experiment1.R
+#### FILE INFORMATION ####
+## Title: analyze_Experiment1.R
+## Description: Analysis of Experiment 1 of high- versus low-frequent data
+##              Experiment 1 had alternating blocks of each block type  
+## Author(s): Roos Doekemeijer
+## Date: 2020 - 2022/02
+
+rm(list=ls()); cat("\014")
+
+
+####> SPECIFY ####
+wd <- "../2. Data/" # specify the path to the data
+
+
+####> LIBRARIES ####
+library("ggpubr")
+library("grid")
+library("ggplot2")
+library("vioplot")
+library("stringr")
+
+
+####> FUNCTIONS ####
+estimate.SSRT <- function(data){
+  ## Estimates SSRT according to integration approach
+  # Data: data frame with RT, SS, and SSD
+  
+  gotrials <- data[which(data$SS == "GO"),]
+  GoRTs.ordered <- gotrials$RT[order(gotrials$RT)]
+
+  stoptrials <- data[which(data$SS == "SS"),]
+  pRs <- mean(!is.na(stoptrials$RT))
+  n.pos <- pRs * nrow(gotrials)
+  GoRT.nth <- GoRTs.ordered[n.pos]
+  
+  meanSSRT <- (GoRT.nth - mean(stoptrials$SSD))
+  
+  return(meanSSRT)
+}
+
+####> PREPROCCESING ####
+### Get data ####
+
+## Specify which folders the data sets are in
+setwd(wd)
+files_list <- list.files("Experiment 1",full.names = T)
+
+
+## Get the data
+df.all <- lapply(files_list, function(file) {
+  data.frame(fread(file))
+  })
+df.all <- do.call("rbind", df.all)
+
+
+## Select relevant data
+# Remove practice trials and empty data files and keep columns with beh. data
+removerows <- df.all$block_i %in% c("NA", "undefined", "block_i", 0)
+keepcols <- c("participantID",
+              "signal",
+              "response",
+              "SSD", "SSD_uncertainty",
+              "rt",
+              "frequency",
+              "stim",
+              # Columns that are only important for pp exclusion
+              "block_i", "focus", "Fullscreen",
+              # Columns that are important for demographics
+              "gender", "age") 
+df <- df.all[!removerows,keepcols]
+
+
+## Relabel columns and values for ease
+# s - subject number
+# L - condition (high/low)
+# S - stimulus (left/right)
+# SS - stop signal trial? (no = 1 / yes = 0) 
+# R - response (LEFT/RIGHT/NR)
+# RT - reaction time (in msec)
+# SSD - stop-signal delay (in msec or Inf for go trials)
+# focused - whether the participants was focused or not
+
+df$s <- match(df$participantID,unique(df$participantID))
+df$L <- str_remove(df$frequency,"_frequency")
+df$S <- df$stim
+df$SS <- ifelse(df$signal == "yes", "SS", "GO")
+df$R <- toupper(str_remove(df$response,"arrow"))
+df$R[df$R == 'UNDEFINED'] <- 'NR'
+df$RT <- as.numeric(df$rt)/1000
+df$SSD <- as.numeric(df$SSD_uncertainty)/1000 # or 'df$SSD'
+df$SSD[df$SS == 'GO'] <- Inf
+df$focused <- df$Fullscreen == "yes" #& df$focus == "focus"
+df$block <- as.numeric(df$block_i)
+
+df <- df[,c('s','L','S', 'SS','R','RT','SSD',
+            'block', 'focused', 'gender', 'age')]
+rownames(df) <- 1:nrow(df)
+
+
+
+### Exclude participants ####
+
+## Exclusion criteria: 1. Incomplete data
+excl.incomplete <- which(tapply(df$L, df$s, length) != 1280)
+
+
+## 2. SSD staircase convergence
+# Staircase failed of response rate is lower than 30% or higher than 70%
+stoptrials <- df[which(df$SS == "SS"),]
+excl.convSSD <- tapply(!is.na(stoptrials$RT), 
+                       stoptrials$s, 
+                       mean) 
+excl.convSSD <- excl.convSSD < .3 | excl.convSSD > .7
+excl.convSSD <- which(apply(excl.convSSD, 1, any))
+
+
+## 3. Go accuracy < 90%
+# NB: this includes both choice errors and go misses
+gotrials <- df[which(df$SS=="GO"),]
+gotrials$accuracy <- gotrials$S == tolower(gotrials$R)
+#gotrials$accuracy[which(gotrials$R != 'NR')] <- T
+excl.goaccuracy <- tapply(gotrials$accuracy, 
+                          gotrials$s,
+                          mean) 
+excl.goaccuracy <- excl.goaccuracy < .90
+excl.goaccuracy <- which(apply(excl.goaccuracy, 1, any))
+
+
+## 4. Severe context-independence violations (CIV)
+# NB: CIVs are noticable if SRRT (responses on stoptrials) > go RT
+GoRT.means <- tapply(gotrials$RT, 
+                     gotrials[,c('s','L')], 
+                     mean, na.rm=T)
+SRRT.means <- tapply(stoptrials$RT, 
+                     stoptrials[,c('s','L')], 
+                     mean, na.rm=T)
+excl.CIV <- SRRT.means-GoRT.means > 0
+excl.CIV <- which(apply(excl.CIV, 1, any))
+
+
+## 5. Go-RT slowing
+# As defined by mean(Go RT in last block) > 1.5 x mean(Go RT in first block)
+firstblocks <- c(1,2)
+lastblocks <- tail(unique(df$block), 2)
+gotrials.first <- gotrials[gotrials$block %in% firstblocks,]
+gotrials.last <- gotrials[gotrials$block %in% lastblocks,]
+GoRT.first <- tapply(gotrials.first$RT, 
+                     gotrials.first[,c('s','L')], 
+                     mean, na.rm=T)
+GoRT.last <- tapply(gotrials.last$RT, 
+                    gotrials.last[,c('s','L')], 
+                    mean, na.rm=T)
+excl.slowing <- rowMeans(GoRT.last - GoRT.first * 1.5) > 0
+excl.slowing <- which(excl.slowing)
+
+
+## 6. Those that did not have the online task as focused or fullscreen
+# NB: this means that these participants were probably distracted
+# with another menu/app/tab that was open instead of the experiment
+excl.unfocused <- tapply(!df$focused, df$s, sum)
+excl.unfocused <- which(excl.unfocused > 0)
+
+
+## 7. Missing SSD values (this is a technical error)
+excl.missingssd <- tapply(is.na(df$SSD), df$s, sum)
+excl.missingssd <- which(excl.missingssd > 0)
+
+
+## Apply selection
+excl <- unique( c(
+  excl.incomplete,
+  excl.convSSD,
+  excl.goaccuracy,
+  excl.CIV,
+  excl.slowing,
+  excl.unfocused,
+  excl.missingssd) # missing SSDs are considered  missing data
+  )
+#print(length(excl)) # 9 participants are removed
+df <- df[which( !(df$s %in%  excl)), ]
+
+
+## Save data set for DMC
+# Ignore 'block', and 'focused' etc. columns
+fulldat <- as.factor(match(df$s, unique(df$s)))
+fulldat <- cbind('s'=fulldat, as.data.frame(lapply(df[,2:5], as.factor)))
+fulldat <- cbind(fulldat,df[,6:7])
+#save(fulldat, file="DMC/dat_full.RData")
+
+
+
+
+####> DEMOGRAPHICS ####
+
+## Gender
+npp <- length(unique(df$s))
+genderratio <- table(df$gender)/nrow(df)
+npp.gender <- genderratio * npp
+
+
+## Age
+age.mean <- mean(as.numeric(df$age))
+age.sd <- sd(as.numeric(df$age))
+
+####> BEHAVIORAL DATA ####
+### Go trials ####
+## Go slowing
+gotrials <- df[which(df$SS == "GO"),]
+gotrials.first <- gotrials[gotrials$block %in% firstblocks,]
+gotrials.last <- gotrials[gotrials$block %in% lastblocks,]
+GoRT.first <- tapply(gotrials.first$RT, 
+                     gotrials.first[,c('s','L')], 
+                     mean, na.rm=T)*1000
+GoRT.last <- tapply(gotrials.last$RT, 
+                    gotrials.last[,c('s','L')], 
+                    mean, na.rm=T)*1000
+goslowing <- GoRT.first - GoRT.last
+goslowing.mean <- apply(goslowing,2,mean)
+goslowing.sd <- apply(goslowing,2,sd)
+
+
+## Choice errors (in percentage)
+gotrials <- df[which(df$SS == "GO"),]
+gotrials <- gotrials[which(!is.na(gotrials$RT)),]
+goerrors <- tapply(gotrials$S != tolower(gotrials$R), 
+                   gotrials[,c('s','L')],
+                   mean)*100
+goerrors.mean <- apply(goerrors,2,mean)
+goerrors.sd <- apply(goerrors,2,sd)
+
+
+## Go misses (in percentage)
+gotrials <- df[which(df$SS == "GO"),]
+gomisses <- tapply(is.na(gotrials$RT), 
+                   gotrials[,c('s','L')], 
+                   mean)
+gomisses.mean <- apply(gomisses,2,mean)*100
+gomisses.sd <- apply(gomisses,2,sd)*100
+
+
+
+## Go RT 
+gotrials <- df[which(df$SS == "GO"),]
+GoRTs <- tapply(gotrials$RT,
+                gotrials[,c('s','L')],
+                mean,na.rm=T)*1000 #transform to msec
+GoRTs.mean <- apply(GoRTs,2,mean)
+GoRTs.sd <- apply(GoRTs,2,sd)
+
+
+
+### Stop trials ####
+## SSD
+stoptrials <- df[which(df$SS == "SS"),]
+SSDs <- tapply(stoptrials$SSD, 
+              stoptrials[,c('s','L')], 
+              mean)*1000
+SSDs.mean <- apply(SSDs,2,mean)
+SSDs.sd <- apply(SSDs,2,sd)
+
+
+## p(respond|signal)
+stoptrials <- df[which(df$SS == "SS"),]
+pRs <- tapply(!is.na(stoptrials$RT), 
+              stoptrials[,c('s','L')], 
+              mean)*100
+pRs.mean <- apply(pRs,2,mean)
+pRs.sd <- apply(pRs,2,sd)
+
+
+
+## RT on signal-respond trials (SRRTs)
+stoptrials <- stoptrials[!is.na(stoptrials$RT),]
+SRRTs <- tapply(stoptrials$RT, 
+              stoptrials[,c('s','L')], 
+              mean)*1000
+SRRTs.mean <- apply(SRRTs,2,mean)
+SRRTs.sd <- apply(SRRTs,2,sd)
+
+
+
+## SSRT with integration approach
+# Replace go misses with long RTs
+df.SSRTest <- df
+df.SSRTest$RT[df.SSRTest$SS == "GO" & is.na(df.SSRTest$RT)] <- 1.250
+
+# Estimate SSRT per subject and condition
+SSRTs <- rbind(by(
+  df.SSRTest,
+  df.SSRTest[,c('s','L')],
+  estimate.SSRT))*1000
+SSRTs.mean <- apply(SSRTs,2,mean)
+SSRTs.sd <- apply(SSRTs,2,sd)
+
+# Estimate SSRT per subject, condition, and block
+# First, create a new variable reflecting condition x block number
+df.SSRTest$L_block <- ceiling(df.SSRTest$block/2)
+df.SSRTest$L_block <- paste0(df.SSRTest$L, df.SSRTest$L_block)
+SSRTsadj <- rbind(by(
+  df.SSRTest,
+  df.SSRTest[,c('s','L_block')],
+  estimate.SSRT))*1000
+SSRTsadj.means <- t(apply(SSRTsadj, 1, function(x){
+  c(mean(x[1:4]), mean(x[5:8]))
+})); colnames(SSRTsadj.means) <- names(SSRTs.mean)
+SSRTsadj.mean <- apply(SSRTsadj.means,2,mean)
+SSRTsadj.sd <- apply(SSRTsadj.means,2,sd)
+
+
+### Conduct statistical analyses ####
+# Test significance and determine effect size
+library(rstatix)
+longformat <- function(wideformat,var.name="") {
+  var_ids <- colnames(wideformat)
+  sub_ids <- rownames(wideformat)
+  column <- cbind(sub_ids,var_ids[1],wideformat[,1])
+  long <- as.data.frame(column)
+  for (i in 2:ncol(wideformat)){
+    column <- cbind(sub_ids,var_ids[i],wideformat[,i])  
+    long <- rbind(long,column)
+  }
+  colnames(long) <- c("ID",var.name,"value")
+  long[,3] <- as.numeric(long[,3])
+  return(long)
+}
+
+
+## Go performance
+GoRTs_long <- longformat(GoRTs,"L")
+t.test(value ~ L, data = GoRTs_long, paired=T)
+cohens_d(value ~ L, data = GoRTs_long, paired=T)
+
+gomisses_long <- longformat(gomisses,"L")
+t.test(value ~ L, data = gomisses_long, paired=T)
+cohens_d(value ~ L, data = gomisses_long, paired=T)
+
+goerrors_long <- longformat(goerrors,"L")
+t.test(value ~ L, data = goerrors_long, paired=T)
+cohens_d(value ~ L, data = goerrors_long, paired=T)
+
+
+# Stop performance
+SRRTs_long <- longformat(SRRTs,"L")
+t.test(value ~ L, data = SRRTs_long, paired=T)
+cohens_d(value ~ L, data = SRRTs_long, paired=T)
+
+SSRTs_long <- longformat(SSRTs,"L")
+t.test(value ~ L, data = SSRTs_long, paired=T)
+cohens_d(value ~ L, data = SSRTs_long, paired=T)
+
+SSRTsadj_long <- longformat(SSRTsadj.means,"L")
+t.test(value ~ L, data = SSRTsadj_long, paired=T)
+cohens_d(value ~ L, data = SSRTsadj_long, paired=T)
+==== raw text: 3. Analyses/analyze_Experiment2.R
+#### FILE INFORMATION ####
+## Title: analyze_Experiment2.R
+## Description: Analysis of Experiment 2 of high- versus low-frequent data
+##              Experiment 2 had consecutive blocks of each block type  
+## Author(s): Roos Doekemeijer
+## Date: 2020 - 2022/02
+
+rm(list=ls()); cat("\014")
+
+
+####> SPECIFY ####
+wd <- "../2. Data/" # specify the path to the data
+
+
+####> LIBRARIES ####
+library("ggpubr")
+library("grid")
+library("ggplot2")
+library("vioplot")
+library("stringr")
+
+
+
+####> FUNCTIONS ####
+estimate.SSRT <- function(data){
+  ## Estimates SSRT according to integration approach
+  # Data: data frame with RT, SS, and SSD
+  
+  gotrials <- data[which(data$SS == "GO"),]
+  GoRTs.ordered <- gotrials$RT[order(gotrials$RT)]
+
+  stoptrials <- data[which(data$SS == "SS"),]
+  pRs <- mean(!is.na(stoptrials$RT))
+  n.pos <- pRs * nrow(gotrials)
+  GoRT.nth <- GoRTs.ordered[n.pos]
+  
+  meanSSRT <- (GoRT.nth - mean(stoptrials$SSD))
+  
+  return(meanSSRT)
+}
+
+
+####> PREPROCCESING ####
+### Get data ####
+
+## Specify which folders the data sets are in
+setwd(wd)
+files_list <- list.files("Experiment 2",full.names = T)
+
+
+## Get the data
+df.all <- lapply(files_list, function(file) {
+  data.frame(fread(file))
+})
+df.all <- do.call("rbind", df.all)
+df.all$age[which(df.all$age == "18 years old")] <- 18
+
+
+## Select relevant data
+# Remove practice trials and empty data files and keep columns with beh. data
+# blocks 0, 1, 6 and practice blocks
+removerows <- df.all$block_i %in% c("NA", "undefined", "block_i", 0,1,6)
+keepcols <- c("participantID",
+              "signal",
+              "response",
+              "SSD", "SSD_uncertainty",
+              "rt",
+              "frequency",
+              "stim",
+              # Columns that are only important for pp exclusion
+              "block_i", "focus", "Fullscreen",
+              # Columns that are important for demographics
+              "gender", "age") 
+df <- df.all[!removerows,keepcols]
+
+
+## Relabel columns and values for ease
+# s - subject number
+# L - condition (high/low)
+# S - stimulus (left/right)
+# SS - stop signal trial? (no = 1 / yes = 0) 
+# R - response (LEFT/RIGHT/NR)
+# RT - reaction time (in msec)
+# SSD - stop-signal delay (in msec or Inf for go trials)
+# focused - whether the participants was focused or not
+
+df$s <- match(df$participantID,unique(df$participantID))
+df$L <- str_remove(df$frequency,"_frequency")
+df$S <- df$stim
+df$SS <- ifelse(df$signal == "yes", "SS", "GO")
+df$R <- toupper(str_remove(df$response,"arrow"))
+df$R[df$R == 'UNDEFINED'] <- 'NR'
+df$RT <- as.numeric(df$rt)/1000
+df$SSD <- as.numeric(df$SSD_uncertainty)/1000 # or 'df$SSD'
+df$SSD[df$SS == 'GO'] <- Inf
+df$focused <- df$Fullscreen == "yes" #& df$focus == "focus"
+df$block <- as.numeric(df$block_i)
+
+df <- df[,c('s','L','S', 'SS','R','RT','SSD',
+            'block', 'focused', 'gender', 'age')]
+rownames(df) <- 1:nrow(df)
+
+
+
+### Exclude participants ####
+
+## Exclusion criteria: 1. Incomplete data
+excl.incomplete <- which(tapply(df$L, df$s, length) != 1280)
+
+
+## 2. SSD staircase convergence
+# Staircase failed of response rate is lower than 30% or higher than 70%
+stoptrials <- df[which(df$SS == "SS"),]
+excl.convSSD <- tapply(!is.na(stoptrials$RT), 
+                       stoptrials$s, 
+                       mean) 
+excl.convSSD <- excl.convSSD < .3 | excl.convSSD > .7
+excl.convSSD <- which(apply(excl.convSSD, 1, any))
+
+
+## 3. Go accuracy < 90%
+# NB: this includes both choice errors and go misses
+gotrials <- df[which(df$SS=="GO"),]
+gotrials$accuracy <- gotrials$S == tolower(gotrials$R)
+#gotrials$accuracy[which(gotrials$R != 'NR')] <- T
+excl.goaccuracy <- tapply(gotrials$accuracy, 
+                          gotrials$s,
+                          mean) 
+excl.goaccuracy <- excl.goaccuracy < .90
+excl.goaccuracy <- which(apply(excl.goaccuracy, 1, any))
+
+
+## 4. Severe context-independence violations (CIV)
+# NB: CIVs are noticable if SRRT (responses on stoptrials) > go RT
+GoRT.means <- tapply(gotrials$RT, 
+                     gotrials[,c('s','L')], 
+                     #gotrials[,c('s','block')], 
+                     mean, na.rm=T)
+SRRT.means <- tapply(stoptrials$RT, 
+                     stoptrials[,c('s','L')], 
+                     mean, na.rm=T)
+excl.CIV <- SRRT.means-GoRT.means > 0
+excl.CIV <- which(apply(excl.CIV, 1, any))
+
+
+## 5. Go-RT slowing
+# As defined by mean(Go RT in last block) > 1.5 x mean(Go RT in first block)
+firstblocks <- c(2,7)
+lastblocks <- c(5,10)
+gotrials.first <- gotrials[gotrials$block %in% firstblocks,]
+gotrials.last <- gotrials[gotrials$block %in% lastblocks,]
+GoRT.first <- tapply(gotrials.first$RT, 
+                     gotrials.first[,c('s','L')], 
+                     mean, na.rm=T)
+GoRT.last <- tapply(gotrials.last$RT, 
+                    gotrials.last[,c('s','L')], 
+                    mean, na.rm=T)
+# make GoRT.last comforable to GoRT.first
+tmp <- GoRT.first; tmp[rownames(GoRT.last),] <- GoRT.last
+tmp[which(GoRT.first == tmp)] <- NA; GoRT.last <- tmp; rm(tmp)
+excl.slowing <- rowMeans(GoRT.last - GoRT.first * 1.5) > 0
+excl.slowing <- which(excl.slowing | is.na(excl.slowing))
+
+
+## 6. Those that did not have the online task as focused or fullscreen
+# NB: this means that these participants were probably distracted
+# with another menu/app/tab that was open instead of the experiment
+excl.unfocused <- tapply(!df$focused, df$s, sum)
+excl.unfocused <- which(excl.unfocused > 0)
+
+
+## 7. Missing SSD values (this is a technical error)
+excl.missingssd <- tapply(is.na(df$SSD), df$s, sum)
+excl.missingssd <- which(excl.missingssd > 0)
+
+
+## Apply selection
+excl <- unique( c(
+  excl.incomplete,
+  excl.convSSD,
+  excl.goaccuracy,
+  excl.CIV,
+  excl.slowing,
+  excl.unfocused,
+  excl.missingssd) # missing SSDs are considered as missing data
+  )
+#print(length(excl)) # 18 participants will be removed
+df <- df[which( !(df$s %in%  excl)), ]
+
+
+## Save data set for DMC
+# Ignore 'block', and 'focused' etc. columns
+fulldat2 <- as.factor(match(df$s, unique(df$s)))
+fulldat2 <- cbind('s'=fulldat2, as.data.frame(lapply(df[,2:5], as.factor)))
+fulldat2 <- cbind(fulldat2,df[,6:7])
+#save(fulldat2, file="Analyses/DMC/dat_full2.RData")
+
+
+
+
+####> DEMOGRAPHICS ####
+
+## Gender
+npp <- length(unique(df$s))
+genderratio <- table(df$gender)/nrow(df)
+npp.gender <- genderratio * npp
+
+
+## Age
+age.mean <- mean(as.numeric(df$age))
+age.sd <- sd(as.numeric(df$age))
+
+####> BEHAVIORAL DATA ####
+### Go trials ####
+## Go slowing
+gotrials <- df[which(df$SS == "GO"),]
+gotrials.first <- gotrials[gotrials$block %in% firstblocks,]
+gotrials.last <- gotrials[gotrials$block %in% lastblocks,]
+GoRT.first <- tapply(gotrials.first$RT, 
+                     gotrials.first[,c('s','L')], 
+                     mean, na.rm=T)*1000
+GoRT.last <- tapply(gotrials.last$RT, 
+                    gotrials.last[,c('s','L')], 
+                    mean, na.rm=T)*1000
+goslowing <- GoRT.first - GoRT.last
+goslowing.mean <- apply(goslowing,2,mean)
+goslowing.sd <- apply(goslowing,2,sd)
+
+## Choice errors (in percentage)
+gotrials <- df[which(df$SS == "GO"),]
+gotrials <- gotrials[which(!is.na(gotrials$RT)),]
+goerrors <- tapply(gotrials$S != tolower(gotrials$R), 
+                   gotrials[,c('s','L')],
+                   mean)*100
+goerrors.mean <- apply(goerrors,2,mean)
+goerrors.sd <- apply(goerrors,2,sd)
+
+
+## Go misses (in percentage)
+gotrials <- df[which(df$SS == "GO"),]
+gomisses <- tapply(is.na(gotrials$RT), 
+                   gotrials[,c('s','L')], 
+                   mean)*100
+gomisses.mean <- apply(gomisses,2,mean)
+gomisses.sd <- apply(gomisses,2,sd)
+
+
+## Go RT 
+gotrials <- df[which(df$SS == "GO"),]
+GoRTs <- tapply(gotrials$RT,
+                gotrials[,c('s','L')],
+                mean,na.rm=T)*1000 #transform to msec
+GoRTs.mean <- apply(GoRTs,2,mean)
+GoRTs.sd <- apply(GoRTs,2,sd)
+
+
+
+### Stop trials ####
+## SSD
+stoptrials <- df[which(df$SS == "SS"),]
+SSDs <- tapply(stoptrials$SSD, 
+               stoptrials[,c('s','L')], 
+               mean)*1000
+SSDs.mean <- apply(SSDs,2,mean)
+SSDs.sd <- apply(SSDs,2,sd)
+
+
+## p(respond|signal)
+stoptrials <- df[which(df$SS == "SS"),]
+pRs <- tapply(!is.na(stoptrials$RT), 
+              stoptrials[,c('s','L')], 
+              mean)*100
+pRs.mean <- apply(pRs,2,mean)
+pRs.sd <- apply(pRs,2,sd)
+
+
+
+## RT on signal-respond trials (SRRTs)
+stoptrials <- stoptrials[!is.na(stoptrials$RT),]
+SRRTs <- tapply(stoptrials$RT, 
+              stoptrials[,c('s','L')], 
+              mean)*1000
+SRRTs.mean <- apply(SRRTs,2,mean)
+SRRTs.sd <- apply(SRRTs,2,sd)
+
+
+## SSRT with integration approach
+# Replace go misses with long RTs
+df.SSRTest <- df
+df.SSRTest$RT[df.SSRTest$SS == "GO" & is.na(df.SSRTest$RT)] <- 1.250
+
+# Estimate SSRT per subject and condition
+SSRTs <- rbind(by(
+  df.SSRTest,
+  df.SSRTest[,c('s','L')],
+  estimate.SSRT))*1000
+SSRTs.mean <- apply(SSRTs,2,mean)
+SSRTs.sd <- apply(SSRTs,2,sd)
+
+# Estimate SSRT per subject, condition, and block
+# First, create a new variable reflecting condition x block number
+df.SSRTest$block <- match(df.SSRTest$block, unique(df.SSRTest$block))
+df.SSRTest$L_block <- (df.SSRTest$block %% 4)+1
+df.SSRTest$L_block <- paste0(df.SSRTest$L, df.SSRTest$L_block)
+SSRTsadj <- rbind(by(
+  df.SSRTest,
+  df.SSRTest[,c('s','L_block')],
+  estimate.SSRT))*1000
+SSRTsadj.means <- t(apply(SSRTsadj, 1, function(x){
+  c(mean(x[1:4]), mean(x[5:8]))
+})); colnames(SSRTsadj.means) <- names(SSRTs.mean)
+SSRTsadj.mean <- apply(SSRTsadj.means,2,mean)
+SSRTsadj.sd <- apply(SSRTsadj.means,2,sd)
+
+
+### Conduct statistical analyses ####
+# Test significance and determine effect size
+library(rstatix)
+longformat <- function(wideformat,var.name="") {
+  var_ids <- colnames(wideformat)
+  sub_ids <- rownames(wideformat)
+  column <- cbind(sub_ids,var_ids[1],wideformat[,1])
+  long <- as.data.frame(column)
+  for (i in 2:ncol(wideformat)){
+    column <- cbind(sub_ids,var_ids[i],wideformat[,i])  
+    long <- rbind(long,column)
+  }
+  colnames(long) <- c("ID",var.name,"value")
+  long[,3] <- as.numeric(long[,3])
+  return(long)
+}
+
+
+## Go performance
+GoRTs_long <- longformat(GoRTs,"L")
+t.test(value ~ L, data = GoRTs_long, paired=T)
+cohens_d(value ~ L, data = GoRTs_long, paired=T)
+
+gomisses_long <- longformat(gomisses,"L")
+t.test(value ~ L, data = gomisses_long, paired=T)
+cohens_d(value ~ L, data = gomisses_long, paired=T)
+
+goerrors_long <- longformat(goerrors,"L")
+t.test(value ~ L, data = goerrors_long, paired=T)
+cohens_d(value ~ L, data = goerrors_long, paired=T)
+
+
+# Stop performance
+SRRTs_long <- longformat(SRRTs,"L")
+t.test(value ~ L, data = SRRTs_long, paired=T)
+cohens_d(value ~ L, data = SRRTs_long, paired=T)
+
+SSRTs_long <- longformat(SSRTs,"L")
+t.test(value ~ L, data = SSRTs_long, paired=T)
+cohens_d(value ~ L, data = SSRTs_long, paired=T)
+
+SSRTsadj_long <- longformat(SSRTsadj.means,"L")
+t.test(value ~ L, data = SSRTsadj_long, paired=T)
+cohens_d(value ~ L, data = SSRTsadj_long, paired=T)
+
+==== raw text: 3. Analyses/READ_ME.txt
+This folder contains the analyses done on the data of Experiment 1 and Experiment 2.
