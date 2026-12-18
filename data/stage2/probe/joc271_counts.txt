@@ -1,3 +1,23 @@
 
 ==== file
-ERROR: unknown input format 
+-- object DataClean12 
+43865 rows x 8 columns
+  Subject                        character     172 distinct: P10E1, P10E2, P11E1, P11E2, P12E1, P12E2
+  IT1                            character      26 distinct: i, e, r, a, k, d
+  IT2                            character      26 distinct: s, i, e, k, t, g
+  Key                            character       2 distinct: n, m
+  rubric                         character       2 distinct: n, m
+  RT                             numeric      5868 distinct: 4.919, 5.436, 5.195, 4.793, 5.868, 5.025
+  accuracy                       numeric         2 distinct: 1, 0
+  Experiment                     numeric         2 distinct: 1, 2
+First rows:
+  Subject IT1 IT2 Key rubric    RT accuracy Experiment
+1   P10E1   i   s   n      n 4.919        1          1
+2   P10E1   i   i   m      m 5.436        1          1
+3   P10E1   e   e   n      m 5.195        0          1
+4   P10E1   r   k   n      n 4.793        1          1
+5   P10E1   a   t   n      n 5.868        1          1
+6   P10E1   k   g   n      n 5.025        1          1
+Distinct Subject per Experiment :
+ 1  2 
+88 84 
