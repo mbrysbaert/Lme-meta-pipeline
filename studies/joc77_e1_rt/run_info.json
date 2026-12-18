@@ -1,9 +1,9 @@
 {
   "id": "joc77_e1_rt",
-  "cache_key": "d73622a7409727c62e973eba6f006cdbdf7241eff780d1ac5a7886867398a797",
+  "cache_key": "da8f9041c19e252f807bb805442255edf0a473709e2a51090ea853c7df81d8f0",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 07:07",
+  "date": "2026-12-18 00:50",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Breathing * SetSize * Feature + (1 + re_Breathing_1 + re_Breathing_2 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Breathing", "SetSize", "Feature"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
