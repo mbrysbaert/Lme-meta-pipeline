@@ -1,9 +1,9 @@
 {
   "id": "joc48_e2_rt",
-  "cache_key": "fa75c6d9cd5121cc7f4d13ddb5926c0dcd8e2394399cf3274ee9d6dc7d6e115c",
+  "cache_key": "86cf6327d97a6d8402277f8aa1d6680f2021bcf12a10fecc67276c3285ce3b09",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 01:01",
+  "date": "2026-12-18 00:44",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ CuedDistractor + (1 + re_CuedDistractor_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "CuedDistractor",
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
