@@ -1,9 +1,9 @@
 {
   "id": "joc456_e1_rt",
-  "cache_key": "2c81beea11cbffa9489f9dae51e8786438ffe2ccca464db156df14881922fd67",
+  "cache_key": "e65218f07571e277a39e71c611aa94a99ec713e6dd68880778b7c6c2b6c3a247",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:56",
+  "date": "2026-12-18 00:33",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 4,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * PartnerTask + (1 + re_Congruency_1 + re_PartnerTask_1 + re_Congruency_x_PartnerTask_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Congruency", "PartnerTask"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
