@@ -439,6 +439,29 @@ Next 2023 steps (17 Dec, late):
 - RT route (-1000/RT) reruns are queued behind the long run 50141226920
   (joc.246 Exp 1 fits); check that 'route: lmer -1000/RT' rows appear.
 
+Raw RT vs -1000/RT (18 Dec, all 117 RT specs, 47 papers; signed r taken as |r|,
+multi-df terms as sqrt(R2)): median |r| raw vs inverse, C3 main .082 vs .089,
+C3 interactions .029 vs .034, C4 main .420 vs .470, C4 interactions .161 vs
+.205; median per-effect ratio inverse/raw 1.04 (main) and 1.08-1.09
+(interactions); inverse larger for 59-65% of effects. Significant (C3 p < .05)
+raw vs inverse: main 70% vs 72%, interactions 39% vs 46%; 18 effects
+significant only on inverse, 10 only on raw (of 215).
+Checks (18 Dec):
+- joc.246: item type, consolidation/presentations, load on immediate recall
+  (not on delayed recall): match. Exp 1 ISR item type x load p = .042 Gaussian,
+  glmer p = .16 (paper: BFincl = 9 on proportions, not surviving logit): match.
+  Exp 2 delayed item type x load p = .004 (paper: inconclusive): mismatch.
+- joc.261: Exp 2 compatibility on saccade congruency p = 5e-5 / glmer 1e-6
+  (paper z = 7.25): match; Exp 2 compatibility x delay p = .22 vs paper .008:
+  mismatch. Exp 1 compatibility p = .065 / glmer .052 vs paper z = 3.51,
+  p < .001: direction-only (weaker; model frames from the authors' models).
+  Delay strongly shifts first-saccade latency in both experiments.
+- joc.322: distortion cost for words and nonwords significant on -1000/RT
+  in both experiments (Exp 1 words p = .005, nonwords p = .023; on raw RT
+  p = .36 and .18 in Exp 1), as in the paper (ex-Gaussian brms): match on the
+  inverse scale. Exp 2 distortion x frequency raw p = .41, inverse p = .077 vs
+  paper b = -6.9 (credible): mismatch. No accuracy effects (match).
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):
