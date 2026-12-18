@@ -1,9 +1,9 @@
 {
   "id": "joc11_e2_contmid_rt",
-  "cache_key": "c7630e1c764190cc8817cf0a3b2b586b58388590ee6cc6dd7ad3ffa8879fdc5a",
+  "cache_key": "9f0500a11efde814e9d1da84cee0a844e758d9f673ad0840a8ac3b10e234784d",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 00:58",
+  "date": "2026-12-18 01:45",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 3,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Prime",
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
