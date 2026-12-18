@@ -1,9 +1,9 @@
 {
   "id": "joc63_e2_rt",
-  "cache_key": "97c4d0f8fe01a2869624236cc1d204cf306da6ef1b1ebbb2c6b493723ffc57ad",
+  "cache_key": "13b51ba9d4cba68c271146c267e199823ca8b904ab51a0f034c2a40f886d6ac5",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 04:04",
+  "date": "2026-12-18 00:49",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Compatibility * Condition + (1 + re_Compatibility_1 + re_Condition_1 + re_Condition_2 + re_Compatibility_x_Condition_1 + re_Compatibility_x_Condition_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Compatibility", "Condition"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
