@@ -1,9 +1,9 @@
 {
   "id": "joc53_e1_rt",
-  "cache_key": "a644f2d171a4de36799299a837340d8affe5b32961ef72d37f61dcf600fc4530",
+  "cache_key": "53c4aa9a36f23b2e5180a1284cfc05f62329e02f82c5e82c3b25dc95cf502d1c",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 16:13",
+  "date": "2026-12-18 00:44",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 7,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 || participant)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["StopAssociation", "Distractor"],
   "within_items": ["StopAssociation", "Distractor", "Instruction"],
-  "n_rows": 15
+  "n_rows": 30
 }
