@@ -1,9 +1,9 @@
 {
   "id": "joc264_e2_rt",
-  "cache_key": "d8c1027e2b5125c87b20aaf56eb0e3befb8463b17e6cd214530f75b1ef85f7dc",
+  "cache_key": "b686c930f05458afd217e5955b992360d18c7d61f87ee0cb0a6a149ce77ce09c",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 17:00",
+  "date": "2026-12-18 18:37",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,14 +11,35 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "56564c21c024917ef9266d4fd019f1e105bd0e3bf42e3d9e10c0f4141973bb0e",
-  "status": "error",
-  "error": "factor Frequency: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 83739,
-    "columns": ["participantID", "age", "gender", "UPPSP", "selfreport", "block_i", "stopcondition", "frequency", "trial_i", "stim", "signal", "SSD", "SSD_uncertainty", "blank", "response", "rt", "correct", "rt_filtered", "allkeys", "allrts", "score", "focus", "Fullscreen", "time_elapsed", "browser_name", "browser_version", "os_name", "os_version", "tablet", "mobile", "screen_resolution", "window_resolution", ".source"],
-    "rows_after_filter": 53334,
-    "dv_values": ["490", "442", "467", "502", "416", null],
-    "dv_missing": 1839,
-    "rows_after_exclusions": 50113
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 51690,
+    "participants_in": 64,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9565,
+    "error_trials": 2212,
+    "rt_median_correct": 440,
+    "rt_max_used": 3000,
+    "rt_outside_range": 97,
+    "rows_out": 48549,
+    "participants_out": 63
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Frequency + (1 + re_Frequency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Frequency + (1 + re_Frequency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Frequency",
+  "within_items": [],
+  "n_rows": 10
 }
