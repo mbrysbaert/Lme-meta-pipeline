@@ -1,9 +1,9 @@
 {
   "id": "joc153_e2_rt",
-  "cache_key": "3ab7e6ae524267f88b24c4967f7ec62c04b021bfba148a8dab219fb06ed80840",
+  "cache_key": "03a4105481e2039919d853fe86a29f622020a60abc213893fdc029ac97157dc8",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 14:23",
+  "date": "2026-12-18 01:56",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 6,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Affix * Position * Grade + (1 | item) + (1 | participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Affix", "Position"],
   "within_items": "Grade",
-  "n_rows": 15
+  "n_rows": 30
 }
