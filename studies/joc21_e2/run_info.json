@@ -1,9 +1,9 @@
 {
   "id": "joc21_e2",
-  "cache_key": "25d912461a4aa7c4ae04057fb9f04a15a6e07f21c7e5c1f3303858ccb529e9b8",
+  "cache_key": "e23b8e18568ff126d5cb6501d48735deb72ed2b104dc6673a6a8bcefafe838eb",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:02",
+  "date": "2026-12-18 02:19",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ SetSize * SOA + (1 + re_SetSize_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["SetSize", "SOA"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
