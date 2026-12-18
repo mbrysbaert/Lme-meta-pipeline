@@ -1,0 +1,24 @@
+{
+  "id": "joc324_fakenewsdudes",
+  "cache_key": "bf69b54adf52a6230de90e64730250f76245a57be973801b48abfb2cf071e99b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 22:45",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "553051bda40593f166cab7ece5a550d19a2dc92adc040641698036306114f3d6",
+  "status": "error",
+  "error": "factor Truth: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 22208,
+    "columns": ["ResponseId", "Condition", "item", "rating", "group", "rating_rescaled", "type", "rating_reversed"],
+    "rows_after_filter": 5568,
+    "dv_values": ["2", "1", "3", "4", "5", "6"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 5568
+  }
+}
