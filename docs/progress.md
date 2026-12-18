@@ -556,3 +556,7 @@ pair = key side, accuracy 2 = correct). SOA index 1-5 assumed to be -200 to
 joc.314: excluded (no public data at the stated GitHub organisation).
 joc.321: excluded (continuous focal moderator).
 Probe raw mode now also prints the text members of a zip (scripts).
+
+joc.282 check (Exp 1, so far): sleep vs wake, multiple choice p = .018
+(Gaussian) / .010 (glmer) vs chi2 p = .008; cued recall p = .049 / .046 vs
+p = .042. Match. Remaining joc.282 specs (Exp 1 SR, Exp 2) still running.
