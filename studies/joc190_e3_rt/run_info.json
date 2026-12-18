@@ -1,9 +1,9 @@
 {
   "id": "joc190_e3_rt",
-  "cache_key": "55836a77aa28a598b20fc1b39f19dd277a8a515cc502f5b7884b8784a0c5955d",
+  "cache_key": "2e9a1c20095bfc64859feeaf35590ed920ab76ebaac421ace2b6b743c77bef00",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 14:25",
+  "date": "2026-12-18 02:06",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Overlap * Experience + (1 + re_Overlap_1 + re_Experience_1 + re_Overlap_x_Experience_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Overlap", "Experience"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
