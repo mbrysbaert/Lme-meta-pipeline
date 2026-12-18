@@ -1,9 +1,9 @@
 {
   "id": "joc143_offline_rt",
-  "cache_key": "9ffa3f989374fa0677ee135b928c0f5b6567b840414dc16d38d07e35251ac945",
+  "cache_key": "c145c054bf249cacea74aeb17efb1d87a3bd98411d0a4d5255c43c076e0869a4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 01:40",
+  "date": "2026-12-18 01:46",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 6,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * PrevCongruency * Order + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Congruency", "PrevCongruency", "Order"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
