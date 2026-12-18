@@ -430,10 +430,10 @@ Next 2023 steps (17 Dec, late):
   (same/different, IT1 == IT2) on accuracy and RT (s), authors' DataClean12.RData.
   Map the Experiment code by group size (active N = 91, passive N = 86), never
   by the direction of the results.
-- joc.284: one trial-level table (651 participants); focal 3-way Required
-  response x Effect prime x Instructed response and the 4-way with the 3
-  between-subject instruction conditions (preregistered, osf.io/qfmc6). Probe
-  Codebook.xlsx for the column meanings first.
+- joc.284: DONE (18 Dec), 2 specs (accuracy, RT): Required x Prime x
+  Instructed and the 4-way with Condition; required response derived as in
+  the authors' Experiment 2.Rmd (probe with member = raw and the view-only key:
+  osf:28m6u?view_only=<token>:/path).
 - joc.275: 93 per-participant xlsx files (data.files stacking; check that the
   participant id comes from the file name).
 - RT route (-1000/RT) reruns are queued behind the long run 50141226920
