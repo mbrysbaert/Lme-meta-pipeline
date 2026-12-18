@@ -1,0 +1,38 @@
+{
+  "id": "joc282_e2_recall",
+  "cache_key": "419b2513284607fb5b1cbf006d8995d5f9785a33a0bc653e0be2268aba0e8835",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 16:42",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "fd73c878837689e374400f8ef9fef9a95ed890b09e522a3262a6d398c1e71623",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1344,
+    "participants_in": 84,
+    "rows_out": 1344,
+    "participants_out": 84
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Group * Delay + (1 + re_Delay_1 || participant) + (1 + re_Group_1 + re_Delay_1 || item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Group * Delay + (1 + re_Delay_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Delay",
+  "within_items": ["Group", "Delay"],
+  "n_rows": 10
+}
