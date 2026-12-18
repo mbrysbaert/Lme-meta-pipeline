@@ -1,9 +1,9 @@
 {
   "id": "joc190_e2_rt",
-  "cache_key": "9d398ade670b3e56d2a825ed006cbcbcac11168ae15badd6f775e8cb976df888",
+  "cache_key": "e3b7e32da28a08858dff4adb11b08a90411d945f0f6da55b78aee1592b2ea3f2",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 14:25",
+  "date": "2026-12-18 02:06",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Overlap * Deadline + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Overlap", "Deadline"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
