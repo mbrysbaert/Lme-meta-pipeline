@@ -1,0 +1,45 @@
+{
+  "id": "joc282_e1_sr_rt",
+  "cache_key": "718fa7033a7e030ae54b57131a4161670a36393eb183564f4f5a8752f1369173",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 16:41",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "7a498807b5fcd2f162117a09b5565a6339e328e900e993ca3b5347029a87fe7c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1344,
+    "participants_in": 84,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9561,
+    "error_trials": 59,
+    "rt_median_correct": 692.7,
+    "rt_max_used": 3000,
+    "rt_outside_range": 0,
+    "rows_out": 1285,
+    "participants_out": 84
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Group * Training * Block + (1 | participant) + (1 | item)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Group * Training * Block + (1 + re_Training_1 + re_Block_1 + re_Training_x_Block_1 || participant) + (1 + re_Group_1 + re_Training_1 + re_Block_1 || item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Training", "Block"],
+  "within_items": ["Group", "Training", "Block"],
+  "n_rows": 20
+}
