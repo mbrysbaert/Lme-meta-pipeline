@@ -15,7 +15,7 @@ data:
   derive:
     - {name: correct, expr: "as.integer(correct == 'true')"}
     - {name: omission, expr: "as.integer(response == 'undefined')"}
-  filter: "!(as.character(block_i) %in% c('undefined', '0', 'NA')) & !is.na(block_i) & signal == 'no'"
+  filter: "!(as.character(block_i) %in% c('undefined', '0', '1', '6', 'NA')) & !is.na(block_i) & signal == 'no'"
 columns:
   participant: participantID
   dv: omission
@@ -33,4 +33,4 @@ reported:
   statistic: "go omissions t(45) = 4.88, p < .001, dz = 0.72 (2.6% vs 0.7%)"
   p: null
   n: 46
-notes: "Practice block (block_i 0) and non-trial rows removed. No item factor (stimulus = left/right arrow). Focal SSRT effect not analysable at trial level: Exp 2 SSRT t(45) reported in Table 2."
+notes: "Practice blocks (block_i 0, 1 and 6, as in the authors' Exp 2 script) and non-trial rows removed. No item factor (stimulus = left/right arrow). Focal SSRT effect not analysable at trial level: Exp 2 SSRT t(45) reported in Table 2."

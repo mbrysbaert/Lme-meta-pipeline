@@ -560,3 +560,31 @@ Probe raw mode now also prints the text members of a zip (scripts).
 joc.282 check (Exp 1, so far): sleep vs wake, multiple choice p = .018
 (Gaussian) / .010 (glmer) vs chi2 p = .008; cued recall p = .049 / .046 vs
 p = .042. Match. Remaining joc.282 specs (Exp 1 SR, Exp 2) still running.
+
+## Check-in 18 Dec, 19:30
+
+Runs 50336555378 (dispatch) and 50338081694 (push) completed; no TIMEOUT markers.
+- joc.284 with the lighter start (no item slopes) fitted in 7 min (acc) and
+  13 min (RT). Accuracy 3-way p = .0002 (Gaussian) / .0003 (glmer) vs
+  F(1,633) = 14.1, p < .001; 4-way p = .40 / .34 vs .149. RT 3-way .54 / .83
+  vs .266; 4-way .78 / .26 vs .635. Match. Flag: random-effects start
+  simplified (decision log 18 Dec).
+- joc.282 rest: E1 SR accuracy training .86 / .98, group x training .17 / .24
+  vs .972 / .370 (match, n.s.); E1 SR RT training .12 / .17 vs .205,
+  interaction .85 / .88 vs n.s. (match); E2 recall group x delay .022 / .028
+  vs .029 (match); E2 MC .15 / .11 vs .117 (match); E2 SR accuracy .87 / .81
+  vs .816 (match); E2 SR RT group x delay .040 / .055 vs .099 (stronger here).
+- joc.264 E1: go RT p = 3e-14 / 4e-16 (match); omissions .010 / 2e-12
+  (match); choice accuracy glmer p = 8e-5 (match) but Gaussian p = .91 (errors
+  near floor, 1-2%). n = 49-50 vs 41: the authors' exclusions (SSRT
+  assumptions) are not applied. E2 failed: Exp 2 has practice blocks 1 and 6
+  (frequency 'null'); filter fixed as in the authors' Exp 2 script, rerun.
+- joc.307: Gaussian Position p = 3e-22, Position x Order p = .047 (paper:
+  trends p < .001; order x linear .007). glmer route: Position p = .38,
+  Position x Order p = .99, implausible next to the Gaussian; TO INVESTIGATE
+  (probably near-perfect cells at the first positions inflating the Wald SEs,
+  Hauck-Donner). Not adjusted for now; flagged.
+- joc.318: RT Congruency p = 1e-13 / 5e-14 (match); Instruction x Congruency
+  x SOA .0016 / .0005 vs .005 (match). Accuracy: congruent more accurate
+  (C3 r = .33), which confirms accuracy 2 = correct; 3-way .006 (Gaussian) /
+  .38 (glmer); the paper ran Friedman tests per instruction (not comparable).
