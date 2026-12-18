@@ -85,6 +85,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.275 (2023) | E9-not-categorical | focal claims are linear trends over trial position 2-10 within sequences (RT, switch cost, Stroop cost) and their differences; switch/Stroop costs only "expected from past studies" |
 | joc.314 (2023) | E5-not-shared | "Data will be made available at github.com/dcp-lab"; the organisation has no public repositories (GitHub API, 18 Dec) |
 | joc.321 (2023) | E9-not-categorical | focal effect is perspective x OPT spatial-orientation score (continuous individual difference), glmer in the authors' s3_final_analysis.R |
+| joc.316 (2023) | E4-nodata | "data will be made available at the Open Science Framework" without a link; the only OSF link (h4tjc) is the stimulus-generation code; the inventory's GitHub hit is papaja (a cited tool) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -588,3 +589,10 @@ Runs 50336555378 (dispatch) and 50338081694 (push) completed; no TIMEOUT markers
   x SOA .0016 / .0005 vs .005 (match). Accuracy: congruent more accurate
   (C3 r = .33), which confirms accuracy 2 = correct; 3-way .006 (Gaussian) /
   .38 (glmer); the paper ran Friedman tests per instruction (not comparable).
+
+Remaining 2023 triage (next check-in): joc.254 (ACT, wide .sav per participant:
+check whether columns are item responses), 266 (wide test/training CSVs per
+participant: same question), 309 (one row per child: likely E6), 323 (reco
+870 rows, freerecall: check), 324 (22,208-row table: trial-level candidate),
+256 (per-participant files ~1,160 rows: trial-level candidate), 250 (2,208 /
+2,304-row tables: trial-level candidate); then 317, 215, 259.
