@@ -1,0 +1,32 @@
+{
+  "id": "joc261_e2_lat",
+  "cache_key": "f3981694241c84e00c0508ca51bbadf63a0fd240902802ac327fd0109d351182",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 03:11",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "1cec5c625828817d9b2db2424b3e12cb2930c8dfd9702e97993dfc4e88af888b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3785,
+    "participants_in": 23,
+    "rows_out": 3785,
+    "participants_out": 23
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ AECompatibility * AEDelay + (1 + re_AECompatibility_1 + re_AEDelay_1 + re_AECompatibility_x_AEDelay_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["AECompatibility", "AEDelay"],
+  "within_items": [],
+  "n_rows": 15
+}
