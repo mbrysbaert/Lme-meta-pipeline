@@ -1,9 +1,9 @@
 {
   "id": "joc145_s2_rt",
-  "cache_key": "5369407ec05ffdd320baad4690e7ae35633477b07db968fb772c618892ceb7e4",
+  "cache_key": "87afbf6b332d121822b7a396f456f85459563ad74c373c89d4045b29184e385d",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 07:34",
+  "date": "2026-12-18 01:54",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Transition * Expectancy + (1 + re_Transition_1 + re_Expectancy_1 + re_Transition_x_Expectancy_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Transition", "Expectancy"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
