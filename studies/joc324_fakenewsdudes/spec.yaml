@@ -1,0 +1,37 @@
+# Bad News Game (inoculation) vs Tetris (control), between participants; truth ratings of
+# real and fake Tweets before and after the game (7-point scale). Replication team: Fake News Dudes.
+# Item-level file of the authors' rescaled data (one row per participant x Tweet x pre/post).
+id: joc324_fakenewsdudes
+paper:
+  doi: 10.5334/joc.324
+  journal: Journal of Cognition
+  title: "Mixed News about the Bad News Game"
+experiment: 2
+data:
+  file: data/451A_mega-data_7pt-item.csv
+  url: https://osf.io/download/wfzdq/
+  derive:
+    - {name: Time, expr: "ifelse(grepl('.Pre_', item, fixed = TRUE), 'pre', ifelse(grepl('.Post_', item, fixed = TRUE), 'post', NA))"}
+    - {name: tweet, expr: "sub('.Pre_', '.', sub('.Post_', '.', item, fixed = TRUE), fixed = TRUE)"}
+    - {name: Truth, expr: "ifelse(as.character(type) %in% c('True', 'TRUE'), 'true', 'false')"}
+  filter: "group == 'fakenewsdudes'"
+columns:
+  participant: ResponseId
+  item: tweet
+  dv: rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Game, column: Condition, levels: [Inoculation, Control]}
+  - {name: Time, column: Time, levels: [post, pre]}
+  - {name: Truth, column: Truth, levels: [false, true]}
+covariates: []
+focal:
+  - {term: 'Game:Time:Truth', type: interaction, predicted: "after the Bad News Game, fake Tweets are rated less true relative to real Tweets (improved discernment), not after Tetris", family: misinformation inoculation}
+exclusions: {standard: true}
+reported:
+  model: rmANOVA on participant means per team
+  statistic: "F(1, 85) = 2.79, p = .10 (three-way Game x Pre/Post x Truth)"
+  p: null
+  n: null
+notes: "Time and Tweet identity derived from the item names (Pre/Post); rating on the team's own 7-point scale (column rating). Paper: no support for improved discrimination overall; more conservative responding after the BNG (not a stated prediction, not focal)."

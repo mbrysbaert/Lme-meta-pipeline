@@ -629,3 +629,20 @@ Triage, 18 Dec 21:34:
   real/fake). Write next.
 
 Discussion points for the final results (18 Dec, author): see docs/discussion_notes.md.
+
+## Check-in 18 Dec, 23:37
+
+- joc.307 rerun (identifiability rule): participant slope for Position dropped
+  (slopes_unidentified "participant: Position"). glmer Position p = 6e-9
+  (Gaussian 3e-22; paper linear z = -7.28): now match. Position x Order glmer
+  p = .13, Gaussian .047 vs paper order x linear p = .007 / order x cubic .015:
+  weaker with the 9-df omnibus (re-operationalised, flagged).
+- joc.324 (2023): 4 specs, one per replication team (Bad News Bears, Fake
+  News Dudes, P-Hackers, Team Bikes); ordinal truth ratings from the authors'
+  item-level file, Game (BNG vs Tetris, between) x Time (pre/post, from item
+  names) x Truth (real/fake); focal: the three-way interaction (improved
+  discernment). Item = Tweet (name without Pre/Post).
+- joc.250 (2023): 1 spec (French data46.csv; Training x Spelling, group 1-3 =
+  consistent / preferred / unpreferred as in the authors' Rmd). Spelling as a
+  3-level omnibus instead of the focused contrast: flagged. data_fr and
+  data_spanish are the Spanish comparison data of another paper: not analysed.
