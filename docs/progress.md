@@ -435,11 +435,10 @@ Next 2023 steps (17 Dec, late):
   the authors' Experiment 2.Rmd (probe with member = raw and the view-only key:
   osf:28m6u?view_only=<token>:/path).
 - joc.275: E9-not-categorical (18 Dec).
-- joc.282 next: Sleep (sleep vs wake group, between) x Training (trained vs
-  untrained, within) x Block on semantic relatedness RT/accuracy (related trials;
-  RT on correct trials), plus Group on cued recall and multiple choice (binary);
-  Exp 1 and 2 (osf.io/m3pj6, clean csv + authors' R scripts: read Exp 2 design
-  with probe member = raw first).
+- joc.282: DONE (18 Dec), 8 specs: Exp 1 Group (sleep/wake) on cued recall and
+  multiple choice, Group x Training (x Block) on semantic relatedness RT and
+  accuracy (related trials); Exp 2 Group (AM/PM-test) x Delay (12/24 h) on
+  recall and multiple choice, Group x Delay (0/12/24) on relatedness.
 - joc.317 later: categorical focal (Ambiguous vs Unambiguous item-matched vs
   set-matched, picture-probe accuracy and RT), but 21 raw Gorilla session files
   (93 columns, data.files stacking) from which the conditions must be rebuilt.

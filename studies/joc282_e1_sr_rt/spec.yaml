@@ -1,0 +1,36 @@
+# New meanings for familiar words learned from stories; Exp 1: sleep vs wake group (12 h);
+# Exp 2 (preregistered 12:12 design): AM-test vs PM-test group, items trained 12 or 24 h before test.
+id: joc282_e1_sr_rt
+paper:
+  doi: 10.5334/joc.282
+  journal: Journal of Cognition
+  title: "The Role of Sleep in Learning New Meanings for Familiar Words through Stories"
+experiment: 1
+data:
+  file: data/Expt1_Semantic_Relatedness_Data.csv
+  url: https://osf.io/download/9a8bj/
+  filter: "Trial.Type == 'related'"
+columns:
+  participant: Participant.ID
+  item: Target.Word
+  dv: RT
+  accuracy: Accuracy
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 3 levels
+  - {name: Group, column: Sleep.Group, levels: [Wake, Sleep]}
+  - {name: Training, column: Trained.Or.Not, levels: ['0', '1']}
+  - {name: Block, column: Block.Position, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: Training, type: main, predicted: "slower relatedness judgements to the original meaning for trained words (competition from the new meaning)", family: lexical competition from newly learned meanings, variant: method}
+  - {term: 'Group:Training', type: interaction, predicted: "competition from new meanings only after sleep"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "semantic relatedness: related trials only; RT 300-2500 ms, correct trials"
+reported:
+  model: (G)LMM, likelihood-ratio tests
+  statistic: "RT: group chi2(1) = 3.90, p = .048 (sleep group faster); training chi2(1) = 1.60, p = .205; group x training n.s."
+  p: null
+  n: 84
+notes: "Related trials only. Block (counterbalancing) in the model, not focal."

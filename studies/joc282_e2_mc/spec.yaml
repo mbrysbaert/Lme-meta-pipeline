@@ -1,0 +1,31 @@
+# New meanings for familiar words learned from stories; Exp 1: sleep vs wake group (12 h);
+# Exp 2 (preregistered 12:12 design): AM-test vs PM-test group, items trained 12 or 24 h before test.
+id: joc282_e2_mc
+paper:
+  doi: 10.5334/joc.282
+  journal: Journal of Cognition
+  title: "The Role of Sleep in Learning New Meanings for Familiar Words through Stories"
+experiment: 2
+data:
+  file: data/Expt2_Multiple_Choice_Data.csv
+  url: https://osf.io/download/bpke8/
+columns:
+  participant: Participant.ID
+  item: Word
+  dv: Accuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 3 levels
+  - {name: Group, column: Sleep.Group, levels: [PM, AM]}
+  - {name: Delay, column: Training.Time.Delay, levels: ['24', '12']}
+covariates: []
+focal:
+  - {term: 'Group:Delay', type: interaction, predicted: "active consolidation: AM-test group better at the 12-h delay, PM-test group better at the 24-h delay"}
+exclusions: {standard: true}
+authors_exclusions: "semantic relatedness: related trials only; RT 300-2500 ms, correct trials"
+reported:
+  model: (G)LMM, likelihood-ratio tests
+  statistic: "Multiple choice: group p = .792; delay p = .105; group x delay chi2(1) = 2.46, p = .117"
+  p: null
+  n: 84
+notes: ""
