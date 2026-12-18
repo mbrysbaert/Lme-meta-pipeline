@@ -1,9 +1,9 @@
 {
   "id": "joc454_e2_rt",
-  "cache_key": "0f0b81333bbb7d40ef5ce4f844a8946f2a6d915fdd79cf6dae928276a2bd819a",
+  "cache_key": "5e2cfccb4a4a0d7475326670cd4148001b436f4eaf73c996129169255702563f",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:55",
+  "date": "2026-12-18 00:33",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 6,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Context * Ambiguity + (1 | item) + (1 | participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Context", "Ambiguity"],
   "within_items": "Context",
-  "n_rows": 10
+  "n_rows": 20
 }
