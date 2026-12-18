@@ -473,9 +473,13 @@ joc.284 (18 Dec): both specs hit the 100-minute cap per experiment twice
 62k trials, 4-way design with a 3-level between factor; R's per-fit time
 limit cannot interrupt lme4's compiled code, so the fallback steps never run).
 analyse.yml now writes a TIMEOUT marker at the cap and later runs skip that
-folder until the marker is removed (or force). QUESTION FOR THE USER: give
-joc.284 a lighter start (e.g. begin at random intercepts plus the focal
-within-slopes) or a longer cap for this paper only, or leave it unanalysed.
+folder until the marker is removed (or force). DECIDED (user, 18 Dec):
+lighter start for joc.284 only: spec option random_start: no_item_slopes (no
+item random slopes; participant slopes for the within factors Required, Prime,
+Required:Prime kept; then the usual fallback). If it still hits the cap
+(TIMEOUT marker again), joc.284 is excluded as a computational limit (code
+E9-analysis, note "maximal model too large for the pipeline"); no further
+attempts.
 
 joc.271 check (18 Dec): RT procedure effect r = .59, p = 3e-16 (active slower;
 paper t = -7.65, p < .001), interaction n.s.: match. Accuracy: procedure n.s.

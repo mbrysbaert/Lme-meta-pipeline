@@ -118,7 +118,7 @@ Response times are analysed for correct trials only.
 
 Every experiment gets the Gaussian analysis, also when another route suits the dependent variable better. The route-specific models often carry less information: `clmm`, for example, fits random intercepts only, so its C4 assumes that participants do not differ in the effect. Running both shows how far the indicated analysis departs from the Gaussian one.
 
-Both RT analyses are always reported (raw RT and −1000/RT; user decision 17 Dec): transformation changes effect sizes, and interactions can appear or vanish with the scale, which the meta-analysis reports for main effects and interactions separately. The shifted-lognormal route needs an estimate of δ for each experiment, which takes long to compute. It is deferred.
+Both RT analyses are always reported (raw RT and −1000/RT; user decision 17 Dec): transformation changes effect sizes, and interactions can appear or vanish with the scale, which the meta-analysis reports for main effects and interactions separately. Per-paper exceptions to the random-effects rule are listed in the decision log; so far only joc.284 (start without item slopes, 18 Dec), because its maximal model exceeded the 100-minute cap per experiment. The shifted-lognormal route needs an estimate of δ for each experiment, which takes long to compute. It is deferred.
 
 ## Analysis
 

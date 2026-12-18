@@ -31,6 +31,10 @@ factors:
   - {name: Instructed, column: sentence_direciton, levels: [left, right]}
   - {name: Condition, column: main_cocndition, levels: [sentence_response, sentence_only, color_setntence]}
 covariates: []
+# per-paper exception (user decision 18 Dec, logged in the decision log): the maximal model exceeded
+# the 100-minute cap per experiment twice; start without item random slopes (participant slopes for
+# Required, Prime and Required:Prime kept), then the usual fallback sequence.
+random_start: no_item_slopes
 focal:
   - {term: 'Required:Prime:Instructed', type: interaction, predicted: "instruction-based response compatibility effect on effect-prime (critical) trials: faster when the required response matches the instructed response"}
   - {term: 'Required:Prime:Instructed:Condition', type: interaction, predicted: "compatibility effect strongest with a visual-verbal link, weaker with a verbal link only, absent without a verbal link"}

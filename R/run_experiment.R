@@ -398,6 +398,9 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     in_set <- function(t, s) all(strsplit(t, ":", fixed = TRUE)[[1]] %in% s)
     p_terms <- terms[vapply(terms, in_set, TRUE, s = wp)]
     i_terms <- terms[vapply(terms, in_set, TRUE, s = wi)]
+    ## per-paper exception, logged in the protocol's decision log: start without item slopes
+    ## (joc.284, user 18 Dec: the maximal model exceeded the 100-minute cap per experiment)
+    if (identical(spec$random_start, "no_item_slopes")) i_terms <- character(0)
     rc <- re_columns(d, unique(c(p_terms, i_terms)), fixed_formula); d <- rc$data
     focal <- vapply(spec$focal, function(f) f$term, "")
 
