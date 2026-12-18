@@ -1,0 +1,782 @@
+==== raw text
+---
+title: "Skeleton French Summary"
+author: "Mina Jevtović"
+date: "Last update: `r format(Sys.time(), '%d %B, %Y')`"
+output:
+  html_document:
+    toc: yes
+    toc_depth: 5
+    toc_float:
+      collapsed: yes
+      smooth_scroll: yes
+    theme: spacelab
+  pdf_document:
+    toc: yes
+    toc_depth: '5'
+fontsize: 16pt
+---
+
+```{r, results = "hide", message = FALSE, warning = FALSE, echo=FALSE}
+rm(list=ls())
+
+#Load in the packages we will need for the analysis
+library(lme4)
+library(car)
+options(digits=10)
+library(tidyverse)
+library(effects)
+library(plyr)
+library(lmerTest)
+library(Rmisc)
+library(trimr)
+library("reshape2")
+library(MASS)
+#library(RePsychLing)
+library("ggsignif")
+library('ggpubr')
+library('kableExtra')
+library(sjPlot)
+library(Rmisc)
+```
+
+
+# Main Analysis 
+
+This analysis looks into the reading times of the target words (both trained and untrained) from the self-paced sentence reading task. <br>Target words belonged to one of the three groups: <br>
+(1) Consistent <br>
+(2) Inconsistent Preferred <br> 
+(3) Inconsistent Unpreferred
+
+Load in the data
+```{r}
+#Load in the data
+data <- read.csv("data46.csv", sep=";")
+```
+
+## Prepare dataset
+Look at the reaction times distribution
+```{r, echo=FALSE}
+hist(data$rt)
+```
+
+Visual check of distribution
+```{r, echo=FALSE}
+#plot(density(data$rt))  
+qqnorm(data$rt)
+
+```
+
+Remove the extreme data points
+* 8 data points removed (0.362%)
+```{r, echo=FALSE}
+dataTrim <- data %>%
+  filter(rt >= 100 & rt <= 2500) 
+# 33 data points removed
+```
+
+
+
+```{r, echo=FALSE}
+#Rename rt to rawrt (to keep the variable after transformation)
+dataTrim$rawrt = dataTrim$rt
+#Quick look at data distribution
+hist(dataTrim$rawrt)
+
+```
+
+### Data transformation
+
+Box-Cox tranformation <br>
+Fit the linear model and check Lambda
+```{r, echo=FALSE}
+#Data transformation
+m <- lm(rt ~ condition, data = dataTrim)
+boxcox(m) # 0 is log, 1 is raw, -1 is inverse
+```
+
+Log transformation indicated by Lambda
+```{r, echo=FALSE}
+#Calculate the logRT to improve distribution
+dataTrim$logRT = log(dataTrim$rawrt)
+dataTrim$rt = dataTrim$logRT #We need the log RT to be called rt for the outlier removal
+#Check distribution of log RT
+hist(dataTrim$rt)
+```
+
+```{r, echo=FALSE}
+#rename for different graphs (rain and bar)
+trimmedDataSkeleton <- dataTrim
+```
+
+
+## Data visualisation
+
+
+
+```{r, echo=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+Skeleton.mean <- aggregate(trimmedDataSkeleton$rawrt, by = list(trimmedDataSkeleton$participant, trimmedDataSkeleton$training, trimmedDataSkeleton$group, trimmedDataSkeleton$set),FUN = 'mean')
+#Write these means to a txt file
+colnames(Skeleton.mean) <- c("participant","training","group","set","Rtraw")
+
+```
+
+
+## Summary
+
+Descriptive Statistics
+
+```{r, include=FALSE}
+# Group and training as a factor rather than numeric
+Skeleton.mean2 <- Skeleton.mean
+Skeleton.mean2$group <- factor(Skeleton.mean2$group)
+Skeleton.mean2$training <- factor(Skeleton.mean2$training)
+
+#then we need to summarize the data
+Skeleton.mean2 <- summarySE(Skeleton.mean, measurevar="Rtraw", groupvars=c("training","group"))
+
+```
+
+
+```{r, echo=FALSE}
+Skeleton.mean2$group <- factor(Skeleton.mean2$group, levels = c("1", "2", "3"), labels = c("Consistent", "Inconsistent Preferred", "Inconsistent Unpreferred"))
+
+Skeleton.mean2$training <- factor(Skeleton.mean2$training, levels = c("YES", "NO"), labels = c("Yes", "No"))
+
+```
+
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+colnames(Skeleton.mean2) = c('Training', 'Group', 'N', 'RT','sd', 'se', 'ci')
+
+SkeletonTable <- head(Skeleton.mean2) %>% kable() %>% kable_styling()
+SkeletonTable
+```
+
+## Statistical models
+
+### Contrast coding
+
+If you use contrast coding correctly you don't need post hoc tests [(Schad et al., 2020)](https://www.sciencedirect.com/science/article/pii/S0749596X19300695)
+```{r, echo=FALSE}
+#Make sure that the random effects are factors
+trimmedDataSkeleton$participant <- factor(trimmedDataSkeleton$participant)
+trimmedDataSkeleton$item <- factor(trimmedDataSkeleton$item)
+
+#Training Main Effect 
+#This is to look at all data (both trained and untrained)
+trimmedDataSkeleton$training = trimmedDataSkeleton$training
+trimmedDataSkeleton$training_coded <- ifelse(trimmedDataSkeleton$training == "YES", 0.5, ifelse(trimmedDataSkeleton$training == "NO", -0.5, 99))
+
+#SET
+trimmedDataSkeleton$set = trimmedDataSkeleton$set
+trimmedDataSkeleton$set <- ifelse(trimmedDataSkeleton$set == "A", -0.5, ifelse(trimmedDataSkeleton$set == "B", 0.5, 99))
+
+```
+
+
+#### Model Full
+
+**Model Full** - scaled sum contrasts; effect coding 
+
+Compares each inconsistent group to consistent group (i.e., 2 vs 1 and 3 vs 1)
+```{r, echo=FALSE}
+c<-contr.treatment(3)
+my.coding<-matrix(rep(1/3, 6), ncol=2)
+my.simple<-c-my.coding
+
+my.simple
+```
+
+```{r}
+library(hypr)
+trtC <- hypr(a~b, a~c)
+trtC
+```
+
+```{r, echo=FALSE}
+##################
+#1 vs 3 and 1 vs 2
+##################
+#Contrast 1
+trimmedDataSkeleton$group2_1 = trimmedDataSkeleton$group
+trimmedDataSkeleton$group2_1 <- ifelse(trimmedDataSkeleton$group == "1", 0.33, ifelse(trimmedDataSkeleton$group == "2", -0.67, ifelse(trimmedDataSkeleton$group == "3", 0.33, 99)))
+
+#Contrast 1
+trimmedDataSkeleton$group3_1 = trimmedDataSkeleton$group
+trimmedDataSkeleton$group3_1 <- ifelse(trimmedDataSkeleton$group == "1", 0.33, ifelse(trimmedDataSkeleton$group == "2", 0.33, ifelse(trimmedDataSkeleton$group == "3", -0.67, 99)))
+
+#Look at all data (both trained and untrained)
+trimmedDataSkeleton$training = trimmedDataSkeleton$training
+trimmedDataSkeleton$training_coded <- ifelse(trimmedDataSkeleton$training == "YES", 0.5, ifelse(trimmedDataSkeleton$training == "NO", -0.5, 99))
+```
+
+
+```{r message = F, warning = F, echo=FALSE}
+ModelFull1 = lmer(logRT~1+training_coded*group2_1 + training_coded*group3_1 + set + (1+training_coded+group3_1||participant) + (1+training_coded||item), REML = TRUE, data = trimmedDataSkeleton, control = lmerControl(optimizer = "bobyqa"))
+
+print(summary(ModelFull1))
+```
+
+
+
+```{r}
+dat <- trimmedDataSkeleton[abs(scale(resid(ModelFull1))) < 3,]
+```
+
+
+Only 26 data points in total (1.18%)
+```{r message = F, warning = F, echo=FALSE}
+ModelFull2 = lmer(logRT~1+training_coded*group2_1 + training_coded*group3_1 + set + (1+training_coded+group3_1||participant) + (1+training_coded||item), REML = TRUE, data = dat, control = lmerControl(optimizer = "bobyqa"))
+
+print(summary(ModelFull2))
+```
+
+<br>
+
+##### Table
+
+**Table of the Fixed Effects**
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+labels <- c("Training", "Group1_2", "Group1_3", "Set","Training:Group1vs2", "Training:Group1vs3 ")
+
+keep.terms <- names(fixef(ModelFull2)[-1])
+
+tab_model(ModelFull2, 
+          terms = keep.terms, 
+          auto.label = FALSE, 
+          pred.labels = labels, 
+          show.se = TRUE, show.stat = TRUE, 
+          show.ci = FALSE, string.se = "SE", 
+          show.re.var = FALSE, show.obs = FALSE, show.ngroups = FALSE,
+          emph.p = TRUE, dv.labels = "Dependent Variable", show.icc = FALSE, df.method = "satterthwaite")
+
+
+```
+
+<br>
+
+```{r, message = FALSE, warning = FALSE, include=FALSE}
+#m2 <- lme4::lmer(logRT~1+training_coded*group2_1 + training_coded*group3_1 + set + (1+training_coded+group3_1||participant) + (1+training_coded||item), REML = TRUE, data = dat, control = lmerControl(optimizer = "bobyqa"))
+
+#stargazer(m2, style = "all", title = "Response times",
+#          column.labels = c("Full Model"))
+```
+
+```{r}
+Skeleton.meanDat <- aggregate(dat$rawrt, by = list(dat$participant, dat$training),FUN = 'mean')
+#Write these means to a txt file
+colnames(Skeleton.meanDat) <- c("participant","training","Rtraw")
+
+```
+
+
+```{r, include=FALSE}
+# Group and training as a factor rather than numeric
+Skeleton.meanDat2 <- Skeleton.meanDat
+Skeleton.meanDat2$training <- factor(Skeleton.meanDat2$training)
+
+#then we need to summarize the data
+Skeleton.meanDat2 <- summarySE(Skeleton.meanDat2, measurevar="Rtraw", groupvars=c("training"))
+Skeleton.meanDat2
+```
+
+##### Model - Trained
+
+Look only at the trained words by changing the reference level of the factor Training
+```{r, echo=FALSE}
+#Training Simple Effect 
+#Look only at the Trained words
+dat$training = dat$training
+dat$training_coded <- ifelse(dat$training == "YES", 0, ifelse(dat$training == "NO", 1, 99))
+
+```
+
+Repeat the Model 2 with Training dummy coded
+```{r, echo=FALSE}
+ModelFull2_OnlyTrained = lmer(logRT~1+training_coded*group2_1 + training_coded*group3_1 + set + (1+training_coded+group3_1||participant) + (1+training_coded||item), REML = TRUE, data = dat, control = lmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
+
+print(summary(ModelFull2_OnlyTrained), corr = F)
+```
+
+##### Table - Trained
+
+**Table of the Fixed Effects** only Trained Words
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+labels <- c("Training", "Group1_2", "Group1_3", "Set","Training:Group1_2", "Training:Group1_3 ")
+
+keep.terms <- names(fixef(ModelFull2_OnlyTrained)[-1])
+
+tab_model(ModelFull2_OnlyTrained, 
+          terms = keep.terms, 
+          auto.label = FALSE, 
+          pred.labels = labels, 
+          show.se = TRUE, show.stat = TRUE, 
+          show.ci = FALSE, string.se = "SE", 
+          show.re.var = FALSE, show.obs = FALSE, show.ngroups = FALSE,
+          emph.p = TRUE, dv.labels = "Dependent Variable", show.icc = FALSE, df.method = "satterthwaite")
+
+
+```
+
+<br>
+
+##### Model - Untrained
+
+Look only at the trained words by changing the reference level of the factor Training
+```{r, echo=FALSE}
+#Training Simple Effect 
+#Look only at the Trained words
+dat$training = dat$training
+dat$training_coded <- ifelse(dat$training == "YES", 1, ifelse(dat$training == "NO", 0, 99))
+
+```
+
+Repeat the Model 2 with Training dummy coded
+```{r, echo=FALSE}
+ModelFull2_OnlyUntrained = lmer(logRT~1+training_coded*group2_1 + training_coded*group3_1 + set + (1+training_coded+group3_1||participant) + (1+training_coded|item), REML = TRUE, data = dat, control = lmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
+
+print(summary(ModelFull2_OnlyUntrained), corr = F)
+```
+
+##### Table - Untrained
+
+**Table of the Fixed Effects** only Trained Words
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+labels <- c("Training", "Group1_2", "Group1_3", "Set","Training:Group1_2", "Training:Group1_3 ")
+
+keep.terms <- names(fixef(ModelFull2_OnlyUntrained)[-1])
+
+tab_model(ModelFull2_OnlyUntrained, 
+          terms = keep.terms, 
+          auto.label = FALSE, 
+          pred.labels = labels, 
+          show.se = TRUE, show.stat = TRUE, 
+          show.ci = FALSE, string.se = "SE", 
+          show.re.var = FALSE, show.obs = FALSE, show.ngroups = FALSE,
+          emph.p = TRUE, dv.labels = "Dependent Variable", show.icc = FALSE, df.method = "satterthwaite")
+
+
+```
+
+<br>
+
+##### Model check
+
+Check residuals of the final model
+```{r, echo=FALSE}
+# Check residuals
+qqnorm(resid(ModelFull1))
+```
+
+
+```{r, echo=FALSE}
+plot(fitted(ModelFull1), resid(ModelFull1)) 
+```
+
+## Data visualisation
+
+```{r, echo=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+Skeleton.meanTrim <- aggregate(dat$rawrt, by = list(dat$participant, dat$training, dat$group),FUN = 'mean')
+#Write these means to a txt file
+colnames(Skeleton.meanTrim) <- c("participant","training","group","Rtraw")
+
+```
+
+```{r, echo=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+Skeleton.Trained <- aggregate(dat$rawrt, by = list(dat$participant, dat$training),FUN = 'mean')
+#Write these means to a txt file
+colnames(Skeleton.Trained) <- c("participant","training","Rtraw")
+
+```
+
+## Summary
+
+Descriptive Statistics
+
+```{r, include=FALSE}
+# Group and training as a factor rather than numeric
+Skeleton.meanTrim2 <- Skeleton.meanTrim
+Skeleton.meanTrim2$group <- factor(Skeleton.meanTrim2$group)
+Skeleton.meanTrim2$training <- factor(Skeleton.meanTrim2$training)
+
+#then we need to summarize the data
+Skeleton.meanTrim2 <- summarySE(Skeleton.meanTrim, measurevar="Rtraw", groupvars=c("training","group"))
+
+```
+
+```{r, include=FALSE}
+# Group and training as a factor rather than numeric
+Skeleton.Trained2 <- Skeleton.Trained
+Skeleton.Trained2$training <- factor(Skeleton.Trained$training)
+
+#then we need to summarize the data
+Skeleton.Trained2 <- summarySE(Skeleton.Trained, measurevar="Rtraw", groupvars=c("training"))
+
+```
+
+Across Training
+
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+colnames(Skeleton.Trained2) = c('Training',  'N', 'RT','sd', 'se', 'ci')
+
+TableSkeleton.Trained2 <- head(Skeleton.Trained2) %>% kable() %>% kable_styling()
+TableSkeleton.Trained2
+```
+
+```{r, echo=FALSE}
+Skeleton.meanTrim2$group <- factor(Skeleton.meanTrim2$group, levels = c("1", "2", "3"), labels = c("Consistent", "Inconsistent Preferred", "Inconsistent Unpreferred"))
+
+Skeleton.meanTrim2$training <- factor(Skeleton.meanTrim2$training, levels = c("YES", "NO"), labels = c("Yes", "No"))
+
+```
+
+Per Training and Spelling Group
+
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+colnames(Skeleton.meanTrim2) = c('Training', 'Group', 'N', 'RT','sd', 'se', 'ci')
+
+SkeletonTableTrim <- head(Skeleton.meanTrim2) %>% kable() %>% kable_styling()
+SkeletonTableTrim
+```
+
+### Plot
+
+Add **significance** info to the plot:
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+(p6<-ggplot(Skeleton.meanTrim2, aes(x=Training, y=RT, fill=Group)) +
+    geom_bar(position="dodge", stat="identity") + geom_errorbar(aes(ymin=RT-se, ymax=RT+se), width=.2, position=position_dodge(.9)) +
+   
+     geom_text(vjust = 8, size = 5, position = position_dodge(.9), colour="black", 
+            aes(label=round(RT, digits=0)))+
+   
+  
+geom_signif(y_position = 655, xmin = c(0.7,1.7), 
+              xmax = c(1.3,2.3), annotation = c("*","ns"),
+              tip_length = 0, size = 1, textsize = 9)+
+   
+geom_signif(y_position = 623, xmin = c(0.7,1.7), 
+              xmax = c(1.0,2.0), annotation = c("ns","ns"),
+              tip_length = 0, size = 1, textsize = 9)+
+  
+geom_signif(comparisons = list(c("training", "group")), 
+              annotations = "*",  y_position = 600, tip_length = .1,
+              size = 1, textsize = 10) +
+annotate("text", x = 1.5, y = 695, label = "p = .04", size =11) +
+   
+    ylab("RT (ms)") + coord_cartesian(ylim = c(400, 700)) + xlab("Training")+ theme_bw() + theme(text = element_text(size = 25)) + theme(axis.text.y = element_text(size = 25)) + theme(axis.text.x = element_text(size = 25)) + scale_fill_discrete(name = "Group")) + scale_fill_manual(values=c("#44D295", "#1F4E79", "#F8766D")) + theme(aspect.ratio = 1)
+```
+
+*Figure 1.* Reaction times for the three groups of both Trained (Yes) and Untrained (No) words
+
+
+```{r}
+ggsave("FrenchGraphRT_Paper.png", width = 25, height = 15, units = "cm")
+```
+
+Save the Grey Scale version for the manuscript
+```{r, warning=FALSE, message = FALSE, echo=FALSE}
+p6 + scale_fill_grey(start = 0.8, end = .3) + theme(aspect.ratio = 1)
+
+```
+
+
+## Extra Analysis
+
+Look into the effect of training within each spelling condition
+
+```{r, echo=FALSE}
+dat$conditionLev <- factor(dat$condition, levels = c("1YES", "1NO", "2YES", "2NO", "3YES", "3NO"), labels = c("1", "2", "3", "4", "5", "6"))
+```
+
+
+```{r, echo=FALSE, message=FALSE}
+trtC <- hypr(a~b, c~d, e~f)
+trtC
+```
+
+
+```{r, echo=FALSE, message=FALSE}
+#Consistent
+dat$consistent <- ifelse(dat$conditionLev == "1", -0.5, ifelse(dat$conditionLev == "2", 0.5, ifelse(dat$conditionLev == "3", 0, ifelse(dat$conditionLev == "4", 0,ifelse(dat$conditionLev == "5",0, ifelse(dat$conditionLev == "6", 0, 99))))))
+
+#Preferred
+dat$preferred <- ifelse(dat$conditionLev == "1", 0, ifelse(dat$conditionLev == "2", 0, ifelse(dat$conditionLev == "3", -0.5, ifelse(dat$conditionLev == "4", 0.5,ifelse(dat$conditionLev == "5",0, ifelse(dat$conditionLev == "6", 0, 99))))))
+
+#Unpreferred
+dat$unpreferred <- ifelse(dat$conditionLev == "1", 0, ifelse(dat$conditionLev == "2", 0, ifelse(dat$conditionLev == "3", 0, ifelse(dat$conditionLev == "4", 0,ifelse(dat$conditionLev == "5",-0.5, ifelse(dat$conditionLev == "6", 0.5, 99))))))
+
+```
+
+```{r, echo=FALSE}
+ModelTraining3 = lmer(logRT~1+consistent+preferred+unpreferred + set + (1+preferred||participant) + (1|item), REML = TRUE, data = dat, control = lmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
+
+print(summary(ModelTraining3), corr = F)
+```
+
+
+# Regression
+
+As an exploratory question, we were interested in whether generating orthographic skeletons affects novel word retention. Specifically, we wanted to see whether participants with a stronger tendency to generate orthographic skeletons also remember better the words they acquired aurally. In addition, we wanted to explore whether Phonological Memory has a moderating role on this relation.<br><br>
+
+To that end we performed a regression analysis predicting the retention of novel words based on participants tendency to generate orthographic skeletons (i.e., OSE score) and their score on the Phonological Memory task.
+
+
+## Orthographic Skeleton Effect
+
+
+```{r, echo=FALSE, include=FALSE}
+#Calculate the logRT to improve distribution
+data$rawrt <- data$rt
+data$logRT = log(data$rt)
+data$rt = data$logRT #We need the log RT to be called rt for the outlier removal
+#Check distribution of log RT
+hist(data$rt)
+
+```
+
+
+```{r, echo=FALSE, include=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+Skeleton.mean <- aggregate(data$rawrt, by = list(data$participant, data$training, data$group, data$set),FUN = 'mean')
+#Write these means to a txt file
+colnames(Skeleton.mean) <- c("participant","training","group","set","Rtraw")
+
+```
+<font size="4">Indicator of the OSE:</font><br>
+
+OSE is calculated on **raw data**
+
+<br>
+
+<font size="3">Within trained only:</font><br>
+
+* Difference between inconsistent unpreferred and consistent (3-1)
+
+![](images/ose3_1.jpg)
+
+*Figure 2.* Graphical representation of the OSE
+
+<br>
+
+
+```{r, echo=FALSE, include=FALSE}
+#Aggregate per participant
+data_wide <- dcast(Skeleton.mean, participant ~ training + group, value.var="Rtraw")
+
+#print(data_wide)
+
+```
+
+
+```{r, echo=FALSE, include=FALSE}
+#Calculate ose per participant (3-1)
+
+data_wide$con <- data_wide$NO_1 - data_wide$YES_1
+
+data_wide$inc_p <- data_wide$NO_2 - data_wide$YES_2
+
+data_wide$inc_up <- data_wide$NO_3 - data_wide$YES_3
+
+data_wide$ose1_2 <- data_wide$YES_1 - data_wide$YES_2
+data_wide$ose3_1 <- data_wide$YES_3 - data_wide$YES_1
+data_wide$ose3_2 <- data_wide$YES_3 - data_wide$YES_2
+
+data_wide$int <- data_wide$ose1_2 + data_wide$ose3_1
+
+```
+
+## Word Retention
+
+As an indicator of how well participants remembered the words at the end of the experiment, they all preformed a Picture Naming Task (PNT). In the PNT participants had to type the names of the objects they were presented with. A total of 24 objects, they were previously trained on and whose spelling they saw in the self-paced reading task, were presented.
+<br>Given the difficulty of the task, instead of accuracy (0 - incorrect; 1 - correct), inverse aline distance was calculated for each word, where higher value indicates higer accuracy.
+More precisely, the inverse ALINE distance was calculated for each response (1 minus ALINE distance). ALINE distance can be considered a complementary measure to Levenshtein distance, given that apart from the number of insertions and deletions, it also takes into account the phonetic features and distance (Kondrak, 1999). Aline distance was calculated for each response through alineR package in R [(Downey, Sun, & Norquest, 2017).](https://journal.r-project.org/archive/2017/RJ-2017-005/RJ-2017-005.pdf)
+<br>
+<br>
+
+![](images/typing2.jpg)
+
+*Figure 3.* The structure of the trial in the picture naming task
+
+```{r, echo=FALSE}
+pntRAW <- read.csv("pnt_raw.csv", sep=";")
+```
+
+
+```{r, echo=FALSE, include=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+pntAll <- aggregate(pntRAW$al_inv, by = list(pntRAW$participant),FUN = 'mean')
+#Write these means to a txt file
+colnames(pntAll) <- c("participant","alineALL")
+
+```
+
+```{r, echo=FALSE, include=FALSE}
+#Means per group and per training, per participant, on the raw RTs
+pntAll_perGroup <- aggregate(pntRAW$al_inv, by = list(pntRAW$participant, pntRAW$group),FUN = 'mean')
+#Write these means to a txt file
+colnames(pntAll_perGroup) <- c("participant","group","aline")
+
+```
+
+```{r, include=FALSE, echo=FALSE}
+pntAll_perGroup <- pntAll_perGroup %>% mutate(group=recode(group, "1" = "Cons", "2" = "IncPref", "3" = "IncUnpref"
+))
+
+```
+
+
+```{r, include=FALSE, echo=FALSE}
+pntAll_perGrouplong <- spread(pntAll_perGroup, group, aline)
+pntAll_perGrouplong
+```
+
+
+```{r, echo=FALSE}
+data_wide$alineALL <- pntAll$al
+data_wide$alineCONS <- pntAll_perGroup$al1
+data_wide$alineINC_P <- pntAll_perGroup$al2
+data_wide$alineINC_UP <- pntAll_perGroup$al3
+```
+
+
+
+## Phonological Memory
+
+```{r, echo=FALSE, include=FALSE}
+phon_mem <- read.csv("phon_memory.csv", sep=";")
+```
+
+
+```{r, echo=FALSE}
+#Remove participants form whom we do not have Phon Mem data
+data_wide_phon_mem <- subset(data_wide, !(participant %in% c(1, 12, 37))) #
+```
+
+
+Participants were presented with sequences of meaningless syllables that they had to repeat in the same (forward condition block) or reversed order (backward condition block). In the first block, participants were presented with sequences of different lengths, from two and going up to eight, that they had to repeat in the same order. Two sequences of each length were presented (i.e., two sequences of 2 syllables, two sequences of 3 syllables, etc..). In the second block those same sequences had to be repeated in the reversed order of presentation (i.e., starting from the last and going to the first syllable from the sequence).<br><br>
+
+<font size="3">PSTM Score:</font><br>
+
+* ForwardALL and BackwardALL taken together (Forback2)
+
+
+```{r, echo=FALSE, include=FALSE}
+data_wide_phon_mem$forwardALL <- phon_mem$forwardALL
+data_wide_phon_mem$backwardALL <- phon_mem$backwardALL
+data_wide_phon_mem$forbackALL <- data_wide_phon_mem$backwardALL + data_wide_phon_mem$forwardALL
+
+```
+
+
+
+## Regresion Model 
+
+Before running the model we need to standardize our predictors (note that standardized variables are also centered variables). This is needed because our two predictors *OSE* and *Phonological Memory Score* have different metrics.
+```{r, echo=TRUE, include=FALSE}
+data_wide_phon_mem <- mutate(data_wide_phon_mem,
+                             ose3_1_z = (ose3_1- mean(ose3_1))/sd(ose3_1),
+                             forbackALL_z = (forbackALL- mean(forbackALL))/sd(forbackALL))
+
+```
+
+**DV:** Aline score<br>
+**Predictors: ** OSE (3-1) and Memory (Forward+Backward repetition taken together)
+
+
+```{r, echo=FALSE}
+ModelAlineFOR<-lm(alineALL ~  ose3_1_z * forbackALL_z, data=data_wide_phon_mem)
+#summary(ModelAlineFOR)
+```
+
+```{r, include=FALSE, warning=FALSE, message=FALSE}
+# Load libraries
+
+library(broom)
+library(corrr)
+library(dplyr)
+library(knitr)
+library(kableExtra)
+library(readr)
+library(tidyr)
+```
+
+
+```{r, echo=FALSE}
+lm(alineALL ~  ose3_1_z * forbackALL_z, data=data_wide_phon_mem) %>%
+  tidy() %>%
+   mutate(
+    p.value = scales::pvalue(p.value),
+    term = c("Intercept", "OSE 3-1", "Memory", "OSE 3-1*Memory")
+  )%>%
+  kable(col.names = c("Predictor", "Estimate", "SE", "t", "p"), digits = c(0, 2, 3, 2, 3), align = c("l", "r", "r", "r", "r"))%>% kable_styling()
+```
+
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+# load package
+library(sjPlot)
+library(sjmisc)
+library(sjlabelled)
+```
+
+
+```{r, message = FALSE, warning = FALSE, echo=FALSE}
+labels <- c("Intercept", "OSE (3-1)", "Memory", "OSE (3-1)*Memory")
+
+tab_model(ModelAlineFOR, 
+          auto.label = FALSE, 
+          pred.labels = labels, 
+          show.se = TRUE, show.stat = TRUE, 
+          show.ci = FALSE, string.se = "SE", 
+          show.re.var = FALSE, show.obs = FALSE, show.ngroups = FALSE,
+          emph.p = TRUE, dv.labels = "Aline", show.icc = FALSE)
+
+
+```
+
+<br><br>
+
+<font size="3">Check the collinearity between the predictors</font><br>
+
+**Collinearity** represents the case when one of the predictors can be predicted by other predictor(s)
+```{r, echo=FALSE}
+library(car)
+vif(ModelAlineFOR)
+```
+
+We are all good, VIFs are below 2.5 (Frank, 2011).
+
+<br>
+A significant continuous by continuous interaction means that the slope of one continuous variable on the response variable changes as the values on the second continuous variable change.<br>To plot an interaction between two continuous variables there are two options (a good tutorial can be found [(here](https://ademos.people.uic.edu/Chapter13.html):
+
+1) Via a partial plot where the relation between one of the predictors and the DV is shown for a representative values of the other predictor (e.g., 1SD above and below the mean, 1 z score below of above, etc..)<br>
+2) Plot a *regression plane* - a 3D representation of the relationship between the three variables<br>
+
+We will opt for 1 - for a similar approach see [(Sidhu & Pexman, 2018).](https://www.tandfonline.com/doi/abs/10.1080/23273798.2017.1358379?journalCode=plcp21)
+
+We will plot by z score (z score 1, z score 0 and z score -1). The significant interaction we see shows that for higher values of 3-1 difference, the ALINE score changes as a function of phonological memory score. Namely, to retain words, you need not only create orthographic skeletons, but also have a good phonological memory. In other words, even if you have a good phonological memory, but you do not create skeletons, you won't retain well the words.
+
+```{r, warning=FALSE, echo=FALSE, message=FALSE}
+res <-lm(alineALL ~ ose3_1_z * forbackALL_z, data=data_wide_phon_mem)
+z1 <- z2 <- seq(-1,1)
+newdf <- expand.grid( forbackALL_z =z1,ose3_1_z=z2)
+
+
+library(ggplot2)
+p <- ggplot(data=transform(newdf, yp=predict(res, newdf)), 
+            aes(y=yp, x=forbackALL_z, color=factor(ose3_1_z))) + stat_smooth(method=lm)
+
+p + scale_colour_discrete(name="OSE") + geom_point()+
+  labs(x="Phonological Short-Term Memory", y="Inverse ALINE") + 
+  scale_x_continuous(breaks=seq(-1,1)) + theme_bw() +
+  theme(text = element_text(size = 20)) + theme(axis.text.y = element_text(size = 20))+
+  theme(axis.text.x = element_text(size = 20)) + theme(aspect.ratio = 1)
+```
+
+*Figure 4.* The moderating effect of OSE on the relation between Phonological Memory and Word retention (Inverse Aline score).
+
+```{r}
+ggsave("Interaction.png", width = 25, height = 15, units = "cm")
+```
