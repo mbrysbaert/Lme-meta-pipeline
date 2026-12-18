@@ -1,9 +1,9 @@
 {
   "id": "joc19_e1_rt",
-  "cache_key": "128a39e325538e9c62b2a9a5a1c28df1751c21bcbddf157326932d091c8e30f3",
+  "cache_key": "67ff6bc824b772848f18b9521849abed70a4494bd91af1eaeb4f34d9963f6507",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 13:27",
+  "date": "2026-12-18 02:14",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Mapping + (1 + re_Mapping_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Mapping",
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
