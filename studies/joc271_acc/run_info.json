@@ -1,0 +1,38 @@
+{
+  "id": "joc271_acc",
+  "cache_key": "45886c6857313f91e9e6966db8834831a04a60dd308de24d90eb9470693ba1bc",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 13:08",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "52a63d1cd3fe1c0ad1986841eb0620822f09d7f16c05ce7cae3ccfdda178a163",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 43865,
+    "participants_in": 172,
+    "rows_out": 43865,
+    "participants_out": 172
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Procedure * TrialType + (1 + re_Procedure_1 | item) + (1 + re_TrialType_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Procedure * TrialType + (1 + re_Procedure_1 | item) + (1 + re_TrialType_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "TrialType",
+  "within_items": "Procedure",
+  "n_rows": 20
+}
