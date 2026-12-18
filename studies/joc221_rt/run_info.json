@@ -1,9 +1,9 @@
 {
   "id": "joc221_rt",
-  "cache_key": "4d451384940a3952d9683b27b257e4b49a0f3a877ea28d543efd22dcda2636a1",
+  "cache_key": "9ab39d5c462091fca8a64cf8bf53b48397f22a716fa8d7c9b74ded1a3d480bc9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 09:01",
+  "date": "2026-12-18 02:20",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 6,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Relatedness * PrimeType * Language + (1 | item) + (1 + re_Relatedness_1 || participant)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Relatedness", "PrimeType", "Language"],
   "within_items": "Relatedness",
-  "n_rows": 15
+  "n_rows": 30
 }
