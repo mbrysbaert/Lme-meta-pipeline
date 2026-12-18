@@ -616,3 +616,14 @@ participant: same question), 309 (one row per child: likely E6), 323 (reco
   (slopes_unidentified). Gaussian fits with such slopes are singular and were
   already dropped by the fallback, so cached results are unaffected; joc307
   is rerun (run_info removed).
+
+Triage, 18 Dec 21:34:
+- joc.250: trial-level RTs (DataAnalysis/data46.csv, view-only token
+  854d125c524a4f7b944576c95c655395; also data_fr.csv, data_spanish.csv):
+  participant, item (48 pseudowords), training YES/NO, group 1-3, rt; only
+  correct trials kept (accuracy all 1). Write specs next: read the paper for
+  the focal training x group design.
+- joc.324: item-level 7-point ratings (Rescaled Data/451A_mega-data_7pt-item.csv,
+  347 participants x 64 headlines, Condition inoculation/control, item names
+  carry type and Pre/Post). Candidate for an ordinal spec (Condition x Time x
+  real/fake). Write next.
