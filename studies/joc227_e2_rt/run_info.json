@@ -1,9 +1,9 @@
 {
   "id": "joc227_e2_rt",
-  "cache_key": "9ba5e324a356d3b7b21370986055461ffac06071497549e3ec134c2b8c836330",
+  "cache_key": "b8e25860bfd7c82d93f577dc6e3abfecff8ba5d1aa098b97a7fc34addfdb0b44",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 09:07",
+  "date": "2026-12-18 02:24",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Validity * Saliency + (1 + re_Validity_1 + re_Saliency_1 + re_Validity_x_Saliency_1 || participant) + (1 + re_Validity_1 + re_Saliency_1 + re_Validity_x_Saliency_1 || item)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Validity", "Saliency"],
   "within_items": ["Validity", "Saliency"],
-  "n_rows": 10
+  "n_rows": 20
 }
