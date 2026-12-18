@@ -1,0 +1,403 @@
+==== raw text
+####--------------------------------------------------------------------------
+#### script to analyse data for 'Individual differences in spatial orientation
+#### modulate perspective taking in listeners
+#### author: Jia E. Loy
+#### last updated: 18/01/2923
+#### R Version: 4.1.0 Camp Pontanezen
+#### contact: jialoy@coli.uni-saarland.de
+#### instructions: 
+#### place all .csv data files and analysis scripts in working directory to run
+####--------------------------------------------------------------------------
+
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+
+#setwd("path/to/dir/")    # change path as necessary
+
+source("s3_helper_functions.R")
+
+dat.targ <- read.csv("data_s3_target_final.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+dat.IDs <- read.csv("data_s3_withIDs_final.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+dat.aq <- read.csv("data_aq_allscales.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+dat.opt <- read.csv("data_opt.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+dat.stroop <- read.csv("data_stroop.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+
+# extract relevant subsets for rate and RT data
+rate.overall <- getRateData(dat.targ, "robot", workerID, perspective)
+rate.LR <- getRateData(filter(dat.targ, dispType=="critical_lr"), "robot", workerID, perspective)
+rate.FB <- getRateData(filter(dat.targ, dispType=="critical_fb"), "robot", workerID, perspective)
+
+rt.overall <- getRespTimeData(dat.targ, "robot", workerID, perspective)
+rt.splitDispType <- getRespTimeData(dat.targ, "robot", workerID, perspective, dispType)
+
+# get participant exclusions (more than 1 error on same perspective F/B trials)
+exclusions <- rate.FB %>%
+  filter(perspective=="same") %>%
+  mutate(errors=counter-own.num) %>%
+  filter(errors > 1) %>%
+  pull(workerID)
+
+# desc stats
+
+dat.targ.desc <- dat.targ %>%
+  filter(!(workerID %in% exclusions)) %>%
+  group_by(workerID, gender, age) %>%
+  summarise(n=n())
+
+dat.targ.desc %$% table(gender)
+
+dat.targ.desc %>% 
+  as.data.frame() %>% 
+  select(age) %>% 
+  summarise(across(everything(), list(getDescStats)))
+
+####-----------------------------------------------------------
+# data overview
+
+## plot rate of egocentric perspective taking
+plot.rate.df <- rate.overall  %>%
+  filter(!(workerID %in% exclusions)) %>%
+  mutate(perspective=forcats::fct_relevel(perspective, c("same", "different")))
+plotData(plot.rate.df, "pct.own", "% object choice from own avatar's perspective", T, F)
+
+
+## egocentric perspective taking model
+# dat.targ %>%
+#   filter(!(workerID %in% exclusions)) %>%
+#   #mutate(perspective=forcats::fct_relevel(perspective, c("same", "different"))) %>%
+#   mutate(perspective_cod = simple_scale(perspective)) %>%
+#   glmer(other.cod~perspective_cod*
+#           (1+perspective_cod|workerID) + (1|targetObj),
+#         data = .,
+#         family="binomial",
+#         control = glmerControl(optimizer=c("bobyqa"))) %>%
+#   summary() %>% 
+#   print()
+
+## egocentric perspective taking model including age + gender as covariates
+dat.targ %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  #mutate(gender=forcats::fct_relevel(gender, c("female", "male", "other"))) %>%  
+  mutate(perspective_cod = simple_scale(perspective),
+         age_scaled = (age-mean(age))/sd(age)) %>%
+  glmer(other.cod~perspective_cod+perspective_cod:age_scaled+perspective_cod:gender+
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data = .,
+        family="binomial",
+        #contrasts=list(gender=contr.sum(3)),
+        contrasts=list(gender=contr.sum(2)),
+        control = glmerControl(optimizer=c("bobyqa"))) %>%
+  summary() %>% 
+  print()
+
+
+####-----------------------------------------------------------
+# LPA analysis
+
+lpa.cluster.df <- plot.rate.df %>%
+  filter(!(workerID %in% exclusions)) %>%
+  ungroup() %>%
+  filter(perspective=="different") %>% select(rate.own)
+
+lpa.cluster.df <- plot.rate.df %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  left_join(dat.IDs %>% 
+              select(workerID, aq_score_subset, opt_score, stroop_difference) %>%
+              group_by(workerID) %>%
+              summarise_at(vars(aq_score_subset, opt_score, stroop_difference), funs(mean)), by="workerID") %>%
+  ungroup() %>% 
+  filter(perspective=="different") %>% select(workerID, rate.own, aq_score_subset, opt_score, stroop_difference)
+
+## compare one to six group model solutions
+subsetVars.df <- lpa.cluster.df %>% select(rate.own)
+subsetVars.df %>% 
+  single_imputation() %>% 
+  estimate_profiles(1:5, nrep=100) %>% 
+  compare_solutions(statistics=c("AIC", "BIC", "Entropy", "LogLik"))
+
+## C-RIV vector
+subsetVars.df %>% single_imputation() %>% estimate_profiles(1:5, nrep=100) %>%
+  get_fit() %>%
+  AHP_mod()
+
+## 3 and 5 group solutions
+lpa.clust3 <- subsetVars.df %>% single_imputation() %>% estimate_profiles(3, nrep=100)
+desc.clust3 <- getClustData(lpa.clust3)
+plot.clust3.df <- getPlotClustData(lpa.clust3, desc.clust3)
+plot.clust3.df %>% group_by(Class) %>% summarise(minimum=min(rate.own), maximum=max(rate.own))   ## class cut-offs
+
+lpa.clust5 <- subsetVars.df %>% single_imputation() %>% estimate_profiles(5, nrep=100)
+desc.clust5 <- getClustData(lpa.clust5)
+plot.clust5.df <- getPlotClustData(lpa.clust5, desc.clust5)
+plot.clust5.df %>% group_by(Class) %>% summarise(minimum=min(rate.own), maximum=max(rate.own))
+
+## plot 3 group solution
+plotClassData(plot.clust3.df, "rate.own")
+
+## 3 group solution df
+lpa.final.df <- lpa.cluster.df %>% 
+  mutate(responder = as.factor(ifelse(rate.own>=.75, "egocentric",
+                                      ifelse(rate.own<=.25, "othercentric", "mixed"))))
+
+## plot rate of egocentricism by ID var (OPT score)
+group_means <- lpa.final.df %>%   
+  mutate(responder = forcats::fct_relevel(responder, c("egocentric", "mixed", "othercentric"))) %>%   
+  group_by(responder) %>%
+  summarise(Mean_opt=mean(opt_score, na.rm=T),
+            SE_opt=se(opt_score),
+            Mean_aq=mean(aq_score_subset, na.rm=T),
+            SE_aq=se(aq_score_subset),
+            Mean_stroop=mean(stroop_difference, na.rm=T),
+            SE_stroop=se(stroop_difference),
+            Mean_rate=mean(rate.own, na.rm=T),
+            SE_rate=se(rate.own))
+
+lpa.final.df %<>% 
+  mutate(rate_groupmean = case_when(
+    responder=="egocentric" ~ filter(group_means, responder=="egocentric")$Mean_rate, 
+    responder=="othercentric" ~ filter(group_means, responder=="othercentric")$Mean_rate, 
+    responder=="mixed" ~ filter(group_means, responder=="mixed")$Mean_rate
+  )) %>%
+  mutate(opt_score_groupSE = case_when(
+    responder=="egocentric" ~ filter(group_means, responder=="egocentric")$SE_opt,
+    responder=="othercentric" ~ filter(group_means, responder=="othercentric")$SE_opt,
+    responder=="mixed" ~ filter(group_means, responder=="mixed")$SE_opt
+  )) %>%
+  mutate(responder = forcats::fct_relevel(responder, c("egocentric", "mixed", "othercentric")))
+
+plot.rateByID(lpa.final.df, "rate.own", "opt_score") + ylab("OPT score")
+
+
+## 5-group solution analysis
+rate.overall.new <- rate.overall %>%
+  filter(!(workerID %in% exclusions)) %>%
+  filter(perspective=="different") %>%
+  addCol5Group()
+ego_ids <- rate.overall.new %>% filter(responderType5=="ego") %>% pull(workerID)
+ego_mixed_ids <- rate.overall.new %>% filter(responderType5=="ego_mixed") %>% pull(workerID)
+mixed_ids <- rate.overall.new %>% filter(responderType5=="mixed") %>% pull(workerID)
+other_mixed_ids <- rate.overall.new %>% filter(responderType5=="other_mixed") %>% pull(workerID)
+other_ids <- rate.overall.new %>% filter(responderType5=="other") %>% pull(workerID)
+
+dat.targ.mixed <- dat.targ %>%
+  filter(!(workerID %in% exclusions)) %>%
+  filter(responderType=="mixed")
+rate.mixed_lr <- getRateData(filter(dat.targ, dispType=="critical_lr"), "robot", workerID, perspective) %>%
+  filter(!(workerID %in% exclusions)) %>%
+  filter(!(workerID=="0A4HA1R"))    # remove ppt with missing data point
+rate.mixed_fb <- getRateData(filter(dat.targ, dispType=="critical_fb"), "robot", workerID, perspective) %>%
+  filter(!(workerID %in% exclusions)) %>%
+  filter(!(workerID=="0A4HA1R"))
+
+rate.mixed_fblr <- cbind.data.frame(rate.mixed_lr$workerID, 
+                                    rate.mixed_lr$perspective, 
+                                    rate.mixed_lr$rate.own, 
+                                    rate.mixed_fb$rate.own,
+                                    stringsAsFactors=TRUE)
+colnames(rate.mixed_fblr) <- c("workerID", "perspective", "rate_own_lr", "rate_own_fb")
+
+rate.mixed_fblr %<>% 
+  mutate(responderGroup = as.factor(case_when(workerID %in% ego_ids ~ "ego",
+                                              workerID %in% ego_mixed_ids ~ "ego_mixed",
+                                              workerID %in% mixed_ids ~ "mixed",
+                                              workerID %in% other_mixed_ids ~ "other_mixed",
+                                              workerID %in% other_ids ~ "other")))  %>%
+  mutate(responderGroup = forcats::fct_relevel(responderGroup, c("ego", "ego_mixed", "mixed", "other_mixed", "other")))
+
+plotPptRate(rate.mixed_fblr)
+
+
+####-----------------------------------------------------------
+# individual differences
+
+## descriptive statistics
+
+dat.aq %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  select(communication:total) %>% 
+  summarise(across(everything(), list(getDescStats)))
+
+dat.opt %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  select(opt_score) %>%
+  summarise(across(everything(), list(getDescStats)))
+
+dat.stroop %>%
+  filter(!(workerID %in% exclusions)) %>%
+  select(stroop_difference) %>%
+  summarise(across(everything(), list(getDescStats)))
+
+## correlations between measures
+
+dat.aq %>% merge(dat.opt, by="workerID") %>%
+  merge(., dat.stroop, by="workerID") %>%
+  filter(!(workerID %in% exclusions)) %>%
+  select(subset, opt_score, stroop_difference) %>%
+  cor(., method="pearson") %>%
+  round(., 2)
+
+dat.aq %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  select(communication:switching) %>% 
+  cor(., method="pearson", use="complete.obs") %>%
+  round(., 2)
+
+## distributions
+
+dat.aq %>%
+  filter(!(workerID %in% exclusions)) %>%
+  plotHist(., "subset", "AQ (combined score)")
+
+dat.opt %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  plotHist(., "opt_score", "OPT score")
+
+dat.stroop %>%
+  filter(!(workerID %in% exclusions)) %>%
+  plotHist(., "stroop_difference", "Stroop difference score (ms)")
+
+## full model (incl. all three ID measures)
+# dat.IDs %>% 
+#   filter(!(workerID %in% exclusions)) %>%
+#   glmer(own.cod ~ perspective_cod + 
+#           aq_score_subset_centred_scaled +
+#           opt_score_centred_scaled + 
+#           stroop_difference_centred_scaled + 
+#           perspective_cod:aq_score_subset_centred_scaled +
+#           perspective_cod:opt_score_centred_scaled +
+#           perspective_cod:stroop_difference_centred_scaled +
+#           (1+perspective_cod|workerID) + (1|targetObj),
+#         data = .,
+#         family="binomial",
+#         control = glmerControl(optimizer=c("bobyqa"))) %>%
+#   summary() %>% 
+#   print()
+
+## full model (incl. all ID measures + age and gender as covariates)
+dat.IDs %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  mutate(age_scaled = (age-mean(age))/sd(age)) %>%
+  glmer(own.cod ~ perspective_cod + 
+          aq_score_subset_centred_scaled +
+          opt_score_centred_scaled + 
+          stroop_difference_centred_scaled + 
+          perspective_cod:aq_score_subset_centred_scaled +
+          perspective_cod:opt_score_centred_scaled +
+          perspective_cod:stroop_difference_centred_scaled +
+          perspective_cod:age_scaled +
+          perspective_cod:gender +
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data=.,
+        family="binomial",
+        contrasts=list(gender=contr.sum(2)),
+        control=glmerControl(optimizer=c("bobyqa"))) %>%
+  summary() %>% 
+  print()
+
+## reduced model (incl. only OPT score)
+dat.IDs %>% 
+  filter(!(workerID %in% exclusions)) %>%
+  glmer(own.cod ~ perspective_cod + 
+          perspective_cod:opt_score_centred_scaled +
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data = .,
+        family="binomial",
+        control = glmerControl(optimizer=c("bobyqa"))) %>%
+  summary() %>% 
+  print()
+
+## plot relationship between OPT score and rate of egocentricism
+dat.opt.plot <- merge(plot.rate.df, dat.opt, by="workerID") %>%
+  filter(!(workerID %in% exclusions))
+plotIDInteraction(dat.opt.plot, opt_score, rate.own, "OPT deviation score", "Proportion object choice from own-avatar's perspective")
+
+## plot relationship between various AQ subscale scores and rate of egocentricism
+dat.aq.plot <- merge(plot.rate.df, select(dat.aq, c("workerID", "communication", "detail", "imagination", "social", "switching")), by="workerID") %>% 
+  filter(!(workerID %in% exclusions))
+
+plotIDInteraction(dat.aq.plot, communication, rate.own, "AQ (communication) score", "Proportion object choice from own-avatar's perspective")
+plotIDInteraction(dat.aq.plot, detail, rate.own, "AQ (detail) score", "Proportion object choice from own-avatar's perspective")
+plotIDInteraction(dat.aq.plot, imagination, rate.own, "AQ (imagination) score", "Proportion object choice from own-avatar's perspective")
+plotIDInteraction(dat.aq.plot, social, rate.own, "AQ (social) score", "Proportion object choice from own-avatar's perspective")
+plotIDInteraction(dat.aq.plot, switching, rate.own, "AQ (switching) score", "Proportion object choice from own-avatar's perspective")
+
+## models R squared and model comparisons
+
+perspective.final <- dat.IDs %>%
+  filter(!(workerID %in% exclusions)) %>%
+  glmer(own.cod ~ perspective_cod +
+          perspective_cod:opt_score_centred_scaled + 
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data=.,
+        family="binomial",
+        control = glmerControl(optimizer=c("bobyqa")))
+
+perspective.final.reduced <- dat.IDs %>%
+  filter(!(workerID %in% exclusions)) %>%
+  glmer(own.cod ~ perspective_cod + 
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data=.,
+        family="binomial",
+        control = glmerControl(optimizer=c("bobyqa")))
+
+perspective.final.null <- dat.IDs %>%
+  filter(!(workerID %in% exclusions)) %>%
+  glmer(own.cod ~ 1 +
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data=.,
+        family="binomial",
+        control = glmerControl(optimizer=c("bobyqa")))
+
+MuMIn::r.squaredGLMM(perspective.final, perspective.final.null)    # r squared
+anova(perspective.final, perspective.final.reduced)
+
+
+####-----------------------------------------------------------
+# model differences between latent groups
+
+# lm with responder group helmert coded
+contrasts_helm <- matrix(c(2/3, -1/3, -1/3, 0, 1/2, -1/2), ncol=2)
+contrasts(lpa.final.df$responder) = contrasts_helm
+lpa.final.df %>%
+  filter(!(workerID %in% exclusions)) %>%
+  mutate(responder = forcats::fct_relevel(responder, c("othercentric", "mixed", "egocentric"))) %>%
+  lm(opt_score~responder, data=.) %>%
+  summary() %>% print()
+
+
+####-----------------------------------------------------------
+# explarotary analysis with AQ subscales
+
+dat.IDs <- read.csv("data_s3_withIDs_final.csv", stringsAsFactors = TRUE) %>% mutate(X=NULL)
+dat.IDs %<>% select(workerID:responderType, perspective_cod)
+
+dat.IDs %<>%
+  filter(!(workerID %in% exclusions)) %>%
+  merge(., select(dat.aq, c(workerID, communication:subset)), by="workerID") %>% 
+  merge(., select(dat.opt, c(workerID, opt_score)), by="workerID") %>% 
+  merge(., select(dat.stroop, c(workerID, stroop_difference)), by="workerID") %>%
+  mutate(aq_score_subset_centred_scaled = (subset-mean(subset))/sd(subset),
+         communication_centred_scaled = (communication-mean(communication))/sd(communication),
+         detail_centred_scaled = (detail-mean(detail, na.rm=T))/sd(communication),
+         imagination_centred_scaled = (imagination-mean(imagination, na.rm=T))/sd(communication),
+         social_centred_scaled = (social-mean(social))/sd(communication),
+         switching_centred_scaled = (switching-mean(switching))/sd(communication),
+         opt_score_centred_scaled = (opt_score-mean(opt_score))/sd(opt_score),
+         stroop_difference_centred_scaled = (stroop_difference-mean(stroop_difference))/sd(stroop_difference))
+
+# replace aq measure in model with relevant AQ subscale measure
+dat.IDs %>%
+  glmer(own.cod ~ perspective_cod + 
+          aq_score_subset_centred_scaled +
+          opt_score_centred_scaled + 
+          stroop_difference_centred_scaled + 
+          perspective_cod:aq_score_subset_centred_scaled +
+          perspective_cod:opt_score_centred_scaled +
+          perspective_cod:stroop_difference_centred_scaled +
+          (1+perspective_cod|workerID) + (1|targetObj),
+        data = .,
+        family="binomial",
+        control = glmerControl(optimizer=c("bobyqa"))) %>%
+  summary() %>% 
+  print()
+
