@@ -11,7 +11,7 @@ on:
         description: Download address, or osf:<guid>:<path> (e.g. osf:u9368:/Data/E3.zip) to look the file up
         required: true
       member:
-        description: Regular expression for the zip member(s) to describe (empty = the file itself; raw = print the file as plain text)
+        description: Regular expression for the zip member(s) to describe (empty = the file itself; raw = print the file as plain text; count:<group>:<id> = also count distinct ids per group)
         default: ""
       name:
         description: Name of the output file (e.g. joc464_e3_rds)

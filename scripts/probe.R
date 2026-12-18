@@ -3,6 +3,10 @@
 args <- commandArgs(TRUE)
 path <- args[1]
 member <- if (length(args) > 1) args[2] else ""
+## member = "count:<group column>:<id column>": also print the number of distinct ids per group
+## (e.g. participants per between-subject code), then describe the file itself
+count_spec <- NULL
+if (startsWith(member, "count:")) { count_spec <- strsplit(sub("^count:", "", member), ":")[[1]]; member <- "" }
 
 sniff <- function(p) {
   b <- readBin(p, "raw", 8)
@@ -22,6 +26,10 @@ show_table <- function(d) {
                 substr(paste(head(u, 6), collapse = ", "), 1, 80)))
   }
   cat("First rows:\n"); print(utils::head(d, 6))
+  if (!is.null(count_spec) && all(count_spec %in% names(d))) {
+    cat("Distinct", count_spec[2], "per", count_spec[1], ":\n")
+    print(tapply(d[[count_spec[2]]], d[[count_spec[1]]], function(x) length(unique(x))))
+  }
 }
 
 describe <- function(p, label) {

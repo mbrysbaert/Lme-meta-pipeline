@@ -82,6 +82,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.273 verbal recall (2023) | E6-aggregated | one proportion recalled per participant and block; the other three tasks analysed |
 | joc.306 (2023) | E9-analysis | focal measures are mixture-model parameters (capacity, precision) estimated per participant and session (as joc.467) |
 | joc.311 (2023) | E9-not-categorical | all experiments test proactive interference as a slope over trial number within mini-blocks (alone or x task) |
+| joc.275 (2023) | E9-not-categorical | focal claims are linear trends over trial position 2-10 within sequences (RT, switch cost, Stroop cost) and their differences; switch/Stroop costs only "expected from past studies" |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -434,8 +435,7 @@ Next 2023 steps (17 Dec, late):
   Instructed and the 4-way with Condition; required response derived as in
   the authors' Experiment 2.Rmd (probe with member = raw and the view-only key:
   osf:28m6u?view_only=<token>:/path).
-- joc.275: 93 per-participant xlsx files (data.files stacking; check that the
-  participant id comes from the file name).
+- joc.275: E9-not-categorical (18 Dec).
 - RT route (-1000/RT) reruns are queued behind the long run 50141226920
   (joc.246 Exp 1 fits); check that 'route: lmer -1000/RT' rows appear.
 
