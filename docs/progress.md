@@ -469,6 +469,15 @@ Checks (18 Dec):
   inverse scale. Exp 2 distortion x frequency raw p = .41, inverse p = .077 vs
   paper b = -6.9 (credible): mismatch. No accuracy effects (match).
 
+joc.284 (18 Dec): both specs hit the 100-minute cap per experiment twice
+(runs 50244842906, 50273156327) after the Gaussian model (650 participants,
+62k trials, 4-way design with a 3-level between factor; R's per-fit time
+limit cannot interrupt lme4's compiled code, so the fallback steps never run).
+analyse.yml now writes a TIMEOUT marker at the cap and later runs skip that
+folder until the marker is removed (or force). QUESTION FOR THE USER: give
+joc.284 a lighter start (e.g. begin at random intercepts plus the focal
+within-slopes) or a longer cap for this paper only, or leave it unanalysed.
+
 ## Audit 2 (17 Dec 2026): 63 JoC papers, 380 focal effects (24 from 2025, 39 from 2018-2022)
 Files: results/audit_2026-12-17/ (tables and figures; Gaussian-route estimates).
 - Median r (paper-bootstrap 95% CI), main (60 papers) / interaction (45):

@@ -67,8 +67,15 @@ jobs:
           FORCE="${{ inputs.force && 'TRUE' || 'FALSE' }}"
           for spec in $(find "$FOLDER" -name spec.yaml | sort); do
             dir=$(dirname "$spec")
-            timeout 100m Rscript -e "source('R/run_experiment.R'); run_experiment('$dir', force = $FORCE, quiet = FALSE)" \
-              || echo "$dir: stopped (time limit or crash)"
+            # an experiment that hit the 100-minute cap is skipped by later runs until its TIMEOUT
+            # marker is removed (or the run is forced), so one heavy design cannot block the queue
+            if [ -f "$dir/TIMEOUT" ] && [ "$FORCE" != "TRUE" ]; then echo "$dir: skipped (TIMEOUT marker)"; continue; fi
+            rc=0
+            timeout 100m Rscript -e "source('R/run_experiment.R'); run_experiment('$dir', force = $FORCE, quiet = FALSE)" || rc=$?
+            if [ "$rc" = 124 ]; then
+              echo "$dir: stopped at the 100-minute cap"
+              printf 'hit the 100-minute cap on %s (run %s); remove this file to retry\n' "$(date -u +%F)" "$GITHUB_RUN_ID" > "$dir/TIMEOUT"
+            elif [ "$rc" != 0 ]; then echo "$dir: stopped (crash, exit $rc)"; fi
             git add "$dir" 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -q -m "Analysis: $dir"
