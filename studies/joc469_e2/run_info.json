@@ -1,9 +1,9 @@
 {
   "id": "joc469_e2",
-  "cache_key": "773fd08c08e0330b10eb049a7b9a9f1d4f33a4508c98a73caa0f5b31d2614077",
+  "cache_key": "c0afc95a17a00b2d7e0b579cf0e6f39d42bf093431cff0765f1792bb38fb3bb9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:57",
+  "date": "2026-12-18 00:36",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Blur * Frequency + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Blur", "Frequency"],
   "within_items": "Blur",
-  "n_rows": 15
+  "n_rows": 30
 }
