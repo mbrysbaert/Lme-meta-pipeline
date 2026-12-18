@@ -1,9 +1,9 @@
 {
   "id": "joc197_e3_rt",
-  "cache_key": "e7fabe08a3352ff6abdec8b63e9b59169d9d9ec217adbdb4680b604b1f258343",
+  "cache_key": "6872edac97be7fd083639f413a094445ed9bc14b993c602dfcfa36e7fc7acd56",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 20:24",
+  "date": "2026-12-18 02:07",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Overlap * FeatureType + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Overlap", "FeatureType"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
