@@ -1,9 +1,9 @@
 {
   "id": "joc199_e2_rt",
-  "cache_key": "fd2c553718ec0923ddf721c15a730f91ca24cb176ad06e0b4f7684932f117819",
+  "cache_key": "c6f9f47f53bedb889d19a0af53afd2f60d2aac620b3248cc41b4a19333663c9a",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 20:37",
+  "date": "2026-12-18 02:13",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ ProbeType * Delay + (1 + re_ProbeType_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["ProbeType", "Delay"],
   "within_items": ["ProbeType", "Delay"],
-  "n_rows": 10
+  "n_rows": 20
 }
