@@ -86,6 +86,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.314 (2023) | E5-not-shared | "Data will be made available at github.com/dcp-lab"; the organisation has no public repositories (GitHub API, 18 Dec) |
 | joc.321 (2023) | E9-not-categorical | focal effect is perspective x OPT spatial-orientation score (continuous individual difference), glmer in the authors' s3_final_analysis.R |
 | joc.316 (2023) | E4-nodata | "data will be made available at the Open Science Framework" without a link; the only OSF link (h4tjc) is the stimulus-generation code; the inventory's GitHub hit is papaja (a cited tool) |
+| joc.309 (2023) | E6-aggregated | one row per child with condition means (e.g. BSTRTcongruent, BSTACCincongruent) per task; focal claims are skill-mathematics associations (individual differences) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -646,3 +647,10 @@ Discussion points for the final results (18 Dec, author): see docs/discussion_no
   consistent / preferred / unpreferred as in the authors' Rmd). Spelling as a
   3-level omnibus instead of the focused contrast: flagged. data_fr and
   data_spanish are the Spanish comparison data of another paper: not analysed.
+
+Triage notes: joc.266 test files are wide (one prediction rating per cue per
+participant: TestPredictions_A, _B, _AB, ...), i.e. item-level responses in
+wide format; check the focal cue x group contrasts next. joc.254 is a
+paradigm-development study (box ratings Schachtel1-N per participant): check
+for a hypothesised categorical effect. joc.256: the inventory only reached
+the BFDA tool repo; locate the paper's own per-participant files.
