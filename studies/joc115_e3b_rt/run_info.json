@@ -1,9 +1,9 @@
 {
   "id": "joc115_e3b_rt",
-  "cache_key": "f85a47bf1fec9f549c5f24405c59c6413a6187c1bd7fa21783dcde14796645a4",
+  "cache_key": "0de14853121f15ea4366eef416c1bbea318b986fe5cc89e50c2626638945f3bc",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 01:22",
+  "date": "2026-12-18 01:45",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Sequence + (1 + re_Sequence_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Sequence",
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
