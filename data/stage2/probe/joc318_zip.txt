@@ -1,0 +1,349 @@
+Zip with 24 members
+
+==== satsimon01.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+1	1	1	speed	RERE5	2	CTRLR	830.4
+1	1	2	speed	LILI4	2	CTRL	898.0
+1	1	3	speed	RELI4	2	CTRL	1175.8
+1	1	4	speed	LILI2	2	CTRL	880.2
+1	1	5	speed	RERE3	2	CTRLR	733.3
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 1
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE5, LILI4, RELI4, LILI2, RERE3, RELI2
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRLR, CTRL
+  rt                             numeric       692 distinct: 830.4, 898, 1175.8, 880.2, 733.3, 898.3
+First rows:
+  participant block trial instruction condition accuracy   key     rt
+1           1     1     1       speed     RERE5        2 CTRLR  830.4
+2           1     1     2       speed     LILI4        2  CTRL  898.0
+3           1     1     3       speed     RELI4        2  CTRL 1175.8
+4           1     1     4       speed     LILI2        2  CTRL  880.2
+5           1     1     5       speed     RERE3        2 CTRLR  733.3
+6           1     1     6       speed     RELI2        2  CTRL  898.3
+
+==== satsimon02.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+2	1	1	speed	RELI2	2	CTRL	812.3
+2	1	2	speed	LILI2	2	CTRL	951.8
+2	1	3	speed	LIRE4	2	CTRLR	804.8
+2	1	4	speed	LILI1	2	CTRL	841.7
+2	1	5	speed	RERE5	2	CTRLR	925.1
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 2
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RELI2, LILI2, LIRE4, LILI1, RERE5, LIRE3
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRL, CTRLR
+  rt                             numeric       726 distinct: 812.3, 951.8, 804.8, 841.7, 925.1, 880.3
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           2     1     1       speed     RELI2        2  CTRL 812.3
+2           2     1     2       speed     LILI2        2  CTRL 951.8
+3           2     1     3       speed     LIRE4        2 CTRLR 804.8
+4           2     1     4       speed     LILI1        2  CTRL 841.7
+5           2     1     5       speed     RERE5        2 CTRLR 925.1
+6           2     1     6       speed     LIRE3        2 CTRLR 880.3
+
+==== satsimon03.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+3	1	1	speed	RERE1	2	CTRLR	656.9
+3	1	2	speed	LILI5	2	CTRL	888.4
+3	1	3	speed	LILI4	2	CTRL	843.8
+3	1	4	speed	LILI2	2	CTRL	650.6
+3	1	5	speed	LILI3	2	CTRL	780.0
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 3
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE1, LILI5, LILI4, LILI2, LILI3, RERE5
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRLR, CTRL
+  rt                             numeric       683 distinct: 656.9, 888.4, 843.8, 650.6, 780, 981.2
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           3     1     1       speed     RERE1        2 CTRLR 656.9
+2           3     1     2       speed     LILI5        2  CTRL 888.4
+3           3     1     3       speed     LILI4        2  CTRL 843.8
+4           3     1     4       speed     LILI2        2  CTRL 650.6
+5           3     1     5       speed     LILI3        2  CTRL 780.0
+6           3     1     6       speed     RERE5        2 CTRLR 981.2
+
+==== satsimon04.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+4	1	1	speed	RELI5	2	CTRL	849.0
+4	1	2	speed	LILI3	2	CTRL	758.1
+4	1	3	speed	RELI3	2	CTRL	841.3
+4	1	4	speed	RERE3	2	CTRLR	858.1
+4	1	5	speed	RERE5	2	CTRLR	879.9
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 4
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RELI5, LILI3, RELI3, RERE3, RERE5, LILI2
+  accuracy                       integer         3 distinct: 2, 1, 3
+  key                            character       3 distinct: CTRL, CTRLR, 0
+  rt                             numeric       687 distinct: 849, 758.1, 841.3, 858.1, 879.9, 804.2
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           4     1     1       speed     RELI5        2  CTRL 849.0
+2           4     1     2       speed     LILI3        2  CTRL 758.1
+3           4     1     3       speed     RELI3        2  CTRL 841.3
+4           4     1     4       speed     RERE3        2 CTRLR 858.1
+5           4     1     5       speed     RERE5        2 CTRLR 879.9
+6           4     1     6       speed     LILI2        2  CTRL 804.2
+
+==== satsimon05.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+5	1	1	speed	RERE3	2	CTRLR	973.8
+5	1	2	speed	LIRE2	2	CTRLR	872.8
+5	1	3	speed	LILI3	2	CTRL	797.2
+5	1	4	speed	RERE5	2	CTRLR	926.8
+5	1	5	speed	LIRE3	2	CTRLR	887.3
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 5
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE3, LIRE2, LILI3, RERE5, LIRE3, RERE2
+  accuracy                       integer         3 distinct: 2, 1, 3
+  key                            character       3 distinct: CTRLR, CTRL, 0
+  rt                             numeric       723 distinct: 973.8, 872.8, 797.2, 926.8, 887.3, 857.9
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           5     1     1       speed     RERE3        2 CTRLR 973.8
+2           5     1     2       speed     LIRE2        2 CTRLR 872.8
+3           5     1     3       speed     LILI3        2  CTRL 797.2
+4           5     1     4       speed     RERE5        2 CTRLR 926.8
+5           5     1     5       speed     LIRE3        2 CTRLR 887.3
+6           5     1     6       speed     RERE2        2 CTRLR 857.9
+
+==== satsimon06.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+6	1	1	speed	RERE1	2	CTRLR	859.8
+6	1	2	speed	LIRE1	2	CTRLR	871.4
+6	1	3	speed	RELI1	2	CTRL	795.7
+6	1	4	speed	LILI3	2	CTRL	786.7
+6	1	5	speed	LIRE3	1	CTRL	798.2
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 6
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE1, LIRE1, RELI1, LILI3, LIRE3, LIRE5
+  accuracy                       integer         4 distinct: 2, 1, 6, 5
+  key                            character       2 distinct: CTRLR, CTRL
+  rt                             numeric       725 distinct: 859.8, 871.4, 795.7, 786.7, 798.2, 970
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           6     1     1       speed     RERE1        2 CTRLR 859.8
+2           6     1     2       speed     LIRE1        2 CTRLR 871.4
+3           6     1     3       speed     RELI1        2  CTRL 795.7
+4           6     1     4       speed     LILI3        2  CTRL 786.7
+5           6     1     5       speed     LIRE3        1  CTRL 798.2
+6           6     1     6       speed     LIRE5        2 CTRLR 970.0
+
+==== satsimon07.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+7	1	1	speed	RELI1	2	CTRL	808.0
+7	1	2	speed	RERE2	2	CTRLR	835.1
+7	1	3	speed	RELI5	2	CTRL	887.5
+7	1	4	speed	RERE3	2	CTRLR	848.2
+7	1	5	speed	RELI3	2	CTRL	921.0
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 7
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RELI1, RERE2, RELI5, RERE3, RELI3, RERE4
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRL, CTRLR
+  rt                             numeric       693 distinct: 808, 835.1, 887.5, 848.2, 921, 907.2
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           7     1     1       speed     RELI1        2  CTRL 808.0
+2           7     1     2       speed     RERE2        2 CTRLR 835.1
+3           7     1     3       speed     RELI5        2  CTRL 887.5
+4           7     1     4       speed     RERE3        2 CTRLR 848.2
+5           7     1     5       speed     RELI3        2  CTRL 921.0
+6           7     1     6       speed     RERE4        2 CTRLR 907.2
+
+==== satsimon08.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+8	1	1	speed	LILI1	1	CTRLR	829.3
+8	1	2	speed	LILI3	2	CTRL	903.4
+8	1	3	speed	LIRE3	2	CTRLR	889.6
+8	1	4	speed	RELI2	2	CTRL	829.3
+8	1	5	speed	RELI4	2	CTRL	1019.9
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 8
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: LILI1, LILI3, LIRE3, RELI2, RELI4, RELI3
+  accuracy                       integer         3 distinct: 1, 2, 3
+  key                            character       3 distinct: CTRLR, CTRL, 0
+  rt                             numeric       710 distinct: 829.3, 903.4, 889.6, 1019.9, 801.1, 776.9
+First rows:
+  participant block trial instruction condition accuracy   key     rt
+1           8     1     1       speed     LILI1        1 CTRLR  829.3
+2           8     1     2       speed     LILI3        2  CTRL  903.4
+3           8     1     3       speed     LIRE3        2 CTRLR  889.6
+4           8     1     4       speed     RELI2        2  CTRL  829.3
+5           8     1     5       speed     RELI4        2  CTRL 1019.9
+6           8     1     6       speed     RELI3        2  CTRL  801.1
+
+==== satsimon09.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+9	1	1	speed	RERE5	2	CTRLR	850.2
+9	1	2	speed	RERE3	2	CTRLR	841.4
+9	1	3	speed	LIRE3	2	CTRLR	934.9
+9	1	4	speed	LIRE5	2	CTRLR	869.7
+9	1	5	speed	LILI4	2	CTRL	881.2
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 9
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE5, RERE3, LIRE3, LIRE5, LILI4, RERE1
+  accuracy                       integer         4 distinct: 2, 1, 6, 3
+  key                            character       3 distinct: CTRLR, CTRL, 0
+  rt                             numeric       692 distinct: 850.2, 841.4, 934.9, 869.7, 881.2, 744.6
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1           9     1     1       speed     RERE5        2 CTRLR 850.2
+2           9     1     2       speed     RERE3        2 CTRLR 841.4
+3           9     1     3       speed     LIRE3        2 CTRLR 934.9
+4           9     1     4       speed     LIRE5        2 CTRLR 869.7
+5           9     1     5       speed     LILI4        2  CTRL 881.2
+6           9     1     6       speed     RERE1        2 CTRLR 744.6
+
+==== satsimon10.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+10	1	1	speed	LIRE1	2	CTRLR	858.5
+10	1	2	speed	RERE4	2	CTRLR	855.0
+10	1	3	speed	RELI1	2	CTRL	784.7
+10	1	4	speed	RERE5	2	CTRLR	945.2
+10	1	5	speed	RELI2	1	CTRLR	834.1
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 10
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: LIRE1, RERE4, RELI1, RERE5, RELI2, LILI5
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRLR, CTRL
+  rt                             numeric       723 distinct: 858.5, 855, 784.7, 945.2, 834.1, 908.5
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1          10     1     1       speed     LIRE1        2 CTRLR 858.5
+2          10     1     2       speed     RERE4        2 CTRLR 855.0
+3          10     1     3       speed     RELI1        2  CTRL 784.7
+4          10     1     4       speed     RERE5        2 CTRLR 945.2
+5          10     1     5       speed     RELI2        1 CTRLR 834.1
+6          10     1     6       speed     LILI5        2  CTRL 908.5
+
+==== satsimon11.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+11	1	1	speed	RELI2	2	CTRL	1003.1
+11	1	2	speed	LILI2	2	CTRL	876.6
+11	1	3	speed	LIRE2	1	CTRL	637.4
+11	1	4	speed	LIRE5	2	CTRLR	983.3
+11	1	5	speed	RELI3	2	CTRL	825.8
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 11
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RELI2, LILI2, LIRE2, LIRE5, RELI3, RELI4
+  accuracy                       integer         2 distinct: 2, 1
+  key                            character       2 distinct: CTRL, CTRLR
+  rt                             numeric       717 distinct: 1003.1, 876.6, 637.4, 983.3, 825.8, 873.5
+First rows:
+  participant block trial instruction condition accuracy   key     rt
+1          11     1     1       speed     RELI2        2  CTRL 1003.1
+2          11     1     2       speed     LILI2        2  CTRL  876.6
+3          11     1     3       speed     LIRE2        1  CTRL  637.4
+4          11     1     4       speed     LIRE5        2 CTRLR  983.3
+5          11     1     5       speed     RELI3        2  CTRL  825.8
+6          11     1     6       speed     RELI4        1 CTRLR  873.5
+
+==== satsimon12.txt
+Encoding: UTF-8 
+First lines (raw):
+participant	block	trial	instruction	condition	accuracy	key	rt
+12	1	1	speed	RERE4	2	CTRLR	869.9
+12	1	2	speed	LILI1	2	CTRL	820.1
+12	1	3	speed	LILI5	2	CTRL	867.8
+12	1	4	speed	LIRE1	2	CTRLR	828.6
+12	1	5	speed	RERE5	2	CTRLR	794.3
+
+Header on line 1 ; separator tab 
+840 rows x 8 columns
+  participant                    integer         1 distinct: 12
+  block                          integer        11 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        40 distinct: 1, 2, 3, 4, 5, 6
+  instruction                    character       2 distinct: speed, accuracy
+  condition                      character      20 distinct: RERE4, LILI1, LILI5, LIRE1, RERE5, RERE2
+  accuracy                       integer         3 distinct: 2, 1, 3
+  key                            character       3 distinct: CTRLR, CTRL, 0
+  rt                             numeric       674 distinct: 869.9, 820.1, 867.8, 828.6, 794.3, 826.6
+First rows:
+  participant block trial instruction condition accuracy   key    rt
+1          12     1     1       speed     RERE4        2 CTRLR 869.9
+2          12     1     2       speed     LILI1        2  CTRL 820.1
+3          12     1     3       speed     LILI5        2  CTRL 867.8
+4          12     1     4       speed     LIRE1        2 CTRLR 828.6
+5          12     1     5       speed     RERE5        2 CTRLR 794.3
+6          12     1     6       speed     RERE2        2 CTRLR 826.6
