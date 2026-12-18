@@ -1,9 +1,9 @@
 {
   "id": "joc17_e2_rt",
-  "cache_key": "cd740449cd62f674be03b05d1555eb5ca091f3ad93d9e76fc99dca84e5f54abb",
+  "cache_key": "ac9dc5309989d3b7fa82b305710085ed406c876664776ccc115eaa7f8225e193",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:02",
+  "date": "2026-12-18 01:57",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 4,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Condition * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": [],
   "within_items": ["Condition", "Group"],
-  "n_rows": 5
+  "n_rows": 10
 }
