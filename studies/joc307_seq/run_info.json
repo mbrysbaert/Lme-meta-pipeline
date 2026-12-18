@@ -1,0 +1,39 @@
+{
+  "id": "joc307_seq",
+  "cache_key": "f5e482519f664bcb20f79bcf0c8ebbbdaf7bbdfa6c13ac793f3787eac737bd6e",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-18 20:41",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8ea63b7bfc50aff2fe312e0aad20c1505e3b6bf852ee305147439b524af3114b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 460,
+    "participants_in": 46,
+    "rows_out": 460,
+    "participants_out": 46
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Position * Order + (1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Position * Order + (1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Position",
+  "within_items": [],
+  "slopes_unidentified": "participant: Position",
+  "n_rows": 20
+}
