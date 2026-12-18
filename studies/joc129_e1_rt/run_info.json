@@ -1,9 +1,9 @@
 {
   "id": "joc129_e1_rt",
-  "cache_key": "a407b12d3870b4fde9892078658d63ff297f651a16263fc4bfbd5e8512436a7d",
+  "cache_key": "447620f0a535e35cc7a6814c95d14ae19074d5d4747bb5c665e629d2a086856e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 07:32",
+  "date": "2026-12-18 01:46",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 1,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Switch * Modality + (1 + re_Switch_1 + re_Modality_1 + re_Switch_x_Modality_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Switch", "Modality"],
   "within_items": [],
-  "n_rows": 15
+  "n_rows": 30
 }
