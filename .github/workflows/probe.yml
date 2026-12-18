@@ -63,7 +63,15 @@ jobs:
           curl -sL --retry 2 --max-time 300 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" -o probe_tmp/file "$URL"
           if [ "$MEMBER" = "raw" ]; then
             # plain text as downloaded (R/Python scripts, codebooks)
-            { echo "==== raw text"; iconv -f utf-8 -t utf-8 -c probe_tmp/file; } > "data/stage2/probe/$NAME.txt"
+            if [ "$(head -c 2 probe_tmp/file)" = "PK" ]; then
+              # a zip: list it, then print each small text-like member (R, Rmd, py, txt, md, sps, m)
+              { echo "==== zip listing"; unzip -l probe_tmp/file
+                unzip -Z1 probe_tmp/file | grep -iE '\.(r|rmd|qmd|py|txt|md|sps|m|jasp|ipynb)$' | while IFS= read -r m; do
+                  echo; echo "==== raw text: $m"; unzip -p probe_tmp/file "$m" | head -c 40000 | iconv -f utf-8 -t utf-8 -c
+                done; } > "data/stage2/probe/$NAME.txt"
+            else
+              { echo "==== raw text"; iconv -f utf-8 -t utf-8 -c probe_tmp/file; } > "data/stage2/probe/$NAME.txt"
+            fi
           else
             timeout 600 Rscript scripts/probe.R probe_tmp/file "$MEMBER" > "data/stage2/probe/$NAME.txt" 2>&1 || true
           fi
