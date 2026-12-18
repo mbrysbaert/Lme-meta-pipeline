@@ -63,3 +63,14 @@ about 40-50% of main-effect medians.
   equal N for equal standardised effects (group difference in levels / SD of levels vs group
   difference in effects / SD of effect scores, i.e. d vs d_z). Whether they are similar in
   practice is an empirical question the final C3/C4 data can answer.
+
+## 6. Why C2 is hardly larger than C1 (results/varcomp.csv, 293 Gaussian fits)
+
+- Trial noise dominates at the trial level: median residual share .77 (IQR .68-.88); participant
+  intercepts .145 (.05-.24; ~.23 for RT analyses, ~.07 for the others); participant slopes .01;
+  items ~0. Removing the intercepts raises r by about sqrt(1/(1-.145)) = 1.08, which is what
+  C2/C1 shows (main .043/.039, interaction .019/.017, both ~1.10).
+- After averaging over trials (cell means) the trial noise shrinks with the number of trials and
+  the intercepts become the main noise: hence the small C1 -> C2 step but the large C3 -> C4 step
+  (C4/C3 ~3.5 at the medians). Intercepts matter for designs that compare participants (C3), not
+  for trial-level noise.
