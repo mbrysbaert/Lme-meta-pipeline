@@ -1,9 +1,9 @@
 {
   "id": "joc244_re_rt",
-  "cache_key": "df91080aba3916b70ec1865a9ddbd57721ee81a4d32441396ddf5fca6b9217c2",
+  "cache_key": "f0c96971d5352d6c3c7f4e3a4a0cd1ad424587330dd673496cbdc68282bebd04",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 16:54",
+  "date": "2026-12-18 03:08",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 7,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Sequence * Episodic + (1 | participant) + (1 | item)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Sequence", "Episodic"],
   "within_items": ["Sequence", "Episodic"],
-  "n_rows": 10
+  "n_rows": 20
 }
