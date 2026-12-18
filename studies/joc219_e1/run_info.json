@@ -1,9 +1,9 @@
 {
   "id": "joc219_e1",
-  "cache_key": "1fe417ff2955b7a029dc0e7f0718e5e663c326c42b963e083d0ae1af75502d0e",
+  "cache_key": "a89fc40a9eb8183c11660e115f3d00acdcd3425a0b8da04e1194658ef2af5b54",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 02:16",
+  "date": "2026-12-18 02:17",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 5,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Predictability * Transition + (1 | item) + (1 + re_Predictability_1 + re_Transition_1 + re_Predictability_x_Transition_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Predictability", "Transition"],
   "within_items": ["Predictability", "Transition"],
-  "n_rows": 10
+  "n_rows": 20
 }
