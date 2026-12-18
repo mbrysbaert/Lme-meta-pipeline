@@ -1,9 +1,9 @@
 {
   "id": "joc212_e1_rt",
-  "cache_key": "3143d1affbc0feabad38c809185b275c861c53e24a8bff9c2faca7a52c9c9f0b",
+  "cache_key": "af168dfca7017338db8a0e4eb20588bdcf7952cef59a37f91d4cd96f88d186e4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 23:02",
+  "date": "2026-12-18 02:14",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 6,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ ResponseRep * DistractorRep + (1 + re_ResponseRep_x_DistractorRep_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["ResponseRep", "DistractorRep"],
   "within_items": ["ResponseRep", "DistractorRep"],
-  "n_rows": 5
+  "n_rows": 10
 }
