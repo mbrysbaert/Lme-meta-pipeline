@@ -627,3 +627,5 @@ Triage, 18 Dec 21:34:
   347 participants x 64 headlines, Condition inoculation/control, item names
   carry type and Pre/Post). Candidate for an ordinal spec (Condition x Time x
   real/fake). Write next.
+
+Discussion points for the final results (18 Dec, author): see docs/discussion_notes.md.
