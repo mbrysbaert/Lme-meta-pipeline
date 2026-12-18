@@ -596,3 +596,23 @@ participant: same question), 309 (one row per child: likely E6), 323 (reco
 870 rows, freerecall: check), 324 (22,208-row table: trial-level candidate),
 256 (per-participant files ~1,160 rows: trial-level candidate), 250 (2,208 /
 2,304-row tables: trial-level candidate); then 317, 215, 259.
+
+## Check-in 18 Dec, 21:34
+
+- joc.264 Exp 2 (practice blocks 1 and 6 removed): go RT p = 8e-14 / 6e-19
+  vs t(45) = 9.54 (match); choice accuracy 5e-5 / 6e-7 vs t(45) = -3.90
+  (match); omissions glmer 3e-13 (match), Gaussian .31 (floor). n = 63-64 vs
+  46 (authors' SSRT exclusions not applied).
+- joc.307 glmer route explained: every participant contributes exactly one
+  trial per landmark position, so participant random slopes for Position are
+  not identifiable. lme4 nevertheless returned a non-singular, convergent fit
+  with slope SDs up to 37 on the logit scale, which inflated every Wald SE
+  (pairwise p .85-.98, omnibus .38 / .99). Not Hauck-Donner. Scan of all 139
+  binomial route fits: only joc307_seq has such an SD (next: joc456_e1_acc
+  12.6, a near-ceiling slope with plausible p values, left as is; then all
+  < 2.4). New runner rule (18 Dec): a random slope enters the maximal
+  structure only if some grouping unit has more than one observation in a
+  cell of the term's factors; dropped slopes are listed in run_info
+  (slopes_unidentified). Gaussian fits with such slopes are singular and were
+  already dropped by the fallback, so cached results are unaffected; joc307
+  is rerun (run_info removed).

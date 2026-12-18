@@ -401,6 +401,19 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     ## per-paper exception, logged in the protocol's decision log: start without item slopes
     ## (joc.284, user 18 Dec: the maximal model exceeded the 100-minute cap per experiment)
     if (identical(spec$random_start, "no_item_slopes")) i_terms <- character(0)
+    ## identifiability (rule of 18 Dec): a random slope needs replicated observations within the
+    ## grouping unit x cell; with exactly one observation per participant (item) and cell of the
+    ## term's factors, the slope is confounded with the trial-level noise (in glmer the variance
+    ## explodes; joc.307). Such slopes are never part of the maximal structure.
+    replicated <- function(t, g) {
+      fs <- strsplit(t, ":", fixed = TRUE)[[1]]
+      any(table(interaction(d[c(g, fs)], drop = TRUE)) > 1)
+    }
+    unrep_p <- p_terms[!vapply(p_terms, replicated, TRUE, g = "participant")]
+    unrep_i <- if (length(i_terms)) i_terms[!vapply(i_terms, replicated, TRUE, g = "item")] else character(0)
+    p_terms <- setdiff(p_terms, unrep_p); i_terms <- setdiff(i_terms, unrep_i)
+    .diag$slopes_unidentified <- paste(c(if (length(unrep_p)) paste0("participant: ", paste(unrep_p, collapse = ", ")),
+                                         if (length(unrep_i)) paste0("item: ", paste(unrep_i, collapse = ", "))), collapse = "; ")
     rc <- re_columns(d, unique(c(p_terms, i_terms)), fixed_formula); d <- rc$data
     focal <- vapply(spec$focal, function(f) f$term, "")
 
@@ -469,7 +482,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
                  accuracy_retained = ex$log$accuracy_retained %||% NA, tab)
     utils::write.csv(tab, file.path(study_dir, "results.csv"), row.names = FALSE)
     list(exclusions = ex$log, models = flags, within_participants = wp, within_items = wi,
-         n_rows = nrow(tab))
+         slopes_unidentified = .diag$slopes_unidentified, n_rows = nrow(tab))
   }, error = function(e) {
     cl <- sys.calls()
     .where <<- utils::tail(vapply(cl, function(z) paste(deparse(z[[1]])[1], collapse = ""), ""), 8)
