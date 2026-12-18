@@ -1,9 +1,9 @@
 {
   "id": "joc446_e1_rt",
-  "cache_key": "cce5b4cc1b2f839a7d76bc35785e1fbef6605a94ad8d9816dd4d09ceb4a3f8f4",
+  "cache_key": "258dd1cdf04a512c29663db270cd51ac0f760669b49c928a351cee209bfd8a78",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 23:14",
+  "date": "2026-12-17 23:11",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 7,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Relatedness * Frequency * Eccentricity + (1 | item) + (1 + re_Relatedness_1 || participant)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Relatedness", "Frequency", "Eccentricity"],
   "within_items": ["Relatedness", "Eccentricity"],
-  "n_rows": 15
+  "n_rows": 30
 }
