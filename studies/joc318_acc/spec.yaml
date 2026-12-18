@@ -1,0 +1,39 @@
+# Simon task (red/green squares, left/right position, five SOAs between position and colour onset),
+# two sessions with speed vs accuracy instructions (order balanced), 24 participants, all within.
+# Condition code (e.g. RELI4): stimulus position (RE/LI), response side (RE/LI), SOA index 1-5
+# (-200, -100, 0, +100, +200 ms); checked against the key column (CTRLR = right) and accuracy (2 = correct).
+id: joc318_acc
+paper:
+  doi: 10.5334/joc.318
+  journal: Journal of Cognition
+  title: "The Impact of Speed-Accuracy Instructions on Spatial Congruency Effects"
+experiment: 1
+data:
+  file: data/Heuer_Wuehr_2023_JoC_Raw_Data.zip
+  url: https://data.mendeley.com/public-files/datasets/pgv8mxxcgm/files/c4617ac9-45ff-4d52-9aa7-d197c75b0cbe/file_downloaded
+  reader: {type: zip, member: 'satsimon[0-9]+\.txt$', member_type: csv, sep: "\t"}
+  derive:
+    - {name: Congruency, expr: "ifelse(substr(condition, 1, 2) == substr(condition, 3, 4), 'congruent', 'incongruent')"}
+    - {name: SOA, expr: "c('m200', 'm100', 'zero', 'p100', 'p200')[as.integer(substr(condition, 5, 5))]"}
+    - {name: correct, expr: "as.integer(accuracy == 2)"}
+  filter: "block > 1"
+columns:
+  participant: participant
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Congruency, levels: [incongruent, congruent]}
+  - {name: Instruction, column: instruction, levels: [speed, accuracy]}
+  - {name: SOA, column: SOA, levels: [m200, m100, zero, p100, p200]}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: "Simon effect: less accurate on incongruent trials", family: Simon effect}
+  - {term: 'Congruency:Instruction:SOA', type: interaction, predicted: "speed-accuracy instructions change the congruency effect in opposite directions depending on SOA (sign of the delta-plot slope; Mittelstaedt et al. 2022)"}
+exclusions: {standard: true}
+reported:
+  model: Friedman tests of congruency effects across SOA per instruction
+  statistic: "congruency effect across SOAs: speed chi2(4) = 33.98, p < .001; accuracy chi2(4) = 8.13, p = .087"
+  p: null
+  n: 24
+notes: "Practice block (block 1, 20 recorded trials) removed. No item factor (colour x position x SOA fully crossed). Data from Mendeley Data (pgv8mxxcgm, the paper's own deposit). SOA contr.sum (4 df). The paper tested errors non-parametrically per instruction; here glmer on trial accuracy."

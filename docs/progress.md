@@ -83,6 +83,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.306 (2023) | E9-analysis | focal measures are mixture-model parameters (capacity, precision) estimated per participant and session (as joc.467) |
 | joc.311 (2023) | E9-not-categorical | all experiments test proactive interference as a slope over trial number within mini-blocks (alone or x task) |
 | joc.275 (2023) | E9-not-categorical | focal claims are linear trends over trial position 2-10 within sequences (RT, switch cost, Stroop cost) and their differences; switch/Stroop costs only "expected from past studies" |
+| joc.314 (2023) | E5-not-shared | "Data will be made available at github.com/dcp-lab"; the organisation has no public repositories (GitHub API, 18 Dec) |
+| joc.321 (2023) | E9-not-categorical | focal effect is perspective x OPT spatial-orientation score (continuous individual difference), glmer in the authors' s3_final_analysis.R |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -539,3 +541,18 @@ is a per-participant integration-method estimate, not a trial-level outcome:
 that effect is E9-analysis; the go-trial effects of frequency were predicted
 and tested in the paper (Table 2) and are analysed. Data: OSF vfm8b
 '2. Data.zip' (per-participant jsPsych CSVs).
+
+joc.307 (2023): 1 spec (landmark sequence accuracy, Position 10 levels x
+Order realistic-first/abstract-first; Order derived as in the authors' Rmd).
+Position as contr.sum omnibus instead of the paper's polynomial trends:
+flagged "focal claim re-operationalised" (unlike joc.275/311, position here
+is a 10-level factor in the authors' own model, not a slope over trials).
+joc.318 (2023): 2 specs (RT, accuracy; Congruency x Instruction x SOA, all
+within). Data on Mendeley Data (the paper's own deposit, public API listing;
+codebook PDF not read): condition code read as stimulus position, response
+side, SOA index; checked against the key column on the first rows (second
+pair = key side, accuracy 2 = correct). SOA index 1-5 assumed to be -200 to
++200 ms (labels only; contr.sum omnibus is unaffected).
+joc.314: excluded (no public data at the stated GitHub organisation).
+joc.321: excluded (continuous focal moderator).
+Probe raw mode now also prints the text members of a zip (scripts).
