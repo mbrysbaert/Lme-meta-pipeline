@@ -435,6 +435,14 @@ Next 2023 steps (17 Dec, late):
   the authors' Experiment 2.Rmd (probe with member = raw and the view-only key:
   osf:28m6u?view_only=<token>:/path).
 - joc.275: E9-not-categorical (18 Dec).
+- joc.282 next: Sleep (sleep vs wake group, between) x Training (trained vs
+  untrained, within) x Block on semantic relatedness RT/accuracy (related trials;
+  RT on correct trials), plus Group on cued recall and multiple choice (binary);
+  Exp 1 and 2 (osf.io/m3pj6, clean csv + authors' R scripts: read Exp 2 design
+  with probe member = raw first).
+- joc.317 later: categorical focal (Ambiguous vs Unambiguous item-matched vs
+  set-matched, picture-probe accuracy and RT), but 21 raw Gorilla session files
+  (93 columns, data.files stacking) from which the conditions must be rebuilt.
 - RT route (-1000/RT) reruns are queued behind the long run 50141226920
   (joc.246 Exp 1 fits); check that 'route: lmer -1000/RT' rows appear.
 
