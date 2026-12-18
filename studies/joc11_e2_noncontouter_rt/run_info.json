@@ -1,9 +1,9 @@
 {
   "id": "joc11_e2_noncontouter_rt",
-  "cache_key": "24d020fc772ea511b3f8c52f4952901f9e4df62320799630345f29b8031e441b",
+  "cache_key": "d49180e0b2064096ea998b7b2b346f071bc593f52733d5077d1b6f01cd830c8b",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 00:59",
+  "date": "2026-12-18 01:45",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 3,
       "converged": false,
       "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv_inv ~ Prime + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": "Prime",
   "within_items": [],
-  "n_rows": 5
+  "n_rows": 10
 }
