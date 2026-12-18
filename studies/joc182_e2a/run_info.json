@@ -1,9 +1,9 @@
 {
   "id": "joc182_e2a",
-  "cache_key": "e6b164edc3d989c94677a06be92462e6312d7e238135a5c389f1c5162116ee99",
+  "cache_key": "221d77f51d941da203719a2eec31fd3a4e9acb3ab48359e817d5b4ad1929bc05",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 08:11",
+  "date": "2026-12-18 02:05",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -31,9 +31,15 @@
       "fallback_step": 2,
       "converged": true,
       "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Distractor * Shape + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Distractor", "Shape"],
   "within_items": [],
-  "n_rows": 10
+  "n_rows": 20
 }
