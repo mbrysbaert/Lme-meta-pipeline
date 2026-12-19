@@ -6,7 +6,12 @@ member <- if (length(args) > 1) args[2] else ""
 ## member = "count:<group column>:<id column>": also print the number of distinct ids per group
 ## (e.g. participants per between-subject code), then describe the file itself
 count_spec <- NULL
-if (startsWith(member, "count:")) { count_spec <- strsplit(sub("^count:", "", member), ":")[[1]]; member <- "" }
+## "count:<group>:<id>@<member-regex>" applies the count to a zip member
+if (startsWith(member, "count:")) {
+  parts <- strsplit(sub("^count:", "", member), "@", fixed = TRUE)[[1]]
+  count_spec <- strsplit(parts[1], ":")[[1]]
+  member <- if (length(parts) > 1) parts[2] else ""
+}
 
 sniff <- function(p) {
   b <- readBin(p, "raw", 8)
@@ -30,7 +35,7 @@ show_table <- function(d) {
   cat("First rows:\n"); print(utils::head(d, 6))
   if (!is.null(count_spec) && all(count_spec %in% names(d))) {
     cat("Distinct", count_spec[2], "per", count_spec[1], ":\n")
-    print(tapply(d[[count_spec[2]]], d[[count_spec[1]]], function(x) length(unique(x))))
+    tb <- tapply(d[[count_spec[2]]], d[[count_spec[1]]], function(x) length(unique(x))); writeLines(paste(names(tb), tb, sep = " : "))
   }
 }
 
