@@ -1,0 +1,39 @@
+{
+  "id": "joc360_e1_acc",
+  "cache_key": "bf25b54672e55fdb79775bb09fa9f4c77810a6e76686f55075b972c29e796695",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-19 19:51",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f9aa84d3dc971b77cf3649d2dd8b9b5d6262c0e030b863d384aa8dc7899abcff",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 18522,
+    "participants_in": 49,
+    "rows_out": 18522,
+    "participants_out": 49
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Predictability + (1 + re_Predictability_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Predictability + (1 + re_Predictability_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Predictability",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
