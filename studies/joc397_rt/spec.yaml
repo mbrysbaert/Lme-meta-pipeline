@@ -1,0 +1,33 @@
+# Lexical decision on misspelled brand names and misspelled common words (Spanish), with a
+# visually similar (e.g. Goorle) or dissimilar letter replacement; 68 participants, all within.
+id: joc397_rt
+paper:
+  doi: 10.5334/joc.397
+  journal: Journal of Cognition
+  title: "Dissociating the Effects of Visual Similarity for Brand Names and Common Words"
+experiment: 1
+data:
+  file: data/marcas_similitud.csv
+  url: https://osf.io/download/n4tra/?view_only=d50c015004aa4388a8be72082318a7f0
+  filter: "lexicality == 'misspelled'"
+columns:
+  participant: participant_number
+  item: item
+  dv: RT
+  accuracy: accuracy
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Type, column: type, levels: [palabra, marca]}
+  - {name: Similarity, column: similarity, levels: [DIS, SIM]}
+covariates: []
+focal:
+  - {term: Similarity, type: main, predicted: "slower rejection of visually similar misspellings", family: visual letter similarity}
+  - {term: 'Type:Similarity', type: interaction, predicted: "the visual similarity effect is larger for misspelled brand names than for misspelled common words"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: Bayesian lmer (brms), maximal random effects
+  statistic: "Similarity b = 15.25, 95% CrI [6.90, 23.78]; Type x Similarity b = 24.66, 95% CrI [7.94, 41.05]"
+  p: null
+  n: 68
+notes: "Pseudoword (misspelled) trials only, as in the paper's focal analysis. Item = base item (shared by the similar and dissimilar misspelling)."

@@ -725,3 +725,9 @@ the BFDA tool repo; locate the paper's own per-participant files.
   Gaussian matches), H3 .07 / .018 (weaker). The paper used median RTs per
   condition and participant; our trial-level models keep all trials within
   200-3000 ms.
+
+JoC 2024 started (46 papers without screening exclusion). First two:
+- joc.386: 2 specs (RT, accuracy; Congruency 4 levels x Colours fewer/more
+  than five; focal Congruency and the interaction; practice removed).
+- joc.397: 2 specs (RT, accuracy; misspelled items only; Type brand/word x
+  Similarity similar/dissimilar; focal Similarity and the interaction).

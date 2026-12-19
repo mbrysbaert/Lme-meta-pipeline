@@ -1,0 +1,39 @@
+# Colour-digit Stroop: count the coloured items while ignoring the digit; congruent, neutral,
+# incongruent same response (stimulus-stimulus conflict) and incongruent different response
+# (stimulus-response conflict), with fewer or more than five colours. 54 sessions, all within.
+id: joc386_rt
+paper:
+  doi: 10.5334/joc.386
+  journal: Journal of Cognition
+  title: "Evidence for Two Types of Task Conflict in a Color-Digit Stroop Task"
+experiment: 1
+data:
+  file: data/Raw_data.csv
+  url: https://osf.io/download/gjp7w/?view_only=9aeca2f8736b414398d1fb11eda34e60
+  derive:
+    - {name: Congruency, expr: "sub('_(small|large)$', '', data_condition)"}
+    - {name: Colours, expr: "ifelse(grepl('_small$', data_condition), 'small', 'large')"}
+    - {name: correct, expr: "as.integer(data_score == 1)"}
+  filter: "name == data_condition & grepl('_(small|large)$', data_condition)"
+columns:
+  participant: sessionId
+  item: media_1
+  dv: latency
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 4 levels
+  - {name: Congruency, column: Congruency, levels: [cong, neu, ic_sr, ic_dr]}
+    - {name: Colours, expr: "ifelse(grepl('_small$', data_condition), 'small', 'large')"}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: "slower responses with more conflict (congruent < neutral < same-response < different-response incongruent)", family: Stroop effect, variant: disguised}
+  - {term: 'Congruency:Colours', type: interaction, predicted: "both stimulus-stimulus and stimulus-response conflict with fewer than five colours, only stimulus-response conflict with more than five"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "participants with accuracy < 75% in any condition (7)"
+reported:
+  model: rmANOVA (JASP) on participant means
+  statistic: "Congruency F(3,138) = 59.6, p < .001; Congruency x Colours F(3,138) = 12.71, p < .001"
+  p: null
+  n: 47
+notes: "Practice trials removed (trial name must equal its condition). Congruency as a 4-level factor (contr.sum, 3-df omnibus as in the paper's ANOVA). The paper's planned contrasts (SSC, SRC per colour set) are not tested separately."
