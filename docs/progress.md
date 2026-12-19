@@ -90,6 +90,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.254 (2023) | E9-analysis | task development (German Accumulated Clues Task): proximity norming and exploratory item-level correlations; "we held no particular hypotheses" |
 | joc.266 (2023) | E9-analysis | focal claims concern how many participants infer each causal structure (one structure choice per participant); per-cue predictions validate the classification |
 | joc.339 (2024) | E5-not-shared | the paper's OSF project (3swhx) is private (API 401, 19 Dec) |
+| joc.363 (2024) | E9-not-categorical | focal claims are correlations between statistical-learning measures and prediction effects / reading ability (individual differences) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -780,3 +781,8 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   structure in the final audit.)
 - joc.357: Perspective .29 / .27 vs chi2(1) = 1.34, p = .247; interaction
   .79 / .76 vs .758: match.
+
+- joc.360 (2024): 4 specs (Exp 1 online, Exp 2 in person x RT, accuracy;
+  target-present trials; predictable = early + late vs random). The paper's
+  2 x 2 (predictability x time in trial, random targets binned by onset) is
+  not reproduced: flagged re-operationalised.

@@ -1,0 +1,34 @@
+# Two concurrent colour streams (left/right) with early, late or random target timing; target
+# colour cued per trial, localisation response. Experiment 1 (online, 49 participants).
+# Target-present trials; early and late targets are temporally predictable, random ones not.
+id: joc360_e1_rt
+paper:
+  doi: 10.5334/joc.360
+  journal: Journal of Cognition
+  title: "Goal-Dependent Use of Temporal Regularities to Orient Attention under Spatial and Action Uncertainty"
+experiment: 1
+data:
+  file: data/online_visual_exp_data.csv
+  url: https://osf.io/download/2yxfa/
+  derive:
+    - {name: Predictability, expr: "ifelse(trialtypetext == 'random', 'unpredictable', 'predictable')"}
+  filter: "target_presentorabsent == 1 & trialtypetext %in% c('early', 'late', 'random')"
+columns:
+  participant: subnum
+  dv: RT
+  accuracy: newaccuracy
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Predictability, column: Predictability, levels: [predictable, unpredictable]}
+covariates: []
+focal:
+  - {term: Predictability, type: main, predicted: "faster detection of temporally predictable targets", family: temporal expectation}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: rmANOVA / t-tests on participant means (early and late vs random)
+  statistic: "Predictability F(1,48) = 9.28, p = .003 (2 x 2 with time in trial)"
+  p: null
+  n: 49
+notes: "Early and late (predictable) pooled against random; the paper binned random targets into early and late times (Predictability x Time 2 x 2), not reproduced (flagged). No item factor. RT in seconds (converted). The paper's RT is measured from target onset as in the file (column RT)."
