@@ -757,3 +757,9 @@ JoC 2024 started (46 papers without screening exclusion). First two:
   .24 vs chi2(2) = 9.83, p < .001: mismatch (the paper also had vocabulary and
   test-score moderators and testing modality in the model). Accuracy: no
   relatedness effects (paper reports RT only for the focal tests).
+
+- joc.353 (2024): 1 ordinal spec (truth ratings 1-6 per the data dictionary;
+  encoding rows with A/L key presses removed); Repetition x Accent (accent
+  group between participants).
+- joc.357 (2024): 1 spec (prepare.R reshapes MuseoAccuracy = allocentric and
+  FrameAccuracy = egocentric into rows); Perspective 1PP/3PP x Memory type.

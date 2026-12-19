@@ -1,0 +1,34 @@
+# Illusory truth effect with spoken statements: encoding phase, then truth judgments (1-6) of
+# repeated and new statements; speakers native- or foreign-accented (accent group between
+# participants). Italian participants, 62.
+id: joc353_truth
+paper:
+  doi: 10.5334/joc.353
+  journal: Journal of Cognition
+  title: "Does Foreign-Accented Speech Affect Credibility? Evidence from the Illusory-Truth Paradigm"
+experiment: 1
+data:
+  file: data/Lorenzonietal_data.csv
+  url: https://osf.io/download/zc9n7/
+  filter: "Task == 'truth-judgment' & Rating %in% as.character(1:6)"
+columns:
+  participant: Participant
+  item: Item
+  dv: Rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Repetition, column: Repetition, levels: [New, Repeated]}
+  - {name: Accent, column: Accent, levels: [Foreign, Native]}
+covariates: []
+focal:
+  - {term: Repetition, type: main, predicted: "repeated statements rated truer (illusory truth effect)", family: illusory truth effect}
+  - {term: Accent, type: main, predicted: "statements in foreign-accented speech rated less true (processing fluency)"}
+  - {term: 'Repetition:Accent', type: interaction, predicted: "the truth effect differs between foreign- and native-accented speech (processing fluency hypothesis)"}
+exclusions: {standard: true}
+reported:
+  model: clmm (ordinal), Repetition x Accent x Order
+  statistic: "Repetition estimate = 1.25, z = 7.93, p < .001; Repetition x Order z = -2.34, p = .02; no Accent effect or Repetition x Accent interaction"
+  p: null
+  n: 62
+notes: "Ratings 1-6 (data dictionary); encoding-phase rows (A/L key presses) removed. Order (trial number, continuous) not modelled."

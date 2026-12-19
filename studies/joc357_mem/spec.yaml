@@ -1,0 +1,33 @@
+# Virtual-reality museum: 52 adults encoded the positions of 32 hand pictures shown in first-
+# person (1PP) or third-person (3PP) perspective (within participants); then allocentric (which
+# building on a map) and egocentric (which section of the room) location memory per picture.
+id: joc357_mem
+paper:
+  doi: 10.5334/joc.357
+  journal: Journal of Cognition
+  title: "Egocentric and Allocentric Spatial Memory for Body Parts: A Virtual Reality Study"
+experiment: 1
+data:
+  file: data/dfHand_2023-12-11.xlsx
+  url: https://osf.io/download/yw2sh/
+  prepare: prepare.R
+columns:
+  participant: ID
+  item: Stimuli
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Perspective, column: PerspectiveL, levels: [third, first]}
+  - {name: MemoryType, column: MemoryType, levels: [allocentric, egocentric]}
+covariates: []
+focal:
+  - {term: Perspective, type: main, predicted: "better location memory for hands shown in first-person perspective (H1)", family: body perspective memory}
+  - {term: 'Perspective:MemoryType', type: interaction, predicted: "the first-person advantage is larger for egocentric than allocentric memory (H1a)"}
+exclusions: {standard: true}
+reported:
+  model: glmer binomial (memory type x perspective, encoding time)
+  statistic: "Perspective chi2(1) = 1.34, p = .247; Memory type x Perspective chi2(1) = 0.10, p = .758; Memory type chi2(1) = 7.83, p = .005"
+  p: null
+  n: 52
+notes: "Reshaped by prepare.R (MuseoAccuracy = allocentric, FrameAccuracy = egocentric). Encoding time (continuous covariate in the paper) not modelled."
