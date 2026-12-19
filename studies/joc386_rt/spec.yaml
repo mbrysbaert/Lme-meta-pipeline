@@ -24,7 +24,7 @@ dv_type: rt
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 4 levels
   - {name: Congruency, column: Congruency, levels: [cong, neu, ic_sr, ic_dr]}
-    - {name: Colours, expr: "ifelse(grepl('_small$', data_condition), 'small', 'large')"}
+  - {name: Colours, column: Colours, levels: [small, large]}
 covariates: []
 focal:
   - {term: Congruency, type: main, predicted: "slower responses with more conflict (congruent < neutral < same-response < different-response incongruent)", family: Stroop effect, variant: disguised}

@@ -23,7 +23,7 @@ dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5); contr.sum for 4 levels
   - {name: Congruency, column: Congruency, levels: [ic_dr, ic_sr, neu, cong]}
-    - {name: Colours, expr: "ifelse(grepl('_small$', data_condition), 'small', 'large')"}
+  - {name: Colours, column: Colours, levels: [small, large]}
 covariates: []
 focal:
   - {term: Congruency, type: main, predicted: "lower accuracy with more conflict", family: Stroop effect, variant: disguised}
