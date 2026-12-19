@@ -1,0 +1,227 @@
+Zip with 122 members
+
+==== osf_1/155.csv
+Encoding: UTF-8 
+First lines (raw):
+"subject","group","blockcode","trialcode","blocknum","response","latency","trialnum","values.liking","values.food","values.app1_block","values.app2_block","values.gng_block","values.accuracy","values.congruence","values.prime_type","values.current_prime","values.current_target","stimulusitem1","stim
+155,1,"INSTR_R1","study",3,"57",2557,1,0,0,0,0,0,0,"","","","","study.html",309,"0",0,"0",0,"0",0,2,0,81961,0,0,"0"
+155,1,"INSTR_R1","INSTR_R1",3,"57",19058,2,0,0,0,0,0,0,"","","","","Ratings1.html",300,"0",0,"0",0,"0",0,2,0,101043,0,0,"0"
+155,1,"RT_PRE","UFS_VAS_Liking",4,"1",4717,1,0,0,0,0,0,0,"","","","","u16a.jpg",0,"0",0,"0",0,"0",0,2,0,105838,0,0,"0"
+155,1,"RT_PRE","UFS_VAS_Liking",4,"-65",9141,2,0,0,0,0,0,0,"","","","","u41a.jpg",0,"0",0,"0",0,"0",0,2,0,115042,0,0,"0"
+155,1,"RT_PRE","UFS_VAS_Liking",4,"-72",4195,3,0,0,0,0,0,0,"","","","","u47a.jpg",0,"0",0,"0",0,"0",0,2,0,119289,0,0,"0"
+
+Header on line 1 ; separator comma 
+1158 rows x 32 columns
+  subject                        integer         1 distinct: 155
+  group                          integer         1 distinct: 1
+  blockcode                      character      17 distinct: INSTR_R1, RT_PRE, PRC_GNG, GNG, GNG_BREAK, PRC_APP
+  trialcode                      character     130 distinct: study, INSTR_R1, UFS_VAS_Liking, Liking2, GNG_main, tone_go
+  blocknum                       integer        33 distinct: 3, 4, 6, 7, 8, 9
+  response                       character      77 distinct: 57, 1, -65, -72, -32, 38
+  latency                        integer       423 distinct: 2557, 19058, 4717, 9141, 4195, 6024
+  trialnum                       integer        75 distinct: 1, 2, 3, 4, 5, 6
+  values.liking                  integer        29 distinct: 0, 24, 54, 14, 23, 91
+  values.food                    integer        75 distinct: 0, 48, 35, 10, 38, 15
+  values.app1_block              integer         7 distinct: 0, 1, 2, 3, 4, 5
+  values.app2_block              integer         5 distinct: 0, 1, 2, 3, 4
+  values.gng_block               integer         9 distinct: 0, 1, 2, 3, 4, 5
+  values.accuracy                integer         3 distinct: 0, 1, 2
+  values.congruence              character       3 distinct: , congruent, incongruent
+  values.prime_type              character       5 distinct: , nonfood, nogo, untrained, go
+  values.current_prime           character      73 distinct: , C16b.jpg, C14b.jpg, C04a.jpg, C23a.jpg, C08b.jpg
+  values.current_target          character      49 distinct: , POISON, SLAUGHTER, HUMOUR, BRAVE, FEAR
+  stimulusitem1                  character     109 distinct: study.html, Ratings1.html, u16a.jpg, u41a.jpg, u47a.jpg, u42a.jpg
+  stimulusonset1                 integer        13 distinct: 309, 300, 0, 1, 107, 62
+  stimulusitem2                  character      89 distinct: 0, When you press the SPACEBAR a tone will be presented. Whenever you hear this 
+  stimulusonset2                 integer         3 distinct: 0, 99, 999
+  stimulusitem3                  character       3 distinct: 0, , mosaic.jpg
+  stimulusonset3                 integer        23 distinct: 0, 1000, 1003, 1006, 1008, 1015
+  stimulus4                      character      49 distinct: 0, HAPPY, EVIL, PLEASURE, LAUGHTER, FRIEND
+  stimulusonset4                 integer         3 distinct: 0, 1249, 1250
+  values.cue_counterb            integer         1 distinct: 2
+  values.iti                     integer        17 distinct: 0, 904, 1304, 1004, 1204, 1104
+  script.elapsedtime             integer      1095 distinct: 81961, 101043, 105838, 115042, 119289, 125363
+  values.index                   integer         2 distinct: 0, 12
+  values.go_set                  integer         2 distinct: 0, 1
+  values.nogo_set                numeric         2 distinct: 0, 2
+First rows:
+  subject group blockcode      trialcode blocknum response latency trialnum
+1     155     1  INSTR_R1          study        3       57    2557        1
+2     155     1  INSTR_R1       INSTR_R1        3       57   19058        2
+3     155     1    RT_PRE UFS_VAS_Liking        4        1    4717        1
+4     155     1    RT_PRE UFS_VAS_Liking        4      -65    9141        2
+5     155     1    RT_PRE UFS_VAS_Liking        4      -72    4195        3
+6     155     1    RT_PRE UFS_VAS_Liking        4      -32    6024        4
+  values.liking values.food values.app1_block values.app2_block
+1             0           0                 0                 0
+2             0           0                 0                 0
+3             0           0                 0                 0
+4             0           0                 0                 0
+5             0           0                 0                 0
+6             0           0                 0                 0
+  values.gng_block values.accuracy values.congruence values.prime_type
+1                0               0                                    
+2                0               0                                    
+3                0               0                                    
+4                0               0                                    
+5                0               0                                    
+6                0               0                                    
+  values.current_prime values.current_target stimulusitem1 stimulusonset1
+1                                               study.html            309
+2                                            Ratings1.html            300
+3                                                 u16a.jpg              0
+4                                                 u41a.jpg              0
+5                                                 u47a.jpg              0
+6                                                 u42a.jpg              0
+  stimulusitem2 stimulusonset2 stimulusitem3 stimulusonset3 stimulus4
+1             0              0             0              0         0
+2             0              0             0              0         0
+3             0              0             0              0         0
+4             0              0             0              0         0
+5             0              0             0              0         0
+6             0              0             0              0         0
+  stimulusonset4 values.cue_counterb values.iti script.elapsedtime values.index
+1              0                   2          0              81961            0
+2              0                   2          0             101043            0
+3              0                   2          0             105838            0
+4              0                   2          0             115042            0
+5              0                   2          0             119289            0
+6              0                   2          0             125363            0
+  values.go_set values.nogo_set
+1             0               0
+2             0               0
+3             0               0
+4             0               0
+5             0               0
+6             0               0
+Distinct values.prime_type per trialcode :
+bfi_q14 : 1
+bfi_q19 : 1
+bfi_q24 : 1
+bfi_q29 : 1
+bfi_q34 : 1
+bfi_q39 : 1
+bfi_q4 : 1
+bfi_q9 : 1
+bfi_scoring : 1
+bis_q1 : 1
+bis_q10 : 1
+bis_q11 : 1
+bis_q12 : 1
+bis_q13 : 1
+bis_q14 : 1
+bis_q15 : 1
+bis_q2 : 1
+bis_q3 : 1
+bis_q4 : 1
+bis_q5 : 1
+bis_q6 : 1
+bis_q7 : 1
+bis_q8 : 1
+bis_q9 : 1
+bis_scoring : 1
+counterb : 1
+debrief : 1
+f_q1 : 1
+f_q10 : 1
+f_q10other : 1
+f_q11 : 1
+f_q2option1 : 1
+f_q2option2 : 1
+f_q2option3 : 1
+f_q2option4 : 1
+f_q2option5 : 1
+f_q2option6 : 1
+f_q3 : 1
+f_q4option1 : 1
+f_q4option2 : 1
+f_q4option3 : 1
+f_q5 : 1
+f_q5other : 1
+f_q6 : 1
+f_q7option1 : 1
+f_q7option2 : 1
+f_q7option3 : 1
+f_q7option4 : 1
+f_q7other : 1
+f_q8 : 1
+f_q8other : 1
+f_q9 : 1
+f_q9other : 1
+fcq_q10 : 1
+fcq_q13 : 1
+fcq_q16 : 1
+fcq_q17 : 1
+fcq_q22 : 1
+fcq_q24 : 1
+fcq_q26 : 1
+fcq_q27 : 1
+fcq_q29 : 1
+fcq_q3 : 1
+fcq_q30 : 1
+fcq_q31 : 1
+fcq_q34 : 1
+fcq_q7 : 1
+fcq_q9 : 1
+fcq_scoring : 1
+fcqtr_q1 : 1
+fcqtr_q10 : 1
+fcqtr_q11 : 1
+fcqtr_q12 : 1
+fcqtr_q13 : 1
+fcqtr_q14 : 1
+fcqtr_q15 : 1
+fcqtr_q2 : 1
+fcqtr_q3 : 1
+fcqtr_q4 : 1
+fcqtr_q5 : 1
+fcqtr_q6 : 1
+fcqtr_q7 : 1
+fcqtr_q8 : 1
+fcqtr_q9 : 1
+fcqtr_scoring : 1
+gng_break : 1
+GNG_main : 1
+GNG_main2 : 1
+GNG_prc : 1
+go : 1
+go_con : 1
+go_inc : 1
+go_prc : 1
+go_R_Liking : 1
+INSTR_R1 : 1
+INSTR_R2 : 1
+ITI : 1
+Liking2 : 1
+main_instructions : 1
+nogo : 1
+nogo_con : 1
+nogo_inc : 1
+nogo_prc : 1
+nogo_R_Liking : 1
+nonfood_con : 1
+nonfood_inc : 1
+prc_con : 1
+PRC_feedback : 1
+prc_inc : 1
+PRC_instructions : 1
+pss_q1 : 1
+pss_q10 : 1
+pss_q2 : 1
+pss_q3 : 1
+pss_q4 : 1
+pss_q5 : 1
+pss_q6 : 1
+pss_q7 : 1
+pss_q8 : 1
+pss_q9 : 1
+pss_scoring : 1
+reminder_break : 1
+reminder_continue : 1
+study : 1
+tone_go : 1
+tone_nogo : 1
+UFS_VAS_Liking : 1
+untr_con : 1
+untr_inc : 1
+untr_R_Liking : 1
