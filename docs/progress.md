@@ -731,3 +731,13 @@ JoC 2024 started (46 papers without screening exclusion). First two:
   than five; focal Congruency and the interaction; practice removed).
 - joc.397: 2 specs (RT, accuracy; misspelled items only; Type brand/word x
   Similarity similar/dissimilar; focal Similarity and the interaction).
+
+## Check-in 19 Dec, 14:39
+
+- joc.386: Congruency RT p = 9e-10 / 3e-13, accuracy 9e-13 / 5e-15 (match);
+  Congruency x Colours accuracy .30 / .23 vs .31 (match, n.s.); RT .097 / .033
+  vs F(3,138) = 12.71, p < .001 (weaker; 54 sessions kept vs 47 after the
+  authors' < 75% accuracy exclusion).
+- joc.397: Similarity RT p = 6e-5 / 7e-5, Type x Similarity .019 / .012
+  (paper b = 15.25 and 24.66, CrIs exclude 0: match); accuracy Similarity
+  .029 / 9e-30, interaction .053 / 2e-18.
