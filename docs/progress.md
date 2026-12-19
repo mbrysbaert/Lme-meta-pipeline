@@ -689,3 +689,10 @@ the BFDA tool repo; locate the paper's own per-participant files.
   p < .01: match); recall Induction p = .12 vs baseline-only p < .001 (paper:
   the induction difference disappears after training, interaction p = .03;
   our main effect averages over both sessions: partial).
+
+- joc.256 (2023): data on OSF 4dqzb (osf_expt1.zip, osf_expt2.zip; one
+  Inquisit file per participant). 6 specs: affective priming RTs, Exp 1-2 x
+  H2a (Congruence x prime type no-go vs go), H2b (no-go vs untrained), H3
+  (congruence for non-food primes). Item = target word. H1a/b (liking ratings
+  pre/post by training status) still to do: needs each food image's go/no-go
+  set (values.go_set / values.nogo_set and image names).

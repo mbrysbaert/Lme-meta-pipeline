@@ -1,0 +1,37 @@
+# Go/no-go training with food images, then an affective priming task (food or non-food prime,
+# positive or negative target word; evaluative categorisation). Experiment 1. Inquisit files,
+# one per participant. Congruent = prime valence and target valence match (values.congruence).
+id: joc256_e1_h2b
+paper:
+  doi: 10.5334/joc.256
+  journal: Journal of Cognition
+  title: "Explicit and Implicit Devaluation Effects of Food-Specific Response Inhibition Training"
+experiment: 1
+data:
+  file: data/osf_expt1.zip
+  url: https://osf.io/download/f2dqe/
+  reader: {type: zip, member: 'osf_1/[0-9]+[.]csv$', member_type: csv}
+  derive:
+    - {name: correct, expr: "as.integer(values.accuracy == 1)"}
+  filter: "values.prime_type %in% c('nogo', 'untrained') & values.congruence %in% c('congruent', 'incongruent') & !grepl('^PRC', blockcode)"
+columns:
+  participant: subject
+  item: values.current_target
+  dv: latency
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruence, column: values.congruence, levels: [congruent, incongruent]}
+  - {name: PrimeType, column: values.prime_type, levels: [nogo, untrained]}
+covariates: []
+focal:
+  - {term: 'Congruence:PrimeType', type: interaction, predicted: "the congruency priming effect is smaller for no-go than for untrained food primes (H2b)", family: go/no-go food devaluation}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "preregistered exclusions (accuracy, attention checks; see S1); median RTs per condition"
+reported:
+  model: paired t-tests / Bayes factors on median-RT priming effects
+  statistic: "H2b supported (BF): no-go 0.3 ms vs untrained 12.2 ms"
+  p: null
+  n: null
+notes: "Practice blocks (blockcode PRC_*) removed. Item = target word. The liking-rating hypotheses (H1a/b) need the go/no-go set assignment of each food image and are not analysed here (to do)."
