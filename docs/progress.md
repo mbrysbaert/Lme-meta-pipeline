@@ -696,3 +696,22 @@ the BFDA tool repo; locate the paper's own per-participant files.
   (congruence for non-food primes). Item = target word. H1a/b (liking ratings
   pre/post by training status) still to do: needs each food image's go/no-go
   set (values.go_set / values.nogo_set and image names).
+
+## Check-in 19 Dec, 08:26
+
+- joc.256 Exp 1 (first run): H2a Congruence x Prime type (no-go vs go)
+  p = 7e-6 / 3e-6, H2b (no-go vs untrained) p = .008 / .0007 (paper: both
+  supported): match. H3 (non-food primes) p = .98 / .42 vs extreme evidence
+  in the paper: mismatch, probably because values.prime_type / values.congruence
+  are Inquisit values that are not reset on every trial. Exp 2 failed: its
+  files have no 'values.' prefix. All 6 specs now take prime type and
+  congruence from the trial codes (go_con, nogo_inc, untr_con, nonfood_inc,
+  ...; listed with the new probe mode count:<g>:<id>@<zip member>) and use
+  each experiment's own column names; rerun.
+- Liking hypotheses H1a/b: post-training ratings carry the type in the trial
+  code (go_R_Liking, nogo_R_Liking, untr_R_Liking); pre-training ratings
+  (UFS_VAS_Liking) must be matched by image name (stimulusitem1). To do with
+  a prepare.R.
+- joc.317: 12 Gorilla session files (lists A/B, separate OSF urls); condition
+  from the sentence file names (Amb / Unamb / SemUnamb), response rows
+  Zone Type response_keyboard. To do.

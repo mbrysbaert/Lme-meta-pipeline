@@ -1,6 +1,6 @@
 # Go/no-go training with food images, then an affective priming task (food or non-food prime,
 # positive or negative target word; evaluative categorisation). Experiment 2. Inquisit files,
-# one per participant. Congruent = prime valence and target valence match (values.congruence).
+# one per participant. Prime type and congruence from the trial codes (go_con, nogo_inc, untr_con, nonfood_inc, ...).
 id: joc256_e2_h2b
 paper:
   doi: 10.5334/joc.256
@@ -12,18 +12,20 @@ data:
   url: https://osf.io/download/gne4t/
   reader: {type: zip, member: 'osf_2/[0-9]+[.]csv$', member_type: csv}
   derive:
-    - {name: correct, expr: "as.integer(values.accuracy == 1)"}
-  filter: "values.prime_type %in% c('nogo', 'untrained') & values.congruence %in% c('congruent', 'incongruent') & !grepl('^PRC', blockcode)"
+    - {name: correct, expr: "as.integer(accuracy == 1)"}
+    - {name: PrimeType, expr: "sub('_(con|inc)$', '', trialcode)"}
+    - {name: Congruence, expr: "ifelse(grepl('_con$', trialcode), 'congruent', 'incongruent')"}
+  filter: "grepl('^(go|nogo|untr|nonfood)_(con|inc)$', trialcode) & sub('_(con|inc)$', '', trialcode) %in% c('nogo', 'untr')"
 columns:
   participant: subject
-  item: values.current_target
+  item: current_target
   dv: latency
   accuracy: correct
 dv_type: rt
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Congruence, column: values.congruence, levels: [congruent, incongruent]}
-  - {name: PrimeType, column: values.prime_type, levels: [nogo, untrained]}
+  - {name: Congruence, column: Congruence, levels: [congruent, incongruent]}
+  - {name: PrimeType, column: PrimeType, levels: [nogo, untr]}
 covariates: []
 focal:
   - {term: 'Congruence:PrimeType', type: interaction, predicted: "the congruency priming effect is smaller for no-go than for untrained food primes (H2b)", family: go/no-go food devaluation}
