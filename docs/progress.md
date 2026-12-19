@@ -715,3 +715,13 @@ the BFDA tool repo; locate the paper's own per-participant files.
 - joc.317: 12 Gorilla session files (lists A/B, separate OSF urls); condition
   from the sentence file names (Amb / Unamb / SemUnamb), response rows
   Zone Type response_keyboard. To do.
+
+## Check-in 19 Dec, 11:36
+
+- joc.256 rerun (trial codes), all ok. Exp 1: H2a p = 3e-5 / 5e-6, H2b
+  .003 / .0006 (match); H3 (non-food congruence) .12 / .017 vs extreme evidence
+  in the paper: weaker (route model significant). Exp 2: H2a 4e-4 / 4e-6
+  (match, replicated), H2b .29 / .013 (paper: not replicated for untrained;
+  Gaussian matches), H3 .07 / .018 (weaker). The paper used median RTs per
+  condition and participant; our trial-level models keep all trials within
+  200-3000 ms.
