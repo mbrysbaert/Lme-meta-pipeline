@@ -674,3 +674,16 @@ the BFDA tool repo; locate the paper's own per-participant files.
   AUT creativity score as ordinal; Induction ESI/No-ESI x Time PRE/POST, both
   within; 13-15 older adults). Recognition and associative recognition files
   are d' per condition (aggregated): those outcomes not analysed.
+
+## Check-in 19 Dec, 05:17
+
+- joc.324 (fixed derivations, all ok): three-way Game x Time x Truth:
+  Bad News Bears p = .71 / .70 (paper F < 1), P-Hackers .74 / .71 (F < 1),
+  Fake News Dudes .21 / .46 (p = .10), Team Bikes .18 / .22 (p = .04).
+  Match for 3 teams (n.s.); Team Bikes mismatch (n = 84 here vs 88 in the
+  paper's F(1, 86); ANOVA on participant means vs trial-level model).
+- joc.323: Time (training) p = 2e-6 recall, 2e-5 MEPS, 3e-20 AUT (paper
+  p < .001: match); Induction MEPS p = .001, AUT .0008 / .001 (paper baseline
+  p < .01: match); recall Induction p = .12 vs baseline-only p < .001 (paper:
+  the induction difference disappears after training, interaction p = .03;
+  our main effect averages over both sessions: partial).
