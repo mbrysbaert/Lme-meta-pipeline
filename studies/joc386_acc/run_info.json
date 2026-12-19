@@ -1,0 +1,39 @@
+{
+  "id": "joc386_acc",
+  "cache_key": "e12799eadc5700575369f747028abbb45318f1af8115fec26560ad11d450fc9b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-19 10:51",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d6d76593178e92d3ccdc5deda062dacbf22d1b1b6c4c3ffe94dfd412f71fc59d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 21600,
+    "participants_in": 54,
+    "rows_out": 21600,
+    "participants_out": 54
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Colours + (1 | item) + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Congruency * Colours + (1 | item) + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "Colours"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
