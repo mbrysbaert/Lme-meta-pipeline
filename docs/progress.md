@@ -87,6 +87,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.321 (2023) | E9-not-categorical | focal effect is perspective x OPT spatial-orientation score (continuous individual difference), glmer in the authors' s3_final_analysis.R |
 | joc.316 (2023) | E4-nodata | "data will be made available at the Open Science Framework" without a link; the only OSF link (h4tjc) is the stimulus-generation code; the inventory's GitHub hit is papaja (a cited tool) |
 | joc.309 (2023) | E6-aggregated | one row per child with condition means (e.g. BSTRTcongruent, BSTACCincongruent) per task; focal claims are skill-mathematics associations (individual differences) |
+| joc.254 (2023) | E9-analysis | task development (German Accumulated Clues Task): proximity norming and exploratory item-level correlations; "we held no particular hypotheses" |
+| joc.266 (2023) | E9-analysis | focal claims concern how many participants infer each causal structure (one structure choice per participant); per-cue predictions validate the classification |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
