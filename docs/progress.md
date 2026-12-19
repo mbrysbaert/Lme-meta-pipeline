@@ -654,3 +654,18 @@ wide format; check the focal cue x group contrasts next. joc.254 is a
 paradigm-development study (box ratings Schachtel1-N per participant): check
 for a hypothesised categorical effect. joc.256: the inventory only reached
 the BFDA tool repo; locate the paper's own per-participant files.
+
+## Check-in 19 Dec, 02:11
+
+- joc.250: Training p = .006 (Gaussian) / .12 (-1000/RT) vs t = 2.24, p = .031
+  (Gaussian match; the paper used log RT). Training x Spelling omnibus p = .44
+  / .63 vs the focused consistent-vs-unpreferred contrast p = .046: mismatch,
+  expected dilution of a 1-df effect in a 2-df omnibus (flagged
+  re-operationalised).
+- joc.324: all 4 specs failed at factor coding. Causes: (1) unquoted YAML
+  levels [false, true] parse as booleans (FALSE/TRUE), so no value matched;
+  (2) some item names lack the dot before the suffix (e.g. Emo.PetNewsPre_1)
+  and capitalisation varies (IMP.ABC / Imp.ABC). Fixed: levels 'fake'/'real',
+  Time from the suffix Pre_n / Post_n with or without a dot, Tweet names
+  lower-cased; tested on a mock file (coding passes). Scan of all specs: no
+  other boolean levels.
