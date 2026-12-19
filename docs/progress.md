@@ -771,3 +771,12 @@ mr85k lists 99 files but no readable table (check formats), joc.398 OSF
 8gdm6 shows 0 files at the top level (check components), joc.402 figshare
 dataset (list via the figshare API), joc.370 no repository link in the paper
 (check the text for a data statement).
+
+## Check-in 19 Dec, 20:43
+
+- joc.353: Repetition p = 1e-6 (Gaussian) / 2e-60 (clmm) vs z = 7.93,
+  p < .001; Accent .51 / .65 and Repetition x Accent .80 / .46 (paper: none):
+  match. (The clmm p is far smaller than the Gaussian one; check its random
+  structure in the final audit.)
+- joc.357: Perspective .29 / .27 vs chi2(1) = 1.34, p = .247; interaction
+  .79 / .76 vs .758: match.
