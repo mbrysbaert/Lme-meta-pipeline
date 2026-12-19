@@ -748,3 +748,12 @@ JoC 2024 started (46 papers without screening exclusion). First two:
 - Next 2024: joc.353 (truth ratings coded A / L / 2-5: read the data
   dictionary before mapping the scale ends), joc.357 (two accuracy columns
   per row, Museo / Frame: reshape by prepare.R; Perspective 1PP / 3PP).
+
+## Check-in 19 Dec, 17:41
+
+- joc.350 (all ok). L2 (Exp 1B): Relatedness RT p = .014 / 6e-4 (paper
+  chi2(1) = 88.53), interaction .92 / .92 (n.s. in the paper): match. L1
+  (Exp 1A): Relatedness .001 / 2e-7 (match), Relatedness x Prime type .30 /
+  .24 vs chi2(2) = 9.83, p < .001: mismatch (the paper also had vocabulary and
+  test-score moderators and testing modality in the model). Accuracy: no
+  relatedness effects (paper reports RT only for the focal tests).
