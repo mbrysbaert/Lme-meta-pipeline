@@ -786,3 +786,9 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   target-present trials; predictable = early + late vs random). The paper's
   2 x 2 (predictability x time in trial, random targets binned by onset) is
   not reproduced: flagged re-operationalised.
+
+## Check-in 19 Dec, 23:47
+
+- joc.360: RT Predictability Exp 1 p = 7e-5 / 2e-11 (paper .003), Exp 2
+  .004 / 8e-5 (paper .02): match. Accuracy Exp 1 .20 / .038 (paper .38:
+  Gaussian match, route significant); Exp 2 .087 / .083 vs p < .05 (weaker).
