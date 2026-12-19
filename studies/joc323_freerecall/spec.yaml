@@ -1,0 +1,31 @@
+# SPECTRA proof of concept: older adults, episodic specificity induction (ESI) vs control interview
+# (No-ESI) before each task, assessed before and after a memory training programme; both within.
+# DV: correct specific details recalled per event (nearest transfer). One row per response unit (event / problem / use).
+id: joc323_freerecall
+paper:
+  doi: 10.5334/joc.323
+  journal: Journal of Cognition
+  title: "The SPECTRA Study: Validating a New Memory Training Program based on the Episodic Specificity Induction to Promote Transfer in Older Adults"
+experiment: 1
+data:
+  file: data/spectra_poc_freerecall.csv
+  url: https://osf.io/download/4m7pw/
+columns:
+  participant: participant_ID
+  dv: correct_specific_details
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Induction, column: induction, levels: [NoESI, ESI]}
+  - {name: Time, column: time, levels: [PRE, POST]}
+covariates: []
+focal:
+  - {term: Induction, type: main, predicted: "better performance after the episodic specificity induction", family: episodic specificity induction}
+  - {term: Time, type: main, predicted: "better performance after the training programme (transfer)"}
+exclusions: {standard: true}
+reported:
+  model: lmer (main-effects or interaction model chosen by likelihood-ratio test)
+  statistic: "baseline induction b = 3.05, t = 3.53, p < .001; intervention: time b = -9.04, t = -9.16, p < .001; induction b = -0.02, p = .99; induction x time b = 3.06, p = .03"
+  p: null
+  n: 15
+notes: "Proof-of-concept sample (13-15 participants). No item identifiers in the file. The paper tested the induction effect at baseline (PRE only) and the intervention effects over both sessions; here both as main effects of the full 2 x 2. Recognition and associative recognition files hold d' per condition (aggregated): not analysed."

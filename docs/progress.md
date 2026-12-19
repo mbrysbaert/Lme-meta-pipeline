@@ -669,3 +669,8 @@ the BFDA tool repo; locate the paper's own per-participant files.
   Time from the suffix Pre_n / Post_n with or without a dot, Tweet names
   lower-cased; tested on a mock file (coding passes). Scan of all specs: no
   other boolean levels.
+
+- joc.323 (2023): 3 specs (free recall details, MEPS relevant steps,
+  AUT creativity score as ordinal; Induction ESI/No-ESI x Time PRE/POST, both
+  within; 13-15 older adults). Recognition and associative recognition files
+  are d' per condition (aggregated): those outcomes not analysed.
