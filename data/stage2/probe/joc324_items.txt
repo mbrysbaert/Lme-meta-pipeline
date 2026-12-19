@@ -1,0 +1,169 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"ResponseId","Condition","item","rating","group","rating_rescaled","type","rating_reversed"
+"R_eh3IDw5OmqnZePn","Inoculation","Real.NASA.Pre_1",3,"badnewsbears",3,"True",5
+"R_28XSYiRdiYc33qy","Control","Real.NASA.Pre_1",1,"badnewsbears",1,"True",7
+"R_2BlJY9JXXlBeTbF","Inoculation","Real.NASA.Pre_1",3,"badnewsbears",3,"True",5
+"R_1qVyfcBbAZedF8y","Inoculation","Real.NASA.Pre_1",1,"badnewsbears",1,"True",7
+"R_xsBhrnvoSmdZAC5","Control","Real.NASA.Pre_1",4,"badnewsbears",4,"True",4
+
+Header on line 1 ; separator comma 
+20000 rows x 8 columns
+  ResponseId                     character     347 distinct: R_eh3IDw5OmqnZePn, R_28XSYiRdiYc33qy, R_2BlJY9JXXlBeTbF, R_1qVyfcBbAZedF8y, R_xs
+  Condition                      character       2 distinct: Inoculation, Control
+  item                           character     197 distinct: Real.NASA.Pre_1, Imp.HBO.Pre_1, Pol.Lie.Pre_1, Con.Bitcoin.Pre_1, Real.Beauty.Pr
+  rating                         integer         7 distinct: 3, 1, 4, 6, 2, 5
+  group                          character       4 distinct: badnewsbears, fakenewsdudes, phackers, teambikes
+  rating_rescaled                numeric        13 distinct: 3, 1, 4, 6, 2, 5
+  type                           character       2 distinct: True, False
+  rating_reversed                numeric        13 distinct: 5, 7, 4, 2, 6, 3
+First rows:
+         ResponseId   Condition            item rating        group
+1 R_eh3IDw5OmqnZePn Inoculation Real.NASA.Pre_1      3 badnewsbears
+2 R_28XSYiRdiYc33qy     Control Real.NASA.Pre_1      1 badnewsbears
+3 R_2BlJY9JXXlBeTbF Inoculation Real.NASA.Pre_1      3 badnewsbears
+4 R_1qVyfcBbAZedF8y Inoculation Real.NASA.Pre_1      1 badnewsbears
+5 R_xsBhrnvoSmdZAC5     Control Real.NASA.Pre_1      4 badnewsbears
+6 R_31S1hBY5nkqk6J5     Control Real.NASA.Pre_1      6 badnewsbears
+  rating_rescaled type rating_reversed
+1               3 True               5
+2               1 True               7
+3               3 True               5
+4               1 True               7
+5               4 True               4
+6               6 True               2
+Distinct group per item :
+      Con.Apple.Post_1        Con.Apple.Pre_1      Con.Apples.Post_1 
+                     1                      1                      1 
+      Con.Apples.Pre_1     Con.Bitcoin.Post_1      Con.Bitcoin.Pre_1 
+                     1                      2                      3 
+      Con.Cancer.Pre_1 Con.Emergencies.Post_1  Con.Emergencies.Pre_1 
+                     1                      1                      1 
+        Con.FDA.Post_1          Con.FDA.Pre_1    Con.Genetics.Post_1 
+                     1                      1                      2 
+    Con.Genetics.Pre_1  Con.GlobalWarm.Post_1   Con.GlobalWarm.Pre_1 
+                     2                      1                      1 
+ Con.Greenhouse.Post_1   Con.Greenhouse.Pre_1   Con.Insurance.Post_1 
+                     1                      1                      1 
+   Con.Insurance.Pre_1      Con.Livenew.Pre_1      Con.Oceana.Post_1 
+                     1                      1                      1 
+      Con.Oceana.Pre_1         Con.WHO.Post_1          Con.WHO.Pre_1 
+                     1                      1                      1 
+         Dis.Can.Pre_1     Dis.Climate.Post_1      Dis.Climate.Pre_1 
+                     1                      1                      1 
+      Dis.COVID.Post_1        Dis.COVID.Pre_1          Dis.CP.Post_1 
+                     1                      1                      1 
+          Dis.CP.Pre_1  Dis.DoctorDiet.Post_1   Dis.DoctorDiet.Pre_1 
+                     1                      1                      1 
+   Dis.FakeNews.Post_1     Dis.FakeNews.Pre_1      Dis.GovTax.Post_1 
+                     1                      1                      1 
+      Dis.GovTax.Pre_1     Dis.IntlPost.Pre_1    Dis.Mandates.Post_1 
+                     1                      1                      1 
+    Dis.Mandates.Pre_1       Dis.Media.Post_1        Dis.Media.Pre_1 
+                     1                      1                      1 
+  Dis.Nutrition.Post_1    Dis.Nutrition.Pre_1    Dis.PoliToday.Pre_1 
+                     1                      1                      1 
+     Dis.SusanP.Post_1       Dis.SusanP.Pre_1       Dis.Tesla.Post_1 
+                     1                      1                      1 
+       Dis.Tesla.Pre_1     Dis.Trudeau.Post_1      Dis.Trudeau.Pre_1 
+                     1                      1                      1 
+        Dis.WHO.Post_1          Dis.WHO.Pre_1      Emo.Animals.Pre_1 
+                     1                      1                      1 
+       Emo.Baby.Post_1         Emo.Baby.Pre_1      Emo.Batman.Post_1 
+                     2                      2                      1 
+      Emo.Batman.Pre_1       Emo.Bears.Post_1        Emo.Bears.Pre_1 
+                     1                      1                      1 
+    Emo.Climate.Post_1      Emo.Climate.Pre_1    Emo.Elephant.Post_1 
+                     1                      1                      2 
+    Emo.Elephant.Pre_1         Emo.Mask.Pre_1       Emo.Masks.Post_1 
+                     2                      1                      2 
+       Emo.Masks.Pre_1      Emo.morning.Pre_1     Emo.Netflix.Post_1 
+                     1                      1                      1 
+     Emo.Netflix.Pre_1       Emo.PetNewsPre_1     Emo.Refugee.Post_1 
+                     1                      1                      1 
+     Emo.Refugee.Pre_1      Emo.Senior.Post_1       Emo.Senior.Pre_1 
+                     1                      1                      1 
+    Emo.Wildlife.Pre_1         IMP.ABC.Post_1          Imp.ABC.Pre_1 
+                     1                      1                      1 
+        Imp.CBC.Post_1          Imp.CBC.Pre_1         Imp.Elon.Pre_1 
+                     1                      1                      1 
+        Imp.HBO.Post_1          Imp.HBO.Pre_1         Imp.Joe.Post_1 
+                     2                      3                      1 
+         Imp.Joe.Pre_1        Imp.Musk.Post_1         Imp.Musk.Pre_1 
+                     1                      2                      2 
+     Imp.Pfizer.Post_1       Imp.Pfizer.Pre_1   Imp.Scientist.Post_1 
+                     1                      1                      2 
+   Imp.Scientist.Pre_1      Imp.Taylor.Post_1       Imp.Taylor.Pre_1 
+                     2                      1                      1 
+      Imp.TomLee.Pre_1     Imp.Vaccine.Post_1      Imp.Vaccine.Pre_1 
+                     1                      1                      1 
+    Imp.Zendaya.Post_1      Imp.Zendaya.Pre_1      Pol.Animal.Post_1 
+                     1                      1                      1 
+      Pol.Animal.Pre_1        Pol.Ch11.Post_1         Pol.Ch11.Pre_1 
+                     1                      1                      1 
+      Pol.Covid.Post_1        Pol.Covid.Pre_1        Pol.Daily.Pre_1 
+                     1                      1                      1 
+    Pol.Economy.Post_1      Pol.Economy.Pre_1      Pol.EqualIQ.Pre_1 
+                     1                      1                      1 
+  Pol.Extremism.Post_1    Pol.Extremism.Pre_1         Pol.Fem.Post_1 
+                     1                      1                      1 
+         Pol.Fem.Pre_1        Pol.Globe.Pre_1         Pol.HSI.Post_1 
+                     1                      1                      1 
+         Pol.HSI.Pre_1          Pol.IQ.Post_1           Pol.IQ.Pre_1 
+                     1                      1                      1 
+        Pol.Lie.Post_1          Pol.Lie.Pre_1     Pol.Protest.Post_1 
+                     3                      3                      1 
+     Pol.Protest.Pre_1     Pol.Ukraine.Post_1      Pol.Ukraine.Pre_1 
+                     1                      1                      1 
+  Real.Asbestos.Post_1    Real.Asbestos.Pre_1        Real.BBC.Post_1 
+                     1                      1                      2 
+        Real.BBC.Pre_1     Real.Beauty.Post_1      Real.Beauty.Pre_1 
+                     2                      1                      1 
+    Real.Brands.Post_1      Real.Brands.Pre_1  Real.Chocolate.Post_1 
+                     1                      1                      1 
+  Real.Chocolate.Pre_1     Real.Convoy.Post_1      Real.Convoy.Pre_1 
+                     1                      2                      2 
+       Real.CTV.Post_1         Real.CTV.Pre_1        Real.Gas.Post_1 
+                     1                      1                      1 
+        Real.Gas.Pre_1   Real.Guardian.Post_1    Real.Guardian.Pre_1 
+                     1                      1                      1 
+       Real.Jane.Pre_1       Real.JohnR.Pre_1    Real.Montreal.Pre_1 
+                     1                      1                      1 
+  Real.MoonWifi.Post_1    Real.MoonWifi.Pre_1       Real.NASA.Post_1 
+                     1                      1                      3 
+       Real.NASA.Pre_1     Real.Natgeo.Post_1      Real.Natgeo.Pre_1 
+                     3                      1                      1 
+     Real.Ozone.Post_1       Real.Ozone.Pre_1       Real.Psych.Pre_1 
+                     2                      2                      1 
+    Real.Quebec.Post_1      Real.Quebec.Pre_1   Real.SportBan.Post_1 
+                     1                      1                      1 
+   Real.SportBan.Pre_1  Real.SpyAgency.Post_1   Real.SpyAgency.Pre_1 
+                     1                      1                      1 
+        Real.Sun.Pre_1  Real.Superbowl.Post_1   Real.Superbowl.Pre_1 
+                     1                      1                      1 
+   Real.Trudeau.Post_1     Real.Trudeau.Pre_1  Real.TrumpWall.Post_1 
+                     2                      2                      1 
+  Real.TrumpWall.Pre_1    Real.Ukraine.Post_1     Real.Ukraine.Pre_1 
+                     1                      1                      1 
+       Real.Wash.Pre_1       Trol.Earth.Pre_1 Trol.Healthcare.Post_1 
+                     1                      1                      1 
+ Trol.Healthcare.Pre_1   Trol.LeoDiCap.Post_1    Trol.LeoDiCap.Pre_1 
+                     1                      1                      1 
+ Trol.Scamdemic.Post_1   Trol.Scamdemic.Pre_1     Trol.Subway.Post_1 
+                     1                      1                      1 
+     Trol.Subway.Pre_1     Troll.Comedy.Pre_1  Troll.DoorDash.Post_1 
+                     1                      1                      1 
+  Troll.DoorDash.Pre_1       Troll.FES.Post_1        Troll.FES.Pre_1 
+                     1                      1                      1 
+ Troll.Freezing.Post_1   Troll.Freezing.Pre_1  Troll.Icecream.Post_1 
+                     1                      1                      1 
+  Troll.Icecream.Pre_1       Troll.IMF.Post_1        Troll.IMF.Pre_1 
+                     1                      1                      1 
+     Troll.James.Pre_1       Troll.McD.Post_1        Troll.McD.Pre_1 
+                     1                      1                      1 
+   Troll.Subway.Post_1     Troll.Subway.Pre_1    Troll.Tinder.Post_1 
+                     1                      1                      1 
+    Troll.Tinder.Pre_1    Troll.Trudeau.Pre_1 
+                     1                      1 
