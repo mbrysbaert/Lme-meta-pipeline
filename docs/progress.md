@@ -741,3 +741,10 @@ JoC 2024 started (46 papers without screening exclusion). First two:
 - joc.397: Similarity RT p = 6e-5 / 7e-5, Type x Similarity .019 / .012
   (paper b = 15.25 and 24.66, CrIs exclude 0: match); accuracy Similarity
   .029 / 9e-30, interaction .053 / 2e-18.
+
+- joc.350 (2024): 4 specs (Exp 1A L1, Exp 1B L2 x RT, accuracy; word
+  trials; Relatedness x Prime type transparent / opaque / form). Web and lab
+  samples pooled by prepare.R as in the paper (modality not modelled).
+- Next 2024: joc.353 (truth ratings coded A / L / 2-5: read the data
+  dictionary before mapping the scale ends), joc.357 (two accuracy columns
+  per row, Museo / Frame: reshape by prepare.R; Perspective 1PP / 3PP).

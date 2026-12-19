@@ -1,0 +1,36 @@
+# Masked-primed lexical decision with English compounds: transparent (snowball-SNOW), opaque
+# (butterfly-BUTTER) and form (sandwich-SAND) primes, related vs unrelated. Experiment 1B:
+# L2 speakers of English (L1 Chinese), web-based and lab-based samples pooled as in the paper.
+id: joc350_l2_acc
+paper:
+  doi: 10.5334/joc.350
+  journal: Journal of Cognition
+  title: "Sand, Sandpaper, and Sandwiches: Evidence From a Masked Compound Priming Study"
+experiment: '1B'
+data:
+  file: data/PseudoListsALL_OnlineOSF.xlsx
+  url: https://osf.io/download/whdyx/?view_only=688e8ce2d84b4088b357e7ba1a5b4192
+  aux:
+    - {name: lab, file: data/PseudoListsALL_LabOSF.xlsx, url: "https://osf.io/download/6ae8f802f078d2f4c7a9557e/?view_only=688e8ce2d84b4088b357e7ba1a5b4192"}
+  prepare: prepare.R
+  filter: "group == 'L2' & lexicality == 'RW'"
+columns:
+  participant: subj
+  item: itemN
+  dv: responseaccuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Relatedness, column: relatedness, levels: [unrel, rel]}
+  - {name: PrimeType, column: morphType, levels: [noncompound, opaque, transparent]}
+covariates: []
+focal:
+  - {term: Relatedness, type: main, predicted: "masked priming: more accurate responses after related primes", family: masked morphological priming}
+  - {term: 'Relatedness:PrimeType', type: interaction, predicted: "L2 priming pattern differs by prime type (three competing hypotheses)"}
+exclusions: {standard: true}
+reported:
+  model: lmer on -1000/RT (car Type III), testing modality as a factor
+  statistic: "see paper (accuracy glmer)"
+  p: null
+  n: null
+notes: "Word trials only. noncompound = form condition (sandwich-SAND). Testing modality pooled, not modelled. The paper's vocabulary / proficiency moderation (continuous) is not analysed."
