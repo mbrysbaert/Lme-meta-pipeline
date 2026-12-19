@@ -1,0 +1,46 @@
+{
+  "id": "joc386_rt",
+  "cache_key": "4a797550d195c725f3ac79d3f0d1ccbb6dbd5761668070a20a971d2445520ceb",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-19 11:11",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d6d76593178e92d3ccdc5deda062dacbf22d1b1b6c4c3ffe94dfd412f71fc59d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 21600,
+    "participants_in": 54,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9467,
+    "error_trials": 1152,
+    "rt_median_correct": 535,
+    "rt_max_used": 3000,
+    "rt_outside_range": 4,
+    "rows_out": 20444,
+    "participants_out": 54
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Colours + (1 | item) + (1 + re_Congruency_1 + re_Congruency_2 + re_Congruency_3 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * Colours + (1 | item) + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "Colours"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
