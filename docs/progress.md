@@ -91,6 +91,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.266 (2023) | E9-analysis | focal claims concern how many participants infer each causal structure (one structure choice per participant); per-cue predictions validate the classification |
 | joc.339 (2024) | E5-not-shared | the paper's OSF project (3swhx) is private (API 401, 19 Dec) |
 | joc.363 (2024) | E9-not-categorical | focal claims are correlations between statistical-learning measures and prediction effects / reading ability (individual differences) |
+| joc.328 (2024) | E9-not-categorical | word-level database regressions (image-based frequency predicting concreteness / imageability ratings, sighted vs blind) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -792,3 +793,7 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
 - joc.360: RT Predictability Exp 1 p = 7e-5 / 2e-11 (paper .003), Exp 2
   .004 / 8e-5 (paper .02): match. Accuracy Exp 1 .20 / .038 (paper .38:
   Gaussian match, route significant); Exp 2 .087 / .083 vs p < .05 (weaker).
+
+- joc.332 (2024): 2 specs (RT, accuracy; Switch x Flanker x Language;
+  focal Switch, Switch x Flanker and the three-way). Codes 0/1 as in the
+  file; flanker sign to be checked against the paper (flankers slower).

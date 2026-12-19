@@ -1,0 +1,37 @@
+# Lexical flanker task with language switching: Dutch-English bilinguals (68) made lexical
+# decisions on Dutch or English targets, with or without flanking copies; trial n repeats or
+# switches the language of trial n-1. Codes 0/1 as in the shared file (Switch 1 = switch,
+# Flanker 1 = flankers present; checked against the sign of the flanker effect).
+id: joc332_rt
+paper:
+  doi: 10.5334/joc.332
+  journal: Journal of Cognition
+  title: "A Blessing in Disguise: Flanking Words Can Cancel Language Switch Costs"
+experiment: 1
+data:
+  file: data/RTAllCSV.csv
+  url: https://osf.io/download/3umf8/
+columns:
+  participant: Subject
+  item: Item
+  dv: RT
+  accuracy: Acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Switch, column: Switch, levels: ['0', '1']}
+  - {name: Flanker, column: Flanker, levels: ['1', '0']}
+  - {name: Language, column: Language, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: Switch, type: main, predicted: "language switch costs (slower on switch trials)", family: language switch cost}
+  - {term: 'Switch:Flanker', type: interaction, predicted: "switch costs reduced or absent when flankers are present (sentence-like processing)"}
+  - {term: 'Switch:Flanker:Language', type: interaction, predicted: "the flanker reduction of switch costs differs between L1 and L2 targets (L2 switch costs only without flankers)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "first trial of each block and post-error trials (12.1%); RT trimming"
+reported:
+  model: lmer (inverse-transformed RT; sum contrasts) / glmer for errors
+  statistic: "Flanker x Language x Switch b = -2.04, t = -2.12; Language x Switch b = 1.55, t = 2.28; L2 switch cost without flankers b = 1.95, t = 2.77, with flankers t < 1"
+  p: null
+  n: 68
+notes: "Language coded 0/1 as in the file (target language; mapping to Dutch / English not needed for the interaction tests)."
