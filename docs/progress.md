@@ -826,3 +826,10 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   participant and block, removing practice, the first two trials per block
   and post-error trials (tested on mock data). Focal: Sequence; StimType in
   the model (2 x 2 as in the paper). Distributional analyses not reproduced.
+
+## Check-in 20 Dec, 08:54
+
+- joc.395: Sequence (repetition faster) p = 8e-12 / 2e-13 (2CRT),
+  5e-18 / 1e-23 (task switching), 7e-8 / 1e-11 (interference), 9e-12 / 3e-20
+  (visual search); paper: all repetition benefits with CIs above 0, VS
+  F(1,55) = 66.45: match for all four.
