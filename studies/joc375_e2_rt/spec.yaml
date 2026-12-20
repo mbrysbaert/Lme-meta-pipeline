@@ -9,10 +9,12 @@ paper:
   title: "Prospective Distractor Information Reduces Reward-Related Attentional Capture"
 experiment: 2
 data:
-  files:
-    - {file: data/Batch2Prolific_strippedIDs.csv, url: https://osf.io/download/4vaph/}
-    - {file: data/Batch3Prolific_strippedIDs.csv, url: https://osf.io/download/gzj97/}
-    - {file: data/FinalBatchesProlific_strippedIDs.csv, url: https://osf.io/download/qgc2h/}
+  file: data/Batch2Prolific_strippedIDs.csv
+  url: https://osf.io/download/4vaph/
+  aux:
+    - {name: b3, file: data/Batch3Prolific_strippedIDs.csv, url: "https://osf.io/download/gzj97/"}
+    - {name: bf, file: data/FinalBatchesProlific_strippedIDs.csv, url: "https://osf.io/download/qgc2h/"}
+  prepare: prepare.R
   derive:
     - {name: Distractor, expr: "ifelse(distractorValue == 1, 'high', 'low')"}
     - {name: Instruction, expr: "ifelse(instructType == 'generic', 'general', 'informative')"}

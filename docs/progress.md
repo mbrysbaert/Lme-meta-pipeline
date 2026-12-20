@@ -843,3 +843,9 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
 
 Check-in rhythm (author, 20 Dec): one check-in every 8 hours (was 3) to save
 usage; each check-in schedules the next 480 minutes later.
+
+## Check-in 20 Dec, 16:58
+
+- joc.375 failed ("undefined columns selected"): the three Prolific batch
+  files have different column sets, so file stacking failed. Now one file plus
+  two aux files, stacked on the needed columns by prepare.R; rerun.
