@@ -833,3 +833,9 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   5e-18 / 1e-23 (task switching), 7e-8 / 1e-11 (interference), 9e-12 / 3e-20
   (visual search); paper: all repetition benefits with CIs above 0, VS
   F(1,55) = 66.45: match for all four.
+
+- joc.375 (2024): Exp 2 spec (three Prolific batches stacked; instructed
+  phase; Distractor high/low x Instruction general/informative x Group
+  colour/value). Version labels colour_valid / value_valid read as the
+  instructed-colour / instructed-value groups (to confirm against the group
+  sizes). Exp 1 (eye tracking): shared as participant means only, E6.

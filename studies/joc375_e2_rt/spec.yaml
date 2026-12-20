@@ -1,0 +1,43 @@
+# Value-modulated attentional capture (VMAC), RT version online (Experiment 2): search for a
+# diamond; a coloured distractor signals high or low reward. Instructed phase: before each trial
+# a general warning or an informative cue (instructed-colour group: distractor colour;
+# instructed-value group: reward on offer). Group between, distractor and instruction within.
+id: joc375_e2_rt
+paper:
+  doi: 10.5334/joc.375
+  journal: Journal of Cognition
+  title: "Prospective Distractor Information Reduces Reward-Related Attentional Capture"
+experiment: 2
+data:
+  files:
+    - {file: data/Batch2Prolific_strippedIDs.csv, url: https://osf.io/download/4vaph/}
+    - {file: data/Batch3Prolific_strippedIDs.csv, url: https://osf.io/download/gzj97/}
+    - {file: data/FinalBatchesProlific_strippedIDs.csv, url: https://osf.io/download/qgc2h/}
+  derive:
+    - {name: Distractor, expr: "ifelse(distractorValue == 1, 'high', 'low')"}
+    - {name: Instruction, expr: "ifelse(instructType == 'generic', 'general', 'informative')"}
+    - {name: correct01, expr: "as.integer(correct == 1)"}
+  filter: "phase == 2 & !is.na(distractorValue) & instructType %in% c('generic', 'high', 'low') & correct %in% c(0, 1)"
+columns:
+  participant: uniqueSubID
+  dv: rt
+  accuracy: correct01
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: Distractor, levels: [low, high]}
+  - {name: Instruction, column: Instruction, levels: [informative, general]}
+  - {name: Group, column: Version, levels: [colour_valid, value_valid]}
+covariates: []
+focal:
+  - {term: Distractor, type: main, predicted: "slower responses with a high-reward distractor (VMAC)", family: value-modulated attentional capture}
+  - {term: 'Distractor:Instruction', type: interaction, predicted: "the VMAC effect is reduced after informative instructions"}
+  - {term: 'Distractor:Instruction:Group', type: interaction, predicted: "the reduction differs between colour and value instructions (information-seeking account)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "online-sample exclusions (attention, accuracy; about 25-30% expected)"
+reported:
+  model: mixed ANOVA on participant mean RTs (instructed phase)
+  statistic: "Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001; three-way see paper"
+  p: null
+  n: 185
+notes: "Instructed phase only (phase 2). Timeouts (correct = 99) removed. Version column = instruction group (colour_valid = instructed-colour, value_valid = instructed-value). Exp 1 (eye tracking) is shared as participant means only (E6). No item factor."
