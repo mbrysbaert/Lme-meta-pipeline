@@ -1,0 +1,32 @@
+# Sequential effects: two-choice RT task (majority colour); trial n repeats or alternates the critical attribute of trial n-1
+# (majority green / red). Online sample, one of four paradigms run between participants.
+id: joc395_cat
+paper:
+  doi: 10.5334/joc.395
+  journal: Journal of Cognition
+  title: "Sequential Effects on Reaction Time Distributions: Commonalities and Differences Across Paradigms"
+experiment: 'cat'
+data:
+  file: data/Cat.csv
+  url: https://osf.io/download/gt9j6/
+  prepare: prepare.R
+columns:
+  participant: ID
+  dv: duration
+  accuracy: correct01
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sequence, column: Sequence, levels: [repetition, alternation]}
+  - {name: StimType, column: StimType, levels: [green, red]}
+covariates: []
+focal:
+  - {term: Sequence, type: main, predicted: "faster responses after a repetition than after an alternation of the critical attribute", family: sequential effects}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 300 ms (VS, Int) or < 250 ms (2CRT, TS) and > 3000 ms"
+reported:
+  model: 2 x 2 rmANOVA (stimulus type x trial sequence) on mean correct RT
+  statistic: "S-R repetition 36.6 ms faster (Table 1)"
+  p: null
+  n: null
+notes: "Repetition / alternation computed by prepare.R from the trial order within block. Distributional analyses (ex-Gaussian, diffusion) are the paper's main interest and are not reproduced. No item factor."

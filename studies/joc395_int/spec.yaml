@@ -1,0 +1,32 @@
+# Sequential effects: interference (colour-word Stroop-like) task; trial n repeats or alternates the critical attribute of trial n-1
+# (congruent / incongruent). Online sample, one of four paradigms run between participants.
+id: joc395_int
+paper:
+  doi: 10.5334/joc.395
+  journal: Journal of Cognition
+  title: "Sequential Effects on Reaction Time Distributions: Commonalities and Differences Across Paradigms"
+experiment: 'int'
+data:
+  file: data/Int.csv
+  url: https://osf.io/download/c4fwz/
+  prepare: prepare.R
+columns:
+  participant: ID
+  dv: duration
+  accuracy: correct01
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Sequence, column: Sequence, levels: [repetition, alternation]}
+  - {name: StimType, column: StimType, levels: [con, incon]}
+covariates: []
+focal:
+  - {term: Sequence, type: main, predicted: "faster responses after a repetition than after an alternation of the critical attribute", family: sequential effects}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 300 ms (VS, Int) or < 250 ms (2CRT, TS) and > 3000 ms"
+reported:
+  model: 2 x 2 rmANOVA (stimulus type x trial sequence) on mean correct RT
+  statistic: "F(1,57) sequence effect (see paper; congruency repetition 13.5 / 5.6 ms)"
+  p: null
+  n: null
+notes: "Repetition / alternation computed by prepare.R from the trial order within block. Distributional analyses (ex-Gaussian, diffusion) are the paper's main interest and are not reproduced. No item factor."

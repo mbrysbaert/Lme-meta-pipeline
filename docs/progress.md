@@ -818,3 +818,11 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
 - joc.401: Probe (refreshed vs unrefreshed) p = .005 / 3e-5 vs BF10 = 12.27
   (match). n = 49 of 60 (11 participants with probe accuracy <= .60 removed
   by our RT rule).
+
+- joc.395 (2024): 4 specs, one per paradigm (interference, 2CRT, task
+  switching, visual search; between-participant samples). prepare.R codes
+  repetition vs alternation of the paper's critical attribute (congruency,
+  S-R, task, target dimension with targets present in n-1 and n) within
+  participant and block, removing practice, the first two trials per block
+  and post-error trials (tested on mock data). Focal: Sequence; StimType in
+  the model (2 x 2 as in the paper). Distributional analyses not reproduced.
