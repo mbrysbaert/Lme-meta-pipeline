@@ -92,6 +92,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.339 (2024) | E5-not-shared | the paper's OSF project (3swhx) is private (API 401, 19 Dec) |
 | joc.363 (2024) | E9-not-categorical | focal claims are correlations between statistical-learning measures and prediction effects / reading ability (individual differences) |
 | joc.328 (2024) | E9-not-categorical | word-level database regressions (image-based frequency predicting concreteness / imageability ratings, sighted vs blind) |
+| joc.370 (2024) | E6-aggregated | York University Dataverse (doi:10.5683/SP3/ZK7F38): one row per child with task scores (n-back proportions, spans, efficiency) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
