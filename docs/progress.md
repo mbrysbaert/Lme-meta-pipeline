@@ -804,3 +804,11 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   (match); Switch .051 / .014; Switch x Flanker .70 / .52; errors: no
   effects (match). The 0/1 meaning of Flanker does not affect these tests
   (Flanker main effect not focal, so its sign is not reported).
+
+- joc.401 (2024): 1 spec (probe RT, refreshed vs unrefreshed; trials with
+  correct responses to both cues, catch trials removed, as preregistered).
+- To do (2024): joc.395 (four paradigms, sequential-effect type in column
+  sttype 0-7: decode from the paper or scripts; distributional analyses are
+  the focus, but mean-RT sequential effects are categorical); joc.375
+  (Exp 2 jsPsych batches: trial-level visual search with reward-related
+  distractors; Exp 1 eye-tracking shared as means only: E6 for Exp 1).

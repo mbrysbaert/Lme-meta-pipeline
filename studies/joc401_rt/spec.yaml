@@ -1,0 +1,34 @@
+# Inhibition of return in working memory: two items memorised; a cue refreshes one, a central
+# cue then draws attention away; the probe is the refreshed item, the unrefreshed item or a novel
+# item. Experiment trials with correct responses to both cues (as preregistered), catch trials
+# removed. 60 participants (Bayesian sequential design).
+id: joc401_rt
+paper:
+  doi: 10.5334/joc.401
+  journal: Journal of Cognition
+  title: "Putting the \"Return\" Back in the Inhibition of Return Effect in Working Memory"
+experiment: 1
+data:
+  file: data/df_122_IORinWM_full_data.csv
+  url: https://osf.io/download/fhywn/
+  filter: "Type_trial == 'experiment' & (is.na(Catch_trials) | Catch_trials != 'catch') & probecue_resp.corr == 1 & Neutralcue_resp.corr == 1 & condition %in% c('refreshed', 'notrefreshed')"
+columns:
+  participant: Participant
+  dv: probe_resp.rt
+  accuracy: probe_resp.corr
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Probe, column: condition, levels: [notrefreshed, refreshed]}
+covariates: []
+focal:
+  - {term: Probe, type: main, predicted: "slower responses to the just-refreshed item than to the unrefreshed item (inhibition of return)", family: inhibition of return}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "trials with an error on either cue or the probe (32%); preregistered participant exclusions"
+reported:
+  model: Bayesian paired t-test on participant mean RTs
+  statistic: "refreshed 802 ms vs unrefreshed 780 ms, BF10 = 12.27 (one-sided)"
+  p: null
+  n: 60
+notes: "Novel-probe trials (manipulation check: memorised faster than novel, BF10 = 100.9) not in the focal model. No item factor (probe image identity not coded separately)."
