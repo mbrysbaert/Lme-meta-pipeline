@@ -812,3 +812,9 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   the focus, but mean-RT sequential effects are categorical); joc.375
   (Exp 2 jsPsych batches: trial-level visual search with reward-related
   distractors; Exp 1 eye-tracking shared as means only: E6 for Exp 1).
+
+## Check-in 20 Dec, 05:51
+
+- joc.401: Probe (refreshed vs unrefreshed) p = .005 / 3e-5 vs BF10 = 12.27
+  (match). n = 49 of 60 (11 participants with probe accuracy <= .60 removed
+  by our RT rule).
