@@ -797,3 +797,10 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
 - joc.332 (2024): 2 specs (RT, accuracy; Switch x Flanker x Language;
   focal Switch, Switch x Flanker and the three-way). Codes 0/1 as in the
   file; flanker sign to be checked against the paper (flankers slower).
+
+## Check-in 20 Dec, 02:49
+
+- joc.332: Switch x Flanker x Language RT p = .007 / .015 vs t = -2.12
+  (match); Switch .051 / .014; Switch x Flanker .70 / .52; errors: no
+  effects (match). The 0/1 meaning of Flanker does not affect these tests
+  (Flanker main effect not focal, so its sign is not reported).
