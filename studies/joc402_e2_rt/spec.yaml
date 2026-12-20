@@ -1,0 +1,35 @@
+# Liminal prime paradigm: masked arrow prime (congruent or incongruent with the target),
+# trial-wise prime visibility rating 0-3 (PAS-like). Experiment 2. Main session, prime-present,
+# non-probe trials with a different prime and target identity, as in the authors' script.
+id: joc402_e2_rt
+paper:
+  doi: 10.5334/joc.402
+  journal: Journal of Cognition
+  title: "Unconscious Processing Contaminates Objective Measures of Conscious Perception: Evidence from the Liminal Prime Paradigm"
+experiment: 2
+data:
+  file: data/joc402_Data.zip
+  url: https://ndownloader.figshare.com/files/46790332
+  reader: {type: zip, member: '^E2[.]csv$', member_type: csv}
+  filter: "session == 'main' & primePresent == 'present' & probeTrial == 'False' & identity == 'different' & congruency %in% c('cong', 'incong')"
+columns:
+  participant: Subject
+  dv: resprt
+  accuracy: targetResp.corr
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5); Visibility contr.sum (4 levels)
+  - {name: Congruency, column: congruency, levels: [cong, incong]}
+  - {name: Visibility, column: primeVisibility, levels: ['0', '1', '2', '3']}
+covariates: []
+focal:
+  - {term: Congruency, type: main, predicted: "response priming: slower on incongruent trials", family: masked response priming}
+  - {term: 'Congruency:Visibility', type: interaction, predicted: "priming depends on rated prime visibility (and is present at low visibility: unconscious processing)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "participants failing the catch-trial criterion; RT z > 2.5 per participant and cell; analyses split into fast and slow halves"
+reported:
+  model: lmer per RT half (fast / slow), Satterthwaite F tests
+  statistic: "see paper (Experiment 2)"
+  p: null
+  n: null
+notes: "Data from figshare 25962127 (the paper's own deposit). The authors split RTs at each participant's cell median and model the halves separately; here one model over all trials (flagged)."

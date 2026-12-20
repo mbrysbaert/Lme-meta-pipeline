@@ -93,6 +93,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.363 (2024) | E9-not-categorical | focal claims are correlations between statistical-learning measures and prediction effects / reading ability (individual differences) |
 | joc.328 (2024) | E9-not-categorical | word-level database regressions (image-based frequency predicting concreteness / imageability ratings, sighted vs blind) |
 | joc.370 (2024) | E6-aggregated | York University Dataverse (doi:10.5683/SP3/ZK7F38): one row per child with task scores (n-back proportions, spans, efficiency) |
+| joc.398 (2024) | E5-not-shared | the stated OSF project (10.17605/OSF.IO/8GDM6) returns "Not found" from the OSF API (20 Dec): not public |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -849,3 +850,14 @@ usage; each check-in schedules the next 480 minutes later.
 - joc.375 failed ("undefined columns selected"): the three Prolific batch
   files have different column sets, so file stacking failed. Now one file plus
   two aux files, stacked on the needed columns by prepare.R; rerun.
+
+- joc.402 (2024): figshare 25962127 (Data.zip with E1.csv, E2.csv; R scripts).
+  4 specs (Exp 1-2 x RT, accuracy; Congruency x Visibility rating 0-3;
+  filters as in the authors' E1.R). The authors model fast and slow RT halves
+  separately; one model here (flagged).
+- joc.344: ResearchBox 1539 is public and lists trial-level files
+  (data_perccorr_RT_rating_all_raw.csv, per-participant data_string files),
+  but the page offers no plain download links (JavaScript); find the box's
+  download endpoint next.
+- joc.380: OSF mr85k holds MATLAB .mat files (per participant): needs a .mat
+  reader (R.matlab) in the runner and the probe; to do.
