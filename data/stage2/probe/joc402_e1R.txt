@@ -1,0 +1,216 @@
+==== raw text
+# Load libraries ####
+libs <- c("plyr", "coda", "BayesFactor", "Matrix", "lme4", "lmerTest", "dplyr",
+          "lattice", "caret", "reshape2", "emmeans", "carData","tidyr","lqmm",
+          "car", "ggpubr", "cowplot", "lmtest", "ggplot2","brms", "bayestestR",
+          "reshape","ggsignif")
+for (lib in libs) {
+  library(lib,character.only = TRUE)
+}
+
+# Clean workspace ####
+rm(list = ls()); options(warn=1); set.seed(0); sig = 2
+
+# Load data ####
+DataPath <- "C:/Users/nitza/Documents/^^PhD/^Lab/Diana Thesis/Data/"
+Seperator <- ','; file <- "E1.csv"
+rawData <- read.table(paste0(DataPath,file),header = TRUE, sep=Seperator,
+                      colClasses = "factor")
+
+# Filter practice blocks ####
+rawData <- subset(rawData, session == "main")
+
+# Convert relevant variables ####
+numeric_cols <- c("targetResp.corr", "resprt", "trialNumber", "Subject", "Age")
+rawData <- rawData %>%
+  mutate(across(all_of(numeric_cols), ~ as.numeric(as.character(.))))
+rawData$Subject <- factor(rawData$Subject)
+rawData <- droplevels(rawData) # Drop unused levels
+
+# Catch Filter ####
+catchData <- subset(rawData, primePresent == "absent")
+vis_per_sub <- data.frame(table(catchData$Subject,catchData$primeVisibility))
+names(vis_per_sub) <- c("Subject","primeVisibility","count")
+vis_per_sub <- data.frame(pivot_wider(
+  data = vis_per_sub,
+  names_from = primeVisibility,
+  values_from = count))
+vis_per_sub$aware <- (vis_per_sub$X2 + vis_per_sub$X3) / 192
+vis_per_sub$remove <- ifelse(vis_per_sub$aware>.25,1,0)
+badSubs <- vis_per_sub$Subject[vis_per_sub$remove==1]
+badSubs; length(badSubs)
+noCatchData <- subset(rawData, !(Subject %in% badSubs))
+noCatchData <- droplevels(noCatchData)
+
+catchData <- subset(noCatchData, primePresent == "absent")
+vis_per_sub <- data.frame(table(catchData$Subject,catchData$primeVisibility))
+names(vis_per_sub) <- c("Subject","primeVisibility","count")
+vis_per_sub <- data.frame(pivot_wider(
+  data = vis_per_sub,
+  names_from = primeVisibility,
+  values_from = count))
+vis_per_sub$aware <- vis_per_sub$X2 + vis_per_sub$X3
+vis_per_sub$per_aware <- 100 * (vis_per_sub$aware / 192)
+m<-mean(vis_per_sub$per_aware);sd<-sd(vis_per_sub$per_aware)
+m;sd;crit <- m + 2.5*sd;crit # m = 7.01%, sd = 6.16%, crit = 22.40%
+
+# Get info ####
+infoData <- noCatchData %>%
+  group_by(Subject) %>%
+  summarize(gender=first(Gender), age=first(Age), group=first(Group))
+nSubs = length(infoData$Subject); nSubs #40
+nFemales = sum(infoData$gender=="F"); nFemales #24
+meanAge = round(mean(infoData$age, na.rm = TRUE),sig); meanAge #24.23
+sdAge = round(sd(infoData$age, na.rm = TRUE),sig); sdAge #2.17
+
+primePresentData <- subset(noCatchData, primePresent == "present")
+probeData <- subset(primePresentData, probeTrial == "True")
+accData <- subset(primePresentData, probeTrial == "False")
+
+round(prop.table(table(catchData$primeVisibility))*100,sig)# Catch
+round(prop.table(table(accData$primeVisibility))*100,sig) # Regular
+round(prop.table(table(probeData$primeVisibility))*100,sig)# Probe
+
+# Filter unused ratings, errors and identity trials####
+before<-nrow(accData)
+accData <- subset(accData, identity == "different")
+after<-nrow(accData)
+totIdentity <- round(100*(1-(after/before)),sig); totIdentity # 23.3
+correctData <- subset(accData, targetResp.corr == "1")
+totErr <- round(100*(1-(nrow(correctData)/nrow(accData))),sig); totErr # 10.1%
+
+# RT outliers ####
+correctData <- na.omit(correctData) #Remove Na
+zscore = function(x){(x-mean(x))/sd(x)}
+outliers <- ddply(.data = correctData, 
+                 .variables = .(Subject, primeVisibility, congruency)
+                 , .fun = function(x){
+                   to_return = data.frame(
+                     trialNumber = x$trialNumber
+                     ,zscore = zscore(x$resprt)
+                   )
+                   return(to_return)
+                 }
+)
+# get rid of redundant columns to avoid duplicates after merge
+outliers <- subset(outliers, select = -c(primeVisibility, congruency) )
+# merge zscores with data
+correctData <- merge(correctData, outliers, by = c('Subject', 'trialNumber'))
+correctData <- na.omit(correctData) #Remove Na
+rtData <- correctData[correctData$zscore < 2.5,]
+rtData <- rtData[rtData$zscore > -2.5,]
+rtData <- na.omit(rtData) #Remove Na
+totRToutliers <- round(100*(1-(nrow(rtData)/nrow(correctData))),sig); totRToutliers
+# 1.76%
+
+# Create fast and slow data #####
+rtData$MediansByFactor=ave(
+  rtData$resprt,
+  rtData$Subject,
+  rtData$congruency,
+  rtData$primeVisibility,
+  FUN=median)
+rtData$FactorLevelMedianSplit = factor(
+  rtData$resprt>rtData$MediansByFactor, 
+  levels = c(TRUE, FALSE), 
+  labels = c("Slow", "Fast"))
+rtData$MedianGroup = paste(rtData$Subject,rtData$congruency,rtData$primeVisibility,
+                           sep="_") 
+# Full Analysis ####
+fastData <- subset(rtData, FactorLevelMedianSplit == "Fast")
+slowData <- subset(rtData, FactorLevelMedianSplit == "Slow")
+n <- nrow(fastData)
+m_fast <- lmer(resprt ~ congruency*primeVisibility +
+              (congruency*primeVisibility|Subject), data = fastData,
+            control=lmerControl(optimizer="bobyqa",optCtrl=list(maxfun=100000)))
+anova(m_fast)
+emms_fast <- emmeans(m_fast, ~ congruency*primeVisibility,
+        pbkrtest.limit = n,lmerTest.limit = n); emms_fast
+contrasts_fast <- contrast(emms_fast, method = "pairwise",
+adjust = "none")[c(1,14,23,28)]; contrasts_fast
+
+m_slow <- lmer(resprt ~ congruency*primeVisibility +
+              (congruency*primeVisibility|Subject), data = slowData,
+            control=lmerControl(optimizer="bobyqa",optCtrl=list(maxfun=100000)))
+anova(m_slow)
+emms_slow <- emmeans(m_slow, ~ congruency*primeVisibility,
+        pbkrtest.limit = n,lmerTest.limit = n); emms_slow
+contrasts_slow <- contrast(emms_slow, method = "pairwise",
+adjust = "none")[c(1,14,23,28)]; contrasts_slow
+
+priming_plot <- rbind(data.frame(contrasts_fast),
+                      data.frame(contrasts_slow))
+priming_plot$MedianSplit <- c("50% Fastest responses","50% Fastest responses",
+                              "50% Fastest responses","50% Fastest responses",
+                              "50% Slowest responses","50% Slowest responses",
+                              "50% Slowest responses","50% Slowest responses")
+priming_plot$Awareness <- c("0-visibility","1-visibility",
+                              "2-visibility","3-visibility",
+                              "0-visibility","1-visibility",
+                              "2-visibility","3-visibility")
+
+priming_plot$estimate <- -1*priming_plot$estimate
+
+resp_all<-ggplot(data = priming_plot, aes(x = Awareness, y = estimate,
+color = MedianSplit)) + geom_line(aes(group = MedianSplit), linewidth = 2) +
+  geom_point(aes(group = MedianSplit))+
+geom_errorbar(mapping=aes(x= Awareness,ymin=estimate-SE, ymax=estimate+SE),
+width=.2, size = 1)+ ylab("Incongruent - Congruent (ms)")+
+  coord_cartesian(ylim=c(-8,36))+ theme_bw()+
+  theme(panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.text.x = element_text(color = "black", size = 16),
+        axis.title.x = element_blank(),
+        axis.text.y = element_text(color = "black", size = 16),
+        axis.title.y = element_text(color = "black", size = 16),
+        legend.position = c(0.3, 0.9),
+        legend.title = element_blank(),
+        legend.text = element_text(color = "black", size = 16),
+        legend.background = element_blank())+
+  geom_hline(yintercept=0, linewidth = 0.1); resp_all
+
+m_acc <- glmer(targetResp.corr~(congruency*primeVisibility|Subject)+
+congruency*primeVisibility, family = binomial(link="logit"),
+data=accData, control=glmerControl(optimizer="bobyqa",optCtrl=list(maxfun=100000)))
+Anova(m_acc)
+emms_acc <- emmeans(m_acc, ~ congruency*primeVisibility,
+type = "response"); emms_acc
+contrasts_acc <- data.frame(contrast(emms_acc, method = "pairwise",
+adjust = "none")[c(1,14,23,28)]); contrasts_acc
+chi2_acc <- (contrasts_acc["z.ratio"])^2; chi2_acc
+
+# Prime categorization ####
+primeCar_model <- glmer(targetResp.corr~(primeVisibility|Subject) +
+                    primeVisibility, family = binomial(link="logit"),
+                  data=probeData,
+                  control=glmerControl(optimizer="bobyqa",optCtrl=list(maxfun=100000)))
+Anova(primeCar_model)
+emms<-emmeans(primeCar_model, pairwise~primeVisibility, type = "response",
+              infer = TRUE)
+probs <- data.frame(emms$emmeans)
+probs$z.ratio ^ 2
+probs$primeVisibility <- c("0-visibility", "1-visibility", "2-visibility",
+                           "3-visibility")
+probs$prob <- probs$prob*100
+probs$SE <- probs$SE*100
+
+primeCar_plot <- ggplot(data = probs, aes(x = primeVisibility, y = prob)) +
+  geom_col() + geom_errorbar(mapping = aes(x = primeVisibility,
+    ymin = prob - SE, ymax = prob + SE), width = .2, size = 1)+
+  ylab("Prime-categorization accuracy (%)") + coord_cartesian(ylim = c(50,100))+
+  theme_bw() + theme(panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.text.x = element_text(color = "black", size = 16),
+        axis.title.x = element_blank(),
+        axis.text.y = element_text(color = "black", size = 16),
+        axis.title.y = element_text(color = "black", size = 16),
+        legend.position = c(0.3, 0.9),
+        legend.title = element_blank(),
+        legend.text = element_text(color = "black", size = 16),
+        legend.background = element_blank()); primeCar_plot
+
+
+primeCar_contrasts <- data.frame(emms$contrasts)
+
+chi2_probs[c(1,4,6),]
+pchisq(chi2_probs$z.ratio, df = 1, lower.tail = FALSE)
