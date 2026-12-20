@@ -1,0 +1,46 @@
+{
+  "id": "joc395_vs",
+  "cache_key": "f081309a393e32ba375a562cee87636085911e3146f787e3ad25246d06c2cf8b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-20 05:01",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "184adbf81b315f2302cb85faf34e9c6cee4c3d463b8025824e8c892a90c52d79",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 23941,
+    "participants_in": 60,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9571,
+    "error_trials": 1018,
+    "rt_median_correct": 512.5,
+    "rt_max_used": 3000,
+    "rt_outside_range": 174,
+    "rows_out": 22540,
+    "participants_out": 59
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Sequence * StimType + (1 + re_Sequence_1 + re_StimType_1 + re_Sequence_x_StimType_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Sequence * StimType + (1 + re_Sequence_1 + re_StimType_1 + re_Sequence_x_StimType_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Sequence", "StimType"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
