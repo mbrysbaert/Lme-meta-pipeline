@@ -840,3 +840,6 @@ dataset (list via the figshare API), joc.370 no repository link in the paper
   colour/value). Version labels colour_valid / value_valid read as the
   instructed-colour / instructed-value groups (to confirm against the group
   sizes). Exp 1 (eye tracking): shared as participant means only, E6.
+
+Check-in rhythm (author, 20 Dec): one check-in every 8 hours (was 3) to save
+usage; each check-in schedules the next 480 minutes later.
