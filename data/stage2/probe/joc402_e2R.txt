@@ -1,0 +1,207 @@
+==== raw text
+# Load libraries ####
+libs <- c("plyr", "dplyr", "Matrix", "lme4", "lmerTest", "ggplot2", "lsmeans",
+          "lattice", "caret", "reshape2", "emmeans", "carData","tidyr","lqmm",
+          "car", "coda", "BayesFactor", "ggpubr", "cowplot", "lmtest","quantreg")
+for (lib in libs) {
+  library(lib,character.only = TRUE)
+}
+
+# Clean workspace ####
+rm(list = ls()); options(warn=1); set.seed(0); sig = 2
+
+# Load data ####
+DataPath <- "C:/Users/nitza/Documents/^^PhD/^Lab/Diana Thesis/Data/"
+Seperator <- ','; file <- "E2.csv"
+rawData <- read.table(paste0(DataPath,file),header = TRUE, sep=Seperator,
+                      colClasses = "factor")
+
+# Filter practice blocks ####
+rawData <- subset(rawData, session == "main")
+
+# Convert relevant variables ####
+numeric_cols <- c("targetResp.corr", "resprt", "trialNumber", "Subject", "Age")
+rawData <- rawData %>%
+  mutate(across(all_of(numeric_cols), ~ as.numeric(as.character(.))))
+rawData$Subject <- factor(rawData$Subject)
+rawData <- droplevels(rawData) # Drop unused levels
+
+# Catch filter ####
+catchData <- subset(rawData, primePresent == "absent")
+vis_per_sub <- data.frame(table(catchData$Subject,catchData$primeVisibility))
+names(vis_per_sub) <- c("Subject","primeVisibility","count")
+vis_per_sub <- data.frame(pivot_wider(
+  data = vis_per_sub,
+  names_from = primeVisibility,
+  values_from = count))
+vis_per_sub$aware <- (vis_per_sub$X2 + vis_per_sub$X3) / 192
+vis_per_sub$remove <- ifelse(vis_per_sub$aware>.2,1,0)
+badSubs <- vis_per_sub$Subject[vis_per_sub$remove==1]
+badSubs; length(badSubs)
+noCatchData <- subset(rawData, !(Subject %in% badSubs))
+noCatchData <- droplevels(noCatchData)
+
+catchData <- subset(noCatchData, primePresent == "absent")
+vis_per_sub <- data.frame(table(catchData$Subject,catchData$primeVisibility))
+names(vis_per_sub) <- c("Subject","primeVisibility","count")
+vis_per_sub <- data.frame(pivot_wider(
+  data = vis_per_sub,
+  names_from = primeVisibility,
+  values_from = count))
+vis_per_sub$aware <- 100 * (vis_per_sub$X2 + vis_per_sub$X3) / 192
+m<-mean(vis_per_sub$aware);sd<-sd(vis_per_sub$aware)
+m;sd;crit <- m + 2.5*sd; crit #m = 3.15%, sd = 2.95%, crit = 10.53%
+
+noCatchData <- subset(noCatchData, primePresent == "present")
+noCatchData <- droplevels(noCatchData)
+
+# Accuracy filter ####
+accPerSubs <- noCatchData %>%
+  group_by(Subject) %>%
+  summarize(acc = mean(targetResp.corr))
+m <- mean(accPerSubs$acc); m*100
+sd <- sd(accPerSubs$acc); sd*100
+crit_val <- m - 2.5 * sd; crit_val*100
+badSubs <- accPerSubs$Subject[accPerSubs$acc < crit_val]
+accPerSubs$acc[accPerSubs$Subject %in% badSubs]
+accData <- subset(noCatchData, !(Subject %in% badSubs))
+accData <- droplevels(accData)
+
+# Info ####
+infoData <- accData %>%
+  group_by(Subject) %>%
+  summarize(gender=first(Gender), age=first(Age), group=first(Group))
+nSubs = length(infoData$Subject); nSubs
+nFemales = sum(infoData$gender=="F"); nFemales
+meanAge = round(mean(infoData$age),sig); meanAge
+sdAge = round(sd(infoData$age),sig); sdAge
+
+catchData <- subset(catchData, !(Subject %in% badSubs))
+round(prop.table(table(catchData$primeVisibility))*100,sig)# Catch
+round(prop.table(table(accData$primeVisibility))*100,sig) # Regular
+
+# Filter errors and identity trials ####
+correctData <- subset(accData, targetResp.corr == "1")
+totErr <- round(100*(1-(nrow(correctData)/nrow(accData))),sig); totErr # 10.84%
+
+# RT outlier removal ####
+correctData <- na.omit(correctData) #Remove Na
+zscore <- function(x){(x-mean(x))/sd(x)}
+outliers <- ddply(.data = correctData, 
+                  .variables = .(Subject, primeVisibility, congruency, SOA)
+                  , .fun = function(x){
+                    to_return = data.frame(
+                      trialNumber = x$trialNumber
+                      ,zscore = zscore(x$resprt)
+                    )
+                    return(to_return)
+                  }
+)
+# get rid of redundant columns to avoid duplicates after merge
+outliers <- subset(outliers, select = -c(primeVisibility, congruency, SOA) )
+
+# merge zscores with data
+correctData <- merge(correctData, outliers, by = c('Subject', 'trialNumber'))
+correctData <- na.omit(correctData) #Remove Na
+rtData <- correctData[correctData$zscore < 2.5,]
+rtData <- rtData[rtData$zscore > -2.5,]
+rtData <- na.omit(rtData) #Remove Na
+totRToutliers <- round(100*(1-(nrow(rtData)/nrow(correctData))),sig); totRToutliers
+
+# Create fast and slow data ####
+rtData$MediansByFactor <- ave(
+  rtData$resprt,
+  rtData$Subject,
+  rtData$congruency,
+  rtData$primeVisibility,
+  rtData$SOA,
+  FUN=median)
+
+rtData$FactorLevelMedianSplit <- factor(
+  rtData$resprt>rtData$MediansByFactor, 
+  levels = c(TRUE, FALSE), 
+  labels = c("Slow", "Fast"))
+
+rtData$MedianGroup <- paste(rtData$Subject,rtData$congruency,rtData$primeVisibility,
+                           rtData$novelty,rtData$SOA, sep="_") 
+
+# Removing Identity trials ####
+before <- nrow(rtData)
+rtData <- subset(rtData, identity == "different")
+after <- nrow(rtData)
+totIdentity <- round(100*(1-(after/before)),sig); totIdentity
+# 24.15
+accData <- subset(accData, identity == "different")
+
+# Full Analysis ####
+fastData <- subset(rtData, FactorLevelMedianSplit == "Fast")
+slowData <- subset(rtData, FactorLevelMedianSplit == "Slow")
+
+usedRatings <- c("0","3")
+fastData <- subset(fastData, primeVisibility %in% usedRatings)
+slowData <- subset(slowData, primeVisibility %in% usedRatings)
+accData <- subset(accData, primeVisibility %in% usedRatings)
+n <- nrow(fastData)
+m_fast <- lmer(resprt~congruency*primeVisibility*SOA +
+      (congruency*primeVisibility*SOA|Subject), data = fastData,
+      control=lmerControl(optimizer="bobyqa",optCtrl=list(maxfun=10^6)))
+anova(m_fast)
+joint_tests(m_fast, by = "primeVisibility",
+            pbkrtest.limit = n,lmerTest.limit = n)
+emms_fast <- emmeans(m_fast, ~ congruency*primeVisibility*SOA,
+pbkrtest.limit = n,lmerTest.limit = n); emms_fast
+contrasts_fast <- contrast(emms_fast, method = "pairwise",
+adjust = "none")[c(1,14,23,28)]; contrasts_fast
+contrasts_fast <- data.frame(contrasts_fast)
+contrasts_fast$SOA <- c("0ms","0ms","150ms","150ms")
+contrasts_fast$awareness <- c("0-visibility","3-visibility",
+                              "0-visibility","3-visibility")
+contrasts_fast$MedianSplit <- "50% Fastest responses"
+
+m_slow <- lmer(resprt~congruency*awareness*SOA +
+                 (congruency*awareness*SOA|Subject), data = slowData,
+               control=lmerControl(optimizer="bobyqa",optCtrl=list(maxfun=1000000)))
+anova(m_slow)
+n <- nrow(slowData)
+joint_tests(m_slow, by = "awareness",
+            pbkrtest.limit = n,lmerTest.limit = n)
+emms_slow <- emmeans(m_slow, ~ congruency*awareness*SOA,
+                     pbkrtest.limit = n,lmerTest.limit = n)
+contrasts_slow <- contrast(emms_slow, method = "pairwise",
+                           adjust = "none")[c(1,14,23,28)]; contrasts_slow
+contrasts_slow <- data.frame(contrasts_slow)
+contrasts_slow$SOA <- c("0ms","0ms","150ms","150ms")
+contrasts_slow$awareness <- c("0-visibility","3-visibility",
+                              "0-visibility","3-visibility")
+contrasts_slow$MedianSplit <- "50% Slowest responses"
+priming_plot <- rbind(contrasts_fast,contrasts_slow)
+priming_plot$estimate <- -1*priming_plot$estimate
+
+resp_all<-ggplot(data = priming_plot, aes(x = SOA, y = estimate,
+color = awareness)) + geom_line(aes(group = awareness), size = 2) +
+  geom_point(aes(group = awareness))+
+  geom_errorbar(mapping=aes(x= SOA,ymin=estimate-SE, ymax=estimate+SE),
+                width=.2, size = 1)+ ylab("Incongruent - Congruent (ms)")+
+  coord_cartesian(ylim=c(-6,50))+ theme_bw()+
+  theme(panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.text.x = element_text(color = "black", size = 16),
+        axis.title.x = element_blank(),
+        axis.text.y = element_text(color = "black", size = 16),
+        axis.title.y = element_text(color = "black", size = 16),
+        legend.position = c(0.15, 0.9),
+        legend.title = element_blank(),
+        legend.text = element_text(color = "black", size = 16),
+        legend.background = element_blank(),
+        strip.text = element_text(size = 16))+
+  geom_hline(yintercept=0, linewidth = 0.1)+
+  facet_wrap(~MedianSplit); resp_all
+
+acc_model <- glmer(targetResp.corr~(congruency*awareness*SOA|Subject)+
+    congruency*awareness*SOA, family = binomial(link="logit"),
+    data=accData,
+    control=glmerControl(optimizer="bobyqa",optCtrl=list(maxfun=100000)))
+Anova(acc_model)
+contrasts_acc <- joint_tests(acc_model, by = "awareness"); contrasts_acc
+emms_acc <- emmeans(acc_model, ~ congruency*awareness*SOA, type = "response",
+                    infer = TRUE); emms_acc
