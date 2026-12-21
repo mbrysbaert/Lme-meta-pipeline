@@ -102,6 +102,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.337 (2024) | E9-analysis | focal claim is the test-retest reliability of participants' mean RTs (individual differences), not an experimental effect |
 | joc.384 (2024) | E9-not-categorical | concept norming database; analyses relate similarity and context diversity across items |
 | joc.391 (2024) | E9-analysis | vocabulary test development (item analysis, reliability, validity); no categorical experimental effect |
+| joc.326 (2024) | E6-aggregated | ERP amplitudes averaged per participant x condition x electrode region (no trials) |
+| joc.346 (2024) | E6-aggregated | one row per participant with counts of utilitarian responses and process-dissociation U / D scores |
+| joc.347 (2024) | E9-not-categorical | item-pair level: body-map distances related to distributional semantic distances (continuous) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
