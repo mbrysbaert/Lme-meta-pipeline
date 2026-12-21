@@ -105,6 +105,10 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.326 (2024) | E6-aggregated | ERP amplitudes averaged per participant x condition x electrode region (no trials) |
 | joc.346 (2024) | E6-aggregated | one row per participant with counts of utilitarian responses and process-dissociation U / D scores |
 | joc.347 (2024) | E9-not-categorical | item-pair level: body-map distances related to distributional semantic distances (continuous) |
+| joc.338 (2024) | E6-aggregated | one row per participant with hit / false-alarm counts and condition accuracies / RTs |
+| joc.349 (2024) | E6-aggregated | Exp1/2_serial.csv: proportions correct per participant x list type x serial position (no trials) |
+| joc.369 (2024) | E6-aggregated | OSF.zip Analysis/: per-participant condition means and model parameter estimates |
+| joc.373 (2024) | E9-analysis | trial-level data, but the focal claims compare learning-curve models (power vs exponential, BIC) fitted per participant |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -892,3 +896,6 @@ usage; each check-in schedules the next 480 minutes later.
   F = 9.68 and 8.96, all p < .01): match; accuracy 6e-4 / 8e-5 and 2e-4 / 2e-4.
   Exp 2 failed: no probeTrial column (no probe trials) and an extra SOA factor
   (0 / 150 ms) as in the authors' E2.R; fixed, rerun.
+
+- joc.390 (2024): trial-level binding task (E1-E3 raw files, probe_type,
+  binding_type, cultural group): spec next check-in.
