@@ -884,3 +884,11 @@ usage; each check-in schedules the next 480 minutes later.
 - joc.393 (2024): per-participant wide files (26 items with time and rating
   columns, condition between participants): reshape candidate for an
   item-level ordinal analysis of the framing effect; to do.
+
+## Check-in 21 Dec, 09:09
+
+- joc.402 Exp 1: Congruency RT p = 7e-6 / 9e-6, Congruency x Visibility
+  6e-5 / 7e-6 (paper fast half F = 21.73 and F(3,30) = 7.96, slow half
+  F = 9.68 and 8.96, all p < .01): match; accuracy 6e-4 / 8e-5 and 2e-4 / 2e-4.
+  Exp 2 failed: no probeTrial column (no probe trials) and an extra SOA factor
+  (0 / 150 ms) as in the authors' E2.R; fixed, rerun.

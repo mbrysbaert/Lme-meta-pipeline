@@ -1,6 +1,6 @@
 # Liminal prime paradigm: masked arrow prime (congruent or incongruent with the target),
 # trial-wise prime visibility rating 0-3 (PAS-like). Experiment 2. Main session, prime-present,
-# non-probe trials with a different prime and target identity, as in the authors' script.
+# trials with a different prime and target identity; Experiment 2 adds a prime-target SOA of 0 or 150 ms (no probe trials), as in the authors' script.
 id: joc402_e2_acc
 paper:
   doi: 10.5334/joc.402
@@ -11,7 +11,7 @@ data:
   file: data/joc402_Data.zip
   url: https://ndownloader.figshare.com/files/46790332
   reader: {type: zip, member: '(^|/)E2[.]csv$', member_type: csv}
-  filter: "session == 'main' & primePresent == 'present' & probeTrial == 'False' & identity == 'different' & congruency %in% c('cong', 'incong')"
+  filter: "session == 'main' & primePresent == 'present' & identity == 'different' & congruency %in% c('cong', 'incong')"
 columns:
   participant: Subject
   dv: targetResp.corr
@@ -20,6 +20,7 @@ factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5); Visibility contr.sum (4 levels)
   - {name: Congruency, column: congruency, levels: [incong, cong]}
   - {name: Visibility, column: primeVisibility, levels: ['0', '1', '2', '3']}
+  - {name: SOA, column: SOA, levels: ['0', '150']}
 covariates: []
 focal:
   - {term: Congruency, type: main, predicted: "response priming: less accurate on incongruent trials", family: masked response priming}
