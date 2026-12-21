@@ -94,6 +94,14 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.328 (2024) | E9-not-categorical | word-level database regressions (image-based frequency predicting concreteness / imageability ratings, sighted vs blind) |
 | joc.370 (2024) | E6-aggregated | York University Dataverse (doi:10.5683/SP3/ZK7F38): one row per child with task scores (n-back proportions, spans, efficiency) |
 | joc.398 (2024) | E5-not-shared | the stated OSF project (10.17605/OSF.IO/8GDM6) returns "Not found" from the OSF API (20 Dec): not public |
+| joc.345 (2024) | E6-aggregated | one row per participant with session scores (beauty, fatigue, symmetry per day and condition) |
+| joc.372 (2024) | E6-aggregated | subjectsFinal.csv: one row per participant with condition means |
+| joc.367 (2024) | E6-aggregated | one row per participant with accuracy / RT scores; focal analysis is a multinomial processing tree model |
+| joc.361 (2024) | E6-aggregated | Stroop.sav: one row per participant with condition RT / error summaries |
+| joc.387 (2024) | E6-aggregated | per-participant capacity estimates (k) and proportions; focal claims are model comparisons |
+| joc.337 (2024) | E9-analysis | focal claim is the test-retest reliability of participants' mean RTs (individual differences), not an experimental effect |
+| joc.384 (2024) | E9-not-categorical | concept norming database; analyses relate similarity and context diversity across items |
+| joc.391 (2024) | E9-analysis | vocabulary test development (item analysis, reliability, validity); no categorical experimental effect |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -869,3 +877,7 @@ usage; each check-in schedules the next 480 minutes later.
   three-way .55 / .43. n = 194 (paper 185 after its exclusions).
 - joc.402: all 4 failed: the zip member pattern '^E1[.]csv$' is matched
   against the extracted file's full path; now '(^|/)E1[.]csv$'. Rerun.
+
+- joc.393 (2024): per-participant wide files (26 items with time and rating
+  columns, condition between participants): reshape candidate for an
+  item-level ordinal analysis of the framing effect; to do.
