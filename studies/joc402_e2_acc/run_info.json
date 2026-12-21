@@ -1,9 +1,9 @@
 {
   "id": "joc402_e2_acc",
-  "cache_key": "82946d7b6ade87c8635f5a5baa3fe33c725864afb18ee27399010b812068da6f",
+  "cache_key": "db59f9fc3cd0062c07ff5dc7c36ef9638c6abd8de6cc413ab92febc597fed094",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-21 00:35",
+  "date": "2026-12-21 08:18",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,10 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "14a55fddacb0d9434c86e7a768756c0b904c4c0caefaeca1ac9310f0d42df2f8",
-  "status": "error",
-  "error": "object 'probeTrial' not found [stage: start; in: with < with.default < eval < eval < eval < eval < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 45043,
-    "columns": ["session", "SOA", "primePresent", "congruency", "identity", "targetResp.corr", "resprt", "primeVisibility", "trialNumber", "Subject", "Group", "Age", "Gender", ".source"]
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 26222,
+    "participants_in": 47,
+    "rows_out": 26222,
+    "participants_out": 47
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Visibility * SOA + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Congruency * Visibility * SOA + (1 + re_Congruency_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "Visibility", "SOA"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
 }
