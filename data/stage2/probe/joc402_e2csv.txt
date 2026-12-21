@@ -1,0 +1,42 @@
+Zip with 2 members
+
+==== E2.csv
+Encoding: UTF-8 
+First lines (raw):
+"session","SOA","primePresent","congruency","identity","targetResp.corr","resprt","primeVisibility","trialNumber","Subject","Group","Age","Gender"
+"practice1","0","present","incong","different",1,781.468999979552,"",0,"1","1",22,"F"
+"practice1","0","present","incong","different",1,562.240900006145,"",0,"1","1",22,"F"
+"practice1","0","present","cong","different",1,745.678100036457,"",0,"1","1",22,"F"
+"practice1","0","present","cong","different",1,514.125499990769,"",0,"1","1",22,"F"
+"practice1","0","present","incong","different",1,515.879300015513,"",0,"1","1",22,"F"
+
+Header on line 1 ; separator comma 
+20000 rows x 13 columns
+  session                        character       4 distinct: practice1, practice2, practice3, main
+  SOA                            integer         2 distinct: 0, 150
+  primePresent                   character       2 distinct: present, absent
+  congruency                     character       3 distinct: incong, cong, null
+  identity                       character       2 distinct: different, same
+  targetResp.corr                integer         2 distinct: 1, 0
+  resprt                         numeric     19982 distinct: 781.468999979552, 562.240900006145, 745.678100036457, 514.125499990769, 515.8793
+  primeVisibility                integer         4 distinct: 0, 3, 1, 2
+  trialNumber                    integer       961 distinct: 0, 1, 3, 4, 6, 7
+  Subject                        integer        22 distinct: 1, 2, 3, 4, 5, 6
+  Group                          integer         8 distinct: 1, 2, 3, 4, 5, 6
+  Age                            integer         8 distinct: 22, 23, 26, 30, 29, 24
+  Gender                         character       3 distinct: F, M, M/F
+First rows:
+    session SOA primePresent congruency  identity targetResp.corr   resprt
+1 practice1   0      present     incong different               1 781.4690
+2 practice1   0      present     incong different               1 562.2409
+3 practice1   0      present       cong different               1 745.6781
+4 practice1   0      present       cong different               1 514.1255
+5 practice1   0      present     incong different               1 515.8793
+6 practice1   0      present     incong different               1 565.7473
+  primeVisibility trialNumber Subject Group Age Gender
+1              NA           0       1     1  22      F
+2              NA           0       1     1  22      F
+3              NA           0       1     1  22      F
+4              NA           0       1     1  22      F
+5              NA           0       1     1  22      F
+6              NA           0       1     1  22      F
