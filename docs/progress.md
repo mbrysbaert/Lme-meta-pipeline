@@ -109,6 +109,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.349 (2024) | E6-aggregated | Exp1/2_serial.csv: proportions correct per participant x list type x serial position (no trials) |
 | joc.369 (2024) | E6-aggregated | OSF.zip Analysis/: per-participant condition means and model parameter estimates |
 | joc.373 (2024) | E9-analysis | trial-level data, but the focal claims compare learning-curve models (power vs exponential, BIC) fitted per participant |
+| joc.341 (2024) | E6-aggregated | shared EEG and behavioural files are participant x condition means (MNE analysis means) |
+| joc.390 (2024) | E9-analysis | focal claims concern hierarchical Bayesian MPT parameters (binding vs item memory), estimated from the three-alternative choices |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -907,3 +909,9 @@ usage; each check-in schedules the next 480 minutes later.
   The paper reports priming modulated by visibility in Exp 2 as in Exp 1
   (exact Exp 2 statistics not copied into the spec): match in direction and
   significance.
+
+- joc.368 (2024): 2 specs (DataDCR.rda; new pairs only). Exp 1: WM load
+  2/4 x LTM load 0/2 interaction; Exp 2: LTM load at WM load 4.
+- Next: joc.335 (38 per-participant files, grammaticality decision with
+  transposed words), joc.329 (Data_OSF.xlsx + key), joc.325 (273 PsychoPy
+  files), 359, 342, 351, 364, 382, 388, 393, 344, 380.

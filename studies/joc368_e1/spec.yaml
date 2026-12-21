@@ -1,0 +1,32 @@
+# Cued recall of word pairs held in working memory (WM load) alongside pairs known from long-term
+# memory (LTM load); Experiment 1. New (WM) pairs only, as in the focal comparisons.
+id: joc368_e1
+paper:
+  doi: 10.5334/joc.368
+  journal: Journal of Cognition
+  title: "When Load is Low, Working Memory is Shielded From Long-Term Memory's Influence"
+experiment: 1
+data:
+  file: data/DataDCR_e1.rda
+  url: https://osf.io/download/65112b4fcf3dc9505aad1665/
+  reader: {type: rdata}
+  filter: "pairtype == 'newpair' & WMload %in% c('2', '4') & LTMload %in% c('0', '2')"
+columns:
+  participant: ID
+  item: cueWord
+  dv: ACC
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: WMload, column: WMload, levels: ['4', '2']}
+  - {name: LTMload, column: LTMload, levels: ['2', '0']}
+covariates: []
+focal:
+  - {term: 'WMload:LTMload', type: interaction, predicted: "LTM load impairs recall of new pairs at low WM load (2 pairs) but not at higher WM load (4 pairs)", family: working memory - long-term memory interplay}
+exclusions: {standard: true}
+reported:
+  model: Bayesian GLMM (brms) on recall accuracy
+  statistic: "LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75"
+  p: null
+  n: null
+notes: "Data from the authors' DataDCR.rda (one row per tested pair). Pairwise Bayes factors in the paper; here the interaction / main effect in a glmer and a Gaussian model."
