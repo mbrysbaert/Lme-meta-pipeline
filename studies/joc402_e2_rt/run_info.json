@@ -1,9 +1,9 @@
 {
   "id": "joc402_e2_rt",
-  "cache_key": "ef002075d9a212b2de4e67d3c455367e092f00eac1a14739978d64f5d9dc8bd2",
+  "cache_key": "90bb427f5c93e2ff75e57793107576cedbfbb75d72c79e7c38aa042ce9b907c1",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-20 16:13",
+  "date": "2026-12-21 00:35",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -12,6 +12,9 @@
   },
   "data_sha256": "14a55fddacb0d9434c86e7a768756c0b904c4c0caefaeca1ac9310f0d42df2f8",
   "status": "error",
-  "error": "no zip member matches ^E2[.]csv$ [stage: start; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < read_study_data < stop < .handleSimpleError < h]",
-  "diagnostics": []
+  "error": "object 'probeTrial' not found [stage: start; in: with < with.default < eval < eval < eval < eval < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 45043,
+    "columns": ["session", "SOA", "primePresent", "congruency", "identity", "targetResp.corr", "resprt", "primeVisibility", "trialNumber", "Subject", "Group", "Age", "Gender", ".source"]
+  }
 }
