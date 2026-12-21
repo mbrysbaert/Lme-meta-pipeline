@@ -899,3 +899,11 @@ usage; each check-in schedules the next 480 minutes later.
 
 - joc.390 (2024): trial-level binding task (E1-E3 raw files, probe_type,
   binding_type, cultural group): spec next check-in.
+
+## Check-in 21 Dec, 17:13
+
+- joc.402 Exp 2 (SOA factor, no probe trials): Congruency RT p = 1e-4 / 2e-6,
+  Congruency x Visibility 4e-6 / 6e-5; accuracy 2e-4 / 7e-6 and 1e-10 / 8e-10.
+  The paper reports priming modulated by visibility in Exp 2 as in Exp 1
+  (exact Exp 2 statistics not copied into the spec): match in direction and
+  significance.
