@@ -861,3 +861,11 @@ usage; each check-in schedules the next 480 minutes later.
   download endpoint next.
 - joc.380: OSF mr85k holds MATLAB .mat files (per participant): needs a .mat
   reader (R.matlab) in the runner and the probe; to do.
+
+## Check-in 21 Dec, 01:07
+
+- joc.375 Exp 2: Distractor p = 2e-8 / 1e-6 (paper F(1,183) = 35.95),
+  Distractor x Instruction 3e-4 / 4e-4 (F = 11.75, p = .001): match;
+  three-way .55 / .43. n = 194 (paper 185 after its exclusions).
+- joc.402: all 4 failed: the zip member pattern '^E1[.]csv$' is matched
+  against the extracted file's full path; now '(^|/)E1[.]csv$'. Rerun.

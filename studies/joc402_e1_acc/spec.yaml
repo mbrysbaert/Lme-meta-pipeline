@@ -10,7 +10,7 @@ experiment: 1
 data:
   file: data/joc402_Data.zip
   url: https://ndownloader.figshare.com/files/46790332
-  reader: {type: zip, member: '^E1[.]csv$', member_type: csv}
+  reader: {type: zip, member: '(^|/)E1[.]csv$', member_type: csv}
   filter: "session == 'main' & primePresent == 'present' & probeTrial == 'False' & identity == 'different' & congruency %in% c('cong', 'incong')"
 columns:
   participant: Subject
