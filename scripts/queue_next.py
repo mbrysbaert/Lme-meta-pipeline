@@ -6,7 +6,7 @@ Usage: python scripts/queue_next.py --list            papers still to do (JoC, b
 The data tables themselves are already described in data/stage2/inventory/<paper>.md."""
 import csv, glob, os, re, sys
 a = [x for x in sys.argv[1:] if not x.startswith("--")]
-done = {re.match(r"joc(\d+)_", os.path.basename(d)).group(1) for d in glob.glob("studies/joc*_*")}
+done = {"408"} | {re.match(r"joc(\d+)_", os.path.basename(d)).group(1) for d in glob.glob("studies/joc*_*")}
 prog = open("docs/progress.md", encoding="utf-8").read()
 for l in prog.splitlines():
     c = [x.strip() for x in l.split("|")]
@@ -17,7 +17,7 @@ for r in csv.DictReader(open("data/stage1/screen.csv", encoding="utf-8")):
     m = re.match(r"10\.5334/joc\.(\d+)$", r["doi"])
     if m and not r["exclusion"].strip() and m.group(1) not in done:
         todo.append((r["date"][:4], int(m.group(1)), r["title"], r["to_check"]))
-todo.sort()
+todo.sort(key=lambda x: (x[0] < "2024", x[0], x[1]))   # author, 22 Dec: 2024, 2026, then the leftovers of 2018-2023
 if "--list" in sys.argv:
     for y, n, t, c in todo:
         inv = f"data/stage2/inventory/10_5334_joc_{n}.md"

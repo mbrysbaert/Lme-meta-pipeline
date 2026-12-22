@@ -201,5 +201,5 @@ These choices were settled on 13 December 2026.
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 22 Dec 2026 | The authors' participant sample is analysed as a second, separately labelled analysis (`sample: authors`) where many participants were dropped and the selection can be rebuilt; first case joc.351 Exp 1 (73 of 186). Which of the two enters the meta-analysis is open | the key interaction depends on the selection; dropping poor online data is reasonable, selecting until significance is not, so both are reported |
+| 22 Dec 2026 | The authors' participant sample is analysed as a second, separately labelled analysis (`sample: authors`) where many participants were dropped and the selection can be rebuilt; threshold: more than 20% dropped; first case joc.351 Exp 1 (73 of 186). All participants are the primary sample, the authors' sample a sensitivity analysis | the key interaction depends on the selection; dropping poor online data is reasonable, selecting until significance is not, so both are reported |
 | 22 Dec 2026 | Dry run (coding without fitting) before the results are used; no change to the analysis itself | data and coding errors are found within the check-in |

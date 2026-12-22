@@ -1,8 +1,11 @@
 # Handover: lme-meta-pipeline (state 22 Dec 2026)
 
-Paste this whole text into a new session, or tell the new session to read
-`docs/handover.md` in the repository first. The repository is the memory;
-this file says where everything is and which rules hold.
+To start a new session, paste only this:
+
+> Work on github.com/mbrysbaert/lme-meta-pipeline (push access). Clone it, follow CLAUDE.md, continue.
+
+CLAUDE.md is the start page and `scripts/status.py` gives the live state. This file is the reference:
+read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.md`.
 
 ## 1. Project and people
 
@@ -18,10 +21,8 @@ this file says where everything is and which rules hold.
   journal rather than a precision stopping rule).
 - Repository: github.com/mbrysbaert/lme-meta-pipeline, branch main. Clone to
   /home/claude/lme-meta-pipeline (`gh` is authenticated in the workspace).
-  Read, in this order: `docs/handover.md` (this file), `docs/progress.md`
-  (log; Status section at the top, exclusion table, then dated check-ins),
-  `docs/protocol.md` (analysis rules), `docs/discussion_notes.md` (points
-  for the final discussion with the author).
+  Reference: `docs/progress.md` (log, exclusion table), `docs/protocol.md` (analysis
+  rules), `docs/discussion_notes.md` (points for the final discussion).
 
 ## 2. Hard rules (from the author)
 
@@ -63,9 +64,10 @@ this file says where everything is and which rules hold.
   authors dropped so many participants that the result may depend on it, and
   their selection can be rebuilt from the shared files, run BOTH: the standard
   spec and `<id>_authors` (`sample: authors`, `variant_of: <id>`), and note the
-  discrepancy. Working threshold (Claude's proposal): more than 20% dropped.
-  meta_table_studies.csv has a `sample` column (standard / authors): never pool
-  both. Which one enters the meta-analysis is NOT decided. Where possible also
+  discrepancy. Threshold: more than 20% dropped. Decided (author, 22 Dec):
+  everybody is the primary sample and enters the meta-analysis; the authors'
+  sample is a sensitivity analysis. meta_table_studies.csv has a `sample` column
+  (standard / authors): pool only "standard". Where possible also
   compare the quality of kept and dropped participants on indicators that do
   not use the contested effect (example: scripts/adhoc/joc351_quality.R).
 - Coding +-0.5 with the level predicted to score higher LAST; contr.sum for
@@ -95,7 +97,11 @@ this file says where everything is and which rules hold.
   following the OSF Secondary Data Preregistration template exists as a
   Claude doc (id 04f06a48-2954-4ecb-a905-d6b28055819c, node b81cbe3f-d97e,
   https://claude.ai/artifact/1cNiZ1Kig6JLA27JhgJecb). Part 7 is the decision
-  log: add a row for every protocol change. It will be submitted on OSF after
+  log: add a row for every protocol change. Do it WITHOUT
+  reading the doc or its guides (about 40,000 tokens): one Claude_Docs `update` on
+  node b81cbe3f-d97e, engine prose, container project 04f06a48-..., op `insert`, side
+  after, target block mnz8w57b8c3.12548 (header row), source as `blocks`: one
+  `row` with three `cell`s (date | decision | reason), each a paragraph with a text. It will be submitted on OSF after
   JoC is complete. It states the roles (author policies, Claude per-paper
   decisions, GitHub Actions analyses) and that verification is by open data,
   not by human recoding.
@@ -148,32 +154,11 @@ this file says where everything is and which rules hold.
 - Workspace R (Claude Science plugin, `submit` tool) is handy to parse-check
   R and to test prepare.R on mock data; it cannot reach OSF.
 
-## 5. State on 22 Dec 2026
+## 5. State
 
-- 370 specs from 102 papers (one of them a second analysis, joc351_e1_authors); 96 papers in the exclusion table.
-- Work list: `python3 scripts/queue_next.py --list` (papers without specs or
-  exclusion). On 22 Dec it shows 74: 29 of 2018-2023 (deferred or never logged,
-  e.g. joc.59, 62, 73, 85, 86, 89), 3 of 2024, 41 of 2026, and joc.408 (listed by
-  mistake: it is excluded per experiment). JoC 2025 is complete.
-- JoC 2018-2023: mostly done; see the work list for what was deferred. Open 2023 items: joc.256 H1a/b (liking
-  ratings pre/post by go / no-go / untrained food; match pre-training images
-  to post-training trial codes), joc.317 (12 Gorilla files), joc.215
-  (PsychArchives Level 0, direct link), joc.259 (low priority,
-  trial-by-trial re-operationalisation).
-- JoC 2024 nearly done. Specs written: 386, 397, 350, 353, 357, 360, 332,
-  401, 395, 375, 402, 368, 329, 342, 335, 351, 359, 382, 388, 393. Excluded:
-  see the table. Still open: 325 (one PsychoPy csv per participant), 344
-  (ResearchBox 1539: public files, find a download endpoint), 380 (.mat
-  files: needs an R.matlab reader).
-- JoC 2025: complete. JoC 2026: not started (41 papers).
-- Last checks: progress.md, section "Check-in 22 Dec, 10:10". All results of that batch are
-  checked. Next: batch joc.325, 380, 471, 472, 474, 475, 478, 481, 483, 484
-  (authors' scripts queued in probes/queue.tsv where shared).
-- Session switch on 22 Dec, 09:45; the new session took over at 09:48 and
-  schedules its own check-ins every 8 hours.
-- Interim numbers (18 Dec, 78 articles): docs/discussion_notes.md and
-  results/interim_summary_r.csv style tables (median |r| main C3 .10, C4 .35;
-  interactions C3 .046, C4 .15).
+Not kept here: `python3 scripts/status.py` reads it from the repository, docs/state.yaml
+(batch, order, notes on open papers, open questions) and GitHub. Interim numbers (18 Dec,
+78 articles): docs/discussion_notes.md (median |r| main C3 .10, C4 .35; interactions .046, .15).
 
 ## 6. Working method: specification for 8-hour check-ins (22 Dec 2026)
 
@@ -194,13 +179,13 @@ Three batches overlap at every check-in N:
 
 Steps:
 
-1. `git pull`; `python3 scripts/check_results.py --since <last check-in>`:
-   failures, then one line per effect against the paper. Log match / mismatch /
+1. `python3 scripts/status.py`, then the check_results.py line it prints: one
+   line per effect against the paper. Log match / mismatch /
    partial in progress.md; repair failures.
 2. Write the specs of batch N: 8-10 papers. Read `scripts/brief.py joc.N`, then
    only the sections needed (`--sec "Results|Procedure" 2500`), then the probe
-   outputs that are already there.
-3. Validate the YAML, commit, push. This starts the dry run and the full
+   outputs that are already there. Write the specs with `scripts/specgen.py`.
+3. `scripts/close.sh "message"` (validates, commits, pushes). This starts the dry run and the full
    analysis together. Use the waiting time for steps 5 and 6.
 4. Read results/dryrun.md (2-3 minutes later). For every spec: no error; n close
    to the paper's; no empty cells; plausible units; CELL MEANS EQUAL TO THE
@@ -212,16 +197,20 @@ Steps:
    those papers only as far as needed to add data files that need a probe
    (value labels, zip members, `count:`). Commit and push: the probes run at once.
 6. Log exclusions in the table, decisions in progress.md, protocol changes also
-   in protocol.md and in the registration's decision log. Update section 5.
-7. Schedule the next check-in (480 minutes), report briefly to the author.
+   in protocol.md and in the registration's decision log (recipe in section 3).
+7. docs/state.yaml: `batch` = the papers of N+1, notes on papers left open, questions
+   for the author. `scripts/close.sh "message" --model "<yours>" --checkin`, schedule
+   the next check-in (480 minutes), report briefly to the author.
 
 Token rules (reading is the main cost, not writing):
 - Never print a whole inventory, probe or paper: use brief.py, grep, `head -c`.
 - Several papers per command; no waiting loops that print.
 - Set up nothing locally that the dry run does. Mock data only for a long
   prepare.R.
-- A long chat re-reads its own history at every check-in. Start a new session
-  when a chat has had about 3-4 check-ins (handover first, as now).
+- A long chat re-reads its own history at every check-in; a new chat costs one short
+  page and one command. Start one after 3-4 check-ins (checkins_in_this_chat = 0).
+  Helper scripts, decisions and half-finished papers go into the repository before a
+  reply ends.
 - Claude cannot see the author's weekly allowance. The author gives the signal;
   the dial is the batch size (6 papers when tight, 12 when there is room), not
   the check-in rhythm, because GitHub then stays occupied.

@@ -1054,3 +1054,11 @@ Other results of the batch:
 Work list (scripts/queue_next.py --list): JoC 2025 is complete, but 29 papers of
 2018-2023 have neither specs nor an entry in the exclusion table (deferred, or never logged).
 
+## 22 Dec, 11:00: author's decisions, cheaper handovers
+
+Author agreed to all proposals: (1) everybody is the primary sample, the authors' sample a
+sensitivity analysis (joc.351 Exp 1 and later cases); (2) both analyses when the authors dropped
+more than 20% and their selection can be rebuilt; (3) the 29 leftovers of 2018-2023 after 2026;
+(4) batches of 8-10 papers, 8-hour rhythm, a new chat after 3-4 check-ins.
+New sessions made cheap: CLAUDE.md (start page), scripts/status.py (live state), docs/state.yaml,
+scripts/close.sh, scripts/specgen.py; the state section left handover.md.
