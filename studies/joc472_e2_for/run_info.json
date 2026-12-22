@@ -1,0 +1,36 @@
+{
+  "id": "joc472_e2_for",
+  "cache_key": "bba893f3b341d093ca22db4d6189950b17008507fa5b2cbf563c7d7208432fe6",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 17:24",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0c34ac34b492f3c937b32446b9d1caeb3e22090c6b46093980083a7f5579ce68",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2606,
+    "participants_in": 134,
+    "rows_out": 2606,
+    "participants_out": 134
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Language * Dilemma + (1 + re_Dilemma_1 | participant) + (1 + re_Language_1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_ord ~ Language * Dilemma + (1 | participant) + (1 | item)"
+    }
+  },
+  "within_participants": "Dilemma",
+  "within_items": "Language",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
