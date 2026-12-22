@@ -31,7 +31,7 @@ focal:
   - {term: 'TrialType', type: main, predicted: "slower after an invalid cue", family: Cue validity effect}
   - {term: 'CueFormat', type: main, predicted: "slower with scenes"}
   - {term: 'TrialType:CueFormat', type: interaction, predicted: "validity effect smallest for scenes"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: "see paper (attention checks, RT outliers)"
 reported:
   model: "repeated-measures ANOVA"

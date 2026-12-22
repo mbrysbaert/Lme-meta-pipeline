@@ -8,7 +8,7 @@ paper:
 experiment: '2'
 data:
   file: data/exp2.zip
-  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 2*.zip"
+  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/*2*.zip"
   reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[A-Za-z][^/]*[.]csv$'}
   derive:
     - {name: corr, expr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"}
@@ -30,7 +30,7 @@ focal:
   - {term: 'MovementGoal', type: main, predicted: "better when the movement goal is the same", family: Imitative congruency}
   - {term: 'ActionGoal:TaskGoal', type: interaction, predicted: "congruency effect smaller with a joint task goal"}
   - {term: 'ActionGoal:MovementGoal', type: interaction, predicted: "movement congruency effect only (or larger) when action goals are congruent"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: "12 of 200 participants (preregistered criteria)"
 reported:
   model: "mixed ANOVA"
