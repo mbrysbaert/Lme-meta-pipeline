@@ -10,7 +10,9 @@ data:
   file: data/DataDCR_e2.rda
   url: 'osf:spkhb:/Experiment 2/DataDCR.rda'
   reader: {type: rdata}
-  filter: "pairtype == 'newpair' & WMload == '4' & LTMload %in% c('0', '2')"
+  derive:
+    - {name: LTMpairs, expr: "as.character(as.numeric(as.character(setsize)) - as.numeric(as.character(WMload)))"}
+  filter: "pairtype == 'newpair' & as.character(WMload) == '4' & LTMpairs %in% c('0', '2')"
 columns:
   participant: ID
   item: cueWord
@@ -18,7 +20,7 @@ columns:
 dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: LTMload, column: LTMload, levels: ['2', '0']}
+  - {name: LTMload, column: LTMpairs, levels: ['2', '0']}
 covariates: []
 focal:
   - {term: LTMload, type: main, predicted: "at WM load 4, recall of new pairs is not impaired by LTM load (decision-conflict account predicts impairment)", family: working memory - long-term memory interplay}
@@ -28,4 +30,4 @@ reported:
   statistic: "LTM load at WM load 4: BF10 = 0.08 (evidence for no effect)"
   p: null
   n: null
-notes: "Data from the authors' DataDCR.rda (one row per tested pair). Pairwise Bayes factors in the paper; here the interaction / main effect in a glmer and a Gaussian model."
+notes: "In Exp 2 the LTMload column codes something else (long / short); LTM pairs = set size - WM load. Data from the authors' DataDCR.rda (one row per tested pair). Pairwise Bayes factors in the paper; here the interaction / main effect in a glmer and a Gaussian model."

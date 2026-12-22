@@ -1,0 +1,36 @@
+# Picture-word verification in Spanish: words with two meanings (homographs) or pictures with two
+# names (synonyms) - double mappings - versus matched single-mapping controls; Spanish
+# monolinguals and Spanish-English bilinguals. Experiment 1. The shared file holds correct match
+# trials only, RT outliers already removed by the authors.
+id: joc329_rt
+paper:
+  doi: 10.5334/joc.329
+  journal: Journal of Cognition
+  title: "Processing of Synonyms and Homographs in Bilingual and Monolingual Speakers"
+experiment: 1
+data:
+  file: data/Data_OSF.xlsx
+  url: https://osf.io/download/vb5a8/
+columns:
+  participant: participant
+  item: Item
+  dv: rawrt
+  accuracy: accuracy
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Mapping, column: Mapping, levels: [Single, Double]}
+  - {name: Type, column: Type, levels: [Synonym, Homograph]}
+  - {name: Group, column: Langgroup, levels: [Bilingual, Monolingual]}
+covariates: []
+focal:
+  - {term: Mapping, type: main, predicted: "slower verification for double (homograph / synonym) than single mappings", family: lexical ambiguity cost}
+  - {term: 'Mapping:Type', type: interaction, predicted: "the double-mapping cost is larger for homographs (one form, two meanings) than for synonyms"}
+  - {term: 'Mapping:Group', type: interaction, predicted: "bilinguals, used to many-to-one mappings, show a smaller cost (synonyms in particular)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: lmer on RT and Bayesian comparisons of per-participant costs
+  statistic: "homograph cost larger than synonym cost; no reliable group difference (see paper)"
+  p: null
+  n: 24
+notes: "Errors and RT outliers were removed by the authors before sharing (accuracy constant), so the chance-level exclusion is void. Experiment 2 data are not in the shared file."

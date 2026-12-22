@@ -915,3 +915,15 @@ usage; each check-in schedules the next 480 minutes later.
 - Next: joc.335 (38 per-participant files, grammaticality decision with
   transposed words), joc.329 (Data_OSF.xlsx + key), joc.325 (273 PsychoPy
   files), 359, 342, 351, 364, 382, 388, 393, 344, 380.
+
+## Check-in 22 Dec, 01:16
+
+- joc.368 Exp 1: WM load x LTM load on new pairs p = .25 / .24, against an
+  LTM effect at WM load 2 (BF10 = 1.39e5) and none at WM load 4 (BF10 = 0.75):
+  mismatch (the paper's evidence is a simple-effect contrast; our 2 x 2
+  interaction is not significant). Exp 2 failed (single DV value after the
+  filter): its LTMload column holds long / short, not 0 / 2. LTM pairs now =
+  set size - WM load; rerun. Probe now reads uncompressed .RData and latin1
+  strings.
+- joc.329 (2024): 1 spec (Exp 1 RT, Mapping single/double x Type homograph/
+  synonym x language group; errors and outliers removed by the authors).
