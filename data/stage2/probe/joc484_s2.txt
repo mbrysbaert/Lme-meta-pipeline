@@ -1,0 +1,249 @@
+==== raw text
+
+# reading abilities in LDT
+
+# participants performed a classical LDT (word vs pseudoword) and their (chronometric) performance
+# was then predicted by several (and typical) psycholinguistic measures, namely:
+
+# word length (number of characters in a word)
+# frequency (logged)
+# osc (mean cosine similarity between a given word and its 5 closest ortho neighbors)
+# snd (mean cosine similarity between a given word and its 5 closest semantic neighbors)
+# old20 (mean restricted Damerau-Levenshtein distance between a given word and its 20 closest ortho neighbors)
+
+# word vectors were obtained with a pre-trained Italian fasttext 3-6 grams model (Bojanovski et al 2016)
+
+# these measures were then put in interaction with two participant-level predictors indexing their
+# reading abilities; these two measures were obtained by performing a PCA on various measures indexing:
+
+# word and pseudowords reading times and accuracies
+# WM (digit forward, backward and re-order)
+# RAN (color and object denomination)
+
+# the two principal components index:
+# i) automatization (reading times, WM, RAN)
+# ii) reading accuracy (accuracies for words and pseudowords)
+
+# through a data-driven process we estimated a full model and then selected the best one
+# dredging all the possible models nested in it (model selection performed via AIC)
+
+# data processing, cleaning, model selection and results of the best model are presented
+
+options(scipen=999, digits=5)
+
+#
+
+load("~/Google Drive/1_PhD/1_progetti/51_dislex_LDT/reading_LDT.RData")
+
+require('GGally')
+require('ggplot2')
+ggpairs(ww[,c('wordlength','log_freq','osc','snd','OLD20')],
+        lower=list(continuous = wrap("smooth", alpha = 0.3, size=0.1, colour="black"))) + theme_bw(base_size = 15)
+
+# data
+
+setwd("/Users/danielegatti/Google Drive/1_PhD/1_progetti/51_dislex_LDT/Exp1/dati/")
+
+files <- dir()[grep(dir(),pattern="LDT")] 
+
+dat <- NULL
+
+for(i in files){
+  #print(i)
+  sdat <- read.csv(i)
+  sdat <- sdat[,c('word','key_resp_2.keys','key_resp_2.rt','Gruppo..D.o.C.','trials.thisN')]
+  sdat$file <- i
+  dat <- rbind(dat,sdat)
+}
+
+require('tidyr')
+dat <- dat %>% separate(file, c('ID_fil', 'task', 'project', 'date', 'hour'), sep = '_')
+
+# data cleaning and analysis
+data_LDT <- subset(dat, trials.thisN > -1)
+
+names(data_LDT)[names(data_LDT) == 'ID_fil'] <- 'ID'
+names(data_LDT)[names(data_LDT) == 'key_resp_2.keys'] <- 'resp'
+names(data_LDT)[names(data_LDT) == 'key_resp_2.rt'] <- 'RTs'
+names(data_LDT)[names(data_LDT) == 'Gruppo..D.o.C.'] <- 'Group'
+
+data_LDT$RTs <- data_LDT$RTs * 1000
+
+data_LDT$resp01 <- ifelse(data_LDT$resp == 'l',1,0)
+
+# take only words
+WW_data_LDT <- merge(data_LDT, ww)
+WW_data_LDT <- na.omit(WW_data_LDT)
+
+WW_data_LDT$type <- 'word'
+
+WW_data_LDT$accuracy <- ifelse(WW_data_LDT$resp01 == '1',1,0)
+
+WW_data_LDT <- WW_data_LDT[WW_data_LDT$RTs > 300 & WW_data_LDT$RTs < 3000,]
+
+WW_data_LDT$N <- 1
+
+require('plyr')
+LDT_agg <- ddply(WW_data_LDT,
+                 'ID',
+                 summarize,
+                 m_acc = mean(accuracy),
+                 m_RTs = median(RTs),
+                 num = sum(N))
+
+LDT_agg
+
+LDT_agg <- LDT_agg[LDT_agg$ID != '092',] # see below
+
+# 14 has accuracy ~ 0% (inverted response keys)
+LDT_agg$m_acc <- ifelse(LDT_agg$ID == '014', 1 - LDT_agg$m_acc, LDT_agg$m_acc)
+mean(LDT_agg$m_acc)
+range(LDT_agg$m_acc)
+sd(LDT_agg$m_acc)
+
+WW_data_LDT$accuracy <- ifelse(WW_data_LDT$ID == '014', 1 - WW_data_LDT$accuracy, WW_data_LDT$accuracy)
+
+#  RTs
+hist(WW_data_LDT$RTs)
+hist(log(WW_data_LDT$RTs))
+
+RTs_words <- WW_data_LDT[WW_data_LDT$accuracy == 1,]
+
+#####
+
+IDs <- read.csv2("/Users/danielegatti/Google Drive/1_PhD/1_progetti/51_dislex_LDT/Exp1/IDs.csv",header=T,sep=";",dec=".",fill = T)
+
+#
+hist(IDs$CATTELL)
+range(IDs$CATTELL)
+
+IDs <- subset(IDs, CATTELL > 85)
+
+#
+ID_pca <- read.csv2("/Users/danielegatti/Google Drive/1_PhD/1_progetti/51_dislex_LDT/Exp1/to_PCA.csv",header=T,sep=";",dec=",",fill = T)
+
+names(ID_pca) <- c('ID','automatization','reading_accuracy')
+
+ID <- merge(IDs,ID_pca)
+
+#
+
+ID$ID <- sub("SEM", "", ID$ID)
+
+RTs_words <- merge(RTs_words, ID)
+
+# fit full model
+require('lme4')
+require('lmerTest')
+require('car')
+
+mfull <- lmer(log(RTs) ~ (snd + log_freq + OLD20 + wordlength + osc) * (automatization + reading_accuracy) +
+              (1|ID) + (1|word), data = RTs_words, REML = F)
+
+# (parallel) dredge it
+#options(na.action = "na.fail")
+
+#####
+#require('parallel')
+#require('snow')
+
+#cores <- 10
+#clusterType <- if(length(find.package("snow", quiet = T))) "SOCK" else "PSOCK"
+#clust <- try(makeCluster(getOption("cl.cores", cores), type = clusterType))
+#myclust <- clust
+
+#clusterExport(myclust, "RTs_words", envir=environment())
+#clusterEvalQ(myclust, library(lme4))
+
+#options(na.action = "na.fail")
+#aa <- pdredge(mfull, cluster=myclust, rank = AIC, trace = T)
+
+#print(aa, warnings = NULL)
+
+#####
+
+# select among the best models the more parsimonious one (= less parameters)
+m_fin <- lmer(log(RTs) ~ log_freq + wordlength + osc + automatization + reading_accuracy +
+              automatization:wordlength + reading_accuracy:log_freq +
+              (1|ID) + (1|word), data = RTs_words)
+
+anova(m_fin)
+
+summ(m_fin)
+
+# osc effect: higher osc = faster RTs
+# automatization:wordlength = higher automatization, lower sensibility to length effects
+# reading_accuracy:log_freq = higher reading_accuracy, lower sensibility to frequency effects
+
+# plot it
+require('effects')
+
+plot(effect(mod=m_fin, term = c('osc'), residuals=F),
+     main = "",axes = list(grid = T, x = list(rotate = 0,rug = T),
+                           y = list(rotate = 0,type = "response", lim = c(6,8))),
+     lines=list(multiline=T, col = c("#2166AC")),confint=list(style="auto"),
+     partial.residuals = list(smooth = F,col = "black",cex = .2,pch = 16),
+     lattice=list(layout=c(1, 1)))
+
+plot(effect(mod=m_fin, term = c('wordlength','automatization'), residuals=F),
+     main = "",axes = list(grid = T, x = list(rotate = 0,rug = T, wordlength = list(lab = 'word length')),
+                           y = list(rotate = 0,type = "response", lim = c(6,8))),
+     lines=list(multiline=T, col = c("#2166AC", "#7EB8D7", "#E7E0DB", "#EC9374", "#B2182B")),confint=list(style="auto"),
+     partial.residuals = list(smooth = F,col = "black",cex = .2,pch = 16),
+     lattice=list(layout=c(1, 1)))
+
+plot(effect(mod=m_fin, term = c('log_freq','reading_accuracy'), residuals=F),
+     main = "",axes = list(grid = T, x = list(rotate = 0,rug = T, log_freq = list(lab = 'log(word frequency)')),
+                           y = list(rotate = 0,type = "response", lim = c(6,8))),
+     lines=list(multiline=T, col = c("#2166AC", "#7EB8D7", "#E7E0DB", "#EC9374", "#B2182B")),confint=list(style="auto"),
+     partial.residuals = list(smooth = F,col = "black",cex = .2,pch = 16),
+     lattice=list(layout=c(1, 1)))
+
+# plot it in a fancy way (1)
+LEN_seq <- seq(min(RTs_words$wordlength), max(RTs_words$wordlength), length.out = 50)
+automatization_seq <- seq(min(RTs_words$automatization), max(RTs_words$automatization), length.out = 50)
+grid <- expand.grid(wordlength = LEN_seq, automatization = automatization_seq)
+
+grid$osc <- mean(RTs_words$osc)
+grid$ID <- NA
+grid$word <- NA
+grid$log_freq <- mean(RTs_words$log_freq)
+grid$reading_accuracy <- mean(RTs_words$reading_accuracy)
+
+grid$RTs_pred <- predict(m_fin, newdata = grid, re.form = NA, type = "response")
+
+predicted <- NULL
+predicted$wordlength <- grid$wordlength
+predicted$automatization <- grid$automatization
+predicted$RTs_pred <- grid$RTs_pred
+predicted <- as.data.frame(predicted)
+
+# plot it in a fancy way (2)
+logf_seq <- seq(min(RTs_words$log_freq), max(RTs_words$log_freq), length.out = 50)
+reading_accuracy_seq <- seq(min(RTs_words$reading_accuracy), max(RTs_words$reading_accuracy), length.out = 50)
+grid <- expand.grid(log_freq = logf_seq, reading_accuracy = reading_accuracy_seq)
+
+grid$osc <- mean(RTs_words$osc)
+grid$ID <- NA
+grid$word <- NA
+grid$wordlength <- mean(RTs_words$wordlength)
+grid$automatization <- mean(RTs_words$automatization)
+
+grid$RTs_pred <- predict(m_fin, newdata = grid, re.form = NA, type = "response")
+
+predicted2 <- NULL
+predicted2$log_freq <- grid$log_freq
+predicted2$reading_accuracy <- grid$reading_accuracy
+predicted2$RTs_pred <- grid$RTs_pred
+predicted2 <- as.data.frame(predicted2)
+
+# finally plot them
+p1 <- ggplot(predicted, aes(x = wordlength, y = automatization, fill = RTs_pred)) +
+  geom_raster(interpolate = T) + labs(x = "word length",y = "automatization",fill = "predicted log(RTs)") +
+  scale_fill_distiller(palette = "RdBu", direction = -1) + theme_bw() + theme(legend.position = 'bottom')
+
+p2 <- ggplot(predicted2, aes(x = log_freq, y = reading_accuracy, fill = RTs_pred)) +
+  geom_raster(interpolate = T) + labs(x = "log(word frequency)",y = "reading accuracy",fill = "predicted log(RTs)") +
+  scale_fill_distiller(palette = "RdBu", direction = -1) + theme_bw() + theme(legend.position = 'bottom')
+
+ggarrange(p1, p2, ncol = 2, nrow = 1, common.legend = TRUE, legend="bottom")

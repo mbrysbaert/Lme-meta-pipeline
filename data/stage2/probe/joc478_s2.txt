@@ -1,0 +1,446 @@
+==== raw text
+---
+title: "Language comprehension in Background noise - Effects of Noise Type and Task Modality - Analysis Script"
+author:
+  - name: Michaela Socher
+    affiliations:
+      - ref: IBP
+  - name: Isabella Ström
+    affiliations:
+      - ref: LU
+  - name: Josefine Andin
+    affiliations:
+      - ref: LU
+  - name: Åsa Elwér
+    affiliations:
+      - ref: LU
+  - name: Åsa Wengelin
+    affiliations:
+      - ref: GU
+  - name: Elisabeth Ingo
+    corresponding: true
+    email: elisabeth.ingo@liu.se
+    affiliations:
+      - ref: LU
+affiliations:
+  - id: IBP
+    name: Fraunhofer Institut of Building Physics
+    department: Department of Acoustics
+    city: Stuttgart
+    address: Nobelstr. 12, 70569 Stuttgart 
+    country: Germany
+  - id: LU
+    name: Linköping University
+    department: Department of Behavioural Sciences and Learning
+    city: Linköping
+    address: 581 83 Linköping
+    country: Sweden
+  - id: GU
+    name: University of Gothenburg
+    department: Department of Swedish, multilingualism, language technology
+    city: Gothenburg
+    address: Renströmsgatan 6, 405 30 Gothenburg
+    country: Sweden
+ 
+abstract: |
+  In school, children often have to read or listen to spoken language while background noise is present. However, previous studies show a negative influence of background noise on reading and listening comprehension, especially in children. These background noise effects are not solely due to masking effects. Two accounts used to explain background noise effects are the interference-by-process account and the renewed view of age-related distraction. The interference-by-process assumes that the overlap of the processes needed for the background noise and the focal task are of importance, while the renewed view of age-related distraction argues, that the modality of the focal task needs to be taken into consideration. It is currently not known how background noise type and task modality interact and if these interactions or the lack thereof can be explained by the interference-by-process account, the renewed-view of age related distraction or a combination of the two. The aim of the planned study is to investigate the influence of background noise type, as well as focal task modality on the effects of background noise on language comprehension in children. In this document the planned analysis is documented. 
+keywords: 
+  - background noise
+  - language comprehension
+  - noise type
+  - modality
+  - children 
+date: last-modified
+format: pdf
+editor: visual
+---
+
+### Detailed description of data analysis
+
+In the following document, the data analysis planned for the study "Language comprehension in Background noise - Effects of Noise Type and Task Modality" is described. Currently simulated data is used. As soon as the actual data is collected the simulated data will be replaced with the collected data. In addition the document will be rewritten to past tense.
+
+1.  *Processing of the data*: The written answers for the listening and reading comprehension task are going to be scored for each child. For each correct answer the child receives 1 point. The total score for the listening and the total score for the reading comprehension test will be written into an Excel spread sheet. The Excel spread sheet will be in a wide data format with each row representing one participant. In addition to the listening and reading comprehension score in each noise condition, the age and gender of the children will be included in the Excel spread sheet. The participant will be referred to with their code. No names or any other identifying information will be included in this result file. Below here the header of the data is presented by using simulated data. The simulated data has been submitted together with the paper, so the analysis presented here can be checked.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    library(xlsx)
+    library(faux)
+    library(knitr)
+    library(kableExtra)
+
+
+    set.seed(1)
+
+    raw_data <- sim_design(
+      within = list(
+        modality = c("reading", "listening"),
+        noise = c("silence", "semantic", "nosemantic")
+      ),
+      n = 125,
+      mu = c(5, 4.6, 4.8, 5, 3.9, 4.5),
+      sd = 2,
+      r = 0.7,
+      empirical = TRUE,
+      plot = FALSE
+    )
+
+
+    raw_data$gender <- rep(c("m", "f", "d"), times = c(61,62,2))
+    raw_data$age <- round(rnorm(125, mean = 11.5, sd = 0.2),1)
+
+    write.xlsx(raw_data, "raw_data.xlsx")
+
+    head(raw_data) %>% 
+      dplyr::rename("reading\nsilence" = reading_silence,
+             "reading\nsemantic" = reading_semantic,
+             "reading\nnosemantic" = reading_nosemantic,
+             "listening\nsilence" = listening_silence,
+             "listening\nsemantic" = listening_semantic,
+             "listening\nnosemantic" = listening_nosemantic
+             ) %>% 
+      dplyr::mutate_all(kableExtra::linebreak) %>%
+          kable("latex", booktabs = T, escape = F, digits = 4) %>% 
+      column_spec(2:7, width = "1.6cm")
+    ```
+
+2.  *Loading packages needed for analysis:* To make sure the script is reusable it will be checked if the necessary packages are installed.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    ## First specify the packages of interest
+    packages = c(
+      "xlsx",
+      "tidyverse",
+      "rstatix",
+      "ggpubr",
+      "gtsummary",
+     "papaja",
+     "knitr",
+     "kableExtra",
+     "BayesFactor")
+
+    ## Now load or install&load all
+    package.check <- lapply(
+      packages,
+      FUN = function(x) {
+        if (!require(x, character.only = TRUE)) {
+          install.packages(x, dependencies = TRUE)
+          library(x, character.only = TRUE)
+        }
+      }
+    )
+    ```
+
+3.  *Loading data file*
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    #loading data
+    dat <- read.xlsx(file = "raw_data.xlsx", 1) %>% 
+      select(-NA.)
+
+    ```
+
+4.  *Checking for missing data:* Participants missing scores for one or more noise condition will be excluded from the analysis.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    dat_nonmissing <- dat[complete.cases(dat), ]
+    ```
+
+5.  *Checking for outliers*: The data will be checked for outliers. Participants receiving 0 points on the listening or reading comprehension task in silence will be excluded from the analysis. The reason for this is, that this show that these children were not able to comprehend the texts even under optimal acoustical conditions or were unable to understand the questions.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    dat_nonmissing_withoutO <- dat_nonmissing %>% 
+      filter(reading_silence > 0,
+             listening_silence > 0)
+    ```
+
+6.  *Transforming data to long format*
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    #transfer to long format
+    dat_long <- dat_nonmissing_withoutO %>%
+      pivot_longer(-c(id, gender, age),
+                   names_to = c("Modality", "Noise"), 
+                   names_sep = "_",
+                   values_to = "score")
+
+    ```
+
+7.  *Checking for normality:* The data will be checked for normality. This will be done visually. The density distribution of the data will be plotted against the distribution of perfectly normal distributed data (see @fig-3 as an example). If the data is non normally distributed it will be transformed. The transformation method will be chosen based on the type of skew (positive or negative) and the severity of the skew (moderate, great, severe). If the data is transformed a sensitivity analysis will be conducted. Meaning that the analysis will be run for both the original and the transformed data to see if the transformation led to any differences. If this is not the case, the analysis for the original data will be documented in the research paper.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+    #| label: fig-3
+    #| fig-cap: "Density distribution of the data. The red dotted line shows perfectly normal distributed data for a comparision."
+
+
+    ggdensity(dat_long, x = "score", fill = "lightgray", title = "",
+              facet.by = c("Noise","Modality")) +
+      #For the real data the limits will be set to (0,7) as 7 will be the highest possible score
+      scale_x_continuous(limits = c(0, 10)) +
+      stat_overlay_normal_density(color = "red", linetype = "dashed")+
+      theme_apa()
+      
+    ```
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+
+    #if skewness is positive and moderate run:
+    #dat_long$score = sqrt(dat_long$score)
+
+    #if skewness is positive and great run:
+    #dat_long$score = log10(dat_long$score)
+
+    #if skewness is positive and severe run:
+    #dat_long$score = 1/(dat_long$score)
+
+    #if skewness is negative and moderate run:
+    #dat_long$score = sqrt(max(dat_long$score+1) - dat_long$score)
+
+    #if skewness is negative and great run:
+    #dat_long$score = log10(max(dat_long$score+1) - dat_long$score)
+
+    #if skewness is negative and severe run:
+    #dat_long$score = 1/(max(dat_long$score+1) - dat_long$score)
+
+    ```
+
+    ``` r
+    ```
+
+8.  *Checking Sphericity:* It will be checked if sphericity is violated. If that is the case, the degrees of freedom for the ANOVA will be corrected using the Greenhouse-Geisser correction. The Mauchly's test of sphericity is included in the function anova_test() from the rstatix package [@rstatix], which will be used in Step 10 to calculate the ANOVA.
+
+9.  *Creating a plot:* To align the visual representation of the data with the data analysis, the means and SDs for the different noise conditions grouped by modality will be presented in the graph. @fig-4 shows the graph for the simulated data.
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+    #| label: fig-4
+    #| fig-cap: "Visual representation of the data. The means and standard deviation for each condition are displayed together with the individual data. The data is grouped by modality."
+
+    #Keeping the order: silence, semantic, nosemantic:
+    #Turn  column into a character vector
+    dat_long$Noise <- as.character(dat_long$Noise)
+    #Then turn it back into a factor with the levels in the correct order
+    dat_long$Noise  <- factor(dat_long$Noise, levels=unique(dat_long$Noise))
+
+
+    dat_long %>% 
+      ggplot(aes(x = Noise, y = score, colour = Modality)) +
+      geom_point(position=position_jitterdodge(jitter.width = 0.2),
+                 alpha = 0.2, stroke = 0) +
+      stat_summary(fun = mean,
+                   geom = "point",
+                   size = 2,
+                   position=position_dodge(0.8)
+      ) +
+      stat_summary(fun.data = "mean_sdl",
+                   fun.args = list(mult = 1),
+                   geom = "errorbar",
+                   size = 0.2,
+                   width = 0.5,
+                   position=position_dodge(0.8)
+      ) +
+      stat_summary(fun = mean,
+                   size = 0.5,
+                   geom="line",
+                   position=position_dodge(0.8),
+                   aes(group = Modality))+
+      #For the real data the limits will be set to (0,7) as 7 will be the highest possible score
+      scale_y_continuous(name = "Irest Score", breaks = c(0,1,2,3,4,5,6,7), limits = c(0,7)) +
+      theme_apa()
+
+    ```
+
+10. *Calculating the ANOVA:* The following effects are of interest:
+
+    1.  Main effect of noise
+
+    2.  Interaction effect of noise and modality
+
+    ```{r}
+    #| echo: true
+    #| eval: true
+    #| warning: false
+    #| label: tab-res
+    #| tbl-cap: "Result from the repeated measures anova with the factors noise and modality."
+
+    res.aov <-  anova_test(data = dat_long,
+                           dv = score,
+                           wid = id,
+                           within = c("Noise","Modality"))
+
+    get_anova_table(res.aov) %>% 
+      as_tibble() %>% 
+      select(Effect, DFn, DFd, F, p, ges) %>% 
+      mutate(p = scales::pvalue(p)) %>% 
+      rename("Generalized Eta squared" = ges) %>% 
+      kable("latex", booktabs = T, digits = 4)
+
+    ```
+
+11. *Calculating Post-hoc tests:*
+
+    1.  In case of a significant main effect of noise it will be evaluated if there was a difference between the silence and the semantic noise condition, the silence and the nosemantic noise condition, and the semantic and nosemantic noise condition. The false discovery rate method will be used to control for multiple comparison.
+
+        ```{r}
+        #| echo: true
+        #| eval: true
+        #| warning: false
+        #| label: tab-pwcnoise
+        #| tbl-cap: "Result from the post-hoc test for the factor noise. P values are adjusted using the false discovery rate method."
+
+        pwc_noise <- dat_long %>%
+          pairwise_t_test(
+            score ~ Noise, paired = TRUE,
+            p.adjust.method = "fdr"
+            )
+
+        pwc_noise %>% 
+          as_tibble() %>% 
+          select(-c(.y.,p)) %>% 
+          mutate(p.adj = scales::pvalue(p.adj)) %>% 
+          rename("Condition 1" = group1, "Condition 2" = group2,
+                 "p" = p.adj, "p signif" = p.adj.signif) %>% 
+          kable("latex", booktabs = T, digits = 4)
+
+
+        ```
+
+    2.  In case of a significant interaction effect it will be checked for which of the noise conditions the effect of noise differed depending on modality.
+
+        ```{r}
+        #| echo: true
+        #| eval: true
+        #| warning: false
+        #| label: tab-pwcinteraction
+        #| tbl-cap: "Result from the post-hoc test for the interaction effect of noise and modality."
+
+        # Effect of treatment at each time point
+        pwc_interaction <- dat_long %>%
+          group_by(Noise) %>%
+          pairwise_t_test(score ~ Modality,
+          p.adjust.method = "fdr")
+
+        pwc_interaction %>% 
+          as_tibble() %>% 
+          select(-c(.y.,p, p.signif)) %>% 
+          mutate(p.adj = scales::pvalue(p.adj)) %>% 
+          rename("Condition" = Noise, "Modality 1" = group1, "Modality 2" = group2,
+                 "p" = p.adj, "p signif" = p.adj.signif) %>% 
+          kable("latex", booktabs = T, digits = 4)
+
+
+        ```
+
+    <!-- -->
+
+    12. Calculating Bayes factors
+
+        In order to aid the interpretation of ambiguous findings Bayes factors will be calculated. The package BayesFactor [@BayesFactor] will be used.
+
+        1.  Bayes Factor for the difference between the silence and the semantic noise condition, the silence and the nosemantic noise condition, and the semantic and nosemantic noise condition
+
+            ```{r}
+            #| echo: true
+            #| eval: true
+            #| warning: false
+
+            # Creating the data files
+            dat_long_silence <- dat_long %>% 
+              filter(Noise == "silence") 
+
+            dat_long_semantic <- dat_long %>% 
+              filter(Noise == "semantic") 
+
+            dat_long_nosemantic <- dat_long %>% 
+              filter(Noise == "nosemantic") 
+
+            #calculating the Bayes Factors
+            pwc_noise_silencevssemantic.bay <- ttestBF(dat_long_silence$score,
+                                                       dat_long_semantic$score,
+                                                       paired = TRUE)
+
+            pwc_noise_silencevsnosemantic.bay <- ttestBF(dat_long_silence$score,
+                                                       dat_long_nosemantic$score,
+                                                       paired = TRUE)
+
+            pwc_noise_nosemanticvssemantic.bay <- ttestBF(dat_long_silence$score,
+                                                       dat_long_semantic$score,
+                                                       paired = TRUE)
+            ```
+
+        2.  Bayes Factor for the difference between the noise effects depending on modality
+
+            ```{r}
+            #| echo: true
+            #| eval: true
+            #| warning: false
+
+            # Creating the data files
+            dat_long_silence_listening <- dat_long %>% 
+              filter(Noise == "silence") %>% 
+              filter(Modality == "listening")
+
+            dat_long_silence_reading <- dat_long %>% 
+              filter(Noise == "silence") %>% 
+              filter(Modality == "reading")
+
+            dat_long_semantic_listening <- dat_long %>% 
+              filter(Noise == "semantic") %>% 
+              filter(Modality == "listening")
+
+            dat_long_semantic_reading <- dat_long %>% 
+              filter(Noise == "semantic") %>% 
+              filter(Modality == "reading")
+
+            dat_long_nosemantic_listening <- dat_long %>% 
+              filter(Noise == "nosemantic") %>% 
+              filter(Modality == "listening")
+
+            dat_long_nosemantic_reading <- dat_long %>% 
+              filter(Noise == "nosemantic") %>% 
+              filter(Modality == "reading")
+
+            #calculating the Bayes Factors
+            pwc_modality_silence.bay <- ttestBF(dat_long_silence_listening$score,
+                                                      dat_long_silence_reading$score,
+                                                       paired = TRUE)
+
+            pwc_modality_semantic.bay <- ttestBF(dat_long_semantic_listening$score,
+                                                      dat_long_semantic_reading$score,
+                                                       paired = TRUE)
+
+            pwc_modality_nosemantic.bay <- ttestBF(dat_long_nosemantic_listening$score,
+                                                   dat_long_nosemantic_reading$score,
+                                                       paired = TRUE)
+
+            ```

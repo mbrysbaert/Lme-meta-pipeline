@@ -1,0 +1,585 @@
+==== raw text
+#####################
+# Title: META FLE
+# Author: Z. H.
+# Date: 2025-06
+
+# clean up wd
+rm(list = ls(all.names = TRUE))
+
+# set working directory
+setwd(choose.dir())
+
+# view working directory
+getwd()
+
+# read data file
+data <- read.csv(file = file.choose())
+
+# view data
+str(data)
+
+#############################################
+# DATA PREPROCESSING
+#############################################
+
+# count participants
+length(unique(data$exp_subject_id))
+
+# remove incomplete subjects
+library(dplyr)
+
+data2 <- data %>%
+  group_by(exp_subject_id) %>%  
+  filter(any(Task_Nr == 6)) %>% 
+  ungroup()       
+
+# count participants
+length(unique(data2$exp_subject_id))
+
+# Filter out groups where any of the specified strings are present
+data3 <- data2 %>%
+  group_by(exp_subject_id) %>%
+  filter(!any(c("false1", "false2", "false3") %in% c(Adam.EN, Adam.ES, Maria.EN, Maria.ES))) %>%
+  ungroup()
+
+# count eligible participants
+length(unique(data3$exp_subject_id))
+
+# fill demographic and linguistic information 
+data4 <- data3 %>%
+  group_by(exp_subject_id) %>%
+  mutate(
+    Age = ifelse(Task_Nr == 6, Age, first(Age[Task_Nr == 6], default = NA)),
+    AOA.spanish = ifelse(Task_Nr == 6, AOA.spanish, first(AOA.spanish[Task_Nr == 6], default = NA)),
+    EN.proficiency = ifelse(Task_Nr == 6, EN.proficiency, first(EN.proficiency[Task_Nr == 6], default = NA)),
+    ES.proficiency = ifelse(Task_Nr == 6, ES.proficiency, first(ES.proficiency[Task_Nr == 6], default = NA)),
+    ES.exposure = ifelse(Task_Nr == 6, ES.exposure, first(ES.exposure[Task_Nr == 6], default = NA)),
+    Gender = ifelse(Task_Nr == 6, Gender, first(Gender[Task_Nr == 6], default = NA))
+  ) %>%
+  ungroup()
+
+# remove unnecessary rows
+data5 <- data4 %>%
+  filter(!Task_Nr %in% c(1, 2, 3, 5, 6))
+
+# remove outliers according to decision time
+outlier_ids <- data5 %>%
+  group_by(exp_subject_id) %>%
+  summarise(mean_rt = mean(initial.rt, na.rm = TRUE), .groups = 'drop') %>%
+  filter(abs(scale(mean_rt)) > 2.5) %>%
+  pull(exp_subject_id)
+
+data5_cleaned <- data5 %>%
+  filter(!exp_subject_id %in% outlier_ids)
+
+# remove outliers according to redecision time
+outlier_ids1 <- data5_cleaned %>%
+  group_by(exp_subject_id) %>%
+  summarise(mean_rt = mean(final.rt, na.rm = TRUE), .groups = 'drop') %>%
+  filter(abs(scale(mean_rt)) > 2.5) %>%
+  pull(exp_subject_id)
+
+data5_cleaned1 <- data5_cleaned %>%
+  filter(!exp_subject_id %in% outlier_ids1)
+
+# count eligible participants
+length(unique(data5_cleaned1$exp_subject_id))
+
+# check for first response
+data5_yes <- subset(data5_cleaned1, first.response == "yes")
+
+# add Language condition
+data6 <- data5_yes %>%
+  mutate(Language = substr(Block_Name, 1, 2))
+
+# add Dilemma condition
+data7 <- data6 %>%
+  mutate(Dilemma = case_when(
+    Trial_Id >= 1 & Trial_Id <= 12 ~ "personal",
+    Trial_Id >= 13 & Trial_Id <= 24 ~ "impersonal",
+    TRUE ~ NA_character_  # Assign NA for any other values, if needed
+  ))
+
+# add DR decision reversal
+data7 <- data7 %>%
+  mutate(DR = if_else(moral.decision.initial != moral.decision.final, 1, 0))
+
+# add RP, relative proficiency
+data7$RP <- data7$EN.proficiency - data7$ES.proficiency
+
+# subset data in FL condition only
+dataFL <- subset(data7, Language == "ES")
+
+###################################
+# ANALYSIS 
+###################################
+
+library(lme4)
+library(sjPlot)
+library(effects)
+
+data7$Language = as.factor(data7$Language)
+data7$DilemmaDilemma = as.factor(data7$Dilemma)
+data7$moral.decision.initial = as.factor(data7$moral.decision.initial)
+data7$moral.decision.final = as.factor(data7$moral.decision.final)
+
+dataFL$moral.decision.initial = as.factor(dataFL$moral.decision.initial)
+dataFL$moral.decision.final = as.factor(dataFL$moral.decision.final)
+
+options(scipen = 999)
+
+###############
+# Demographics
+##############
+
+demo <- subset(data3, Task_Nr == 6 & !exp_subject_id %in% outlier_ids & !exp_subject_id %in% outlier_ids1)
+
+# add Language condition
+demo <- demo %>%
+  mutate(Language = substr(Block_Name, 1, 2))
+
+# Gender
+table(demo$Gender)
+table(demo$Language)
+
+# Age
+t.test(Age ~ Language, data = demo)
+t.test(AOA.spanish ~ Language, data = demo)
+t.test(EN.proficiency ~ Language, data = demo)
+t.test(ES.proficiency ~ Language, data = demo)
+t.test(ES.exposure ~ Language, data = demo)
+
+# Means and SDs
+c(mean = mean(demo$Age, na.rm = TRUE), sd = sd(demo$Age, na.rm = TRUE))
+c(mean = mean(demo$AOA.spanish, na.rm = TRUE), sd = sd(demo$AOA.spanish, na.rm = TRUE))
+c(mean = mean(demo$EN.proficiency, na.rm = TRUE), sd = sd(demo$EN.proficiency, na.rm = TRUE))
+c(mean = mean(demo$ES.proficiency, na.rm = TRUE), sd = sd(demo$ES.proficiency, na.rm = TRUE))
+c(mean = mean(demo$ES.exposure, na.rm = TRUE), sd = sd(demo$ES.exposure, na.rm = TRUE))
+
+####################################
+# Decisions ########################
+
+# decision 
+mod1 <- glmer(moral.decision.initial ~ Language * Dilemma + (1 | exp_subject_id), 
+              family = binomial(link = "logit"), data = data7)
+
+summary(mod1)
+tab_model(mod1)
+plot(allEffects(mod1))
+
+# proficiency effect
+mod1rp <- glmer(moral.decision.initial ~ RP + (1 | exp_subject_id), 
+                family = binomial(link = "logit"), data = dataFL)
+summary(mod1rp)
+tab_model(mod1rp)
+plot(allEffects(mod1rp))
+
+########################
+# decision reversal
+mod9 <- glmer(DR ~ Language * Dilemma + (1 | exp_subject_id), 
+              family = binomial(link = "logit"), data = data7)
+
+tab_model(mod9)
+summary(mod9)
+plot(allEffects(mod9))
+
+# dr rp effect
+mod9rp <- glmer(DR ~ RP + (1 | exp_subject_id), 
+                family = binomial(link = "logit"), data = dataFL)
+
+tab_model(mod9rp)
+summary(mod9rp)
+
+####################################
+# Reaction time ####################
+
+# decision time
+mod5 <- glmer(initial.rt ~ Language * Dilemma + (1 | exp_subject_id), 
+              family = inverse.gaussian(link = "identity"), data = data7)
+
+mod5 <- glmer(initial.rt ~ Language * Dilemma + (1 | exp_subject_id), 
+              family = Gamma(link = "log"), data = data7)
+
+summary(mod5)
+tab_model(mod5)
+plot(allEffects(mod5))
+
+# dt rp effect
+mod5rp <- glmer(initial.rt ~ RP + (1 | exp_subject_id), 
+                family = Gamma(link = "log"), data = dataFL)
+
+tab_model(mod5rp)
+summary(mod5rp)
+plot(allEffects(mod5rp))
+
+#########################
+# redecision time
+mod6 <- glmer(final.rt ~ Language * Dilemma + (1 | exp_subject_id), 
+              inverse.gaussian(link = "identity"), data = data7)
+
+mod6 <- glmer(final.rt ~ Language * Dilemma + (1 | exp_subject_id), 
+              family = Gamma(link = "log"), data = data7)
+
+tab_model(mod6)
+summary(mod6)
+plot(allEffects(mod6))
+
+data7 %>%
+  group_by(Dilemma) %>%
+  summarise(
+    mean_rdt = mean(final.rt, na.rm = TRUE),
+    sd_rdt = sd(final.rt, na.rm = TRUE)
+  )
+
+data7 %>%
+  group_by(Language) %>%
+  summarise(
+    mean_rdt = mean(final.rt, na.rm = TRUE),
+    sd_rdt = sd(final.rt, na.rm = TRUE)
+  )
+
+# rdt rp effect
+mod6rp <- glmer(final.rt ~ RP + (1 | exp_subject_id), 
+                family = Gamma(link = "log"), data = dataFL)
+
+tab_model(mod6rp)
+summary(mod6rp)
+plot(allEffects(mod6rp))
+
+####################################
+# Metacognition ####################
+# FOR
+mod3 <- lmer(FOR ~ Language * Dilemma + (1 | exp_subject_id), data = data7)
+
+summary(mod3)
+tab_model(mod3)
+plot(allEffects(mod3))
+
+# for rp effect
+mod3rp <- lmer(FOR ~ RP + (1 | exp_subject_id), data = dataFL)
+
+summary(mod3rp)
+tab_model(mod3rp)
+plot(allEffects(mod3rp))
+
+# FJC ##########
+mod4 <- lmer(FJC ~ Language * Dilemma + (1 | exp_subject_id), data = data7)
+
+summary(mod4)
+tab_model(mod4)
+plot(allEffects(mod4))
+
+data7 %>%
+  group_by(Language) %>%
+  summarise(
+    mean_rdt = mean(FJC, na.rm = TRUE),
+    sd_rdt = sd(FJC, na.rm = TRUE)
+  )
+
+data7 %>%
+  group_by(Dilemma) %>%
+  summarise(
+    mean_rdt = mean(FJC, na.rm = TRUE),
+    sd_rdt = sd(FJC, na.rm = TRUE)
+  )
+# fjc rp effect
+mod4rp <- lmer(FJC ~ RP + (1 | exp_subject_id), data = dataFL)
+
+summary(mod4rp)
+tab_model(mod4rp)
+plot(allEffects(mod4rp))
+
+################################
+################################
+# correlation for and initial decision time
+cor.test(data7$initial.rt, data7$FOR, method = "spearman") # may not be suitable
+
+# GLM model
+model_forDT<- glm(initial.rt ~ FOR, family = Gamma(link = "log"), data = data7)
+tab_model(model_forDT)
+summary(model_forDT)
+plot(allEffects(model_forDT))
+
+# correlation for and redecision time
+cor.test(data7$FOR, data7$final.rt, method = "spearman") # may not be suitable
+
+# GLM model
+model_forRDT<- glm(final.rt ~ FOR, family = Gamma(link = "log"), data = data7)
+summary(model_forRDT)
+tab_model(model_forRDT)
+plot(allEffects(model_forRDT))
+
+# correlation for and decision reversal likelihood
+cor.test(data7$FOR, data7$DR, method = "pearson") # may not be correct
+
+# GLM model
+model_forDR <- glm(DR ~ FOR, family = binomial("logit"), data = data7)
+summary(model_forDR)
+tab_model(model_forDR)
+plot(allEffects(model_forDR))
+
+######################
+# plots ##############
+######################
+
+library(ggeffects)
+library(ggplot2)
+library(emmeans)
+library(scales)
+
+# decision ########
+data7 <- data7 %>%
+  mutate(
+    moral.decision.initial_numeric = ifelse(moral.decision.initial == "utilitarian", 1, 0)
+  )
+
+emm_prob <- emmeans(mod1, specs = ~ Language * Dilemma, type = "response")
+emm_prob_df <- as.data.frame(emm_prob)
+
+dodge <- position_dodge(width = 0.9)
+
+decision_plot <- ggplot(data7, aes(x = Dilemma, y = moral.decision.initial_numeric, fill = Language)) +
+  stat_summary(
+    fun = mean,
+    geom = "bar",
+    position = dodge,
+    alpha = 0.5
+  ) +
+  geom_point(
+    data = emm_prob_df,
+    aes(y = prob),
+    shape = 16,
+    size = 2.5,
+    color = "black",
+    position = dodge
+  ) +
+  geom_errorbar(
+    data = emm_prob_df,
+    aes(y = prob, ymin = asymp.LCL, ymax = asymp.UCL),
+    width = 0.1,
+    color = "black",
+    linewidth = 0.8,
+    position = dodge
+  ) +
+  labs(
+    title = "Dilemma and Language on Decision",
+    x = "Dilemma Type",
+    y = "Percentage or Probability of Utilitarian Decision"
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(values = c("EN" = "#F8766D", "ES" = "#00BFC4")) +
+  theme_bw(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    plot.subtitle = element_text(hjust = 0.5, size = 11),
+    legend.position = "top"
+  )
+
+print(decision_plot)
+
+ggsave("decision_plot.png", plot = decision_plot, width = 7,height = 5, dpi = 600)
+
+##########################
+# decision reversal ######
+emm_prob_dr <- emmeans(mod9, specs = ~ Language * Dilemma, type = "response")
+emm_prob_df_dr <- as.data.frame(emm_prob_dr)
+
+dodge <- position_dodge(width = 0.9)
+
+dr_plot <- ggplot(data7, aes(x = Dilemma, y = DR, fill = Language)) +
+  stat_summary(
+    fun = mean,
+    geom = "bar",
+    position = dodge,
+    alpha = 0.5
+  ) +
+  geom_point(
+    data = emm_prob_df_dr,
+    aes(y = prob),
+    shape = 16,
+    size = 2.5,
+    color = "black",
+    position = dodge
+  ) +
+  geom_errorbar(
+    data = emm_prob_df_dr,
+    aes(y = prob, ymin = asymp.LCL, ymax = asymp.UCL),
+    width = 0.1,
+    color = "black",
+    linewidth = 0.8,
+    position = dodge
+  ) +
+  labs(
+    title = "Dilemma and Language on Decision Reversal",
+    x = "Dilemma Type",
+    y = "Percentage or Probability of Decision Reversal"
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(values = c("EN" = "#F8766D", "ES" = "#00BFC4")) +
+  theme_bw(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    legend.position = "top"
+  )
+
+print(dr_plot)
+
+ggsave("dr_plot.png", plot = dr_plot, width = 7,height = 5, dpi = 600)
+
+################
+# decision time
+emm_rt <- emmeans(mod5, specs = ~ Language * Dilemma, type = "response")
+emm_rt_df <- as.data.frame(emm_rt)
+print(emm_rt_df)
+
+dodge <- position_dodge(width = 0.8)
+
+dt_plot <- ggplot(data7, aes(x = Dilemma, y = initial.rt, fill = Language)) +
+    geom_violin(
+    position = dodge,
+    alpha = 0.3,
+    color = NA
+  ) +
+  geom_point(
+    position = position_jitterdodge(jitter.width = 0.2, dodge.width = 0.8, seed = 1),
+    size = 1,
+    alpha = 0.3,  
+    shape = 16,
+    color = "darkgrey"
+  ) +
+  geom_point(
+    data = emm_rt_df,
+    aes(y = response, color = Language), 
+    position = dodge,
+    size = 2.5,
+    shape = 16,
+    color = "black"
+  ) +
+  geom_errorbar(
+    data = emm_rt_df,
+    aes(y = response, ymin = asymp.LCL, ymax = asymp.UCL, color = Language),
+    position = dodge,
+    width = 0.1,
+    linewidth = 0.8,
+    color = "black"
+  ) +
+  theme_classic(base_size = 14) +
+  scale_fill_manual(values = c("EN" = "#F8766D", "ES" = "#00BFC4")) +
+  
+  labs(
+    title = "Language and Dilemma on Decision Time",
+    x = "Dilemma Type",
+    y = "Decision Time (ms)"
+  ) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 16),
+    legend.position = "top"
+  ) +
+  scale_y_continuous(labels = label_comma()) +
+  coord_cartesian(ylim = c(0, 100000))
+
+print(dt_plot)
+
+ggsave("dt_plot.png", plot = dt_plot, width = 7,height = 5, dpi = 600)
+
+
+################
+# FOR
+emm_FOR <- emmeans(mod3, specs = ~ Language * Dilemma, pbkrtest.limit = 3513)
+emm_FOR_df <- as.data.frame(emm_FOR)
+
+dodge <- position_dodge(width = 0.8)
+
+for_plot <- ggplot(data7, aes(x = Dilemma, y = FOR, fill = Language)) +
+  geom_violin(position = dodge, alpha = 0.6, trim = FALSE, color = NA) +
+  
+  geom_point(
+    data = emm_FOR_df, 
+    aes(y = emmean, color = Language), 
+    shape = 16,
+    size = 2.5, 
+    position = dodge,
+    show.legend = FALSE,
+    color = "black"
+  ) +
+  
+  geom_errorbar(
+    data = emm_FOR_df, 
+    aes(y = emmean, ymin = lower.CL, ymax = upper.CL, color = Language), 
+    width = 0.1, 
+    linewidth = 0.8,
+    position = dodge,
+    show.legend = FALSE,
+    color = "black"
+  ) +
+  
+  scale_y_continuous(breaks = 1:7, limits = c(0.5, 7.5)) +
+  
+  scale_fill_manual(values = c("EN" = "#F8766D", "ES" = "#00BFC4")) +
+  
+  labs(
+    title = "FOR by Language and Dilemma",
+    x = "Dilemma Type",
+    y = "FOR Rating (Completely certain = 7)",
+    fill = "Language" # This controls the legend title
+  ) +
+  guides(color = "none") + # This ensures you don't get a second, redundant legend
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face="bold"), plot.subtitle = element_text(hjust = 0.5))
+
+print(for_plot)
+
+ggsave("for_plot.png", plot = for_plot, width = 9, height = 7, dpi = 600)
+
+##################
+# FOR and redecision time correlation
+
+forRDT_plot <- ggplot(data7, aes(x = FOR, y = final.rt)) +
+  
+  # 1. Plot the raw data as jittered points
+  # Jittering prevents overplotting on the discrete 1-7 scale
+  geom_jitter(
+    width = 0.25,      # Control amount of horizontal jitter
+    alpha = 0.2,       # Use transparency to show density
+    color = "navy",
+    shape = 16         # A solid circle
+  ) +
+  
+  # 2. Overlay the GLM's fitted line and confidence interval
+  # ggplot can directly use the glm method
+  geom_smooth(
+    method = "glm",
+    method.args = list(family = Gamma(link = "log")), # Specify the model family
+    color = "firebrick",  # A strong red for the line
+    fill = "firebrick",   # Color for the confidence ribbon
+    alpha = 0.2,          # Make the ribbon semi-transparent
+    linewidth = 1.2
+  ) +
+  
+  # 3. Customize labels and theme for a professional look
+  labs(
+    title = "Correlation between FOR and Redecision Time",
+    x = "FOR Rating (Completely certain = 7)",
+    y = "Redecision Time (ms)"
+  ) +
+  # Ensure the x-axis has ticks for each Likert scale point
+  scale_x_continuous(breaks = 1:7) +
+  theme_bw(base_size = 14) + # A clean, professional theme
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5)
+  )  +
+  coord_cartesian(ylim = c(0, 40000))
+
+# Display the final plot
+print(forRDT_plot)
+
+# Save a high-resolution version for your manuscript
+ggsave("forRDT_plot.png", plot = forRDT_plot, width = 9, height = 6, dpi = 600)

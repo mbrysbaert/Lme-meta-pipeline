@@ -1,0 +1,86 @@
+==== raw text
+################################################################################
+# This script shows the simulated data and power simulations reported in the registered report: 
+# Title: "The Impact of Foreign Language on Meta-Reasoning in Moral Decisions"
+# Date: "February 20th, 2024"
+################################################################################
+
+# Install simr and lme4 package if necessary
+# Load libraries
+library(simr)
+library(lme4)
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Set initial parameters
+n_participants <- 100 # Start withing a sample size of 100
+n_dilemma <- 12 # Number of dilemmas in the experimental condition
+desired_power <- 0.80
+
+###################################
+# Sample size according to Decision
+###################################
+
+while(TRUE) {
+  data <- expand.grid(Dilemma = factor(1:n_dilemma), Participant = factor(1:n_participants))
+  data$Language <- factor(rep(rbinom(n_participants, 1, 0.5), each = 12), levels = c(0, 1), labels = c("native", "foreign"))
+  data$Decision <- factor(sample(c("yes", "no"), size = nrow(data), replace = TRUE, prob = c(0.6058, 0.3942))) # Probabilities according to Greene et al. (2008)
+  data$FOR <- round(pmin(pmax(rnorm(nrow(data), mean = 5, sd = 1.5), 1), 7)) # Estimated mean according to Thompson et al. (2011)
+  
+  b <- c(0.6, log(1.64)) # Intercept according to Greene et al. (2008), effect size according to Stankovic et al. (2022)
+  V <- list(Participant = 0.5, Dilemma = 0.5) # Assuming medium values of ICC
+  
+  model_Decision <- makeGlmer(Decision ~ Language + (1|Participant) + (1|Dilemma), 
+                     family = binomial(link = "logit"),
+                     fixef = b,
+                     VarCorr = V,
+                     data = data)
+  
+  power_result <- powerSim(model_Decision, nsim = 1000, progress = TRUE)
+  
+  mean_power <- summary(power_result)$mean
+  
+  if (mean_power >= desired_power) {
+    break
+  } else {
+    n_participants <- n_participants + 5  # Increment n_participants by 5
+  }
+}
+
+# Output the final sample size needed to achieve the desired power level
+print(paste("Final sample size needed:", n_participants))
+
+##############################
+# Sample size according to FOR
+##############################
+
+while(TRUE) {
+  data <- expand.grid(Dilemma = factor(1:n_dilemma), Participant = factor(1:n_participants))
+  data$Language <- factor(rep(rbinom(n_participants, 1, 0.5), each = 12), levels = c(0, 1), labels = c("native", "foreign"))
+  data$Decision <- factor(sample(c("yes", "no"), size = nrow(data), replace = TRUE, prob = c(0.6058, 0.3942)))
+  data$FOR <- round(pmin(pmax(rnorm(nrow(data), mean = 5, sd = 1.5), 1), 7))
+  
+  b <- c(5, -0.4) # Intercept according to Thompson et al. (2011), assuming a medium effect size, though Geipel et al. (2015) indicated a big effect size
+  V <- list(Participant = 0.5, Dilemma = 0.5)
+  s <- 1
+  
+  model_FOR <- makeLmer(FOR ~ Language + (1|Participant) + (1|Dilemma), 
+                              fixef = b,
+                              VarCorr = V,
+                              sigma = s,
+                              data = data)
+  
+  power_result <- powerSim(model_FOR, nsim = 1000, progress = TRUE)
+  
+  mean_power <- summary(power_result)$mean
+  
+  if (mean_power >= desired_power) {
+    break
+  } else {
+    n_participants <- n_participants + 5  # Increment n_participants by 5
+  }
+}
+
+# Output the final sample size needed to achieve the desired power level
+print(paste("Final sample size needed:", n_participants))
