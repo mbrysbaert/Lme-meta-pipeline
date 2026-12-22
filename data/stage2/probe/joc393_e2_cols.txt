@@ -1,0 +1,626 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+duration,ResponseId,Teleo-1(T*/F),Teleo-1(U),Teleo-2(T/F*),Telelo-2(U),Teleo-3(T*/F),Teleo-3(U),Teleo-4(T/F*),Teleo-4(U),Teleo-5(T*/F),Teleo-5(U),Teleo-6(T/F*),Teleo-6(U),Teleo-7(T*/F),Teleo-7(U),Teleo-8(T/F*),Teleo-8(U),Teleo-9(T*/F),Teleo-9(U),Teleo-10(T/F*),Teleo-10(U),Teleo-11(T*/F),Teleo-11(U),
+718,R_YW71PmKfDC6JNdv,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Extremely Well7,Not at all1,Extremely Well7,6,Extremely Well7,Somewhat4,Extremely Well7,Not at all1,6,3,5,3,Not at
+763,R_1f1rRL3dDV8GyiE,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,6,Somewhat4,Extremely Well7,Not at all1,Extremely Well7,Somewhat4,Extremely Well7,Extremely Well7,Extremely Well7,
+925,R_3Gktfyby7ZS1vel,TRUE,Somewhat4,FALSE,5,TRUE,5,TRUE,Somewhat4,TRUE,Extremely Well7,FALSE,6,TRUE,5,FALSE,Somewhat4,TRUE,6,TRUE,5,TRUE,5,TRUE,Somewhat4,TRUE,Somewhat4,FALSE,Somewhat4,TRUE,Somewhat4,FALSE,Somewhat4,TRUE,5,FALSE,Somewhat4,TRUE,5,TRUE,5,TRUE,5,FALSE,5,TRUE,Somewhat4,FALSE,6,TRUE,5,F
+2840,R_2eaSc3VkF3o6Lh8,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,6,5,Extremely Well7,Extremely Well7,Extremely Well7,Extremely Well7,Extremely Well7,5,Extremely Well7,Extremely W
+1332,R_AB77SUvAK5RGw0x,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TRUE,5,FALSE,5,TRUE,6,FALSE,Extremely Well7,TRUE,Extremely Well7,FALSE,6,TRUE,5,FALSE,5,TRUE,5,FALSE,6,TRUE,6,FALSE,2,TRUE,Extremely Well7,FALSE,Somewhat4,FALSE,5,FALSE,Extremely Well7,TRUE,5,FAL
+
+Header on line 1 ; separator comma 
+381 rows x 255 columns
+  duration                       integer       339 distinct: 718, 763, 925, 2840, 1332, 1131
+  ResponseId                     character     381 distinct: R_YW71PmKfDC6JNdv, R_1f1rRL3dDV8GyiE, R_3Gktfyby7ZS1vel, R_2eaSc3VkF3o6Lh8, R_AB
+  Teleo-1(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Teleo-1(U)                     character       8 distinct: , Somewhat4, 3, Extremely Well7, 6, 5
+  Teleo-2(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Telelo-2(U)                    character       8 distinct: , 5, 2, 3, Extremely Well7, 6
+  Teleo-3(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Teleo-3(U)                     character       8 distinct: , 5, Extremely Well7, Somewhat4, 6, Not at all1
+  Teleo-4(T/F*)                  logical         2 distinct: TRUE, FALSE
+  Teleo-4(U)                     character       8 distinct: , Somewhat4, Extremely Well7, 5, 6, Not at all1
+  Teleo-5(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Teleo-5(U)                     character       8 distinct: , Extremely Well7, 6, Somewhat4, 5, 2
+  Teleo-6(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Teleo-6(U)                     character       8 distinct: , 6, Extremely Well7, 5, 3, Somewhat4
+  Teleo-7(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Teleo-7(U)                     character       7 distinct: , 5, Somewhat4, 6, Extremely Well7, Not at all1
+  Teleo-8(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Teleo-8(U)                     character       8 distinct: , Somewhat4, Not at all1, 3, 6, 2
+  Teleo-9(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Teleo-9(U)                     character       8 distinct: , 6, 5, Somewhat4, Extremely Well7, 2
+  Teleo-10(T/F*)                 logical         2 distinct: TRUE, FALSE
+  Teleo-10(U)                    character       8 distinct: , 5, Somewhat4, Extremely Well7, Not at all1, 6
+  Teleo-11(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-11(U)                    character       8 distinct: , 5, Not at all1, 6, Extremely Well7, 2
+  Teleo-12(T/F*)                 logical         2 distinct: TRUE, FALSE
+  Teleo-12(U)                    character       8 distinct: , Somewhat4, Not at all1, 5, 2, Extremely Well7
+  Teleo-13(T/*F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-13(U)                    character       8 distinct: , Somewhat4, 3, Not at all1, Extremely Well7, 6
+  Teleo-14(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-14(U)                    character       8 distinct: , Somewhat4, 3, Extremely Well7, 5, 6
+  Teleo-15(T*/F)                 logical         1 distinct: TRUE
+  Teleo-15(U)                    character       8 distinct: , Somewhat4, 6, Extremely Well7, 3, 5
+  Teleo-16(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-16(U)                    character       8 distinct: , Somewhat4, 5, 6, Extremely Well7, 3
+  Teleo-17(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-17(U)                    character       8 distinct: , 5, Somewhat4, 2, 6, 3
+  Teleo-18(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-18(U)                    character       8 distinct: , Somewhat4, 6, 2, Extremely Well7, 3
+  Teleo-19(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-19(U)                    character       7 distinct: , 5, 6, Somewhat4, Extremely Well7, 3
+  Teleo-20(T/F*)                 logical         2 distinct: TRUE, FALSE
+  Teleo-20(U)                    character       8 distinct: , 5, Extremely Well7, 6, 2, Somewhat4
+  Teleo-21(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-21(U)                    character       8 distinct: , 5, Somewhat4, 6, Extremely Well7, 3
+  Teleo-22(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-22(U)                    character       8 distinct: , 5, 2, Extremely Well7, 6, 3
+  Teleo-23(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-23(U)                    character       8 distinct: , Somewhat4, 2, Extremely Well7, 6, 5
+  Teleo-24(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-24(U)                    character       6 distinct: , 6, 3, Extremely Well7, 5, Somewhat4
+  Teleo-25(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-25(U)                    character       8 distinct: , 5, 2, 6, Extremely Well7, 3
+  Teleo-26(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-26(U)                    character       8 distinct: , Somewhat4, 2, 5, Extremely Well7, 6
+  Teleo-27(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-27(U)                    character       6 distinct: , 6, Extremely Well7, 5, Somewhat4, 2
+  Teleo-28(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-28(U)                    character       8 distinct: , Not at all1, 3, 6, Somewhat4, Extremely Well7
+  Teleo-29(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-29(U)                    character       8 distinct: , Not at all1, 6, 3, 5, Extremely Well7
+  Teleo-30(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-30(U)                    character       8 distinct: , 5, Somewhat4, Extremely Well7, 6, 2
+  Teleo-31(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-31(U)                    character       8 distinct: , 3, Somewhat4, 5, 6, 2
+  Teleo-32(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-32(U)                    character       8 distinct: , 5, Extremely Well7, 6, 3, Somewhat4
+  Teleo-33(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-33(U)                    character       8 distinct: , 6, 5, Extremely Well7, 3, Somewhat4
+  Teleo-34(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-34(U)                    character       8 distinct: , 5, Not at all1, 3, Extremely Well7, 6
+  Teleo-35(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-35(U)                    character       8 distinct: , 3, Not at all1, 5, Extremely Well7, 6
+  Teleo-36(T/F*)                 logical         2 distinct: TRUE, FALSE
+  Teleo-36(U)                    character       8 distinct: , Somewhat4, Extremely Well7, 2, 6, 5
+  Teleo-37(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-37(U)                    character       8 distinct: , 2, Somewhat4, Extremely Well7, 6, 3
+  Teleo-38(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-38(U)                    character       8 distinct: , 2, Somewhat4, 3, Extremely Well7, 6
+  Teleo-39(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-39(U)                    character       8 distinct: , 2, 6, Somewhat4, Extremely Well7, 3
+  Teleo-40(T/F*)                 logical         2 distinct: FALSE, TRUE
+  Teleo-40(U)                    character       8 distinct: , 5, Extremely Well7, Somewhat4, 6, 3
+  Teleo-41(T*/F)                 logical         2 distinct: TRUE, FALSE
+  Teleo-41(U)                    character       8 distinct: , Not at all1, 2, 3, Extremely Well7, 5
+  Mech-1(T*/F)                   logical         2 distinct: TRUE, FALSE
+  Mech-1(U)                      character       8 distinct: , 5, Not at all1, Somewhat4, 2, 6
+  Mech-2(T/F*)                   logical         2 distinct: FALSE, TRUE
+  Mech-2(U)                      character       8 distinct: , 5, 2, Extremely Well7, Somewhat4, Not at all1
+  Mech-3(T*/F)                   logical         2 distinct: TRUE, FALSE
+  Mech-3(U)                      character       8 distinct: , 6, 5, Extremely Well7, Somewhat4, 2
+  Mech-4(T/F*)                   logical         2 distinct: FALSE, TRUE
+  Mech-4(U)                      character       8 distinct: , Extremely Well7, 5, Not at all1, Somewhat4, 2
+  Mech-5(T*/F)                   logical         2 distinct: TRUE, FALSE
+  Mech-5(U)                      character       8 distinct: , Extremely Well7, 5, Not at all1, 6, Somewhat4
+  Mech-6(T/F*)                   logical         2 distinct: FALSE, TRUE
+  Mech-6(U)                      character       8 distinct: , 6, 2, 5, 3, Extremely Well7
+  Mech-7(T*/F)                   logical         2 distinct: TRUE, FALSE
+  Mech-7(U)                      character       8 distinct: , 5, 2, Not at all1, Extremely Well7, 3
+  Mech-8(T/F*)                   logical         2 distinct: FALSE, TRUE
+  Mech-8(U)                      character       8 distinct: , 5, Not at all1, Extremely Well7, 3, Somewhat4
+  Mech-9(T*/F)                   logical         2 distinct: TRUE, FALSE
+  Mech-9(U)                      character       8 distinct: , 5, 3, Not at all1, Extremely Well7, 6
+  Mech-10(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-10(U)                     character       8 distinct: , 6, Somewhat4, Extremely Well7, Not at all1, 2
+  Mech-11(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-11(U)                     character       8 distinct: , 6, 3, Extremely Well7, Somewhat4, Not at all1
+  Mech-12(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-12(U)                     character       8 distinct: , 2, Not at all1, Somewhat4, 3, 6
+  Mech-13(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-13(U)                     character       8 distinct: , Extremely Well7, Not at all1, 5, Somewhat4, 2
+  Mech-14(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-14(U)                     character       8 distinct: , Somewhat4, 3, Extremely Well7, Not at all1, 2
+  Mech-15(T*/F)                  logical         2 distinct: FALSE, TRUE
+  Mech-15(U)                     character       8 distinct: , 5, 2, Extremely Well7, Not at all1, 6
+  Mech-16(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-16(U)                     character       8 distinct: , Extremely Well7, 5, 6, Somewhat4, 2
+  Mech-17(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-17(U)                     character       8 distinct: , 5, Somewhat4, Extremely Well7, Not at all1, 2
+  Mech-18(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-18(U)                     character       8 distinct: , 6, Not at all1, 5, 3, 2
+  Mech-19(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-19(U)                     character       7 distinct: , Extremely Well7, 5, 3, Somewhat4, 6
+  Mech-20(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-20(U)                     character       8 distinct: , 5, Extremely Well7, 6, 3, Somewhat4
+  Mech-21(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-21(U)                     character       8 distinct: , 6, 5, Somewhat4, Extremely Well7, Not at all1
+  Mech-22(T/F*)                  logical         2 distinct: TRUE, FALSE
+  Mech-22(U)                     character       8 distinct: , 6, Somewhat4, Extremely Well7, 2, 5
+  Mech-23(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-23(U)                     character       8 distinct: , 5, 2, 6, Not at all1, Somewhat4
+  Mech-24(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-24(U)                     character       8 distinct: , 5, Extremely Well7, Somewhat4, 6, 3
+  Mech-25(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-25(U)                     character       8 distinct: , 6, 2, 5, Somewhat4, Extremely Well7
+  Mech-26(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-26(U)                     character       8 distinct: , Extremely Well7, Somewhat4, 3, 5, 6
+  Mech-27(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-27(U)                     character       7 distinct: , 6, Extremely Well7, 3, Somewhat4, 5
+  Mech-28(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-28(U)                     character       8 distinct: , 6, Somewhat4, Not at all1, 2, Extremely Well7
+  Mech-29(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-29(U)                     character       8 distinct: , 5, Somewhat4, Not at all1, Extremely Well7, 6
+  Mech-30(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-30(U)                     character       8 distinct: , 6, 2, Not at all1, 3, Extremely Well7
+  Mech-31(T*/F)                  logical         2 distinct: FALSE, TRUE
+  Mech-31(U)                     character       8 distinct: , 5, Somewhat4, 6, Not at all1, Extremely Well7
+  Mech-32(T/F*)                  logical         2 distinct: TRUE, FALSE
+  Mech-32(U)                     character       8 distinct: , 5, Somewhat4, Extremely Well7, 6, 3
+  Mech-33(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-33(U)                     character       8 distinct: , 6, 5, Somewhat4, Not at all1, Extremely Well7
+  Mech-34(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-34(U)                     character       8 distinct: , 3, Not at all1, Somewhat4, 2, 6
+  Mech-35(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-35(U)                     character       8 distinct: , Somewhat4, 2, Extremely Well7, 5, 6
+  Mech-36(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-36(U)                     character       8 distinct: , 5, Not at all1, Somewhat4, Extremely Well7, 2
+  Mech-37(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-37(U)                     character       8 distinct: , 6, 2, Not at all1, 5, Somewhat4
+  Mech-38(T/F*)                  logical         2 distinct: FALSE, TRUE
+  Mech-38(U)                     character       8 distinct: , Somewhat4, 6, Not at all1, Extremely Well7, 5
+  Mech-39(T*/F)                  logical         2 distinct: FALSE, TRUE
+  Mech-39(U)                     character       8 distinct: , Somewhat4, 3, Not at all1, 2, Extremely Well7
+  Mech-40(T/F*)                  logical         2 distinct: TRUE, FALSE
+  Mech-40(U)                     character       8 distinct: , 5, Not at all1, Extremely Well7, Somewhat4, 6
+  Mech-41(T*/F)                  logical         2 distinct: TRUE, FALSE
+  Mech-41(U)                     character       8 distinct: , Somewhat4, Not at all1, 5, 3, Extremely Well7
+  Cont-1(U)                      character       8 distinct: Extremely Well7, 6, , 2, Somewhat4, 3
+  Cont-2(U)                      character       8 distinct: Not at all1, Somewhat4, , 5, 3, Extremely Well7
+  Cont-3(U)                      character       8 distinct: Extremely Well7, , Not at all1, 3, 6, 5
+  Cont-4(U)                      character       8 distinct: 6, Not at all1, , Extremely Well7, 2, 3
+  Cont-5(U)                      character       7 distinct: Extremely Well7, , 5, 3, 6, Not at all1
+  Cont-6(U)                      character       8 distinct: Somewhat4, , Extremely Well7, 6, 3, 2
+  Cont-7(U)                      character       8 distinct: Extremely Well7, , 5, 6, 2, 3
+  Cont-8(U)                      character       8 distinct: Not at all1, Extremely Well7, , 5, 2, 3
+  Cont-9(U)                      character       8 distinct: 6, Extremely Well7, , Somewhat4, 3, Not at all1
+  Cont-10(U)                     character       8 distinct: 3, , Extremely Well7, 6, Somewhat4, 5
+  Cont-11(U)                     character       8 distinct: 5, Not at all1, , Extremely Well7, 2, 6
+  Cont-12(U)                     character       8 distinct: 3, , 5, 6, Not at all1, Extremely Well7
+  Cont-13(U)                     character       8 distinct: Not at all1, 3, , 5, Extremely Well7, 6
+  Cont-14(U)                     character       8 distinct: Extremely Well7, 5, , 3, Not at all1, Somewhat4
+  Cont-15(U)                     character       8 distinct: 3, Extremely Well7, , 5, Somewhat4, 6
+  Cont-16(U)                     character       7 distinct: Extremely Well7, , 6, 5, 2, 3
+  Cont-17(U)                     character       8 distinct: Not at all1, 5, , 6, Somewhat4, Extremely Well7
+  Cont-18(U)                     character       8 distinct: Not at all1, Somewhat4, , 6, 2, 3
+  Cont-19(U)                     character       7 distinct: 6, 5, , Somewhat4, Extremely Well7, Not at all1
+  Cont-20(U)                     character       8 distinct: 6, , Extremely Well7, 2, 5, Somewhat4
+  Cont-21(U)                     character       8 distinct: Somewhat4, , 6, Extremely Well7, 5, 2
+  Cont-22(U)                     character       8 distinct: Extremely Well7, , 6, 5, 2, Somewhat4
+  Cont-23(U)                     character       8 distinct: Not at all1, , 2, Extremely Well7, Somewhat4, 5
+  Cont-24(U)                     character       8 distinct: 6, Extremely Well7, , 5, Not at all1, Somewhat4
+  Cont-25(U)                     character       8 distinct: Somewhat4, 5, , Extremely Well7, 3, 6
+  Cont-26(U)                     character       8 distinct: 6, 3, , Extremely Well7, 5, Not at all1
+  Cont-27(U)                     character       7 distinct: 5, , Extremely Well7, Somewhat4, 6, 2
+  Cont-28(U)                     character       8 distinct: 2, , 3, Somewhat4, 5, Extremely Well7
+  Cont-29(U)                     character       8 distinct: 6, Extremely Well7, , Somewhat4, 5, Not at all1
+  Cont-30(U)                     character       8 distinct: 6, 3, , Extremely Well7, Not at all1, Somewhat4
+  Cont-31(U)                     character       8 distinct: 6, Somewhat4, , 5, Not at all1, 3
+  Cont-32(U)                     character       8 distinct: Somewhat4, Extremely Well7, , Not at all1, 5, 6
+  Cont-33(U)                     character       8 distinct: 5, 2, , Extremely Well7, 6, Somewhat4
+  Cont-34(U)                     character       8 distinct: Somewhat4, 5, , Extremely Well7, 2, 3
+  Cont-35(U)                     character       8 distinct: Somewhat4, 5, , Extremely Well7, 3, 2
+  Cont-36(U)                     character       8 distinct: 5, 2, , 6, Not at all1, Extremely Well7
+  Cont-37(U)                     character       8 distinct: Not at all1, , 3, Somewhat4, 5, 6
+  Cont-38(U)                     character       8 distinct: 2, , 3, Not at all1, 5, Somewhat4
+  Cont-39(U)                     character       8 distinct: Somewhat4, Extremely Well7, , 6, 3, 5
+  Cont-40(U)                     character       8 distinct: Somewhat4, , Extremely Well7, 6, 5, Not at all1
+  Cont-41(U)                     character       8 distinct: Extremely Well7, Not at all1, , 5, Somewhat4, 6
+  Memory-1                       character       4 distinct: Coffee Machine, Tea Kettle, Jump Rope, Carabiner
+  Memory-2                       character       4 distinct: Clothing Iron, Airplane, Notebook, Candle
+  Memory-3                       character       4 distinct: Car vent Clip Air Freshener, Holiday Lights, Rocking Horse, VHS Tape
+  Memory-4                       character       4 distinct: Aromatherapy Diffuser, Wireless Headphones, Laptop, Graphing Calculator
+  crt-soup                       character      34 distinct: 50 cents, 0.5, 50 cents , $0.50 , 0.25, $0.25 
+  crt-blood                      character      48 distinct: 200 minutes, 200, 2 minutes , 2 minutes, 2min, 2 min
+  crt-suntea                     character      53 distinct: 3 hours, 12, 5, 5th hour, 5 hours, 5h
+  bds3seq1                       character      17 distinct: 747, 474, 4321, 7 4 7, 7474, 774
+  bds3seq2                       character      19 distinct: 736, 763, 7, 3, 6, 766, 7 3 6, 734
+  bds4seq1                       character      23 distinct: 3876, 387, 3,8,7,6, 378, 3 8 7 6, 3873
+  bds4seq2                       character      28 distinct: 2893, 8765, 2839, 2983, 289, 2, 8, 9, 3
+  bds5seq1                       character      43 distinct: 31268, 38619, 31628, 473, 3, 1, 2, 6, 32168
+  bds5seq2                       character      78 distinct: 94181, 94184, 91484, 98414, 9413, 9, 4, 1, 8, 4
+  bds6seq1                       character     136 distinct: 456937, 456387, 456397, 456389, 496397, 456763
+  bds6seq2                       character     121 distinct: 812916, 812968, 821916, 812914, 81916, 28916
+  bds7seq1                       character     203 distinct: 875267, 878527, 8758267, 8758647, 858267, 875625
+  bds7seq2                       character     182 distinct: 8419494, 451984, 8415584, 8415984, 8415923, 8415184
+  bds8seq1                       character     232 distinct: 98252163, 136524, 938625, 98236192, 98282163, 9852163
+  bds8seq2                       character     181 distinct: 5387676, 676782357, 538576, 53787676, 576381291, idek
+  bds9seq1                       character     287 distinct: 9165213, 1631326, 961365253, 961365213, 961843362, 961355213
+  bds9seq2                       character     273 distinct: 14897623, 13643697, 148967, 148979634, 148976243, 674989151
+  NeedforCognition_1             integer         5 distinct: 5, 4, 2, 3, 1
+  NeedforCognition_2             integer         5 distinct: 1, 4, 2, 5, 3
+  NeedforCognition_3             integer         5 distinct: 5, 3, 2, 1, 4
+  NeedforCognition_4             integer         5 distinct: 2, 4, 3, 1, 5
+  NeedforCognition_5             integer         5 distinct: 2, 3, 4, 5, 1
+  NeedforCognition_6             integer         5 distinct: 5, 1, 2, 4, 3
+  NeedforCognition_7             integer         5 distinct: 2, 4, 3, 1, 5
+  NeedforCognition_8             integer         5 distinct: 1, 3, 5, 2, 4
+  NeedforCognition_9             integer         5 distinct: 3, 2, 5, 4, 1
+  NeedforCognition_10            integer         5 distinct: 5, 3, 2, 4, 1
+  NeedforCognition_11            integer         5 distinct: 2, 1, 4, 5, 3
+  NeedforCognition_12            integer         5 distinct: 3, 5, 4, 2, 1
+  NeedforCognition_13            integer         5 distinct: 2, 1, 4, 5, 3
+  NeedforCognition_14            integer         5 distinct: 4, 1, 3, 2, 5
+  NeedforCognition_15            integer         5 distinct: 2, 3, 4, 5, 1
+  NeedforCognition_16            integer         5 distinct: 5, 2, 3, 1, 4
+  NeedforCognition_17            integer         5 distinct: 4, 2, 3, 1, 5
+  NeedforCognition_18            integer         5 distinct: 3, 4, 2, 5, 1
+  age                            character      10 distinct: 18, , 19, 21, 23, 20
+  gender                         character       4 distinct: Female, Male, Not listed (if selected please list), Non-binary
+  gender_5_TEXT                  character       4 distinct: , Demimale, gender fluid, Genderfluid
+  race                           character      18 distinct: White, Asian, Black or African American, White,Asian, Other, White,Asian,Native 
+  race_6_TEXT                    character       9 distinct: , Hispanic, middle eastern, Latino, caribbean American, Mixed
+  ethnicity                      character       3 distinct: None of these, Yes, Prefer not to say
+  comments                       character      48 distinct: , I really struggled with those numbers especially towards the end, Some of the 
+  id                             integer       380 distinct: 39704, 39972, 39469, 39473, 39353, 39550
+  Condition                      integer         3 distinct: 3, 1, 2
+First rows:
+  duration        ResponseId Teleo-1(T*/F) Teleo-1(U) Teleo-2(T/F*) Telelo-2(U)
+1      718 R_YW71PmKfDC6JNdv            NA                       NA            
+2      763 R_1f1rRL3dDV8GyiE            NA                       NA            
+3      925 R_3Gktfyby7ZS1vel          TRUE  Somewhat4         FALSE           5
+4     2840 R_2eaSc3VkF3o6Lh8            NA                       NA            
+5     1332 R_AB77SUvAK5RGw0x            NA                       NA            
+6     1131 R_31n4s7FhxhHlZXI          TRUE          3         FALSE           2
+  Teleo-3(T*/F) Teleo-3(U) Teleo-4(T/F*)      Teleo-4(U) Teleo-5(T*/F)
+1            NA                       NA                            NA
+2            NA                       NA                            NA
+3          TRUE          5          TRUE       Somewhat4          TRUE
+4            NA                       NA                            NA
+5            NA                       NA                            NA
+6          TRUE          5         FALSE Extremely Well7          TRUE
+       Teleo-5(U) Teleo-6(T/F*) Teleo-6(U) Teleo-7(T*/F) Teleo-7(U)
+1                            NA                       NA           
+2                            NA                       NA           
+3 Extremely Well7         FALSE          6          TRUE          5
+4                            NA                       NA           
+5                            NA                       NA           
+6 Extremely Well7         FALSE          6          TRUE  Somewhat4
+  Teleo-8(T/F*)  Teleo-8(U) Teleo-9(T*/F) Teleo-9(U) Teleo-10(T/F*) Teleo-10(U)
+1            NA                        NA                        NA            
+2            NA                        NA                        NA            
+3         FALSE   Somewhat4          TRUE          6           TRUE           5
+4            NA                        NA                        NA            
+5            NA                        NA                        NA            
+6          TRUE Not at all1          TRUE          6          FALSE   Somewhat4
+  Teleo-11(T*/F) Teleo-11(U) Teleo-12(T/F*) Teleo-12(U) Teleo-13(T/*F)
+1             NA                         NA                         NA
+2             NA                         NA                         NA
+3           TRUE           5           TRUE   Somewhat4           TRUE
+4             NA                         NA                         NA
+5             NA                         NA                         NA
+6           TRUE Not at all1           TRUE Not at all1           TRUE
+  Teleo-13(U) Teleo-14(T/F*) Teleo-14(U) Teleo-15(T*/F) Teleo-15(U)
+1                         NA                         NA            
+2                         NA                         NA            
+3   Somewhat4          FALSE   Somewhat4           TRUE   Somewhat4
+4                         NA                         NA            
+5                         NA                         NA            
+6           3          FALSE           3           TRUE           6
+  Teleo-16(T/F*) Teleo-16(U) Teleo-17(T*/F) Teleo-17(U) Teleo-18(T/F*)
+1             NA                         NA                         NA
+2             NA                         NA                         NA
+3          FALSE   Somewhat4           TRUE           5          FALSE
+4             NA                         NA                         NA
+5             NA                         NA                         NA
+6          FALSE           5           TRUE   Somewhat4          FALSE
+  Teleo-18(U) Teleo-19(T*/F) Teleo-19(U) Teleo-20(T/F*)     Teleo-20(U)
+1                         NA                         NA                
+2                         NA                         NA                
+3   Somewhat4           TRUE           5           TRUE               5
+4                         NA                         NA                
+5                         NA                         NA                
+6           6           TRUE           6          FALSE Extremely Well7
+  Teleo-21(T*/F) Teleo-21(U) Teleo-22(T/F*) Teleo-22(U) Teleo-23(T*/F)
+1             NA                         NA                         NA
+2             NA                         NA                         NA
+3           TRUE           5          FALSE           5           TRUE
+4             NA                         NA                         NA
+5             NA                         NA                         NA
+6           TRUE   Somewhat4          FALSE           2           TRUE
+  Teleo-23(U) Teleo-24(T/F*) Teleo-24(U) Teleo-25(T*/F) Teleo-25(U)
+1                         NA                         NA            
+2                         NA                         NA            
+3   Somewhat4          FALSE           6           TRUE           5
+4                         NA                         NA            
+5                         NA                         NA            
+6   Somewhat4          FALSE           3           TRUE           2
+  Teleo-26(T/F*) Teleo-26(U) Teleo-27(T*/F)     Teleo-27(U) Teleo-28(T/F*)
+1             NA                         NA                             NA
+2             NA                         NA                             NA
+3          FALSE   Somewhat4           TRUE               6          FALSE
+4             NA                         NA                             NA
+5             NA                         NA                             NA
+6          FALSE           2           TRUE Extremely Well7          FALSE
+  Teleo-28(U) Teleo-29(T*/F) Teleo-29(U) Teleo-30(T/F*) Teleo-30(U)
+1                         NA                         NA            
+2                         NA                         NA            
+3 Not at all1           TRUE Not at all1          FALSE           5
+4                         NA                         NA            
+5                         NA                         NA            
+6 Not at all1           TRUE           6          FALSE   Somewhat4
+  Teleo-31(T*/F) Teleo-31(U) Teleo-32(T/F*) Teleo-32(U) Teleo-33(T*/F)
+1             NA                         NA                         NA
+2             NA                         NA                         NA
+3           TRUE           3          FALSE           5           TRUE
+4             NA                         NA                         NA
+5             NA                         NA                         NA
+6           TRUE   Somewhat4          FALSE           5           TRUE
+  Teleo-33(U) Teleo-34(T/F*) Teleo-34(U) Teleo-35(T*/F) Teleo-35(U)
+1                         NA                         NA            
+2                         NA                         NA            
+3           6          FALSE           5           TRUE           3
+4                         NA                         NA            
+5                         NA                         NA            
+6           5          FALSE Not at all1           TRUE Not at all1
+  Teleo-36(T/F*)     Teleo-36(U) Teleo-37(T*/F) Teleo-37(U) Teleo-38(T/F*)
+1             NA                             NA                         NA
+2             NA                             NA                         NA
+3           TRUE       Somewhat4           TRUE           2          FALSE
+4             NA                             NA                         NA
+5             NA                             NA                         NA
+6          FALSE Extremely Well7           TRUE           2          FALSE
+  Teleo-38(U) Teleo-39(T*/F) Teleo-39(U) Teleo-40(T/F*)     Teleo-40(U)
+1                         NA                         NA                
+2                         NA                         NA                
+3           2           TRUE           2          FALSE               5
+4                         NA                         NA                
+5                         NA                         NA                
+6   Somewhat4           TRUE           6          FALSE Extremely Well7
+  Teleo-41(T*/F) Teleo-41(U) Mech-1(T*/F) Mech-1(U) Mech-2(T/F*) Mech-2(U)
+1             NA                       NA                     NA          
+2             NA                       NA                     NA          
+3           TRUE Not at all1           NA                     NA          
+4             NA                       NA                     NA          
+5             NA                     TRUE         5        FALSE         5
+6           TRUE           2           NA                     NA          
+  Mech-3(T*/F) Mech-3(U) Mech-4(T/F*)       Mech-4(U) Mech-5(T*/F)
+1           NA                     NA                           NA
+2           NA                     NA                           NA
+3           NA                     NA                           NA
+4           NA                     NA                           NA
+5         TRUE         6        FALSE Extremely Well7         TRUE
+6           NA                     NA                           NA
+        Mech-5(U) Mech-6(T/F*) Mech-6(U) Mech-7(T*/F) Mech-7(U) Mech-8(T/F*)
+1                           NA                     NA                     NA
+2                           NA                     NA                     NA
+3                           NA                     NA                     NA
+4                           NA                     NA                     NA
+5 Extremely Well7        FALSE         6         TRUE         5        FALSE
+6                           NA                     NA                     NA
+  Mech-8(U) Mech-9(T*/F) Mech-9(U) Mech-10(T/F*) Mech-10(U) Mech-11(T*/F)
+1                     NA                      NA                       NA
+2                     NA                      NA                       NA
+3                     NA                      NA                       NA
+4                     NA                      NA                       NA
+5         5         TRUE         5         FALSE          6          TRUE
+6                     NA                      NA                       NA
+  Mech-11(U) Mech-12(T/F*) Mech-12(U) Mech-13(T*/F)      Mech-13(U)
+1                       NA                       NA                
+2                       NA                       NA                
+3                       NA                       NA                
+4                       NA                       NA                
+5          6         FALSE          2          TRUE Extremely Well7
+6                       NA                       NA                
+  Mech-14(T/F*) Mech-14(U) Mech-15(T*/F) Mech-15(U) Mech-16(T/F*)
+1            NA                       NA                       NA
+2            NA                       NA                       NA
+3            NA                       NA                       NA
+4            NA                       NA                       NA
+5         FALSE  Somewhat4         FALSE          5         FALSE
+6            NA                       NA                       NA
+       Mech-16(U) Mech-17(T*/F) Mech-17(U) Mech-18(T/F*) Mech-18(U)
+1                            NA                       NA           
+2                            NA                       NA           
+3                            NA                       NA           
+4                            NA                       NA           
+5 Extremely Well7          TRUE          5         FALSE          6
+6                            NA                       NA           
+  Mech-19(T*/F)      Mech-19(U) Mech-20(T/F*) Mech-20(U) Mech-21(T*/F)
+1            NA                            NA                       NA
+2            NA                            NA                       NA
+3            NA                            NA                       NA
+4            NA                            NA                       NA
+5          TRUE Extremely Well7         FALSE          5          TRUE
+6            NA                            NA                       NA
+  Mech-21(U) Mech-22(T/F*) Mech-22(U) Mech-23(T*/F) Mech-23(U) Mech-24(T/F*)
+1                       NA                       NA                       NA
+2                       NA                       NA                       NA
+3                       NA                       NA                       NA
+4                       NA                       NA                       NA
+5          6          TRUE          6          TRUE          5         FALSE
+6                       NA                       NA                       NA
+  Mech-24(U) Mech-25(T*/F) Mech-25(U) Mech-26(T/F*)      Mech-26(U)
+1                       NA                       NA                
+2                       NA                       NA                
+3                       NA                       NA                
+4                       NA                       NA                
+5          5          TRUE          6         FALSE Extremely Well7
+6                       NA                       NA                
+  Mech-27(T*/F) Mech-27(U) Mech-28(T/F*) Mech-28(U) Mech-29(T*/F) Mech-29(U)
+1            NA                       NA                       NA           
+2            NA                       NA                       NA           
+3            NA                       NA                       NA           
+4            NA                       NA                       NA           
+5          TRUE          6         FALSE          6          TRUE          5
+6            NA                       NA                       NA           
+  Mech-30(T/F*) Mech-30(U) Mech-31(T*/F) Mech-31(U) Mech-32(T/F*) Mech-32(U)
+1            NA                       NA                       NA           
+2            NA                       NA                       NA           
+3            NA                       NA                       NA           
+4            NA                       NA                       NA           
+5         FALSE          6         FALSE          5          TRUE          5
+6            NA                       NA                       NA           
+  Mech-33(T*/F) Mech-33(U) Mech-34(T/F*) Mech-34(U) Mech-35(T*/F) Mech-35(U)
+1            NA                       NA                       NA           
+2            NA                       NA                       NA           
+3            NA                       NA                       NA           
+4            NA                       NA                       NA           
+5          TRUE          6         FALSE          3          TRUE  Somewhat4
+6            NA                       NA                       NA           
+  Mech-36(T/F*) Mech-36(U) Mech-37(T*/F) Mech-37(U) Mech-38(T/F*) Mech-38(U)
+1            NA                       NA                       NA           
+2            NA                       NA                       NA           
+3            NA                       NA                       NA           
+4            NA                       NA                       NA           
+5         FALSE          5          TRUE          6         FALSE  Somewhat4
+6            NA                       NA                       NA           
+  Mech-39(T*/F) Mech-39(U) Mech-40(T/F*) Mech-40(U) Mech-41(T*/F) Mech-41(U)
+1            NA                       NA                       NA           
+2            NA                       NA                       NA           
+3            NA                       NA                       NA           
+4            NA                       NA                       NA           
+5         FALSE  Somewhat4          TRUE          5          TRUE  Somewhat4
+6            NA                       NA                       NA           
+        Cont-1(U)   Cont-2(U)       Cont-3(U)       Cont-4(U)       Cont-5(U)
+1 Extremely Well7 Not at all1 Extremely Well7               6 Extremely Well7
+2               6   Somewhat4 Extremely Well7     Not at all1 Extremely Well7
+3                                                                            
+4               6           5 Extremely Well7 Extremely Well7 Extremely Well7
+5                                                                            
+6                                                                            
+        Cont-6(U)       Cont-7(U)       Cont-8(U)       Cont-9(U)
+1       Somewhat4 Extremely Well7     Not at all1               6
+2       Somewhat4 Extremely Well7 Extremely Well7 Extremely Well7
+3                                                                
+4 Extremely Well7 Extremely Well7               5 Extremely Well7
+5                                                                
+6                                                                
+       Cont-10(U)      Cont-11(U) Cont-12(U)  Cont-13(U)      Cont-14(U)
+1               3               5          3 Not at all1 Extremely Well7
+2               3     Not at all1          3           3               5
+3                                                                       
+4 Extremely Well7 Extremely Well7          5           5 Extremely Well7
+5                                                                       
+6                                                                       
+       Cont-15(U)      Cont-16(U)  Cont-17(U)  Cont-18(U) Cont-19(U)
+1               3 Extremely Well7 Not at all1 Not at all1          6
+2 Extremely Well7 Extremely Well7           5   Somewhat4          5
+3                                                                   
+4 Extremely Well7               6           5           6          6
+5                                                                   
+6                                                                   
+       Cont-20(U) Cont-21(U)      Cont-22(U)  Cont-23(U)      Cont-24(U)
+1               6  Somewhat4 Extremely Well7 Not at all1               6
+2               6  Somewhat4 Extremely Well7 Not at all1 Extremely Well7
+3                                                                       
+4 Extremely Well7          6 Extremely Well7           2 Extremely Well7
+5                                                                       
+6                                                                       
+       Cont-25(U)      Cont-26(U)      Cont-27(U) Cont-28(U)      Cont-29(U)
+1       Somewhat4               6               5          2               6
+2               5               3               5          2 Extremely Well7
+3                                                                           
+4 Extremely Well7 Extremely Well7 Extremely Well7          3 Extremely Well7
+5                                                                           
+6                                                                           
+       Cont-30(U) Cont-31(U)      Cont-32(U)      Cont-33(U)      Cont-34(U)
+1               6          6       Somewhat4               5       Somewhat4
+2               3  Somewhat4 Extremely Well7               2               5
+3                                                                           
+4 Extremely Well7          5 Extremely Well7 Extremely Well7 Extremely Well7
+5                                                                           
+6                                                                           
+       Cont-35(U) Cont-36(U)  Cont-37(U) Cont-38(U)      Cont-39(U)
+1       Somewhat4          5 Not at all1          2       Somewhat4
+2               5          2 Not at all1          2 Extremely Well7
+3                                                                  
+4 Extremely Well7          6           3          3               6
+5                                                                  
+6                                                                  
+       Cont-40(U)      Cont-41(U)       Memory-1      Memory-2
+1       Somewhat4 Extremely Well7 Coffee Machine Clothing Iron
+2       Somewhat4     Not at all1 Coffee Machine Clothing Iron
+3                                 Coffee Machine Clothing Iron
+4 Extremely Well7               5 Coffee Machine Clothing Iron
+5                                 Coffee Machine Clothing Iron
+6                                 Coffee Machine Clothing Iron
+                     Memory-3              Memory-4  crt-soup   crt-blood
+1 Car vent Clip Air Freshener Aromatherapy Diffuser  50 cents 200 minutes
+2 Car vent Clip Air Freshener Aromatherapy Diffuser       0.5         200
+3 Car vent Clip Air Freshener Aromatherapy Diffuser       0.5         200
+4 Car vent Clip Air Freshener Aromatherapy Diffuser 50 cents   2 minutes 
+5 Car vent Clip Air Freshener Aromatherapy Diffuser    $0.50   2 minutes 
+6 Car vent Clip Air Freshener Aromatherapy Diffuser  50 cents   2 minutes
+  crt-suntea bds3seq1 bds3seq2 bds4seq1 bds4seq2 bds5seq1 bds5seq2 bds6seq1
+1    3 hours      747      736     3876     2893    31268    94181   456937
+2         12      474      736     3876     2893    31268    94184   456387
+3          5      747      736     3876     2893    31268    94184   456397
+4   5th hour     4321      736     3876     8765    31268    94184   456397
+5    5 hours      747      736     3876     2893    38619    94184   456389
+6    3 hours      747      736     3876     2893    31268    94184   496397
+  bds6seq2 bds7seq1 bds7seq2 bds8seq1  bds8seq2  bds9seq1  bds9seq2
+1   812916   875267  8419494 98252163   5387676   9165213  14897623
+2   812968   878527   451984   136524 676782357   1631326  13643697
+3   821916  8758267  8415584   938625    538576 961365253    148967
+4   812916  8758267  8415984 98252163  53787676 961365213 148979634
+5   812914  8758647  8415923 98236192 576381291 961843362 148976243
+6   812916  8758267  8415984 98282163      idek 961355213 674989151
+  NeedforCognition_1 NeedforCognition_2 NeedforCognition_3 NeedforCognition_4
+1                  5                  1                  5                  2
+2                  4                  1                  3                  4
+3                  4                  4                  3                  3
+4                  2                  2                  2                  2
+5                  3                  4                  3                  3
+6                  3                  4                  3                  3
+  NeedforCognition_5 NeedforCognition_6 NeedforCognition_7 NeedforCognition_8
+1                  2                  5                  2                  1
+2                  3                  1                  2                  3
+3                  4                  1                  4                  5
+4                  2                  2                  2                  2
+5                  2                  1                  4                  4
+6                  2                  4                  3                  2
+  NeedforCognition_9 NeedforCognition_10 NeedforCognition_11
+1                  3                   5                   2
+2                  2                   3                   1
+3                  5                   5                   4
+4                  2                   2                   2
+5                  4                   4                   5
+6                  2                   4                   3
+  NeedforCognition_12 NeedforCognition_13 NeedforCognition_14
+1                   3                   2                   4
+2                   5                   1                   1
+3                   4                   4                   3
+4                   2                   2                   2
+5                   3                   2                   3
+6                   2                   4                   5
+  NeedforCognition_15 NeedforCognition_16 NeedforCognition_17
+1                   2                   5                   4
+2                   3                   5                   2
+3                   4                   5                   3
+4                   2                   2                   2
+5                   4                   2                   1
+6                   2                   3                   3
+  NeedforCognition_18 age gender gender_5_TEXT  race race_6_TEXT     ethnicity
+1                   3  18 Female               White             None of these
+2                   3  18 Female               White             None of these
+3                   4  18 Female               White             None of these
+4                   2  18 Female               White             None of these
+5                   4  18   Male               White             None of these
+6                   4  18   Male               White             None of these
+                                                          comments    id
+1                                                                  39704
+2                                                                  39972
+3                                                                  39469
+4                                                                  39473
+5 I really struggled with those numbers especially towards the end 39353
+6                                                                  39550
+  Condition
+1         3
+2         3
+3         1
+4         3
+5         2
+6         1
