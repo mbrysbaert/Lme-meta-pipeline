@@ -1,0 +1,46 @@
+{
+  "id": "joc380_e1_rt",
+  "cache_key": "e431de7d8099396aa7ded8da9fb10c15afd811f9fec4ea765d2e5e3c57599f55",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 18:00",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2d45814f3494ae63c5d73b42b85751fd8ed0d088e5589b7705ed29667c031cfd",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 7128,
+    "participants_in": 33,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9417,
+    "error_trials": 403,
+    "rt_median_correct": 1480.3,
+    "rt_max_used": 3700.7,
+    "rt_outside_range": 0,
+    "rows_out": 6509,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Cue + (1 + re_Cue_1 + re_Cue_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Cue + (1 + re_Cue_1 + re_Cue_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Cue",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
