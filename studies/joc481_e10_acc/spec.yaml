@@ -1,0 +1,36 @@
+# Four shape-colour bindings shown one after the other; one feature probed, the other named (accuracy).
+# Presentation (visual, separated, audiovisual) and serial position within participants.
+id: joc481_e10_acc
+paper:
+  doi: 10.5334/joc.481
+  journal: Journal of Cognition
+  title: "Presenting Features Audiovisually Improves Working Memory for Bindings"
+experiment: '1.0'
+data:
+  file: data/clean.csv
+  url: https://osf.io/download/m735u/
+  derive:
+    Condition: "trimws(Binding)"
+    Position: "as.character(ProbeItem)"
+columns:
+  participant: Participant
+  item: ProbeImage
+  dv: Accuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: Condition, levels: ['SS-V', 'UO-V', 'UO-AV']}
+  - {name: Position, column: Position, levels: ['1', '2', '3', '4']}
+covariates: []
+focal:
+  - {term: 'Condition', type: main, predicted: "audiovisual better than visual, separated worst"}
+  - {term: 'Position', type: main, predicted: "better for later positions (recency)", family: Serial position effect}
+  - {term: 'Condition:Position', type: interaction, predicted: "condition differences change over positions"}
+exclusions: {standard: true}
+authors_exclusions: "unfinished sessions; accuracy below 25% in a condition; RT > mean + 3 SD"
+reported:
+  model: "Bayesian repeated-measures ANOVA"
+  statistic: "BF for Serial position 2.15e22, Binding 27.8; UO-AV > UO-V BF = 13.4; UO-V vs SS-V BF = 1.1"
+  p: null
+  n: 28
+notes: "The shared combined file holds only the participants kept by the authors (28 of 30) and trials within their RT limit."

@@ -1,0 +1,39 @@
+# Simon task: colour of a square left or right of fixation, left or right key; one response was needed on 75% of trials.
+# Response frequency and congruency within participants.
+id: joc471_e1_rt
+paper:
+  doi: 10.5334/joc.471
+  journal: Journal of Cognition
+  title: "Response Preparation and the Simon Effect: Experimental and Model-Based Analyses"
+experiment: '1'
+data:
+  file: data/exp1.zip
+  url: https://data.mendeley.com/public-files/datasets/kxnmcn76zv/files/2297eb4f-1583-4fd0-b98a-84f1f120df54/file_downloaded
+  reader: {type: zip, member_type: txt, header: false, encoding: latin1, member: '(^|/)frequency1p[0-9]+[.]txt$', col_names: [pp, block, trial, freq, cong, side, colour, cresp, code, rt, resp]}
+  derive:
+    acc: "as.numeric(trimws(cresp) == trimws(resp))"
+    Frequency: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"
+    Congruency: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"
+  filter: "block > 1"
+columns:
+  participant: .source
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Frequency, column: Frequency, levels: ['frequent', 'infrequent']}
+  - {name: Congruency, column: Congruency, levels: ['congruent', 'incongruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "better when congruent", family: Simon effect}
+  - {term: 'Frequency', type: main, predicted: "better for the frequent response"}
+  - {term: 'Frequency:Congruency', type: interaction, predicted: "Simon effect larger for the frequent response"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 100 ms or > mean + 3 SD per condition"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "Frequency F(1, 15) = 23.63; Congruency F(1, 15) = 28.83; interaction F(1, 15) = 18.51, all p < .001"
+  p: null
+  n: 16
+notes: "Paper: frequent 391 / infrequent 432 ms; congruent 401 / incongruent 423 ms. Participant = file name (the number typed in the files is not always right). Practice blocks left out. Experiment 1 reanalyses Experiment 2 of Wuehr and Heuer (2015)."

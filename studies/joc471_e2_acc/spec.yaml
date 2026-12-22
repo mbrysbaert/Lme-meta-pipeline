@@ -1,0 +1,37 @@
+# Simon task: colour of a square left or right of fixation, left or right key; one response was needed on 75% of trials.
+# Response frequency and congruency within participants; two monitor distances, collapsed as in the paper.
+id: joc471_e2_acc
+paper:
+  doi: 10.5334/joc.471
+  journal: Journal of Cognition
+  title: "Response Preparation and the Simon Effect: Experimental and Model-Based Analyses"
+experiment: '2'
+data:
+  file: data/exp2.zip
+  url: https://data.mendeley.com/public-files/datasets/kxnmcn76zv/files/fe71dde6-6e12-450b-ad08-b0e3b6d3feaf/file_downloaded
+  reader: {type: zip, member_type: txt, header: false, encoding: latin1, member: '(^|/)frequency2p[0-9]+[.]txt$', col_names: [pp, session, distance, block, trial, nstim, cong, stim, correct, cresp, resp, rt]}
+  derive:
+    acc: "as.numeric(trimws(cresp) == trimws(resp))"
+    Frequency: "ifelse(nstim == 3, 'frequent', 'infrequent')"
+    Congruency: "ifelse(trimws(cong) == 'con', 'congruent', ifelse(trimws(cong) == 'inc', 'incongruent', NA))"
+  filter: "block > 1"
+columns:
+  participant: .source
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Frequency, column: Frequency, levels: ['infrequent', 'frequent']}
+  - {name: Congruency, column: Congruency, levels: ['incongruent', 'congruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "better when congruent", family: Simon effect}
+  - {term: 'Frequency', type: main, predicted: "better for the frequent response"}
+  - {term: 'Frequency:Congruency', type: interaction, predicted: "Simon effect larger for the frequent response"}
+exclusions: {standard: true}
+reported:
+  model: "non-parametric tests"
+  statistic: "Wilcoxon tests, see paper"
+  p: null
+  n: 16
+notes: "Paper: frequent 384 / infrequent 436 ms; congruent 398 / incongruent 423 ms. Participant = file name (the number typed in the files is not always right). Practice blocks left out. In nstim, 3 = the response shared by three colours (frequent)."

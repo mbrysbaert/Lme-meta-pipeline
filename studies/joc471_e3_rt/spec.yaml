@@ -1,0 +1,39 @@
+# Simon task: colour of a square left or right of fixation, left or right key; one response was needed on 75% of trials.
+# Response frequency and congruency within participants; a valid response cue preceded every stimulus.
+id: joc471_e3_rt
+paper:
+  doi: 10.5334/joc.471
+  journal: Journal of Cognition
+  title: "Response Preparation and the Simon Effect: Experimental and Model-Based Analyses"
+experiment: '3'
+data:
+  file: data/exp3.zip
+  url: https://data.mendeley.com/public-files/datasets/kxnmcn76zv/files/d68e23ae-cf24-4434-8780-3c0dc1f7592e/file_downloaded
+  reader: {type: zip, member_type: txt, header: false, encoding: latin1, member: '(^|/)frequency3p[0-9]+[.]txt$', col_names: [pp, block, trial, freq, cong, cue, cuetype, side, colour, cresp, code, rtcue, resp, rt]}
+  derive:
+    acc: "as.numeric(trimws(cresp) == trimws(resp))"
+    Frequency: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"
+    Congruency: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"
+  filter: "block > 2 & cue == 'MITCUE'"
+columns:
+  participant: .source
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Frequency, column: Frequency, levels: ['frequent', 'infrequent']}
+  - {name: Congruency, column: Congruency, levels: ['congruent', 'incongruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "better when congruent", family: Simon effect}
+  - {term: 'Frequency', type: main, predicted: "better for the frequent response"}
+  - {term: 'Frequency:Congruency', type: interaction, predicted: "Simon effect larger for the frequent response (expected to vanish with cues)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 100 ms or > mean + 3 SD per condition"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "Frequency F(1, 23) = 25.15 (reversed); Congruency F(1, 23) = 14.71; interaction F(1, 23) = 2.02, p = .168"
+  p: null
+  n: 24
+notes: "Paper: frequent 294 / infrequent 280 ms; congruent 283 / incongruent 291 ms. Participant = file name (the number typed in the files is not always right). Practice blocks left out. With valid cues the authors expected no modulation of the Simon effect; the frequency effect was reversed."
