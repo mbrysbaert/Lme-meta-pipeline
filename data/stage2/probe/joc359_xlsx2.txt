@@ -1,0 +1,135 @@
+Zip with 21 members
+
+==== JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_cost_data_without_outliers_and_no_responses_GLMER.xlsx
+-- sheet Sheet 1 
+11714 rows x 16 columns
+  PpNumber                       numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  BlockName                      numeric         2 distinct: 0.5, -0.5
+  TrialNumber                    character     379 distinct: '58', '59', '60', '62', '64', '65'
+  Item                           character      16 distinct: 'ui', 'knoflook', 'sla', 'aubergine', 'prei', 'wortel'
+  TrialType                      numeric         1 distinct: -0.5
+  RT                             numeric      8064 distinct: 1570.256236, 1146.233261, 961.997732, 1647.459261, 1975.995465, 860
+  Language                       numeric         2 distinct: 0.5, -0.5
+  False.start                    numeric         2 distinct: 0, 1
+  Hesitation                     numeric         2 distinct: 0, 1
+  Incorrect.item.response        numeric         2 distinct: 0, 1
+  Incorrect.language.response    numeric         2 distinct: 0, 1
+  Accuracy                       numeric         2 distinct: 0, 1
+  Long.the.or.de                 numeric         2 distinct: 0, 1
+  No.Response                    numeric         1 distinct: 0
+  Experiment                     numeric         1 distinct: 0.5
+  z_score                        numeric     11501 distinct: 0.986967633065113, -0.0440716529080714, -0.492052256485158, 1.17469178119876, 1.
+First rows:
+  PpNumber BlockName TrialNumber        Item TrialType        RT Language
+1        1       0.5        '58'        'ui'      -0.5 1570.2562      0.5
+2        1       0.5        '59'  'knoflook'      -0.5 1146.2333      0.5
+3        1       0.5        '60'       'sla'      -0.5  961.9977      0.5
+4        1       0.5        '62' 'aubergine'      -0.5 1647.4593      0.5
+5        1       0.5        '64'      'prei'      -0.5 1975.9955      0.5
+6        1       0.5        '65'    'wortel'      -0.5  860.0000      0.5
+  False.start Hesitation Incorrect.item.response Incorrect.language.response
+1           0          0                       0                           0
+2           0          0                       0                           0
+3           0          0                       0                           0
+4           0          1                       0                           0
+5           0          0                       0                           0
+6           0          0                       0                           0
+  Accuracy Long.the.or.de No.Response Experiment     z_score
+1        0              0           0        0.5  0.98696763
+2        0              0           0        0.5 -0.04407165
+3        0              0           0        0.5 -0.49205226
+4        1              0           0        0.5  1.17469178
+5        0              0           0        0.5  1.97354881
+6        0              0           0        0.5 -0.74006634
+
+==== JoC_simplified_and_compiled_data_and_scripts/Exp2_Switch_cost_mixed_block_only_with_z_scores_GLMER.xlsx
+-- sheet Sheet 1 
+11665 rows x 16 columns
+  PpNumber                       numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  BlockName                      numeric         1 distinct: 3
+  TrialNumber                    character     266 distinct: '232', '233', '234', '235', '236', '237'
+  Item                           character      16 distinct: 'wortel', 'ananas', 'perzik', 'bloemkool', 'augurk', 'mais'
+  TrialType                      numeric         2 distinct: -0.5, 0.5
+  RT                             numeric      6720 distinct: 1808.106576, 1585.757383, 1377, 1139.002268, 1098.995465, 1472
+  Language                       character       2 distinct: -0.5, 0.5
+  False.start                    numeric         2 distinct: 0, 1
+  Hesitation                     numeric         2 distinct: 0, 1
+  Incorrect.item.response        numeric         2 distinct: 0, 1
+  Incorrect.language.response    numeric         2 distinct: 0, 1
+  Accuracy                       numeric         2 distinct: 0, 1
+  Long.the.or.de                 numeric         2 distinct: 0, 1
+  No.Response                    numeric         1 distinct: 0
+  Experiment                     numeric         1 distinct: 0.5
+  z_score                        character   11315 distinct: 1.4465004317354, 0.848575516781157, 0.287200686532296, -0.352805115806746, -0.46
+First rows:
+  PpNumber BlockName TrialNumber        Item TrialType       RT Language
+1        1         3       '232'    'wortel'      -0.5 1808.107     -0.5
+2        1         3       '233'    'ananas'      -0.5 1585.757     -0.5
+3        1         3       '234'    'perzik'      -0.5 1377.000     -0.5
+4        1         3       '235' 'bloemkool'       0.5 1139.002      0.5
+5        1         3       '236'    'wortel'      -0.5 1098.995      0.5
+6        1         3       '237'    'augurk'       0.5 1472.000     -0.5
+  False.start Hesitation Incorrect.item.response Incorrect.language.response
+1           0          0                       0                           0
+2           0          0                       0                           0
+3           0          0                       0                           0
+4           0          0                       0                           0
+5           0          0                       0                           0
+6           0          0                       0                           0
+  Accuracy Long.the.or.de No.Response Experiment            z_score
+1        0              0           0        0.5    1.4465004317354
+2        0              0           0        0.5  0.848575516781157
+3        0              0           0        0.5  0.287200686532296
+4        0              0           0        0.5 -0.352805115806746
+5        0              1           0        0.5 -0.460388435352981
+6        0              0           0        0.5  0.542667621915568
+
+==== JoC_simplified_and_compiled_data_and_scripts/VR_Mixing_cost_only_correct_answers_dataframe_updated_TrialType_for_plots.xlsx
+-- sheet Sheet 1 
+11235 rows x 17 columns
+  PpNumber                       numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  Block                          character       3 distinct: Baseline English, Baseline Dutch, Mixed Block
+  TrialNumber                    character     379 distinct: '58', '59', '60', '64', '65', '66'
+  Item                           character      16 distinct: 'ui', 'knoflook', 'sla', 'prei', 'wortel', 'bloemkool'
+  Trial_type                     character       2 distinct: E_Repeat, D_Repeat
+  Language                       character       2 distinct: English, Dutch
+  RT                             numeric      7805 distinct: 1570.256236, 1146.233261, 961.997732, 1975.995465, 860, 1072.993197
+  False.start                    numeric         1 distinct: 0
+  Hesitation                     numeric         1 distinct: 0
+  Incorrect.item.response        numeric         1 distinct: 0
+  Incorrect.language.response    numeric         1 distinct: 0
+  Accuracy                       numeric         1 distinct: 0
+  Long.the.or.de                 numeric         2 distinct: 0, 1
+  No.Response                    numeric         1 distinct: 0
+  Experiment                     numeric         1 distinct: 0.5
+  z_score                        character   11032 distinct: 0.986967633065113, -0.0440716529080714, -0.492052256485158, 1.97354880819948, -0
+  Group                          character       4 distinct: English.Baseline English, Dutch.Baseline Dutch, Dutch.Mixed Block, English.Mixed
+First rows:
+  PpNumber            Block TrialNumber        Item Trial_type Language
+1        1 Baseline English        '58'        'ui'   E_Repeat  English
+2        1 Baseline English        '59'  'knoflook'   E_Repeat  English
+3        1 Baseline English        '60'       'sla'   E_Repeat  English
+4        1 Baseline English        '64'      'prei'   E_Repeat  English
+5        1 Baseline English        '65'    'wortel'   E_Repeat  English
+6        1 Baseline English        '66' 'bloemkool'   E_Repeat  English
+         RT False.start Hesitation Incorrect.item.response
+1 1570.2562           0          0                       0
+2 1146.2333           0          0                       0
+3  961.9977           0          0                       0
+4 1975.9955           0          0                       0
+5  860.0000           0          0                       0
+6 1072.9932           0          0                       0
+  Incorrect.language.response Accuracy Long.the.or.de No.Response Experiment
+1                           0        0              0           0        0.5
+2                           0        0              0           0        0.5
+3                           0        0              0           0        0.5
+4                           0        0              0           0        0.5
+5                           0        0              0           0        0.5
+6                           0        0              0           0        0.5
+              z_score                    Group
+1   0.986967633065113 English.Baseline English
+2 -0.0440716529080714 English.Baseline English
+3  -0.492052256485158 English.Baseline English
+4    1.97354880819948 English.Baseline English
+5  -0.740066338203641 English.Baseline English
+6  -0.222159605079037 English.Baseline English
