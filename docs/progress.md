@@ -2,6 +2,8 @@
 
 Updated by Claude as the work goes on. The newest status is at the top.
 
+> New session? Read docs/handover.md first (rules, decisions, mechanics, state).
+
 ## Status
 
 - Stage 1 screen of 2025 (four journals): done. 140 of 249 articles pass
