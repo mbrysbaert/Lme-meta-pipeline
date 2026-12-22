@@ -1070,3 +1070,28 @@ scripts/close.sh, scripts/specgen.py; the state section left handover.md.
 
 Author agrees to try it: test at tonight's check-in and switch if it works, without waiting for
 him. Criteria, lock and fallback: handover.md, section 6a.
+
+## 22 Dec, 18:06 check-in: batch 325, 380, 471, 472, 474, 475, 478, 481, 483, 484
+
+Coded 7 papers (37 specs, incl. 2 sensitivity analyses); excluded 474, 478, 484 (table above). None failed.
+- joc.325 (Exp 1-4, RT): validity and validity x cue format as in the paper in all four (Exp 4 interaction
+  .11, paper .28). The folder of Exp 1 holds 147 complete files, the paper reports 119 participants: reason
+  unknown. Authors' samples rebuilt for Exp 1 (118 left, paper 100) and Exp 3 (102, paper 101): same conclusions.
+- joc.380: cue codes 0 / 1 / 2 are not documented; read as neutral / negative / positive because only that
+  order gives the paper's means (1840 / 1600 / 1350 ms; paper 1846 / 1586 / 1317). Both effects match.
+- joc.471 (data on Mendeley, not linked in the paper): all RT effects match in Exp 1-3. In Exp 3 (cued) the
+  200 ms limit removes 14% of the correct trials, so means are 15-20 ms above the paper's.
+- joc.472: feeling of rightness and reversals match; Exp 1 choices: Dilemma ns here (.47, items random; paper
+  .002 without items). Decision times: Language .087 (paper .005) in Exp 1 and < .001 in Exp 2 (match);
+  -1000/RT points the other way (Exp 1 r = -.27), probably through very fast clicks (not checked).
+- joc.475: Exp 1-3 match, incl. slower congruent than neutral in Exp 3. Error rates are higher than in the
+  paper (time-outs count as errors here; the authors' outlier rule probably removed them). Exp 4 (12 stimuli, random):
+  RT .01, errors .31 (paper < .001 without items); 26-29 participants here, 24 in the paper.
+- joc.481 (Exp 1.0, 1.3-1.5): serial position, condition and interaction reliable in all, as in the paper.
+- joc.483: Action Goal and Action x Movement Goal match in both experiments; Action x Task Goal ns, as in
+  the paper (Exp 2 .18, paper .08).
+- joc.351 authors' sample: rerun after an edit of the notes, unchanged.
+New in the pipeline: Mendeley listing, OSF folders and whole projects as zip, wildcards, .rar, Matlab reader.
+New-chat test (handover 6a): criteria 1, 3, 4 held; 2 failed (up to five dry-run rounds, two allowed).
+fresh_chats stays locked; next check-in in the old chat, same test.
+Question for the author: the lower RT limit of 200 ms (state.yaml).
