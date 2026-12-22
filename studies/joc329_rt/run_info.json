@@ -1,0 +1,46 @@
+{
+  "id": "joc329_rt",
+  "cache_key": "7af7cfda45ea37d6e52a2b66a5ceb5576eb1085abb32d83ea5563651e3117277",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 00:31",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "e0ec53b51387ec5fd918fdf067a33df93030900f20f8a06d4f9dce2852a0d82d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2719,
+    "participants_in": 24,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 1,
+    "error_trials": 0,
+    "rt_median_correct": 595.3,
+    "rt_max_used": 3000,
+    "rt_outside_range": 5,
+    "rows_out": 2714,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Mapping * Type * Group + (1 | item) + (1 + re_Mapping_1 + re_Mapping_x_Type_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Mapping * Type * Group + (1 | item) + (1 + re_Mapping_1 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Mapping", "Type"],
+  "within_items": "Group",
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
