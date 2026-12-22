@@ -1,9 +1,9 @@
 {
   "id": "joc342_adult_lab",
-  "cache_key": "114984880bda93b775d087169ac3690ee440b19651d2824bdeabce2a7a105909",
+  "cache_key": "8702368e17b4c823d9fa180c28827c386520f1c7e0745d60881849481f957149",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-22 08:32",
+  "date": "2026-12-22 09:16",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,11 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "f67c5711e35cfb96ab1591ead761668bf66455768bb4a804822c77e066d639ca",
-  "status": "error",
-  "error": "column not found in the data: subject_id [stage: start; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 544,
-    "columns": "subject_id trial_number_ret trial_id retention_question target_side_ret named_distractor_side_ret trial_type_ret object_type target_word_ret date_stamp_ret time_stamp_ret side_chosen_ret retention_accuracy retention_rt play_counter_ret list_ret P Distractor",
-    "rows_after_filter": 544
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 544,
+    "participants_in": 68,
+    "rows_out": 544,
+    "participants_out": 68
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prediction + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Prediction + (1 | participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Prediction",
+  "within_items": "Prediction",
+  "slopes_unidentified": "",
+  "n_rows": 10
 }
