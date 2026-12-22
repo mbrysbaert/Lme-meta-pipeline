@@ -1,9 +1,9 @@
 {
   "id": "joc342_child",
-  "cache_key": "8c4e709618c5d8d670e97715a21a2aa8f79c4f4880234236c6836116b6157ece",
+  "cache_key": "5402a6607c7d77167482f609878ac2e1de6d7b26f46428841fc2205488c09d89",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-22 08:32",
+  "date": "2026-12-22 09:17",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,11 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "7896cd1019f527982f29ae8f2dd14b6be94820683f578c84299ceb8d54962034",
-  "status": "error",
-  "error": "column not found in the data: subject_id [stage: start; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 856,
-    "columns": "subject_id trial_number_ret trial_id retention_question target_side_ret named_distractor_side_ret trial_type_ret object_type target_word_ret date_stamp_ret time_stamp_ret side_chosen_ret retention_accuracy retention_rt play_counter_ret list_ret_app P Distractor",
-    "rows_after_filter": 856
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 856,
+    "participants_in": 107,
+    "rows_out": 856,
+    "participants_out": 107
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Prediction + (1 + re_Prediction_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Prediction + (1 + re_Prediction_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Prediction",
+  "within_items": "Prediction",
+  "slopes_unidentified": "",
+  "n_rows": 10
 }
