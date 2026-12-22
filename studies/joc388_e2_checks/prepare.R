@@ -1,10 +1,12 @@
 ## joc.388 Exp 2: clock checks counted per one-minute interval (minutes 1-4 before each required
 ## response; block 1: two responses, block 2: four). T_monit1 / T_monit2 hold the clock time of a
 ## check, empty = no check; intervals without a check count 0 (as in the authors' script).
-## clock-speed group per participant: 2 = faster, 3 = slower, 4 = regular external clock (the
-## control group); 1 = regular, self-regulated, not in the paper (labels of the authors' Rmd)
+## clock-speed group per participant: 1 = regular clock (the paper's control group), 2 = faster,
+## 3 = slower; 4 = a second regular-clock group ("regular/ext." in the authors' Rmd), not in the paper.
+## Which regular group is the control was settled by the paper's Table 3 (checks per minute, control:
+## 1.5, 1.5, 1.9, 4.7 in block 1): group 4 checks far less (dry run of 22 Dec: mean 0.77 per minute).
 g <- tapply(raw$Exp.Condition, raw$ID_participant, function(x) stats::na.omit(x)[1])
-lab <- c("self", "faster", "slower", "control")
+lab <- c("control", "faster", "slower", "regular2")
 ids <- sort(unique(raw$ID_participant))
 cnt <- function(col, b, tasks) {
   z <- expand.grid(ID_participant = ids, PM_TASK = tasks, QUARTERS = 1:4)
