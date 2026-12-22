@@ -1,0 +1,36 @@
+{
+  "id": "joc393_e1",
+  "cache_key": "e988f09e1c4a21b1a3a0aa033583e37129cad525924bc5a737eaa1c7d41076e1",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 09:33",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "6ab3b580666158aa6c488fd9f6ec0b82aadcb9ce87451b61e81ad6e5afdbb039",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 13489,
+    "participants_in": 329,
+    "rows_out": 13489,
+    "participants_out": 329
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Framing + (1 | participant) + (1 + re_Framing_1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_ord ~ Framing + (1 | participant) + (1 | item)"
+    }
+  },
+  "within_participants": [],
+  "within_items": "Framing",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
