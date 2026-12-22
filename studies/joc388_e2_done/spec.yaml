@@ -1,0 +1,35 @@
+# Time-based prospective memory: press a key every 4 minutes (clock time) during lexical decisions,
+# checking a clock at will. Block 1 with a normal clock (2 responses), block 2 (4 responses) with a
+# faster, slower or normal (control) clock, between participants. Online.
+id: joc388_e2_done
+paper:
+  doi: 10.5334/joc.388
+  journal: Journal of Cognition
+  title: "Keeping the time: the impact of external clock-speed manipulation on time-based prospective memory"
+experiment: '2'
+data:
+  file: data/WEB_tbpm.xlsx
+  url: https://osf.io/download/9ehtb/
+  aux:
+    - {name: web, file: data/WEB.xlsx, url: "https://osf.io/download/qjydu/"}
+  prepare: prepare.R
+  filter: "Clock %in% c('faster', 'slower', 'control')"
+columns:
+  participant: ID
+  dv: done
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Block, column: Block, levels: ['first', 'second']}
+  - {name: Clock, column: Clock, levels: ['faster', 'control', 'slower']}
+covariates: []
+focal:
+  - {term: 'Block:Clock', type: interaction, predicted: "fewer completed responses with a faster than a slower clock, in the second block only"}
+exclusions: {standard: true}
+authors_exclusions: "participants reporting psychopathology, medication or neurological problems, or noticing the clock manipulation; four listed IDs"
+reported:
+  model: "mixed ANOVA on participant means"
+  statistic: "completion rate: Block x Clock-speed p = .560"
+  p: null
+  n: null
+notes: "One row per required response, 1 = response given at any time. Near ceiling (96-99%). Clock-speed labels from the authors' DataAnalysis.Rmd."

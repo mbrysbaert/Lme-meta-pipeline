@@ -131,27 +131,24 @@ this file says where everything is and which rules hold.
 
 ## 5. State on 22 Dec 2026
 
-- 339 specs from 96 papers; 95 papers in the exclusion table.
+- 369 specs from 102 papers; 96 papers in the exclusion table.
 - JoC 2018-2023: essentially done. Open 2023 items: joc.256 H1a/b (liking
   ratings pre/post by go / no-go / untrained food; match pre-training images
   to post-training trial codes), joc.317 (12 Gorilla files), joc.215
   (PsychArchives Level 0, direct link), joc.259 (low priority,
   trial-by-trial re-operationalisation).
-- JoC 2024 in progress. Specs written: 386, 397, 350, 353, 357, 360, 332,
-  401, 395, 375, 402, 368, 329, 342. Excluded: see the table. Still open:
-  382 (E2.csv), 388 (LAB_tbpm1.xlsx), 351 (Gorilla 2AFC zip), 364, 359, 335
-  (38 per-participant files), 325 (273 PsychoPy files), 393 (wide ratings to
-  reshape), 344 (ResearchBox 1539: public files, find a download endpoint),
-  380 (.mat files: needs an R.matlab reader).
+- JoC 2024 nearly done. Specs written: 386, 397, 350, 353, 357, 360, 332,
+  401, 395, 375, 402, 368, 329, 342, 335, 351, 359, 382, 388, 393. Excluded:
+  see the table. Still open: 325 (one PsychoPy csv per participant), 344
+  (ResearchBox 1539: public files, find a download endpoint), 380 (.mat
+  files: needs an R.matlab reader).
 - JoC 2025: 24 papers had specs in the earlier phase; check what is left.
   JoC 2026: not started (~41 papers without screening exclusion).
-- Last checks: progress.md, section "Check-in 22 Dec, 09:26". Pending run
-  results: joc342_* (3 specs).
-- Session switch (22 Dec, 09:45): the author closed the old session. Its
-  pending check-in was cancelled. The NEW session must (a) check the
-  joc342_* results, (b) schedule its own check-ins every 8 hours (each one
-  schedules the next, 480 minutes later), (c) continue with the 2024 list
-  in batches of 6-8 papers.
+- Last checks: progress.md, section "Check-in 22 Dec, 10:10". Pending run
+  results: joc342_* (3, reader fixed), joc335_*, joc351_*, joc359_*,
+  joc382_*, joc388_*, joc393_* (30).
+- Session switch on 22 Dec, 09:45; the new session took over at 09:48 and
+  schedules its own check-ins every 8 hours.
 - Interim numbers (18 Dec, 78 articles): docs/discussion_notes.md and
   results/interim_summary_r.csv style tables (median |r| main C3 .10, C4 .35;
   interactions C3 .046, C4 .15).
@@ -179,6 +176,8 @@ this file says where everything is and which rules hold.
   practice blocks, column names differ between experiments of one paper).
 - Inquisit `values.*` columns may not be reset per trial; prefer trial codes.
 - Check column sets of every file before stacking.
+- One wide column named after the whole header = wrong separator: the runner
+  guesses only comma, semicolon and tab; set `sep: ' '` for space-separated files.
 - An empty or one-valued DV after filtering usually means a label mismatch.
 - A glmer fit can converge with absurd random-slope SDs (> 10 on the logit
   scale) when slopes are unidentifiable; the 18 Dec rule handles this.

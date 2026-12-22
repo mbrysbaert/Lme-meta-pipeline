@@ -1,0 +1,32 @@
+# Learned distractor suppression: visual search with a colour-singleton distractor that appears
+# mostly at one location in the learning phase and equally often everywhere in the test phase.
+# Experiment 1: neutral cue only (36 participants).
+id: joc382_e1_test_sl_rt
+paper:
+  doi: 10.5334/joc.382
+  journal: Journal of Cognition
+  title: "What is the Role of Spatial Attention in Statistical Learning During Visual Search?"
+experiment: '1'
+data:
+  file: data/E1.csv
+  url: https://osf.io/download/5sb6t/
+  filter: "Session == 'main' & phase == 'test' & singletonCondition %in% c('inhighProbLoc', 'inLowProbLoc') & RespAC %in% c(0, 1) & group == 'no_cue'"
+columns:
+  participant: subject
+  dv: RespRT
+  accuracy: RespAC
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: singletonCondition, levels: ['inhighProbLoc', 'inLowProbLoc']}
+covariates: []
+focal:
+  - {term: 'Distractor', type: main, predicted: "worse search with the distractor at a low- than at the high-probability location (statistical learning)", family: learned distractor suppression}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT outliers beyond 2.5 SD per participant and cell; participants with accuracy or RT beyond 3 SD (Exp 2: two, still in the shared file)"
+reported:
+  model: "paired t-test after a one-way ANOVA"
+  statistic: "statistical learning 39 ms, t(35) = 4.04, p < .001"
+  p: null
+  n: 36
+notes: "Session 'main' only (practice removed). One of the paper's planned pairwise comparisons per spec: distractor interference = low-probability location vs absent; statistical learning = low- vs high-probability location. No item factor (random displays). The file also holds participants of the cue group, not part of this experiment (as in the authors' script)."

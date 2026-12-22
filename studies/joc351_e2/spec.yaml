@@ -1,0 +1,40 @@
+# Auditory statistical learning of syllable (one group) or tone duplets (other group), whispering
+# during one of two streams vs listening only; afterwards 36 2AFC recognition trials.
+id: joc351_e2
+paper:
+  doi: 10.5334/joc.351
+  journal: Journal of Cognition
+  title: "Specificity of Motor Contributions to Auditory Statistical Learning"
+experiment: '2'
+data:
+  file: data/Data.zip
+  url: https://osf.io/download/ynsg4/
+  reader: {type: zip, member: '2AFC/data_exp_[^/]*[.]csv$', member_type: csv, sep: ';'}
+  derive:
+    - {name: SetN, expr: "as.numeric(Set)"}
+    - {name: Order, expr: "substr(ifelse(is.na(`randomiser-da1m`) | `randomiser-da1m` == '', as.character(`randomiser-fwkh`), as.character(`randomiser-da1m`)), 6, 6)"}
+    - {name: Condition, expr: "ifelse((Order %in% c('1', '4') & SetN == 2) | (Order %in% c('2', '3') & SetN == 1), 'listen', 'motor')"}
+    - {name: Group, expr: "ifelse(grepl('gfwn', .source), 'speech', 'tone')"}
+    - {name: Target, expr: "sub('[.](wav|mp3)$', '', ifelse(ANSWER %in% c('word 1', 'sequence 1'), Audio1, Audio2))"}
+  filter: "`Zone Type` == 'response_button_text' & `Screen Name` == 'Screen 5' & Correct %in% c(0, 1)"
+columns:
+  participant: Participant Private ID
+  item: Target
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: Condition, levels: ['motor', 'listen']}
+  - {name: Group, column: Group, levels: ['tone', 'speech']}
+covariates: []
+focal:
+  - {term: 'Condition', type: main, predicted: "whispering impairs statistical learning", family: motor interference in statistical learning}
+  - {term: 'Condition:Group', type: interaction, predicted: "whispering impairs learning of speech more than of tone sequences"}
+exclusions: {standard: true}
+authors_exclusions: "12 participants who did not follow the instructions (33 + 46 kept)"
+reported:
+  model: "glmer binomial (Condition x Group, item and participant intercepts)"
+  statistic: "Condition beta = 0.07, p = .12; Group x Condition Z = -1.93, chi2(1) = 3.73, p = .05"
+  p: null
+  n: 79
+notes: "Conditions rebuilt from stream order and Set as in the authors' 01_2AFC_data.R. Item = target duplet. The 12 participants the authors dropped for not following instructions are kept (standing rule)."

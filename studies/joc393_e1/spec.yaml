@@ -1,0 +1,30 @@
+# Subjective understanding of 41 devices (1-7) after seeing each device as a whole or with its
+# parts exposed (mechanistic framing). Condition between participants, device within.
+id: joc393_e1
+paper:
+  doi: 10.5334/joc.393
+  journal: Journal of Cognition
+  title: "Subjective Understanding is Reduced by Mechanistic Framing"
+experiment: '1'
+data:
+  file: data/results_clean_20220403.csv
+  url: https://osf.io/download/6470fc24bf3d0f0126d8758f/
+  prepare: prepare.R
+columns:
+  participant: id
+  item: device
+  dv: rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Framing, column: condition, levels: ['part', 'whole']}
+covariates: []
+focal:
+  - {term: 'Framing', type: main, predicted: "lower ratings of understanding when the mechanism (parts) is salient", family: mechanistic framing}
+exclusions: {standard: true}
+reported:
+  model: "mixed ANOVA (condition x device)"
+  statistic: "task condition F(1, 327) = 111.7, p < .001; M whole = 5.37, parts = 4.22"
+  p: null
+  n: 329
+notes: "Reshaped by prepare.R. The condition x device interaction of the paper (item variability) is not a hypothesised effect; it is carried by the by-item random slope."

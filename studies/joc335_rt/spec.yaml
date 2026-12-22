@@ -1,0 +1,36 @@
+# Transposed-word effect (Dutch, grammaticality judgment of 4-word sequences): ungrammatical
+# sequences made by transposing two words (TW) or not correctable by a transposition (control),
+# words shown in parallel (1000 ms) or one by one (4 x 250 ms). Both factors within participants.
+id: joc335_rt
+paper:
+  doi: 10.5334/joc.335
+  journal: Journal of Cognition
+  title: "Do Love You Me? Failure to Notice Word Transpositions is Induced by Parallel Word Processing"
+experiment: '1'
+data:
+  file: data/all_data.txt
+  url: 'osf:rs4kz:/all_data.txt'
+  reader: {type: csv, sep: ','}
+  filter: "grammaticality %in% c('TW', 'control')"
+columns:
+  participant: subject
+  item: item
+  dv: RT
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Ungrammaticality, column: grammaticality, levels: ['control', 'TW']}
+  - {name: Presentation, column: presentation, levels: ['serial', 'parallel']}
+covariates: []
+focal:
+  - {term: 'Ungrammaticality', type: main, predicted: "slower rejection of transposed-word than control sequences", family: transposed-word effect}
+  - {term: 'Ungrammaticality:Presentation', type: interaction, predicted: "larger transposed-word effect in parallel than in serial presentation (parallel word processing)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RTs beyond 2.5 SD of the grand mean (two trials)"
+reported:
+  model: "lmer (items and participants, random slopes)"
+  statistic: "TW effect b = 76.23, t = 2.66; TW x Presentation b = 150.66, t = 5.20; parallel only b = 119.30, t = 3.06; serial b = -15.31, t = -0.48"
+  p: null
+  n: 34
+notes: "The grammatical fillers (gram1, gram2) only induce the task and are filtered out, as in the paper; the accuracy cut-off is computed over all trials. The shared file has 37 participants, the paper reports 34 (n-differs). Item = item number of the file. Presentation (serial slower by about 1 s, by design) is not a focal effect."

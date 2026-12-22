@@ -10,6 +10,7 @@ experiment: '3'
 data:
   file: data/it_adult_retention_rep.txt
   url: https://osf.io/download/ka3gz/
+  reader: {type: txt, sep: ' '}
 columns:
   participant: subject_id
   item: target_word_ret

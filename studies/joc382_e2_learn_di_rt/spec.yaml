@@ -1,0 +1,34 @@
+# Learned distractor suppression with or without focused spatial attention: a 100% valid cue (cue
+# group) or a neutral cue (no_cue group) precedes the search display in the learning phase; no cues
+# in the test phase. Distractor absent, at a low- or at the high-probability location.
+id: joc382_e2_learn_di_rt
+paper:
+  doi: 10.5334/joc.382
+  journal: Journal of Cognition
+  title: "What is the Role of Spatial Attention in Statistical Learning During Visual Search?"
+experiment: '2'
+data:
+  file: data/E2.csv
+  url: https://osf.io/download/m4u2e/
+  filter: "Session == 'main' & phase == 'learning' & singletonCondition %in% c('absent', 'inLowProbLoc') & RespAC %in% c(0, 1)"
+columns:
+  participant: subject
+  dv: RespRT
+  accuracy: RespAC
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: singletonCondition, levels: ['absent', 'inLowProbLoc']}
+  - {name: Group, column: group, levels: ['cue', 'no_cue']}
+covariates: []
+focal:
+  - {term: 'Distractor', type: main, predicted: "a singleton distractor (low-probability location) slows and impairs search", family: attentional capture by a colour singleton}
+  - {term: 'Distractor:Group', type: interaction, predicted: "focused attention (valid cue) reduces distractor interference (H1)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT outliers beyond 2.5 SD per participant and cell; participants with accuracy or RT beyond 3 SD (Exp 2: two, still in the shared file)"
+reported:
+  model: "mixed ANOVA on participant means"
+  statistic: "Distractor F(1,110) = 206.79; Distractor x Group F(1,110) = 164.76, both p < .001 (108 vs 6 ms)"
+  p: null
+  n: 112
+notes: "Session 'main' only (practice removed). One of the paper's planned pairwise comparisons per spec: distractor interference = low-probability location vs absent; statistical learning = low- vs high-probability location. No item factor (random displays)."

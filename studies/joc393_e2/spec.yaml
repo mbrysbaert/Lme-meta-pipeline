@@ -1,0 +1,30 @@
+# Subjective understanding of 41 devices (1-7), each paired with an unrelated true/false statement
+# on mechanism or on function, or with no statement (control). Condition between participants.
+id: joc393_e2
+paper:
+  doi: 10.5334/joc.393
+  journal: Journal of Cognition
+  title: "Subjective Understanding is Reduced by Mechanistic Framing"
+experiment: '2'
+data:
+  file: data/results_20230304.csv
+  url: https://osf.io/download/6470fc31bf3d0f0126d87598/
+  prepare: prepare.R
+columns:
+  participant: id
+  item: device
+  dv: rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Framing, column: condition, levels: ['mechanistic', 'control', 'functional']}
+covariates: []
+focal:
+  - {term: 'Framing', type: main, predicted: "lower ratings of understanding after mechanistic than after functional statements", family: mechanistic framing}
+exclusions: {standard: true}
+reported:
+  model: "mixed ANOVA (condition x device)"
+  statistic: "task condition F(2, 378) = 3.36, p = .036; functional vs mechanistic F(1, 244) = 4.81, p = .03; mechanistic vs control F(1, 254) = 5.27, p = .023; control vs functional p = .96"
+  p: null
+  n: 381
+notes: "Reshaped by prepare.R. Three levels: multi-df omnibus test as in the paper."

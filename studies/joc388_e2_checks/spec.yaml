@@ -1,0 +1,35 @@
+# Time-based prospective memory: press a key every 4 minutes (clock time) during lexical decisions,
+# checking a clock at will. Block 1 with a normal clock (2 responses), block 2 (4 responses) with a
+# faster, slower or normal (control) clock, between participants. Online.
+id: joc388_e2_checks
+paper:
+  doi: 10.5334/joc.388
+  journal: Journal of Cognition
+  title: "Keeping the time: the impact of external clock-speed manipulation on time-based prospective memory"
+experiment: '2'
+data:
+  file: data/WEB.xlsx
+  url: https://osf.io/download/qjydu/
+  prepare: prepare.R
+  filter: "Clock %in% c('faster', 'slower', 'control')"
+columns:
+  participant: ID_participant
+  dv: checks
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Block, column: Block, levels: ['first', 'second']}
+  - {name: Clock, column: Clock, levels: ['faster', 'control', 'slower']}
+  - {name: Minute, column: Minute, levels: ['m1', 'm2', 'm3', 'm4']}
+covariates: []
+focal:
+  - {term: 'Block:Clock', type: interaction, predicted: "more clock checks with a slower than a faster clock, in the second block only"}
+  - {term: 'Block:Clock:Minute', type: interaction, predicted: "the clock-speed effect in the second block grows towards the target time"}
+exclusions: {standard: true}
+authors_exclusions: "participants reporting psychopathology, medication or neurological problems, or noticing the clock manipulation; four listed IDs"
+reported:
+  model: "mixed ANOVA on participant means"
+  statistic: "checks: Block x Clock-speed p = .090; Time x Block x Clock-speed F(5.45,305.32) = 7.42, p < .001"
+  p: null
+  n: null
+notes: "Observation = number of clock checks in one minute before a required response (count, Gaussian model as in the paper's ANOVA). Clock-speed labels from the authors' DataAnalysis.Rmd."

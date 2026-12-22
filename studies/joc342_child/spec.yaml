@@ -10,6 +10,7 @@ experiment: '1'
 data:
   file: data/it_child_retention.txt
   url: https://osf.io/download/tgdhr/
+  reader: {type: txt, sep: ' '}
 columns:
   participant: subject_id
   item: target_word_ret

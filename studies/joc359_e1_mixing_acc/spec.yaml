@@ -1,0 +1,41 @@
+# Language switching in full sentences: Dutch-English bilinguals (48) named the price of pictured
+# fruit and vegetables in the language signalled by a colour cue; two single-language blocks and
+# one mixed block. Computer version.
+id: joc359_e1_mixing_acc
+paper:
+  doi: 10.5334/joc.359
+  journal: Journal of Cognition
+  title: "Multilingualism at the Market: A Pre-registered Immersive Virtual Reality Study of Bilingual Language Switching"
+experiment: '1'
+data:
+  file: data/JoC_simplified.zip
+  url: 'osf:5qp8x?view_only=9ebc812967fc4d5abf0ce66147eee315:/JoC_simplified_and_compiled_data_and_scripts.zip'
+  reader: {type: zip, member: 'Exp1_Total_Raw_data_violin_plots[.]xlsx$', member_type: xlsx}
+  derive:
+    - {name: Trial, expr: "ifelse(grepl('MIXED', BlockName), 'repeat', 'single')"}
+    - {name: Lang, expr: "Language"}
+    - {name: Itm, expr: "sub('_image[.]jpg$', '', ObjectName)"}
+    - {name: correct, expr: "1 - as.numeric(Total.Errors)"}
+  filter: "No.Response == 0 & !grepl('Switch', TrialType)"
+columns:
+  participant: PpNumber
+  item: Itm
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Language, column: Lang, levels: ['Dutch', 'English']}
+  - {name: Trial, column: Trial, levels: ['repeat', 'single']}
+covariates: []
+focal:
+  - {term: 'Trial', type: main, predicted: "mixing costs (worse on repeat trials of the mixed block than in single-language blocks)", family: language mixing cost}
+  - {term: 'Language', type: main, predicted: "reversed language dominance: worse in L1 Dutch than in L2 English", family: reversed language dominance}
+  - {term: 'Language:Trial', type: interaction, predicted: "asymmetrical mixing costs: larger for L1 than L2 (with this coding negative = larger cost in L1)"}
+exclusions: {standard: true}
+authors_exclusions: "RT < 400 or > 4000 ms, or beyond 2.5 SD of the participant's mean"
+reported:
+  model: "glmer on errors"
+  statistic: "errors: Language z = -1.44, p = .15; TrialType z = -3.48, p = .0005; interaction z = 6.41, p < .001"
+  p: null
+  n: 48
+notes: "Raw trial file (errors kept). Trials without a response are left out, as in the paper. Repeat trials of the mixed block enter both the switch-cost and the mixing-cost analysis."

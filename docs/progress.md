@@ -113,6 +113,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.373 (2024) | E9-analysis | trial-level data, but the focal claims compare learning-curve models (power vs exponential, BIC) fitted per participant |
 | joc.341 (2024) | E6-aggregated | shared EEG and behavioural files are participant x condition means (MNE analysis means) |
 | joc.390 (2024) | E9-analysis | focal claims concern hierarchical Bayesian MPT parameters (binding vs item memory), estimated from the three-alternative choices |
+| joc.364 (2024) | E7-unusable | only raw eye-tracking archives (results_exp1.zip 3.3 GB, results_exp2.zip 3.0 GB, about 22 GB unpacked); the outcomes (grid inspections, fixations, placements per inspection) must be computed from gaze and event logs with the authors' Python code (as joc.436, joc.449) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -942,3 +943,45 @@ usage; each check-in schedules the next 480 minutes later.
 - Next 2024: joc.382 (E2.csv trial-level visual search, 76k rows), 388
   (LAB_tbpm1.xlsx trial-level clock checks), 351 (Gorilla 2AFC zip), 364
   (check data files beyond code.zip), 359, 335, 325, 393, 344, 380.
+
+## Check-in 22 Dec, 10:10 (new session)
+
+- joc.342: all 3 specs had failed ("column not found: subject_id"): the files
+  are quoted and SPACE-separated, and the runner only guesses comma, semicolon
+  or tab. Now `reader: {type: txt, sep: ' '}`; rerun.
+- All new specs of this check-in were first run through run_experiment.R in the
+  workspace on small mock files with the same column layout (reading,
+  prepare.R, derive, filter, coding); fits were stubbed. This does not check
+  the real data values.
+
+New specs (6 papers, 30 specs):
+- joc.335: 2 specs (RT, accuracy; Ungrammaticality TW / control x Presentation
+  serial / parallel; grammatical fillers filtered out). File has 37
+  participants, paper 34.
+- joc.393: 2 ordinal specs (Exp 1 parts / whole; Exp 2 mechanistic / control /
+  functional, omnibus), wide ratings reshaped by prepare.R. (The 41 devices are
+  the items; the note of 21 Dec said 26.)
+- joc.351: 2 accuracy specs (Exp 1 clap / whisper, Exp 2 syllables / tones; motor
+  task vs listening, rebuilt from stream order and set as in the authors'
+  script). Exp 1's file holds all participants (about 190); the authors kept
+  34 + 34 (headphone screening, motor task not done as instructed). Standing
+  rule applied (no authors' exclusions), but here it may dilute the
+  manipulation: point for the author. Exp 3 is a correlation (E6 / E9).
+- joc.382: 10 specs. One planned pairwise comparison per spec: distractor
+  interference (low-probability location vs absent) and statistical learning
+  (low vs high). Exp 1 RT, learning and test phase; Exp 2 RT and accuracy,
+  learning phase (both) and test phase (statistical learning), x cue group.
+- joc.388: 6 specs (Exp 1 laboratory, Exp 2 online x timing error of the
+  prospective response, response given or not, clock checks per minute).
+  Focal: Block x Clock-speed (and x Minute for the checks). Observation =
+  one required response, or one one-minute interval. Clock-speed codes from
+  the authors' Rmd (lab 1 / 2 / 3 = faster / slower / regular; online
+  1 / 2 / 3 / 4 = self-regulated / faster / slower / regular); online group 4
+  is read as the paper's control group.
+- joc.359: 8 specs (Exp 1 computer, Exp 2 virtual reality x switch / mixing
+  costs x RT / accuracy; Language x Trial). Exp 1 from the raw trial file,
+  Exp 2 from the authors' compiled files (RT outliers already removed).
+- joc.364 excluded (E7, see table).
+
+Still open in 2024: 325 (one PsychoPy csv per participant), 344 (ResearchBox
+download), 380 (.mat files).
