@@ -1,9 +1,9 @@
 {
   "id": "joc475_e1_acc",
-  "cache_key": "c4d78e1eb45df821973eff65f5ec98c7d7b2e75713e84d116a291d3a7848643d",
+  "cache_key": "3eec0955c989d60cd61aef01d69c308d7ad52daa1813f6bed9d0ecc0cc9089c5",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-22 17:22",
+  "date": "2026-12-22 17:36",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,10 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "df69eefea82e6fa256c380188b7be9871fd020a0f3800c90a760ea0743abd1cd",
-  "status": "error",
-  "error": "$ operator is invalid for atomic vectors [stage: start; in: with < with.default < eval < eval < eval < parse < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 20383,
-    "columns": ["sessionId", "studyId", "versionId", "createdDate", "log_serial", "trial_id", "name", "responseHandle", "latency", "stimuli_1", "stimuli_2", "stimuli_3", "stimuli_4", "stimuli_5", "media_1", "media_2", "media_3", "media_4", "media_5", "data_score", "data_media", "data_correct", "data_block", "taskName", "data_practiceAgain", "data_exp"]
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 18576,
+    "participants_in": 43,
+    "rows_out": 18576,
+    "participants_out": 43
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency + (1 | item) + (1 + re_Congruency_1 + re_Congruency_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Congruency + (1 | item) + (1 + re_Congruency_1 + re_Congruency_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
 }
