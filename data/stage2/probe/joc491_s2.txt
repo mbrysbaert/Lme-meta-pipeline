@@ -1,0 +1,189 @@
+==== raw text
+﻿* Encoding: UTF-8.
+
+PRESERVE.
+SET DECIMAL DOT.
+
+GET DATA  /TYPE=TXT
+  /FILE="rrtasks.csv"
+  /ENCODING='UTF8'
+  /DELIMITERS=","
+  /QUALIFIER='"'
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /DATATYPEMIN PERCENTAGE=95.0
+  /VARIABLES=
+  INDEX AUTO
+  POSITION AUTO
+  DECISION AUTO
+  RT AUTO
+  CORRECT AUTO
+  FROM_A_LO AUTO
+  FROM_A_HI AUTO
+  FROM_B_LO AUTO
+  FROM_B_HI AUTO
+  FROM_C_LO AUTO
+  FROM_C_HI AUTO
+  ID AUTO
+  /MAP.
+RESTORE.
+CACHE.
+EXECUTE.
+DATASET NAME DataSet1 WINDOW=FRONT.
+
+missing values rt (99999).
+
+if (correct = 'FALSE') rt = 99999.
+
+*EXAMINE var = RT BY ID  /Percentiles (25,75).
+ 
+MATCH FILES /FILE=*
+  /TABLE='perzentile.sav'
+  /BY id.
+execute.
+
+compute iqa = p75 - p25.
+compute out = p75 + 1.5*iqa.
+compute far = p75 + 3*iqa.
+ 
+IF (RT > out) RT = 99999.
+freq rt /histo.
+IF (RT < 100) RT = 99999.
+
+compute newblock = 0.
+if ((index = 1) or (index = 301) or (index = 601)) newblock = 1.
+
+compute hilo = 9.
+missing values hilo (9).
+
+IF (((lag(position) = 'A') and (from_A_lo = position)) and (lag(id) = id) and (newblock = 0)) hilo = 0.
+IF (((lag(position) = 'A') and (from_A_hi = position)) and (lag(id) = id) and (newblock = 0)) hilo = 1.
+IF (((lag(position) = 'B') and (from_B_lo = position)) and (lag(id) = id) and (newblock = 0)) hilo = 0.
+IF (((lag(position) = 'B') and (from_B_hi = position)) and (lag(id) = id) and (newblock = 0)) hilo = 1.
+IF (((lag(position) = 'C') and (from_C_lo = position)) and (lag(id) = id) and (newblock = 0)) hilo = 0.
+IF (((lag(position) = 'C') and (from_C_hi = position)) and (lag(id) = id) and (newblock = 0)) hilo = 1.
+
+freq hilo.
+
+
+
+crosstabs /tables hilo by index.
+
+if ((index = 1) or (index = 301) or (index = 601)) rt = 99999.
+
+
+
+compute distance = 999.
+MISSING VALUES distance (999).
+
+compute lastocc = 9.
+MISSING VALUES lastocc (9).
+
+STRING correct_neu (A5).
+compute correct_neu = correct.
+IF (lag(correct) = 'FALSE') correct_neu = 'FALSE'.
+freq correct correct_neu.
+
+STRING vorgaenger (A1).
+compute vorgaenger = lag(position). 
+
+compute block = 9.
+missing values block (9).
+IF (index < 301) block = 1.
+IF ((index < 601) and (index > 300)) block = 2.
+IF (index > 600) block = 3.
+freq block.
+
+compute success = 0.
+do repeat i=1 to 300.
+IF ((success=0) and (id = lag(id,i)) and (block = lag(block,i)) and (lag(vorgaenger,i) = vorgaenger) and (lag(position,i) = position) and (lag(correct_neu,i) = 'TRUE')) lastocc = 1.
+IF ((success=0) and (id = lag(id,i)) and (block = lag(block,i)) and (lag(vorgaenger,i) = vorgaenger) and (lag(position,i) <> position) and (lag(correct_neu,i) = 'TRUE')) lastocc = 0.
+IF ((success=0) and (id = lag(id,i)) and (block = lag(block,i)) and (lag(vorgaenger,i) = vorgaenger)) success = 1.
+IF ((success=0) and (id = lag(id,i)) and (block = lag(block, i))) distance = i.
+end repeat.
+
+freq distance lastocc.
+
+crosstabs /tables distance by lastocc by hilo.
+
+
+sort cases by id.
+MATCH FILES /FILE=*
+  /TABLE='D:\KLAUS\EXPALLE\simon\projekt birte action sequences und response response retrieval\exp2\daten\explicit_trans.sav'
+  /TABLE='D:\KLAUS\EXPALLE\simon\projekt birte action sequences und response response retrieval\exp2\daten\demo.sav'
+  /TABLE='D:\KLAUS\EXPALLE\simon\projekt birte action sequences und response response retrieval\exp2\daten\guess_trans.sav'
+  /BY id.
+execute.
+
+
+*explicit task.
+
+compute ab = 0.
+compute ac = 0.
+compute ba = 0.
+compute bc = 0.
+compute ca = 0.
+compute cb = 0.
+
+IF (correct.AB = 'TRUE') ab = 1.
+IF (correct.AC = 'TRUE') ac = 1.
+IF (correct.BA = 'TRUE') ba = 1.
+IF (correct.BC = 'TRUE') bc = 1.
+IF (correct.CA = 'TRUE') ca = 1.
+IF (correct.CB = 'TRUE') cb = 1.
+
+compute ca_sum = sum(ab,ac,ba,bc,ca,cb).
+compute ca_mean = mean(ab,ac,ba,bc,ca,cb).
+freq ab to cb ca_mean.
+
+t-test /TESTVAL .5 /var = ca_mean.
+
+compute a = 0.
+compute b = 0.
+compute c = 0.
+
+IF ((correct.AB = 'TRUE') and (correct.AC = 'TRUE')) a = 1.
+IF ((correct.BA = 'TRUE') and (correct.BC = 'TRUE')) b = 1.
+IF ((correct.CA = 'TRUE') and (correct.CB = 'TRUE')) c = 1.
+
+compute abc_mean = mean(a,b,c).
+
+t-test /TESTVAL .25 /var = abc_mean.
+
+
+compute seq = 0.
+IF ((vorgaenger = 'A') and (position = 'B')) seq = 1.
+IF ((vorgaenger = 'A') and (position = 'C')) seq = 2.
+IF ((vorgaenger = 'B') and (position = 'A')) seq = 3.
+IF ((vorgaenger = 'B') and (position = 'C')) seq = 4.
+IF ((vorgaenger = 'C') and (position = 'A')) seq = 5.
+IF ((vorgaenger = 'C') and (position = 'B')) seq = 6.
+
+IF ((index = 1) or (index = 301) or (index = 601)) seq = 0.
+
+freq seq.
+
+compute seq_correct = 0.
+IF ((seq = 1) and (correct.AB = 'TRUE')) seq_correct = 1.
+IF ((seq = 2) and (correct.AC = 'TRUE')) seq_correct = 1.
+IF ((seq = 3) and (correct.BA = 'TRUE')) seq_correct = 1.
+IF ((seq = 4) and (correct.BC = 'TRUE')) seq_correct = 1.
+IF ((seq = 5) and (correct.CA = 'TRUE')) seq_correct = 1.
+IF ((seq = 6) and (correct.CB = 'TRUE')) seq_correct = 1.
+
+freq seq_correct.
+
+
+compute initseq_correct = 0.
+IF ((seq = 1) and (correct.AB = 'TRUE') and (correct.AC = 'TRUE')) initseq_correct = 1.
+IF ((seq = 2) and (correct.AB = 'TRUE') and (correct.AC = 'TRUE')) initseq_correct = 1.
+IF ((seq = 3) and (correct.BA = 'TRUE') and (correct.BC = 'TRUE')) initseq_correct = 1.
+IF ((seq = 4) and (correct.BA = 'TRUE') and (correct.BC = 'TRUE')) initseq_correct = 1.
+IF ((seq = 5) and (correct.CA = 'TRUE') and (correct.CB = 'TRUE')) initseq_correct = 1.
+IF ((seq = 6) and (correct.CA = 'TRUE') and (correct.CB = 'TRUE')) initseq_correct = 1.
+
+freq initseq_correct.
+
+
+save outfile = "D:\KLAUS\EXPALLE\simon\projekt birte action sequences und response response "+
+    "retrieval\exp2\daten\paper_final.sav".

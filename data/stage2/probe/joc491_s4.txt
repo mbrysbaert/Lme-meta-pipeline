@@ -1,0 +1,83 @@
+==== raw text
+﻿* Encoding: UTF-8.
+get file = 'paper_final.sav'.
+
+freq correct rt.
+temp.
+sel if (correct = 'TRUE').
+freq lastocc.
+sel if ((correct = 'TRUE') and (lastocc < 2)).
+freq rt.
+
+
+freq id.
+freq rt /histo.
+freq correct.
+crosstabs /tables rt by correct.
+freq age gender.
+desc age.
+
+temp.
+sel if ((hilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+freq hilo lastocc seq_correct initseq_correct.
+
+* hilo: 0 = 5496, 1 = 25214, lastocc: 0 = 8884, 1 = 21826, seq_correct: 0=8625, 1=22085, initseq_correct: 0=17279, 1=13431 gesamt 30710.
+
+* hilo: 0:6606, 1 = 26333, lastocc: 0 = 10248, 1 = 22691, seq_correct: 0=9433, 1=23506, initseq_correct: 0=18543, 1=14396; gesamt 32939.
+
+
+compute hilo_s = 9.
+compute lo_s = 9.
+compute seq_s = 9.
+compute initseq_s = 9.
+
+missing values hilo_s lo_s seq_s initseq_s (9).
+
+IF (hilo = 1) hilo_s = 5496/30710.
+IF (hilo = 0) hilo_s = -25214/30710.
+
+IF (lastocc = 1) lo_s = 8884/30710.
+IF (lastocc = 0) lo_s = -21826/30710.
+
+IF (seq_correct = 1) seq_s = 8625/30710.
+IF (seq_correct = 0) seq_s = -22085/30710.
+
+IF (initseq_correct = 1) initseq_s = 17279/30710.
+IF (initseq_correct = 0) initseq_s = -13431/30710.
+
+temp.
+sel if ((hilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+desc hilo_s lo_s seq_s initseq_s.
+
+
+temp.
+sel if ((hilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s
+  /fixed hilo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+
+temp.
+sel if ((hilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s lo_s
+  /fixed hilo_s lo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s lo_s seq_s
+  /fixed hilo_s lo_s seq_s seq_s*hilo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+
+
+
+
+
+

@@ -1,0 +1,728 @@
+==== raw text
+library(tidyverse)
+
+library(ggplot2)
+
+library(readxl)
+
+library(ggridges)
+
+library(data.table)
+
+library(stargazer)
+
+library(corrplot)
+
+library(ggcorrplot)
+
+library(reshape2)
+
+library(SIBER)
+
+library(car)
+
+library(sp)
+
+library(ez)
+
+library(tidyr)
+
+library(rio)
+
+library(lme4)
+
+library(lmerTest)
+
+library(rstatix)
+
+library(Matrix)
+
+library(effsize)
+
+library(lsr)
+
+library(psychReport)
+
+rm(list = ls()) #Remove all the lists
+
+CSD <- 3 
+
+# A - Liste des participants
+
+Participants_list <- read_xlsx('C:/Users/Alexis/Desktop/Thèse/01 - Dissociation between distance and size/Data/Roxane_experiment/Participants.xlsx')
+
+Participants_results = data.frame()
+
+Split_Half = data.frame()
+
+All_Non_Symbolic_Results = data.frame()
+All_Symbolic_Results = data.frame()
+
+All_Non_Symbolic_Results_clean = data.frame()
+All_Symbolic_Results_clean = data.frame()
+
+# -> Now run the two symb and non symb scripts
+
+# B - Exclusion criteria (at the participant level)
+
+Participants_results_clean <- subset(Participants_results,
+                                     Non_Symbolic_Mean_RT <= mean(Non_Symbolic_Mean_RT) + CSD*sd(Non_Symbolic_Mean_RT) &
+                                       Non_Symbolic_Mean_RT >= mean(Non_Symbolic_Mean_RT) - CSD*sd(Non_Symbolic_Mean_RT) &
+                                       Non_Symbolic_Error_rate > mean(Non_Symbolic_Error_rate) - CSD*sd(Non_Symbolic_Error_rate) &
+                                       Non_Symbolic_Error_rate >= 50 &
+                                       Symbolic_Mean_RT <= mean(Symbolic_Mean_RT) + CSD*sd(Symbolic_Mean_RT) &
+                                       Symbolic_Mean_RT >= mean(Symbolic_Mean_RT) - CSD*sd(Symbolic_Mean_RT) &
+                                       Symbolic_Error_rate > mean(Symbolic_Error_rate) - CSD*sd(Symbolic_Error_rate) &
+                                       Symbolic_Error_rate >= 50
+)
+
+All_Symbolic_Results_clean <- subset(All_Symbolic_Results_clean, subject %in% Participants_results_clean$ID_subject)
+
+All_Non_Symbolic_Results_clean <- subset(All_Non_Symbolic_Results_clean, subject %in% Participants_results_clean$ID_subject)
+
+common_values <- All_Symbolic_Results_clean$subject
+
+Split_Half_clean <- subset(Split_Half, ID_subject %in% common_values)
+
+# C - Stat descriptive
+
+mean(Participants_results_clean$Age)
+max(Participants_results_clean$Age)
+min(Participants_results_clean$Age)
+
+table(Participants_results_clean$Sex == 'm')
+table(Participants_results_clean$Sex == 'f')
+
+## Errror rate
+
+mean(Participants_results_clean$Non_Symbolic_Error_rate)
+sd(Participants_results_clean$Non_Symbolic_Error_rate)
+
+mean(Participants_results_clean$Symbolic_Error_rate)
+sd(Participants_results_clean$Symbolic_Error_rate)
+
+sum(subset(All_Non_Symbolic_Results, subject != 9)$Accuracy == 'hit')/nrow(subset(All_Non_Symbolic_Results, subject != 9))*100
+sum(subset(All_Symbolic_Results, subject != 9)$Accuracy == 'hit')/nrow(subset(All_Symbolic_Results, subject != 9))*100
+
+## Mean RT
+
+mean(Participants_results_clean$Non_Symbolic_Mean_RT)
+sd(Participants_results_clean$Non_Symbolic_Mean_RT)
+
+mean(Participants_results_clean$Symbolic_Mean_RT)
+sd(Participants_results_clean$Symbolic_Mean_RT)
+
+t.test(Participants_results_clean$Non_Symbolic_Mean_RT, 
+       Participants_results_clean$Symbolic_Mean_RT,
+       alternative = 'two.sided',
+       paired = TRUE)
+
+cohen.d(Participants_results_clean$Non_Symbolic_Mean_RT, 
+        Participants_results_clean$Symbolic_Mean_RT,
+        alternative = 'two.sided',
+        paired = TRUE)
+
+## Slope variability
+
+mean(Participants_results_clean$Symbolic_Distance_slope.step)
+sd(Participants_results_clean$Symbolic_Distance_slope.step)
+
+mean(Participants_results_clean$Symbolic_Size_slope.step)
+sd(Participants_results_clean$Symbolic_Size_slope.step)
+
+# C - Effect presence at the group level
+
+#NS
+
+# Stepwise regression
+forward_model <- lm( RT ~ Distance + Size + Distance*Size, data = All_Non_Symbolic_Results_clean)
+forward_model <- step(forward_model, direction = "forward", scope = formula(~ .))
+
+summary(forward_model)
+
+# Double linear reg on residuals
+model <- lm(RT ~ Distance, data = All_Non_Symbolic_Results_clean)
+summary(model)
+
+Residus <- residuals(model)
+model2 <- lm(Residus ~ Size, data = All_Non_Symbolic_Results_clean)
+summary(model2)
+
+#S
+
+# Stepwise regression
+forward_model <- lm(RT ~ Distance + Size, data = All_Symbolic_Results_clean)
+forward_model <- step(forward_model, direction = "forward", scope = formula(~ .))
+
+summary(forward_model)
+
+# Double linear reg on residuals
+model <- lm(RT ~ Distance, data = All_Symbolic_Results_clean)
+summary(model)
+
+Residus <- residuals(model)
+model2 <- lm(Residus ~ Size, data = All_Symbolic_Results_clean)
+summary(model2)
+
+# D - Repeated ANOVA, Participant x Distance x Decade
+
+class(All_Symbolic_Results_clean$Distance)
+
+for (trial in 1:nrow(All_Symbolic_Results_clean)){
+  if (All_Symbolic_Results_clean[trial, 'Size'] %in% 1:109 ){
+    All_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Small'
+  }
+  else if (All_Symbolic_Results_clean[trial, 'Size'] %in% 110:154 ){
+    All_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Large'
+  }
+  else{
+    All_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Mid'
+  }
+  if (All_Symbolic_Results_clean[trial, 'Distance'] %in% 1:22 ){
+    All_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Small'
+  }
+  else if (All_Symbolic_Results_clean[trial, 'Distance'] %in% 23:44 ){
+    All_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Large'
+  }
+  else{
+    All_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Mid'
+  }
+}
+
+aov_S_RT <- ezANOVA(
+  data = All_Symbolic_Results_clean,
+  dv = .(RT),             # variable dépendante
+  wid = .(subject),             # variable de regroupement par sujet
+  within = .(Distance_AOV, Size_AOV), # variables intra-sujets
+  type = 2,
+  detailed = TRUE             # obtenir des informations détaillées
+)
+
+aovEffectSize(aov_S_RT)
+
+class(All_Non_Symbolic_Results_clean$Distance)
+
+for (trial in 1:nrow(All_Non_Symbolic_Results_clean)){
+  if (All_Non_Symbolic_Results_clean[trial, 'Size'] %in% 1:109 ){
+    All_Non_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Small'
+  }
+  else if (All_Non_Symbolic_Results_clean[trial, 'Size'] %in% 110:154 ){
+    All_Non_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Large'
+  }
+  else{
+    All_Non_Symbolic_Results_clean[trial , 'Size_AOV'] <- 'Mid'
+  }
+  if (All_Non_Symbolic_Results_clean[trial, 'Distance'] %in% 1:22 ){
+    All_Non_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Small'
+  }
+  else if (All_Non_Symbolic_Results_clean[trial, 'Distance'] %in% 23:44 ){
+    All_Non_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Large'
+  }
+  else{
+    All_Non_Symbolic_Results_clean[trial , 'Distance_AOV'] <- 'Mid'
+  }
+}
+
+aov_NS_RT <- ezANOVA(
+  data = All_Non_Symbolic_Results_clean,
+  dv = .(RT),             # variable dépendante
+  wid = .(subject),             # variable de regroupement par sujet
+  within = .(Distance_AOV, Size_AOV), # variables intra-sujets
+  type = 2,
+  detailed = TRUE             # obtenir des informations détaillées
+)
+
+aovEffectSize(aov_NS_RT)
+
+print(subset(All_Non_Symbolic_Results_clean, Distance_AOV == 'Large'))
+
+## Petit t.test des familles
+
+Mean_AOV <- data.frame()
+  
+for (participant in 1:nrow(Participants_list)){
+  for (task in c('NS', 'S')){
+    for (siz in c('Small', 'Large')){
+      if (task == 'NS'){
+        Mean_AOV <- bind_rows(Mean_AOV, list(Participant = participant,
+                                               Size = siz,
+                                               Task = task,
+                                               Mean = mean(All_Non_Symbolic_Results_clean$RT[All_Non_Symbolic_Results_clean$subject == participant
+                                                                                             & All_Non_Symbolic_Results_clean$Size_AOV == siz])))
+        }
+      if (task == 'S'){
+        Mean_AOV <- bind_rows(Mean_AOV, list(Participant = participant,
+                                               Size = siz,
+                                               Task = task,
+                                               Mean = mean(All_Symbolic_Results_clean$RT[All_Symbolic_Results_clean$subject == participant
+                                                                                         & All_Symbolic_Results_clean$Size_AOV == siz])))
+        
+      }
+    }
+  }
+}
+
+Mean_AOV <- subset(Mean_AOV, Participant != 9)
+
+mean(subset(All_Non_Symbolic_Results_clean, Distance_AOV == 'Small')$RT)
+mean(subset(All_Non_Symbolic_Results_clean, Distance_AOV == 'Large')$RT)
+
+t.test(subset(Mean_AOV, Task == 'NS' & Size == 'Small')$Mean, subset(Mean_AOV, Task == 'NS' & Size == 'Large')$Mean,
+       alternative = 'two.sided',
+       paired = TRUE)
+
+cohen.d(subset(Mean_AOV, Task == 'NS' & Size == 'Small')$Mean, subset(Mean_AOV, Task == 'NS' & Size == 'Large')$Mean,
+        alternative = 'two.sided',
+        paired = TRUE)
+
+mean(subset(Mean_AOV, Task == 'NS' & Size == 'Small')$Mean)
+sd(subset(Mean_AOV, Task == 'NS' & Size == 'Small')$Mean)
+
+mean(subset(Mean_AOV, Task == 'NS' & Size == 'Large')$Mean)
+sd(subset(Mean_AOV, Task == 'NS' & Size == 'Large')$Mean)
+
+t.test(subset(Mean_AOV, Task == 'S' & Size == 'Small')$Mean, subset(Mean_AOV, Task == 'S' & Size == 'Large')$Mean,
+       alternative = 'two.sided',
+       paired = TRUE)
+
+cohen.d(subset(Mean_AOV, Task == 'S' & Size == 'Small')$Mean, subset(Mean_AOV, Task == 'S' & Size == 'Large')$Mean,
+        alternative = 'two.sided',
+        paired = TRUE)
+
+mean(subset(Mean_AOV, Task == 'S' & Size == 'Small')$Mean)
+sd(subset(Mean_AOV, Task == 'S' & Size == 'Small')$Mean)
+
+mean(subset(Mean_AOV, Task == 'S' & Size == 'Large')$Mean)
+sd(subset(Mean_AOV, Task == 'S' & Size == 'Large')$Mean)
+
+
+# E - Analyse des effets
+
+#Ratio effect correlation
+
+lm_Corr_Ratio <- lm(Non_Symbolic_Ratio_slope~ Symbolic_Ratio_slope,
+                           data = Participants_results_clean)
+
+summary(lm_Corr_Ratio)
+
+cor(Participants_results_clean$Non_Symbolic_Ratio_slope, Participants_results_clean$Symbolic_Ratio_slope)
+
+#On the wright distance and size
+
+#Non_Symbolic task
+
+lm_Corr_Non_symbolic <- lm(Non_Symbolic_Distance_slope.step ~ Non_Symbolic_Size_slope.step,
+                           data = Participants_results_clean)
+
+summary(lm_Corr_Non_symbolic)
+
+cor_non_symb <- cor(Participants_results_clean$Non_Symbolic_Distance_slope, Participants_results_clean$Non_Symbolic_Size_slope.sum)
+cor_non_symb <- cor(Participants_results_clean$Non_Symbolic_Distance_slope.step, Participants_results_clean$Non_Symbolic_Size_slope.step)
+cor_non_symb
+
+p <- Participants_results_clean %>%
+  ggplot(aes(x = Non_Symbolic_Distance_slope.step,
+             y = Non_Symbolic_Size_slope.step)) +
+  geom_point() +
+  stat_ellipse(level = 0.95)+
+  geom_smooth(method='lm')
+
+build <- ggplot_build(p)$data
+points <- build[[1]]
+ell <- build[[2]]
+
+dat <- data.frame(
+  points[1:2], 
+  in.ell = as.logical(point.in.polygon(points$x, points$y, ell$x, ell$y))
+)
+
+Participants_results_NSoutlier <- Participants_results[Participants_results$Non_Symbolic_Distance_slope.step %in% subset(dat, in.ell == TRUE)$x,]
+
+Split_Half_NSoutlier <- Split_Half[Split_Half$ID_subject %in% Participants_results_NSoutlier$ID_subject,]
+
+lm_Corr_Non_symbolic <- lm(dat$x ~ dat$y,
+                           data= dat,
+                           subset = in.ell == TRUE)
+
+summary(lm_Corr_Non_symbolic)
+
+NS_plot_rox <- ggplot(dat, aes(x, y)) +
+  geom_point(aes(col = in.ell)) +
+  stat_ellipse(level = 0.95) +
+  theme_classic() +
+  ggtitle(element_blank()) +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  xlab("Distance effect slope (ms/distance unit)") +
+  ylab("Size effect slope (ms/size unit)") +
+  scale_x_continuous(labels = scales::label_comma(scale = 1000)) +
+  scale_y_continuous(labels = scales::label_comma(scale = 1000, accuracy = 0.1)) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(lineheight = 15),
+        axis.text.y = element_text(lineheight = 15),
+        axis.title.x = element_text(lineheight = 18),
+        axis.title.y = element_text(lineheight = 18)
+        ) +
+  geom_smooth(method='lm', se= FALSE , size=0.7, fullrange= FALSE)
+
+ggsave("NS_plot_rox.svg", plot = NS_plot_rox, device = "svg")
+
+cor(subset(dat, in.ell == TRUE)$x, subset(dat, in.ell == TRUE)$y)
+
+#Symbolic task
+
+lm_Corr_Symbolic <- lm(Participants_results_clean$Symbolic_Distance_slope.step ~ Participants_results_clean$Symbolic_Size_slope.step,
+                           data = Participants_results_clean)
+
+summary(lm_Corr_Symbolic)
+
+cor_symb <- cor(Participants_results_clean$Symbolic_Distance_slope, Participants_results_clean$Symbolic_Size_slope.sum)
+cor_symb <- cor(Participants_results_clean$Symbolic_Distance_slope.step, Participants_results_clean$Symbolic_Size_slope.step)
+cor_symb
+
+p <- Participants_results_clean %>%
+  ggplot(aes(x = Symbolic_Distance_slope.step,
+             y = Symbolic_Size_slope.step)) +
+  geom_point() +
+  stat_ellipse(level = 0.95)+
+  geom_smooth(method='lm')
+
+build <- ggplot_build(p)$data
+points <- build[[1]]
+ell <- build[[2]]
+
+dat <- data.frame(
+  points[1:2], 
+  in.ell = as.logical(point.in.polygon(points$x, points$y, ell$x, ell$y))
+)
+
+Participants_results_Soutlier <- Participants_results[Participants_results$Symbolic_Distance_slope.step %in% subset(dat, in.ell == TRUE)$x,]
+
+Split_Half_Soutlier <- Split_Half[Split_Half$ID_subject %in% Participants_results_Soutlier$ID_subject,]
+
+lm_Corr_Symbolic <- lm(dat$x ~ dat$y,
+                           data= dat,
+                           subset = in.ell == TRUE)
+
+summary(lm_Corr_Symbolic)
+
+SI_plot_rox <- ggplot(dat, aes(x, y)) +
+  geom_point(aes(col = in.ell)) +
+  stat_ellipse(level = 0.95) +
+  theme_classic() +
+  ggtitle(element_blank()) +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  xlab("Distance effect slope (ms/distance unit)") +
+  ylab("Size effect slope (ms/size unit)") +
+  scale_x_continuous(labels = scales::label_comma(scale = 1000)) +
+  scale_y_continuous(labels = scales::label_comma(scale = 1000)) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(lineheight = 15),
+        axis.text.y = element_text(lineheight = 15),
+        axis.title.x = element_text(lineheight = 18),
+        axis.title.y = element_text(lineheight = 18)
+        ) +
+  geom_smooth(method='lm', se= FALSE , size=0.7, fullrange= FALSE)
+
+ggsave("SI_plot_rox.svg", plot = SI_plot_rox, device = "svg")
+
+cor(subset(dat, in.ell == TRUE)$x, subset(dat, in.ell == TRUE)$y)
+
+#On significant size and distance slopes
+
+lm_Corr_Non_symbolic_signi <- lm(Participants_results_clean$Non_Symbolic_Distance_slope.step ~ Participants_results_clean$Non_Symbolic_Size_slope.step,
+                                 data = Participants_results_clean,
+                                 subset = Non_Symbolic_Distance_signi <= 0.05 &
+                                   Non_Symbolic_Size_signi.sum <= 0.05 
+)
+
+summary(lm_Corr_Non_symbolic_signi)
+
+lm_Corr_Symbolic_signi <- lm(Participants_results_clean$Symbolic_Distance_slope.step ~ Participants_results_clean$Symbolic_Size_slope.step,
+                                 data = Participants_results_clean,
+                                 subset = Symbolic_Distance_signi <= 0.05 &
+                                   Symbolic_Size_signi.sum <= 0.05 
+)
+
+summary(lm_Corr_Symbolic_signi)
+
+# F - Count number of size and distance slope significatifs par condition
+
+rm(Percentage_signi)
+
+Percentage_signi = data.frame()
+
+## Count_NS_Dist_signi
+Percentage_signi['NS','Distance'] <- nrow(subset(Participants_results_clean, Non_Symbolic_Distance_signi <= 0.05))
+Percentage_signi['NS','Distance_percentage'] <- (nrow(subset(Participants_results_clean, Non_Symbolic_Distance_signi <= 0.05))/nrow(Participants_results_clean))*100
+
+## Count_NS_Size_signi
+Percentage_signi['NS','Size'] <- nrow(subset(Participants_results_clean, Non_Symbolic_Size_signi.sum <= 0.05))
+Percentage_signi['NS','Size_percentage'] <- (nrow(subset(Participants_results_clean, Non_Symbolic_Size_signi.sum <= 0.05))/nrow(Participants_results_clean))*100
+
+## Count_NS_Overlap_signi
+Percentage_signi['NS','Overlap'] <- nrow(subset(Participants_results_clean, Non_Symbolic_Size_signi.sum <= 0.05 & Non_Symbolic_Distance_signi <= 0.05))
+Percentage_signi['NS','Overlap_percentage'] <- (nrow(subset(Participants_results_clean, Non_Symbolic_Size_signi.sum <= 0.05 & Non_Symbolic_Distance_signi <= 0.05))/nrow(Participants_results_clean))*100
+
+## Count_S_Dist_signi
+Percentage_signi['S','Distance'] <- nrow(subset(Participants_results_clean, Symbolic_Distance_signi <= 0.05))
+Percentage_signi['S','Distance_percentage'] <- (nrow(subset(Participants_results_clean, Symbolic_Distance_signi <= 0.05))/nrow(Participants_results_clean))*100
+
+## Count_S_Size_signi
+Percentage_signi['S','Size'] <- nrow(subset(Participants_results_clean, Symbolic_Size_signi.sum <= 0.05))
+Percentage_signi['S','Size_percentage'] <- (nrow(subset(Participants_results_clean, Symbolic_Size_signi.sum <= 0.05))/nrow(Participants_results_clean))*100
+
+## Count_S_Overlap_signi
+Percentage_signi['S','Overlap'] <- nrow(subset(Participants_results_clean, Symbolic_Size_signi.sum <= 0.05 & Symbolic_Distance_signi <= 0.05))
+Percentage_signi['S','Overlap_percentage'] <- (nrow(subset(Participants_results_clean, Symbolic_Size_signi.sum <= 0.05 & Symbolic_Distance_signi <= 0.05))/nrow(Participants_results_clean))*100
+
+## On plot ça 
+
+Percentage_signi$condition <- rownames(Percentage_signi)
+
+rownames(Percentage_signi) <- c('1', '2')
+
+Percentage_signi <- melt(Percentage_signi, value.name='Significant_effect_count', id='condition')
+
+Percentage_signi_filter <- subset(Percentage_signi, variable == 'Distance' | variable == 'Size' | variable == 'Overlap')
+
+Plot_signi <- ggplot(Percentage_signi_filter, 
+       aes(x= condition, y= Significant_effect_count)) +
+  # Ajouter les deux barres de chaque condition côte à côte
+  geom_col(data = filter(Percentage_signi_filter, variable != "Overlap"), 
+           aes(fill = variable), width = 0.8, position = position_dodge(width = 0.8)) +
+  # Ajouter la barre superposée qui couvre les deux barres par condition
+  geom_col(data = filter(Percentage_signi_filter, variable == "Overlap"), 
+           aes(color = variable), width = 0.8, alpha = 0) +
+  theme_minimal() +
+  scale_fill_manual(values = c("Distance" = "darkgrey", "Size" = "lightgrey")) +
+  scale_color_manual(values = c("Overlap" = "black")) +
+  scale_x_discrete(labels = c("Non-symbolic", "Symbolic")) + 
+  theme(axis.text.x = element_text(size = 15),
+        axis.text.y = element_text(size = 15),
+        legend.text = element_text(size = 15)) +
+  labs(title = element_blank(),
+       x = "Condition", 
+       y = "Significant effect count",
+       fill = element_blank(),  # Titre pour la légende de `fill`
+       color = element_blank())
+
+ggsave("Plot_signi_effects_Roxane.svg", plot = Plot_signi, device = "svg")
+
+# G - Split Half reliability
+
+# Faire la corrélation entre les deux slopes obtenus pour chaques groupes
+
+#Dist NS
+Cor_dist_non_symbolic <- cor(Split_Half_clean$Non_Symbolic_pair_Distance_slope.step, Split_Half_clean$Non_Symbolic_impair_Distance_slope.step)
+Cor_dist_non_symbolic
+(2*Cor_dist_non_symbolic)/(1+Cor_dist_non_symbolic)
+
+Cor_dist_non_symbolic_outlier <- cor(Split_Half_NSoutlier$Non_Symbolic_pair_Distance_slope.step, Split_Half_NSoutlier$Non_Symbolic_impair_Distance_slope.step)
+Cor_dist_non_symbolic_outlier
+(2*Cor_dist_non_symbolic_outlier)/(1+Cor_dist_non_symbolic_outlier)
+
+#Size NS
+Cor_size_non_symbolic <- cor(Split_Half_clean$Non_Symbolic_pair_Size_slope.step, Split_Half_clean$Non_Symbolic_impair_Size_slope.step)
+Cor_size_non_symbolic
+(2*Cor_size_non_symbolic)/(1+Cor_size_non_symbolic)
+
+Cor_size_non_symbolic_outlier <- cor(Split_Half_NSoutlier$Non_Symbolic_pair_Size_slope.step, Split_Half_NSoutlier$Non_Symbolic_impair_Size_slope.step)
+Cor_size_non_symbolic_outlier
+(2*Cor_size_non_symbolic_outlier)/(1+Cor_size_non_symbolic_outlier)
+
+#Dist S
+Cor_dist_Symbolic <- cor(Split_Half_clean$Symbolic_pair_Distance_slope.step, Split_Half_clean$Symbolic_impair_Distance_slope.step)
+Cor_dist_Symbolic
+(2*Cor_dist_Symbolic)/(1+Cor_dist_Symbolic)
+
+Cor_dist_Symbolic_outlier <- cor(Split_Half_Soutlier$Symbolic_pair_Distance_slope.step, Split_Half_Soutlier$Symbolic_impair_Distance_slope.step)
+Cor_dist_Symbolic_outlier
+(2*Cor_dist_Symbolic_outlier)/(1+Cor_dist_Symbolic_outlier)
+
+#Size S
+Cor_size_Symbolic <- cor(Split_Half_clean$Symbolic_pair_Size_slope.step, Split_Half_clean$Symbolic_impair_Size_slope.step)
+Cor_size_Symbolic
+(2*Cor_size_Symbolic)/(1+Cor_size_Symbolic)
+
+Cor_size_Symbolic_outlier <- cor(Split_Half_Soutlier$Symbolic_pair_Size_slope.step, Split_Half_Soutlier$Symbolic_impair_Size_slope.step)
+Cor_size_Symbolic_outlier
+(2*Cor_size_Symbolic_outlier)/(1+Cor_size_Symbolic_outlier)
+
+ggplot(Split_Half_clean, aes(x=Split_Half_clean$Symbolic_pair_Distance_slope, y=Split_Half_clean$Symbolic_impair_Distance_slope)) +
+  geom_point() +
+  geom_smooth(method='lm')
+
+# Calculer le coefficient corrigé pour chaque tâche
+
+# Non symbolic
+
+(cor(Split_Half_clean$Non_Symbolic_pair_Distance_slope.step, Split_Half_clean$Non_Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_clean$Non_Symbolic_pair_Distance_slope.step, Split_Half_clean$Non_Symbolic_impair_Size_slope.step) +
+    cor(Split_Half_clean$Non_Symbolic_impair_Distance_slope.step, Split_Half_clean$Non_Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_clean$Non_Symbolic_impair_Distance_slope.step, Split_Half_clean$Non_Symbolic_impair_Size_slope.step)
+  )/(4*sqrt(abs(Cor_dist_non_symbolic*Cor_size_non_symbolic)))
+
+(cor(Split_Half_NSoutlier$Non_Symbolic_pair_Distance_slope.step, Split_Half_NSoutlier$Non_Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_NSoutlier$Non_Symbolic_pair_Distance_slope.step, Split_Half_NSoutlier$Non_Symbolic_impair_Size_slope.step) +
+    cor(Split_Half_NSoutlier$Non_Symbolic_impair_Distance_slope.step, Split_Half_NSoutlier$Non_Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_NSoutlier$Non_Symbolic_impair_Distance_slope.step, Split_Half_NSoutlier$Non_Symbolic_impair_Size_slope.step)
+)/(4*sqrt(abs(Cor_dist_non_symbolic_outlier*Cor_size_non_symbolic_outlier)))
+
+# Symbolic
+
+(cor(Split_Half_clean$Symbolic_pair_Distance_slope.step, Split_Half_clean$Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_clean$Symbolic_pair_Distance_slope.step, Split_Half_clean$Symbolic_impair_Size_slope.step) +
+    cor(Split_Half_clean$Symbolic_impair_Distance_slope.step, Split_Half_clean$Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_clean$Symbolic_impair_Distance_slope.step, Split_Half_clean$Symbolic_impair_Size_slope.step)
+  )/(4*sqrt(Cor_dist_Symbolic*Cor_size_Symbolic))
+
+(cor(Split_Half_Soutlier$Symbolic_pair_Distance_slope.step, Split_Half_Soutlier$Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_Soutlier$Symbolic_pair_Distance_slope.step, Split_Half_Soutlier$Symbolic_impair_Size_slope.step) +
+    cor(Split_Half_Soutlier$Symbolic_impair_Distance_slope.step, Split_Half_Soutlier$Symbolic_pair_Size_slope.step) +
+    cor(Split_Half_Soutlier$Symbolic_impair_Distance_slope.step, Split_Half_Soutlier$Symbolic_impair_Size_slope.step)
+)/(4*sqrt(Cor_dist_Symbolic_outlier*Cor_size_Symbolic_outlier))
+
+#Plot of RT in function of the number
+
+## T-test
+
+mean(Participants_results_clean$Non_Symbolic_Size_below_slope)
+sd(Participants_results_clean$Non_Symbolic_Size_below_slope)
+
+mean(abs(Participants_results_clean$Non_Symbolic_Size_above_slope))
+sd(Participants_results_clean$Non_Symbolic_Size_above_slope)
+
+t.test(abs(Participants_results_clean$Non_Symbolic_Size_below_slope), 
+       abs(Participants_results_clean$Non_Symbolic_Size_above_slope),
+       alternative = 'two.sided',
+       paired = TRUE)
+
+cohen.d(abs(Participants_results_clean$Non_Symbolic_Size_below_slope), 
+        abs(Participants_results_clean$Non_Symbolic_Size_above_slope),
+        alternative = 'two.sided',
+        paired = TRUE)
+
+mean(Participants_results_clean$Symbolic_Size_below_slope)
+sd(Participants_results_clean$Symbolic_Size_below_slope)
+
+mean(Participants_results_clean$Symbolic_Size_above_slope)
+sd(Participants_results_clean$Symbolic_Size_above_slope)
+
+t.test(abs(Participants_results_clean$Symbolic_Size_below_slope), 
+       abs(Participants_results_clean$Symbolic_Size_above_slope),
+       alternative = 'two.sided',
+       paired = TRUE)
+
+cohen.d(abs(Participants_results_clean$Symbolic_Size_below_slope), 
+        abs(Participants_results_clean$Symbolic_Size_above_slope),
+        alternative = 'two.sided',
+        paired = TRUE)
+
+##At the group level
+
+#Ratio
+
+Ratio_group <- lmer(RT ~ Ratio + (1|subject), data = All_Non_Symbolic_Results_clean)
+summary(Ratio_group)
+
+Ratio_group <- lmer(RT ~ Ratio + (1|subject), data = All_Symbolic_Results_clean)
+summary(Ratio_group)
+
+#Distance + Size
+
+lm_Non_Symbolic <- lmer(RT ~ Distance + Size + Distance*Size + (1|subject), 
+                        data = All_Non_Symbolic_Results_clean
+)
+
+summary(lm_Non_Symbolic)
+
+anova(lm_Non_Symbolic)
+
+lm_Non_Symbolic_probe_num_below <- lmer(RT ~ probe_num + (1|subject), 
+                                data = All_Non_Symbolic_Results_clean,
+                                subset = probe_num < 55
+)
+
+summary(lm_Non_Symbolic_probe_num_below)
+
+lm_Non_Symbolic_probe_num_above <- lmer(RT ~ probe_num + (1|subject), 
+                                      data = All_Non_Symbolic_Results_clean,
+                                      subset = probe_num > 55
+)
+
+summary(lm_Non_Symbolic_probe_num_above)
+
+lm_Symbolic <- lmer(RT ~ Distance + Size + Distance*Size + (1|subject), 
+                        data = All_Symbolic_Results_clean
+)
+
+summary(lm_Symbolic)
+
+anova(lm_Symbolic)
+
+lm_Symbolic_probe_num_below <- lmer(RT ~ probe_num, 
+                                  data = All_Symbolic_Results_clean + (1|subject),
+                                  subset = probe_num < 55
+)
+
+summary(lm_Symbolic_probe_num_below)
+
+lm_Symbolic_probe_num_above <- lmer(RT ~ probe_num + (1|subject), 
+                                  data = All_Symbolic_Results_clean,
+                                  subset = probe_num > 55
+)
+
+summary(lm_Symbolic_probe_num_above)
+
+#Non-symbolic
+NS_RT <- ggplot(All_Non_Symbolic_Results_clean,
+       aes(x = probe_num, y = RT)) +
+  geom_point(alpha=0.1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 1.2, alpha=0.4) +
+  stat_summary(fun = mean, geom = "line", color = "red", size = 0.8, alpha=0.4) +
+  geom_smooth(data = subset(All_Non_Symbolic_Results_clean, probe_num < 55),
+              method='lm', se= FALSE , size=0.8, fullrange= FALSE) +
+  geom_smooth(data = subset(All_Non_Symbolic_Results_clean, probe_num > 55),
+              method='lm', se= FALSE , size=0.8, fullrange= FALSE) +
+  labs(title = element_blank(),
+       x = element_blank(), 
+       y = element_blank()) +
+  scale_y_continuous(labels = function(x) x* 1000, limits = c(0.200, 2.500)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 15),
+       axis.text.y = element_text(size = 15),
+       axis.title.x = element_text(size = 18, margin = margin(t = 13)),
+       axis.title.y = element_text(size = 18, margin = margin(t = 25))
+  )
+
+NS_RT
+
+ggsave("Reaction time function number (no symb).svg", plot = NS_RT, device = "svg")
+
+#Symbolic
+SI_RT <- ggplot(All_Symbolic_Results_clean,
+       aes(x = probe_num, y = RT)) +
+  geom_point(alpha=0.1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 1.2, alpha=0.4) +
+  stat_summary(fun = mean, geom = "line", color = "red", size = 0.8, alpha=0.4) +
+  geom_smooth(data = subset(All_Symbolic_Results_clean, probe_num < 55),
+              method='lm', se= FALSE , size=0.8, fullrange= FALSE) +
+  geom_smooth(data = subset(All_Symbolic_Results_clean, probe_num > 55),
+              method='lm', se= FALSE , size=0.8, fullrange= FALSE) +
+  labs(title = element_blank(),
+       x = element_blank(), 
+       y = element_blank()) +
+  scale_y_continuous(labels = function(x) x* 1000, limits = c(0.200, 2.500)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 15),
+        axis.text.y = element_text(size = 15),
+        axis.title.x = element_text(size = 18, margin = margin(t = 13)),
+        axis.title.y = element_text(size = 18, margin = margin(t = 25))
+  )
+
+SI_RT
+
+ggsave("Reaction time function number (symb).svg", plot = SI_RT, device = "svg")
+
+  
+  

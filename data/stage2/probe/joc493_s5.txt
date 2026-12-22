@@ -1,0 +1,251 @@
+==== raw text
+# 1. Set working directory ####
+rm(list=ls())
+setwd("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study2")
+
+# 2. Load the relevant packages ####
+## Install and load necessary packages ####
+required_packages <- c("ez", "jtools", "huxtable", "Hmisc", "caret", "gridExtra", "dplyr", "tidyr", "ggplot2", "effsize", "rstatix", "car", "lme4","afex")
+
+## Check if packages are installed, and install them if not ####
+installed_packages <- installed.packages()
+for (package in required_packages) {
+  if (!(package %in% installed_packages)) {
+    install.packages(package)
+  }
+}
+library(ez)
+library(jtools)
+library(huxtable)
+library(Hmisc)
+library(caret)
+library(gridExtra)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(effsize)
+library(rstatix)
+library(car)
+library(afex)
+library(lme4)
+
+# 3. Prepare the data for analysis ####
+## Load Data ####
+Data <- readbulk::read_bulk("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study2/Study2_Analysis/PracticeData",extension=".csv")
+## Clean data ####
+Data$age <- Data$Leeftijd..in.jaar.
+Data_clean <- Data %>%
+  filter(trialNumbers != "NA") %>%  # Exclude "introductory stuff"
+  mutate(sentence = case_when(
+    quantifier == " " ~ "generic",
+    quantifier == "Veel" ~ "many",
+    quantifier == "Sommige" ~ "some",
+    TRUE ~ NA_character_ ))%>%
+  mutate(dangerousness = case_when(
+    danger_level == "1" ~ "dangerous",
+    danger_level == "0" ~ "neutral",
+    TRUE ~ NA_character_ ))%>%
+  select(participant,
+         Gender,
+         age,
+         trialNumbers,
+         planet,
+         danger_level,
+         dangerousness,
+         feature,
+         sentence,
+         feature,
+         name1,
+         name2,
+         target,
+         slider_group1.response,
+         slider_group1.rt,
+         slider_group2.response,
+         slider_group2.rt,
+         seriousnessSlider.response)
+## Re-scale slider response to percentage scale ####
+Data_clean$targetresponse <- 20 * Data_clean$slider_group1.response - 20
+Data_clean$comparisonresponse <- 20 * Data_clean$slider_group2.response - 20
+## Re-order level of independent variables ####
+Data_clean$dangerousness <- factor(Data_clean$dangerousness, levels = c("neutral", "dangerous"))
+Data_clean$sentence <- factor(Data_clean$sentence, levels = c("some","many","generic"))
+#write.csv(Data_clean, "Data_clean2.csv", row.names=FALSE)
+## Calculate sample size
+N <- n_distinct(unique(Data_clean$participant))
+## Some descriptives and checks ####
+table(Data_clean$participant)
+table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+table(Data_clean$age)/max(Data_clean$trialNumbers)
+age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+table(Data_clean$trialNumbers)
+table(Data_clean$danger_level)
+table(Data_clean$dangerousness)
+table(Data_clean$sentence)
+table(Data_clean$feature)
+table(Data_clean$name1)
+table(Data_clean$name2)
+table(Data_clean$target)
+table(Data_clean$sentence, Data_clean$dangerousness)
+# The following table should represent the basic design of the study
+table(Data_clean$sentence, Data_clean$dangerousness)/N
+## Visualize basic design in some quick histograms (without focus on target) ####
+ggplot(Data_clean, aes(x = targetresponse, fill = dangerousness)) +
+  geom_histogram(binwidth = 5, color = "black", position = "dodge") +
+  facet_grid(sentence ~ dangerousness, drop = FALSE) +  # Facet by sentence (rows) and dangerousness (columns)
+  theme_minimal() +  # Clean theme for the plot
+  scale_fill_manual(values = c("neutral" = "#56B4E9", "dangerous" = "#D55E00")) +  # Custom colors
+  labs(title = "Distribution of Target Group Response",
+       x = "Target Group Implied Prevalence (%)",
+       y = "Count",
+       fill = "Dangerousness") +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +  # Scale X-axis from 0% to 100%
+  theme(text = element_text(size = 14),
+        plot.title = element_text(hjust = 0.5, size = 16))  # Center the title and adjust text size
+
+## Aggregated and Wide format (useful for ANOVA's or for use in JASP)
+Data_aggregated <- Data_clean %>%
+  group_by(participant, sentence, dangerousness) %>%
+  summarise(
+    avg_targetresponse = mean(targetresponse, na.rm = TRUE),
+    avg_comparisonresponse = mean(comparisonresponse, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+reordered_Data <- Data_aggregated[order(Data_aggregated$participant,Data_aggregated$sentence,Data_aggregated$dangerousness),]
+reordered_Data$cell_number <- rep(1:6, times = length(unique(Data_aggregated$participant))) # 6 cells in the design
+Data_wide <- pivot_wider(reordered_Data,
+                         id_cols = participant,
+                         names_from = cell_number,
+                         values_from = c(dangerousness,
+                                         sentence,
+                                         avg_targetresponse,
+                                         avg_comparisonresponse))
+#write.csv(Data_wide, "Data_wide2.csv", row.names=FALSE)
+
+# 4. Analyses for Manuscript ####
+## 4.1 Descriptives before exclusion ####
+table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+table(Data_clean$age)/max(Data_clean$trialNumbers)
+age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+
+## 4.2 Exclusion ####
+### A) Exclude participants who answered 'Not at all serious'####
+# Data_clean <- Data_clean %>%
+#   filter(seriousnessSlider.response != 1)
+# 
+### B) Exclude participants based on response times 3 standard deviations above or below the average ####
+# 
+# # Calculate mean and standard deviation for the response time
+# rt_mean <- mean(Data_clean$slider_group1.rt, na.rm = TRUE)
+# rt_sd <- sd(Data_clean$slider_group1.rt, na.rm = TRUE)
+# 
+# # Define lower and upper bounds (3 standard deviations away from the mean)
+# lower_bound <- rt_mean - 3 * rt_sd
+# upper_bound <- rt_mean + 3 * rt_sd
+# 
+# # (B) Exclude participants whose average response time is 3 SDs away from the mean
+# rt_count <- Data_clean %>%
+#   group_by(participant) %>%
+#   summarise(avg_rt = mean(slider_group1.rt, na.rm = TRUE)) %>%
+#   filter(avg_rt >= lower_bound & avg_rt <= upper_bound)  # Keep participants within 3 SDs of the mean
+# 
+# # Filter the data to retain only these participants
+# Data_clean <- Data_clean %>%
+#   filter(participant %in% rt_count$participant)
+
+## 4.3 Descriptives after exclusion ####
+# table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+# table(Data_clean$age)/max(Data_clean$trialNumbers)
+# age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+# mean(age_df$x)
+# sd(age_df$x)
+# range(age_df$x)
+
+## 4.4 Repeated Measures ANOVA (I also have JASP code for this) ####
+### Analysis focussing only on fixed effects (preferred if not particularly interested in random effects) ####
+res.aov <- anova_test(
+  data = Data_aggregated, dv = avg_targetresponse, wid = participant,
+  within = c(sentence, dangerousness),
+  effect.size = "pes"#,
+  #covariate = humanness_response
+)
+get_anova_table(res.aov)
+
+### Planned contrast, main effect of sentence-type on target-response:some < many < generic ####
+t_test_some_many <- t.test( #"some" vs "many"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'],
+  paired = TRUE
+)
+print(t_test_some_many)
+
+t_test_some_generic <- t.test( #"some" vs "generic"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'],
+  paired = TRUE
+)
+print(t_test_some_generic)
+
+t_test_many_generic <- t.test( #"many" vs "generic"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'],
+  paired = TRUE
+)
+print(t_test_many_generic)
+
+# Calculate means and standard deviations for manuscript
+mean_some <- mean(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'])
+sd_some <- sd(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'])
+
+mean_many <- mean(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'])
+sd_many <- sd(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'])
+
+mean_generic <- mean(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'])
+sd_generic <- sd(Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'])
+
+print(paste("Mean (Some):", mean_some, "SD (Some):", sd_some))
+print(paste("Mean (Many):", mean_many, "SD (Many):", sd_many))
+print(paste("Mean (Generic):", mean_generic, "SD (Generic):", sd_generic))
+
+# 4.5 Mixed effects models ####
+# Take neutral as reference level for dangerousness
+Data_clean$dangerousness <- factor(Data_clean$dangerousness, levels = c("neutral", "dangerous"))
+# Simple model with only random intercept (should show: main effect of sentence, and interaction between dangerous & generic)
+model1 <- lmer(targetresponse ~ 1 + dangerousness*sentence + (1|participant),
+               data = Data_clean)
+summary(model1)
+
+
+# 5. Plot nice boxplots ####
+# Create boxplots
+## For main DV of interest: TargetResponse (Implied Prevalence for the TargetGroup) ####
+ggplot(Data_aggregated, aes(x = sentence, y = avg_targetresponse, fill = dangerousness)) +
+  geom_boxplot() +  # Create boxplots
+  scale_fill_manual(values = c("neutral" = "#56B4E9","dangerous" = "#D55E00",  "beneficial" = "green")) +  # Custom colors based on dangerousness
+  scale_y_continuous(limits = c(0, 100))+
+  labs(title = "Boxplots of Implied Prevalence (%) by Sentence and Dangerousness",
+       x = "Sentence Type",
+       y = "Implied Prevalence for Target Group",
+       fill = "Dangerousness") +
+  theme_minimal() +  # Clean theme
+  theme(text = element_text(size = 14),
+        plot.title = element_text(hjust = 0.5, size = 16))  # Center the title and adjust text size
+
+## Explorative: ComparisonResponse (Implied Prevalence for the ComparisonGroup) ####
+ggplot(Data_aggregated, aes(x = sentence, y = avg_comparisonresponse, fill = dangerousness)) +
+  geom_boxplot() +  # Create boxplots
+  scale_fill_manual(values = c("neutral" = "#56B4E9","dangerous" = "#D55E00",  "beneficial" = "green")) +  # Custom colors based on dangerousness
+  scale_y_continuous(limits = c(0, 100))+
+  labs(title = "Boxplots of Implied Prevalence (%) by Sentence and Dangerousness",
+       x = "Sentence Type",
+       y = "Implied Prevalence for Comparison Group",
+       fill = "Dangerousness") +
+  theme_minimal() +  # Clean theme
+  theme(text = element_text(size = 14),
+        plot.title = element_text(hjust = 0.5, size = 16))  # Center the title and adjust text size

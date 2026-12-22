@@ -1,0 +1,169 @@
+==== raw text
+# This is the analysis code for the paper:
+#  When Do Generics Feel Justifiable? A Registered Report Bridging Key Theories
+#   Authors: Felix Hermans, Walter Schaeken, Susanne Bruckmüller, and Vera Hoorens
+#   Analysis Code written by: Felix Hermans (felix.hermans@kuleuven.be)
+
+# 1. Set working directory ####
+rm(list=ls())
+setwd("") #add your own path to /Data
+
+# 2. Install & Load packages ####
+#install.packages("haven")
+library(haven)
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+
+# 3. Import Data ####
+Study1Pilot_FullData <- read_sav("PilotStudy1_Original.sav")
+head(Study1Pilot_FullData)
+#Descriptives before exclusion
+nrow(Study1Pilot_FullData)
+# Age
+mean(Study1Pilot_FullData$Age, na.rm = T)
+sd(Study1Pilot_FullData$Age, na.rm = T)
+range(Study1Pilot_FullData$Age, na.rm = T)
+# Gender
+table(Study1Pilot_FullData$Gender)
+Study1Pilot_FullData$Gender
+
+# 4. Pre-Processing ####
+## A) Remove People who did not take the survey seriously ####
+Study1Pilot_Data <- subset(Study1Pilot_FullData, Study1Pilot_FullData$Seriousness != 1)
+
+## B) Descriptives ####
+# Sample Size
+nrow(Study1Pilot_Data)
+# Age
+mean(Study1Pilot_Data$Age, na.rm = T)
+sd(Study1Pilot_Data$Age, na.rm = T)
+# Gender
+table(Study1Pilot_Data$Gender)
+Study1Pilot_Data$Gender
+
+
+## C) Reshape the data to long format (tidyverse) ####
+# Names
+Study1Pilot_Names <- data.frame(c(Study1Pilot_Data[,12:146],Study1Pilot_Data[,201:335]))
+Study1Pilot_Names <- Study1Pilot_Names %>%
+  pivot_longer(cols = 1:270,
+    names_to = c("Number","Name", "Question"),
+    names_pattern = "(\\w+\\d+)._([A-Za-z]+)_(\\d+)"
+  )
+Study1Pilot_Names <- Study1Pilot_Names[2:4]# legend: for Question -> (1 = Friendly, 2 = Sincere, 3 = Confident, 4 = Capable, 5 = Dangerous)
+
+# Features
+Study1Pilot_Features <- data.frame(Study1Pilot_Data[,390:509])
+Study1Pilot_Features <- Study1Pilot_Features %>%
+  pivot_longer(cols = 1:120,
+    names_to = c("Feature", "Question"),
+    names_pattern = "(.+)_(\\d+)"
+  )
+Study1Pilot_Features$Dangerous <- rep(c(rep(1,60),rep(2,60)),nrow(Study1Pilot_Data)) # 1 = Neutral, 2 = Dangerous
+# 5. Analyses for Names ####
+result_Names <- Study1Pilot_Names %>%
+  group_by(Name, Question) %>%
+  summarize(
+    Mean = mean(value, na.rm = T),
+    SD = sd(value, na.rm = T),
+    .groups = 'drop'
+  )
+
+## A. Plot with facets for each Name ####
+## Custom labels
+custom_labels <- setNames(c("Friendly", "Sincere", "Confident", "Capable", "Dangerous"), c(1:5))
+## Plot
+ggplot(result_Names, aes(x = as.factor(Question), y = Mean, fill = as.factor(Question))) +
+  coord_cartesian(ylim = c(1, 5))+
+  geom_bar(stat = "identity", width = 0.7) +
+  geom_errorbar(
+    aes(ymin = pmax(1,Mean - SD), ymax = pmin(5,Mean + SD)),
+    width = 0.25
+  ) +
+  labs(y = "Value", x = "Question", fill = "Question") +
+  theme_minimal() +
+  scale_fill_discrete(labels = custom_labels) +
+  facet_wrap(~ Name, scales = "free_y", ncol = 9)
+
+# Store names
+## 1.Friendly
+Names_Friendly <- result_Names[result_Names$Question == 1,]
+## 2.Sincere
+Names_Sincere <- result_Names[result_Names$Question == 2,]
+## 3.Confident
+Names_Confident <- result_Names[result_Names$Question == 3,]
+## 4.Capable
+Names_Capable <- result_Names[result_Names$Question == 4,]
+## 5.Dangerous
+Names_Dangerous <- result_Names[result_Names$Question == 5,]
+
+# 6. Analyses for Features ####
+result_Features <- Study1Pilot_Features %>%
+  group_by(Feature, Question, Dangerous) %>%
+  summarize(
+    Mean = mean(value, na.rm = T),
+    SD = sd(value, na.rm = T),
+    .groups = 'drop'
+  )
+result_Features <- result_Features %>% arrange(Dangerous)
+
+## A. Plot with facets for each Neutral Feature ####
+#custom_labels <- setNames(c("Friendly", "Sincere", "Confident", "Capable", "Dangerous"), c(1:5))
+ggplot(result_Features[1:60,], aes(x = as.factor(Question), y = Mean, fill = as.factor(Question))) +
+  coord_cartesian(ylim = c(1, 5))+
+  geom_bar(stat = "identity", width = 0.7) +
+  geom_errorbar(
+    aes(ymin = pmax(0,Mean - SD), ymax = pmin(5,Mean + SD)),
+    width = 0.25
+  ) +
+  labs(y = "Value", x = "Question", fill = "Question") +
+  theme_minimal() +
+  scale_fill_discrete(labels = custom_labels) +
+  facet_wrap(~ Feature, scales = "free_y", ncol = 6)
+
+## B. Plot with facets for each Dangerous Feature ####
+#custom_labels <- setNames(c("Friendly", "Sincere", "Confident", "Capable", "Dangerous"), c(1:5))
+ggplot(result_Features[61:120,], aes(x = as.factor(Question), y = Mean, fill = as.factor(Question))) +
+  coord_cartesian(ylim = c(1, 5))+
+  geom_bar(stat = "identity", width = 0.7) +
+  geom_errorbar(
+    aes(ymin = pmax(1,Mean - SD), ymax = pmin(5,Mean + SD)),
+    width = 0.25
+  ) +
+  labs(y = "Value", x = "Question", fill = "Question") +
+  theme_minimal() +
+  scale_fill_discrete(labels = custom_labels) +
+  facet_wrap(~ Feature, scales = "free_y", ncol = 6)
+
+# Store Features
+## 1.Friendly
+Features_Friendly <- result_Features[result_Features$Question == 1,]
+## 2.Sincere
+Features_Sincere <- result_Features[result_Features$Question == 2,]
+## 3.Confident
+Features_Confident <- result_Features[result_Features$Question == 3,]
+## 4.Capable
+Features_Capable <- result_Features[result_Features$Question == 4,]
+## 5.Dangerous
+Features_Dangerous <- result_Features[result_Features$Question == 5,]
+
+# 7. Additional Analyses ####
+par(mfrow=c(2,2))
+## A. Do friendliness and sincerity negatively correlate with dangerousness?
+cor.test(Names_Friendly$Mean,Names_Dangerous$Mean)
+plot(Names_Friendly$Mean, Names_Dangerous$Mean, main = "r = -.96, t(52) = -24.05, p < .001", xlab="Friendly", ylab="Dangerous")
+abline(lm(Names_Dangerous$Mean ~ Names_Friendly$Mean), col="red")
+
+cor.test(Names_Sincere$Mean,Names_Dangerous$Mean)
+plot(Names_Sincere$Mean, Names_Dangerous$Mean, main = "r = -.94, -t(52) = -20.20, p < .001", xlab="Sincere", ylab="Dangerous")
+abline(lm(Names_Dangerous$Mean ~ Names_Sincere$Mean), col="red")
+
+## B. Do capability and confidence positively correlate with dangerousness?
+cor.test(Names_Confident$Mean,Names_Dangerous$Mean)
+plot(Names_Confident$Mean, Names_Dangerous$Mean, main = "r = .64, t(52) = 6.08, p < .001", xlab="Confident", ylab="Dangerous")
+abline(lm(Names_Dangerous$Mean ~ Names_Confident$Mean), col="red")
+
+cor.test(Names_Capable$Mean,Names_Dangerous$Mean)
+plot(Names_Capable$Mean, Names_Dangerous$Mean, main = "r = .50, t(52) = 4.19, p < .001", xlab="Capable", ylab="Dangerous")
+abline(lm(Names_Dangerous$Mean ~ Names_Capable$Mean), col="red")

@@ -1,0 +1,486 @@
+==== raw text
+# 1. Set working directory ####
+rm(list=ls())
+setwd("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study3a")
+
+# 2. Load the relevant packages ####
+## Install and load necessary packages ####
+required_packages <- c("ez", "jtools", "huxtable", "Hmisc", "caret", "gridExtra", "dplyr", "tidyr", "ggplot2", "effsize", "rstatix", "car", "lme4","afex", "ggthemes")
+
+## Check if packages are installed, and install them if not ####
+installed_packages <- installed.packages()
+for (package in required_packages) {
+  if (!(package %in% installed_packages)) {
+    install.packages(package)
+  }
+}
+library(ez)
+library(jtools)
+library(huxtable)
+library(Hmisc)
+library(caret)
+library(gridExtra)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(effsize)
+library(rstatix)
+library(car)
+library(afex)
+library(lme4)
+library(ggthemes)
+library(ggsignif)
+
+# 3. Prepare the data for analysis ####
+## Load Data ####
+Data <- readbulk::read_bulk("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study3a/Study3a_Analysis/PracticeData",extension=".csv")
+## Clean data ####
+Data$age <- Data$Leeftijd..in.jaar.
+Data_clean <- Data %>%
+  filter(trialNumbers != "NA") %>%  # Exclude "introductory stuff"
+  mutate(sentence = case_when(
+    quantifier == " " ~ "generic",
+    quantifier == "Veel" ~ "many",
+    quantifier == "Sommige" ~ "some",
+    TRUE ~ NA_character_ ))%>%
+  mutate(dangerousness = case_when(
+    dangerousness == "gevaarlijk" ~ "dangerous",
+    dangerousness == "gunstig" ~ "beneficial",
+    dangerousness == "irrelevant" ~ "neutral",
+    TRUE ~ NA_character_ ))%>%
+  mutate(target = case_when(
+    target == "Adolescenten" ~ "adolescents",
+    target == "Senioren" ~ "seniors",
+    TRUE ~ NA_character_ ))%>%
+  select(participant,
+         Gender,
+         age,
+         trialNumbers,
+         danger_level,
+         dangerousness,
+         sentence,
+         feature,
+         name1,
+         name2,
+         target,
+         slider_group1.response,
+         slider_group1.rt,
+         slider_group2.response,
+         slider_group2.rt,
+         seriousnessSlider.response)
+## Re-scale slider response to percentage scale ####
+Data_clean$targetresponse <- 20 * Data_clean$slider_group1.response - 20
+Data_clean$comparisonresponse <- 20 * Data_clean$slider_group2.response - 20
+## Re-order level of independent variables ####
+Data_clean$dangerousness <- factor(Data_clean$dangerousness, levels = c("dangerous", "neutral", "beneficial"))
+Data_clean$sentence <- factor(Data_clean$sentence, levels = c("some","many","generic"))
+Data_clean$target <- factor(Data_clean$target, levels = c("adolescents","seniors"))
+## Order Data and add dd cell numbers ####
+Data_clean <- Data_clean[order(Data_clean$participant,Data_clean$sentence,Data_clean$dangerousness,Data_clean$target),]
+Data_clean$cell_number <- rep(1:18, each = 2, times = length(unique(Data_clean$participant))) # 18 cells in the design
+#write.csv(Data_clean, "Data_clean3a.csv", row.names=FALSE)
+## Calculate sample size
+N <- n_distinct(unique(Data_clean$participant))
+## Some descriptives and checks ####
+table(Data_clean$participant)
+table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+table(Data_clean$age)/max(Data_clean$trialNumbers)
+age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+table(Data_clean$trialNumbers)/N # = 36*1
+table(Data_clean$danger_level)/N # = 3*12
+table(Data_clean$dangerousness)/N # = 3*12
+table(Data_clean$sentence)/N # 3*12
+table(Data_clean$feature)/N # Each feature once
+table(Data_clean$name1)/N # = 36
+table(Data_clean$name2)/N # = 36
+table(Data_clean$target)/N # = 2*18
+table(Data_clean$cell_number)/N # 18*2
+table(Data_clean$sentence, Data_clean$dangerousness, Data_clean$target)
+table(Data_clean$sentence, Data_clean$dangerousness, Data_clean$target)/N # Should represent the basic design-table of the study
+## Visualize basic design in some quick histograms (without focus on target) ####
+ggplot(Data_clean, aes(x = targetresponse, fill = dangerousness)) +
+  geom_histogram(binwidth = 5, color = "black", position = "dodge") +
+  facet_grid(dangerousness ~ sentence, drop = FALSE) +
+  scale_fill_manual(values = c("dangerous" = "#E69F00", "neutral" = "#0072B2", "beneficial" = "#009E73")) +
+  labs(title = "Distribution of Target Group Response",
+       x = "Target Group Implied Prevalence (%)",
+       y = "Count",
+       fill = "Dangerousness") +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +  # Scale X-axis from 0% to 100%
+  theme_classic(base_size = 14) +
+  theme(text = element_text(size = 14),
+        legend.pos = "top",
+        plot.title = element_text(hjust = 0.5, size = 16))
+
+## Aggregated and Wide format (useful for ANOVA's or for use in JASP)
+Data_aggregated <- Data_clean %>%
+  group_by(participant, sentence, dangerousness, target, cell_number) %>%
+  summarise(
+    avg_targetresponse = mean(targetresponse, na.rm = TRUE),
+    sd_targetresponse = sd(targetresponse,na.rm = TRUE),
+    avg_comparisonresponse = mean(comparisonresponse, na.rm = TRUE),
+    sd_comparisonresponse = sd(comparisonresponse, na.rm = TRUE),
+    .groups = 'drop'
+  )
+
+Data_wide <- pivot_wider(Data_aggregated,
+                         id_cols = participant,
+                         names_from = cell_number,
+                         values_from = c(dangerousness,
+                                         sentence,
+                                         target,
+                                         avg_targetresponse,
+                                         sd_targetresponse,
+                                         avg_comparisonresponse,
+                                         sd_comparisonresponse))
+#write.csv(Data_wide, "Data_wide3a.csv", row.names=FALSE)
+
+# 4. Analyses for Manuscript ####
+## 4.1 Descriptives before exclusion ####
+table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+table(Data_clean$age)/max(Data_clean$trialNumbers)
+age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+
+## 4.2 Exclusion (This code still needs to be optimized) ####
+# ## A) Exclude participants who answered 'Not at all serious'####
+# Data_exclusion <- Data %>%
+#   filter(!is.na(seriousnessSlider.response))
+# table(Data_exclusion$seriousnessSlider.response)
+# Data_clean <- Data_clean %>%
+#   filter(sub != c()) # fill in the sub numbers that responded 1 to the seriousness slider
+#
+# ## B) Exclude participants based on response times 3 standard deviations above or below the average ####
+# 
+# # Calculate mean and standard deviation for the response time
+# rt_mean <- mean(Data_clean$slider_group1.rt, na.rm = TRUE)
+# rt_sd <- sd(Data_clean$slider_group1.rt, na.rm = TRUE)
+# 
+# # Define lower and upper bounds (3 standard deviations away from the mean)
+# lower_bound <- rt_mean - 3 * rt_sd
+# upper_bound <- rt_mean + 3 * rt_sd
+# 
+# # (B) Exclude participants whose average response time is 3 SDs away from the mean
+# rt_count <- Data_clean %>%
+#   group_by(participant) %>%
+#   summarise(avg_rt = mean(slider_group1.rt, na.rm = TRUE)) %>%
+#   filter(avg_rt >= lower_bound & avg_rt <= upper_bound)  # Keep participants within 3 SDs of the mean
+# 
+# # Filter the data to retain only these participants
+# Data_clean <- Data_clean %>%
+#   filter(participant %in% rt_count$participant)
+
+## 4.3 Descriptives after exclusion ####
+# table(Data_clean$Gender)/max(Data_clean$trialNumbers)
+# table(Data_clean$age)/max(Data_clean$trialNumbers)
+# age_df <- with(Data_clean,aggregate(age,by=list(participant=participant),mean))
+# mean(age_df$x)
+# sd(age_df$x)
+# range(age_df$x)
+
+# Descriptives for manuscript and supplemental materials
+Cells_Descriptives <- Data_clean %>%
+     group_by(sentence, dangerousness, target) %>%
+     summarise(
+         mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+         sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+         mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+         sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+Cells_Descriptives
+
+Sentence_Content_Descriptives <- Data_clean %>%
+  group_by(sentence, dangerousness) %>%
+  summarise(
+    mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+    sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+    mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+    sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+Sentence_Content_Descriptives
+
+Sentence_Descriptives <- Data_clean %>%
+  group_by(sentence) %>%
+  summarise(
+    mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+    sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+    mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+    sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+Sentence_Descriptives
+
+Content_Descriptives <- Data_clean %>%
+  group_by(dangerousness) %>%
+  summarise(
+    mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+    sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+    mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+    sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+Content_Descriptives
+
+Target_Descriptives <- Data_clean %>%
+  group_by(target) %>%
+  summarise(
+    mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+    sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+    mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+    sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+Target_Descriptives
+
+## Not really necessary, but maybe interesting to have these too:
+# Sentence_Target_Descriptives <- Data_clean %>%
+#   group_by(sentence,target) %>%
+#   summarise(
+#     mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+#     sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+#     mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+#     sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+# Sentence_Target_Descriptives
+# 
+# Content_Target_Descriptives <- Data_clean %>%
+#   group_by(dangerousness,target) %>%
+#   summarise(
+#     mean_targetresponse = format(mean(targetresponse, na.rm = TRUE),nsmall=4),
+#     sd_targetresponse = format(sd(targetresponse, na.rm = TRUE),nsmall=4),
+#     mean_comparisonresponse = format(mean(comparisonresponse, na.rm = TRUE),nsmall=4),
+#     sd_comparisonresponse = format(sd(comparisonresponse, na.rm = TRUE),nsmall=4))
+# Content_Target_Descriptives
+
+## 4.4 Repeated Measures ANOVA (I also have JASP code for this) ####
+# Sanity Check before Anova: Split the data (2 cells per cond.), and check r between target responses, for each participant###
+# Create an extra condition identifier column
+Data_clean_2 <- Data_clean %>%
+  mutate(condition = paste(dangerousness, sentence, target, sep = "_"))
+
+# Add two columns that only hold the response for trial1 or trial2
+Data_clean_2_wide <- Data_clean_2 %>%
+  group_by(participant, condition) %>%
+  mutate(trial = row_number()) %>%
+  pivot_wider(names_from = trial, values_from = targetresponse, names_prefix = "trial_") %>%
+  ungroup()
+
+# Reshape the data so that trial_1 and trial_2 for each cell_number are in the same row
+Data_clean_2_wide_for_correlation <- Data_clean_2_wide %>%
+  group_by(participant, cell_number) %>%
+  summarise(trial_1 = first(trial_1[!is.na(trial_1)]), # I changed this from summarize to summarise
+            trial_2 = first(trial_2[!is.na(trial_2)]), 
+            .groups = 'drop')
+
+# Calculate correlation between trial_1 and trial_2 for each participant
+correlation_per_participant <- Data_clean_2_wide_for_correlation %>%
+  group_by(participant) %>%
+  summarise(correlation = cor(trial_1, trial_2, use = "complete.obs")) %>%
+  ungroup()
+
+print(correlation_per_participant)
+avg_correlation <- mean(correlation_per_participant$correlation)
+print(avg_correlation)
+
+# Some quick plots of this sanity check
+ggplot(data = correlation_per_participant, aes(x = factor(participant),y=correlation)) +
+  geom_point(size = 2) +
+  scale_y_continuous(limits = c(-1, 1))+
+  theme_minimal() +
+  labs(
+    title = "r between trial1 & trial2 across participants",
+    x = "Participant", y = "r(trial1,trial2)"
+  )
+
+Data_long <- Data_clean_2_wide_for_correlation %>%
+  pivot_longer(cols = c(trial_1, trial_2), names_to = "trial", values_to = "value")
+ggplot(Data_long, aes(x = factor(cell_number), y = value, group = interaction(participant, trial), color = factor(participant))) + # change color to "trial" if you are plotting 1/participant
+  geom_line(aes(linetype = trial), alpha = 0.6) +
+  geom_point(size = 2) +
+  theme_minimal() +
+  labs(
+    title = "Participant Responses Across Conditions",
+    x = "Condition", y = "Implied Prev.",
+    color = "participant"
+  ) #+
+  # facet_wrap(~ participant, scales = "free_y")  # add this if you want 1 plot / participant
+
+### RM ANOVA, focus only on fixed effects (preferred if not particularly interested in random effects) ####
+targetresponse_anova <- anova_test(
+  data = Data_aggregated, dv = avg_targetresponse, wid = participant,
+  within = c(sentence, dangerousness, target,),
+  effect.size = "pes")
+get_anova_table(targetresponse_anova)
+
+comparisonresponse_anova <- anova_test( # Explorative, nothing expected for comparison group
+  data = Data_aggregated, dv = avg_comparisonresponse, wid = participant,
+  within = c(sentence, dangerousness, target,),
+  effect.size = "pes")
+get_anova_table(comparisonresponse_anova)
+
+### Planned contrast: Content differences in implied target prevalence for generic sentences but not for quantified sentences? ####
+# Function to perform paired t-tests and print results
+run_t_test <- function(sentence_type, target_type, danger1, danger2) { # You can also try this without target if target is not important
+  test_result <- t.test(
+    Data_aggregated$avg_targetresponse[Data_aggregated$sentence == sentence_type & Data_aggregated$target == target_type & Data_aggregated$dangerousness == danger1],
+    Data_aggregated$avg_targetresponse[Data_aggregated$sentence == sentence_type & Data_aggregated$target == target_type & Data_aggregated$dangerousness == danger2],
+    paired = TRUE)
+  print(paste(target_type, ",", sentence_type,":",danger1,"vs.",danger2))
+  print(test_result)}
+
+# Define sentence types and dangerousness categories for comparisons
+sentence_types <- c('some', 'many', 'generic')
+target_types <- c('adolescents', 'seniors')
+danger_pairs <- list(c('neutral', 'dangerous'),c('neutral', 'beneficial'),c('beneficial', 'dangerous'))
+
+# Loop through all pairs
+for(target_type in target_types){
+  for (sentence_type in sentence_types) {
+    for (danger_pair in danger_pairs) {run_t_test(sentence_type, target_type, danger_pair[1], danger_pair[2])
+  }}}
+
+# Levene's test to test whether implied prevalence is more heterogeneous for generics than quantified sentences (over all participants)
+pairwise_levene <- function(sentence1, sentence2, data) {
+  # Subset the data
+  data_subset <- subset(data, sentence %in% c(sentence1, sentence2))
+  # Perform Levene's test
+  leveneTest(targetresponse ~ sentence, data = data_subset)}
+#Run Levene's test between pairs of conditions
+pairwise_levene('some', 'many', Data_clean) # should not be significant
+pairwise_levene('some', 'generic', Data_clean) # should be significant
+pairwise_levene('many', 'generic', Data_clean) # should be significant
+
+### Planned contrast, main effect of sentence-type on target-response:some < many < generic ####
+t_test_some_many <- t.test( #"some" vs "many"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'],
+  paired = TRUE)
+print(t_test_some_many)
+
+t_test_some_generic <- t.test( #"some" vs "generic"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'some'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'],
+  paired = TRUE)
+print(t_test_some_generic)
+
+t_test_many_generic <- t.test( #"many" vs "generic"
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'many'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$sentence == 'generic'],
+  paired = TRUE)
+print(t_test_many_generic)
+
+### Planned contrast: targetresponse > comparisonresponse for each cell? ####
+# General t-test
+t_test_target_comparison <- t.test(Data_aggregated$avg_targetresponse,Data_aggregated$avg_comparisonresponse,paired = TRUE)
+print(t_test_target_comparison)
+
+# t-test per cell (reduced outcome, just check if "significant and positive t-value?" everywhere)
+conditions <- unique(Data_aggregated$cell_number)
+for (cond in conditions) {
+  # Subset the data for the current cell
+  subset_data <- subset(Data_aggregated, cell_number == cond)
+  # Perform paired t-test for this cell
+  t_test_cells <- t.test(subset_data$avg_targetresponse,subset_data$avg_comparisonresponse,paired = TRUE)
+  print(paste("Target vs Comparison: cell", cond,
+              " t = ", t_test_cells$statistic,
+              ",df = ", t_test_cells$parameter,
+              ", p = ", t_test_cells$p.value,
+              " - I.v. Levels:",
+              subset_data$sentence[1],
+              subset_data$dangerousness[1],
+              subset_data$target[1]))}
+
+### Post-hoc contrasts, main effect of target and dangerous on target-response? ####
+t_test_target <- t.test( #"adolescents" vs "seniors"
+  Data_aggregated$avg_targetresponse[Data_aggregated$target == 'adolescents'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$target == 'seniors'],
+  paired = TRUE)
+print(t_test_target)
+
+t_test_neutral_dangerous <- t.test( #"neutral" vs "dangerous"
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'neutral'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'dangerous'],
+  paired = TRUE)
+print(t_test_neutral_dangerous)
+
+t_test_neutral_beneficial <- t.test( #"neutral" vs "beneficial"
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'neutral'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'beneficial'],
+  paired = TRUE)
+print(t_test_neutral_beneficial)
+
+t_test_dangerous_beneficial <- t.test( #"dangerous" vs "beneficial"
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'dangerous'],
+  Data_aggregated$avg_targetresponse[Data_aggregated$dangerousness == 'beneficial'],
+  paired = TRUE)
+print(t_test_dangerous_beneficial)
+
+# 4.5 Mixed effects models (Explorative) ####
+# Reference levels
+Data_clean$dangerousness <- factor(Data_clean$dangerousness, levels = c("neutral", "beneficial", "dangerous"))
+# Simple model with only random intercept (should show: main effect of sentence, and interaction between dangerous & generic)
+mixedmodel1 <- lmer(targetresponse ~ 1 + dangerousness*sentence*target + (1|participant), data = Data_clean)
+## More complex models
+# mixedmodel1a <- lmer(targetresponse ~ 1 + dangerousness*sentence*target + (1+dangerousness|participant), data = Data_clean)
+# mixedmodel1b <- lmer(targetresponse ~ 1 + dangerousness*sentence*target + (1+sentence|participant), data = Data_clean) # (!) theoretically most motivated -> participants will set their own internal criteria for the sentences.
+# mixedmodel1c <- lmer(targetresponse ~ 1 + dangerousness*sentence*target + (1+target|participant), data = Data_clean)
+# mixedmodel1full <- lmer(targetresponse ~ 1 + dangerousness*sentence*target + (1+dangerousness*sentence*target|participant), data = Data_clean)
+summary(mixedmodel1)
+anova(mixedmodel1)
+car::vif(mixedmodel1) # < 5-10, multicollinearity shouldn't be an issue
+pairs(emmeans::emmeans(mixedmodel1, ~ dangerousness:sentence), adjust="none")
+pairs(emmeans::emmeans(mixedmodel1, ~ dangerousness:sentence:target), adjust="none")
+mixedmodel1_data <- data.frame(effect("dangerousness:sentence:target", mixedmodel1))
+mixedmodel1_plot <- ggplot(mixedmodel1_data, aes(x=sentence, y = fit, group = interaction(target, dangerousness))) +
+  geom_line(aes(color = dangerousness), linewidth = 1) +
+  #facet_wrap(~ target) +
+  geom_point(aes(color = dangerousness), size = 3) +
+  geom_errorbar(aes(ymin= fit-se, ymax = fit+se, color = dangerousness), width = 0, linewidth = .75) +
+  scale_color_manual(values = c("#009E73", "#0072B2", "#E69F00")) +
+  scale_x_discrete(labels = c("Some", "Many", "Generic"), expand = c(0.15, 0)) +
+  scale_y_continuous(limits = c(min(mixedmodel1_data$fit - mixedmodel1_data$se), 
+                                max(mixedmodel1_data$fit + mixedmodel1_data$se))) +
+  labs(
+    x = "Sentence",
+    y = "Implied Prevalence Fit",
+    color = "Dangerousness"
+  ) +
+  theme_classic(base_size = 14) +
+  theme(
+    legend.position = "top",
+    legend.title = element_text(size = 12, face = "bold"),
+    legend.text = element_text(size = 10),
+    axis.text.x = element_text(size = 10),
+    axis.text.y = element_text(size = 10),
+    axis.title = element_text(size = 12, face = "bold"),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_blank()
+  )
+mixedmodel1_plot
+
+# 5. Plot nice boxplots ####
+## For main DV of interest: TargetResponse (Implied Prevalence for the TargetGroup) ####
+ggplot(Data_aggregated, aes(x = sentence, y = avg_targetresponse, fill = dangerousness)) +
+  geom_boxplot() +
+  geom_point(size = 1, alpha = 0.6, position = position_dodge(width = 0.75)) +  # No jitter, but dodge points slightly
+  facet_wrap(~ target)+
+  scale_fill_manual(values = c("dangerous" = "#E69F00", "neutral" = "#0072B2", "beneficial" = "#009E73")) +
+  scale_y_continuous(limits = c(0, 100))+
+  labs(title = "Implied Prevalence (%) by Sentence and Dangerousness",
+       x = "Sentence Type",
+       y = "Implied Prevalence for Target Group") +
+  theme_apa() +  # Clean theme
+  theme(text = element_text(size = 14),
+        legend.pos = "top",
+        plot.title = element_text(hjust = 0.5, size = 16))
+
+## Explorative: ComparisonResponse (Implied Prevalence for the ComparisonGroup) ####
+ggplot(Data_aggregated, aes(x = sentence, y = avg_comparisonresponse, fill = dangerousness)) +
+  geom_boxplot() +
+  #facet_wrap(~ target)+
+  scale_fill_manual(values = c("dangerous" = "#E69F00", "neutral" = "#0072B2", "beneficial" = "#009E73")) +
+  scale_y_continuous(limits = c(0, 100))+
+  labs(title = "Implied Prevalence (%) by Sentence and Dangerousness",
+       x = "Sentence Type",
+       y = "Implied Prevalence for Comparison Group") +
+  theme_apa() +  # Clean theme
+  theme(text = element_text(size = 14),
+        legend.pos = "top",
+        plot.title = element_text(hjust = 0.5, size = 16))

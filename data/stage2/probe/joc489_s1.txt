@@ -1,0 +1,561 @@
+==== raw text
+# //////////////////////////////////////////////////////////////////////////////
+# WORKING MEMORY BATTERY - Nuno Gaspar & cols ---------------------------------
+# //////////////////////////////////////////////////////////////////////////////
+
+# data analysis and curation: Alessandra S. Souza
+# date: 30.12.2024
+
+## set working directory to source file location
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))
+# the command above requires having the library rstudioapi installed
+# To install it, go to Tools, Install Packages, and select rstudioapi
+
+# futher packages that will be used in this input
+packages = c("afex", "emmeans", "ggplot2", "effsize", "psych", "plyr")
+# uncomment the line below, if you do not have the packages listed above installed. It only needs to be installed once
+# install.packages(packages) 
+
+sapply(packages, library, character.only = TRUE) # this line of command tells R to load the packages in the list above
+options (mc.cores=parallel::detectCores()) # here is to detect the capacity of the computer to run analyses
+
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# 1. Read data to R ------------------------------------------------------------
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+data_all = read.csv("Data_AllSamples.csv", header = T)
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# 2. Prepare Data for Analysis -------------------------------------------------
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+# ******************************************************************************
+## a. Demographic data --------------------------------------------------------
+# ******************************************************************************
+
+# get responses saved in the survey page that appeared at the end of the study
+demo = subset(data_all, sender == "Survey")
+# select relevant columns in the data-frame
+demo = subset(demo, select = c("id", "age",  "gender", 
+                               "language","país", "s_education", "p_education",
+                               "m_education", "learn_diff","covid_19","meses_covid", 
+                               "modo_participa", "comment"))
+
+# context in which participants was invited to complete in the study (1 = related to a class; 2 = invited per email)
+table(demo$modo_participa)
+
+mean(demo$age)
+sd(demo$age)
+
+# Self-reported learning difficulties
+demo$learn_diff = ifelse(demo$learn_diff == "Sim", "Yes", ifelse(demo$learn_diff == "Não", "No", demo$learn_diff))
+table(demo$learn_diff)
+
+# country of origin
+names(demo)[5] = "country"
+table(demo$country)
+# remove participants that reported living in a different country other than Brazil or Portugal
+demo = subset(demo, country %in% c("Brasil", "Portugal"))
+
+# question: have you had covid?
+demo$covid_19 = ifelse(demo$covid_19 == "Sim", "Yes", ifelse(demo$covid_19 == "Não", "No", demo$covid_19))
+table(demo$covid_19)
+
+# age by country
+psych::describeBy(demo, group="country")
+
+# almost half of the sample of participants in Brazil reported having had covid already
+table(demo$country, demo$covid_19)
+# distribution of gender
+table(demo$country, demo$gender)
+
+# reported level of education
+table(demo$country, demo$s_education)
+# correct some differences in the saving of the education variable
+demo$s_education = plyr::revalue(demo$s_education, c("12ºAno" = "high school", "12_Ano" = "high school", 
+                                                     "9ºAno" = "middle school", "Doutorado" = "Doctor degree", 
+                           "Lic/Bach" = "Bachelor degree", "Mestrado" = "Master degree", "Sem_escolaridade" = "No schooling"))
+demo$m_education = plyr::revalue(demo$m_education, c("12ºAno" = "high school", "12_Ano" = "high school",
+                                                     "6ºAno" = "6 Grade", "6_Ano" = "6 Grade", 
+                                                     "4ºAno" = "elementary school", "4_Ano" = "elementary school",
+                                                     "9ºAno" = "middle school", "Doutorado" = "Doctor degree", 
+                                                     "Lic/Bach" = "Bachelor degree", "Mestrado" = "Master degree", "Sem_escolaridade" = "No schooling"))
+
+
+# reported level of education
+freq_table = table(demo$country, demo$s_education)
+freq_table
+prop.table(freq_table, 1)*100 # the 1 here indicates that the proportion should be computed by row
+
+# reported level of education of the mother
+freq_table = table(demo$country, demo$m_education)
+freq_table
+prop.table(freq_table, 1)*100
+
+# prepare a data-frame with information about the country to separate sample
+demoDF = subset(demo, select = c("id", "age","country", "covid_19", "s_education"))
+
+# let's create a variable to check if the higher number of master and doctoral degrees in Portugal impact scores
+demoDF$educationLevel = ifelse(demoDF$s_education %in% c("Master degree", "Doctor degree"), "Higher", "Regular")
+table(demoDF$educationLevel, demoDF$country)
+
+# ******************************************************************************
+## b. Reading span data --------------------------------------------------------
+# ******************************************************************************
+
+readingspan = subset(data_all, sender == "Recall Word")
+
+readingspan = subset(readingspan, select = c("id", "trial",  "phase",  "output",
+                                             "Target_PT", "Target_EN","duration", 
+                                             "response", "correct"))
+# check distribution of trials per phase
+table(readingspan$trial, readingspan$phase) # trial 2.3 misclassified as "Practice", when it should be "exp"
+
+# exclude practice trials (numbered as 0)
+readingspan = subset(readingspan, trial != 0)
+readingspan$phase = "exp" # set the same for all remainder exprimental trials
+
+# these inconsistencies were corrected in the code shared in the OSF!
+
+# compute scores per participant
+readingspan.idv = aggregate(correct ~ id, readingspan, mean)
+names(readingspan.idv)[2] = "reading"
+
+# check the distribution of the scores
+hist(readingspan.idv$reading, 
+     main = "Distribution of Reading Span Scores", 
+     xlab= "Proportion Correct")
+
+# merge with the demographics variable
+readingspan.idv = merge(readingspan.idv, demoDF)
+
+# check for sample differences only considering the country
+t.test(readingspan.idv$reading[readingspan.idv$country == "Portugal"],
+       readingspan.idv$reading[readingspan.idv$country == "Brasil"])
+
+# compute effect size
+effsize::cohen.d(readingspan.idv$reading[readingspan.idv$country == "Portugal"],
+                 readingspan.idv$reading[readingspan.idv$country == "Brasil"])
+
+# check the impact of education level (higher vs. regular), covid (yes and no) and country
+all_anova = aov_car(reading ~ country*covid_19*educationLevel + Error(id), 
+                              data=readingspan.idv)
+all_anova
+
+
+# ******************************************************************************
+#### b.1. check processing task ------------------------------------------------
+# ******************************************************************************
+
+sentence_verification = subset(data_all, sender == "Sentence_Verification")
+
+# unfortunately, the digit span task also was named sentence verification
+# hence we need to separate the data of the reading span from the encoding phase
+# of the digit span task
+# In order to separate them, let's create a task order index (3 = reading span, 5 = digit)
+# this is possible because the reading span task was completed first, and hence has a lower number in the recording of the trials
+sentence_verification$task = substr(sentence_verification$sender_id, start = 1, stop= 1)
+table(sentence_verification$task)
+sentence_verification = subset(sentence_verification, task == 3)
+
+# In the shared code, we have corrected this issue, by renaming the digit enconding phase as "digit"
+
+# exclude practice trials (0)
+sentence_verification = subset(sentence_verification, trial != 0)
+
+sentence_verification = subset(sentence_verification, 
+                               select = c("id", "trial", "meaning", "input",
+                                          "correctResponse","response", "correct"))
+
+table(sentence_verification$trial,sentence_verification$meaning)
+# there is information missing about the meaning of the sentences in trial 6.3
+# Here is the correct coding of the meaning on those trials
+meaning = c(FALSE, FALSE, TRUE, TRUE, FALSE, TRUE)
+# assign these values to the meaning variable
+sentence_verification$meaning = ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 1, meaning[1],
+                                       ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 2, meaning[2],
+                                       ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 3, meaning[3], 
+                                       ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 4, meaning[4], 
+                                       ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 5, meaning[5],
+                                       ifelse(sentence_verification$trial == 6.3 & sentence_verification$input == 6, meaning[6], 
+                                       sentence_verification$meaning))))))
+
+table(sentence_verification$trial,sentence_verification$meaning)
+
+# now, correct the coding of the responses
+sentence_verification$correct2 = ifelse(sentence_verification$trial == 6.3, 
+                                       sentence_verification$meaning == sentence_verification$response, 
+                                       sentence_verification$correct)
+
+table(sentence_verification$trial,sentence_verification$correct2)
+table(sentence_verification$trial,sentence_verification$correct, sentence_verification$correct2)
+
+# there are 2 people that never responded to the sentences
+sentence_verification$correct2 = ifelse(is.na(sentence_verification$correct2), 0, sentence_verification$correct2)
+table(sentence_verification$correct, sentence_verification$correct2)
+
+# compute individual scores
+sent_ver.idv = aggregate(correct2 ~ id, sentence_verification, mean)
+names(sent_ver.idv)[2] = "sentence"
+
+# add to the reading span dataset
+sent_ver.idv = merge(sent_ver.idv, readingspan.idv)
+
+# take a look at the relation between processing score and memory score
+ggplot(sent_ver.idv, aes(x = sentence, y = reading))+
+  facet_grid(~country)+
+  geom_point(alpha = 0.3)+
+  scale_x_continuous("Processing task", limits = c(0, 1))+
+  ylab("Memory score")+
+  theme_classic()
+
+# correlation between processing and memory
+cor.test(sent_ver.idv$sentence[sent_ver.idv$country == "Portugal"], sent_ver.idv$reading[sent_ver.idv$country == "Portugal"])
+cor.test(sent_ver.idv$sentence[sent_ver.idv$country == "Brasil"], sent_ver.idv$reading[sent_ver.idv$country == "Brasil"])
+
+
+# check for sample differences
+t.test(sent_ver.idv$sentence[sent_ver.idv$country == "Portugal"],
+       sent_ver.idv$sentence[sent_ver.idv$country == "Brasil"])
+# compute effect size
+effsize::cohen.d(sent_ver.idv$sentence[sent_ver.idv$country == "Portugal"],
+                 sent_ver.idv$sentence[sent_ver.idv$country == "Brasil"])
+
+
+
+# check via anova if education level, covid status and country makes a difference
+all_readingproc = aov_car(sentence ~ country*educationLevel*covid_19 + Error(id), 
+                           data=sent_ver.idv)
+
+all_readingproc 
+
+# ******************************************************************************
+## c. Symmetry span data -------------------------------------------------------
+# ******************************************************************************
+
+symmetryspan = subset(data_all, sender == "Position_Location")
+
+symmetryspan = subset(symmetryspan, select = c("id", "sender_id","correctResponse",
+                                               "response", "correct"))
+
+# this task lacks an indicator of the phase and the trial
+# let's create one based on the sender id
+symmetryspan$trial = substr(symmetryspan$sender_id, start = 3, stop= 4)
+table(symmetryspan$trial)
+
+# trials 2, 3 and 4 were practice trials
+# remove them from the analysis
+symmetryspan = subset(symmetryspan, !(trial %in% c("2_", "3_", "4_")))
+
+# check if all trials were coded
+table(symmetryspan$trial, symmetryspan$correct)
+
+# calculate average performance for each participant
+symmetryspan.idv = aggregate(correct ~ id, symmetryspan, mean)
+names(symmetryspan.idv)[2] = "symmetry"
+
+hist(symmetryspan.idv$symmetry, 
+     main = "Distribution of Symmetry Span Scores", 
+     xlab= "Proportion Correct")
+
+# merge with the data regarding the country
+symmetryspan.idv = merge(symmetryspan.idv, demoDF)
+
+
+
+# check for sample differences
+t.test(symmetryspan.idv$symmetry[symmetryspan.idv$country == "Portugal"],
+       symmetryspan.idv$symmetry[symmetryspan.idv$country == "Brasil"])
+# compute effect size
+effsize::cohen.d(symmetryspan.idv$symmetry[symmetryspan.idv$country == "Portugal"],
+                 symmetryspan.idv$symmetry[symmetryspan.idv$country == "Brasil"])
+
+
+
+# anova with all 3 variables
+all_symmetry = aov_car(symmetry ~ country*educationLevel*covid_19 + Error(id), 
+                       data=symmetryspan.idv)
+all_symmetry # no substantive impact
+
+int = emmeans(all_symmetry, ~country|covid_19|educationLevel)
+int
+
+# ******************************************************************************
+#### c.1. check processing task ------------------------------------------------
+# ******************************************************************************
+
+symmetry_verification = subset(data_all, sender == "Assymmetry_Verification")
+
+symmetry_verification$trial = substr(symmetry_verification$sender_id, start = 3, stop= 4)
+table(symmetry_verification$trial)
+# remove practice trials
+symmetry_verification = subset(symmetry_verification, !(trial %in% c("2_", "3_", "4_")))
+
+symmetry_verification = subset(symmetry_verification, 
+                               select = c("id", "trial",  
+                                          "correctResponse","response", "correct"))
+# checking that all trials were coded
+table(symmetry_verification$trial, symmetry_verification$correct)
+
+# compute processing scores for each participant
+sym_ver.idv = aggregate(correct ~ id, symmetry_verification, mean)
+names(sym_ver.idv)[2] = "processing"
+
+sym_ver.idv = merge(sym_ver.idv, symmetryspan.idv)
+
+ggplot(sym_ver.idv, aes(x = processing, y = symmetry))+
+  facet_grid(~country)+
+  geom_point(alpha = 0.3)+
+  scale_x_continuous("Processing task", limits = c(0, 1))+
+  ylab("Memory score")+
+  theme_classic()
+
+
+# correlation between processing and memory
+cor.test(sym_ver.idv$processing[sym_ver.idv$country == "Portugal"], sym_ver.idv$symmetry[sym_ver.idv$country == "Portugal"])
+cor.test(sym_ver.idv$processing[sym_ver.idv$country == "Brasil"], sym_ver.idv$symmetry[sym_ver.idv$country == "Brasil"])
+
+
+# check for sample differences
+t.test(sym_ver.idv$processing[sym_ver.idv$country == "Portugal"],
+       sym_ver.idv$processing[sym_ver.idv$country == "Brasil"])
+# compute effect size
+effsize::cohen.d(sym_ver.idv$processing[sym_ver.idv$country == "Portugal"],
+                 sym_ver.idv$processing[sym_ver.idv$country == "Brasil"])
+
+
+
+# anova with all 3 variables
+all_sym_proc = aov_car(processing ~ country*educationLevel*covid_19 + Error(id), 
+                       data=sym_ver.idv)
+
+all_sym_proc
+
+
+# ******************************************************************************
+## d. Digit span data ----------------------------------------------------------
+# ******************************************************************************
+
+digitspan = subset(data_all, sender == "Recall Digit")
+
+digitspan = subset(digitspan, select = c("id", "trial",  "phase", 
+                                             "setsize","Target_PT", "response", "correct"))
+# check distribution of trials per phase
+table(digitspan$trial, digitspan$phase) 
+
+# exclude practice trials (0)
+digitspan = subset(digitspan, trial != 0)
+digitspan$phase = "Exp" # set the same for all
+
+# compute scores for each participant
+digitspan.idv = aggregate(correct ~ id, digitspan, mean)
+names(digitspan.idv)[2] = "digit"
+
+hist(digitspan.idv$digit, 
+     main = "Distribution of Digit Span Scores", 
+     xlab= "Proportion Correct")
+
+# merge with the demographic data 
+digitspan.idv = merge(digitspan.idv, demoDF)
+
+# check for sample differences
+t.test(digitspan.idv$digit[digitspan.idv$country == "Portugal"],
+       digitspan.idv$digit[digitspan.idv$country == "Brasil"])
+# compute effect size
+effsize::cohen.d(digitspan.idv$digit[digitspan.idv$country == "Portugal"],
+                 digitspan.idv$digit[digitspan.idv$country == "Brasil"])
+
+
+# anova testing for the impact of education level
+all_digit = aov_car(digit ~ country*educationLevel*covid_19 + Error(id), 
+                    data=digitspan.idv)
+all_digit
+
+int = emmeans(all_digit, ~country|educationLevel|covid_19)
+int
+
+main = emmeans(all_digit, ~educationLevel)
+main
+
+
+# ******************************************************************************
+## e. data-frame with all relevant information ---------------------------------
+# ******************************************************************************
+
+all_tasks = merge(digitspan.idv, readingspan.idv)
+all_tasks = merge(all_tasks, symmetryspan.idv)
+
+describeBy(all_tasks, group="country")
+
+# calculate correlations between tasks
+
+cor(all_tasks[all_tasks$country== "Portugal",c("digit", "reading", "symmetry")])
+cor(all_tasks[all_tasks$country== "Brasil",c("digit", "reading", "symmetry")])
+
+subPortugal = subset(all_tasks, educationLevel == "Regular")
+
+# ******************************************************************************
+## f. calculate reliability ----------------------------------------------------
+# ******************************************************************************
+
+#### Reading span ------------
+reading_item = aggregate(correct ~id+trial, readingspan, mean)
+
+reading_wide = reshape(reading_item, 
+                        timevar = "trial",
+                        idvar = "id",
+                        direction = "wide")
+
+reading_wide = merge(reading_wide, demoDF)
+
+library(ltm)
+cronbach.alpha(reading_wide[reading_wide$country == "Portugal",2:16]) # remove id from the list of variables
+cronbach.alpha(reading_wide[reading_wide$country == "Brasil",2:16]) # remove id from the list of variables
+
+cronbach.alpha(reading_wide[,2:16]) # across both countries
+
+describeBy(reading_wide, group="country")
+
+#### Symmetry span ------------
+
+symmetry_item = aggregate(correct ~id+trial, symmetryspan, mean)
+
+symmetry_wide = reshape(symmetry_item, 
+                        timevar = "trial",
+                        idvar = "id",
+                        direction = "wide")
+
+symmetry_wide = merge(symmetry_wide, demoDF)
+
+cronbach.alpha(symmetry_wide[symmetry_wide$country == "Portugal",2:16]) # remove id from the list of variables
+cronbach.alpha(symmetry_wide[symmetry_wide$country == "Brasil",2:16]) # remove id from the list of variables
+
+cronbach.alpha(symmetry_wide[,2:16]) # across both countries
+
+describeBy(symmetry_wide, group="country")
+
+#### digit span ------------
+
+digit_item = aggregate(correct ~id+trial, digitspan, mean)
+
+digit_wide = reshape(digit_item, 
+                     timevar = "trial",
+                     idvar = "id",
+                     direction = "wide")
+
+digit_wide = merge(digit_wide, demoDF)
+
+
+cronbach.alpha(digit_wide[digit_wide$country == "Portugal",2:24]) # remove id from the list of variables
+cronbach.alpha(digit_wide[digit_wide$country == "Brasil",2:24]) # remove id from the list of variables
+
+cronbach.alpha(digit_wide[,2:24]) # across both countries
+
+describeBy(digit_wide, group="country")
+
+
+
+rm(digit_item, digit_wide, reading_item, reading_wide, symmetry_item, symmetry_wide)
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# 3.Check and Filter data ------------------------------------------------------
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+# create a data-set with Brasil vs. Portugal
+dataCFA = all_tasks  # data-set has 349 observations
+
+# make sure we have a variable that separates our "groups" an this is considered by R a factor
+dataCFA$country = factor(dataCFA$country)
+
+dataCFA2 = subPortugal # data-set with only people with education level below master
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# 3. Perform CFA ---------------------------------------------------------------
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+# load the lavaan package - which does the CFA
+library(lavaan)
+
+# SEM syntax for a single factor model
+singleFactor_CFA <- "
+WMC =~ reading + symmetry+digit
+"
+
+# fit the single factor model to the data
+fit_singleFactor_CFA <- sem(model = singleFactor_CFA,
+                            data = dataCFA, std.lv = TRUE)
+
+# have a look at the model results
+summary(fit_singleFactor_CFA, fit.measures = TRUE, standardize = T)
+
+
+#*******************************************************************************
+## A. CFA model with multiple groups  -------------------------------------------
+#*******************************************************************************
+
+# fit the single factor model to the data
+fit_singleFactor_CFA_group <- sem(model = singleFactor_CFA,
+                                  data = dataCFA, group = "country",std.lv = TRUE)
+
+# have a look at the model results
+summary(fit_singleFactor_CFA_group, fit.measures = TRUE, standardize = T)
+
+# data removing participants with master and doctoral degrees from sample
+
+# fit the single factor model to the data
+fit_singleFactor_CFA_group2 <- sem(model = singleFactor_CFA,
+                                  data = dataCFA2, group = "country",std.lv = TRUE)
+
+# have a look at the model results
+summary(fit_singleFactor_CFA_group2, fit.measures = TRUE, standardize = T)
+
+#*******************************************************************************
+## B. Tests of invariance across groups  ----------------------------------------
+#*******************************************************************************
+
+# here is a quick overview: https://www.psychologicalscience.org/observer/testing-for-measurement-invariance
+# here is more info: http://comm.eval.org/HigherLogic/System/DownloadDocumentFile.ashx?DocumentFileKey=63758fed-a490-43f2-8862-2de0217a08b8 
+
+# configural invariance - that is same sructure across groups
+cfa.config <- cfa(singleFactor_CFA, data = dataCFA, group = "country")
+
+summary(cfa.config, fit.measures = TRUE, standardize = T)
+fitMeasures(cfa.config)
+
+# configural invariance - subsetted data
+cfa.config2 <- cfa(singleFactor_CFA, data = dataCFA2, group = "country")
+
+summary(cfa.config2, fit.measures = TRUE, standardize = T)
+fitMeasures(cfa.config2)
+
+# weak or metric invariance - that is, we can assume that tasks load in the same way to the latent factor between groups 
+cfa.metric <- cfa(singleFactor_CFA, data = dataCFA, group = "country",
+                  group.equal = "loadings")
+
+summary(cfa.metric, fit.measures = TRUE, standardize = T)
+
+# weak or metric invariance - subsetted ata
+cfa.metric2 <- cfa(singleFactor_CFA, data = dataCFA2, group = "country",
+                  group.equal = "loadings")
+
+summary(cfa.metric2, fit.measures = TRUE, standardize = T)
+
+# strong or scalar invariance - in addition to the loadings, we test if the groups have the same intercept
+cfa.scalar <- cfa(singleFactor_CFA, data = dataCFA, group = "country",
+                  group.equal = c("intercepts", "loadings"))
+
+summary(cfa.scalar, fit.measures = TRUE, standardize = T)
+
+
+cfa.scalar2 <- cfa(singleFactor_CFA, data = dataCFA2, group = "country",
+                  group.equal = c("intercepts", "loadings"))
+
+summary(cfa.scalar2, fit.measures = TRUE, standardize = T)
+
+# model comparison tests
+
+lavTestLRT(cfa.config, cfa.metric, cfa.scalar)
+
+lavTestLRT(cfa.config2, cfa.metric2, cfa.scalar2) # it does not change anything
+

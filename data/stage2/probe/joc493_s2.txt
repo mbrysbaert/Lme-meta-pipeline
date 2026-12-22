@@ -1,0 +1,1526 @@
+==== raw text
+# This is the complete analysis code for registered study presented in the paper:
+#  When Do Generics Feel Justifiable? A Registered Report Bridging Key Theories
+#   Authors: Felix Hermans, Walter Schaeken, Susanne Bruckmüller, and Vera Hoorens
+#   Analysis Code written by: Felix Hermans (felix.hermans@kuleuven.be)
+
+# 1. Set working directory ####
+rm(list=ls())
+setwd("") ## Fill in the directory in which you have stored the data
+
+## Select Dataset To Analyze
+# dataset_choice options: 
+#   "all"  -> all participants, flagged or not
+#   "excl" -> only participants passing exclusions (default for registered report)
+#   "fail" -> only participants failing at least one criterion (if you want to look at participants who failed exclusion check)
+dataset_choice <- "excl"  
+
+## Open responses - who to include based on awareness_choice options:
+#   "all"        -> ignore awareness (default for registered report)
+#   "exclude"    -> exclude anyone aware of ANY manipulation (check for registered report)
+#   "aware_only" -> keep only aware participants
+#   "absolute"   -> keep only aware of absolute prevalence
+#   "relative"   -> keep only aware of relative prevalence
+#   "dangerous"  -> keep only aware of dangerousness
+awareness_choice <- "all"  
+
+## Select practice-trial cut-off (no rescaling necessary for the manuscript)
+# 3.5 -> remove participants that responded on the left half of the practice-slider (default for registered report)
+# 0 -> disregard first outcome neutral data quality test (explorative analysis for registered report)
+practice_trial_cutoff <- 3.5
+
+# 2. Packages and helper functions: install & load ####
+required_packages <- c(
+  "ez", "jtools", "huxtable", "Hmisc", "caret", "gridExtra", "emmeans",
+  "dplyr", "tidyr", "ggplot2", "effsize", "rstatix", "car", "lme4", "afex",
+  "ggthemes", "effects", "readr", "WRS2", "patchwork", "ggsignif", "Matrix",
+  "effectsize", "ggpubr", "readxl", "irr", "lme4", "lmerTest", "rstan", "bayesplot"
+)
+# Install missing packages using a robust check
+installed_pkgs <- rownames(installed.packages())
+for (pkg in required_packages) {
+  if (! (pkg %in% installed_pkgs) ) {
+    install.packages(pkg, dependencies = TRUE)
+  }
+}
+
+# Load libraries with safe checks
+for (pkg in required_packages) {
+  suppressPackageStartupMessages({
+    library(pkg, character.only = TRUE)
+  })
+}
+
+# Set font
+if (.Platform$OS.type == "windows") {
+  windowsFonts(TNR = windowsFont("Times New Roman"))
+}
+
+# Helper functions for analyses below (marginal means, effect sizes, confidence intervals)
+get_marginals <- function(data, factor) { # Function to get the marginal means (factor must be either: "absolute_condition", "relative_condition", or "dangerous")
+  data %>%
+    # 1. Compute subject × cell means for all 3×3×2 cells
+    group_by(
+      sub,
+      absolute_condition,
+      relative_condition,
+      dangerous
+    ) %>%
+    summarise(cell_mean = mean(response, na.rm = TRUE), .groups = "drop") %>%
+    # 2. Collapse across the OTHER within-subject factors for marginal means
+    group_by(sub, .data[[factor]]) %>%
+    summarise(marginal_mean = mean(cell_mean, na.rm = TRUE), .groups = "drop")
+}
+
+add_paired_d <- function(t_test_output) { # Add Cohen's d for paired samples
+  t_test_output %>%
+    mutate(
+      statistic = as.numeric(statistic),
+      df        = as.numeric(df),
+      cohen_d   = statistic / sqrt(df + 1)
+    )
+}
+
+add_independent_d <- function(t_test_output, summary_table) { # Add Cohen's d for non-paired samples
+  
+  names(summary_table) <- c("group", "mean", "sd", "n")
+  
+  t_test_output %>%
+    # join group means + SDs for group1
+    left_join(summary_table, by = c("group1" = "group")) %>%
+    rename(mean1 = mean, sd1 = sd) %>%
+    
+    # join group means + SDs for group2
+    left_join(summary_table, by = c("group2" = "group")) %>%
+    rename(mean2 = mean, sd2 = sd) %>%
+    
+    # compute pooled SD using existing n1 and n2 from rstatix
+    mutate(
+      sd_pooled = sqrt(((n1 - 1) * sd1^2 + (n2 - 1) * sd2^2) /
+                         (n1 + n2 - 2)),
+      cohen_d   = (mean1 - mean2) / sd_pooled
+    ) %>%
+    
+    select(-sd_pooled)
+}
+
+within_ci <- function(data, dv, id, within_factors) {
+  
+  k <- data %>% 
+    distinct(across(all_of(within_factors))) %>% 
+    nrow()
+  
+  CF <- sqrt(k / (k - 1))  # Morey correction
+  
+  # Normalize per participant (Cousineau)
+  data_norm <- data %>%
+    group_by(.data[[id]]) %>%
+    mutate(
+      subj_mean = mean(.data[[dv]], na.rm = TRUE),
+      grand_mean = mean(.data[[dv]], na.rm = TRUE),
+      norm_value = .data[[dv]] - subj_mean + grand_mean
+    ) %>%
+    ungroup()
+  
+  # Summary with Morey correction
+  summary <- data_norm %>%
+    group_by(across(all_of(within_factors))) %>%
+    summarise(
+      mean_raw = mean(.data[[dv]], na.rm = TRUE),
+      mean_norm = mean(norm_value, na.rm = TRUE),
+      sd_norm = sd(norm_value, na.rm = TRUE),
+      n = n_distinct(.data[[id]]),
+      se_norm = sd_norm / sqrt(n),
+      tcrit = qt(.975, df = n - 1),
+      ci_lower = mean_norm - tcrit * se_norm * CF,
+      ci_upper = mean_norm + tcrit * se_norm * CF,
+      .groups = "drop"
+    )
+  
+  return(summary)
+}
+
+# 3a. Read data, explicitly check if file exists ####
+data_file <- "Full_Raw_Data_Set.csv"
+if (!file.exists(data_file)) {
+  stop(paste0("Data file not found: ", data_file, ". Please put it in the working directory or change `data_file`."))
+}
+
+Data <- readr::read_csv(data_file, show_col_types = FALSE)
+
+# Also upload rater data of open responses
+ratings <- read_excel("OpenAnswers_Raters_Complete.xlsx")
+
+# Quick check of column types:
+str(Data)
+
+# 3b. Prepare derived variables ####
+# If trial_number might be mixed (strings like "MCPrev"), convert to character for safe comparisons
+Data$trial_number <- as.character(Data$trial_number)
+
+# combine statistical_condition (keeps as factor)
+Data$statistical_condition <- factor(paste(Data$absolute_condition, Data$relative_condition, sep = "+"))
+
+# 4. Clean/rescale variables ####
+# Response sliders from PsychoPy [1,6] -> to what is required in the manuscript [-3, +3]
+if (!"response" %in% names(Data)) stop("response column missing")
+Data$response_before_scaling <- Data$response
+Data$response <- -3 + (Data$response - 1) * (6/5)
+Data$response_normalized <- scale(Data$response)
+Data$humanness_response <- -3 + (Data$humanness_response - 1) * (6/5)
+
+# mc_RP_response rescale
+if ("mc_RP_response" %in% names(Data)) {
+  # Avoid dividing by zero or NA: only scale non-missing values
+  Data$mc_RP_response <- ifelse(!is.na(Data$mc_RP_response), Data$mc_RP_response / 0.85, NA)
+}
+
+# dangerous: ensure consistent factor levels and numeric dummy
+Data$dangerous <- factor(Data$dangerous, levels = c("non-dangerous feature", "dangerous feature"))
+Data$dangerous_num <- as.numeric(Data$dangerous) - 1
+
+# Factor ordering for other variables
+Data$absolute_condition <- factor(Data$absolute_condition, levels = c("low", "intermediate", "high"))
+Data$relative_condition <- factor(Data$relative_condition, levels = c("negative", "equal", "positive"))
+
+# 5. Core cleaned dataset for analyses ####
+Data_clean <- Data %>%
+  filter(!is.na(trial_number)) %>%
+  dplyr::select(sub,
+                age,
+                gender,
+                practice_response,
+                trial_number,
+                MC_group,
+                planet,
+                nameleft,
+                nameright,
+                target,
+                alternative,
+                absolute_condition,
+                relative_condition,
+                statistical_condition,
+                absolute_prevalence,
+                relative_prevalence,
+                feature,
+                dangerous,
+                dangerous_num,
+                response,
+                response_time,
+                mc_AP_response,
+                mc_RP_response,
+                mc_danger_rating,
+                humanness_response,
+                seriousness_response,
+                suspicion_response)
+
+# 6. Derived datasets ####
+# Practice trial (keep the practice response for each participant once by selecting it for trial_number == "1")
+Data_Practice_Trial <- Data_clean %>%
+  filter(trial_number == "1") %>%
+  dplyr::select(sub, age, gender, practice_response)
+
+# Seriousness (keep the seriousness response for each participant once by selecting it for trial_number == "1")
+Data_Seriousness <- Data_clean %>%
+  filter(trial_number == "1") %>%
+  mutate(
+    seriousness_response = factor(seriousness_response,
+                                  levels = c("Helemaal niet ernstig", "Niet ernstig",
+                                             "Eerder niet ernstig", "Eerder ernstig",
+                                             "Ernstig", "Heel Ernstig"),
+                                  ordered = TRUE),
+    seriousness_numeric = as.numeric(seriousness_response)
+  ) %>%
+  dplyr::select(sub, seriousness_response, seriousness_numeric)
+
+# Manipulation check data
+Data_Prevalence_MC <- Data_clean %>%
+  filter(trial_number == "MCPrev") %>%
+  dplyr::select(sub, age, gender, trial_number, MC_group, nameleft, nameright,
+                target, alternative, absolute_condition, relative_condition,
+                absolute_prevalence, relative_prevalence, statistical_condition,
+                mc_AP_response, mc_RP_response)
+
+Data_Dangerousness_MC <- Data_clean %>%
+  filter(trial_number == "MCDang") %>%
+  dplyr::select(sub, age, gender, trial_number, feature, dangerous, dangerous_num, mc_danger_rating)
+
+# 7. Main analysis dataset ####
+Data_Analyses <- Data_clean %>%
+  filter(!is.na(response)) %>%
+  mutate(
+    abs_prev = absolute_prevalence / 180,                         # proportion of target group with feature
+    rel_prev = (absolute_prevalence - relative_prevalence) / 180  # relative difference of proportions
+  )  %>%
+  dplyr::select(sub, age, gender, trial_number, MC_group, planet, nameleft, nameright,
+         target, alternative, absolute_condition, relative_condition, absolute_prevalence, abs_prev,
+         relative_prevalence, rel_prev, statistical_condition, feature, dangerous, dangerous_num,
+         response, response_time, humanness_response, seriousness_response, suspicion_response)
+
+# 8. Aggregations and quick checks ####
+N <- n_distinct(Data_Analyses$sub)
+message("N (unique participants): ", N)
+
+# Confirm number of trials per participant
+trials_per_participant <- table(Data_Analyses$sub)
+table(trials_per_participant) # frequency of trial counts per participant
+
+# Check counts per condition per participant expectation (6 per condition etc.)
+# If you expect 6 trials per absolute condition *per participant*, compute per-sub summaries:
+counts_by_sub_abs <- Data_Analyses %>%
+  group_by(sub, absolute_condition) %>%
+  summarise(n = n(), .groups = "drop")
+# Quick check:
+table(counts_by_sub_abs$n)
+
+# Aggregated datasets (important in subsequent analyses)
+Data_aggregated_per_condition <- Data_Analyses %>%
+  group_by(absolute_condition, relative_condition, dangerous) %>%
+  summarise(
+    avg_response = mean(response, na.rm = TRUE),
+    sd_response = sd(response, na.rm = TRUE),
+    avg_RT = mean(response_time, na.rm = TRUE),
+    sd_RT = sd(response_time, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+Data_per_mc_feature <- Data_Dangerousness_MC %>%
+  group_by(feature) %>%
+  summarise(
+    avg_dangerousness = mean(mc_danger_rating, na.rm = TRUE),
+    sd_dangerousness = sd(mc_danger_rating, na.rm = TRUE),
+    danger_level_mc = mean(dangerous_num, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+Data_aggregated_per_participant <- Data_Analyses %>%
+  group_by(sub) %>%
+  summarise(
+    avg_response = mean(response, na.rm = TRUE),
+    sd_response = sd(response, na.rm = TRUE),
+    avg_RT = mean(response_time, na.rm = TRUE),
+    sd_RT = sd(response_time, na.rm = TRUE),
+    humanness_response = mean(humanness_response, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# 9. General Visualization (to get an overview) ####
+All_Features_Overview_Plot <- ggplot(Data_Analyses, aes(x = absolute_condition, y = response, fill = relative_condition)) +
+  geom_violin(position = position_dodge(width = 0.9)) +
+  labs(title = "Overview for all features", x = "Absolute Prev.", y = "Justifiability Rating", fill = "Relative Condition") +
+  coord_cartesian(ylim = c(-3.2, 3.2)) +
+  theme_minimal() +
+  theme(legend.position = "top", text = element_text(family = ifelse(.Platform$OS.type=="windows","TNR","")), axis.line = element_line(color = "black")) +
+  scale_fill_manual(values = c("grey10", "grey30", "grey50"))
+
+Data_NonDangerous <- Data_Analyses %>% filter(dangerous == "non-dangerous feature")
+NonDangerous_Features_Overview_Plot <- ggplot(Data_NonDangerous, aes(x = absolute_condition, y = response, fill = relative_condition)) +
+  geom_violin(position = position_dodge(width = 0.9)) +
+  labs(title = "Overview for non-dangerous features", x = "Absolute Prev.", y = "Justifiability Rating") +
+  coord_cartesian(ylim = c(-3.2, 3.2)) +
+  theme_minimal() +
+  theme(legend.position = "top", text = element_text(family = ifelse(.Platform$OS.type=="windows","TNR","")), axis.line = element_line(color = "black")) +
+  scale_fill_manual(values = c("grey10", "grey30", "grey50"))
+
+Data_Dangerous <- Data_Analyses %>% filter(dangerous == "dangerous feature")
+Dangerous_Features_Overview_Plot <- ggplot(Data_Dangerous, aes(x = absolute_condition, y = response, fill = relative_condition)) +
+  geom_violin(position = position_dodge(width = 0.9)) +
+  labs(title = "Overview for dangerous features", x = "Absolute Prev.", y = "Justifiability Rating") +
+  coord_cartesian(ylim = c(-3.2, 3.2)) +
+  theme_minimal() +
+  theme(legend.position = "top", text = element_text(family = ifelse(.Platform$OS.type=="windows","TNR","")), axis.line = element_line(color = "black")) +
+  scale_fill_manual(values = c("grey10", "grey30", "grey50"))
+
+if ("gridExtra" %in% installed_pkgs) {
+  gridExtra::grid.arrange(All_Features_Overview_Plot,
+                          NonDangerous_Features_Overview_Plot,
+                          Dangerous_Features_Overview_Plot, nrow = 1)
+}
+
+# 10. Exclusion Pipeline for the Manuscript ####
+## 10a. Descriptives, before any exclusions take place ####
+# Print sample size
+message("Sample size, N =", N)
+Data_Analyses_no0 <- subset(Data_Analyses, age != 0) # Remove participants who indicated age == 0 for descriptives of age
+table(Data_Analyses_no0$age) / 18
+age_df <- with(Data_Analyses_no0, aggregate(age, by=list(sub=sub), mean))
+
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+
+message("Age: M = ", mean(age_df$x),
+        ", SD = ", sd(age_df$x),
+        ", range = ", paste(range(age_df$x), collapse = "–"))
+
+# Gender
+table(Data_Analyses$gender) / 18
+
+## 10b. Exclusions ####
+### Check 1: Practice trial ####
+practice_excluded <- Data_Practice_Trial %>%
+  filter(practice_response < practice_trial_cutoff) %>% #cut-off defined at the top of the script
+  pull(sub)
+
+message("Participants failing practice trial (response <", practice_trial_cutoff,"): ", length(practice_excluded), " (", round((length(practice_excluded)/N)*100, digits =2), "%)")
+print(practice_excluded)
+
+### Check 2: Ceiling or floor effects ####
+extreme_counts <- Data_Analyses %>%
+  group_by(sub) %>%
+  summarise(
+    n_floor = sum(response <= -2, na.rm = TRUE),
+    n_ceiling = sum(response >= 2, na.rm = TRUE),
+    n_trials = n(),
+    .groups = "drop"
+  )
+
+floor_ceiling_excluded <- extreme_counts %>%
+  filter(n_floor >= 12 | n_ceiling >= 12) %>%
+  pull(sub)
+
+message("Participants with floor/ceiling effects (>=12 trials extreme): ", length(floor_ceiling_excluded), " (", round((length(floor_ceiling_excluded)/N)*100, digits =2), "%)")
+print(floor_ceiling_excluded)
+
+### Check 3: Response times ####
+rt_summary <- Data_Analyses %>%
+  group_by(sub) %>%
+  summarise(
+    mean_RT = mean(response_time, na.rm = TRUE),
+    n_trials = n(),
+    .groups = "drop"
+  )
+
+grand_mean_RT <- mean(rt_summary$mean_RT, na.rm = TRUE)
+grand_sd_RT   <- sd(rt_summary$mean_RT, na.rm = TRUE)
+
+rt_excluded <- rt_summary %>%
+  filter(mean_RT < (grand_mean_RT - 3 * grand_sd_RT) |
+           mean_RT > (grand_mean_RT + 3 * grand_sd_RT)) %>%
+  pull(sub)
+
+message("Grand mean RT = ", round(grand_mean_RT, 2), 
+        ", SD = ", round(grand_sd_RT, 2))
+message("Participants with mean RT outside ±3 SD: ", length(rt_excluded), " (", round((length(rt_excluded)/N)*100, digits =2), "%)")
+print(rt_excluded)
+
+### Check 4: Seriousness ####
+seriousness_excluded <- Data_Seriousness %>%
+  filter(seriousness_numeric == 1) %>%
+  pull(sub)
+
+message("Participants who said they participated 'not at all seriously': ", length(seriousness_excluded), " (", round((length(seriousness_excluded)/N)*100, digits =2), "%)")
+print(seriousness_excluded)
+
+### Combine all exclusions ####
+all_excluded <- unique(c(practice_excluded,
+                         floor_ceiling_excluded,
+                         rt_excluded,
+                         seriousness_excluded))
+perc_excluded <- length(all_excluded) / N
+message("Total unique participants to exclude: ", length(all_excluded), " (", round(perc_excluded*100, digits =2), "%)")
+
+### Create dataset with all participants, flag data quality ####
+Data_Analyses_All <- Data_Analyses %>%
+  mutate(data_quality = ifelse(sub %in% all_excluded, 1, 0))  # 0 = pass, 1 = fail
+
+### Dataset excluding flagged participants ####
+Data_Analyses_Excl <- Data_Analyses %>%
+  filter(!sub %in% all_excluded)
+
+### Dataset with only flagged participants ####
+Data_Analyses_Fail <- Data_Analyses %>%
+  filter(sub %in% all_excluded)
+
+### Participant-level overview ####
+N_after_excl <- dplyr::n_distinct(Data_Analyses_Excl$sub)
+N_fail <- dplyr::n_distinct(Data_Analyses_Fail$sub)
+
+message("Remaining participants after exclusions: ", N_after_excl)
+message("Participants flagged (failed at least one criterion): ", N_fail)
+    
+### Summary table of exclusions ####
+# Create participant list from all sources
+all_subs <- unique(Data_Analyses$sub)
+exclusion_summary <- tibble(sub = all_subs) %>%
+  mutate(
+    practice_fail      = ifelse(sub %in% practice_excluded, 1, 0),
+    floor_ceiling_fail = ifelse(sub %in% floor_ceiling_excluded, 1, 0),
+    rt_fail            = ifelse(sub %in% rt_excluded, 1, 0),
+    seriousness_fail   = ifelse(sub %in% seriousness_excluded, 1, 0),
+    final_excluded     = ifelse(sub %in% all_excluded, 1, 0)
+  )
+# Quick counts per criterion
+exclusion_counts <- exclusion_summary %>%
+  summarise(
+    practice_excl      = sum(practice_fail),
+    floor_ceiling_excl = sum(floor_ceiling_fail),
+    rt_excl            = sum(rt_fail),
+    seriousness_excl   = sum(seriousness_fail),
+    total_excluded     = sum(final_excluded)
+  )
+print(exclusion_counts) #Important: overlap between criteria is possible
+
+### Choose which dataset to continue with (linked to the code at the beginning of the script) ####
+Data_Current <- switch(dataset_choice,
+                       all  = Data_Analyses_All,
+                       excl = Data_Analyses_Excl,
+                       fail = Data_Analyses_Fail,
+                       stop("Invalid dataset_choice. Must be one of: 'all', 'excl', 'fail'."))
+
+# 11. Check open responses  ####
+# Helper function: returns distinct participant IDs + count
+count_participants <- function(data) {
+  ids <- data %>% distinct(sub) %>% arrange(sub) %>% pull(sub)
+  list(
+    count = length(ids),
+    ids   = ids
+  )
+}
+## 11a. Cohen's kappa for inter-rater reliability between rater 1 and rater 2 ####
+# Calculate kappa's (still adjust for subject number here)
+kappa_abs <- kappa2(ratings %>% 
+                      select(ref_AP_rater1, ref_AP_rater2))
+
+kappa_rel <- kappa2(ratings %>% 
+                      select(ref_RP_rater1, ref_RP_rater2))
+
+kappa_dan <- kappa2(ratings %>% 
+                      select(ref_Dang_rater1, ref_Dang_rater2))
+
+print(kappa_abs)
+print(kappa_rel)
+print(kappa_dan)
+
+# Function to interpret kappa's based on Landis & Koch (1977)
+interpret_kappa <- function(kappa_value) {
+  if (is.na(kappa_value)) return("NA")
+  if (kappa_value < 0.00) "Poor" else
+    if (kappa_value < 0.21) "Slight" else
+      if (kappa_value < 0.41) "Fair" else
+        if (kappa_value < 0.61) "Moderate" else
+          if (kappa_value < 0.81) "Substantial" else
+            "Almost perfect"
+}
+
+# Make a summary table for easy interpretation
+kappa_summary <- tibble(
+  Variable = c("Absolute prevalence", "Relative prevalence", "Dangerousness"),
+  Kappa = c(kappa_abs$value, kappa_rel$value, kappa_dan$value),
+  Agreement = sapply(c(kappa_abs$value, kappa_rel$value, kappa_dan$value), interpret_kappa),
+  p_value = c(kappa_abs$p.value, kappa_rel$p.value, kappa_dan$p.value)
+) %>%
+  mutate(
+    Kappa = round(Kappa, 3),
+    p_value = format.pval(p_value, digits = 3, eps = .001)
+  )
+
+print(kappa_summary)
+
+## 11b. Continue with final ratings (disagreement solved by third independent rater) ####
+ratings <- ratings %>% # split final rating into 3 numeric dummy variables
+  mutate(
+    final_AP   = as.numeric(substr(Final_Rating, 1, 1)),
+    final_RP   = as.numeric(substr(Final_Rating, 2, 2)),
+    final_Dang = as.numeric(substr(Final_Rating, 3, 3))
+  )
+
+ratings <- ratings %>% # creat 'any awareness' variable
+  mutate(
+    any_aware = ifelse(final_AP == 1 | final_RP == 1 | final_Dang == 1, 1, 0)
+  )
+
+Data_Current <- Data_Current %>% # merge variables into the current dataset
+  left_join(
+    ratings %>% select(sub, final_AP, final_RP, final_Dang, any_aware),
+    by = "sub"
+  )
+
+# Create filtered datasets & overview list to fill
+awareness_overview <- list()
+
+Data_Aware_All <- Data_Current # All data (no filtering), main pre-registered analysis in paper
+awareness_overview$All <- count_participants(Data_Aware_All)
+
+Data_Aware_Excluded <- Data_Current %>% # Data set including only participants who were not aware of any independent variable, secondary pre-registered analysis in paper
+  filter(any_aware == 0 | is.na(any_aware))
+awareness_overview$Excluded <- count_participants(Data_Aware_Excluded)
+
+Data_Aware_Only <- Data_Current %>% # Data set including only the participants aware of at least one independent variable
+  filter(any_aware == 1)
+awareness_overview$AnyAware <- count_participants(Data_Aware_Only)
+
+Data_Aware_Absolute <- Data_Current %>% # Data set including only the participants aware of abs. prev.
+  filter(final_AP == 1)
+awareness_overview$AbsoluteAware <- count_participants(Data_Aware_Absolute)
+
+Data_Aware_Relative <- Data_Current %>% # Data set including only the participants aware of rel. prev.
+  filter(final_RP == 1)
+awareness_overview$RelativeAware <- count_participants(Data_Aware_Relative)
+
+Data_Aware_Dangerous <- Data_Current %>% # Data set including only the participants aware of dang
+  filter(final_Dang == 1)
+awareness_overview$DangerousAware <- count_participants(Data_Aware_Dangerous)
+
+awareness_summary <- tibble(
+  Dataset = c(
+    "All participants",
+    "Excluded (any_aware = 0)",
+    "Any aware (any_aware = 1)",
+    "Aware of absolute prevalence",
+    "Aware of relative prevalence",
+    "Aware of dangerousness"
+  ),
+  N_participants = c(
+    awareness_overview$All$count,
+    awareness_overview$Excluded$count,
+    awareness_overview$AnyAware$count,
+    awareness_overview$AbsoluteAware$count,
+    awareness_overview$RelativeAware$count,
+    awareness_overview$DangerousAware$count
+  )
+)
+print(awareness_summary)
+
+## 11c. Choose dataset based on which dataset you defined above ####
+Data_Current <- switch(awareness_choice,
+                       all        = Data_Current,
+                       exclude    = Data_Current %>% filter(any_aware == 0 | is.na(any_aware)),
+                       aware_only = Data_Current %>% filter(any_aware == 1),
+                       absolute   = Data_Current %>% filter(final_AP == 1),
+                       relative   = Data_Current %>% filter(final_RP == 1),
+                       dangerous  = Data_Current %>% filter(final_Dang == 1),
+                       stop("Invalid awareness_choice")
+)
+
+message("Using ", awareness_choice, " awareness choice.")
+message("Final dataset includes ", dplyr::n_distinct(Data_Current$sub), " participants.")
+
+### Optional: save dataset
+write.csv(Data_Current, 
+          file = "Study1_Full_Data.csv", 
+          row.names = FALSE)
+
+# 12. Descriptives after full exclusion ####
+# Print sample size
+N_current <- n_distinct(Data_Current$sub)
+message("Sample size of current data set, N =", N_current)
+
+# Age
+Data_Current_no0 <- subset(Data_Current, age != 0) # Remove participants who indicated age == 0 for descriptives of age
+table(Data_Current_no0$age) / 18
+age_df <- with(Data_Current_no0, aggregate(age, by=list(sub=sub), mean))
+
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+
+message("Age: M = ", mean(age_df$x),
+        ", SD = ", sd(age_df$x),
+        ", range = ", paste(range(age_df$x), collapse = "–"))
+
+# Gender
+table(Data_Current$gender)/18
+
+# 13. Manipulation checks on current dataset ####
+# First filter manipulation check datasets to current participants
+Data_Prevalence_MC_Current <- Data_Prevalence_MC %>%
+  filter(sub %in% Data_Current$sub)
+
+Data_Dangerousness_MC_Current <- Data_Dangerousness_MC %>%
+  filter(sub %in% Data_Current$sub)
+
+## 13a. Absolute Prevalence Manipulation Check ####
+# Between-subjects ANOVA
+anova_ap_mc <- rstatix::anova_test(
+  data = Data_Prevalence_MC_Current,
+  dv = mc_AP_response,
+  between = absolute_condition,
+  effect.size = "pes"
+)
+print(anova_ap_mc)
+
+# Mean and SD per absolute_condition
+ap_summary <- Data_Prevalence_MC_Current %>%
+  group_by(absolute_condition) %>%
+  summarise(
+    mean = mean(mc_AP_response, na.rm = TRUE),
+    sd   = sd(mc_AP_response, na.rm = TRUE),
+    n    = n(),
+    .groups = "drop"
+  )
+print(ap_summary)
+
+# Between-subjects comparisons (Paired = false)
+ttest_ap_mc <- Data_Prevalence_MC_Current %>%
+  pairwise_t_test(
+    mc_AP_response ~ absolute_condition,
+    paired = FALSE,
+    p.adjust.method = "bonferroni",
+    pool.sd = FALSE
+  ) %>%
+  add_independent_d(ap_summary)
+print(ttest_ap_mc)
+
+## 13b. Relative Prevalence Manipulation Check ####
+# Between-subjects ANOVA
+anova_rp_mc <- rstatix::anova_test(
+  data = Data_Prevalence_MC_Current,
+  dv = mc_RP_response,
+  between = relative_condition,
+  effect.size = "pes"
+)
+print(anova_rp_mc)
+
+# Mean and SD per relative_condition
+rp_summary <- Data_Prevalence_MC_Current %>%
+  group_by(relative_condition) %>%
+  summarise(
+    mean = mean(mc_RP_response, na.rm = TRUE),
+    sd   = sd(mc_RP_response, na.rm = TRUE),
+    n    = n(),
+    .groups = "drop"
+  )
+print(rp_summary)
+
+# Pairwise comparisons (Paired = false)
+ttest_rp_mc <- Data_Prevalence_MC_Current %>%
+  pairwise_t_test(
+    mc_RP_response ~ relative_condition,
+    paired = FALSE,
+    p.adjust.method = "bonferroni",
+    pool.sd = FALSE # required to do a Welch's (unequal-variance) t-test because sample sizes are not identical here with this BS 
+  )%>%
+  add_independent_d(rp_summary)
+print(ttest_rp_mc)
+
+## 13c. Dangerousness Manipulation Check ####
+# Aggregate per feature type
+Data_Dangerousness_MC_Current_agg <- Data_Dangerousness_MC_Current %>%
+  group_by(sub, dangerous) %>%
+  summarise(mc_danger_rating = mean(mc_danger_rating, na.rm = TRUE), .groups = "drop")
+
+# Within-subject ANOVA
+anova_danger <- rstatix::anova_test(
+  data = Data_Dangerousness_MC_Current_agg,
+  dv = mc_danger_rating,
+  wid = sub,
+  within = dangerous,
+  effect.size = "pes"
+)
+print(anova_danger)
+
+# Mean and SD per dangerous condition
+Danger_summary <- Data_Dangerousness_MC_Current_agg %>%
+  group_by(dangerous) %>%
+  summarise(
+    mean_mc_danger = mean(mc_danger_rating, na.rm = TRUE),
+    sd_mc_danger   = sd(mc_danger_rating, na.rm = TRUE),
+    n              = n(),
+    .groups = "drop"
+  )
+print(Danger_summary)
+
+# Paired t-test (Paired = true)
+ttest_danger_mc <- Data_Dangerousness_MC_Current_agg %>%
+  pairwise_t_test(
+    mc_danger_rating ~ dangerous,
+    paired = TRUE,
+    p.adjust.method = "bonferroni"
+  ) %>%
+  add_paired_d()  
+print(ttest_danger_mc)
+
+## 13d. Plots for manipulation checks AFTER exclusions ####
+# Absolute Prevalence MC
+ap_mc_plot1_current <- ggplot(Data_Prevalence_MC_Current,
+                              aes(x = mc_AP_response,
+                                  fill = absolute_condition)) +
+  geom_histogram(alpha = 0.6, bins = 30, position = "identity") +
+  labs(title = "AP Response by Absolute Condition (After Exclusions)",
+       x = "AP Response", y = "Count", fill = "Absolute Condition") +
+  scale_fill_brewer(palette = "Set1") +
+  theme_minimal()
+
+ap_mc_plot2_current <- ggplot(Data_Prevalence_MC_Current,
+                              aes(x = absolute_condition,
+                                  y = mc_AP_response,
+                                  fill = absolute_condition)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  stat_summary(fun = mean, geom = "point", shape = 20,
+               size = 3, color = "black") +
+  labs(title = "AP Response by Absolute Condition (After Exclusions)",
+       x = "Absolute Condition", y = "AP Response") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+#Relative Prevalence MC
+rp_mc_plot1_current <- ggplot(Data_Prevalence_MC_Current,
+                              aes(x = mc_RP_response,
+                                  fill = relative_condition)) +
+  geom_histogram(alpha = 0.6, bins = 30, position = "identity") +
+  labs(title = "RP Response by Relative Condition (After Exclusions)",
+       x = "RP Response", y = "Count", fill = "Relative Condition") +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal()
+
+rp_mc_plot2_current <- ggplot(Data_Prevalence_MC_Current,
+                              aes(x = relative_condition,
+                                  y = mc_RP_response,
+                                  fill = relative_condition)) +
+  geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+  stat_summary(fun = mean, geom = "point", shape = 20,
+               size = 3, color = "black") +
+  labs(title = "RP Response by Relative Condition (After Exclusions)",
+       x = "Relative Condition", y = "RP Response") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+if ("gridExtra" %in% installed_pkgs) {
+  gridExtra::grid.arrange(
+    ap_mc_plot1_current, ap_mc_plot2_current,
+    rp_mc_plot1_current, rp_mc_plot2_current,
+    ncol = 2
+  )
+}
+
+# Dangerousness MC
+# Recompute the feature-level aggregated dataset for the filtered sample (for plot with 95% CI)
+Data_Dangerousness_Feature_Current <- Data_Dangerousness_MC %>%
+  group_by(feature, dangerous, dangerous_num) %>%
+  summarise(
+    mean_danger = mean(mc_danger_rating, na.rm = TRUE),
+    sd_danger   = sd(mc_danger_rating, na.rm = TRUE),
+    n           = n(),
+    se_danger   = sd_danger / sqrt(n),
+    t_crit      = qt(0.975, df = n - 1),
+    ci_lower    = mean_danger - t_crit * se_danger,
+    ci_upper    = mean_danger + t_crit * se_danger,
+    .groups = "drop")
+
+Dangerousness_MC_Feature_Plot_Current <- ggplot(
+  Data_Dangerousness_Feature_Current,
+  aes(x = mean_danger, y = reorder(feature, mean_danger), color = factor(dangerous_num))) +
+  geom_errorbarh(
+    aes(xmin = ci_lower, xmax = ci_upper), height = 0.2) +
+  geom_point(size = 3) +
+  scale_color_manual(
+    values = c("0" = "darkgreen", "1" = "red"),
+    labels = c("Non-dangerous features", "Dangerous features"),
+    name   = "Feature type") +
+  labs(
+    x = "Mean dangerousness rating",
+    y = "Feature",
+    title = "Dangerousness Manipulation Check (with 95% Confidence Intervals)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "top")
+print(Dangerousness_MC_Feature_Plot_Current)
+
+# 14a. Main Analysis, Repeated Measures ANOVA on Justifiability ratings ####
+## Using anova_test (RM ANOVA using multivariate approach - assumes sphericity or corrects for it, uses GG or HF corrections for degrees of freedom, gives partial eta squared)
+res.aov <- anova_test(
+  data = Data_Current, 
+  dv = response, 
+  wid = sub,
+  within = c(absolute_condition, relative_condition, dangerous,),
+  effect.size = "pes"
+)
+get_anova_table(res.aov)
+
+# 14b. RM ANCOVA with humanness a BS covariate to control for humanness ####
+covariate.aov <- anova_test(
+  data = Data_Current, 
+  dv = response, 
+  wid = sub,
+  within = c(absolute_condition, relative_condition, dangerous,),
+  covariate = humanness_response,
+  effect.size = "pes"
+)
+get_anova_table(covariate.aov)
+
+## Descriptive statistics for humanness
+Data_Humanness_agg <- Data_Current %>%
+  group_by(sub) %>%
+  summarise(
+    humanness = mean(humanness_response, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+humanness_descriptives <- Data_Humanness_agg %>%
+  summarise(
+    mean_humanness  = mean(humanness, na.rm = TRUE),
+    sd_humanness    = sd(humanness, na.rm = TRUE),
+    min_humanness   = min(humanness, na.rm = TRUE),
+    max_humanness   = max(humanness, na.rm = TRUE),
+    n_participants  = n()
+  )
+print(humanness_descriptives)
+
+# 15. T-tests (Bonferroni correction) ####
+## Descriptive statistics per condition
+desc_stats <- Data_Current %>%
+  group_by(dangerous, absolute_condition, relative_condition) %>%
+  summarise(
+    mean_response = mean(response, na.rm = TRUE),
+    sd_response   = sd(response, na.rm = TRUE),
+    n             = n(),
+    .groups = "drop"
+  )
+print(desc_stats)
+
+## 15a. Absolute condition comparisons ####
+desc_absolute <- Data_Current %>%
+  group_by(absolute_condition) %>%
+  summarise(
+    mean_response = mean(response, na.rm = TRUE),
+    sd_response   = sd(response, na.rm = TRUE),
+    n             = n(),
+    .groups = "drop"
+  )
+print(desc_absolute)
+
+marg_abs <- get_marginals(Data_Current, "absolute_condition")
+ttest_absolute <- marg_abs %>%
+  pairwise_t_test(
+    marginal_mean ~ absolute_condition,
+    paired = TRUE,
+    p.adjust.method = "bonferroni"
+  ) %>%
+  add_paired_d()
+print(ttest_absolute)
+
+## 15b. Relative condition comparisons ####
+desc_relative <- Data_Current %>%
+  group_by(relative_condition) %>%
+  summarise(
+    mean_response = mean(response, na.rm = TRUE),
+    sd_response   = sd(response, na.rm = TRUE),
+    n             = n(),
+    .groups = "drop"
+  )
+print(desc_relative)
+
+marg_rel <- get_marginals(Data_Current, "relative_condition")
+ttest_relative <- marg_rel %>%
+  pairwise_t_test(
+    marginal_mean ~ relative_condition,
+    paired = TRUE,
+    p.adjust.method = "bonferroni"
+  ) %>%
+  add_paired_d()
+print(ttest_relative)
+
+## 15c. Dangerous vs. non-dangerous ####
+desc_dangerous <- Data_Current %>%
+  group_by(dangerous) %>%
+  summarise(
+    mean_response = mean(response, na.rm = TRUE),
+    sd_response   = sd(response, na.rm = TRUE),
+    n             = n(),
+    .groups = "drop"
+  )
+print(desc_dangerous)
+
+marg_dang <- get_marginals(Data_Current, "dangerous")
+ttest_dangerous <- marg_dang %>%
+  pairwise_t_test(
+    marginal_mean ~ dangerous,
+    paired = TRUE,
+    p.adjust.method = "bonferroni"
+  ) %>%
+  add_paired_d()
+print(ttest_dangerous)
+
+## 15d. Interaction Absolute prevalence and dangerousness (you have to do this manually, otherwise the Bonferroni correction is way too strong)####
+desc_dangerous_x_absolute <- Data_Current %>%
+  group_by(absolute_condition, dangerous) %>%
+  summarise(
+    mean_response = mean(response, na.rm = TRUE),
+    sd_response   = sd(response, na.rm = TRUE),
+    n             = n(),
+    .groups = "drop"
+  )
+print(desc_dangerous_x_absolute)
+
+# Aggregate so each subject has 1 response per absolute × dangerous
+Data_summary <- Data_Current %>%
+  group_by(sub, absolute_condition, dangerous) %>%
+  summarise(response_mean = mean(response, na.rm = TRUE), .groups = "drop")
+
+# Paired comparisons for dangerousness within each absolute prevalence level
+ttest_APxdanger <- Data_summary %>%
+  group_by(absolute_condition) %>%
+  t_test(response_mean ~ dangerous, paired = TRUE)
+ttest_APxdanger <- ttest_APxdanger %>%
+  adjust_pvalue(method = "bonferroni")
+ttest_APxdanger <- ttest_APxdanger %>%
+  add_paired_d()
+print(ttest_APxdanger)
+
+# Plot boxplots of response by absolute_condition, faceted by dangerous
+ggplot(Data_Current, aes(x = absolute_condition, y = response, fill = dangerous)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = 21, color = "black", position = position_dodge(width = 0.8)) +
+  labs(
+    title = "Response Distributions by Absolute Prevalence and Dangerousness",
+    x = "Absolute Prevalence",
+    y = "Justifiability",
+    fill = "Feature Type"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "top",
+    legend.title = element_text(face = "bold")
+  )
+
+# 16. Plot the histograms for the manuscript ####
+## Set the desired order of levels for the interaction
+absolute_order  <- c("low", "intermediate", "high")
+relative_order  <- c("negative", "equal", "positive")
+dangerous_order <- c("non-dangerous feature", "dangerous feature")
+
+## Three separate plots (all features together, only nondangerous features, only dangerous features)
+### Plot A - All features together
+summary_Data_All <- within_ci(
+  data = Data_Current,
+  dv = "response",
+  id = "sub",
+  within_factors = c("absolute_condition", "relative_condition")
+)
+
+AllFeatures_Plot <- ggplot(
+  summary_Data_All,
+  aes(
+    x = factor(absolute_condition, levels = absolute_order),
+    y = mean_raw,   
+    fill = factor(relative_condition, levels = relative_order))) +
+  geom_bar(stat = "identity", position = position_dodge()) +
+  geom_errorbar(
+    aes(ymin = ci_lower, ymax = ci_upper),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  scale_x_discrete(labels = c("low" = "0.20", "intermediate" = "0.50", "high" = "0.75")) +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  labs(
+    title = "A. Empirical data (aggregated over all features)",
+    x = "Absolute Prev.",
+    y = "Empirical Justifiability",
+    fill = "Relative Prev.") +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    text = element_text(family = "TNR", size = 9),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.key.size = unit(0.40, "cm"),
+    axis.line = element_line(color = "black")) +
+  scale_fill_grey(
+    start = 0.2,
+    end   = 0.8,
+    labels = c(
+      "negative" = "-0.2",
+      "equal"    = "0",
+      "positive" = "0.2"))
+
+### Plot B - Only non-dangerous features
+summary_Data_nonDangerous <- within_ci(
+  data = Data_Current %>% filter(dangerous == "non-dangerous feature"),
+  dv = "response",
+  id = "sub",
+  within_factors = c("absolute_condition", "relative_condition")
+)
+
+nonDangerous_Plot <- ggplot(
+  summary_Data_nonDangerous,
+  aes(
+    x = factor(absolute_condition, levels = absolute_order),
+    y = mean_raw,
+    fill = factor(relative_condition, levels = relative_order))) +
+  geom_bar(stat = "identity", position = position_dodge()) +
+  geom_errorbar(
+    aes(ymin = ci_lower, ymax = ci_upper),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  scale_x_discrete(labels = c("low" = "0.20", "intermediate" = "0.50", "high" = "0.75")) +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  labs(
+    title = "B. Empirical data (non-dangerous features only)",
+    x = "Absolute Prev.",
+    y = "Empirical Justifiability",
+    fill = "Relative Prev.") +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    text = element_text(family = "TNR", size = 9),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.key.size = unit(0.40, "cm"),
+    axis.line = element_line(color = "black")) +
+  scale_fill_grey(
+    start = 0.2,
+    end   = 0.8,
+    labels = c(
+      "negative" = "-0.2",
+      "equal"    = "0",
+      "positive" = "0.2"))
+
+### Plot C - Only dangerous features
+summary_Data_Dangerous <- within_ci(
+  data = Data_Current %>% filter(dangerous == "dangerous feature"),
+  dv = "response",
+  id = "sub",
+  within_factors = c("absolute_condition", "relative_condition")
+)
+
+Dangerous_Plot <- ggplot(
+  summary_Data_Dangerous,
+  aes(
+    x = factor(absolute_condition, levels = absolute_order),
+    y = mean_raw,
+    fill = factor(relative_condition, levels = relative_order))) +
+  geom_bar(stat = "identity", position = position_dodge()) +
+  geom_errorbar(
+    aes(ymin = ci_lower, ymax = ci_upper),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  scale_x_discrete(labels = c("low" = "0.20", "intermediate" = "0.50", "high" = "0.75")) +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  labs(
+    title = "C. Empirical data (dangerous features only)",
+    x = "Absolute Prev.",
+    y = "Empirical Justifiability",
+    fill = "Relative Prev.") +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    text = element_text(family = "TNR", size = 9),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.key.size = unit(0.40, "cm"),
+    axis.line = element_line(color = "black")) +
+  scale_fill_grey(
+    start = 0.2,
+    end   = 0.8,
+    labels = c(
+      "negative" = "-0.2",
+      "equal"    = "0",
+      "positive" = "0.2"))
+
+### Plot the three figures together - 95% CI"s take into account within-subjects variability using the Cousineau-Morey method (Morey, 2008)
+Figure_Results <- grid.arrange( 
+  AllFeatures_Plot,
+  nonDangerous_Plot,
+  Dangerous_Plot,
+  ncol = 3)
+
+### Extra greyscale plot for the interaction between absolute prevalence and dangerousness (not strictly necessary for the paper, but interesting for presentations)
+summary_Data_Dangerousness_Interaction <- within_ci(
+  data = Data_Current,
+  dv = "response",
+  id = "sub",
+  within_factors = c("absolute_condition", "dangerous")
+)
+
+Dangerousness_Interaction_Plot <- ggplot(
+  summary_Data_Dangerousness_Interaction,
+  aes(
+    x    = factor(absolute_condition, levels = absolute_order),
+    y    = mean_raw,
+    fill = factor(dangerous, levels = dangerous_order))) +
+  geom_bar(
+    stat = "identity",
+    position = position_dodge(width = 0.9)) +
+  geom_errorbar(
+    aes(ymin = ci_lower, ymax = ci_upper),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim = c(-3, 3)) +
+  scale_x_discrete(labels = c("low" = "0.20", "intermediate" = "0.50", "high" = "0.75")) +
+  geom_abline(intercept = 0, slope = 0, color = "grey", linetype = "dashed") +
+  geom_abline(
+    intercept = 0,
+    slope = 0,
+    color = "grey",
+    linetype = "dashed") +
+  labs(
+    title = "Empirical Data by Absolute Prevalence and Dangerousness",
+    x = "Absolute Prevalence",
+    y = "Empirical Justifiability",
+    fill = "Feature Type") +
+  scale_fill_grey(start = 0.8, end = 0.4) +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    text = element_text(family = "TNR", size = 9),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.key.size = unit(0.40, "cm"),
+    axis.line = element_line(color = "black"))
+print(Dangerousness_Interaction_Plot)
+
+# 17. Compare empirical data with prediction models ####
+set.seed(123)  # For reproducibility
+nSubjects <- length(unique(Data_Current$sub)) #Choose value that aligns with actual sample
+
+# Levels of the independent variables in the experiment
+AbsolutePrevalence <- c(0.25, 0.5, 0.75)
+RelativePrevalence <- c(-0.20, 0, 0.20)
+
+## 17a. Create df's to store results of simulations ####
+Simulations <- expand.grid(Subject = 1:nSubjects, AbsolutePrevalence = AbsolutePrevalence, RelativePrevalence = RelativePrevalence)
+Simulations$ComparisonPrevalence <- with(Simulations, (AbsolutePrevalence-RelativePrevalence))
+SimulationsModel1 <- SimulationsModel2 <- SimulationsModel3 <-SimulationsModel4 <- SimulationsModel5 <-Simulations
+
+## 17b. Add the predictions of the different models ####
+### Model 1. Absolute prevalence P(f|G) ####
+SimulationsModel1$Value <- with(Simulations, AbsolutePrevalence) 
+SimulationsModel1$Normalized <- scale(SimulationsModel1$Value)
+summary_M1 <- SimulationsModel1 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M1Sims <- ggplot(summary_M1, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "B. P(f|G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 2. Relative prevalence as contingency : P(f|G) - P(f|¬G) ####
+SimulationsModel2$Value <- with(Simulations, AbsolutePrevalence - ComparisonPrevalence)
+SimulationsModel2$Normalized <- scale(SimulationsModel2$Value)
+summary_M2 <- SimulationsModel2 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M2Sims <- ggplot(summary_M2, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "C. P(f|G) - P(f|¬G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 3. Relative prevalence as a fraction : P(f|G) / P(f) ####
+SimulationsModel3$Value <- with(Simulations, (AbsolutePrevalence / (.5*(AbsolutePrevalence+ComparisonPrevalence))))
+SimulationsModel3$Normalized <- scale(SimulationsModel3$Value)
+summary_M3 <- SimulationsModel3 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M3Sims <- ggplot(summary_M3, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "D. P(f|G) / P(f)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 4. Relative prevalence as a fraction : P(f|G) / P(f|¬G) ####
+SimulationsModel4$Value <- with(Simulations, (AbsolutePrevalence / ComparisonPrevalence))
+SimulationsModel4$Normalized <- scale(SimulationsModel4$Value)
+summary_M4 <- SimulationsModel4 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M4Sims <- ggplot(summary_M4, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "E. P(f|G) / P(f|¬G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 5. Relative RelativePrevalence, Cf. Van Rooij & Schulz: P(f|G) - P(f|¬G) / (1 - P(f|¬G)) ####
+SimulationsModel5$Value <- with(Simulations, (AbsolutePrevalence - ComparisonPrevalence)/(1 - ComparisonPrevalence))
+SimulationsModel5$Normalized <- scale(SimulationsModel5$Value)
+summary_M5 <- SimulationsModel5 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M5Sims <- ggplot(summary_M5, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "F. (P(f|G) - P(f|¬G)) / (1 - P(f|¬G))",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+## 17c. Plot Figure 2 & Figure 4 ####
+### All data together if dangerousness doesn't have a significant main effect
+Figure_Predictions <- grid.arrange(AllFeatures_Plot,M1Sims,M2Sims,M3Sims,M4Sims,M5Sims, ncol=2)
+
+# If dangerousness does have a significant main effect, isolate nondangerous features for this analysis (only for the explorative analyses)
+#Figure_Predictions <- grid.arrange(nonDangerous_Plot,M1Sims,M2Sims,M3Sims,M4Sims,M5Sims, ncol=2)
+
+# # Save the plot
+# ggsave(filename = "GenericJustifiability_Manuscript_Stage2_Figure4.png", plot = Figure_Predictions,
+#        device = "png",
+#        width = 20, height = 24,  # adjust width based on desired aspect ratio
+#        dpi = 600,
+#        units = "cm")
+
+## 17d. Fit normalized predictions (using caret package) ####
+grouped_data <- Data_Current %>%
+  group_by(sub, absolute_condition, relative_condition)
+
+all_grouped_data <- grouped_data %>%
+  mutate(response = mean(response, na.rm = TRUE)) %>%
+  distinct(sub, absolute_condition, relative_condition, .keep_all = TRUE)%>%
+  arrange(
+    match(relative_condition, relative_order),
+    match(absolute_condition, absolute_order),
+    sub
+  )
+
+nondangerous_data <- grouped_data %>%
+  filter(dangerous != "dangerous feature")
+         
+nondangerous_grouped_data <- nondangerous_data %>%
+  arrange(
+    match(relative_condition, relative_order),
+    match(absolute_condition, absolute_order),
+    sub
+    )
+  
+dangerous_data <- grouped_data %>%
+  filter(dangerous != "non-dangerous feature")
+
+dangerous_grouped_data <- dangerous_data %>%
+  arrange(
+    match(relative_condition, relative_order),
+    match(absolute_condition, absolute_order),
+    sub
+  )
+
+# All data together if dangerousness doesn't play a significant role
+resModel1 <- postResample(all_grouped_data$response, SimulationsModel1$Normalized)
+resModel2 <- postResample(all_grouped_data$response, SimulationsModel2$Normalized)
+resModel3 <- postResample(all_grouped_data$response, SimulationsModel3$Normalized)
+resModel4 <- postResample(all_grouped_data$response, SimulationsModel4$Normalized)
+resModel5 <- postResample(all_grouped_data$response, SimulationsModel5$Normalized)
+
+# If dangerousness has a significant effect - isolate the nondangerous features for this analysis
+res_nondangModel1 <- postResample(nondangerous_grouped_data$response, SimulationsModel1$Normalized)
+res_nondangModel2 <- postResample(nondangerous_grouped_data$response, SimulationsModel2$Normalized)
+res_nondangModel3 <- postResample(nondangerous_grouped_data$response, SimulationsModel3$Normalized)
+res_nondangModel4 <- postResample(nondangerous_grouped_data$response, SimulationsModel4$Normalized)
+res_nondangModel5 <- postResample(nondangerous_grouped_data$response, SimulationsModel5$Normalized)
+
+### Table of fit statistics ####
+# All data together if dangerousness doesn't play a significant role
+fit_data <- data.frame(
+       Model1 = resModel1,
+       Model2 = resModel2,
+       Model3 = resModel3,
+       Model4 = resModel4,
+       Model5 = resModel5
+  )
+print(fit_data)
+
+# Isolate nondangerous data for this analysis if dangerous does play a significant role
+fit_nondangerousdata <- data.frame(
+  Model1 = res_nondangModel1,
+  Model2 = res_nondangModel2,
+  Model3 = res_nondangModel3,
+  Model4 = res_nondangModel4,
+  Model5 = res_nondangModel5
+)
+print(fit_nondangerousdata)
+
+### Scatterplots for Fit (make sure to choose all data or nondangerous data here based on whether dangerousness plays a role) ####
+dfModel1 <- data.frame(all_grouped_data,SimulationsModel1)
+dfModel2 <- data.frame(all_grouped_data,SimulationsModel2)
+dfModel3 <- data.frame(all_grouped_data,SimulationsModel3)
+dfModel4 <- data.frame(all_grouped_data,SimulationsModel4)
+dfModel5 <- data.frame(all_grouped_data,SimulationsModel5)
+
+dfnondangModel1 <- data.frame(nondangerous_grouped_data,SimulationsModel1)
+dfnondangModel2 <- data.frame(nondangerous_grouped_data,SimulationsModel2)
+dfnondangModel3 <- data.frame(nondangerous_grouped_data,SimulationsModel3)
+dfnondangModel4 <- data.frame(nondangerous_grouped_data,SimulationsModel4)
+dfnondangModel5 <- data.frame(nondangerous_grouped_data,SimulationsModel5)
+
+#### 1. Empirical Data 
+plotRealData <- ggplot(dfModel1, aes(x = factor(absolute_condition, levels = absolute_order), y=response, color = factor(relative_condition, levels = relative_order))) +
+  geom_point(size=1.5) +
+  labs(title="A. Empirical data (aggregated over all features)",
+       x="Absolute Prev. ",
+       y="Justifiability",
+       color = "Relative Prev. ") +
+  coord_cartesian(ylim=c(-3,3)) +
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")) +
+  scale_color_grey(
+    start = 0.2,
+    end = 0.8,
+    labels = c(
+      "negative" = "-0.2",
+      "equal"    = "0",
+      "positive" = "0.2")) +
+  scale_x_discrete(
+    labels = c(
+      "low" = "0.20",
+      "intermediate" = "0.50",
+      "high" = "0.75"))
+
+### 2. Model 1: 
+plotModel1 <- ggplot(dfModel1, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="B. P(f|G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+### 3. Model 2: 
+plotModel2 <- ggplot(dfModel2, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="C. P(f|G) - P(f|¬G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+
+### 4. Model 3: 
+plotModel3 <- ggplot(dfModel3, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="D. P(f|G) / P(f)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+
+### 5. Model 4:
+plotModel4 <- ggplot(dfModel4, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="E. P(f|G) / P(f|¬G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+### 6. Model 5: 
+plotModel5 <- ggplot(dfModel5, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="F. (P(f|G) - P(f|¬G)) / (1 - P(f|¬G))",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+## 17e. Plot Figure 3 ####
+Figure_fits <- grid.arrange(plotRealData,
+                            plotModel1,
+                            plotModel2,
+                            plotModel3,
+                            plotModel4, plotModel5, ncol=2)
+
+# Save the plot
+ggsave(filename = "GenericJustifiability_Manuscript_Stage2_Figure5.png", plot = Figure_fits,
+       device = "png",
+       width = 20, height = 24,  # adjust width based on desired aspect ratio
+       dpi = 600,
+       u

@@ -1,0 +1,418 @@
+==== raw text
+#### Anne Voormann, avoormann@posteo.de
+#### 27.06.24
+#### Functions for the analysis script
+#_____________________________________________________________________________
+
+
+# read packages
+
+library(afex) # version 1.2-1
+library(ggplot2) # version 3.5.1
+library(tidyverse) # version 2.0.0
+library(dplyr) # version 1.1.1
+library(plyr) # version 1.8.8
+library(BayesFactor) # version 0.9.12-4.6
+library(corrplot) # version 0.92
+
+
+#### data preparation ####
+DataPreparation <- function(data){
+  # coding rts in ms
+  data$rt <- data$rt*1000
+  names(data)[names(data) == "vp"] <- "ID"
+  data$trialnum <- as.integer(data$trialnum)
+  
+  # definition of conguent and incongruent trials
+  data$n_con <- ifelse(data$targetstim == data$primestim, "congruent", "incongruent")
+  
+  data$n1_con <- NA
+  data$n1_con[which(data$n_con[1:(nrow(data)-1)] == "congruent")+1] <- "congruent"
+  data$n1_con[which(data$n_con[1:(nrow(data)-1)] == "incongruent")+1] <- "incongruent"
+  
+  # define previous frequency and amplitude
+  data$n1_freq <- NA
+  data$n1_freq[2:nrow(data)] <- data$frequency[1:nrow(data)-1]
+  
+  data$n1_amp <- NA
+  data$n1_amp[2:nrow(data)] <- data$amplitude[1:nrow(data)-1]
+  
+  # definition of post error trials
+  names(data)[names(data) == "acc"] <- "n_corr"
+  data$n1_corr <- NA
+  data$n1_corr[which(data$n_corr[1:(nrow(data)-1)] == 1)+1] <- 1
+  data$n1_corr[which(data$n_corr[1:(nrow(data)-1)] == 0)+1] <- 0
+  
+  # define trial number within condition
+  data$TotTrialnum <- data$subBlock*50 + data$trialnum
+  
+  
+  # exclusion of practice blocks and warm-up trials
+  data <- subset(data, c(blocknum > 0 & trialnum > 2)) 
+  
+  return(data)
+}
+
+
+
+#### Data Cleaning ####
+DataCleaning <- function(data, critER = .3, lowRT = 250, upRT = 3000, SDExcl = F){
+  
+  ## exclusion of subjects with 
+  # with more than critER% error 
+  exclusion <- ddply(data, .(ID), summarize, ER = 1-mean(n_corr))
+  exclIDER <- exclusion$ID[which(exclusion$ER > critER)]
+  
+  # or mean error rate > 3SD from pop mean arcsine transformed error rate 
+  meanOutER <- mean(asin(sqrt(1-exclusion$ER[exclusion$ER <= critER])))
+  SDOutER <- sd(asin(sqrt(1-exclusion$ER[exclusion$ER <= critER])))
+  lowerER <- meanOutER - 3 * SDOutER
+  upperER <- meanOutER + 3 * SDOutER
+  exclID3SDER <- exclusion$ID[which(c(asin(sqrt(1-exclusion$ER[exclusion$ER <= critER])) < lowerER | asin(sqrt(1-exclusion$ER[exclusion$ER <= critER])) > upperER ))]
+  
+  # or mean log rt > 3SD from pop mean log RT 
+  exclusion <- ddply(data, .(ID), summarize, LogRT = mean(log(rt)))
+  meanOutRT <- mean(exclusion$LogRT)
+  SDOutRT <- sd(exclusion$LogRT)
+  lowerRT <- meanOutRT - 3 * SDOutRT
+  upperRT <- meanOutRT + 3 * SDOutRT
+  exclID3SDRT <- exclusion$ID[which(c(exclusion$LogRT < lowerRT | exclusion$LogRT > upperRT ))]
+  
+  exclID <- unique(c(exclIDER, exclID3SDER, exclID3SDRT))
+  data <- subset(data, !(ID %in% exclID))
+  
+  
+  ## trial exclusion
+  lenData <- nrow(data)
+  
+  # post-error trials
+  data <- subset(data, n1_corr == 1) 
+  errors <- (lenData - nrow(data))/lenData
+  
+  # RTs smaller or higher a certain critical value
+  if(SDExcl == T){
+    RTCutOff <- ddply(data, .(ID, blocktype, n_con, n1_con), summarize, MRT = mean(rt), SDRT = sd(rt))
+    RTCutOff$LowerRt <- RTCutOff$MRT - 3*RTCutOff$SDRT
+    RTCutOff$UpperRt <- RTCutOff$MRT + 3*RTCutOff$SDRT
+    data <- merge(data, RTCutOff, by = c("ID", "blocktype", "n_con", "n1_con"))
+    dataClean <- subset(data, c(rt >= LowerRt & rt <= UpperRt))
+  } else {
+    dataClean <- subset(data, c(rt >= lowRT & rt <= upRT)) 
+  }
+  
+  
+  RTexcl <- (lenData - nrow(dataClean))/lenData - (errors)
+  trials <- (lenData - nrow(dataClean))/lenData
+  
+  exclInfo <- list(exclIDER = exclIDER, 
+                   exclID3SDER = exclID3SDER, 
+                   exclID3SDRT = exclID3SDRT,
+                   trials = list(overall = trials, 
+                                 postErrors = errors, 
+                                 RTexcl = RTexcl))
+  
+  return(list(data = dataClean, exclusion = exclInfo))
+}
+
+
+
+#### assessment of lower RT boundary ####
+PlotLowUp <- function(data, lower = 100, upper = 2500){
+  # percentage correct in trials within a certain RT range (50 ms)
+  bins <- seq(lower, upper, 50)
+  
+  ERbyRT <- as.data.frame(matrix(NA, nrow = length(bins), ncol = 3))
+  names(ERbyRT) <- c("UpperBinLimit", "cumER", "absER")
+  ERbyRT$UpperBinLimit <- bins
+  
+  for(bin in 1:length(bins)){
+    ERbyRT$cumER[bin] <- 1 - mean(data$n_corr[data$rt < bins[bin]])
+    
+    if(bin == 1) {
+      ERbyRT$absER[bin] <- 1 - mean(data$n_corr[data$rt < bins[bin]])
+    } else {
+      ERbyRT$absER[bin] <- 1 - (mean(subset(data, rt >= bins[bin-1] & rt < bins[bin])$n_corr))
+    }
+  }
+  
+  # relative percentage correct in trials within a certain RT range (50 ms)
+  # reference line for chance
+  plot(ERbyRT$UpperBinLimit, ERbyRT$cumER, 
+       type = "l", 
+       lwd = 1.7,
+       xlab = "Upper Bin Limit", 
+       xaxp = c(lower, upper, (upper - lower)/100),
+       ylab = "error rate", 
+       main = "cumulative")
+  lines(c(lower, upper), c(0.5, 0.5), col = "green", lwd = 2)
+  
+  # absolute percentage correct in trials within a certain RT range (50 ms)
+  plot(ERbyRT$UpperBinLimit[!c(is.na(ERbyRT$absER))], na.omit(ERbyRT$absER), 
+       type = "l", 
+       lwd = 1.7,
+       xlab = "Upper Bin Limit", 
+       xaxp = c(lower, upper, (upper - lower)/100),
+       ylab = "error rate", 
+       main = "absolute")
+  lines(c(lower, upper), c(0.5, 0.5), col = "green", lwd = 2)
+  
+  return(ERbyRT)
+  
+}
+
+
+
+#### Check data quality ####
+# plotting trial type, trial RT and trial correctness for each participant in each block
+
+
+PlotHist <- function(DataPlot, ID, condition){
+  xlim <- c(0, 5000)
+  RT <- subset(DataPlot, blocktype == condition)
+  hist(RT$rt, main = paste("ID: ", ID, "; condition: ", condition, sep = ""), xlab = "RTs", breaks = seq(0, 5000, by = 50), freq = F, xlim = xlim)
+  
+}
+
+
+
+QualityCheck <- function(DataPlot, filename){
+  IDs <- unique(DataPlot$ID)
+  
+  for(sub in IDs){
+    
+    temp <- DataPlot[c(DataPlot$ID == sub & DataPlot$rt < 5000),]
+    
+    png(filename = paste("./figures/", filename, "/AccPerID", sub, ".png", sep = ""), 
+        width = 20, height = 25, units = "cm", res = 500, pointsize = 12)
+    
+    print(ggplot(data = temp, aes(x = TotTrialnum, y = rt)) +
+            geom_point(aes(shape = factor(n_con), colour = factor(n_corr)))+
+            scale_colour_manual(values=c('red3', 'green4'), labels=c("incorrect","correct")) +
+            labs(x = "Trialno.",
+                 y = "RT",
+                 colour = "Accuracy",
+                 shape = "Congruency",
+                 title = paste("Vp ", sub, sep ="")) + 
+            theme(text = element_text(size = 15)) + 
+            theme(plot.margin = unit(c(1, 1, 1, 1), "cm"), legend.position = "top") +
+            facet_wrap(vars(blocktype), nrow = 3)
+    )
+    dev.off()
+    
+    png(filename = paste("./figures/", filename, "/RTDistPerID", sub, ".png", sep = ""), 
+        width = 14, height = 21, units = "cm", res = 500, pointsize = 12)
+    
+    par(mfrow=c(3,1))
+    
+    PlotHist(temp, ID = sub, condition = "constant")
+    PlotHist(temp, ID = sub, condition = "none")
+    PlotHist(temp, ID = sub, condition = "random")
+    
+    
+    dev.off()
+    
+  }
+}
+
+
+
+
+
+
+
+#### Descriptive Inspection ####
+DescriptiveInspection <- function(data, individual = FALSE){
+  print(message("Response times:"))
+  
+  print(message("Congruency effect"))
+  CE <- ddply(subset(data, n_corr == 1), .(ID, n_con), summarize, MRT = mean (rt), SDRT = sd(rt))
+  print(ddply(CE, .(n_con), summarize, MeanRT = mean(MRT), SERT = sd(MRT)))
+  print(message(""))
+  
+  print(message("Vibration Condition"))
+  Vibra <- ddply(subset(data, n_corr == 1), .(ID, blocktype), summarize, MRT = mean (rt), SDRT = sd(rt))
+  print(ddply(Vibra, .(blocktype), summarize, MeanRT = mean(MRT), SERT = sd(MRT)))
+  print(message(""))
+  
+  CE <- ddply(subset(data, n_corr == 1), .(ID, blocktype, n_con), summarize, MRT = mean (rt), SDRT = sd(rt))
+  CE <- pivot_wider(CE, names_from = "n_con", values_from = c("MRT", "SDRT"))
+  CE$CE <- CE$MRT_incongruent - CE$MRT_congruent
+  
+  if(individual == T){
+    print(message("Mean RTs per ID, blocktype (only in correct trials)"))
+    print(ddply(subset(data, n_corr == 1), .(ID, blocktype), summarize, MRT = mean (rt), SDRT = sd(rt)))
+    print(message(""))
+    
+    print(message("Mean RT and congruency effect per ID and blocktype"))
+    print(as.data.frame(CE))
+    print(message(""))
+  }
+  
+  
+  print(message("Mean RTs per blocktype, and stimulus types"))
+  print(ddply(CE, .(blocktype), summarize, 
+              MRT_Con = mean (MRT_congruent), 
+              SDRT_Con = sd(MRT_congruent),
+              MRT_Inc = mean (MRT_incongruent), 
+              SDRT_Inc = sd(MRT_incongruent),
+              MRT_CE = mean (CE), 
+              SDRT_CE = sd(CE)))
+  print(message(""))
+  
+  
+  print(message("Accuracy:"))
+  
+  print(message("Congruency effect"))
+  ER <- ddply(data, .(ID, n_con), summarize, MER = mean (n_corr))
+  print(ddply(ER, .(n_con), summarize, MeanAcc = mean(MER), SEAcc = sd(MER)))
+  print(message(""))
+  
+  print(message("Vibration Condition"))
+  ER <- ddply(data, .(ID, blocktype), summarize, MER = mean (n_corr))
+  print(ddply(ER, .(blocktype), summarize, MeanAcc = mean(MER), SEAcc = sd(MER)))
+  print(message(""))
+  
+  ER <- ddply(data, .(ID, blocktype, n_con), summarize, MER = mean (n_corr))
+  
+  if(individual == T){
+    print(message("Mean accuracies per ID, blocktype, and stimulus types"))
+    print(as.data.frame(pivot_wider(ER, names_from = "n_con", values_from = c("MER"))))
+    print(message(""))
+  }
+  
+  print(message("Mean accuracies per blocktype, and stimulus types"))
+  print(ddply(ER, .(blocktype, n_con), summarize, MeanAcc = mean(MER), SDAcc = sd(MER)))
+  print(message(""))
+  
+}
+
+
+
+# Plot a boxplot for the RT in congruent and incongruent trials for each blocktype
+boxplotRT <- function(DataPlot){
+  ggplot(DataPlot, aes(x = n_con, y = MRt)) + 
+    geom_boxplot()+
+    geom_line(aes(group=ID), colour="gray", linetype = "dotted")+
+    facet_wrap(~factor(blocktype, c("none", "constant", "random")), scales = "fixed",
+               labeller = label_parsed) +
+    labs(y = "mean RT", x = "Congruency")+
+    theme_apa()+
+    theme(text = element_text(size = 16))  
+}
+
+
+
+
+
+# Plot a boxplot for the RT in congruent and incongruent trials for each blocktype
+boxplotAcc <- function(DataPlot){
+  ggplot(DataPlot, aes(x = n_con, y = MPC)) + 
+    geom_boxplot()+
+    geom_line(aes(group=ID), colour="gray", linetype = "dotted")+
+    facet_wrap(~factor(blocktype, c("none", "constant", "random")), scales = "fixed",
+               labeller = label_parsed) +
+    labs(y = "Proportion correct", x = "Congruency")+
+    theme_apa()+
+    theme(text = element_text(size = 16))  
+}
+
+
+
+
+multiplot <- function(..., plotlist=NULL, file, cols=1, layout=NULL) {
+  require(grid)
+  
+  # Make a list from the ... arguments and plotlist
+  plots <- c(list(...), plotlist)
+  
+  numPlots = length(plots)
+  
+  # If layout is NULL, then use 'cols' to determine layout
+  if (is.null(layout)) {
+    # Make the panel
+    # ncol: Number of columns of plots
+    # nrow: Number of rows needed, calculated from # of cols
+    layout <- matrix(seq(1, cols * ceiling(numPlots/cols)),
+                     ncol = cols, nrow = ceiling(numPlots/cols))
+  }
+  
+  if (numPlots==1) {
+    print(plots[[1]])
+    
+  } else {
+    # Set up the page
+    grid.newpage()
+    pushViewport(viewport(layout = grid.layout(nrow(layout), ncol(layout))))
+    
+    # Make each plot, in the correct location
+    for (i in 1:numPlots) {
+      # Get the i,j matrix positions of the regions that contain this subplot
+      matchidx <- as.data.frame(which(layout == i, arr.ind = TRUE))
+      
+      print(plots[[i]], vp = viewport(layout.pos.row = matchidx$row,
+                                      layout.pos.col = matchidx$col))
+    }
+  }
+}
+
+
+
+# Plots a line plot with separate lines per condition 
+
+LinePlot <- function (DataPlot, col, title, axis, textsize = 16, colour = c("#344A9A", "#27b29b", "#a58959"), legend = "legend"){
+  
+  temp <- ddply(DataPlot, .(blocktype, subBlock), .fun = function(xx){
+                               c(mean = mean(xx[,col]),
+                               sd = sd(xx[,col]),
+                               se = sd(xx[,col])/sqrt(length(xx[,col])),
+                               n = length(xx[,col]))})
+
+  
+  ggplot(temp, aes(x = subBlock, y = mean, color = blocktype, group = blocktype)) +
+    geom_line(aes(lty = as.character(blocktype)),
+              position = position_dodge(width = 0.3), linewidth = 1) +
+    geom_errorbar(aes(ymin = mean - se, ymax = mean + se), linewidth = 0.7,
+                  position = position_dodge(width = 0.3), size = 1) +
+    geom_point(aes(shape = as.character(blocktype)),
+               position = position_dodge(width = 0.3), size = 2) +
+    guides(lty = "none", shape = "none", colour = legend) + 
+    scale_color_manual(values=colour) + 
+    labs(x = "sub-block",
+         y = axis,
+         color = "Vibration condition") + 
+    ggtitle(label = title)+ 
+    theme_classic()+
+    theme(text = element_text(size = textsize), axis.text = element_text(color = "black"), legend.position="bottom") 
+}
+
+
+
+
+LinePlotComf <- function (DataPlot, col, title, axis, textsize = 16, colour = c("#27b29b", "#a58959"), legend = "legend"){
+  
+  temp <- ddply(subset(DataPlot, blocktype != "none"), .(blocktype, subBlock), .fun = function(xx){
+    c(mean = mean(xx[,col]),
+      sd = sd(xx[,col]),
+      se = sd(xx[,col])/sqrt(length(xx[,col])),
+      n = length(xx[,col]))})
+  
+  
+  ggplot(temp, aes(x = subBlock, y = mean, color = blocktype, group = blocktype)) +
+    geom_line(aes(lty = as.character(blocktype)),
+              position = position_dodge(width = 0.3), linewidth = 1) +
+    geom_errorbar(aes(ymin = mean - se, ymax = mean + se), linewidth = 0.7,
+                  position = position_dodge(width = 0.3), size = 1) +
+    geom_point(aes(shape = as.character(blocktype)),
+               position = position_dodge(width = 0.3), size = 2) +
+    guides(lty = "none", shape = "none", colour = legend) + 
+    scale_color_manual(values=colour) + 
+    labs(x = "sub-block",
+         y = axis,
+         color = "Vibration condition") + 
+    ggtitle(label = title)+ 
+    theme_classic()+
+    theme(text = element_text(size = textsize), axis.text = element_text(color = "black"), legend.position="bottom") 
+}
+
+
+

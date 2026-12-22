@@ -1,0 +1,132 @@
+==== raw text
+﻿* Encoding: UTF-8.
+get file = 'paper_final.sav'.
+
+freq correct rt.
+temp.
+sel if (correct = 'TRUE').
+freq lastocc.
+sel if ((correct = 'TRUE') and (lastocc < 2)).
+freq rt.
+
+
+freq id.
+freq rt /histo.
+freq correct.
+crosstabs /tables rt by correct.
+freq age gender.
+desc age.
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt < 5000)).
+freq hilo prevhilo lastocc seq_correct initseq_correct.
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt < 5000)).
+freq rt /stat all.
+
+
+CROSSTABS /tables hilo by prevhilo.
+
+
+* hilo: 0:5490, 1 = 25177, prevhilo: 0:6239, 1 = 24428, lastocc: 0 = 8841, 1 = 21826, seq_correct: 0=8615, 1=22052, initseq_correct: 0=17259, 1=13408; gesamt 30667.
+
+compute hilo_s = 9.
+compute philo_s = 9.
+compute lo_s = 9.
+compute seq_s = 9.
+compute initseq_s = 9.
+
+missing values hilo_s philo_s lo_s seq_s initseq_s (9).
+
+IF (hilo = 1) hilo_s = 5490/30667.
+IF (hilo = 0) hilo_s = -25177/30667.
+
+IF (prevhilo = 1) philo_s = 6239/30667.
+IF (prevhilo = 0) philo_s = -24428/30667.
+
+IF (lastocc = 1) lo_s = 8841/30667.
+IF (lastocc = 0) lo_s = -21826/30667.
+
+IF (seq_correct = 1) seq_s = 8615/30667.
+IF (seq_correct = 0) seq_s = -22052/30667.
+
+IF (initseq_correct = 1) initseq_s = 17259/30667.
+IF (initseq_correct = 0) initseq_s = -13408/30667.
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+desc hilo_s philo_s lo_s seq_s initseq_s.
+
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s philo_s
+  /fixed hilo_s philo_s hilo_s*philo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s philo_s lo_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s philo_s lo_s seq_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s seq_s lo_s*seq_s hilo_s*seq_s 
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct = 1) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s philo_s lo_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct = 0) and (initseq_correct < 2) and (correct='TRUE') and (rt< 5000)).
+mixed rt WITH hilo_s philo_s lo_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+freq correct.
+compute acc = 1.
+IF (correct = 'FALSE') acc = 0.
+freq acc.
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2)).
+mixed acc WITH hilo_s philo_s
+  /fixed hilo_s philo_s hilo_s*philo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2)).
+mixed acc WITH hilo_s philo_s lo_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+temp.
+sel if ((hilo < 2) and (prevhilo < 2) and (lastocc < 2) and (seq_correct < 2) and (initseq_correct < 2)).
+mixed acc WITH hilo_s philo_s lo_s seq_s
+  /fixed hilo_s philo_s hilo_s*philo_s lo_s seq_s lo_s*seq_s hilo_s*seq_s 
+  /method REML
+  /print descriptives solution testcov
+  /random intercept | SUBJECT(id) covtype(un).
+
+
+

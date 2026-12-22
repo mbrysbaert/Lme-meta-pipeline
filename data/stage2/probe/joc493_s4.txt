@@ -1,0 +1,496 @@
+==== raw text
+# 1. Set working directory ####
+rm(list=ls())
+setwd("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study1")
+
+# 2. Load the relevant packages ####
+## Install and load necessary packages ####
+required_packages <- c("ez", "jtools", "huxtable", "Hmisc", "caret", "gridExtra", "dplyr", "tidyr", "ggplot2", "effsize", "rstatix", "car","afex")
+
+## Check if packages are installed, and install them if not ####
+installed_packages <- installed.packages()
+for (package in required_packages) {
+  if (!(package %in% installed_packages)) {
+    install.packages(package)
+  }
+}
+library(ez)
+library(jtools)
+library(huxtable)
+library(Hmisc)
+library(caret)
+library(gridExtra)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(effsize)
+library(rstatix)
+library(car)
+library(afex)
+windowsFonts(TNR = windowsFont("Times New Roman"))
+
+# 3. Prepare the data for analysis ####
+# (still needs to be completed)
+Data <- readbulk::read_bulk("C:/Users/u0158185/OneDrive - KU Leuven/Documents/PhD LESP/Stereotype Project/ImplicitStereotype/ImplicitStereotype_Study1/Study1_Analysis/PracticeData",extension=".csv")
+Data$statistical_condition <- paste(Data$absolute_condition, Data$relative_condition, sep = "+")
+Data$statistical_condition <- factor(Data$statistical_condition)
+Data$response = Data$response - 3
+## Wide format (if necessary - for example for use in JASP)
+# Data$absolute_condition <- factor(Data$absolute_condition,levels = c("low", "intermediate","high"))
+# Data$relative_condition <- factor(Data$relative_condition,levels = c("negative", "equal","positive"))
+# Data$dangerous <- factor(Data$dangerous,levels = c("dangerous feature", "non-dangerous feature"))
+# reordered_Data <- Data[order(Data$sub,Data$absolute_condition,Data$relative_condition,Data$dangerous),]
+# reordered_Data$trial_number_new <- rep(1:18, times = length(unique(Data$sub)))
+# wide_data <- pivot_wider(reordered_Data, id_cols = sub, names_from = trial_number_new, values_from = c(planet,nameleft,nameright,target,alternative,absolute_condition,relative_condition,absolute_prevalence,relative_prevalence,feature,dangerous,response,response_time,statistical_condition))
+# write.csv(wide_data, "WideData.csv", row.names=FALSE)
+
+# 4. Analysis for Manuscript ####
+# (still needs to be completed)
+## 4.1 Descriptives before exclusion ####
+unique(Data$sub)
+# Age
+age_df <- with(Data,aggregate(age,by=list(sub=sub),mean))
+mean(age_df$x)
+sd(age_df$x)
+range(age_df$x)
+# Gender
+table(Data$gender)/18
+
+## 4.2 Exclusion ####
+
+## 4.3 Descriptives after exclusion ####
+
+## 4.4 Repeated Measures ANOVA ####
+# Run the repeated measures ANOVA (2 alternative approaches possible)
+  # Focus on fixed & random effects
+  # anova_result <- aov(response ~ absolute_condition * relative_condition * dangerous +
+  #                       Error(sub / (absolute_condition * relative_condition * dangerous)),
+  #                     data = Data)
+  # summary(anova_result)
+# Focus only on fixed effects (preferred, because not particularly interested in random effects)
+res.aov <- anova_test(
+  data = Data, dv = response, wid = sub,
+  within = c(absolute_condition, relative_condition, dangerous,),
+  effect.size = "pes"#,
+  #covariate = humanness_response
+)
+get_anova_table(res.aov)
+
+## 4.5 T-tests (Bonferroni correction) ####
+num_comparisons <- 7 # Total number of comparisons? currently set at -> 1 (Dangerous vs. Non-dangerous) + 3 (Absolute conditions) + 3 (Relative conditions)
+alpha_corrected <- 0.05 / num_comparisons
+
+### Dangerous vs non-Dangerous ####
+t.test(Data$response[Data$dangerous == 'dangerous feature'],Data$response[Data$dangerous == 'non-dangerous feature'], paired = T)
+mean(Data$response[Data$dangerous == 'dangerous feature']);sd(Data$response[Data$dangerous == 'dangerous feature'])
+mean(Data$response[Data$dangerous == 'non-dangerous feature']);sd(Data$response[Data$dangerous == 'non-dangerous feature'])
+
+### Absolute Conditions ####
+t.test(Data$response[Data$absolute_condition == 'low'],Data$response[Data$absolute_condition == 'intermediate'], paired = T)
+t.test(Data$response[Data$absolute_condition == 'low'],Data$response[Data$absolute_condition == 'high'], paired = T)
+t.test(Data$response[Data$absolute_condition == 'intermediate'],Data$response[Data$absolute_condition == 'high'], paired = T)
+mean(Data$response[Data$absolute_condition == 'low']);sd(Data$response[Data$absolute_condition == 'low'])
+mean(Data$response[Data$absolute_condition == 'intermediate']);sd(Data$response[Data$absolute_condition == 'intermediate'])
+mean(Data$response[Data$absolute_condition == 'high']);sd(Data$response[Data$absolute_condition == 'high'])
+
+### Relative Conditions ####
+t.test(Data$response[Data$relative_condition == 'negative'],Data$response[Data$relative_condition == 'equal'], paired = T)
+t.test(Data$response[Data$relative_condition == 'negative'],Data$response[Data$relative_condition == 'positive'], paired = T)
+t.test(Data$response[Data$relative_condition == 'equal'],Data$response[Data$relative_condition == 'positive'], paired = T)
+mean(Data$response[Data$relative_condition == 'negative']);sd(Data$response[Data$relative_condition == 'negative'])
+mean(Data$response[Data$relative_condition == 'equal']);sd(Data$response[Data$relative_condition == 'equal'])
+mean(Data$response[Data$relative_condition == 'positive']);sd(Data$response[Data$relative_condition == 'positive'])
+
+# 5. Plot the histograms ####
+## Set the desired order of levels for the interaction
+condition_order <- c(
+  "low+negative", "low+equal", "low+positive",
+  "intermediate+negative", "intermediate+equal", "intermediate+positive",
+  "high+negative", "high+equal", "high+positive"
+)
+
+Data$condition_interaction <- factor(
+  paste(Data$absolute_condition, Data$relative_condition, sep = "+"),
+  levels = condition_order
+)
+
+## Create graph
+summary_Data_nonDangerous <- Data[Data$dangerous == 'non-dangerous feature',] %>%
+  group_by(absolute_condition, relative_condition) %>%
+  summarise(
+    response_mean = mean(response, na.rm = TRUE),
+    response_sd = sd(response, na.rm = TRUE))
+                     
+summary_Data_Dangerous <- Data[Data$dangerous == 'dangerous feature',] %>%
+  group_by(absolute_condition, relative_condition) %>%
+  summarise(
+    response_mean = mean(response, na.rm = TRUE),
+    response_sd = sd(response, na.rm = TRUE))
+
+absolute_order <- c("low", "intermediate", "high")
+relative_order <- c("negative", "equal", "positive")
+
+nonDangerous_Plot <- ggplot(summary_Data_nonDangerous, aes(x = factor(absolute_condition, levels = absolute_order), y = response_mean, fill = factor(relative_condition, levels = relative_order))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  geom_errorbar(
+    aes(ymin = response_mean - response_sd, ymax = response_mean + response_sd),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "A. NonDangerous Features",
+    x = "Absolute Prev. ",
+    y = "Empirical Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+Dangerous_Plot <- ggplot(summary_Data_Dangerous, aes(x = factor(absolute_condition, levels = absolute_order), y = response_mean, fill = factor(relative_condition, levels = relative_order))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  geom_errorbar(
+    aes(ymin = response_mean - response_sd, ymax = response_mean + response_sd),
+    position = position_dodge(width = 0.9),
+    width = 0.25) +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "B. Dangerous Features",
+    x = "Absolute Prev. ",
+    y = "Empirical Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+## Plot the graph
+Figure_Results <- grid.arrange(nonDangerous_Plot,Dangerous_Plot, ncol=2)
+
+# 6. Compare empirical data with prediction models ####
+set.seed(123)  # For reproducibility
+nSubjects <- length(unique(Data$sub)) #Choose value that aligns with actual sample
+
+# Levels of the independent variables in the experiment
+AbsolutePrevalence <- c(0.25, 0.5, 0.75)
+RelativePrevalence <- c(-0.20, 0, 0.20)
+
+## 6.1 Create df's to store results of simulations ####
+
+Simulations <- expand.grid(Subject = 1:nSubjects, AbsolutePrevalence = AbsolutePrevalence, RelativePrevalence = RelativePrevalence)
+Simulations$ComparisonPrevalence <- with(Simulations, (AbsolutePrevalence-RelativePrevalence))
+SimulationsModel1 <- SimulationsModel2 <- SimulationsModel3 <-SimulationsModel4 <- SimulationsModel5 <-Simulations
+
+## 6.2 Add the predictions of the different models ####
+### Model 1. Absolute prevalence P(f|G) ####
+SimulationsModel1$Value <- with(Simulations, AbsolutePrevalence) 
+SimulationsModel1$Normalized <- scale(SimulationsModel1$Value)
+summary_M1 <- SimulationsModel1 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M1Sims <- ggplot(summary_M1, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "B. P(f|G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 2. Relative prevalence as contingency : P(f|G) - P(f|¬G) ####
+SimulationsModel2$Value <- with(Simulations, AbsolutePrevalence - ComparisonPrevalence)
+SimulationsModel2$Normalized <- scale(SimulationsModel2$Value)
+summary_M2 <- SimulationsModel2 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M2Sims <- ggplot(summary_M2, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "C. P(f|G) - P(f|¬G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 3. Relative prevalence as a fraction : P(f|G) / P(f) ####
+SimulationsModel3$Value <- with(Simulations, (AbsolutePrevalence / (.5*(AbsolutePrevalence+ComparisonPrevalence))))
+SimulationsModel3$Normalized <- scale(SimulationsModel3$Value)
+summary_M3 <- SimulationsModel3 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M3Sims <- ggplot(summary_M3, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "D. P(f|G) / P(f)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 4. Relative prevalence as a fraction : P(f|G) / P(f|¬G) ####
+SimulationsModel4$Value <- with(Simulations, (AbsolutePrevalence / ComparisonPrevalence))
+SimulationsModel4$Normalized <- scale(SimulationsModel4$Value)
+summary_M4 <- SimulationsModel4 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M4Sims <- ggplot(summary_M4, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "E. P(f|G) / P(f|¬G)",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+### Model 5. Relative RelativePrevalence, Cf. Van Rooij & Schulz: P(f|G) - P(f|¬G) / (1 - P(f|¬G)) ####
+SimulationsModel5$Value <- with(Simulations, (AbsolutePrevalence - ComparisonPrevalence)/(1 - ComparisonPrevalence))
+SimulationsModel5$Normalized <- scale(SimulationsModel5$Value)
+summary_M5 <- SimulationsModel5 %>%
+  group_by(AbsolutePrevalence, RelativePrevalence) %>%
+  summarise(mean_normalized = mean(Normalized, na.rm = TRUE))
+M5Sims <- ggplot(summary_M5, aes(x = as.factor(AbsolutePrevalence), y = mean_normalized, fill = as.factor(RelativePrevalence))) +
+  geom_bar(stat = "identity", position = "dodge") +
+  coord_cartesian(ylim=c(-3,3)) +
+  labs(
+    title = "F. (P(f|G) - P(f|¬G)) / (1 - P(f|¬G))",
+    x = "Absolute Prev. ",
+    y = "Simulated Justifiability",
+    fill = "Relative Prev. "
+  ) +
+  geom_abline(intercept=0, slope=0, color="grey", linetype="dashed") + # Line where x=y
+  theme_minimal() +
+  theme(legend.position = "top",
+        text = element_text(family = "TNR", size = 9),
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank(),
+        legend.key.size = unit(0.40, "cm"),  
+        axis.line = element_line(color = "black"))+
+  scale_fill_grey()
+
+## 6.3 Plot Figure 2 ####
+Figure_Predictions <- grid.arrange(nonDangerous_Plot,M1Sims,M2Sims,M3Sims,M4Sims,M5Sims, ncol=2)
+
+## Save the plot
+# ggsave(filename = "Figure2.png", plot = Figure_Predictions, 
+#        device = "png", 
+#        width = 20, height = 24,  # adjust width based on desired aspect ratio
+#        dpi = 600, 
+#        units = "cm")
+
+## 6.4 Fit normalized predictions (using caret package) ####
+absolute_levels <- c("low", "intermediate", "high")
+relative_levels <- c("negative", "equal", "positive")
+
+grouped_data <- Data %>%
+  group_by(sub, absolute_condition, relative_condition)
+
+nondangerous_data <- grouped_data %>%
+  filter(dangerous != "dangerous feature")
+         
+nondangerous_grouped_data <- nondangerous_data %>%
+  arrange(
+    match(relative_condition, relative_levels),
+    match(absolute_condition, absolute_levels),
+    sub
+    )
+  
+dangerous_data <- grouped_data %>%
+  filter(dangerous != "non-dangerous feature")
+
+dangerous_grouped_data <- dangerous_data %>%
+  arrange(
+    match(relative_condition, relative_levels),
+    match(absolute_condition, absolute_levels),
+    sub
+  )
+
+resModel1 <- postResample(nondangerous_grouped_data$response, SimulationsModel1$Normalized)
+resModel2 <- postResample(nondangerous_grouped_data$response, SimulationsModel2$Normalized)
+resModel3 <- postResample(nondangerous_grouped_data$response, SimulationsModel3$Normalized)
+resModel4 <- postResample(nondangerous_grouped_data$response, SimulationsModel4$Normalized)
+resModel5 <- postResample(nondangerous_grouped_data$response, SimulationsModel5$Normalized)
+
+### Table of fit statistics ####
+fit_data <- data.frame(
+  Model1 = resModel1,
+  Model2 = resModel2,
+  Model3 = resModel3,
+  Model4 = resModel4,
+  Model5 = resModel5
+)
+print(fit_data)
+
+### Scatterplots for Fit ####
+dfModel1 <- data.frame(nondangerous_grouped_data,SimulationsModel1)
+dfModel2 <- data.frame(nondangerous_grouped_data,SimulationsModel2)
+dfModel3 <- data.frame(nondangerous_grouped_data,SimulationsModel3)
+dfModel4 <- data.frame(nondangerous_grouped_data,SimulationsModel4)
+dfModel5 <- data.frame(nondangerous_grouped_data,SimulationsModel5)
+
+#### 1. Empirical Data 
+plotRealData <- ggplot(dfModel1, aes(x = factor(absolute_condition, levels = absolute_order), y=response, color = factor(relative_condition, levels = relative_order))) +
+  geom_point(size=1.5) +
+  labs(title="A. Empirical Data",
+       x="Absolute Prev. ",
+       y="Justifiability",
+       color = "Relative Prev. ") +
+  coord_cartesian(ylim=c(-3,3)) +
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+
+### 2. Model 1: 
+plotModel1 <- ggplot(dfModel1, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="B. P(f|G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+### 3. Model 2: 
+plotModel2 <- ggplot(dfModel2, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="C. P(f|G) - P(f|¬G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+
+### 4. Model 3: 
+plotModel3 <- ggplot(dfModel3, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="D. P(f|G) / P(f)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+
+### 5. Model 4:
+plotModel4 <- ggplot(dfModel4, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="E. P(f|G) / P(f|¬G)",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+### 6. Model 5: 
+plotModel5 <- ggplot(dfModel5, aes(x=Normalized, y=response, color=as.factor(RelativePrevalence), shape =as.factor(AbsolutePrevalence))) +
+  geom_point(size=1.5) +
+  labs(title="F. (P(f|G) - P(f|¬G)) / (1 - P(f|¬G))",
+       x="Model Prediction",
+       y="Empirical Data",
+       color="Relative Prev. ",
+       shape = "Absolute Prev. ") +
+  coord_cartesian(xlim=c(-3,3), ylim=c(-3,3)) +
+  geom_abline(intercept=0, slope=1, color="grey", linetype="dashed") + # Line where x=y
+  theme(
+    text = element_text(family = "TNR", size = 9),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    axis.line = element_line(color = "black")
+  ) +
+  scale_color_grey()
+
+## 6.5 Plot Figure 3 ####
+Figure_fits <- grid.arrange(plotRealData,
+                            plotModel1,
+                            plotModel2,
+                            plotModel3,
+                            plotModel4, plotModel5, ncol=2)
+## Save the plot
+# ggsave(filename = "Figure3.png", plot = Figure_fits, 
+#        device = "png", 
+#        width = 20, height = 24,  # adjust width based on desired aspect ratio
+#        dpi = 600, 
+#        units = "cm")
