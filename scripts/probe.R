@@ -31,7 +31,7 @@ show_table <- function(d) {
     v <- d[[nm]]
     u <- unique(v[!is.na(v)])
     cat(sprintf("  %-30s %-10s %6d distinct: %s\n", nm, class(v)[1], length(u),
-                substr(paste(head(u, 6), collapse = ", "), 1, 80)))
+                substr(iconv(paste(head(u, 6), collapse = ", "), "latin1", "UTF-8", sub = "?"), 1, 80)))
   }
   cat("First rows:\n"); print(utils::head(d, 6))
   if (!is.null(count_spec) && all(count_spec %in% names(d))) {
