@@ -1,0 +1,127 @@
+Zip with 21 members
+
+==== JoC_simplified_and_compiled_data_and_scripts/Exp1_Mixing_cost_error_rates_violin_plots.xlsx
+-- sheet Sheet 1 
+11240 rows x 15 columns
+  z_score                        character    9709 distinct: 0.485175684063753, -0.700075131593333, -0.329513957043072, -1.14147888363114, -0
+  PpNumber                       numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  BlockName                      character       2 distinct: Single_Language, MIXED BLOCK
+  TrialNr                        character     237 distinct: 1, 2, 3, 4, 5, 6
+  ObjectName                     character      16 distinct: augurk_image.jpg, mais_image.jpg, perzik_image.jpg, prei_image.jpg, ui_image.jpg
+  TrialType                      character       2 distinct: E_Repeat, D_Repeat
+  RT                             numeric      1664 distinct: 1288, 853, 989, 691, 945, 830
+  Language                       character       2 distinct: English, Dutch
+  False.start                    numeric         2 distinct: 0, 3
+  Hesitation                     numeric         2 distinct: 0, 3
+  Incorrect.item.response        numeric         2 distinct: 0, 3
+  Incorrect.language.response    numeric         2 distinct: 0, 3
+  Total.Errors                   numeric         2 distinct: 0, 1
+  Long.the.or.de                 numeric         2 distinct: 0, 3
+  No.Response                    numeric         1 distinct: 0
+First rows:
+             z_score PpNumber       BlockName TrialNr        ObjectName
+1  0.485175684063753        1 Single_Language       1  augurk_image.jpg
+2 -0.700075131593333        1 Single_Language       2    mais_image.jpg
+3 -0.329513957043072        1 Single_Language       3  perzik_image.jpg
+4  -1.14147888363114        1 Single_Language       4    prei_image.jpg
+5 -0.449401395868156        1 Single_Language       5      ui_image.jpg
+6 -0.762743565524627        1 Single_Language       6 paprika_image.jpg
+  TrialType   RT Language False.start Hesitation Incorrect.item.response
+1  E_Repeat 1288  English           0          0                       0
+2  E_Repeat  853  English           0          0                       0
+3  E_Repeat  989  English           0          3                       3
+4  E_Repeat  691  English           0          0                       0
+5  E_Repeat  945  English           0          0                       0
+6  E_Repeat  830  English           0          0                       0
+  Incorrect.language.response Total.Errors Long.the.or.de No.Response
+1                           0            0              0           0
+2                           0            0              0           0
+3                           0            1              0           0
+4                           0            0              0           0
+5                           0            0              0           0
+6                           0            0              0           0
+
+==== JoC_simplified_and_compiled_data_and_scripts/Exp1_switch_cost_error_rate_violin_plots.xlsx
+-- sheet Sheet 1 
+New names:
+• `PpNumber` -> `PpNumber...1`
+• `PpNumber` -> `PpNumber...15`
+11378 rows x 16 columns
+  PpNumber...1                   numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  BlockName                      character       1 distinct: MIXED BLOCK
+  TrialNr                        character     256 distinct: 1, 2, 5, 6, 7, 8
+  ObjectName                     character      16 distinct: wortel_image.jpg, ananas_image.jpg, augurk_image.jpg, bloemkool_image.jpg, mais_
+  TrialType                      character       4 distinct: D_Repeat, E_Repeat, D_Switch, E_Switch
+  RT                             numeric      1835 distinct: 540, 886, 1198, 508, 1451, 1206
+  Language                       character       2 distinct: Dutch, English
+  False.start                    numeric         2 distinct: 0, 3
+  Hesitation                     numeric         2 distinct: 0, 3
+  Incorrect.item.response        numeric         2 distinct: 0, 3
+  Incorrect.language.response    numeric         2 distinct: 0, 3
+  Total.Errors                   numeric         2 distinct: 0, 1
+  Long.the.or.de                 numeric         2 distinct: 0, 3
+  No.Response                    numeric         1 distinct: 0
+  PpNumber...15                  numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  z_score                        character    9777 distinct: -1.8067233061109, -0.817536612617857, 0.0744467641735603, -1.89820878065361, 0.7
+First rows:
+  PpNumber...1   BlockName TrialNr          ObjectName TrialType   RT Language
+1            1 MIXED BLOCK       1    wortel_image.jpg  D_Repeat  540    Dutch
+2            1 MIXED BLOCK       2    ananas_image.jpg  D_Repeat  886    Dutch
+3            1 MIXED BLOCK       5    wortel_image.jpg  E_Repeat 1198  English
+4            1 MIXED BLOCK       6    augurk_image.jpg  D_Switch  508    Dutch
+5            1 MIXED BLOCK       7 bloemkool_image.jpg  D_Repeat 1451    Dutch
+6            1 MIXED BLOCK       8      mais_image.jpg  D_Repeat 1206    Dutch
+  False.start Hesitation Incorrect.item.response Incorrect.language.response
+1           0          0                       0                           0
+2           0          0                       0                           0
+3           0          0                       0                           0
+4           0          3                       0                           0
+5           0          0                       0                           0
+6           0          0                       0                           0
+  Total.Errors Long.the.or.de No.Response PpNumber...15            z_score
+1            0              0           0             1   -1.8067233061109
+2            0              0           0             1 -0.817536612617857
+3            0              0           0             1 0.0744467641735603
+4            1              0           0             1  -1.89820878065361
+5            0              0           0             1  0.797753797276857
+6            0              0           0             1 0.0973181328092377
+
+==== JoC_simplified_and_compiled_data_and_scripts/Exp1_Total_Raw_data_violin_plots.xlsx
+-- sheet Sheet 1 
+18432 rows x 14 columns
+  PpNumber                       numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  BlockName                      character       3 distinct: BASELINE 1E, BASELINE 1D, MIXED BLOCK
+  TrialNr                        character     256 distinct: 1, 2, 3, 4, 5, 6
+  ObjectName                     character      16 distinct: augurk_image.jpg, mais_image.jpg, perzik_image.jpg, prei_image.jpg, ui_image.jpg
+  TrialType                      character       4 distinct: E_Repeat, D_Repeat, E_Switch, D_Switch
+  RT                             numeric      2267 distinct: 1288, 853, 989, 691, 945, 830
+  Language                       character       2 distinct: English, Dutch
+  False.start                    numeric         2 distinct: 0, 3
+  Hesitation                     numeric         2 distinct: 0, 3
+  Incorrect.item.response        numeric         2 distinct: 0, 3
+  Incorrect.language.response    numeric         2 distinct: 0, 3
+  Total.Errors                   numeric         2 distinct: 0, 1
+  Long.the.or.de                 numeric         2 distinct: 0, 3
+  No.Response                    numeric         2 distinct: 0, 5
+First rows:
+  PpNumber   BlockName TrialNr        ObjectName TrialType   RT Language
+1        1 BASELINE 1E       1  augurk_image.jpg  E_Repeat 1288  English
+2        1 BASELINE 1E       2    mais_image.jpg  E_Repeat  853  English
+3        1 BASELINE 1E       3  perzik_image.jpg  E_Repeat  989  English
+4        1 BASELINE 1E       4    prei_image.jpg  E_Repeat  691  English
+5        1 BASELINE 1E       5      ui_image.jpg  E_Repeat  945  English
+6        1 BASELINE 1E       6 paprika_image.jpg  E_Repeat  830  English
+  False.start Hesitation Incorrect.item.response Incorrect.language.response
+1           0          0                       0                           0
+2           0          0                       0                           0
+3           0          3                       3                           0
+4           0          0                       0                           0
+5           0          0                       0                           0
+6           0          0                       0                           0
+  Total.Errors Long.the.or.de No.Response
+1            0              0           0
+2            0              0           0
+3            1              0           0
+4            0              0           0
+5            0              0           0
+6            0              0           0
