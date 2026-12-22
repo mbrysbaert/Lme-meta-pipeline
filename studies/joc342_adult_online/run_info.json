@@ -1,0 +1,21 @@
+{
+  "id": "joc342_adult_online",
+  "cache_key": "0f1e185d515aa0eaacb14d7e51dcb77e4e720ecb38a1c3d7437d69bb50e4b35b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 08:32",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "78c1ec103df7dfbe97965554c7dadd21bc618c72a03cd42684c8b4d6d8d01da5",
+  "status": "error",
+  "error": "column not found in the data: subject_id [stage: start; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 464,
+    "columns": "subject_id trial_number_ret trial_id retention_question target_side_ret named_distractor_side_ret trial_type_ret object_type target_word_ret date_stamp_ret time_stamp_ret side_chosen_ret retention_accuracy retention_rt play_counter_ret list_ret P Distractor",
+    "rows_after_filter": 464
+  }
+}
