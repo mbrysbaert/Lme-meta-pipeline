@@ -1,0 +1,33 @@
+{
+  "id": "joc388_e1_timing",
+  "cache_key": "bcdb07080242abb517948f5ad63dfa88fafd5085fb9667b0c4b46b7db9874908",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 09:32",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ce4d66eb70307d4f50796af2fa9e529fd2c04df242511dd7bf6e2b4dbd58a098",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 709,
+    "participants_in": 80,
+    "rows_out": 709,
+    "participants_out": 80
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Block * Clock + (1 + re_Block_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Block",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 5
+}
