@@ -1,0 +1,281 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"","consent.started","consent.stopped","subject","group","cb","guidelines.started","guidelines.stopped","flickerFusion.started","flickerFusion.stopped","red","green","space_press.keys","space_press.rt","space_press.duration","space_release.keys","space_release.rt","space_release.duration","soundAler
+"1",0.0002,16.9613,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,N
+"2",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",16.9614,28.6364,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,
+"3",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,28.6366,129.4548,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA
+"4",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,NA,NA,NA,N
+"5",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.069200000047687,33.357]","[null,null,null,null]","[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.06920000004768
+
+Header on line 1 ; separator comma 
+20000 rows x 96 columns
+                                 NULL            0 distinct: 
+  consent.started                numeric        11 distinct: 2e-04, 3e-04, 1e-04, 0, 0.0027, 0.004
+  consent.stopped                numeric        30 distinct: 16.9613, 18.222, 16.3329, 39.8406, 235.294, 23.4225
+  subject                        character      30 distinct: 5e8a5a892f6f027054a83d88, 5f6f5427a809f44b50e3d911, 5c86d4f7d7c01f001660d938, 65
+  group                          character       2 distinct: cue, no_cue
+  cb                             character       8 distinct: U, R1, L1, L3, L2, D
+  guidelines.started             numeric        30 distinct: 16.9614, 18.2222, 16.3331, 39.8407, 235.294, 23.4228
+  guidelines.stopped             numeric        30 distinct: 28.6364, 45.9988, 23.0258, 68.6362, 250.464, 55.1823
+  flickerFusion.started          numeric        30 distinct: 28.6366, 45.999, 23.026, 68.6364, 250.464, 55.1824
+  flickerFusion.stopped          numeric        30 distinct: 129.4548, 86.3959, 82.1421, 186.8041, 566.564, 113.0514
+  red                            character       2 distinct: , #ff0000
+  green                          character      18 distinct: , #00aa00, #007f00, #00a600, #00f200, #008500
+  space_press.keys               character       8 distinct: , ["space","space","space","space"], ["space","space","space","space","space","s
+  space_press.rt                 character      31 distinct: , [7.902500000000003,19.170799999952322,22.069200000047687,33.357], [4.309900000
+  space_press.duration           character       8 distinct: , [null,null,null,null], [null,null,null,null,null,null], [null,null,null,null,n
+  space_release.keys             character       8 distinct: , ["space","space","space","space"], ["space","space","space","space","space","s
+  space_release.rt               character      31 distinct: , [7.902500000000003,19.170799999952322,22.069200000047687,33.357], [4.309900000
+  space_release.duration         character      31 distinct: , [0.11509999990462916,0.11679999995232038,0.10759999990463598,0.123799999952325
+  soundAlert.started             numeric        30 distinct: 229.4167, 167.7298, 213.938, 370.554, 717.139, 284.3854
+  soundAlert.stopped             numeric        30 distinct: 230.4168, 168.7285, 214.9376, 371.5548, 718.14, 285.3893
+  soundcheck.started             numeric        30 distinct: 230.4168, 168.7285, 214.9377, 371.5549, 718.14, 285.3895
+  soundcheck.stopped             numeric        30 distinct: 231.9134, 170.2282, 215.5377, 372.1216, 719.64, 286.8855
+  soundCheckFeedback.started     numeric        30 distinct: 231.9134, 170.2283, 215.5378, 372.1217, 719.64, 286.8855
+  soundCheckFeedback.stopped     numeric        30 distinct: 232.1141, 170.4242, 215.7376, 372.3224, 719.836, 287.0719
+  soundCheckResp.duration        logical         0 distinct: 
+  visual_angle                   numeric        30 distinct: 1.083065706, 1.075346729, 1.038552039, 1.597503839, 1.026796511, 0.86050761
+  viewing_distance               numeric        30 distinct: 146.5044056, 198.5588818, 122.4261634, 103.8794869, 61.59135556, 157.3934803
+  sizeAdjust                     numeric        30 distinct: 0.042131256, 0.057100911, 0.035206914, 0.029873322, 0.03542448, 0.0452627
+  instruction_Screen.started     numeric        30 distinct: 233.617, 171.9341, 217.238, 373.8238, 721.337, 288.5727
+  instruction_Screen.stopped     numeric        30 distinct: 273.3659, 230.1425, 265.5542, 440.0399, 778.54, 374.2087
+  response1_display.started      numeric        30 distinct: 273.3661, 230.1432, 265.5545, 440.0401, 778.54, 374.209
+  response1_display.stopped      numeric        30 distinct: 276.239, 233.491, 267.6867, 448.2485, 783.44, 377.668
+  response2_display.started      numeric        30 distinct: 276.239, 233.4911, 267.6869, 448.2487, 783.44, 377.6682
+  response2_display.stopped      numeric        30 distinct: 277.3847, 234.3142, 269.1534, 450.6836, 784.205, 378.8536
+  practice_alert.started         numeric        30 distinct: 277.3847, 234.3143, 269.1536, 450.6838, 784.205, 378.8538
+  practice_alert.stopped         numeric        30 distinct: 282.3859, 239.3107, 274.1542, 455.6724, 789.204, 383.859
+  fixation_display.started       numeric     19631 distinct: 282.4039, 284.5622, 286.3565, 288.072, 289.7875, 291.4971
+  fixation_display.stopped       numeric     19626 distinct: 282.901, 285.0591, 286.8534, 288.569, 290.2845, 291.9941
+  search.started                 numeric     19626 distinct: 282.9014, 285.0591, 286.8534, 288.569, 290.2846, 291.9941
+  search.stopped                 numeric     19626 distinct: 284.0591, 285.8593, 287.575, 289.2905, 291, 292.7094
+  fullScreen                     logical         1 distinct: TRUE
+  targetShape                    character       3 distinct: , diamond, circle
+  distShapes                     character       3 distinct: , circle, diamond
+  majorityColor                  character       3 distinct: , red, green
+  singletonColor                 character       3 distinct: , green, red
+  singletonCondition             character       4 distinct: , inLowProbLoc, inhighProbLoc, absent
+  distPresence                   character       3 distinct: , present, absent
+  targetResp                     integer         2 distinct: 0, 90
+  singletonResp                  character       4 distinct: , absent, 90, 0
+  dist2Resp                      character       4 distinct: , absent, 90, 0
+  dist3Resp                      character       4 distinct: , absent, 90, 0
+  dist4Resp                      character       4 distinct: , absent, 0, 90
+  dist5Resp                      character       4 distinct: , absent, 90, 0
+  dist6Resp                      character       4 distinct: , absent, 0, 90
+  dist7Resp                      character       4 distinct: , absent, 0, 90
+  targetLoc                      character       9 distinct: , L1, L3, R3, R1, L2
+  singletonLoc                   character      10 distinct: , absent, L2, U, R3, L1
+  dist2Loc                       character      10 distinct: , absent, L3, L1, R3, U
+  dist3Loc                       character      10 distinct: , absent, R3, D, R2, L2
+  dist4Loc                       character      10 distinct: , absent, R2, L3, D, U
+  dist5Loc                       character      10 distinct: , absent, L1, R3, L3, L2
+  dist6Loc                       character      10 distinct: , absent, R1, L3, D, R2
+  dist7Loc                       character      10 distinct: , absent, U, R1, R2, L3
+  highProbLoc                    character       9 distinct: , U, R1, L1, L3, L2
+  targetLocProbability           character       3 distinct: , low, high
+  showCue                        integer         2 distinct: 1, 0
+  cuedLocation                   character       9 distinct: , L1, L3, R3, R1, L2
+  cueOrientation                 integer         8 distinct: 315, 225, 135, 45, 270, 0
+  RespRT                         numeric      9313 distinct: 847.5, 490.8, 415.8, 416.3999999, 405.8999999, 406.2
+  corrResp                       character       3 distinct: , m, k
+  block                          integer         6 distinct: 0, 1, 2, 3, 4, 5
+  trialCounter                   integer       660 distinct: 0, 1, 2, 3, 4, 5
+  response                       character       3 distinct: , m, k
+  RespAC                         integer         2 distinct: 1, 0
+  Response.rt                    numeric      7835 distinct: 0.8475, 0.4908, 0.4158, 0.4164, 0.4059, 0.4062
+  Response.duration              numeric        16 distinct: 0.0019, 0.0025, 0.004, 0.0018, 2e-04, 4e-04
+  feedback.started               numeric     19623 distinct: 284.0592, 285.8594, 287.575, 289.2905, 291.0001, 292.7095
+  feedback.stopped               numeric     19626 distinct: 284.0621, 285.8594, 287.575, 289.2906, 291.0001, 292.7096
+  noResponseCount                integer        18 distinct: 0, 1, 2, 3, 4, 5
+  incorrectResponseCount         integer       152 distinct: 0, 1, 2, 3, 4, 5
+  ITI.started                    numeric     19627 distinct: 284.0621, 285.8594, 287.5751, 289.2906, 291.0001, 292.7096
+  ITI.stopped                    numeric     19632 distinct: 284.562, 286.3564, 288.0719, 289.7875, 291.497, 293.2064
+  trialIndex                     integer       120 distinct: 0, 1, 2, 3, 4, 5
+  Session                        character       3 distinct: , practice, main
+  phase                          character       5 distinct: , targetOnly, cuePractice, learning, test
+  isTargetCircle                 integer         2 distinct: 0, 1
+  allItems                       integer         2 distinct: 0, 1
+  break_screen.started           numeric       208 distinct: 335.0223, 390.3871, 620.955, 839.8357, 1049.6477, 1290.4669
+  break_screen.stopped           numeric       208 distinct: 335.0292, 411.4095, 629.7265, 841.0783, 1050.5752, 1291.6612
+  end.started                    numeric        29 distinct: 1522.9278, 1577.2189, 1678.3922, 2478.1234, 2045.83, 2041.7312
+  end.stopped                    numeric        29 distinct: 1522.9279, 1577.2191, 1678.3924, 2478.1235, 2045.83, 2041.7314
+  status                         character       2 distinct: , APPROVED
+  cue_display.started            numeric     16991 distinct: 789.739, 792.262, 794.188, 796.058, 797.864, 799.665
+  cue_display.stopped            numeric     16987 distinct: 790.037, 792.561, 794.487, 796.356, 798.164, 799.964
+  majorityColor_hex              character       4 distinct: , #9E9E9E, #008b00, #ff0000
+  singletonColor_hex             character      14 distinct: , #ff0000, #009800, #00b800, #00f400, #007f00
+First rows:
+    consent.started consent.stopped                  subject group cb
+1 1           2e-04         16.9613 5e8a5a892f6f027054a83d88   cue  U
+2 2              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+3 3              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+4 4              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+5 5              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+6 6              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+  guidelines.started guidelines.stopped flickerFusion.started
+1                 NA                 NA                    NA
+2            16.9614            28.6364                    NA
+3                 NA                 NA               28.6366
+4                 NA                 NA                    NA
+5                 NA                 NA                    NA
+6                 NA                 NA                    NA
+  flickerFusion.stopped  red green                  space_press.keys
+1                    NA <NA>  <NA>                                  
+2                    NA <NA>  <NA>                                  
+3              129.4548 <NA>  <NA>                                  
+4                    NA <NA>  <NA>                                  
+5                    NA <NA>  <NA> ["space","space","space","space"]
+6                    NA <NA>  <NA>                                  
+                                                    space_press.rt
+1                                                                 
+2                                                                 
+3                                                                 
+4                                                                 
+5 [7.902500000000003,19.170799999952322,22.069200000047687,33.357]
+6                                                                 
+   space_press.duration                space_release.keys
+1                                                        
+2                                                        
+3                                                        
+4                                                        
+5 [null,null,null,null] ["space","space","space","space"]
+6                                                        
+                                                  space_release.rt
+1                                                                 
+2                                                                 
+3                                                                 
+4                                                                 
+5 [7.902500000000003,19.170799999952322,22.069200000047687,33.357]
+6                                                                 
+                                                             space_release.duration
+1                                                                                  
+2                                                                                  
+3                                                                                  
+4                                                                                  
+5 [0.11509999990462916,0.11679999995232038,0.10759999990463598,0.12379999995232538]
+6                                                                                  
+  soundAlert.started soundAlert.stopped soundcheck.started soundcheck.stopped
+1                 NA                 NA                 NA                 NA
+2                 NA                 NA                 NA                 NA
+3                 NA                 NA                 NA                 NA
+4                 NA                 NA                 NA                 NA
+5           229.4167           230.4168           230.4168           231.9134
+6                 NA                 NA                 NA                 NA
+  soundCheckFeedback.started soundCheckFeedback.stopped soundCheckResp.duration
+1                         NA                         NA                      NA
+2                         NA                         NA                      NA
+3                         NA                         NA                      NA
+4                         NA                         NA                      NA
+5                   231.9134                   232.1141                      NA
+6                         NA                         NA                      NA
+  visual_angle viewing_distance sizeAdjust instruction_Screen.started
+1           NA               NA         NA                         NA
+2           NA               NA         NA                         NA
+3           NA               NA         NA                         NA
+4           NA               NA         NA                         NA
+5           NA               NA         NA                         NA
+6     1.083066         146.5044 0.04213126                         NA
+  instruction_Screen.stopped response1_display.started
+1                         NA                        NA
+2                         NA                        NA
+3                         NA                        NA
+4                         NA                        NA
+5                         NA                        NA
+6                         NA                        NA
+  response1_display.stopped response2_display.started response2_display.stopped
+1                        NA                        NA                        NA
+2                        NA                        NA                        NA
+3                        NA                        NA                        NA
+4                        NA                        NA                        NA
+5                        NA                        NA                        NA
+6                        NA                        NA                        NA
+  practice_alert.started practice_alert.stopped fixation_display.started
+1                     NA                     NA                       NA
+2                     NA                     NA                       NA
+3                     NA                     NA                       NA
+4                     NA                     NA                       NA
+5                     NA                     NA                       NA
+6                     NA                     NA                       NA
+  fixation_display.stopped search.started search.stopped fullScreen targetShape
+1                       NA             NA             NA         NA            
+2                       NA             NA             NA         NA            
+3                       NA             NA             NA         NA            
+4                       NA             NA             NA         NA            
+5                       NA             NA             NA         NA            
+6                       NA             NA             NA         NA            
+  distShapes majorityColor singletonColor singletonCondition distPresence
+1                                                                        
+2                                                                        
+3                                                                        
+4                                                                        
+5                                                                        
+6                                                                        
+  targetResp singletonResp dist2Resp dist3Resp dist4Resp dist5Resp dist6Resp
+1         NA                                                                
+2         NA                                                                
+3         NA                                                                
+4         NA                                                                
+5         NA                                                                
+6         NA                                                                
+  dist7Resp targetLoc singletonLoc dist2Loc dist3Loc dist4Loc dist5Loc dist6Loc
+1                                                                              
+2                                                                              
+3                                                                              
+4                                                                              
+5                                                                              
+6                                                                              
+  dist7Loc highProbLoc targetLocProbability showCue cuedLocation cueOrientation
+1                                                NA                          NA
+2                                                NA                          NA
+3                                                NA                          NA
+4                                                NA                          NA
+5                                                NA                          NA
+6                                                NA                          NA
+  RespRT corrResp block trialCounter response RespAC Response.rt
+1     NA             NA           NA              NA          NA
+2     NA             NA           NA              NA          NA
+3     NA             NA           NA              NA          NA
+4     NA             NA           NA              NA          NA
+5     NA             NA           NA              NA          NA
+6     NA             NA           NA              NA          NA
+  Response.duration feedback.started feedback.stopped noResponseCount
+1                NA               NA               NA              NA
+2                NA               NA               NA              NA
+3                NA               NA               NA              NA
+4                NA               NA               NA              NA
+5                NA               NA               NA              NA
+6                NA               NA               NA              NA
+  incorrectResponseCount ITI.started ITI.stopped trialIndex Session phase
+1                     NA          NA          NA         NA              
+2                     NA          NA          NA         NA              
+3                     NA          NA          NA         NA              
+4                     NA          NA          NA         NA              
+5                     NA          NA          NA         NA              
+6                     NA          NA          NA         NA              
+  isTargetCircle allItems break_screen.started break_screen.stopped end.started
+1             NA       NA                   NA                   NA          NA
+2             NA       NA                   NA                   NA          NA
+3             NA       NA                   NA                   NA          NA
+4             NA       NA                   NA                   NA          NA
+5             NA       NA                   NA                   NA          NA
+6             NA       NA                   NA                   NA          NA
+  end.stopped status cue_display.started cue_display.stopped majorityColor_hex
+1          NA                         NA                  NA              <NA>
+2          NA                         NA                  NA              <NA>
+3          NA                         NA                  NA              <NA>
+4          NA                         NA                  NA              <NA>
+5          NA                         NA                  NA              <NA>
+6          NA                         NA                  NA              <NA>
+  singletonColor_hex
+1               <NA>
+2               <NA>
+3               <NA>
+4               <NA>
+5               <NA>
+6               <NA>
+Distinct subject per group :
+cue : 22
+no_cue : 8
