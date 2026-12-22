@@ -3,6 +3,7 @@ design/analysis sentences and the data inventory (tables only).
 Usage: python scripts/brief.py joc.414 [max_inventory_chars]
        python scripts/brief.py joc.414 --sec "Results|Procedure" [max_chars per section, default 2500]
          only the sections whose heading matches (and their subsections up to the next match)"""
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
 import re
 import sys
 

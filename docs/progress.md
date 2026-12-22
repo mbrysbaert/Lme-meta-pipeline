@@ -114,6 +114,9 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.341 (2024) | E6-aggregated | shared EEG and behavioural files are participant x condition means (MNE analysis means) |
 | joc.390 (2024) | E9-analysis | focal claims concern hierarchical Bayesian MPT parameters (binding vs item memory), estimated from the three-alternative choices |
 | joc.364 (2024) | E7-unusable | only raw eye-tracking archives (results_exp1.zip 3.3 GB, results_exp2.zip 3.0 GB, about 22 GB unpacked); the outcomes (grid inspections, fixations, placements per inspection) must be computed from gaze and event logs with the authors' Python code (as joc.436, joc.449) |
+| joc.474 (2026) | E7-unusable | only per-participant MNE .fif files with single-trial pupil epochs are shared; the pupil measures would have to be computed from the raw signal |
+| joc.478 (2026) | E6-aggregated | one comprehension score (0-7) per child and condition; no answers per question |
+| joc.484 (2026) | E9-not-categorical | the mixed model has only continuous word and person predictors; the trial data are not shared either (norms and script only) |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |

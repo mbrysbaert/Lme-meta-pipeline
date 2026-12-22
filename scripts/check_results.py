@@ -2,6 +2,7 @@
 One line per focal effect: p of the Gaussian / route model, r (C3), and the paper's statistic.
 Usage: python scripts/check_results.py joc.382 joc.388 ...   (papers)
        python scripts/check_results.py --since 2026-12-22     (runs dated on or after; also lists failures)"""
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
 import csv, glob, json, os, sys
 import yaml
 a = sys.argv[1:]

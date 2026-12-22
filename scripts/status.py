@@ -1,5 +1,6 @@
 """The live state in about 25 lines: all that a new session or check-in needs to begin.
 Usage: python3 scripts/status.py"""
+import signal; signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # quiet when piped into head
 import collections, csv, glob, json, os, re, subprocess
 import yaml
 
