@@ -1,0 +1,1351 @@
+==== raw text
+---
+title: "**Keeping the time: the impact of external clock-speed manipulation on time-based prospective memory**"
+author:
+- Laera, G.^1,2,3^*, Mioni, G.^4^, Vanneste, S.^5^, Bisiacchi, P. S.^4,6^, Hering, A.^1,2,7^, & Kliegel, M.^1,2,3^
+- <br><br><br>
+- /newline
+- ^1^Cognitive Aging Lab (CAL), Faculty of Psychology and Educational Sciences,  /newline
+- University of Geneva, Switzerland  /newline
+- ^2^Centre for the Interdisciplinary Study of Gerontology and Vulnerability  /newline
+- ^3^LIVES, Overcoming Vulnerability in Life Course Perspective,  /newline
+- Swiss National Centre of Competence in Research, Switzerland  /newline
+- ^4^Department of General Psychology, University of Padova, Padova, Italy  /newline
+- ^5^UMR CNRS CeRCA 7295 – Université de Tours, Tours, France  /newline
+- ^6^Padova Neuroscience Center (PNC), University of Padova, Padova, Italy  /newline
+- ^7^Department of Developmental Psychology, Tilburg School for Social and  /newline
+- Behavioral, Tilburg University, The Netherlands  /newline
+- <br><br><br>
+- <br><br><br>
+- "**Author Note**"
+- <br><br><br>
+- "Correspondence concerning this article should be addressed to  /nGianvito Laera ([ORCID](https://orcid.org/0000-0002-0589-7334)),   /nCognitive Aging Lab, Faculty of Psychology and Educational Sciences,  /nUniversity of Geneva, Geneva, Switzerland.,  /nPostal address: 28 Boulevard du Pont d’Arve, 1205, Geneva, Switzerland;  /ne-mail: Gianvito.Laera@unge.ch"
+date: "First version: 13 April 2023; <br> updated on: `r format(Sys.time(), '%d %B, %Y')`."
+output:
+  html_notebook:
+    keep_tex: yes
+    number_sections: no
+    fig_caption: yes
+subtitle: "**Data-preprocessing & visualization**^[This document can be also exported as Html notebook - .nb - for visualization purposes.]\n"
+journal: Memory
+knit:
+  opts_chunk$set(dpi = 400, echo = FALSE, fig.align = "center", message = FALSE, warning = FALSE)
+wordcount: true
+tags:
+- aging
+- delayed intentions
+- time monitoring
+- task features
+- duration
+csl: Memory.csl
+thanks: "Please do not diffuse or reproduce without the consent of the authors"
+biblio-style: spphys
+always_allow_html: yes
+mainfont: Times New Roman
+fontsize: 12pt
+spacing: 2
+geometry: left=1in,right=1in,top=1in,bottom=1in
+vspace: 4pt
+toc: no
+toc_float: no
+link-citations: yes
+linkcolor: blue
+documentclass: article
+abstract: "Several studies have suggested that time monitoring is important for appropriate time-based prospective memory (TBPM). However, it is still unknown if people actively use internal timing processes to monitor the approaching target time, and whether they do so by tracking the duration between clock digits, or by counting and matching the numerical progression of clock ticks’ digits with the target time. Therefore, in the present study, we investigated whether a manipulation of the external time affected time monitoring and TBPM performance. In two experiments, participants performed two identical TBPM tasks: a first TBPM block with no clock-speed manipulation followed by a second TBPM block, where the clock-speed was manipulated as faster or slower (experimental conditions) or normal (control condition). The results showed that only participants in the slower clock condition increased time monitoring in the second compared to the first TBPM block; however, both faster and slower clock condition did not differ from the control condition. No effect was found for TBPM performance. Overall, results suggested that people tracked the target time by counting and matching the numerical progression of clock ticks’ digits with the target time. The findings are discussed considering the most recent theoretical advancements about the relationship between time perception and TBPM."
+---
+
+***Keywords:*** *prospective memory; time monitoring; attention; time passage; external clock-speed.*
+
+# Instructions
+
+This contains the codes that run data pre-processing, basic raincloud plots, and path analysis
+Below are reported the instructions to update the data in Jamovi (i.e., in "Results.omv"):
+
+1. Run all the R-script below (in Windows: ctrl+alt+R);
+2. Once done, a new Jamovi instance will be open;
+3. In Jamovi, open the file "Results.omv" (in Windows: ctrl+O):
+4. Once opened, go to "Special Open" and select the new file named "jmvDATA.xlsx";
+5. The data in Jamovi now should be updated.
+
+# Data pre-processing 
+
+## LAB.
+
+```{r Data treatment - LAB., dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = FALSE}
+
+Sys.setlocale(category = "LC_ALL", locale = "en_US.UTF-8")
+
+# DATA PRE-PROCESSING
+
+library("readxl") # package for reading excel files
+LAB_qst <- as.data.frame(read_excel("data/LAB_qst.xlsx"))
+LAB_ldt <- as.data.frame(read_excel("data/LAB_ldt.xlsx"))
+LAB_tbpm <- as.data.frame(read_excel("data/LAB_tbpm.xlsx"))
+LAB_tbpm1 <- as.data.frame(read_excel("data/LAB_tbpm1.xlsx"))
+LAB_tbpm2 <- as.data.frame(read_excel("data/LAB_tbpm2.xlsx"))
+LAB_tm1 <- as.data.frame(read_excel("data/LAB_tm1.xlsx"))
+LAB_tm2 <- as.data.frame(read_excel("data/LAB_tm2.xlsx"))
+
+
+# Round decimals for numeric variables
+library(dplyr)
+LAB_qst %>% mutate(across(where(is.numeric), ~ round(., 3)))
+LAB_ldt %>% mutate(across(where(is.numeric), ~ round(., 3)))
+LAB_tbpm %>% mutate(across(where(is.numeric), ~ round(., 3)))
+LAB_tbpm1 %>% mutate(across(where(is.numeric), ~ round(., 3)))
+LAB_tbpm2 %>% mutate(across(where(is.numeric), ~ round(., 3)))
+
+# Convert RTs in seconds
+LAB_ldt$LDT1.RTs <- LAB_ldt$LDT1.RTs/1000
+LAB_ldt$LDT2.RTs <- LAB_ldt$LDT2.RTs/1000
+LAB_tbpm1$TBPM1_OT.RTs <- LAB_tbpm1$TBPM1_OT.RTs/1000
+LAB_tbpm2$TBPM2_OT.RTs <- LAB_tbpm2$TBPM2_OT.RTs/1000
+
+# delete useless variables
+drop <- c("Trial",
+          "Slide1.OnsetTime",
+          "Slide2.OnsetTime",
+          "Time",
+          "Time_std"
+)
+LAB_ldt = LAB_ldt[,!(names(LAB_ldt) %in% drop)]
+LAB_tbpm1 = LAB_tbpm1[,!(names(LAB_tbpm1) %in% drop)]
+LAB_tbpm2 = LAB_tbpm2[,!(names(LAB_tbpm2) %in% drop)]
+remove(drop)
+
+
+# change typology of data
+LAB_qst$Gender <- as.factor(LAB_qst$Gender)
+LAB_qst$TBPM.strat <- as.factor(LAB_qst$TBPM.strat)
+LAB_qst$TBPM.manipDET <- as.factor(LAB_qst$TBPM.manipDET)
+LAB_tbpm2$Exp.Condition <- as.factor(LAB_tbpm2$Exp.Condition)
+
+
+# Clean trials with too fast/slow RTs (LDT & OT)
+LAB_ldt <- LAB_ldt %>%
+  filter(is.na(LDT1.RTs) | LDT1.RTs > 0.15)
+LAB_ldt <- LAB_ldt %>%
+  filter(is.na(LDT1.RTs) | LDT1.RTs < 3)
+LAB_tbpm1 <- LAB_tbpm1 %>%
+  filter(is.na(TBPM1_OT.RTs) | TBPM1_OT.RTs > 0.15)
+LAB_tbpm1 <- LAB_tbpm1 %>%
+  filter(is.na(TBPM1_OT.RTs) | TBPM1_OT.RTs < 3)
+LAB_tbpm2 <- LAB_tbpm2 %>%
+  filter(is.na(TBPM2_OT.RTs) | TBPM2_OT.RTs > 0.15)
+LAB_tbpm2 <- LAB_tbpm2 %>%
+  filter(is.na(TBPM2_OT.RTs) | TBPM2_OT.RTs < 3)
+
+
+# Compute time monitoring
+library("reshape2")
+
+DATAtm <- LAB_tm1
+
+DATAtm$t1 <- apply(subset(DATAtm, select =c("m1",
+                                            "m5",
+                                            "m9",
+                                            "m13",
+                                            "m17")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t1 <- DATAtm$t1/5
+DATAtm$t2 <- apply(subset(DATAtm, select =c("m2",
+                                            "m6",
+                                            "m10",
+                                            "m14",
+                                            "m18")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t2 <- DATAtm$t2/5
+DATAtm$t3 <- apply(subset(DATAtm, select =c("m3",
+                                            "m7",
+                                            "m11",
+                                            "m15",
+                                            "m19")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t3 <- DATAtm$t3/5
+DATAtm$t4 <- apply(subset(DATAtm, select =c("m4",
+                                            "m8",
+                                            "m12",
+                                            "m16",
+                                            "m20")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t4 <- DATAtm$t4/5
+
+
+DATAtm_1 = subset(DATAtm,
+               select = c(ID_participant, t1, t2, t3, t4))
+names(DATAtm_1)[names(DATAtm_1) == "t1"] <- "t_1.1"
+names(DATAtm_1)[names(DATAtm_1) == "t2"] <- "t_1.2"
+names(DATAtm_1)[names(DATAtm_1) == "t3"] <- "t_1.3"
+names(DATAtm_1)[names(DATAtm_1) == "t4"] <- "t_1.4"
+
+
+
+DATAtm <- LAB_tm2
+
+DATAtm$t1 <- apply(subset(DATAtm, select =c("m1",
+                                            "m5",
+                                            "m9",
+                                            "m13",
+                                            "m17")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t1 <- DATAtm$t1/5
+DATAtm$t2 <- apply(subset(DATAtm, select =c("m2",
+                                            "m6",
+                                            "m10",
+                                            "m14",
+                                            "m18")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t2 <- DATAtm$t2/5
+DATAtm$t3 <- apply(subset(DATAtm, select =c("m3",
+                                            "m7",
+                                            "m11",
+                                            "m15",
+                                            "m19")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t3 <- DATAtm$t3/5
+DATAtm$t4 <- apply(subset(DATAtm, select =c("m4",
+                                            "m8",
+                                            "m12",
+                                            "m16",
+                                            "m20")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t4 <- DATAtm$t4/5
+
+
+DATAtm_2 = subset(DATAtm,
+               select = c(ID_participant, t1, t2, t3, t4))
+names(DATAtm_2)[names(DATAtm_2) == "t1"] <- "t_2.1"
+names(DATAtm_2)[names(DATAtm_2) == "t2"] <- "t_2.2"
+names(DATAtm_2)[names(DATAtm_2) == "t3"] <- "t_2.3"
+names(DATAtm_2)[names(DATAtm_2) == "t4"] <- "t_2.4"
+
+
+
+LAB_tbpm$TBPM1_1 <- LAB_tbpm$TBPM1_1/1000
+LAB_tbpm$TBPM1_2 <- LAB_tbpm$TBPM1_2/1000
+LAB_tbpm$TBPM1_3 <- LAB_tbpm$TBPM1_3/1000
+LAB_tbpm$TBPM1_4 <- LAB_tbpm$TBPM1_4/1000
+LAB_tbpm$TBPM1_5 <- LAB_tbpm$TBPM1_5/1000
+LAB_tbpm$TBPM2_1 <- LAB_tbpm$TBPM2_1/1000
+LAB_tbpm$TBPM2_2 <- LAB_tbpm$TBPM2_2/1000
+LAB_tbpm$TBPM2_3 <- LAB_tbpm$TBPM2_3/1000
+LAB_tbpm$TBPM2_4 <- LAB_tbpm$TBPM2_4/1000
+LAB_tbpm$TBPM2_5 <- LAB_tbpm$TBPM2_5/1000
+
+
+# Compute TPM performance
+LAB_tbpm$dev1_1 <- LAB_tbpm$TBPM1_1 - 240
+LAB_tbpm$dev1_2 <- LAB_tbpm$TBPM1_2 - 480
+LAB_tbpm$dev1_3 <- LAB_tbpm$TBPM1_3 - 720	
+LAB_tbpm$dev1_4 <- LAB_tbpm$TBPM1_4 - 960	
+LAB_tbpm$dev1_5 <- LAB_tbpm$TBPM1_5 - 1200
+LAB_tbpm$TBPM1_err <- apply(subset(LAB_tbpm, select = c("dev1_1",
+                                                        "dev1_2",
+                                                        "dev1_3",
+                                                        "dev1_4",
+                                                        "dev1_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM1_err <- LAB_tbpm$TBPM1_err/5
+LAB_tbpm$TBPM1_dir <- ifelse(LAB_tbpm$TBPM1_err > 0, 1,
+                             ifelse(LAB_tbpm$TBPM1_err == 0, 0, -1))
+
+
+
+LAB_tbpm$acc1_1 <- ifelse(LAB_tbpm$dev1_1 > -6 & LAB_tbpm$dev1_1 < 6, 1, 0)
+LAB_tbpm$acc1_2 <- ifelse(LAB_tbpm$dev1_2 > -6 & LAB_tbpm$dev1_2 < 6, 1, 0)
+LAB_tbpm$acc1_3 <- ifelse(LAB_tbpm$dev1_3 > -6 & LAB_tbpm$dev1_3 < 6, 1, 0)
+LAB_tbpm$acc1_4 <- ifelse(LAB_tbpm$dev1_4 > -6 & LAB_tbpm$dev1_4 < 6, 1, 0)
+LAB_tbpm$acc1_5 <- ifelse(LAB_tbpm$dev1_5 > -6 & LAB_tbpm$dev1_5 < 6, 1, 0)
+
+LAB_tbpm$TBPM1_acc_10 <- apply(subset(LAB_tbpm, select = c("acc1_1",
+                                                        "acc1_2",
+                                                        "acc1_3",
+                                                        "acc1_4",
+                                                        "acc1_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM1_acc_10 <- LAB_tbpm$TBPM1_acc_10/5
+
+LAB_tbpm$acc1_1 <- ifelse(LAB_tbpm$dev1_1 > -3 & LAB_tbpm$dev1_1 < 3, 1, 0)
+LAB_tbpm$acc1_2 <- ifelse(LAB_tbpm$dev1_2 > -3 & LAB_tbpm$dev1_2 < 3, 1, 0)
+LAB_tbpm$acc1_3 <- ifelse(LAB_tbpm$dev1_3 > -3 & LAB_tbpm$dev1_3 < 3, 1, 0)
+LAB_tbpm$acc1_4 <- ifelse(LAB_tbpm$dev1_4 > -3 & LAB_tbpm$dev1_4 < 3, 1, 0)
+LAB_tbpm$acc1_5 <- ifelse(LAB_tbpm$dev1_5 > -3 & LAB_tbpm$dev1_5 < 3, 1, 0)
+
+LAB_tbpm$TBPM1_acc_5 <- apply(subset(LAB_tbpm, select = c("acc1_1",
+                                                        "acc1_2",
+                                                        "acc1_3",
+                                                        "acc1_4",
+                                                        "acc1_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM1_acc_5 <- LAB_tbpm$TBPM1_acc_5/5
+
+
+LAB_tbpm$dev2_1 <- LAB_tbpm$TBPM2_1 - 240
+LAB_tbpm$dev2_2 <- LAB_tbpm$TBPM2_2 - 480
+LAB_tbpm$dev2_3 <- LAB_tbpm$TBPM2_3 - 720	
+LAB_tbpm$dev2_4 <- LAB_tbpm$TBPM2_4 - 960	
+LAB_tbpm$dev2_5 <- LAB_tbpm$TBPM2_5 - 1200
+LAB_tbpm$TBPM2_err <- apply(subset(LAB_tbpm, select = c("dev2_1",
+                                                        "dev2_2",
+                                                        "dev2_3",
+                                                        "dev2_4",
+                                                        "dev2_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM2_err <- LAB_tbpm$TBPM2_err/5
+LAB_tbpm$TBPM2_dir <- ifelse(LAB_tbpm$TBPM2_err > 0, 1,
+                             ifelse(LAB_tbpm$TBPM2_err == 0, 0, -1))
+
+
+LAB_tbpm$acc2_1 <- ifelse(LAB_tbpm$dev2_1 > -6 & LAB_tbpm$dev2_1 < 6, 1, 0)
+LAB_tbpm$acc2_2 <- ifelse(LAB_tbpm$dev2_2 > -6 & LAB_tbpm$dev2_2 < 6, 1, 0)
+LAB_tbpm$acc2_3 <- ifelse(LAB_tbpm$dev2_3 > -6 & LAB_tbpm$dev2_3 < 6, 1, 0)
+LAB_tbpm$acc2_4 <- ifelse(LAB_tbpm$dev2_4 > -6 & LAB_tbpm$dev2_4 < 6, 1, 0)
+LAB_tbpm$acc2_5 <- ifelse(LAB_tbpm$dev2_5 > -6 & LAB_tbpm$dev2_5 < 6, 1, 0)
+LAB_tbpm$TBPM2_acc_10 <- apply(subset(LAB_tbpm, select = c("acc2_1",
+                                                        "acc2_2",
+                                                        "acc2_3",
+                                                        "acc2_4",
+                                                        "acc2_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM2_acc_10 <- LAB_tbpm$TBPM2_acc_10/5
+
+LAB_tbpm$acc2_1 <- ifelse(LAB_tbpm$dev2_1 > -3 & LAB_tbpm$dev2_1 < 3, 1, 0)
+LAB_tbpm$acc2_2 <- ifelse(LAB_tbpm$dev2_2 > -3 & LAB_tbpm$dev2_2 < 3, 1, 0)
+LAB_tbpm$acc2_3 <- ifelse(LAB_tbpm$dev2_3 > -3 & LAB_tbpm$dev2_3 < 3, 1, 0)
+LAB_tbpm$acc2_4 <- ifelse(LAB_tbpm$dev2_4 > -3 & LAB_tbpm$dev2_4 < 3, 1, 0)
+LAB_tbpm$acc2_5 <- ifelse(LAB_tbpm$dev2_5 > -3 & LAB_tbpm$dev2_5 < 3, 1, 0)
+LAB_tbpm$TBPM2_acc_5 <- apply(subset(LAB_tbpm, select = c("acc2_1",
+                                                        "acc2_2",
+                                                        "acc2_3",
+                                                        "acc2_4",
+                                                        "acc2_5")), 1, function(x) sum(na.omit(x)))
+LAB_tbpm$TBPM2_acc_5 <- LAB_tbpm$TBPM2_acc_5/5
+
+LAB_tbpm$TBPM1_acc_100 <- LAB_tbpm$TBPM1_count/5
+LAB_tbpm$TBPM2_acc_100 <- LAB_tbpm$TBPM2_count/5
+
+
+DATApm = subset(LAB_tbpm, select = c(ID_participant, 
+                                     TBPM1_acc_5, 
+                                     TBPM2_acc_5,
+                                     TBPM1_acc_10, 
+                                     TBPM2_acc_10,
+                                     TBPM1_acc_100, 
+                                     TBPM2_acc_100,
+                                     TBPM1_err,
+                                     TBPM2_err
+                                     ))
+DATApm$TBPM1_err[DATApm$TBPM1_acc_100 == 0] <- NA
+DATApm$TBPM2_err[DATApm$TBPM2_acc_100 == 0] <- NA
+
+
+
+# Calculate RTs for for correct trials only
+DATArts <- LAB_ldt %>%
+  filter(LDT1.RTs > 0 | is.na(LDT1.Acc))
+DATArts <- DATArts %>%
+  filter(LDT2.RTs > 0 | is.na(LDT2.Acc))
+DATArts = subset(DATArts, select = c(ID_participant, LDT1.RTs, LDT2.RTs))
+DATArts_ldt <- DATArts %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(c(LDT1.RTs,
+                      LDT2.RTs)),
+               mean, na.rm = TRUE)
+
+DATArts1 <- LAB_tbpm1 %>%
+  filter(TBPM1_OT.RTs > 0 | is.na(TBPM1_OT.Acc))
+DATArts1 = subset(DATArts1, select = c(ID_participant, TBPM1_OT.RTs))
+DATArts_tbpm1 <- DATArts1 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM1_OT.RTs),
+               mean, na.rm = TRUE)
+
+
+DATArts2 <- LAB_tbpm2 %>%
+  filter(TBPM2_OT.RTs > 0 | is.na(TBPM2_OT.Acc))
+DATArts2 = subset(DATArts2, select = c(ID_participant, TBPM2_OT.RTs))
+DATArts_tbpm2 <- DATArts2 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM2_OT.RTs),
+               mean, na.rm = TRUE)
+
+
+tmp <- merge(DATArts_tbpm1, DATArts_tbpm2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+DATArts_means <- merge(DATArts_ldt, tmp, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp)
+
+
+# Create database with mean OT performances (LDT + TBPM)
+DATAacc_ldt <- LAB_ldt %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(c(LDT1.Acc,
+                      LDT2.Acc)),
+               mean, na.rm = TRUE)
+DATAacc_tbpm1 <- LAB_tbpm1 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM1_OT.Acc),
+               mean, na.rm = TRUE)
+DATAacc_tbpm2 <- LAB_tbpm2 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM2_OT.Acc),
+               mean, na.rm = TRUE)
+tmp <- merge(DATAacc_tbpm1, DATAacc_tbpm2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+DATAacc_means <- merge(DATAacc_ldt, tmp, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp)
+
+
+# Store experimental condition in a dataset
+LAB_tbpm2$Exp.Condition <- as.numeric(LAB_tbpm2$Exp.Condition)
+DATAcond = as.data.frame(subset(LAB_tbpm2, select = c(ID_participant, Exp.Condition)))
+DATAcond <- DATAcond %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(Exp.Condition),
+               mean, na.rm = TRUE)
+
+
+# Create final dataset
+tmp1 <- merge(DATAtm_1, DATAtm_2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp2 <- merge(DATAacc_means, DATArts_means, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp3 <- merge(DATApm, LAB_qst, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp4 <- merge(tmp1, tmp2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp5 <- merge(tmp4, tmp3, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+LAB_data <- merge(DATAcond, tmp5, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp1)
+remove(tmp2)
+remove(tmp3)
+remove(tmp4)
+remove(tmp5)
+
+```
+
+## ONLINE
+
+```{r Data treatment - ONLINE, dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = FALSE}
+
+# DATA PRE-PROCESSING
+
+WEB_raw <- read_excel("data/WEB.xlsx")
+WEB_raw %>% mutate(across(where(is.numeric), ~ round(., 3)))
+
+WEB_raw$Exp.Condition <- as.factor(WEB_raw$Exp.Condition)
+WEB_raw$FollowUp_ANS <- as.factor(WEB_raw$FollowUp_ANS)
+WEB_raw$Pause_key_LDT.keys <- as.factor(WEB_raw$Pause_key_LDT.keys)
+WEB_raw$Pause_key_TBPM1.keys <- as.factor(WEB_raw$Pause_key_TBPM1.keys)
+WEB_raw$Pause_key_TBPM2.keys <- as.factor(WEB_raw$Pause_key_TBPM2.keys)
+WEB_raw$FollowUp_QUEST <- as.factor(WEB_raw$FollowUp_QUEST)
+WEB_raw$FollowUp_ANS <- as.factor(WEB_raw$FollowUp_ANS)
+WEB_raw$FollowUp_TEXT <- as.factor(WEB_raw$FollowUp_TEXT)
+
+WEB_raw$LDT.Acc <- as.numeric(WEB_raw$LDT.Acc)
+WEB_raw$TBPM1_OT.Acc <- as.numeric(WEB_raw$TBPM1_OT.Acc)
+WEB_raw$TBPM1_acc_5 <- as.numeric(WEB_raw$TBPM1_acc_5)
+WEB_raw$TBPM1_acc_10 <- as.numeric(WEB_raw$TBPM1_acc_10)
+WEB_raw$TBPM1_acc_100 <- as.numeric(WEB_raw$TBPM1_acc_100)
+WEB_raw$TBPM2_OT.Acc <- as.numeric(WEB_raw$TBPM2_OT.Acc)
+WEB_raw$TBPM2_acc_5 <- as.numeric(WEB_raw$TBPM2_acc_5)
+WEB_raw$TBPM2_acc_10 <- as.numeric(WEB_raw$TBPM2_acc_10)
+WEB_raw$TBPM2_acc_100 <- as.numeric(WEB_raw$TBPM2_acc_100)
+
+
+# delete useless variables
+names(WEB_raw)[names(WEB_raw) == "Pause_key_LDT.keys"] <- "Pause.LDT"
+names(WEB_raw)[names(WEB_raw) == "Pause_key_TBPM1.keys"] <- "Pause.TBPM1"
+names(WEB_raw)[names(WEB_raw) == "Pause_key_TBPM2.keys"] <- "Pause.TBPM2"
+
+
+
+# Clean trials with too fast RTs (LDT)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(LDT.RTs) | LDT.RTs > 0.15)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(LDT.RTs) | LDT.RTs < 3)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(TBPM1_OT.RTs) | TBPM1_OT.RTs > 0.15)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(TBPM1_OT.RTs) | TBPM1_OT.RTs < 3)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(TBPM2_OT.RTs) | TBPM2_OT.RTs > 0.15)
+WEB_raw <- WEB_raw %>%
+  filter(is.na(TBPM2_OT.RTs) | TBPM2_OT.RTs < 3)
+
+
+WEB_raw$T_monit1N1[is.na(WEB_raw$T_monit1)] <- 0
+WEB_raw$T_monit1N2[!is.na(WEB_raw$T_monit1)] <- 1
+WEB_raw$T_monit1N <- with(WEB_raw, coalesce(T_monit1N1, T_monit1N2))
+
+DATAtm <- dcast(WEB_raw,                # Create pivot table
+                value.var = "T_monit1N",
+                fun.aggregate = sum,
+                ID_participant ~ PM_TASK + QUARTERS)
+colnames(DATAtm) <- paste("T_monit1.", colnames(DATAtm), sep = "")
+names(DATAtm)[names(DATAtm) == "T_monit1.ID_participant"] <- "ID_participant"
+
+
+
+DATAtm$t1 <- apply(subset(DATAtm, select =c("T_monit1.1_1",
+                                            "T_monit1.2_1")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t1 <- DATAtm$t1/2
+DATAtm$t2 <- apply(subset(DATAtm, select =c("T_monit1.1_2",
+                                            "T_monit1.2_2")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t2 <- DATAtm$t2/2
+DATAtm$t3 <- apply(subset(DATAtm, select =c("T_monit1.1_3",
+                                            "T_monit1.2_3")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t3 <- DATAtm$t3/2
+DATAtm$t4 <- apply(subset(DATAtm, select =c("T_monit1.1_4",
+                                            "T_monit1.2_4")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t4 <- DATAtm$t4/2
+
+DATAtm_1 = subset(DATAtm,
+               select = c(ID_participant, t1, t2, t3, t4))
+
+names(DATAtm_1)[names(DATAtm_1) == "t1"] <- "t_1.1"
+names(DATAtm_1)[names(DATAtm_1) == "t2"] <- "t_1.2"
+names(DATAtm_1)[names(DATAtm_1) == "t3"] <- "t_1.3"
+names(DATAtm_1)[names(DATAtm_1) == "t4"] <- "t_1.4"
+
+
+
+WEB_raw$T_monit2N1[is.na(WEB_raw$T_monit2)] <- 0
+WEB_raw$T_monit2N2[!is.na(WEB_raw$T_monit2)] <- 1
+WEB_raw$T_monit2N <- with(WEB_raw, coalesce(T_monit2N1, T_monit2N2))
+
+DATAtm <- dcast(WEB_raw,                # Create pivot table
+                value.var = "T_monit2N",
+                fun.aggregate = sum,
+                ID_participant ~ PM_TASK + QUARTERS)
+colnames(DATAtm) <- paste("T_monit2.", colnames(DATAtm), sep = "")
+names(DATAtm)[names(DATAtm) == "T_monit2.ID_participant"] <- "ID_participant"
+
+
+DATAtm$t1 <- apply(subset(DATAtm, select =c("T_monit2.1_1",
+                                            "T_monit2.2_1",
+                                            "T_monit2.3_1",
+                                            "T_monit2.4_1")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t1 <- DATAtm$t1/4
+DATAtm$t2 <- apply(subset(DATAtm, select =c("T_monit2.1_2",
+                                            "T_monit2.2_2",
+                                            "T_monit2.3_2",
+                                            "T_monit2.4_2")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t2 <- DATAtm$t2/4
+DATAtm$t3 <- apply(subset(DATAtm, select =c("T_monit2.1_3",
+                                            "T_monit2.2_3",
+                                            "T_monit2.3_3",
+                                            "T_monit2.4_3")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t3 <- DATAtm$t3/4
+DATAtm$t4 <- apply(subset(DATAtm, select =c("T_monit2.1_4",
+                                            "T_monit2.2_4",
+                                            "T_monit2.3_4",
+                                            "T_monit2.4_4")), 1, 
+                   function(x) sum(na.omit(x)))
+DATAtm$t4 <- DATAtm$t4/4
+
+DATAtm_2 = subset(DATAtm,
+               select = c(ID_participant, t1, t2, t3, t4))
+
+names(DATAtm_2)[names(DATAtm_2) == "t1"] <- "t_2.1"
+names(DATAtm_2)[names(DATAtm_2) == "t2"] <- "t_2.2"
+names(DATAtm_2)[names(DATAtm_2) == "t3"] <- "t_2.3"
+names(DATAtm_2)[names(DATAtm_2) == "t4"] <- "t_2.4"
+
+
+
+# Compute TPM performance
+WEB_tbpm <- as.data.frame(read_excel("data/WEB_tbpm.xlsx"))
+
+WEB_tbpm$dev1_1 <- WEB_tbpm$TBPM1_1 - 240
+WEB_tbpm$dev1_2 <- WEB_tbpm$TBPM1_2 - 480
+WEB_tbpm$TBPM1_err <- apply(subset(WEB_tbpm, select = c("dev1_1",
+                                                        "dev1_2")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM1_err <- WEB_tbpm$TBPM1_err/2
+WEB_tbpm$TBPM1_dir <- ifelse(WEB_tbpm$TBPM1_err > 0, 1,
+                             ifelse(WEB_tbpm$TBPM1_err == 0, 0, -1))
+
+
+WEB_tbpm$acc1_1 <- ifelse(WEB_tbpm$dev1_1 > -6 & WEB_tbpm$dev1_1 < 6, 1, 0)
+WEB_tbpm$acc1_2 <- ifelse(WEB_tbpm$dev1_2 > -6 & WEB_tbpm$dev1_2 < 6, 1, 0)
+
+WEB_tbpm$TBPM1_acc_10 <- apply(subset(WEB_tbpm, select = c("acc1_1",
+                                                        "acc1_2")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM1_acc_10 <- WEB_tbpm$TBPM1_acc_10/2
+
+WEB_tbpm$acc1_1 <- ifelse(WEB_tbpm$dev1_1 > -3 & WEB_tbpm$dev1_1 < 3, 1, 0)
+WEB_tbpm$acc1_2 <- ifelse(WEB_tbpm$dev1_2 > -3 & WEB_tbpm$dev1_2 < 3, 1, 0)
+
+WEB_tbpm$TBPM1_acc_5 <- apply(subset(WEB_tbpm, select = c("acc1_1",
+                                                        "acc1_2")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM1_acc_5 <- WEB_tbpm$TBPM1_acc_5/2
+
+
+WEB_tbpm$dev2_1 <- WEB_tbpm$TBPM2_1 - 240
+WEB_tbpm$dev2_2 <- WEB_tbpm$TBPM2_2 - 480
+WEB_tbpm$dev2_3 <- WEB_tbpm$TBPM2_3 - 720	
+WEB_tbpm$dev2_4 <- WEB_tbpm$TBPM2_4 - 960
+WEB_tbpm$TBPM2_err <- apply(subset(WEB_tbpm, select = c("dev2_1",
+                                                        "dev2_2",
+                                                        "dev2_3",
+                                                        "dev2_4")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM2_err <- WEB_tbpm$TBPM2_err/4
+WEB_tbpm$TBPM2_dir <- ifelse(WEB_tbpm$TBPM2_err > 0, 1,
+                             ifelse(WEB_tbpm$TBPM2_err == 0, 0, -1))
+
+
+
+WEB_tbpm$acc2_1 <- ifelse(WEB_tbpm$dev2_1 > -6 & WEB_tbpm$dev2_1 < 6, 1, 0)
+WEB_tbpm$acc2_2 <- ifelse(WEB_tbpm$dev2_2 > -6 & WEB_tbpm$dev2_2 < 6, 1, 0)
+WEB_tbpm$acc2_3 <- ifelse(WEB_tbpm$dev2_3 > -6 & WEB_tbpm$dev2_3 < 6, 1, 0)
+WEB_tbpm$acc2_4 <- ifelse(WEB_tbpm$dev2_4 > -6 & WEB_tbpm$dev2_4 < 6, 1, 0)
+WEB_tbpm$TBPM2_acc_10 <- apply(subset(WEB_tbpm, select = c("acc2_1",
+                                                        "acc2_2",
+                                                        "acc2_3",
+                                                        "acc2_4")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM2_acc_10 <- WEB_tbpm$TBPM2_acc_10/4
+
+WEB_tbpm$acc2_1 <- ifelse(WEB_tbpm$dev2_1 > -3 & WEB_tbpm$dev2_1 < 3, 1, 0)
+WEB_tbpm$acc2_2 <- ifelse(WEB_tbpm$dev2_2 > -3 & WEB_tbpm$dev2_2 < 3, 1, 0)
+WEB_tbpm$acc2_3 <- ifelse(WEB_tbpm$dev2_3 > -3 & WEB_tbpm$dev2_3 < 3, 1, 0)
+WEB_tbpm$acc2_4 <- ifelse(WEB_tbpm$dev2_4 > -3 & WEB_tbpm$dev2_4 < 3, 1, 0)
+WEB_tbpm$TBPM2_acc_5 <- apply(subset(WEB_tbpm, select = c("acc2_1",
+                                                        "acc2_2",
+                                                        "acc2_3",
+                                                        "acc2_4")), 1, function(x) sum(na.omit(x)))
+WEB_tbpm$TBPM2_acc_5 <- WEB_tbpm$TBPM2_acc_5/4
+
+WEB_tbpm$TBPM1_acc_100 <- WEB_tbpm$TBPM1_count/2
+WEB_tbpm$TBPM2_acc_100 <- WEB_tbpm$TBPM2_count/4
+
+DATApm = subset(WEB_tbpm, select = c(ID_participant, 
+                                     TBPM1_acc_5, 
+                                     TBPM2_acc_5,
+                                     TBPM1_acc_10, 
+                                     TBPM2_acc_10,
+                                     TBPM1_acc_100, 
+                                     TBPM2_acc_100,
+                                     TBPM1_err,
+                                     TBPM2_err
+                                     ))
+
+
+
+# Calculate RTs for for correct trials only
+DATArts <- WEB_raw %>%
+  filter(LDT.RTs > 0 | is.na(LDT.Acc))
+DATArts = subset(DATArts, select = c(ID_participant, LDT.RTs))
+DATArts_ldt <- DATArts %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(LDT.RTs),
+               mean, na.rm = TRUE)
+
+DATArts1 <- WEB_raw %>%
+  filter(TBPM1_OT.RTs > 0 | is.na(TBPM1_OT.Acc))
+DATArts1 = subset(DATArts1, select = c(ID_participant, TBPM1_OT.RTs))
+DATArts_tbpm1 <- DATArts1 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM1_OT.RTs),
+               mean, na.rm = TRUE)
+
+
+DATArts2 <- WEB_raw %>%
+  filter(TBPM2_OT.RTs > 0 | is.na(TBPM2_OT.Acc))
+DATArts2 = subset(DATArts2, select = c(ID_participant, TBPM2_OT.RTs))
+DATArts_tbpm2 <- DATArts2 %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM2_OT.RTs),
+               mean, na.rm = TRUE)
+
+
+tmp <- merge(DATArts_tbpm1, DATArts_tbpm2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+DATArts_means <- merge(DATArts_ldt, tmp, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp)
+
+
+# Create database with mean OT performances (LDT + TBPM)
+DATAacc_ldt <- WEB_raw %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(LDT.Acc),
+               mean, na.rm = TRUE)
+DATAacc_tbpm1 <- WEB_raw %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM1_OT.Acc),
+               mean, na.rm = TRUE)
+DATAacc_tbpm2 <- WEB_raw %>%
+  group_by(ID_participant) %>%
+  summarise_at(vars(TBPM2_OT.Acc),
+               mean, na.rm = TRUE)
+tmp <- merge(DATAacc_tbpm1, DATAacc_tbpm2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+DATAacc_means <- merge(DATAacc_ldt, tmp, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp)
+
+
+
+# Store data with TBPM strategy
+DATAstrat <- WEB_raw %>% filter(FollowUp_QUEST == "TBPM")
+DATAstrat = subset(DATAstrat, select = c(ID_participant,
+                                         Exp.Condition,
+                                         FollowUp_QUEST,
+                                         FollowUp_ANS,
+                                         FollowUp_TEXT))
+names(DATAstrat)[names(DATAstrat) == "FollowUp_ANS"] <- "TBPM.strat"
+names(DATAstrat)[names(DATAstrat) == "FollowUp_TEXT"] <- "TBPM.strat_res"
+DATAstrat <- DATAstrat %>% select(-"FollowUp_QUEST")
+
+DATAdiff <- WEB_raw %>% filter(FollowUp_QUEST == "TBPM_diff")
+DATAdiff = subset(DATAdiff, select = c(ID_participant, 
+                                         FollowUp_QUEST,
+                                         FollowUp_ANS,
+                                         FollowUp_TEXT))
+names(DATAdiff)[names(DATAdiff) == "FollowUp_ANS"] <- "TBPM.diff"
+names(DATAdiff)[names(DATAdiff) == "FollowUp_TEXT"] <- "TBPM.diff_res"
+DATAdiff <- DATAdiff %>% select(-"FollowUp_QUEST")
+DATAfu <- merge(DATAstrat, DATAdiff, by = "ID_participant")
+
+
+# Create final dataset
+tmp1 <- merge(DATAtm_1, DATAtm_2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp2 <- merge(DATAacc_means, DATArts_means, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp3 <- merge(tmp1, tmp2, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+tmp4 <- merge(tmp3, DATApm, 
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+DATA <- merge(DATAfu, tmp4,
+              by = "ID_participant", all.x = TRUE, all.y = TRUE)
+remove(tmp1)
+remove(tmp2)
+remove(tmp3)
+remove(tmp4)
+
+
+names(DATA)[names(DATA) == "LDT.Acc"] <- "LDT1.Acc"
+names(DATA)[names(DATA) == "LDT.RTs"] <- "LDT1.RTs"
+
+
+# Store data with socio-demographic info
+drop <- c(
+"Submission.id",
+"Status",
+"Started.at",
+"Completed.at",
+"Reviewed.at",
+"Archived.at",
+"Completion.code",
+"Total.approvals",
+"Alcohol.therapy",
+"Head.injury",
+"Head.injury..knock.out.history",
+"Long.term.health.condition.disability",
+"Chronic.condition.illness",
+"Chronic.disease",
+"Mild.cognitive.impairment.dementia",
+"Mental.illness.daily.impact",
+"Medication.use",
+"Mental.health.illness.condition...ongoing",
+"Fluent.languages",
+"Country.of.birth",
+"Country.of.residence"
+)
+WEB_sd <- as.data.frame(read_excel("data/WEB_sd.xlsx"))
+WEB_sd = WEB_sd[,!(names(WEB_sd) %in% drop)]
+WEB_sd$Student.status <- recode_factor(WEB_sd$Student.status, `DATA EXPIRED` = NA_character_)
+WEB_sd$Employment.status <- recode_factor(WEB_sd$Employment.status, `DATA EXPIRED` = NA_character_)
+WEB_sd$TBPM.manipDET <- as.factor(WEB_sd$TBPM.manipDET)
+
+names(WEB_sd)[names(WEB_sd) == "Time.taken"] <- "Time taken"
+names(WEB_sd)[names(WEB_sd) == "Student.status"] <- "Student"
+names(WEB_sd)[names(WEB_sd) == "Employment.status"] <- "Employment"
+
+remove(drop)
+
+WEB_data <- merge(DATA, WEB_sd, by = "ID_participant", all.x = TRUE, all.y = TRUE)
+
+
+WEB_data$Gender <- as.factor(WEB_data$Gender)
+levels(WEB_data$Gender)[match("Female",levels(WEB_data$Gender))] <- 0
+levels(WEB_data$Gender)[match("Male",levels(WEB_data$Gender))] <- 1
+WEB_data$TBPM.strat <- as.factor(WEB_data$TBPM.strat)
+levels(WEB_data$TBPM.strat)[match("NO",levels(WEB_data$TBPM.strat))] <- 0
+levels(WEB_data$TBPM.strat)[match("YES",levels(WEB_data$TBPM.strat))] <- 1
+WEB_data$TBPM.diff <- as.factor(WEB_data$TBPM.diff)
+levels(WEB_data$TBPM.diff)[match("NO",levels(WEB_data$TBPM.diff))] <- 0
+levels(WEB_data$TBPM.diff)[match("YES",levels(WEB_data$TBPM.diff))] <- 1
+WEB_data$Exp.Condition <- as.factor(WEB_data$Exp.Condition)
+levels(WEB_data$Exp.Condition)[match("1",levels(WEB_data$Exp.Condition))] <- 0
+levels(WEB_data$Exp.Condition)[match("2",levels(WEB_data$Exp.Condition))] <- 1
+levels(WEB_data$Exp.Condition)[match("3",levels(WEB_data$Exp.Condition))] <- 2
+levels(WEB_data$Exp.Condition)[match("4",levels(WEB_data$Exp.Condition))] <- 3
+WEB_data$Employment <- as.factor(WEB_data$Employment)
+levels(WEB_data$Employment)[match("Due to start a new job within the next month",levels(WEB_data$Employment))] <- 0
+levels(WEB_data$Employment)[match("Unemployed (and job seeking)",levels(WEB_data$Employment))] <- 0
+levels(WEB_data$Employment)[match("Full-Time",levels(WEB_data$Employment))] <- 1
+levels(WEB_data$Employment)[match("Part-Time",levels(WEB_data$Employment))] <- 1
+levels(WEB_data$Employment)[match("Not in paid work (e.g. homemaker', 'retired or disabled)",levels(WEB_data$Employment))] <- 2
+levels(WEB_data$Employment)[match("Other",levels(WEB_data$Employment))] <- 3
+WEB_data$Student <- as.factor(WEB_data$Student)
+levels(WEB_data$Student)[match("No",levels(WEB_data$Student))] <- 0
+levels(WEB_data$Student)[match("Yes",levels(WEB_data$Student))] <- 1
+
+
+# Combine the two data frames into one
+# Add new column "Assessment" to LAB_data and WEB_data
+LAB_data$Assessment <- "0"
+WEB_data$Assessment <- "1"
+
+# find common columns
+common_cols <- intersect(colnames(LAB_data), colnames(WEB_data))
+
+# Append the two datasets row-wise based on common columns
+merged_base <- rbind(LAB_data[,common_cols], WEB_data[,common_cols])
+
+# Identify unique columns in LAB and WEB experiments
+LAB_cols <- c("ID_participant", setdiff(names(LAB_data), names(WEB_data)))
+WEB_cols <- c("ID_participant", setdiff(names(WEB_data), names(LAB_data)))
+
+# Create LAB and WEB databases with unique columns
+LAB_Ucols <- as.data.frame(LAB_data[LAB_cols])
+WEB_Ucols <- as.data.frame(WEB_data[WEB_cols])
+
+merged <- merge(merged_base, LAB_Ucols, by = "ID_participant", all.x = TRUE)
+FullDATA <- merge(merged, WEB_Ucols, by = "ID_participant", all.x = TRUE)
+
+
+# rename TBPM accuracy labels
+names(FullDATA)[names(FullDATA) == "TBPM1_acc_5"] <- "TBPM1accuracy_strict"
+names(FullDATA)[names(FullDATA) == "TBPM1_acc_10"] <- "TBPM1accuracy_std"
+names(FullDATA)[names(FullDATA) == "TBPM1_acc_100"] <- "TBPM1accuracy_lenient"
+names(FullDATA)[names(FullDATA) == "TBPM2_acc_5"] <- "TBPM2accuracy_strict"
+names(FullDATA)[names(FullDATA) == "TBPM2_acc_10"] <- "TBPM2accuracy_std"
+names(FullDATA)[names(FullDATA) == "TBPM2_acc_100"] <- "TBPM2accuracy_lenient"
+
+FullDATA <- FullDATA %>% arrange(Assessment, ID_participant)
+
+# Assign -999 to missing data for exclusion variable (in order to make the Jamovi filters to work)
+FullDATA$Psychopathology[is.na(FullDATA$Psychopathology)] <- -999
+FullDATA$Neurology[is.na(FullDATA$Neurology)] <- -999
+FullDATA$Medicaments[is.na(FullDATA$Medicaments)] <- -999
+
+
+# Define the variables to be placed at the beginning and end
+beginning_vars <- c("ID_participant", "Exp.Condition")
+TBPM_vars <- c("TBPM1_err",
+               "TBPM1accuracy_lenient",
+               "TBPM1accuracy_std",
+               "TBPM1accuracy_strict",
+               "TBPM2_err",
+               "TBPM2accuracy_lenient",
+               "TBPM2accuracy_std",
+               "TBPM2accuracy_strict",
+               "t_1.1", "t_1.2", "t_1.3", "t_1.4",
+               "t_2.1", "t_2.2", "t_2.3", "t_2.4")
+OT_vars <- c("LDT1.Acc", "LDT1.RTs", "LDT2.Acc", "LDT2.RTs",
+             "TBPM1_OT.Acc", "TBPM1_OT.RTs", "TBPM2_OT.Acc", "TBPM2_OT.RTs")
+ending_vars <- c("TBPM.strat", "TBPM.strat_res",
+                 "TBPM.diff", "TBPM.diff_res", "TBPM.manipDET",
+                 "Age", "Gender", "EDU_form", "EDU_uni", "Employment", "Student",
+                 "Psychopathology", "Medicaments", "Neurology", "Assessment", "Time taken")
+
+# Combine all variables in the desired order
+desired_order <- c(beginning_vars, TBPM_vars, OT_vars, ending_vars)
+
+# Reorder the variables in FullDATA
+FullDATA <- FullDATA %>%
+  select(all_of(desired_order), everything())
+
+
+library(expss)
+write_labelled_xlsx(FullDATA,
+                    filename = "jmvDATA.xlsx",
+                    data_sheet = "data",
+                    dict_sheet = "metadata")
+
+
+
+# label variables
+library(Hmisc)  # package for variables' labeling
+# label variables
+var.labels <-
+  c(
+    "ID_participant"="Participant ID",
+"Exp.Condition"="Experimental condition: clock-speed",
+"t_1.1"="Mean frequency of clock checks during the first quarter of the TBPM task (1st TBPM task)",
+"t_1.2"="Mean frequency of clock checks during the second quarter of the TBPM task (1st TBPM task)",
+"t_1.3"="Mean frequency of clock checks during the third quarter of the TBPM task (1st TBPM task)",
+"t_1.4"="Mean frequency of clock checks during the fourth quarter of the TBPM task (1st TBPM task)",
+"t_2.1"="Mean frequency of clock checks during the first quarter of the TBPM task (2nd TBPM task)",
+"t_2.2"="Mean frequency of clock checks during the second quarter of the TBPM task (2nd TBPM task)",
+"t_2.3"="Mean frequency of clock checks during the third quarter of the TBPM task (2nd TBPM task)",
+"t_2.4"="Mean frequency of clock checks during the fourth quarter of the TBPM task (2nd TBPM task)",
+"LDT1.Acc"="Average accuracy at LDT (OT performed before TBPM tasks)",
+"TBPM1_OT.Acc"="Average accuracy at OT (1st TBPM task)",
+"TBPM2_OT.Acc"="Average accuracy at OT (2nd TBPM task)",
+"LDT1.RTs"="Reaction times (in seconds) for correct OT trials (OT performed before TBPM tasks)",
+"TBPM1_OT.RTs"="Reaction times (in seconds) for correct OT trials (1st TBPM task)",
+"TBPM2_OT.RTs"="Reaction times (in seconds) for correct OT trials (2nd TBPM task)",
+"TBPM1accuracy_strict"="Average accuracy at 1st TBPM task (5% criterion: 12 secs)",
+"TBPM2accuracy_strict"="Average accuracy at 2nd TBPM task (5% criterion: 12 secs)",
+"TBPM1accuracy_std"="Average accuracy at 1st TBPM task (10% criterion: 24 secs)",
+"TBPM2accuracy_std"="Average accuracy at 2nd TBPM task (10% criterion: 24 secs)",
+"TBPM1accuracy_lenient"="Average accuracy at 1st TBPM task (100% criterion: whole interval)",
+"TBPM2accuracy_lenient"="Average accuracy at 2nd TBPM task (100% criterion: whole interval)",
+"TBPM1_err"="Absolute timing error of the PM response (1st TBPM task; square-root transformed)",
+"TBPM2_err"="Absolute timing error of the PM response (2nd TBPM task; square-root transformed)",
+"Age"="Age in years",
+"Gender"="Gender of identification",
+"TBPM.strat"="Subjective report of strategy's usage for time monitoring",
+"TBPM.strat_res"="Strategy reported for time monitoring (written text)",
+"TBPM.diff"="Subjective report on differences perceived across TBPM tasks",
+"TBPM.diff_res"="Difference reported across TBPM tasks (written text)",
+"Assessment"="Setting of testing",
+"LDT2.Acc"="Average accuracy at LDT (OT performed after TBPM tasks - lab. assessment only)",
+"LDT2.RTs"="Reaction times (in seconds) for correct OT trials (OT performed after TBPM tasks - lab. assessment only)",
+"EDU_form"="Formal/mandatory education in years (lab. assessment only)",
+"EDU_uni"="University education in year (lab. assessment only)",
+"Psychopathology"="Subjective report of psychopathological issues in the last 8 weeks (lab. assessment only; exclusion criterion)",
+"Medicaments"="Subjective report of psycho-active medicaments intake in the last 8 weeks (lab. assessment only; exclusion criterion)",
+"Neurology"="Subjective report of neurological issues in the last 8 weeks (lab. assessment only; exclusion criterion)",
+"Time taken"="Time to complete the experiment (in seconds; online assessment only)",
+"Employment"="Employment status at the moment of testing (online assessment only)",
+"Student"="Student status at the moment of testing (online assessment only)",
+"OT_stim" = "Typology of OT stimulus",
+"Pause.LDT" = "Pause key-press at LDT",
+"Pause.TBPM1" = "Pause key-press at 1st TBPM task",
+"Pause.TBPM2" = "Pause key-press at 2nd TBPM task"
+  )
+WEB_raw <- Hmisc::upData(WEB_raw, labels = var.labels)
+FullDATA <- Hmisc::upData(FullDATA, labels = var.labels)
+
+
+# Numeric code for categorical/ordinal variables
+val_lab(FullDATA$Exp.Condition) = val_lab(FullDATA$Exp.Condition) = num_lab("0 regular/self-r.
+                                                                             1 faster
+                                                                             2 slower
+                                                                             3 regular/ext.")
+val_lab(FullDATA$Gender) = val_lab(FullDATA$Gender) = num_lab("0 male
+                                                         1 female")
+val_lab(FullDATA$TBPM.strat) = val_lab(FullDATA$TBPM.strat) = num_lab("0 no
+                                                                      1 yes")
+val_lab(FullDATA$TBPM.diff) = val_lab(FullDATA$TBPM.diff) = num_lab("0 no
+                                                                      1 yes")
+val_lab(FullDATA$Assessment) = val_lab(FullDATA$Assessment) = num_lab("0 lab.
+                                                                      1 online")
+val_lab(FullDATA$Psychopathology) = val_lab(FullDATA$Psychopathology) = num_lab("0 no
+                                                                    1 yes")
+val_lab(FullDATA$Neurology) = val_lab(FullDATA$Neurology) = num_lab("0 no
+                                                                    1 yes")
+val_lab(FullDATA$Medicaments) = val_lab(FullDATA$Medicaments) = num_lab("0 no
+                                                                    1 yes")
+val_lab(FullDATA$Employment) = val_lab(FullDATA$Employment) = num_lab("0 Unemployed
+                                                                      1 Employed
+                                                                      2 Not in paid work
+                                                                      3 Other")
+val_lab(FullDATA$Student) = val_lab(FullDATA$Student) = num_lab("0 no 
+                                                                1 yes")
+
+```
+
+# Analyses
+
+## LAB.
+
+### Power analysis
+
+```{r Prior power analysis - LAB., dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = TRUE}
+
+library(WebPower)
+
+# Calculate power analysis
+PRIOR.power_lab <- wp.rmanova(n = NULL, 
+                              ng = 2, 
+                              nm = 2, 
+                              f = 0.33, 
+                              nscor = 1,
+                              alpha = 0.05, 
+                              power = 0.80, 
+                              type = 2)
+
+# Generate power curve
+POW.curve_lab <- wp.rmanova(n = seq(10, 120, 10),
+                            ng = 2, 
+                            nm = 2, 
+                            f = 0.33, 
+                            nscor = 1,
+                            alpha = 0.05, 
+                            power = NULL, 
+                            type = 2)
+
+# Extract the necessary components from POW.curve_lab
+n_values <- POW.curve_lab$n
+power_values <- POW.curve_lab$power
+
+# Plot power curve with background grid
+plot(n_values,
+     power_values,
+     type = "n",  # Set type to "n" to create an empty plot
+     xlim = c(min(POW.curve_lab$n), max(POW.curve_lab$n)),
+     ylim = c(0, 1),
+     main = "Minimum required sample size",
+     cex.main = 1.5,
+     font.main = 2,
+     # bty = "n",
+     xlab = "Sample Size",
+     ylab = "Power (1-\u03B2)", # Unicode for beta symbol (u03B2)
+     lwd = 2
+)
+
+# Add background grid
+grid(col = "gray90", lty = "solid",
+     lwd = par("lwd"), equilogs = TRUE)
+
+# Add power curve
+lines(n_values, power_values, col = "gray40", lwd = 2)
+# Add dashed lines for power analysis point
+abline(h = PRIOR.power_lab$power, col = "gray70", lty = "dashed")
+abline(v = PRIOR.power_lab$n, col = "#3C66A6", lty = "dashed", lwd = 2)
+
+
+# Add data point for PRIOR.power_lab$n
+points(PRIOR.power_lab$n, PRIOR.power_lab$power, col = "gray60", pch = 19, cex = 3)
+points(PRIOR.power_lab$n, PRIOR.power_lab$power, col = "#3C66A6", pch = 19, cex = 2)
+
+
+# Extract statistical results as a list of lines
+stat_results <- list(
+  paste(paste("Statistical power", sep = ""), sep = "\n"),
+  paste(paste("\u03B1: ", PRIOR.power_lab$alpha, ";", sep = ""), sep = "\n"), # Unicode for alpha symbol (u03B1)
+  paste(paste("Power (1-\u03B2): ", PRIOR.power_lab$power, ";", sep = ""), sep = "\n"),
+  paste("Sample size (N): ", round(PRIOR.power_lab$n, 0), ".", sep = "")
+)
+
+
+# Add text outside the data area
+text(x = max(seq(10, 120, 10)) + 13, y = min(POW.curve_lab$power) - 0.45,
+     labels = stat_results[1], pos = 2, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 2)
+# Add text outside the data area
+text(x = max(seq(10, 120, 10)) + 13, y = min(POW.curve_lab$power) - 0.50,
+     labels = stat_results[2], pos = 2, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 1)
+# Add text outside the data area
+text(x = max(seq(10, 120, 10)) + 13, y = min(POW.curve_lab$power) - 0.55,
+     labels = stat_results[3], pos = 2, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 1)
+# Add text outside the data area
+text(x = max(seq(10, 120, 10)) + 13, y = min(POW.curve_lab$power) - 0.60,
+     labels = stat_results[4], pos = 2, xpd = TRUE, cex = 0.72,
+     col = "#3C66A6",
+     font = 4)
+
+
+# Extract model as a list of lines
+pow_model <- list(
+  paste(paste("Model", sep =""), sep = "\n"),
+  paste(paste("Groups: ", PRIOR.power_lab$ng, ";", sep = ""), sep = "\n"),
+  paste(paste("Measurements: ", PRIOR.power_lab$nm, ";", sep = ""), sep = "\n"),
+  paste("Effect size (𝘧): ", round(PRIOR.power_lab$f, 2), ".", sep = "")
+)
+
+
+# Add text outside the data area
+text(x = min(seq(10, 120, 10)) - 13, y = min(POW.curve_lab$power) - 0.45,
+     labels = pow_model[1], pos = 4, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 2)
+# Add text outside the data area
+text(x = min(seq(10, 120, 10)) - 13, y = min(POW.curve_lab$power) - 0.50,
+     labels = pow_model[2], pos = 4, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 1)
+# Add text outside the data area
+text(x = min(seq(10, 120, 10)) - 13, y = min(POW.curve_lab$power) - 0.55,
+     labels = pow_model[3], pos = 4, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 1)
+# Add text outside the data area
+text(x = min(seq(10, 120, 10)) - 13, y = min(POW.curve_lab$power) - 0.60,
+     labels = pow_model[4], pos = 4, xpd = TRUE, cex = 0.72,
+     col = "black",
+     font = 1)
+
+# Add text outside the data area
+text(x = min(seq(10, 120, 10)) - 20, y = max(POW.curve_lab$power) + 0.30,
+     labels = "LAB.", pos = 4, xpd = TRUE, cex = 1.5,
+     col = "black",
+     font = 2)
+
+# Save the plot as a variable
+POWER.pre_lab <- recordPlot()
+
+# Save the plot as png image
+png("Power_lab.png", width = 6, height = 4, units = "in", res = 300)
+replayPlot(POWER.pre_lab)
+invisible(dev.off())
+
+```
+
+### Statistical analyses
+
+```{r Analysis - LAB., dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = FALSE}
+
+# Plot TBPM data
+library(rstatix)
+
+# Clean trials with too fast/slow RTs (LDT & OT)
+data <- FullDATA %>%
+  filter(Psychopathology != 1
+         & Medicaments != 1
+         & Neurology != 1
+         & Assessment == 0
+         & Exp.Condition != 3
+         & Exp.Condition != 0
+         & TBPM.manipDET == 0
+         & ID_participant != 107
+         & ID_participant != 231
+         & ID_participant != 256
+         & ID_participant != 324)
+
+data$Exp.Condition <- factor(data$Exp.Condition, levels = c(1, 2))
+levels(data$Exp.Condition) <- c("faster", "slower")
+
+data$TBPM1accuracy_lenient <- data$TBPM1accuracy_lenient * 100
+data$TBPM2accuracy_lenient <- data$TBPM2accuracy_lenient * 100
+
+
+# analyses of TBPM completion
+TBPM_analysis <- jmv::anovaRM(
+    data = data,
+    rm = list(
+        list(
+            label="Block",
+            levels=c("First", "Second"))),
+    rmCells = list(
+        list(
+            measure="TBPM1accuracy_lenient",
+            cell="First"),
+        list(
+            measure="TBPM2accuracy_lenient",
+            cell="Second")),
+    bs = Exp.Condition,
+    effectSize = "partEta",
+    depLabel = "Completion of TBPM tasks (%)",
+    rmTerms = ~ Block,
+    bsTerms = ~ Exp.Condition,
+    spherCorr = "GG",
+    postHoc = list(
+        c("Block", "Exp.Condition")),
+    postHocCorr = "bonf")
+
+TBPM_anova <- as.data.frame(TBPM_analysis$rmTable)
+TBPM_anova <- TBPM_anova %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+
+TBPM_posthoc <- as.data.frame(TBPM_analysis$postHoc[[1]])
+TBPM_posthoc <- TBPM_posthoc %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+
+# Create a new variable called "sign" based on the pbonferroni values
+TBPM_posthoc$sign <- ifelse(TBPM_posthoc$pbonferroni >= 0.05, "",
+                            ifelse(TBPM_posthoc$pbonferroni < 0.05 & TBPM_posthoc$pbonferroni >= 0.01, "*",
+                                   ifelse(TBPM_posthoc$pbonferroni < 0.01 & TBPM_posthoc$pbonferroni >= 0.001, "**", "***")))
+
+
+# Analysis on TBPM response timing
+timing.TBPM_analysis <- jmv::anovaRM(
+    data = data,
+    rm = list(
+        list(
+            label="Block",
+            levels=c("First", "Second"))),
+    rmCells = list(
+        list(
+            measure="TBPM1_err",
+            cell="First"),
+        list(
+            measure="TBPM2_err",
+            cell="Second")),
+    bs = Exp.Condition,
+    effectSize = "partEta",
+    depLabel = "Completion of TBPM tasks (%)",
+    rmTerms = ~ Block,
+    bsTerms = ~ Exp.Condition,
+    spherCorr = "GG",
+    postHoc = list(
+        c("Block", "Exp.Condition")),
+    postHocCorr = "bonf")
+
+timing.TBPM_anova <- as.data.frame(timing.TBPM_analysis$rmTable)
+timing.TBPM_anova <- timing.TBPM_anova %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+timing.TBPM_posthoc <- as.data.frame(timing.TBPM_analysis$postHoc[[1]])
+timing.TBPM_posthoc <- timing.TBPM_posthoc %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+
+# Create a new variable called "sign" based on the pbonferroni values
+timing.TBPM_posthoc$sign <- ifelse(timing.TBPM_posthoc$pbonferroni >= 0.05, "",
+                            ifelse(timing.TBPM_posthoc$pbonferroni < 0.05 & timing.TBPM_posthoc$pbonferroni >= 0.01, "*",
+                                   ifelse(timing.TBPM_posthoc$pbonferroni < 0.01 & timing.TBPM_posthoc$pbonferroni >= 0.001, "**", "***")))
+
+
+# Analysis on time monitoring
+MCC_analysis <- jmv::anovaRM(
+    data = data,
+    rm = list(
+        list(
+            label="Block",
+            levels=c("First", "Second")),
+        list(
+            label="Time",
+            levels=c("t1", "t2", "t3", "t4"))),
+    rmCells = list(
+        list(
+            measure="t_1.1",
+            cell=c("First", "t1")),
+        list(
+            measure="t_1.2",
+            cell=c("First", "t2")),
+        list(
+            measure="t_1.3",
+            cell=c("First", "t3")),
+        list(
+            measure="t_1.4",
+            cell=c("First", "t4")),
+        list(
+            measure="t_2.1",
+            cell=c("Second", "t1")),
+        list(
+            measure="t_2.2",
+            cell=c("Second", "t2")),
+        list(
+            measure="t_2.3",
+            cell=c("Second", "t3")),
+        list(
+            measure="t_2.4",
+            cell=c("Second", "t4"))),
+    bs = Exp.Condition,
+    effectSize = "partEta",
+    depLabel = "Deviation from PM target time (seconds)",
+    rmTerms = ~ Block + Time + Block:Time,
+    bsTerms = ~ Exp.Condition,
+    spherCorr = "GG",
+    postHoc = list(
+        c("Block", "Time", "Exp.Condition")),
+    postHocCorr = "bonf")
+
+MCC_anova <- as.data.frame(MCC_analysis$rmTable)
+MCC_anova <- MCC_anova %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+MCC_posthoc <- as.data.frame(MCC_analysis$postHoc[[1]])
+MCC_posthoc <- MCC_posthoc %>% mutate(across(where(is.numeric), ~ round(., 3))) # Applying rounding to 2 decimal digits
+
+# Create a new variable called "sign" based on the pbonferroni values
+MCC_posthoc$sign <- ifelse(MCC_posthoc$pbonferroni >= 0.05, "",
+                            ifelse(MCC_posthoc$pbonferroni < 0.05 & MCC_posthoc$pbonferroni >= 0.01, "*",
+                                   ifelse(MCC_posthoc$pbonferroni < 0.01 & MCC_posthoc$pbonferroni >= 0.001, "**", "***")))
+
+```
+
+#### Results
+
+```{r Display results - LAB., dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = TRUE}
+
+library(knitr)
+
+# display dataset
+library(DT) # library for dynamic data tables
+
+# analyses of TBPM completion
+TBPM_anova <- setNames(TBPM_anova, gsub("\\[GG\\]", "", names(TBPM_anova)))  # Remove "[GG]" from variable names
+datatable(TBPM_anova, options = list(scrollX = TRUE), caption = "RATE OF TBPM TASK COMPLETION")
+TBPM_posthoc <- setNames(TBPM_posthoc, gsub("bonferroni", "bonf", names(TBPM_posthoc)))  # Remove "[GG]" from variable names
+datatable(TBPM_posthoc, options = list(scrollX = TRUE), caption = "Posthoc tests - RATE OF TBPM TASK COMPLETION")
+
+# Analysis on TBPM response timing
+timing.TBPM_anova <- setNames(timing.TBPM_anova, gsub("\\[GG\\]", "", names(timing.TBPM_anova)))  # Remove "[GG]" from variable names
+datatable(timing.TBPM_anova, options = list(scrollX = TRUE), caption = "TIMING OF PM RESPONSE")
+timing.TBPM_posthoc <- setNames(timing.TBPM_posthoc, gsub("bonferroni", "bonf", names(timing.TBPM_posthoc)))  # Remove "[GG]" from variable names
+datatable(timing.TBPM_posthoc, options = list(scrollX = TRUE), caption = "Posthoc tests - TIMING OF PM RESPONSE")
+
+# Analysis on time monitoring
+MCC_anova <- setNames(MCC_anova, gsub("\\[GG\\]", "", names(MCC_anova)))  # Remove "[GG]" from variable names
+datatable(MCC_anova, options = list(scrollX = TRUE), caption = "MONITORING OVER TIME")
+MCC_posthoc <- setNames(MCC_posthoc, gsub("bonferroni", "bonf", names(MCC_posthoc)))  # Remove "[GG]" from variable names
+datatable(MCC_posthoc, options = list(scrollX = TRUE), caption = "Posthoc tests - MONITORING OVER TIME")
+
+```
+
+#### Figures
+
+```{r TBPM complet. plot - LAB., dpi = 400, echo = FALSE, fig.align = "center", message=FALSE, warning=FALSE, include = FALSE}
+
+library(ggplot2)  # library for plots
+library(ggrain) # library for raincloud plots
+library(ggprism)  # library for raincloud plots
+
+data_LONG <- data %>%
+  gather(key = "Block", value = "accuracy",
+         TBPM1accuracy_lenient, TBPM2accuracy_lenient) %>% 
+  convert_as_factor(ID_participant, Block)
+
+# Plot results of time monitoring
+TBPM.lab <- ggplot(data_LONG[data_LONG$Block %in% c('TBPM1accuracy_lenient', 'TBPM2accuracy_lenient'),],
+               aes(x = Block, y = accuracy,
+                   fill = Exp.Condition,
+                   color = Exp.Condition)
+) +
+  geom_rain(rain.side = 'l', id.long.var = "ID_participant",
+            # point.args = list(color = "gray", 
+            #                    alpha = .5),
+            draw_quantiles = FALSE,
+            boxplot.args.pos = list(position = ggpp::position_dodgenudge(x = -.25),
+                                    # color = "black",
+                                    width = .2),
+            violin.args = list(color = "black", 
+                               alpha = .5)
+  ) +
+  xlab("TBPM Block") + ylab("Completion of TBPM tasks (%)") +
+  scale_y_continuous(limits = c(0, ceiling(max(data_LONG$accuracy))), 
+                     breaks = seq(0, ceiling(max(data_LONG$accuracy)), 
+                                  by = ceiling(max(data_LONG$accuracy))/5
+                     )
+  ) +
+  coord_cartesian(clip = "off") +
+  theme(panel.background = element_blank(),
+        axis.line = element_line(colour = "black"),
+        text = element_text(size = 15,
+                            family = "Sans"),
+        axis.line.y = element_blank(),
+        axis.ticks.y = element_line(colour = "black"),
+        panel.grid.minor.y = element_blank(),
+        panel.grid.major.y = element_line(),
+        plot.margin = margin(t = 0.5,
+                             r = 0.5,
+                             b = 0.5,
+                             l = 0.5, "cm"),
+        axis.title.y = element_text(hjust = 0.35, margin = margin(r = 10)), # add this line to adjust the y-axis label position
+        legend.position = "left"
+  ) +
+  annotate("segment", x = 0.35, y = 0, 
+           xend = 0.35, yend = ceiling(max(na.omit(data_LONG$accuracy)))) +
+  # stat_summary(fun = mean, geom = "line", aes(group = Exp.Condition),
+  #              size = 2, color = "gray40", show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "point", aes(group = Exp.Condition),
+               size = 5, color = "gray40", show.legend = FALSE) +
+  # stat_summary(fun = mean, geom = "line", aes(group = Exp.Condition,
+  #                                             color = Exp.Condition),
+  #              size = 1, show.legend = FALSE) +
+  stat_summary(fun = mean, geom = "point", aes(group = Exp.Condition,
+                                               color = Exp.Condition),
+               size = 4, show.legend = FALSE) +
+  scale_fill_manual(values = c("#EEB9B3", "#EF5039")) 
