@@ -217,7 +217,8 @@ Token rules (reading is the main cost, not writing):
 
 ## 6a. One new chat per check-in (author, 22 Dec: "look tonight whether it would work and then implement it")
 
-A repeating scheduled task (02:07, 10:07, 18:07 Berlin) starts a new chat for each check-in. It is
+The repeating scheduled task "lme-meta-pipeline check-in (new chat)" (trig_013anx56nPzFy1a1HajGX86i,
+02:07, 10:07, 18:07 Berlin, runs without asking for approval, created 22 Dec) starts a new chat for each check-in. It is
 LOCKED until `fresh_chats: on` stands in docs/state.yaml: a run that finds "locked" or "off", or a
 last check-in less than 5 hours ago, stops at once and changes nothing.
 
