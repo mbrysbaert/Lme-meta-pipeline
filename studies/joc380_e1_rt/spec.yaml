@@ -1,0 +1,36 @@
+# Search for a Landolt C after a colour cue: target colour (positive), distractor colour (negative) or neither (neutral);
+# cue type within participants, blocked. The 20% colour-memory probes are left out.
+id: joc380_e1_rt
+paper:
+  doi: 10.5334/joc.380
+  journal: Journal of Cognition
+  title: "Similar Quality of Visual Working Memory Representations between Negative and Positive Attentional Templates"
+experiment: '1'
+data:
+  file: data/all.zip
+  url: "osf:mr85k:/"
+  reader: {type: zip, member_type: mat, member: '(^|/)SearchOnly_[^/]*[.]mat$', vars: [subjNum, condition, searchRT, searchacc, color.w, targloc]}
+  derive:
+    - {name: Cue, expr: "c('positive', 'negative', 'neutral')[condition]"}
+    - {name: acc, expr: "as.numeric(searchacc == 1)"}
+    - {name: rtms, expr: "searchRT * 1000"}
+  filter: "color.w == 0"
+columns:
+  participant: subjNum
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Cue, column: Cue, levels: ['positive', 'negative', 'neutral']}
+covariates: []
+focal:
+  - {term: 'Cue', type: main, predicted: "fastest after positive, then negative cues", family: Attentional template}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "1 participant for low accuracy; RT < 300 ms"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "F(2, 32) = 120.226, p < .001"
+  p: null
+  n: 33
+notes: "Paper: positive 1317, negative 1586, neutral 1846 ms. Codes 1 / 2 / 3 of condition identified by the cell means. The memory-precision results (mixture model) are not trial-level tests of a mean and are left out."

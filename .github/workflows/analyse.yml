@@ -93,7 +93,7 @@ jobs:
           use-public-rspm: true
       - name: Install R packages
         run: |
-          Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven"))'
+          Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven", "R.matlab"))'
       - name: Run analyses (one experiment at a time, results pushed after each)
         env:
           SHARD: ${{ matrix.shard }}

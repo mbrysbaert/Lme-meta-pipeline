@@ -59,6 +59,25 @@ def get(url):
                 continue
             raise
     raise RuntimeError("still rate-limited after 6 tries")
+
+
+def rar_to_zip(raw):
+    """Repack a .rar as .zip, so that the zip reader can be used."""
+    import io, subprocess, tempfile, zipfile
+    if not shutil.which("bsdtar"):
+        subprocess.run("sudo apt-get update -qq; sudo apt-get install -y -qq libarchive-tools", shell=True, check=True)
+    with tempfile.TemporaryDirectory() as td:
+        open(os.path.join(td, "a.rar"), "wb").write(raw)
+        os.mkdir(os.path.join(td, "x"))
+        subprocess.run(["bsdtar", "-xf", os.path.join(td, "a.rar"), "-C", os.path.join(td, "x")], check=True)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for d, _, fs in os.walk(os.path.join(td, "x")):
+                for f in fs:
+                    z.write(os.path.join(d, f), os.path.relpath(os.path.join(d, f), os.path.join(td, "x")))
+        return buf.getvalue()
+
+
 base = sys.argv[1] if len(sys.argv) > 1 else "studies"
 only = None   # --only <file>: just the study folders listed there (dry run)
 if "--only" in sys.argv:
@@ -87,6 +106,8 @@ for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursi
             raw = get(url)
             if raw.lstrip()[:14].lower() == b"<!doctype html" and not name.lower().endswith((".html", ".htm")):
                 raise RuntimeError("got a web page (sign-in?) instead of the file")
+            if raw[:4] == b"Rar!":
+                raw = rar_to_zip(raw)
             with open(target, "wb") as fh:
                 fh.write(raw)
             fetched[url] = target

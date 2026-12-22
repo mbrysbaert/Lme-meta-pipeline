@@ -13,6 +13,8 @@ def direct(guid, tok, path):
     from inventory_data import http
     amp = f"&view_only={tok}" if tok else ""
     parts = [p for p in path.split("/") if p]
+    if not parts:   # "osf:<guid>:/" = everything in the project's storage as one zip
+        return f"https://files.osf.io/v1/resources/{guid}/providers/osfstorage/?zip=" + amp
     url = f"https://api.osf.io/v2/nodes/{guid}/files/osfstorage/?page[size]=100{amp}"
     for i, name in enumerate(parts):
         hit, seen = None, []

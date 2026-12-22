@@ -86,6 +86,15 @@ read_study_data <- function(path, reader = list()) {
         Filter(is.data.frame, mget(nm, envir = e))[[1]]
       as.data.frame(obj)
     },
+    mat = {
+      ## Matlab file with one vector per trial variable: reader$vars names them (R.matlab turns _ into .);
+      ## shorter vectors are filled with NA, single values repeated
+      m <- R.matlab::readMat(path)
+      v <- lapply(unlist(reader$vars), function(n) as.vector(m[[n]]))
+      len <- max(lengths(v))
+      as.data.frame(stats::setNames(lapply(v, function(x) if (length(x) == 1L) rep(x, len) else c(x, rep(NA, len - length(x)))),
+                                    unlist(reader$vars)))
+    },
     zip = {
       ## every member matching reader$member (a regular expression), stacked
       tmp <- tempfile(); dir.create(tmp)

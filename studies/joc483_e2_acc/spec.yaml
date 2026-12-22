@@ -8,7 +8,7 @@ paper:
 experiment: '2'
 data:
   file: data/exp2.zip
-  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/*2*.zip"
+  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 2*"
   reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[A-Za-z][^/]*[.]csv$'}
   derive:
     - {name: corr, expr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"}
@@ -36,4 +36,4 @@ reported:
   statistic: "see paper"
   p: null
   n: 188
-notes: "Paper (Fig. 4): RT congruent 803, incongruent 942 ms action goal; movement congruent / incongruent 777 / 830 (action congruent), 961 / 922 (action incongruent). Omitted responses (about 1%) left out, as in the paper. No item column: the stimuli are card or line combinations drawn at random."
+notes: "Paper: RT congruent 803, incongruent 942 ms action goal; movement congruent / incongruent 777 / 830 (action congruent), 961 / 922 (action incongruent). Omitted responses (about 1%) left out, as in the paper. No item column: the stimuli are card or line combinations drawn at random."

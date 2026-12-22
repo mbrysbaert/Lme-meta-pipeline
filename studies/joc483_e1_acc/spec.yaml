@@ -8,7 +8,7 @@ paper:
 experiment: '1'
 data:
   file: data/exp1.zip
-  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/*1*.zip"
+  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 1*"
   reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[A-Za-z][^/]*[.]csv$'}
   derive:
     - {name: corr, expr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"}
