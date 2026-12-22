@@ -1,0 +1,589 @@
+==== raw text
+#Remove everything in our workspace so we can start with a clean slate----
+options(warn=1)
+set.seed(12)
+
+#load libraries
+library('emmeans')
+library('stats')
+library('base')
+library('plyr')
+library('dplyr')
+library('ggplot2')
+library('DescTools')
+library('reshape2')
+library('tidyr')
+library('moments')
+library('effectsize')
+library('lsr')
+if(any(grepl("package:rstatix", search()))) detach("package:rstatix") else message("rstatix not loaded")
+
+#Set path----
+rm(list = ls()) 
+
+#Set working directory
+setwd("/Users/mac/Documents/Experiments/CUESL23/Analysis/E1/Data")
+
+#Load all files----
+temp <- list.files(pattern='*.csv')
+
+list2env(
+  lapply(setNames(temp, make.names(gsub(".csv$", "", temp))),
+         read.csv,header=T, sep=",", dec="."), envir = .GlobalEnv)
+
+rm(temp)
+globalVariables <- ls(envir=.GlobalEnv)
+merged_data<-data.frame()
+
+#Merge----
+for (i in 1:length(globalVariables)){
+  temp <- get(globalVariables[i])
+  temp$respRT = as.numeric(temp$respRT)
+  temp$id = as.character(temp$id)
+  merged_data <-bind_rows(merged_data, temp)
+}
+
+RawData <- merged_data %>%
+  select(-any_of(c("soundCheckResp.keys", "soundCheckLoop.thisRepN" , "soundCheckLoop.thisTrialN", "OS",
+                   "soundCheckLoop.thisN", "soundCheckLoop.thisIndex", "soundCheckLoop.ran", "session", 
+                   "researcher", "date","expName","psychopyVersion","frameRate","experimentVersion",
+                   "scale", "soundCheckResp.rt", "xResolution", "yResolution", "trials.thisTrialN","trials.thisRepN",
+                   "trials.ran","trials.thisIndex","browser", "globalClockTime", "realFrameDur", "status"))) %>%
+  filter(group == "no_cue")
+
+
+names(RawData)[names(RawData) == 'trials.thisN'] <- 'trialIndex'
+names(RawData)[names(RawData) == 'Response.corr'] <- 'RespAC'
+names(RawData)[names(RawData) == 'respRT'] <- 'RespRT'
+names(RawData)[names(RawData) == 'Response.keys'] <- 'response'
+names(RawData)[names(RawData) == 'id'] <- 'subject'
+
+Separator=','
+
+RawData[, which( colnames(RawData)=="RespRT" )] = as.numeric(as.character(RawData[, which( colnames(RawData)=="RespRT" )]))
+RawData[, which( colnames(RawData)=="RespAC" )] = as.numeric(as.character(RawData[, which( colnames(RawData)=="RespAC" )]))
+RawData[, which( colnames(RawData)=="trialIndex" )] = as.numeric(as.character(RawData[, which( colnames(RawData)=="trialIndex" )]))
+
+RawData<-RawData[RawData$Session!="practice",]
+
+merged_data<-merged_data[merged_data$Session!="practice",]
+table(merged_data$id, merged_data$Response.keys)
+table(RawData$subject, RawData$highProbLoc)
+
+#Overall accuracy
+MeanAcc<-aggregate(RespAC ~ subject, RawData, mean);MeanAcc
+mean(MeanAcc$RespAC)
+sd(MeanAcc$RespAC)
+outlier <- mean(MeanAcc$RespAC)-3*sd(MeanAcc$RespAC);outlier
+
+#Accuracy - learning
+learningAcc <- RawData[RawData$phase=="learning",]
+learningMeanAcc<-aggregate(RespAC ~ subject, learningAcc, mean); learningMeanAcc
+mean(learningMeanAcc$RespAC)
+sd(learningMeanAcc$RespAC)
+outlierLearningAcc <- mean(learningMeanAcc$RespAC)-3*sd(learningMeanAcc$RespAC);outlierLearningAcc
+
+#Accuracy - test
+testAcc <- RawData[RawData$phase=="test",]
+testMeanAcc<-aggregate(RespAC ~ subject, testAcc, mean); testMeanAcc
+mean(testMeanAcc$RespAC)
+sd(testMeanAcc$RespAC)
+outlierTestAcc <- mean(testMeanAcc$RespAC)-3*sd(testMeanAcc$RespAC);outlierTestAcc
+
+
+####################################################################################
+#Basic filtering
+cleanRawData<-RawData %>% 
+  mutate(RespRT = ifelse(RespRT == "NaN", 0, RespRT))
+cleanRawData<-cleanRawData[cleanRawData$RespRT!=0,]
+
+#error trials learning
+RawDataLearning <- RawData[RawData$phase=="learning",] 
+RawDataLearning <- RawDataLearning %>% 
+  mutate(RespRT = ifelse(RespRT == "NaN", 0, RespRT))
+LearnDataWithoutErrors <- RawDataLearning[RawDataLearning$RespRT!=0,]
+
+#error trials test
+RawDataTest <- RawData[RawData$phase=="test",] 
+RawDataTest <- RawDataTest %>% 
+  mutate(RespRT = ifelse(RespRT == "NaN", 0, RespRT))
+TestDataWithoutErrors <- RawDataTest[RawDataTest$RespRT!=0,]
+
+###Learning RTs
+learningClean <- cleanRawData[cleanRawData$phase=="learning",]
+meanRTsLearning<-aggregate(RespRT ~ subject, learningClean, mean);meanRTsLearning
+mean(meanRTsLearning$RespRT)
+sd(meanRTsLearning$RespRT)
+outlierLearningRTs <- mean(meanRTsLearning$RespRT)+3*sd(meanRTsLearning$RespRT);outlierLearningRTs
+
+###Test RTs
+testClean <- cleanRawData[cleanRawData$phase=="test",]
+meanRTsTest<-aggregate(RespRT ~ subject, testClean, mean);meanRTsTest
+mean(meanRTsTest$RespRT)
+sd(meanRTsTest$RespRT)
+outlierTestRTs <- mean(meanRTsTest$RespRT)+3*sd(meanRTsTest$RespRT);outlierTestRTs
+
+
+####Accuracy analysis####
+####LEARNING ACCURACY####
+learningAcc <- RawData[RawData$phase=="learning",]
+learningAccAgg = aggregate(RespAC ~ singletonCondition*subject, data = learningAcc, mean)
+anovaLearningAcc = aov(RespAC ~ singletonCondition+Error(subject/(singletonCondition)), data = learningAccAgg)
+summary(anovaLearningAcc)
+EtaSq(anovaLearningAcc, type = 1, anova = T)
+
+aggregate (RespAC ~ singletonCondition, learningAccAgg, mean)
+
+#planned comparisons
+contrastsLearningAcc <- learningAccAgg %>% pivot_wider(names_from = singletonCondition, values_from = RespAC)
+
+contrastLearningAcc_1 <- t.test(contrastsLearningAcc$absent, contrastsLearningAcc$inhighProbLoc, paired = TRUE); contrastLearningAcc_1
+contrastLearningAcc_2 <- t.test(contrastsLearningAcc$absent, contrastsLearningAcc$inLowProbLoc, paired = TRUE); contrastLearningAcc_2
+contrastLearningAcc_3 <- t.test(contrastsLearningAcc$inhighProbLoc, contrastsLearningAcc$inLowProbLoc, paired = TRUE); contrastLearningAcc_3
+
+cohensD(contrastsLearningAcc$absent, contrastsLearningAcc$inhighProbLoc, method="paired")
+cohensD(contrastsLearningAcc$absent, contrastsLearningAcc$inLowProbLoc, method="paired")
+cohensD(contrastsLearningAcc$inLowProbLoc, contrastsLearningAcc$inhighProbLoc, method="paired")
+
+aggregate (RespAC ~ singletonCondition, learningAccAgg, mean)
+
+###########################################################################################################
+#Test
+testAcc = RawData[RawData$phase=="test",]
+testAccAgg = aggregate(RespAC ~ singletonCondition*subject, data = testAcc, mean)
+anovaTestAcc = aov(RespAC ~ singletonCondition+Error(subject/(singletonCondition)), data = testAccAgg)
+summary(anovaTestAcc)
+EtaSq(anovaTestAcc, type = 1, anova = T)
+
+aggregate (RespAC ~ singletonCondition, testAccAgg, mean)
+
+testAccAggBlocked = aggregate(RespAC ~ singletonCondition*block*subject, data = testAcc, mean)
+aggregate (RespAC ~ singletonCondition*block, testAccAggBlocked, mean)
+
+testAcc = RawData[RawData$phase=="test",]
+testAccAgg = aggregate(RespAC ~ singletonCondition*block*subject, data = testAcc, mean)
+anovaTestAcc = aov(RespAC ~ singletonCondition*block+Error(subject/(singletonCondition*block)), data = testAccAgg)
+summary(anovaTestAcc)
+EtaSq(anovaTestAcc, type = 1, anova = T)
+
+aggregate (RespAC ~ singletonCondition*block, testAccAgg, mean)
+
+#planned comparisons (3-levels)
+contrastsExtAcc <- testAccAgg %>% pivot_wider(names_from = singletonCondition, values_from = RespAC)
+
+contrastExtAcc_1 <- t.test(contrastsExtAcc$absent, contrastsExtAcc$inhighProbLoc, paired = TRUE); contrastExtAcc_1
+contrastExtAcc_2 <- t.test(contrastsExtAcc$absent, contrastsExtAcc$inLowProbLoc, paired = TRUE); contrastExtAcc_2
+contrastExtAcc_3 <- t.test(contrastsExtAcc$inhighProbLoc, contrastsExtAcc$inLowProbLoc, paired = TRUE); contrastExtAcc_3
+
+#Test Accuracy Anova Block 5
+testAcc = RawData[RawData$phase=="test",]
+testAccB5 = testAcc[testAcc$block=="5",]
+testAccAggB5 = aggregate(RespAC ~ singletonCondition*subject, data = testAccB5, mean)
+anovaTestAccB5 = aov(RespAC ~ singletonCondition+Error(subject/(singletonCondition)), data = testAccAggB5)
+summary(anovaTestAccB5)
+EtaSq(anovaTestAccB5, type = 1, anova = T)
+
+#planned comparisons (3-levels)
+contrastsExtAccB5 <- testAccAggB5 %>% pivot_wider(names_from = singletonCondition, values_from = RespAC)
+
+contrastsExtAccB5_1 <- t.test(contrastsExtAccB5$absent, contrastsExtAccB5$inhighProbLoc, paired = TRUE); contrastsExtAccB5_1
+contrastsExtAccB5_2 <- t.test(contrastsExtAccB5$absent, contrastsExtAccB5$inLowProbLoc, paired = TRUE); contrastsExtAccB5_2
+contrastsExtAccB5_3 <- t.test(contrastsExtAccB5$inhighProbLoc, contrastsExtAccB5$inLowProbLoc, paired = TRUE); contrastsExtAccB5_3
+
+aggregate (RespAC ~ singletonCondition, testAccAggB5, mean)
+
+###############################################################################################
+###############################################################################################
+
+#neutralCue 36 pilot subjects
+
+#LEARNING PHASE - RT ANALYSIS
+#Basic filtering
+cleanRawData<-RawData %>% mutate(RespRT = ifelse(RespRT == "NaN", 0, RespRT))
+cleanRawData<-cleanRawData[cleanRawData$RespRT!=0,]
+
+cleanLearn <- cleanRawData[cleanRawData$phase=="learning",]
+table(is.na(cleanLearn$educ))
+cleanLearn <- subset(cleanLearn, !is.na(RespRT)) 
+# cleanLearn <- na.omit(cleanLearn)
+
+cleanLearn <- cleanLearn %>%
+  dplyr::group_by(subject) %>%
+  dplyr::mutate(trial_number = row_number())
+
+######################################
+###RT outliers
+######################################
+###Function for zscores####
+zscore = function(x){(x-mean(x))/sd(x)}
+
+####Compute zscores for each subject at each level of task####
+outliers = ddply(.data = cleanLearn, 
+                 .variables = .(subject, singletonCondition)
+                 , .fun = function(x){
+                   to_return = data.frame(
+                     trial_number = x$trial_number
+                     ,zscore = zscore(x$RespRT)
+                   )
+                   return(to_return)
+                 }
+)
+
+#Get rid of redundant columns to avoid duplicates after merge
+outliers = subset(outliers, select = -c(singletonCondition))
+
+####Merge zscores with data####
+data = merge(cleanLearn, outliers, by = c('subject', 'trial_number'))
+
+#Remove outliers
+RTData = data[data$zscore < 2.5,]
+# RTData = RTData[RTData$zscore > -2.5,]
+RTData = RTData[RTData$RespRT > 200,]
+RTData$RTlog=log(RTData$RespRT)
+
+learningData = RTData
+table(learningData$subject)
+
+#RTs 
+learningAgg = aggregate(RespRT ~ singletonCondition*subject, data = learningData, mean)
+aggregate(RespRT ~ singletonCondition, data = learningAgg, mean)
+anovaLearning = aov(RespRT ~ singletonCondition+Error(subject/(singletonCondition)), data = learningAgg)
+summary(anovaLearning)
+EtaSq(anovaLearning, type = 1, anova = T)
+
+#### Learning - planned comparisons
+contrastsLearning <- learningAgg %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastLearning_1 <- t.test(contrastsLearning$inhighProbLoc, contrastsLearning$absent, paired = TRUE); contrastLearning_1
+contrastLearning_2 <- t.test(contrastsLearning$inLowProbLoc, contrastsLearning$absent, paired = TRUE); contrastLearning_2
+contrastLearning_3 <- t.test(contrastsLearning$inLowProbLoc, contrastsLearning$inhighProbLoc, paired = TRUE); contrastLearning_3
+
+cohensD(contrastsLearning$inhighProbLoc, contrastsLearning$absent, method="paired")
+cohensD(contrastsLearning$inLowProbLoc, contrastsLearning$absent, method="paired")
+cohensD(contrastsLearning$inLowProbLoc, contrastsLearning$inhighProbLoc, method="paired")
+
+cohens_d(contrastsLearning$inLowProbLoc, contrastsLearning$inhighProbLoc, paired = TRUE)
+
+aggregate (RespRT ~ singletonCondition, learningAgg, mean)
+aggregate (RespRT ~ singletonCondition*subject, learningAgg, mean)
+
+
+#Learning RTs with block
+
+######################################
+###RT outliers
+######################################
+###Function for zscores####
+zscore = function(x){(x-mean(x))/sd(x)}
+
+####Compute zscores for each subject at each level of task####
+outliers = ddply(.data = cleanLearn, 
+                 .variables = .(subject, singletonCondition, block)
+                 , .fun = function(x){
+                   to_return = data.frame(
+                     trial_number = x$trial_number
+                     ,zscore = zscore(x$RespRT)
+                   )
+                   return(to_return)
+                 }
+)
+
+#Get rid of redundant columns to avoid duplicates after merge
+outliers = subset(outliers, select = -c(singletonCondition, block))
+
+####Merge zscores with data####
+data = merge(cleanLearn, outliers, by = c('subject', 'trial_number'))
+
+#Remove outliers
+RTData = data[data$zscore < 2.5,]
+# RTData = RTData[RTData$zscore > -2.5,]
+RTData = RTData[RTData$RespRT > 200,]
+RTData$RTlog=log(RTData$RespRT)
+
+learningData = RTData %>% 
+  filter(singletonCondition!="absent")
+
+## For correlations
+learningLPDI <- RTData
+
+learningAgg = aggregate(RespRT ~ singletonCondition*block*subject, data = learningData, mean)
+anovaLearning = aov(RespRT ~ singletonCondition*block+Error(subject/(singletonCondition*block)), data = learningAgg)
+summary(anovaLearning)
+EtaSq(anovaLearning, type = 1, anova = T)
+
+aggregate (RespRT ~ singletonCondition*block, learningAgg, mean) %>% 
+  pivot_wider(names_from = singletonCondition, values_from = RespRT) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+###########################################################################################
+###########################################################################################
+#######Test Phase#######
+#remove RT outliers and errors
+
+cleanTest <- cleanRawData[cleanRawData$phase=="test",]
+cleanTest <- subset(cleanTest, select=-c(cuedLocation, cueOrientation))
+# cleanTest <- na.omit(cleanTest)
+cleanTest <- subset(cleanTest, !is.na(RespRT)) 
+
+cleanTest <- cleanTest %>%
+  dplyr::group_by(subject) %>%
+  dplyr::mutate(trial_number = row_number())
+
+######################################
+###RT outliers
+######################################
+###Function for zscores####
+zscore = function(x){(x-mean(x))/sd(x)}
+
+####Compute zscores for each subject at each level of task####
+outliersTest = ddply(.data = cleanTest, 
+                 .variables = .(subject, singletonCondition)
+                 , .fun = function(x){
+                   to_return = data.frame(
+                     trial_number = x$trial_number
+                     ,zscore = zscore(x$RespRT)
+                   )
+                   return(to_return)
+                 }
+)
+
+#Get rid of redundant columns to avoid duplicates after merge
+outliersTest = subset(outliersTest, select = -c(singletonCondition))
+
+####Merge zscores with data####
+dataTest = merge(cleanTest, outliersTest, by = c('subject', 'trial_number'))
+
+#Remove outliers
+RTDataTest = dataTest[dataTest$zscore < 2.5,]
+# RTDataTest = RTDataTest[RTDataTest$zscore > -2.5,]
+RTDataTest = RTDataTest[RTDataTest$RespRT > 200,]
+RTDataTest$RTlog=log(RTDataTest$RespRT)
+
+testData = RTDataTest
+table(testData$subject)
+
+#RTs 
+testAgg = aggregate(RespRT ~ singletonCondition*subject, data = testData, mean)
+anovaTest = aov(RespRT ~ singletonCondition+Error(subject/(singletonCondition)), data = testAgg)
+summary(anovaTest)
+EtaSq(anovaTest, type = 1, anova = T)
+
+#### test - planned comparisons
+contrastsTest <- testAgg %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastsTest_1 <- t.test(contrastsTest$inhighProbLoc, contrastsTest$absent, paired = TRUE, alternative = 'greater'); contrastsTest_1
+contrastsTest_2 <- t.test(contrastsTest$inLowProbLoc, contrastsTest$absent, paired = TRUE); contrastsTest_2
+contrastsTest_3 <- t.test(contrastsTest$inLowProbLoc, contrastsTest$inhighProbLoc, paired = TRUE); contrastsTest_3
+
+aggregate (RespRT ~ singletonCondition, testAgg, mean)
+aggregate (RespRT ~ singletonCondition, testAgg, sd)
+aggregate (RespRT ~ subject, testAgg, mean)
+
+
+cohensD(contrastsTest$inLowProbLoc, contrastsTest$absent, method="paired")
+
+cohensD(contrastsTest$inLowProbLoc, contrastsTest$inhighProbLoc, method="paired")
+cohens_d(contrastsTest$inLowProbLoc, contrastsTest$inhighProbLoc, paired = TRUE)
+
+#cor(contrastsTest$inhighProbLoc, contrastsTest$inLowProbLoc)
+#cor.test(contrastsTest$inhighProbLoc, contrastsTest$inLowProbLoc)
+
+#RTs block 4
+testDataB1 <- testData[testData$block=="4",]
+testAggB1 = aggregate(RespRT ~ singletonCondition*subject, data = testDataB1, mean)
+anovaTestB1 = aov(RespRT ~ singletonCondition+Error(subject/(singletonCondition)), data = testAggB1)
+summary(anovaTestB1)
+EtaSq(anovaTestB1, type = 1, anova = T)
+
+#### test - planned comparisons
+contrastsTestB1 <- testAggB1 %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastsTestB1_1 <- t.test(contrastsTestB1$inhighProbLoc, contrastsTestB1$absent, paired = TRUE); contrastsTestB1_1
+contrastsTestB1_2 <- t.test(contrastsTestB1$inLowProbLoc, contrastsTestB1$absent, paired = TRUE); contrastsTestB1_2
+contrastsTestB1_3 <- t.test(contrastsTestB1$inLowProbLoc, contrastsTestB1$inhighProbLoc, paired = TRUE); contrastsTestB1_3
+
+aggregate (RespRT ~ singletonCondition, testAggB1, mean)
+aggregate (RespRT ~ subject, testAggB1, mean)
+
+cohensD(contrastsTestB1$inLowProbLoc, contrastsTestB1$inhighProbLoc, method="paired")
+cohens_d(contrastsTestB1$inLowProbLoc, contrastsTestB1$inhighProbLoc, paired = TRUE)
+
+#RTs block 5
+testDataB2 <- testData[testData$block=="5",]
+testAggB2 = aggregate(RespRT ~ singletonCondition*subject, data = testDataB2, mean)
+anovaTestB2 = aov(RespRT ~ singletonCondition+Error(subject/(singletonCondition)), data = testAggB2)
+summary(anovaTestB2)
+EtaSq(anovaTestB2, type = 1, anova = T)
+
+#### test - planned comparisons
+contrastsTestB2 <- testAggB2 %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastsTestB2_1 <- t.test(contrastsTestB2$inhighProbLoc, contrastsTestB2$absent, paired = TRUE); contrastsTestB2_1
+contrastsTestB2_2 <- t.test(contrastsTestB2$inLowProbLoc, contrastsTestB2$absent, paired = TRUE); contrastsTestB2_2
+contrastsTestB2_3 <- t.test(contrastsTestB2$inLowProbLoc, contrastsTestB2$inhighProbLoc, paired = TRUE); contrastsTestB2_3
+
+aggregate (RespRT ~ singletonCondition, testDataB2, mean)
+aggregate (RespRT ~ subject, testDataB2, mean)
+
+cohensD(contrastsTestB2$inLowProbLoc, contrastsTestB2$inhighProbLoc, method="paired")
+cohens_d(contrastsTestB2$inLowProbLoc, contrastsTestB2$inhighProbLoc, paired = TRUE)
+
+
+######################################
+#Test phase with block
+
+######################################
+###RT outliers
+######################################
+###Function for zscores####
+zscore = function(x){(x-mean(x))/sd(x)}
+
+####Compute zscores for each subject at each level of task####
+outliersTest = ddply(.data = cleanTest, 
+                     .variables = .(subject, singletonCondition, block)
+                     , .fun = function(x){
+                       to_return = data.frame(
+                         trial_number = x$trial_number
+                         ,zscore = zscore(x$RespRT)
+                       )
+                       return(to_return)
+                     }
+)
+
+#Get rid of redundant columns to avoid duplicates after merge
+outliersTest = subset(outliersTest, select = -c(singletonCondition, block))
+
+####Merge zscores with data####
+dataTest = merge(cleanTest, outliersTest, by = c('subject', 'trial_number'))
+
+#Remove outliers
+RTDataTest = dataTest[dataTest$zscore < 2.5,]
+# RTDataTest = RTDataTest[RTDataTest$zscore > -2.5,]
+RTDataTest = RTDataTest[RTDataTest$RespRT > 200,]
+RTDataTest$RTlog=log(RTDataTest$RespRT)
+
+testData = RTDataTest  %>% 
+  filter(singletonCondition!="absent")
+testSL <- RTDataTest #for correlations.
+#RTs with block
+testAgg = aggregate(RespRT ~ singletonCondition*block*subject, data = testData, mean)
+anovaTest = aov(RespRT ~ singletonCondition*block+Error(subject/(singletonCondition*block)), data = testAgg)
+summary(anovaTest)
+EtaSq(anovaTest, type = 1, anova = T)
+
+aggregate (RespRT ~ singletonCondition, testAgg, mean)
+aggregate (RespRT ~ singletonCondition*block, testAgg, mean) %>% 
+  pivot_wider(names_from = singletonCondition, values_from = RespRT) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+  
+
+#### Learning - planned comparisons
+contrastsTest <- testAgg %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastsTest_1 <- t.test(contrastsTest$absent, contrastsTest$inhighProbLoc, paired = TRUE); contrastsTest_1
+contrastsTest_2 <- t.test(contrastsTest$absent, contrastsTest$inLowProbLoc, paired = TRUE); contrastsTest_2
+contrastsTest_3 <- t.test(contrastsTest$inhighProbLoc, contrastsTest$inLowProbLoc, paired = TRUE); contrastsTest_3
+
+
+#########################################
+#RTs block 1
+testDataB1 = testData[testData$block==4,]
+testAggB1 = aggregate(RespRT ~ singletonCondition*subject, data = testDataB1, mean)
+anovaTestB1 = aov(RespRT ~ singletonCondition+Error(subject/(singletonCondition)), data = testAggB1)
+summary(anovaTestB1)
+EtaSq(anovaTest, type = 1, anova = T)
+
+#### Learning - planned comparisons
+contrastsTestB1 <- testAggB1 %>% pivot_wider(names_from = singletonCondition, values_from = RespRT)
+
+contrastsTestB1_1 <- t.test(contrastsTestB1$absent, contrastsTestB1$inhighProbLoc, paired = TRUE); contrastsTestB1_1
+contrastsTestB1_2 <- t.test(contrastsTestB1$absent, contrastsTestB1$inLowProbLoc, paired = TRUE); contrastsTestB1_2
+contrastsTestB1_3 <- t.test(contrastsTestB1$inhighProbLoc, contrastsTestB1$inLowProbLoc, paired = TRUE); contrastsTestB1_3
+
+aggregate (RespRT ~ singletonCondition, testDataB1, mean)
+
+
+# #########################################
+# #Correlating LP-DI in training with SL in test: 0.47 correlation 
+# learningLPDI1 <- learningLPDI %>% 
+#   filter(singletonCondition != "inhighProbLoc") %>%
+#   group_by(subject, distPresence) %>%  #block
+#   summarise(meanRT = mean(RespRT, na.rm=TRUE)) %>%
+#   ungroup() %>%
+#   pivot_wider(names_from = distPresence, values_from = meanRT) %>%
+#   mutate(LPDI = present - absent) #%>%
+#   #filter(block == 1)
+# 
+# testSL1 <- testSL %>% 
+#   filter(singletonCondition != "absent") %>%
+#   group_by(subject, singletonCondition) %>%  #block
+#   summarise(meanRT = mean(RespRT, na.rm=TRUE)) %>%
+#   ungroup() %>%
+#   pivot_wider(names_from = singletonCondition, values_from = meanRT) %>% 
+#   mutate(SL = inLowProbLoc - inhighProbLoc) #%>%
+#   #filter(block == 4)
+# 
+# learningLPDI1 %>% 
+#   merge(testSL1, by = c("subject")) -> corrData
+# 
+# require(rstatix)
+# corrData %>% 
+#   rstatix::cor_test(LPDI, SL)
+# 
+# ggplot(corrData, aes(x = LPDI, y = SL)) +
+#   geom_point() +
+#   geom_smooth(method = "lm", se = TRUE, color = "blue")  + 
+#   ggtitle("LPDI (training) vs. SL (test)")
+# 
+# #### Control correlation b/w LPDI and SL: 0.65 correlation
+# #### Probably indicates that HP loses priority at the expense of increasing priority at LP locations. 
+# fulldata <- bind_rows(learningLPDI, testSL)
+# fulldata %>% 
+#   group_by(subject, block, singletonCondition) %>% 
+#   summarise(meanRT = mean(RespRT, na.rm=TRUE)) %>%
+#   ungroup() %>%
+#   pivot_wider(names_from = singletonCondition, values_from = meanRT) %>%
+#   mutate(LPDI = inLowProbLoc - absent, SL = inLowProbLoc - inhighProbLoc) -> fullCorr
+# 
+# fullCorr %>%
+#   rstatix::cor_test(LPDI, SL)
+# 
+# ggplot(fullCorr, aes(x = LPDI, y = SL)) +
+#   geom_point() +
+#   geom_smooth(method = "lm", se = TRUE, color = "blue") + 
+#   ggtitle("LPDI vs. SL")
+
+#### BELOW: absent, LP, HP are all highly correlated: 
+#### Probably reflects practice effects: participants become faster on all trials
+# #Control correlation b/w LP and HP:
+# fulldata <- bind_rows(learningLPDI, testSL)
+# fulldata %>% 
+#   filter(singletonCondition != "absent") %>%
+#   group_by(subject, singletonCondition) %>% 
+#   summarise(meanRT = mean(RespRT, na.rm=TRUE)) %>%
+#   ungroup() %>%
+#   pivot_wider(names_from = singletonCondition, values_from = meanRT) -> LPHPCorr
+# 
+# LPHPCorr %>%
+#   rstatix::cor_test(inhighProbLoc, inLowProbLoc)
+# 
+# ggplot(LPHPCorr, aes(x = inhighProbLoc, y = inLowProbLoc)) +
+#   geom_point() +
+#   geom_smooth(method = "lm", se = FALSE, color = "blue") + 
+#   ggtitle("LP vs. HP")
+# 
+# #Control correlation b/w Absent and HP:
+# fulldata %>% 
+#   filter(singletonCondition != "inhighProbLoc") %>% 
+#   group_by(subject, block, singletonCondition) %>% 
+#   summarise(meanRT = mean(RespRT, na.rm=TRUE)) %>%
+#   ungroup() %>%
+#   pivot_wider(names_from = singletonCondition, values_from = meanRT) -> absHPCorr
+# 
+# absHPCorr %>%
+#   rstatix::cor_test(inLowProbLoc, absent)
+# 
+# ggplot(absHPCorr, aes(x = inLowProbLoc, y = absent)) +
+#   geom_point() +
+#   geom_smooth(method = "lm", se = FALSE, color = "blue") + 
+#   ggtitle("Absent vs. HP")
