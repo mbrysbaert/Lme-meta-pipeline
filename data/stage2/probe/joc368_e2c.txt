@@ -1,0 +1,52 @@
+
+==== file
+-- object dataDCR 
+9280 rows x 20 columns
+  ID                             factor         29 distinct: 1, 2, 3, 4, 5, 6
+  ones                           integer         1 distinct: 1
+  block                          integer        16 distinct: 1, 2, 3, 4, 5, 6
+  pair                           integer        20 distinct: 1, 2, 3, 4, 5, 6
+  cueWord                        character    1493 distinct: Panik, Pfeffer, Initiative, Zahnbürste, Folie, Schlafwandeln
+  option1                        character    1481 distinct: Wache, Sohle, Regierung, Kerl, Tabelle, Kamel
+  option2                        character    1482 distinct: Buchstabe, Bewohner, Verkehr, Seminar, Lack, Pflaume
+  option3                        character    1485 distinct: Schwan, Seminar, Koma, Wache, Kittel, Mensch
+  option4                        character    1483 distinct: Frau, Pass, Zeh, Bewohner, Schwan, Koma
+  recalledWord                   character    1491 distinct: Wache, Bewohner, Regierung, Seminar, Schwan, Koma
+  testorder                      integer        20 distinct: 14, 1, 8, 15, 16, 7
+  setsize                        factor          3 distinct: 6, 2, 4
+  WMload                         factor          4 distinct: 4, 2, 6, 0
+  LTMload                        factor          2 distinct: long, short
+  condition                      integer         5 distinct: 4, 2, 5, 1, 3
+  pairtype                       character       2 distinct: newpair, LTMpair
+  response                       integer         4 distinct: 2, 1, 4, 3
+  respindx                       integer         9 distinct: 1, 0, -6, -1, -2, -9
+  ACC                            integer         2 distinct: 1, 0
+  RT                             numeric      8409 distinct: 7.1681, 10.4771, 1.8192, 5.2587, 1.1405, 2.8589
+First rows:
+  ID ones block pair       cueWord   option1   option2 option3  option4
+1  1    1     1    1         Panik     Wache Buchstabe  Schwan     Frau
+2  1    1     1    2       Pfeffer     Sohle  Bewohner Seminar     Pass
+3  1    1     1    3    Initiative Regierung   Verkehr    Koma      Zeh
+4  1    1     1    4 Zahnb\xfcrste      Kerl   Seminar  Schwan Bewohner
+5  1    1     1    5         Folie   Tabelle      Lack   Wache   Schwan
+6  1    1     1    6 Schlafwandeln Regierung   Pflaume  Kittel     Koma
+  recalledWord testorder setsize WMload LTMload condition pairtype response
+1        Wache        14       6      4    long         4  newpair        2
+2     Bewohner         1       6      4    long         4  newpair        1
+3    Regierung         8       6      4    long         4  newpair        4
+4      Seminar        15       6      4    long         4  LTMpair        4
+5       Schwan        16       6      4    long         4  LTMpair        4
+6         Koma         7       6      4    long         4  newpair        4
+  respindx ACC      RT
+1        1   1  7.1681
+2        1   1 10.4771
+3        1   1  1.8192
+4        1   1  5.2587
+5        1   1  1.1405
+6        1   1  2.8589
+Distinct WMload per condition :
+1 : 1
+2 : 1
+3 : 1
+4 : 1
+5 : 1
