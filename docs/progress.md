@@ -1095,3 +1095,14 @@ New in the pipeline: Mendeley listing, OSF folders and whole projects as zip, wi
 New-chat test (handover 6a): criteria 1, 3, 4 held; 2 failed (up to five dry-run rounds, two allowed).
 fresh_chats stays locked; next check-in in the old chat, same test.
 Question for the author: the lower RT limit of 200 ms (state.yaml).
+
+## 22 Dec, 19:30: lower RT limit, evidence (scripts/adhoc/joc472_low.R; simple model with random intercepts)
+
+joc.472, Language effect on the first decision time, t for RT / t for -1000/RT, by lower limit:
+- Exp 1 (median 23.5 s): 200 ms 1.76 / -3.73; median/10 3.28 / -1.19; median/6 3.89 / 0.48.
+- Exp 2 (median 21.6 s): 200 ms 5.60 / -1.30; median/10 7.55 / 1.37; median/6 8.63 / 4.46.
+Fast clicks are the cause: in Exp 1 all 76 answers below 1 s are foreign-language ones, from 9 people.
+Median/6 removes 5.9% and 5.4% of the trials that pass the present limits.
+At the fast end, joc.439 mixed loses 21161 of 76882 correct trials (28%) outside 200-3000 ms, with an RT
+deadline below 1 s, so nearly all are < 200 ms: a learned sequence lets people prepare the response.
+joc.471 Exp 3 (valid response cues) loses 14%. No rule changed yet.
