@@ -11,7 +11,7 @@ data:
   url: "osf:mr85k:/"
   reader: {type: zip, member_type: mat, member: '(^|/)SearchOnly_[^/]*[.]mat$', vars: [subjNum, condition, searchRT, searchacc, color.w, targloc]}
   derive:
-    - {name: Cue, expr: "c('positive', 'negative', 'neutral')[condition]"}
+    - {name: Cue, expr: "c('neutral', 'positive', 'negative')[condition + 1]"}
     - {name: acc, expr: "as.numeric(searchacc == 1)"}
     - {name: rtms, expr: "searchRT * 1000"}
   filter: "color.w == 0"
@@ -33,4 +33,4 @@ reported:
   statistic: "F(2, 32) = 120.226, p < .001"
   p: null
   n: 33
-notes: "Paper: positive 1317, negative 1586, neutral 1846 ms. Codes 1 / 2 / 3 of condition identified by the cell means. The memory-precision results (mixture model) are not trial-level tests of a mean and are left out."
+notes: "Paper: positive 1317, negative 1586, neutral 1846 ms. Codes 1 / 2 / 0 of condition identified by the cell means. The memory-precision results (mixture model) are not trial-level tests of a mean and are left out."
