@@ -279,7 +279,11 @@ focal_rows <- function(es, focal_terms, analysis) {
 }
 
 ## ---- main -------------------------------------------------------------------
-run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
+## mode = "check": only says whether the cached result is valid ("skipped") or not ("stale").
+## mode = "dry":   reads, prepares, filters, excludes and codes the data, fits no mixed model, writes
+##                 nothing; returns a list for scripts/dryrun.R (22 Dec). Neither touches the cache key.
+run_experiment <- function(study_dir, force = FALSE, quiet = TRUE, mode = c("run", "check", "dry")) {
+  mode <- match.arg(mode)
   root <- .repo_root()
   spec_file <- file.path(study_dir, "spec.yaml")
   spec <- yaml::read_yaml(spec_file)
@@ -314,13 +318,15 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
   }
   cache_key <- digest::digest(key_parts, algo = "sha256")
   info_file <- file.path(study_dir, "run_info.json")
-  if (!force && file.exists(info_file)) {
+  if (!force && mode != "dry" && file.exists(info_file)) {
     old <- jsonlite::read_json(info_file)
     if (identical(old$cache_key, cache_key) && isTRUE(old$status == "ok")) {
       if (!quiet) message(spec$id, ": unchanged, skipped")
       return(invisible("skipped"))
     }
   }
+
+  if (mode == "check") return(invisible("stale"))
 
   info <- list(id = spec$id, cache_key = cache_key, runner = RUNNER_VERSION,
                lme_eff_sizes = "Version 2.0", date = format(Sys.time(), "%Y-%m-%d %H:%M"),
@@ -345,8 +351,9 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     if (!is.null(spec$data$prepare)) {
       set_stage("prepare script")
       pe <- new.env(parent = globalenv()); pe$raw <- raw
-      pe$aux <- lapply(as.list(aux_files), function(f) {
-        r <- spec$data$aux[[match(f, aux_files)]]$reader %||% list(); read_study_data(f, r) })
+      ## by position: several aux tables may come from the same zip with different readers
+      pe$aux <- stats::setNames(lapply(seq_along(aux_files), function(k)
+        read_study_data(aux_files[[k]], spec$data$aux[[k]]$reader %||% list())), names(aux_files))
       sys.source(file.path(study_dir, spec$data$prepare), envir = pe)
       raw <- as.data.frame(pe$data)
       .diag$rows_prepared <- nrow(raw)
@@ -420,6 +427,8 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
     out <- list(); flags <- list()
     if (length(unique(stats::na.omit(d$dv))) < 2)
       stop("the dependent variable has a single value after filtering: check the filter and the dv coding")
+    if (mode == "dry") return(list(status = "ok", spec = spec, data = d, factors = fn, log = ex$log, diag = .diag,
+                                   within_participants = wp, within_items = wi, focal = focal))
     set_stage("gaussian fit")
     ## Gaussian analysis: always
     g <- fit_with_fallback(d, "dv", fixed_rhs, p_terms, i_terms, has_item, focal,
@@ -489,6 +498,7 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE) {
   }), error = function(e) list(error = paste0(conditionMessage(e), " [stage: ", .stage, "; in: ",
                                                  paste(.where, collapse = " < "), "]")))
 
+  if (mode == "dry") return(list(status = "error", spec = spec, error = res$error, diag = .diag))
   if (is.null(res$error)) { info$status <- "ok"; info <- c(info, res) } else {
     info$error <- res$error; info$diagnostics <- .diag }
   jsonlite::write_json(info, info_file, auto_unbox = TRUE, pretty = TRUE, null = "null")

@@ -29,7 +29,12 @@ status <- vapply(dirs, function(s) {
 dir.create("results", showWarnings = FALSE)
 tabs <- lapply(dirs, function(s) {
   f <- file.path(s, "results.csv")
-  if (file.exists(f)) utils::read.csv(f, stringsAsFactors = FALSE) else NULL
+  if (!file.exists(f)) return(NULL)
+  x <- utils::read.csv(f, stringsAsFactors = FALSE)
+  ## sample: "standard" (our rules) or "authors" (a second analysis of the same data on the authors'
+  ## participants). Pool only ONE of the two per experiment.
+  x$sample <- yaml::read_yaml(file.path(s, "spec.yaml"))$sample %||% "standard"
+  x
 })
 tabs <- Filter(Negate(is.null), tabs)
 if (length(tabs)) {

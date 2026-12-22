@@ -63,9 +63,14 @@ def get(url):
             raise
     raise RuntimeError("still rate-limited after 6 tries")
 base = sys.argv[1] if len(sys.argv) > 1 else "studies"
+only = None   # --only <file>: just the study folders listed there (dry run)
+if "--only" in sys.argv:
+    only = {os.path.normpath(l.strip()) for l in open(sys.argv[sys.argv.index("--only") + 1]) if l.strip()}
 failed = 0
 for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursive=True)):
     folder = os.path.dirname(spec_file)
+    if only is not None and os.path.normpath(folder) not in only:
+        continue
     spec = _safe_load(open(spec_file, encoding="utf-8"))
     data = spec.get("data") or {}
     pairs = [(f.get("url"), f.get("file")) for f in data.get("files") or []] or [(data.get("url"), data.get("file"))]

@@ -2,7 +2,10 @@ name: Analyse experiments
 
 # Downloads missing data files (scripts/fetch_data.py), runs every experiment
 # (R/run_all.R; unchanged experiments are skipped) and commits the results.
-# The fitted models (fit_*.rds) are kept as a workflow artifact.
+# The fitted models (fit_*.rds) are kept as workflow artifacts.
+# Since 22 Dec: 'prepare' downloads the data and lists the experiments without a valid result; they
+# are divided over up to 4 parallel jobs ('analyse'), each pushing its results per experiment;
+# 'tables' rebuilds the tables at the end.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +20,7 @@ on:
     branches: [main]
     paths:
       - "studies/**/spec.yaml"
+      - "studies/**/prepare.R"
 
 permissions:
   contents: write
@@ -27,9 +31,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  analyse:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 180
+    outputs:
+      shards: ${{ steps.stale.outputs.shards }}
+      any: ${{ steps.stale.outputs.any }}
     env:
       FOLDER: ${{ inputs.folder || 'studies' }}
     steps:
@@ -57,20 +64,47 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("lme4","yaml","jsonlite","digest"))'
+      - id: stale
+        name: List the experiments to run
+        run: Rscript scripts/stale.R "$FOLDER" "${{ inputs.force && 'TRUE' || 'FALSE' }}" 4 >> "$GITHUB_OUTPUT"
+
+  analyse:
+    needs: prepare
+    if: needs.prepare.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Restore downloaded data
+        uses: actions/cache/restore@v4
+        with:
+          path: studies/*/data
+          key: data-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
       - name: Install R packages
         run: |
           Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven"))'
       - name: Run analyses (one experiment at a time, results pushed after each)
+        env:
+          SHARD: ${{ matrix.shard }}
+          FORCE: ${{ inputs.force && 'TRUE' || 'FALSE' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FORCE="${{ inputs.force && 'TRUE' || 'FALSE' }}"
-          for spec in $(find "$FOLDER" -name spec.yaml | sort); do
-            dir=$(dirname "$spec")
-            # an experiment that hit the 100-minute cap is skipped by later runs until its TIMEOUT
-            # marker is removed (or the run is forced), so one heavy design cannot block the queue
-            if [ -f "$dir/TIMEOUT" ] && [ "$FORCE" != "TRUE" ]; then echo "$dir: skipped (TIMEOUT marker)"; continue; fi
+          for dir in $SHARD; do
             rc=0
+            # an experiment that hits the 100-minute cap gets a TIMEOUT marker; later runs skip it until
+            # the marker is removed (or the run is forced), so one heavy design cannot block the queue
             timeout 100m Rscript -e "source('R/run_experiment.R'); run_experiment('$dir', force = $FORCE, quiet = FALSE)" || rc=$?
             if [ "$rc" = 124 ]; then
               echo "$dir: stopped at the 100-minute cap"
@@ -79,31 +113,47 @@ jobs:
             git add "$dir" 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -q -m "Analysis: $dir"
-              # this run's results win a conflict on its own study folder
-              # retried: another push can move main between pull and push ("cannot lock ref");
-            # a failed push never stops the run (the next run commits the results)
-            pushed=0
-            for k in 1 2 3 4 5; do
-              if git pull -q --rebase -X theirs && git push -q; then pushed=1; break; fi
-              git rebase --abort 2>/dev/null || true
-              sleep $((k*5))
-            done
-            [ "$pushed" = 1 ] || echo "push failed for $dir (results stay in the next run)"
+              # retried: the other jobs push to main too; a failed push never stops the run
+              pushed=0
+              for k in 1 2 3 4 5 6; do
+                if git pull -q --rebase -X theirs && git push -q; then pushed=1; break; fi
+                git rebase --abort 2>/dev/null || true
+                sleep $((k*3 + RANDOM % 5))
+              done
+              [ "$pushed" = 1 ] || echo "push failed for $dir (goes out with the next push of this job)"
             fi
           done
-          Rscript R/run_all.R "$FOLDER" --tables-only   # rebuilds the tables from the cached results, fits nothing
-          Rscript R/collect_varcomp.R   # variance components of every analysis -> results/varcomp.csv
       - name: Keep fitted models
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fitted-models
-          path: "${{ env.FOLDER }}/**/fit_*.rds"
+          name: fitted-models-${{ strategy.job-index }}
+          path: "studies/**/fit_*.rds"
           if-no-files-found: ignore
+
+  tables:
+    needs: [prepare, analyse]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FOLDER: ${{ inputs.folder || 'studies' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("lme4","yaml","jsonlite","digest"))'
+      - name: Rebuild the tables (fits nothing)
+        run: |
+          Rscript R/run_all.R "$FOLDER" --tables-only
+          Rscript R/collect_varcomp.R
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$FOLDER" results
-          git commit -m "Analyses ($FOLDER)" || echo "nothing to commit"
-          git pull --rebase
-          git push
+          git add results
+          git commit -q -m "Analyses ($FOLDER)" || exit 0
+          for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((k*4)); done

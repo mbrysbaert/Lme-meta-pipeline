@@ -1,0 +1,49 @@
+# Auditory statistical learning (syllable duplets) with a concurrent motor task during one of two
+# streams: whispering (one group) or clapping (other group) vs listening only; afterwards 36 2AFC
+# recognition trials (target duplet vs foil).
+id: joc351_e1_authors
+# second analysis of the same data: only the participants the authors kept (see joc351_e1). Pool only one.
+sample: authors
+variant_of: joc351_e1
+paper:
+  doi: 10.5334/joc.351
+  journal: Journal of Cognition
+  title: "Specificity of Motor Contributions to Auditory Statistical Learning"
+experiment: '1'
+data:
+  file: data/Data.zip
+  url: https://osf.io/download/kn6u4/
+  reader: {type: zip, member: '2AFC/data_exp_[^/]*[.]csv$', member_type: csv, sep: ';'}
+  aux:
+    - {name: plv, file: data/Data.zip, url: https://osf.io/download/kn6u4/, reader: {type: zip, member: 'Synchronisation/[^/]*[.]xlsx$', member_type: xlsx}}
+    - {name: hear_clap, file: data/Data.zip, url: https://osf.io/download/kn6u4/, reader: {type: zip, member: 'Clapping group/Hearing [Tt]est/[^/]*[.]xlsx$', member_type: xlsx}}
+    - {name: hear_whisper, file: data/Data.zip, url: https://osf.io/download/kn6u4/, reader: {type: zip, member: 'Whispering group/Hearing [Tt]est/[^/]*[.]xlsx$', member_type: xlsx}}
+  prepare: prepare.R
+  derive:
+    - {name: SetN, expr: "ifelse(Audio1 %in% c('BEDA.wav', 'GODI.wav', 'KULA.wav', 'BEGO.wav', 'KUDA.wav', 'LADI.wav'), 2, 1)"}
+    - {name: Order, expr: "sub('order ', '', `randomiser-kn42`)"}
+    - {name: Condition, expr: "ifelse((Order %in% c('1', '4') & SetN == 2) | (Order %in% c('2', '3') & SetN == 1), 'listen', 'motor')"}
+    - {name: Group, expr: "ifelse(grepl('23475', .source), 'clap', 'whisper')"}
+    - {name: Target, expr: "sub('[.](wav|mp3)$', '', ifelse(ANSWER %in% c('word 1', 'sequence 1'), Audio1, Audio2))"}
+  filter: "`Zone Type` == 'response_button_text' & `Screen Name` == 'Screen 5' & Correct %in% c(0, 1)"
+columns:
+  participant: Participant Private ID
+  item: Target
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: Condition, levels: ['motor', 'listen']}
+  - {name: Group, column: Group, levels: ['clap', 'whisper']}
+covariates: []
+focal:
+  - {term: 'Condition', type: main, predicted: "a concurrent motor task impairs statistical learning", family: motor interference in statistical learning}
+  - {term: 'Condition:Group', type: interaction, predicted: "whispering impairs learning of speech more than clapping"}
+exclusions: {standard: true}
+authors_exclusions: "APPLIED here (prepare.R): headphone screening at least 5 of 6 correct and an analysed recording of the motor task"
+reported:
+  model: "glmer binomial (Set + Condition x Group, participant intercept)"
+  statistic: "Condition Z = 3.93, chi2(1) = 15.45, p < .001; Group x Condition Z = -2.91, chi2(1) = 8.48, p = .003"
+  p: null
+  n: 68
+notes: "Same as joc351_e1 but on the authors' sample (author, 22 Dec: test both and note the discrepancy). Not decided yet which of the two enters the meta-analysis. Quality comparison of kept and dropped participants: results/adhoc/joc351_quality/."
