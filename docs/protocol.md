@@ -102,7 +102,7 @@ Every experiment is prepared by the same rules, so that differences between effe
 
 **Exclusions**
 
-- One standard rule for all experiments. When accuracy is the outcome, no participants are excluded. When response time is the outcome, participants at or below chance + 10 points accuracy (60% for two-choice tasks) are excluded, computed over all trials of the task; error trials and response times below the lower limit or above the upper limit are removed trial by trial. The upper limit is 3000 ms or 2.5 times the task's median correct RT, whichever is larger (settled 14 December 2026); the lower limit is 200 ms or one sixth of the median correct RT, whichever is larger (settled 22 December 2026), so that both are fixed for fast tasks and become relative at a median of 1200 ms. Where the correct response can be known before the stimulus (a valid response cue, a learned sequence), the fixed lower limit is 100 ms instead of 200 ms; and the accuracy of the retained participants is recorded as a flag for the meta-analysis (rule settled 13 December 2026).
+- One standard rule for all experiments. When accuracy is the outcome, no participants are excluded. When response time is the outcome, participants at or below chance + 10 points accuracy (60% for two-choice tasks) are excluded, computed over all trials of the task; error trials and response times below the lower limit or above the upper limit are removed trial by trial. The upper limit is 3000 ms or 2.5 times the task's median correct RT, whichever is larger (settled 14 December 2026); the lower limit is 200 ms or one sixth of the median correct RT, whichever is larger (settled 22 December 2026), so that both are fixed for fast tasks and become relative at a median of 1200 ms. Where the correct response can be known before the stimulus (a valid response cue, a learned sequence), the fixed lower limit is 100 ms instead of 200 ms. The accuracy of the retained participants is recorded as a flag for the meta-analysis (rule settled 13 December 2026).
 - The authors' own exclusions are recorded in the extraction but not applied. Where the shared data already lack the participants or trials the authors excluded, the data are analysed as shared, and this is noted.
 
 **Dependent-variable routes**
@@ -195,11 +195,21 @@ These choices were settled on 13 December 2026.
 - **Focal effects:** all hypothesised effects of each experiment; the meta-analysis is multilevel.
 - **Data available on request:** authors are not contacted; these papers are counted under `E4-nodata`.
 - **Interactions:** included as focal effects; they are the main interest of the project.
-- **First round:** all 2025 papers in the four journals. The protocol is preregistered on OSF before screening starts, and every change made during the round is entered in the deviations log.
+- **First round:** all 2025 papers in the four journals. The planned preregistration before screening was not carried out; a registration will be submitted when Journal of Cognition is complete, before any other journal is screened. Every change is entered in the deviations log.
 
 **Deviations log**
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 22 Dec 2026 | The authors' participant sample is analysed as a second, separately labelled analysis (`sample: authors`) where many participants were dropped and the selection can be rebuilt; threshold: more than 20% dropped; first case joc.351 Exp 1 (73 of 186). All participants are the primary sample, the authors' sample a sensitivity analysis | the key interaction depends on the selection; dropping poor online data is reasonable, selecting until significance is not, so both are reported |
-| 22 Dec 2026 | Dry run (coding without fitting) before the results are used; no change to the analysis itself | data and coding errors are found within the check-in |
+| 13 Dec 2026 | Draft choices settled: all hypothesised focal effects, interactions included; authors not contacted; one standard exclusion rule instead of the authors' own rules | Differences between effect sizes should reflect the data, not analysis choices; interactions are the main interest |
+| 13 Dec 2026 | Exclusion rule: no participant cut-off for accuracy; chance + 10 points for RT (first version: 70% accuracy for all). RT limits 200–3000 ms. Accuracy kept as a flag | [Reason not recorded; please add] |
+| 14 Dec 2026 | Upper RT limit relative for slow tasks: 3000 ms or 2.5 × the median, whichever is larger. RT analyses rerun | 3000 ms is too strict for tasks with long RTs |
+| 14 Dec 2026 | Journal of Cognition analysed in full, 2018–2026, instead of 2025 only | It serves as the reference journal |
+| 14 Dec 2026 | Data behind a request form counted separately (E5-request-form). Authors' code that allocates conditions may be reused. Zenodo deposit at the end | Request forms are not automated; some conditions can only be rebuilt with the authors' code; the analysis itself stays the same for all |
+| 16 Dec 2026 | Stopping rule for the other journals: work back from 2026 and stop when the CI widths of the key estimates level off. The final sampling rule is still open | Find out how many papers stable estimates need |
+| 17 Dec 2026 | RT analysed twice: raw RT and −1000/RT, both always reported. RT analyses rerun | Transformation changes effect sizes and can remove interactions |
+| 17 Dec 2026 | No preregistration was filed; a registration will be submitted before other journals are screened | Correct the record of what was planned |
+| 18 Dec 2026 | Random slopes only where identifiable. joc.284 starts without by-item slopes | joc.307: one trial per participant and position made the slope variance explode; joc.284: maximal model exceeded 100 minutes |
+| 22 Dec 2026 | Authors' sample as a sensitivity analysis when more than 20% were dropped; everybody is the primary sample | In joc.351 the key interaction depends on the selection (73 of 186 participants kept) |
+| 22 Dec 2026 | Dry run of coding before results are used | Finds data and coding errors early; the analysis does not change |
+| 22 Dec 2026 | Lower RT limit: 200 ms or median / 6, whichever is larger; 100 ms where the response can be known before the stimulus. 14 analyses rerun | Mirrors the upper limit. Decided after seeing results: in joc.472 (decisions of about 20 s) fast clicks made RT and −1000/RT disagree; in joc.471 Exp 3 and joc.439 mixed, 200 ms removed 14% and 28% of the correct trials |

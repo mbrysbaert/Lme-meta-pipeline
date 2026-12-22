@@ -102,8 +102,10 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   log: add a row for every protocol change. Do it WITHOUT
   reading the doc or its guides (about 40,000 tokens): one Claude_Docs `update` on
   node b81cbe3f-d97e, engine prose, container project 04f06a48-..., op `insert`, side
-  after, target block mnz8w57b8c3.12548 (header row), source as `blocks`: one
-  `row` with three `cell`s (date | decision | reason), each a paragraph with a text. It will be submitted on OSF after
+  after, target block mnz8w57b8c3.12548 (header row), `payload {ops: [{op: insert, side: after,
+  target: {kind: blocks, ids: [<that block>]}, source: {as: blocks, from: {kind: inline, content: [row]}}}]}`
+  (worked 22 Dec), row = three `cell`s (date | decision | reason), each a paragraph with a text. Add the
+  same row to the deviations log in protocol.md. It will be submitted on OSF after
   JoC is complete. It states the roles (author policies, Claude per-paper
   decisions, GitHub Actions analyses) and that verification is by open data,
   not by human recoding.

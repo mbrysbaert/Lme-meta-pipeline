@@ -1112,3 +1112,10 @@ joc.471 Exp 3 (valid response cues) loses 14%. No rule changed yet.
 Lower limit = max(200 ms, median / 6), mirror of the upper limit; 100 ms instead of 200 where the response
 can be known before the stimulus (joc.471 Exp 3, joc.439 mixed). Rerun: the 12 analyses with a median above
 1200 ms and these two; the other analyses are unaffected (exclusions$rt_rule only forces the rerun).
+
+Reruns under the new lower limit (22 Dec, 14 analyses): nothing changes for 157, 17, 271, 359, 380 and hardly
+for 273, 335. joc.472: Language on decision time Exp 1 .087 -> .0003 (paper .005), Exp 2 < .001 -> < .001; -1000/RT
+no longer points the other way (Exp 1 .68, Exp 2 4e-5, same direction as RT); its Exp 1 interaction becomes
+.015 (was .74). joc.471 Exp 3: same conclusions. joc.439 mixed: 55721 -> 66933 trials, Context r .41 -> .58, and
+Context x Instructions .39 -> .024 (-1000/RT .75 -> .003): a changed conclusion; compare with the paper.
+Author's Word copy of the protocol (13 Dec, 09:32) returned with all changes tracked; protocol.md log completed.
