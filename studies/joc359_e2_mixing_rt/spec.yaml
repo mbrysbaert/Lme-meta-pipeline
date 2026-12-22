@@ -32,7 +32,7 @@ focal:
   - {term: 'Trial', type: main, predicted: "mixing costs (worse on repeat trials of the mixed block than in single-language blocks)", family: language mixing cost}
   - {term: 'Language', type: main, predicted: "reversed language dominance: worse in L1 Dutch than in L2 English", family: reversed language dominance}
   - {term: 'Language:Trial', type: interaction, predicted: "asymmetrical mixing costs: larger for L1 than L2 (positive = larger cost in L1)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '22 Dec 2026'}
 authors_exclusions: "RT < 400 or > 4000 ms, or beyond 2.5 SD of the participant's mean"
 reported:
   model: "lmer on RT (Language x TrialType)"

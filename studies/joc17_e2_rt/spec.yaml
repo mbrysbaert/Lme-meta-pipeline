@@ -26,7 +26,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Condition:Group', type: interaction, predicted: faster strategy execution after prior-task success, in older adults only, family: prior-task success effect, variant: population}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0, rt_rule: '22 Dec 2026'}
 authors_exclusions: latency outliers flagged by the authors (outliers column)
 reported:
   model: ANOVA on participant means

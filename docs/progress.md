@@ -1106,3 +1106,9 @@ Median/6 removes 5.9% and 5.4% of the trials that pass the present limits.
 At the fast end, joc.439 mixed loses 21161 of 76882 correct trials (28%) outside 200-3000 ms, with an RT
 deadline below 1 s, so nearly all are < 200 ms: a learned sequence lets people prepare the response.
 joc.471 Exp 3 (valid response cues) loses 14%. No rule changed yet.
+
+## 22 Dec, 19:25: lower RT limit settled (author)
+
+Lower limit = max(200 ms, median / 6), mirror of the upper limit; 100 ms instead of 200 where the response
+can be known before the stimulus (joc.471 Exp 3, joc.439 mixed). Rerun: the 12 analyses with a median above
+1200 ms and these two; the other analyses are unaffected (exclusions$rt_rule only forces the rerun).

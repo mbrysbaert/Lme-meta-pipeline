@@ -23,7 +23,7 @@ factors:
 covariates: []
 focal:
   - {term: Music, type: main, predicted: "slower correct responses with background music, most with lyrics", family: irrelevant sound / background music effect, variant: material}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, rt_rule: '22 Dec 2026'}
 authors_exclusions: "outlier detection per task (see paper); none of ours beyond the standard rule"
 reported:
   model: Bayesian rmANOVA (3 levels)

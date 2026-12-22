@@ -154,7 +154,7 @@ covariates: []
 focal:
   - {term: Context, type: main, predicted: faster and more accurate responses in deterministic than in random blocks}
   - {term: 'Context:Instructions', type: interaction, predicted: larger deterministic-block benefit when the sequence is revealed}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.1667}
+exclusions: {standard: true, rt_min: 100, rt_max: 3000, chance: 0.1667, rt_rule: '22 Dec 2026'}
 authors_exclusions: "the authors' rules (exclude-data.R) - participants 1-5 (RTs rounded), too slow (>30% deadline misses) or too many errors (>50%) in any block pair after the first, incomplete data, lab-log exclusions"
 reported:
   model: hierarchical drift-diffusion model (Bayesian)

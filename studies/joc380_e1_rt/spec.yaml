@@ -26,7 +26,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Cue', type: main, predicted: "fastest after positive, then negative cues", family: Attentional template}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '22 Dec 2026'}
 authors_exclusions: "1 participant for low accuracy; RT < 300 ms"
 reported:
   model: "repeated-measures ANOVA"

@@ -76,7 +76,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   variant labels ('disguised' where the effect is a known effect in new
   clothing). Continuous focal predictors -> E9-not-categorical.
 - Exclusions: RT outcomes drop participants with accuracy <= chance + .10,
-  remove errors, RT < 200 ms and > max(3000, 2.5 x median correct RT);
+  remove errors, RT < max(200, median / 6) and > max(3000, 2.5 x median correct RT)
+  (author, 22 Dec); `rt_min: 100` only where the response is known before the stimulus
+  (valid response cue, learned sequence: joc.471 Exp 3, joc.439 mixed);
   accuracy: no cutoff. Authors' extra exclusions are not applied (noted in
   `authors_exclusions`); deviations are flagged, not adjusted.
 - Random effects: start maximal, then the fallback sequence (correlated ->
