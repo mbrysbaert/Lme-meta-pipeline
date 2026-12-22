@@ -1,8 +1,8 @@
 """osf:<guid>[?view_only=token]:<path> -> download address (used by scripts/probe_batch.sh and
-fetch_data.py). A path to a folder gives the address of the whole folder as one zip.
+fetch_data.py). Names may hold * (first match). A path to a folder gives the address of the whole folder as one zip.
 Goes down the folders of the path only; the full project listing (minutes for large projects) is
 the fallback, for files that sit in a component of the project."""
-import json, os, sys
+import fnmatch, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -15,7 +15,8 @@ def direct(guid, tok, path):
         hit = None
         while url and hit is None:
             page = json.loads(http(url))
-            hit = next((x for x in page["data"] if x["attributes"]["name"] == name), None)
+            hit = next((x for x in page["data"] if x["attributes"]["name"] == name
+                        or ("*" in name and fnmatch.fnmatch(x["attributes"]["name"], name))), None)
             url = page["links"].get("next")
         if hit is None:
             return None

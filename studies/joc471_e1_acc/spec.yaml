@@ -11,9 +11,9 @@ data:
   url: https://data.mendeley.com/public-files/datasets/kxnmcn76zv/files/2297eb4f-1583-4fd0-b98a-84f1f120df54/file_downloaded
   reader: {type: zip, member_type: txt, header: false, encoding: latin1, member: '(^|/)frequency1p[0-9]+[.]txt$', col_names: [pp, block, trial, freq, cong, side, colour, cresp, code, rt, resp]}
   derive:
-    acc: "as.numeric(trimws(cresp) == trimws(resp))"
-    Frequency: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"
-    Congruency: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"
+    - {name: acc, expr: "as.numeric(trimws(cresp) == trimws(resp))"}
+    - {name: Frequency, expr: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"}
+    - {name: Congruency, expr: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"}
   filter: "block > 1"
 columns:
   participant: .source

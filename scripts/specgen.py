@@ -14,6 +14,7 @@ from the repository root:
           authors_ex="RT > 2.5 SD", rt_unit=None, prepare=None)  # rt_unit="s"; prepare = text of prepare.R
     extra=["sample: authors", "variant_of: joc999_e1_rt"]        # second analysis on the authors' sample
 
+Derived columns in the data lines: "derive:", "  - {name: acc, expr: \\"R expression\\"}".
 The data lines may hold reader / aux / prepare / derive / filter as in handover.md section 4.
 For accuracy, reverse the levels where the predicted-higher level is the slower one."""
 import os

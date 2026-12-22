@@ -11,10 +11,10 @@ data:
   url: "osf:78z3d:/Exp4/Data"
   reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[^/._][^/]*[.]csv$'}
   derive:
-    TrialType: "ifelse(grepl('_invalid$', validity), 'invalid', ifelse(grepl('_valid$', validity), 'valid', NA))"
-    CueFormat: "ifelse(grepl('word', cue_file), 'word', ifelse(grepl('schema', cue_file), 'schema', ifelse(grepl('image|scene', cue_file), 'scene', NA)))"
-    acc: "as.numeric(!is.na(`Resp.keys`) & `Resp.keys` == 'space')"
-    rtms: "as.numeric(`Resp.rt`) * 1000"
+    - {name: TrialType, expr: "ifelse(grepl('_invalid$', validity), 'invalid', ifelse(grepl('_valid$', validity), 'valid', NA))"}
+    - {name: CueFormat, expr: "ifelse(grepl('word', cue_file), 'word', ifelse(grepl('schema', cue_file), 'schema', ifelse(grepl('image|scene', cue_file), 'scene', NA)))"}
+    - {name: acc, expr: "as.numeric(!is.na(`Resp.keys`) & `Resp.keys` == 'space')"}
+    - {name: rtms, expr: "as.numeric(`Resp.rt`) * 1000"}
   filter: "!is.na(TrialType) & !is.na(CueFormat)"
 columns:
   participant: participant

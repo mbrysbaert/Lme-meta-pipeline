@@ -10,8 +10,8 @@ data:
   file: data/clean.csv
   url: https://osf.io/download/m735u/
   derive:
-    Condition: "trimws(Binding)"
-    Position: "as.character(ProbeItem)"
+    - {name: Condition, expr: "trimws(Binding)"}
+    - {name: Position, expr: "as.character(ProbeItem)"}
 columns:
   participant: Participant
   item: ProbeImage

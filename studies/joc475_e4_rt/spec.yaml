@@ -10,7 +10,7 @@ data:
   file: data/Exp_4.csv
   url: https://osf.io/download/685d2bb7ce1d789d13d1ae2b/?view_only=c94d9d6d718d4883b30f991c8a2cd1f0
   derive:
-    acc: "as.numeric(data_score == 1)"
+    - {name: acc, expr: "as.numeric(data_score == 1)"}
   filter: "data_block == 'exp' & name %in% c('digits', 'texts', 'revtexts')"
 columns:
   participant: sessionId

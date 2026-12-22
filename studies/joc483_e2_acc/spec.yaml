@@ -8,11 +8,11 @@ paper:
 experiment: '2'
 data:
   file: data/exp2.zip
-  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 2 - Raw Data.zip"
+  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 2*.zip"
   reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[A-Za-z][^/]*[.]csv$'}
   derive:
-    corr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"
-    rtn: "suppressWarnings(as.numeric(rt))"
+    - {name: corr, expr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"}
+    - {name: rtn, expr: "suppressWarnings(as.numeric(rt))"}
   filter: "expPhase == 'test' & trialInfo == 'followerResponse' & !is.na(corr)"
 columns:
   participant: subject_id

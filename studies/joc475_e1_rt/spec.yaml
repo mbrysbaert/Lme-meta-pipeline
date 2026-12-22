@@ -10,7 +10,7 @@ data:
   file: data/Exp_1.csv
   url: https://osf.io/download/tb65d/?view_only=c94d9d6d718d4883b30f991c8a2cd1f0
   derive:
-    acc: "as.numeric(data_score == 1)"
+    - {name: acc, expr: "as.numeric(data_score == 1)"}
   filter: "data_block == 'exp' & name %in% c('cong', 'neu', 'incong')"
 columns:
   participant: sessionId

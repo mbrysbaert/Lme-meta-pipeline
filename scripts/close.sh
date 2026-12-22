@@ -11,7 +11,9 @@ while [ $# -gt 0 ]; do case "$1" in --checkin) CHECKIN=1 ;; --model) shift; MODE
 python3 - "$CHECKIN" <<'EOF'
 import glob, re, sys, time, yaml
 for f in glob.glob("studies/*/spec.yaml"):
-    yaml.safe_load(open(f, encoding="utf-8"))
+    d = (yaml.safe_load(open(f, encoding="utf-8")).get("data") or {}).get("derive")
+    if d is not None and not (isinstance(d, list) and all(isinstance(x, dict) and {"name", "expr"} <= set(x) for x in d)):
+        sys.exit(f"{f}: derive must be a list of {{name: x, expr: \"R code\"}}")
 p = "docs/state.yaml"; t = open(p, encoding="utf-8").read()
 if sys.argv[1] == "1":
     t = re.sub(r'(?m)^last_checkin: "[^"]*"', 'last_checkin: "%s"' % time.strftime("%Y-%m-%d %H:%M", time.gmtime()), t)

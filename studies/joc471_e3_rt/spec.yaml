@@ -11,9 +11,9 @@ data:
   url: https://data.mendeley.com/public-files/datasets/kxnmcn76zv/files/d68e23ae-cf24-4434-8780-3c0dc1f7592e/file_downloaded
   reader: {type: zip, member_type: txt, header: false, encoding: latin1, member: '(^|/)frequency3p[0-9]+[.]txt$', col_names: [pp, block, trial, freq, cong, cue, cuetype, side, colour, cresp, code, rtcue, resp, rt]}
   derive:
-    acc: "as.numeric(trimws(cresp) == trimws(resp))"
-    Frequency: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"
-    Congruency: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"
+    - {name: acc, expr: "as.numeric(trimws(cresp) == trimws(resp))"}
+    - {name: Frequency, expr: "ifelse(trimws(freq) == 'of', 'frequent', 'infrequent')"}
+    - {name: Congruency, expr: "ifelse(trimws(cong) == 'ko', 'congruent', ifelse(trimws(cong) == 'in', 'incongruent', NA))"}
   filter: "block > 2 & cue == 'MITCUE'"
 columns:
   participant: .source

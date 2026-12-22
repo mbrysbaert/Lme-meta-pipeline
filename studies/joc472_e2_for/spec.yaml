@@ -10,11 +10,11 @@ data:
   file: data/data_exp2.csv
   url: https://osf.io/download/atshd/
   derive:
-    Language: "substr(Block_Name, 1, 2)"
-    Dilemma: "ifelse(Trial_Id %% 2 == 1, 'incongruent', 'congruent')"
-    util: "as.numeric(`moral decision initial` == 'utilitarian')"
-    reversal: "as.numeric(`moral decision initial` != `moral decision final`)"
-    dt: "`initial rt`"
+    - {name: Language, expr: "substr(Block_Name, 1, 2)"}
+    - {name: Dilemma, expr: "ifelse(Trial_Id %% 2 == 1, 'incongruent', 'congruent')"}
+    - {name: util, expr: "as.numeric(`moral decision initial` == 'utilitarian')"}
+    - {name: reversal, expr: "as.numeric(`moral decision initial` != `moral decision final`)"}
+    - {name: dt, expr: "`initial rt`"}
   filter: "Task_Nr == 4 & !is.na(Trial_Id)"
 columns:
   participant: exp_subject_id
