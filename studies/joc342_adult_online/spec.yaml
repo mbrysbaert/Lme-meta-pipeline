@@ -1,0 +1,30 @@
+# One-shot word learning with a prediction error boost: novel words learned for objects that
+# were strongly predicted by the sentence context (and then disconfirmed) or not predicted;
+# delayed retention test (3-alternative picture choice). Sample: adults online (replication).
+id: joc342_adult_online
+paper:
+  doi: 10.5334/joc.342
+  journal: Journal of Cognition
+  title: "Do Children (and Adults) Benefit From a Prediction Error Boost in One-Shot Word Learning?"
+experiment: '3'
+data:
+  file: data/it_adult_retention_rep.txt
+  url: https://osf.io/download/ka3gz/
+columns:
+  participant: subject_id
+  item: target_word_ret
+  dv: retention_accuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Prediction, column: object_type, levels: [nonpred, pred]}
+covariates: []
+focal:
+  - {term: Prediction, type: main, predicted: "better retention of words learned after a disconfirmed strong prediction (prediction error boost)", family: prediction error boost}
+exclusions: {standard: true}
+reported:
+  model: glmer (P contrast +-0.5), Bayesian follow-ups
+  statistic: "little evidence for a prediction error boost (children) and no replication in adults (see paper)"
+  p: null
+  n: null
+notes: "Compiled retention file of the authors (critical trials). Chance level 1/3."

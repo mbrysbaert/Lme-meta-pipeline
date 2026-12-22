@@ -934,3 +934,9 @@ usage; each check-in schedules the next 480 minutes later.
   effect): match.
 - joc.329: Mapping p = 5e-12 / 2e-13, Mapping x Type .030 / .021 (homograph
   cost larger), Mapping x Group .52 / .69 (no group difference): match.
+
+- joc.342 (2024): 3 specs (children, adults lab, adults online; retention
+  accuracy, Prediction pred vs nonpred; authors' compiled retention files).
+- Next 2024: joc.382 (E2.csv trial-level visual search, 76k rows), 388
+  (LAB_tbpm1.xlsx trial-level clock checks), 351 (Gorilla 2AFC zip), 364
+  (check data files beyond code.zip), 359, 335, 325, 393, 344, 380.
