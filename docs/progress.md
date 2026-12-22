@@ -1073,7 +1073,7 @@ him. Criteria, lock and fallback: handover.md, section 6a.
 
 ## 22 Dec, 18:06 check-in: batch 325, 380, 471, 472, 474, 475, 478, 481, 483, 484
 
-Coded 7 papers (37 specs, incl. 2 sensitivity analyses); excluded 474, 478, 484 (table above). None failed.
+Coded 7 papers (38 specs, incl. 2 sensitivity analyses); excluded 474, 478, 484 (table above). None failed.
 - joc.325 (Exp 1-4, RT): validity and validity x cue format as in the paper in all four (Exp 4 interaction
   .11, paper .28). The folder of Exp 1 holds 147 complete files, the paper reports 119 participants: reason
   unknown. Authors' samples rebuilt for Exp 1 (118 left, paper 100) and Exp 3 (102, paper 101): same conclusions.
