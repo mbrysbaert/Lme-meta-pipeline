@@ -1,0 +1,171 @@
+==== zip listing
+Archive:  probe_tmp/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     1315  2024-01-25 11:15   R/01_2AFC_data.R
+     3515  2024-01-29 12:29   R/02_2AFC_analysis.R
+---------                     -------
+     4830                     2 files
+
+==== raw text: R/01_2AFC_data.R
+#2AFC data - Preprocessing
+
+# 0/ Libraries 
+library("tidyverse")
+library("readxl")
+
+
+##------------------------------------------------------------------------
+# 1/ Data
+data <- read_xlsx("Data/Exp3_2AFC.xlsx") %>%
+  select("Participant Private ID", "AGE", "NATLANG", "SECLANG", "GENDER", 
+         "MUSIC_1", "MUSIC_2", "NEURO_1", "NEURO_2", "NEURODEV_1", "NEURODEV_2", "AUTISM_1",
+         "AUTISM_2", "HearingTest", starts_with("2AFC"), "wearing_headphone") %>%
+  rename_with(~ gsub("^2AFC", "AFC", .), starts_with("2AFC"))
+
+
+# 2/ Hearing test
+data_fil <- data%>%
+  filter(HearingTest >= 5)
+
+saveRDS(data_fil, file = "Data/Dataframes/Exp3_data.rds")
+
+# 3/ Demographics 
+mean_age <- mean(data_fil$AGE)
+
+gender <- table(data_fil$GENDER)
+
+neuro <- table(data_fil$NEURO_1)
+
+neuro_type <- table(data_fil$NEURO_2)
+
+neurodev <- table(data_fil$NEURODEV_1)
+
+neurodev_type <- table(data_fil$NEURODEV_2)
+
+autism <- table(data_fil$AUTISM_1)
+
+autism_type <- table(data_fil$AUTISM_2)
+
+
+##------------------------------------------------------------------------
+
+# 4/ Data prep
+df <- data_fil %>%
+  select("Participant Private ID", starts_with("AFC"), "NEURODEV_1", "AUTISM_1")
+
+saveRDS(df, file = "Data/Dataframes/Exp3_plot.rds")
+write.csv(df, "Data/Exp3.csv", row.names=FALSE)
+
+==== raw text: R/02_2AFC_analysis.R
+# 2AFC data - Analysis 
+
+# 0/ Libraries 
+library("tidyverse")
+library('lsr')
+library("BayesFactor")
+
+##------------------------------------------------------------------------
+# 1/ Analysis
+
+data_fil <- readRDS("Data/Dataframes/Exp3_data.rds")
+
+data_autism <- data_fil %>%
+  filter(AUTISM_1 == "Yes (please specify below)")
+
+data_noaut <- data_fil %>%
+  filter(AUTISM_1 == "No")
+
+##------------------------------------------------------------------------
+# 1.1/ Neurotypical vs autistic participants - Independent sample t-test
+
+# Assumptions 
+# Shapiro-Wilk normality test
+with(data_fil, shapiro.test(AFC_Lang[AUTISM_1 == "No"])) #p-value = 0.0687
+with(data_fil, shapiro.test(AFC_Lang[AUTISM_1 == "Yes (please specify below)"]))
+# p-value = 0.4166
+
+# homogeneity in variance
+res.ftest <- var.test(AFC_Lang ~ AUTISM_1, data = data_fil)
+res.ftest #p-value = 0.01987
+
+
+# Syllables 
+test_syllable <- t.test(AFC_Lang ~ AUTISM_1, data = data_fil, var.equal = TRUE)
+test_syllable
+
+# Tones
+test_tone <- t.test(AFC_Tone ~ AUTISM_1, data = data_fil, var.equal = TRUE)
+test_tone
+
+##------------------------------------------------------------------------
+# 1.2/ Learning in both tasks
+
+# One sample t-test - Syllables 
+t.test(data_fil$AFC_Lang, mu = 0.5, alternative = "greater")
+se_syl <- sd(data_fil$AFC_Lang) / sqrt(nrow(data_fil))
+
+cohensD(data_fil$AFC_Lang, mu = 0.5) 
+
+# One sample t-test - Tones 
+t.test(data_fil$AFC_Tone, mu = 0.5, alternative = "greater")
+se_tone <- sd(data_fil$AFC_Tone) / sqrt(nrow(data_fil))
+
+cohensD(data_fil$AFC_Tone, mu = 0.5) 
+
+# paired t-test: two sided
+t.test(data_fil$AFC_Lang, data_fil$AFC_Tone, paired = TRUE)
+se_diff <- sd(data_fil$AFC_Lang - data_fil$AFC_Tone) / sqrt(nrow(data_fil))
+cohensD(data_fil$AFC_Lang, data_fil$AFC_Tone) 
+
+##------------------------------------------------------------------------
+# 1.3/ Correlation 
+
+cor <- cor.test(data_fil$AFC_Lang, data_fil$AFC_Tone, 
+                method = "pearson")
+cor
+
+# correlation for subgroup of participants with autism 
+cor_aut <- cor.test(data_autism$AFC_Lang, data_autism$AFC_Tone,
+                    method = "pearson")
+cor_aut
+
+cor_noaut <- cor.test(data_noaut$AFC_Lang, data_noaut$AFC_Tone,
+                      method = "pearson")
+cor_noaut
+
+# Bayesian analysis
+correlationBF(data_fil$AFC_Lang, data_fil$AFC_Tone)
+
+# Exploratory 
+# select those participants who score very similar on the language task and the tone task
+data_sim1 <- data_fil[abs(data_fil$AFC_Tone - data_fil$AFC_Lang) <= sd(data_fil$AFC_Lang), ]
+data_sim2 <- data_fil[abs(data_fil$AFC_Tone - data_fil$AFC_Lang) <= 2*sd(data_fil$AFC_Lang), ]
+
+cor_sim1 <- cor.test(data_sim1$AFC_Lang, data_sim1$AFC_Tone,
+                     method = "pearson")
+cor_sim1
+
+
+cor_sim2 <- cor.test(data_sim2$AFC_Lang, data_sim2$AFC_Tone,
+                     method = "pearson")
+cor_sim2
+
+# Calculate the cutoff score for the top 25%
+cutoff_score <- quantile(data_fil$AFC_Lang, 1 - 0.25)
+# Filter the dataframe to keep only the top 25%
+data_75 <- data_fil[data_fil$AFC_Lang >= cutoff_score, ]
+mean(data_75$AFC_Lang)
+mean(data_75$AFC_Tone)
+cor_75 <- cor.test(data_75$AFC_Lang, data_75$AFC_Tone,
+                   method = "pearson")
+cor_75
+
+##------------------------------------------------------------------------
+# 1.4/ demographics
+
+n_participants <- length(unique(data_fil$`Participant Private ID`))
+
+mean(data_fil$AGE)
+min(data_fil$AGE)
+max(data_fil$AGE)
