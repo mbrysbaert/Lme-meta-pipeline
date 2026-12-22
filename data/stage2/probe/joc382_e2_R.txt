@@ -1,0 +1,778 @@
+==== raw text
+rm(list = ls()) #Clear work-space
+
+######################################
+### Load libraries
+######################################
+if("package:MASS" %in% search()) detach("package:MASS", unload=TRUE) 
+
+library(tidyverse)
+library(rstatix)
+library(afex)
+library(BayesFactor)
+
+library(papaja)
+library(ggplot2)
+library(ggprism)
+library(ggpubr)
+# library(grid)
+# library(ggsignif)
+
+######################################
+### Set up the analysis
+######################################
+
+source("/Users/mac/Documents/Experiments/morey_within_subject_error_bars.R")
+label_at <- function(n) function(x) ifelse(x %% n == 0, x, "") #for plotting
+
+options(warn=1)
+options(stringsAsFactors = FALSE)
+options(digits=3)
+options(scipen = 999)
+set.seed(12)  
+options(contrasts = c("contr.helmert", "contr.poly"))
+afex_options(es_aov = "pes", type = 2)
+options(tibble.print_max = 48)
+options(BFpretestIterations =500000)
+options(BFprogress =TRUE)
+
+#Set path to the folder where you have the .csv dataset----
+setwd("/Users/mac/Documents/Experiments/CUESL23/Analysis/")
+
+######################################
+### Set up the data
+######################################
+
+#Load the mastersheet that contains each trial in every condition for every subject from every group
+RawData <-  read.csv("E2.csv", header=T, sep=",", dec=".")
+
+RawData <- RawData %>% 
+  filter(Session == "main") %>%
+  mutate(group = factor(group, levels = c("cue", "no_cue")),
+         distPresence = factor(distPresence, levels = c("present", "absent")),
+         singletonCondition = factor(singletonCondition, levels = c("inLowProbLoc", "inhighProbLoc", "absent"))) %>%
+  mutate(subject = as.character(subject),
+         respAC = as.numeric(RespAC), respRT = as.numeric(RespRT),
+         block = as.factor(block)) %>%
+  mutate(priming = case_when(
+    distPresence == "absent" ~ "absent",
+    lag(distPresence) == "absent" ~ "absent-1",
+    
+    singletonLoc == lag(singletonLoc) 
+    & lag(distPresence) == "present" 
+    & distPresence == "present" ~ "repeat",
+    
+    singletonLoc != lag(singletonLoc) 
+    & lag(distPresence) == "present" 
+    & distPresence == "present" ~ "diff",
+    TRUE ~ "NA"
+  ))
+
+######################################
+### Removing outliers
+######################################
+
+#### Accuracy of the AC outliers
+RawData %>% 
+  filter(subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd")) %>% #AC outliers
+  group_by(subject, phase) %>%
+  summarise(meanAC = mean(respAC)) %>%
+  group_by(subject) %>%
+  summarise(meanAC = mean(meanAC)*100) 
+
+#### Accuracy of the group (after replacing)
+RawData %>% 
+  filter(group == "no_cue", !subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd")) %>% #AC outliers
+  group_by(cb, subject, phase) %>%
+  summarise(meanAC = mean(respAC)) %>%
+  group_by(subject) %>%
+  summarise(meanAC = mean(meanAC)) %>%
+  ungroup() %>%
+  summarise(mean(meanAC)*100)
+
+#### Remove Accuracy outliers
+RawData <- RawData %>% 
+  filter(!subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd"))
+  
+######################################
+### Sanity checks
+######################################
+# RawData %>% count(singletonCondition, priming)
+# 
+# RawData %>% count(group, subject) %>% View()
+# RawData %>% distinct(group, cb, subject) %>% count(group, cb)
+# 
+# RawData %>% filter(!subject %in% newsubjects) %>% 
+#   distinct(group, cb, subject) %>% count(group, cb)
+# RawData %>% filter(!subject %in% chanceSubj) %>% 
+#   distinct(group, cb, subject) %>% count(group, cb)
+# 
+# colnames(RawData)
+# RawData %>% distinct(green, subject) %>% count(green)
+# RawData %>% count(is.na(green), subject) 
+
+######################################
+### Outlier removal procedure
+######################################
+
+#### Check overall means BEFORE outlier removal
+# RawData %>%
+#   group_by(group, subject, phase) %>%
+#   # filter(subject %in% chanceSubj) %>%
+#   summarise(meanRT = mean(respRT, na.rm = TRUE), meanAC = mean(respAC)) %>% View()
+# 
+# RawData %>% 
+#   group_by(group, phase, subject) %>%
+#   summarise(meanRT = mean(respRT, na.rm = TRUE), meanAC = mean(respAC)) %>%
+#   group_by(group, phase) %>%
+#   summarise(mean(meanRT), sd(meanRT), mean(meanAC), sd(meanAC))
+
+# RawData %>% filter(!subject %in% newsubjects) -> RawData
+# RawData %>% filter(!subject %in% chanceSubj) -> RawData
+
+##### Show outlier subjects who had accuracy lower than 3 SDs
+(RawData %>%
+  group_by(group, subject) %>% #phase
+  summarise(meanAC = mean(respAC)) %>%
+  mutate(lowerlimit = mean(meanAC)-3*sd(meanAC),
+         upperlimit = mean(meanAC)+3*sd(meanAC)) %>% #View())
+  filter(meanAC<lowerlimit) -> outlier)
+
+# RawData %>% filter(!subject %in% outlier$subject) -> RawData
+
+# ##### Show outlier subjects who had RTs beyond 3 SDs
+(RawData %>%
+  group_by(group, subject) %>% #phase
+  summarise(meanRT = mean(respRT, na.rm = TRUE)) %>%
+  mutate(lowerlimit = mean(meanRT)-3*sd(meanRT),
+         upperlimit = mean(meanRT)+3*sd(meanRT)) %>% #View())
+  filter(meanRT<lowerlimit | meanRT>upperlimit) -> outlier)
+
+# RawData %>% filter(!subject %in% outlier$subject) -> RawData
+
+##### Remove outlier RT trials in every subject. 
+#Keep only correct trials (remove errors and no response trials)
+RawData %>% filter(respAC == 1) -> correctData
+
+#Identifying the upper and lower limits.
+correctData %>% 
+  group_by(group, subject, phase, singletonCondition) %>% #group_by is CHANGEABLE
+  summarise(meanRT = mean(respRT), sdRT = sd(respRT)) %>%
+  mutate(upperlimit = meanRT + 2.5*sdRT, lowerlimit = 200) %>%
+  ungroup() -> correctData_limits
+
+#Removing trials with RTs exceeding the limits.
+merge(correctData,correctData_limits) %>%
+  filter(respRT>lowerlimit & respRT<upperlimit) -> cleanedData
+ 
+##### Check stats AFTER outlier removal
+cleanedData %>% group_by(subject) %>% 
+  summarise(meanRT = mean(respRT)) %>%
+  # group_by(phase) %>% 
+  summarise(mean(meanRT))
+
+######################################
+### % data removed
+######################################
+
+##### % of Error trials
+RawData %>%
+  filter(respAC == 0) %>% 
+  count(group, phase) %>% #error count
+  mutate(100*n/(67200/2)) #count(RawData)
+
+##### % of RT outliers.
+correctData %>%
+  count(group, phase) -> correctCounts
+
+cleanedData %>%
+  count(group) -> cleanedNs
+
+cleanedData %>%
+  count(group, phase) %>%
+  merge(correctCounts, by = c("group", "phase")) %>%
+  mutate(outliers = n.y-n.x, totalCleaned = 59036, overall = 100*outliers/totalCleaned) %>% #count(cleanedData)
+  merge(cleanedNs) %>%
+  mutate(byGroup = 100*outliers/n)
+
+######################################
+### Preparing the data
+######################################
+meanData <- cleanedData %>%
+  group_by(group, cb, subject, phase, singletonCondition) %>%
+  summarise(meanRT = mean(respRT)) %>% #mean(log(respRT))
+  group_by(group, subject, phase, singletonCondition) %>%
+  summarise(meanRT = mean(meanRT)) %>%
+  ungroup()
+
+ERData <- RawData %>% 
+  mutate(respER = (1-respAC)) %>% select(-respAC) %>%
+  group_by(group, cb, subject, phase, singletonCondition) %>%
+  summarise(meanER = mean(respER)) %>%
+  group_by(group, subject, phase, singletonCondition) %>%
+  summarise(meanER = mean(meanER)*100) %>% #converting meanERs to a better-looking % (i.e., 0 to 100%)
+  ungroup()
+
+ERData %>%
+  group_by(group, phase) %>%
+  summarise(mean(meanER))
+
+IESData <- merge(meanData, ERData) %>%
+  mutate(IEScore = meanRT/(1-(meanER/100))) #converting meanERs to % (i.e., b/w 0 to 1)
+
+# LP-DI for learning:
+learningDI_RT <- meanData %>% 
+  filter(phase == "learning",  singletonCondition != "inhighProbLoc")
+learningDI_ER <- ERData %>% 
+  filter(phase == "learning",  singletonCondition != "inhighProbLoc")
+
+# SL for learning:
+learningSL_RT <- meanData %>% 
+  filter(phase == "learning",  singletonCondition != "absent")
+learningSL_ER <- ERData %>% 
+  filter(phase == "learning",  singletonCondition != "absent")
+
+# LP-DI for test:
+testDI_RT <- meanData %>% 
+  filter(phase == "test",  singletonCondition != "inhighProbLoc")
+testDI_ER <- ERData %>% 
+  filter(phase == "test",  singletonCondition != "inhighProbLoc")
+
+# SL for learning:
+testSL_RT <- meanData %>% 
+  filter(phase == "test",  singletonCondition != "absent")
+testSL_ER <- ERData %>% 
+  filter(phase == "test",  singletonCondition != "absent")
+
+# #### Export for Bayesian stats:
+# testSL_RT %>% 
+#   filter(group == "no_cue") %>%
+#   pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>% 
+#   write.csv(.,file = "testSL_RT_nocue.csv")
+
+# ## All means for Table 2
+# IESData %>%
+#   mutate(group = factor(group, levels = c("no_cue", "cue")),
+#          singletonCondition = factor(singletonCondition, levels = c("absent", "inLowProbLoc", "inhighProbLoc"))) %>%
+#   group_by(group, phase, singletonCondition) %>%
+#   summarise(mRT = mean(meanRT), sdRT = sd(meanRT),
+#             mER = mean(meanER), sdER = sd(meanER))
+
+######################################
+### Demographics
+######################################
+
+# IESData %>% distinct(subject) -> subjectList
+# RawData %>% filter(!subject %in% chanceSubj) -> RawData
+# 
+# # NEEDS updating
+# read.csv("E2_demographic.csv", header=T, sep=",", dec=".") %>%
+#   filter(Participant.id %in% subjectList$subject) -> demographics
+# 
+# demographics %>% count(Handedness)
+# demographics %>% count(Sex)
+# demographics %>% summarise(mean(Age), sd(Age))
+
+######################################
+### (Hypothesis 1) Learning phase: LPDI x group
+######################################
+
+#####  ANOVA on RTs
+aov_car(meanRT ~ group*singletonCondition + Error(subject/singletonCondition), learningDI_RT)
+
+#####  Means on RTs
+aggregate(meanRT ~ singletonCondition*group, learningDI_RT, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+  mutate(LPDI = inLowProbLoc - absent) #, SL = inLowProbLoc - inhighProbLoc)
+
+###  Planned comparisons on Accuracy
+learningDI_RT %>%
+  group_by(group) %>%
+  t_test(meanRT ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+  as.data.frame()
+
+learningDI_RT %>%
+  group_by(group) %>%
+  cohens_d(meanRT ~ singletonCondition, paired = TRUE)
+ 
+#####  ANOVA on Accuracy
+aov_car(meanER ~ group*singletonCondition + Error(subject/singletonCondition), learningDI_ER)
+
+#####  Means on Accuracy
+aggregate(meanER ~ singletonCondition*group, learningDI_ER, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanER) %>%
+  mutate(LPDI = inLowProbLoc - absent) # SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on Accuracy
+learningDI_ER %>%
+  group_by(group) %>%
+  t_test(meanER ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+  as.data.frame()
+
+learningDI_ER %>%
+  group_by(group) %>%
+  cohens_d(meanER ~ singletonCondition, paired = TRUE)
+
+######################################
+### (Hypothesis 2) Test phase: LPDI x group
+######################################
+
+#####  ANOVA on RTs
+aov_car(meanRT ~ group*singletonCondition + Error(subject/singletonCondition), testDI_RT)
+
+#####  Means on RTs
+# testDI_RT %>%
+#   filter(subject %in% chanceSubj) %>%
+#   group_by(group, singletonCondition) %>%
+#   pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+#   mutate(LPDI = inLowProbLoc - absent)
+aggregate(meanRT ~ singletonCondition, testDI_RT, mean)
+  
+aggregate(meanRT ~ singletonCondition*group, testDI_RT, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+  mutate(LPDI = inLowProbLoc - absent)
+
+#####  Planned comparisons on RT
+testDI_RT %>%
+  group_by(group) %>%
+  t_test(meanRT ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+  as.data.frame()
+
+testDI_RT %>%
+  group_by(group) %>%
+  cohens_d(meanRT ~ singletonCondition, paired = TRUE)
+
+#####  ANOVA on Accuracy
+aov_car(meanER ~ group*singletonCondition + Error(subject/singletonCondition), testDI_ER)
+
+#####  Means on Accuracy
+aggregate(meanER ~ group, testDI_ER, mean) 
+aggregate(meanER ~ singletonCondition, testDI_ER, mean) 
+  
+aggregate(meanER ~ singletonCondition*group, testDI_ER, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanER) %>%
+  mutate(LPDI = inLowProbLoc - absent)
+
+# #####  Planned comparisons on Accuracy
+# testDI_ER %>%
+#   group_by(group) %>%
+#   t_test(meanER ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+#   as.data.frame()
+# 
+# testDI_ER %>%
+#   group_by(group) %>%
+#   cohens_d(meanER ~ singletonCondition, paired = TRUE)
+
+######################################
+### Learning phase: SL x group
+######################################
+#####  ANOVA on RTs
+aov_car(meanRT ~ group*singletonCondition + Error(subject/singletonCondition), learningSL_RT)
+
+#####  Means on RTs
+aggregate(meanRT ~ singletonCondition*group, learningSL_RT, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on Accuracy
+learningSL_RT %>%
+  group_by(group) %>%
+  t_test(meanRT ~ singletonCondition, paired = TRUE, alternative = "greater") %>%
+  as.data.frame()
+
+learningSL_RT %>%
+  group_by(group) %>%
+  cohens_d(meanRT ~ singletonCondition, paired = TRUE)
+
+#####  ANOVA on Accuracy
+aov_car(meanER ~ group*singletonCondition + Error(subject/singletonCondition), learningSL_ER)
+
+#####  Means on Accuracy
+aggregate(meanER ~ singletonCondition*group, learningSL_ER, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanER) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on Accuracy
+learningSL_ER %>%
+  group_by(group) %>%
+  t_test(meanER ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+  as.data.frame()
+
+learningSL_ER %>%
+  group_by(group) %>%
+  cohens_d(meanER ~ singletonCondition, paired = TRUE)
+
+######################################
+### (Hypothesis 3) Test phase: SL x group
+######################################
+#####  ANOVA on RTs
+aov_car(meanRT ~ group*singletonCondition + Error(subject/singletonCondition), testSL_RT)
+
+#####  Means on RTs
+testSL_RT %>% 
+  # filter(subject %in% chanceSubj) %>%
+  group_by(group, singletonCondition) %>%
+  summarise(meanRT = mean(meanRT)) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on RTs
+testSL_RT %>%
+  group_by(group) %>%
+  t_test(meanRT ~ singletonCondition, paired = TRUE, alternative = "greater") %>%
+  as.data.frame()
+
+testSL_RT %>%
+  group_by(group) %>%
+  cohens_d(meanRT ~ singletonCondition, paired = TRUE)
+
+#####  ANOVA on Accuracy
+aov_car(meanER ~ group*singletonCondition + Error(subject/singletonCondition), testSL_ER)
+
+#####  Means on Accuracy
+aggregate(meanER ~ group, testSL_ER, mean)
+aggregate(meanER ~ singletonCondition*group, testSL_ER, mean) %>%
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanER) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on Accuracy
+testSL_ER %>%
+  group_by(group) %>%
+  t_test(meanER ~ singletonCondition, paired = TRUE, alternative = 'greater') %>%
+  as.data.frame()
+
+testSL_ER %>%
+  group_by(group) %>%
+  cohens_d(meanER ~ singletonCondition, paired = TRUE)
+
+######################################
+### Plotting
+######################################
+
+#####  RT: Calculating within-subject SEs
+aggregate(meanRT ~ singletonCondition*phase*group, IESData, mean) -> plotData
+
+Rmisc::summarySEwithin(data=IESData, measurevar="meanRT", 
+                betweenvars = "group", withinvars=c("singletonCondition","phase"), 
+                idvar = "subject", na.rm=TRUE, conf.interval=.95) %>%
+  select(-meanRT) %>%
+  merge(plotData, by = c("group", "phase", "singletonCondition")) %>%
+    mutate(group = factor(group,
+                    levels = c("no_cue", "cue"))) -> plotData
+
+# %>%
+#   mutate(singletonCondition = 
+#            factor(singletonCondition, 
+#                   levels = c("inLowProbLoc", "inhighProbLoc", "absent")))
+
+# c(`learning` = "Learning phase", `test` = "Test phase" ) -> gridNames
+c(`cue` = "Informative-cue group", `no_cue` = "Neutral-cue group" ) -> gridNames
+
+#Generate plots
+(ggplot(plotData, aes(x=phase, y=meanRT, group=singletonCondition, fill=singletonCondition))+
+    geom_bar(position="dodge", stat="identity", width = 0.7, colour="black")+
+    geom_errorbar(aes(ymin=meanRT-se, ymax=meanRT+se), width=.2,position=position_dodge(0.66)) +
+    xlab("") + ylab("Reaction times (in ms)") +
+    guides(fill = guide_legend(keywidth = 1, keyheight = 1, byrow = TRUE),
+           colour=guide_legend(keywidth = 3, keyheight = 1))+
+    coord_cartesian(ylim = c(500,1050)) +
+    theme_apa(box = FALSE) +
+    theme(legend.position = "none",
+          legend.background = element_blank(), 
+          text = element_text(size=28, family ="Times"),
+          axis.title.x = element_text(face="bold"),
+          axis.title.y = element_text(colour="black"),
+          axis.text.x=element_text(colour="black"),
+          axis.text.y=element_text(colour="black")) +
+    scale_x_discrete(labels= c("Learning phase", "Test phase")) +
+    scale_y_continuous(expand = c(0, 0), breaks = seq(500, 1050, by=50), 
+                       labels = label_at(100)) + #,guide = guide_prism_minor()
+    scale_fill_manual(values = c("#404952", "#8595a6", "#FFFFFF"), name = "", 
+                      labels = c( "Distractor in a low-probability location", 
+                                  "Distractor in the high-probability location", 
+                                  "Distractor absent")) +
+    facet_wrap(.~group, labeller = as_labeller(gridNames)) -> plotRT)
+
+#####  Accuracy: Calculating within-subject SEs
+aggregate(meanER ~ singletonCondition*phase*group, IESData, mean) -> plotData
+
+Rmisc::summarySEwithin(data=IESData, measurevar="meanER", 
+                       betweenvars = "group", withinvars=c("singletonCondition","phase"), 
+                       idvar = "subject", na.rm=TRUE, conf.interval=.95) %>%
+  select(-meanER) %>%
+  merge(plotData, by = c("group", "phase", "singletonCondition")) %>%
+  mutate(group = factor(group,
+                        levels = c("no_cue", "cue"))) -> plotData
+# %>%
+#   mutate(singletonCondition = 
+#            factor(singletonCondition, 
+#                   levels = c("inLowProbLoc", "inhighProbLoc", "absent")))
+# c(`learning` = " ", `test` = "" ) -> gridNames
+c(`cue` = "", `no_cue` = "" ) -> gridNames
+
+#Generate plots
+(ggplot(plotData, aes(x=phase, y=meanER, group=singletonCondition, fill=singletonCondition))+
+    geom_bar(position="dodge", stat="identity", width = 0.7, colour="black")+
+    geom_errorbar(aes(ymin=meanER-se, ymax=meanER+se), width=.2,position=position_dodge(0.66)) +
+    xlab("") + ylab("Error rates (%)") +
+    guides(fill = guide_legend(keywidth = 1, keyheight = 1, byrow = TRUE),
+           colour=guide_legend(keywidth = 3, keyheight = 1))+
+    coord_cartesian(ylim = c(2.5,22.5)) +
+    theme_apa(box = FALSE) +
+    theme(legend.position = c(0.25, 1.1),
+          legend.background = element_blank(), 
+          legend.spacing.y = unit(5, "cm"),
+          text = element_text(size=28, family ="Times"),
+          axis.title.x = element_text(face="bold"),
+          axis.title.y = element_text(colour="black"),
+          axis.text.x=element_text(colour="black"),
+          axis.text.y=element_text(colour="black")) +
+    guides(fill = guide_legend(byrow = TRUE)) +
+    scale_x_discrete(labels= c("Learning phase", "Test phase")) +
+    scale_y_continuous(expand = c(0, 0), breaks = seq(2.5, 22.5, by=2.5), 
+                       labels = c("","   5","", "  10","", "  15","", "   20","")) + 
+    scale_fill_manual(values = c("#404952", "#8595a6", "#FFFFFF"), name = "", 
+                      labels = c( "Distractor in a low-probability location", 
+                                  "Distractor in the high-probability location", 
+                                  "Distractor absent")) +
+    facet_wrap(.~group, labeller = as_labeller(gridNames)) -> plotER)
+
+# ggarrange(plotRT + theme(axis.text.x = element_blank()),
+#           plotER + theme(strip.text = element_blank()),
+#           ncol = 1, nrow = 2,  heights = c(1.6, 1)) %>%
+#   ggexport(filename = "E2_RT_ER.png", width = 1600, height = 1200, res = 105)
+
+######################################
+### Footnote: time course of SL in the test phase
+#####################################
+
+meanData1 <- cleanedData %>%
+  filter(phase == "test", group == "cue", singletonCondition!="absent") %>% #, 
+  group_by(cb, subject, block, singletonCondition) %>%
+  summarise(meanRT = mean(respRT)) %>% 
+  group_by(subject, block, singletonCondition) %>%
+  summarise(meanRT = mean(meanRT)) %>%
+  ungroup() %>%
+  filter(subject != "652d5c2e5b18aa423b5cd933") #missing block 5 data
+
+ERData1 <- RawData %>%
+  filter(phase == "test", group == "cue", singletonCondition!="absent") %>% #, 
+  mutate(respER = (1-respAC)) %>% select(-respAC) %>%
+  group_by(cb, subject, block, singletonCondition) %>%
+  summarise(meanER = mean(respER)) %>%
+  group_by(subject, block, singletonCondition) %>%
+  summarise(meanER = mean(meanER)*100) %>%
+  ungroup() %>%
+  filter(subject != "652d5c2e5b18aa423b5cd933") #missing block 5 data
+
+#####  ANOVA on RTs
+aov_car(meanRT ~ singletonCondition*block + Error(subject/singletonCondition*block), meanData1)
+
+#####  Means on RTs
+aggregate(meanRT ~ singletonCondition*block, meanData1, mean) %>%  #*block
+  pivot_wider(names_from = c("singletonCondition"), values_from = meanRT) %>%
+  mutate(SL = inLowProbLoc - inhighProbLoc)
+
+#####  Planned comparisons on RTs
+meanData1 %>%
+  group_by(block) %>%
+  t_test(meanRT ~ singletonCondition, paired = TRUE, alternative = "greater")
+
+meanData1 %>%
+  group_by(block) %>%
+  cohens_d(meanRT ~ singletonCondition, paired = TRUE)
+
+# #####  ANOVA on Accuracy
+# aov_car(meanER ~ singletonCondition*block + Error(subject/singletonCondition*block), ERData1)
+# 
+# #####  Means on Accuracy
+# aggregate(meanER ~ singletonCondition*block, ERData1, mean) %>%  #*block
+#   pivot_wider(names_from = c("singletonCondition"), values_from = meanER) %>%
+#   mutate(SL = inLowProbLoc - inhighProbLoc)
+# 
+# #####  Planned comparisons on Accuracy
+# ERData1 %>%
+#   group_by(block) %>%
+#   t_test(meanER ~ singletonCondition, paired = TRUE, alternative = "greater")
+# 
+# ERData1 %>%
+#   group_by(block) %>%
+#   cohens_d(meanER ~ singletonCondition, paired = TRUE)
+
+#########################################
+## SL effects on target position (on singleton-absent trials)
+#########################################
+meanData2 <- cleanedData %>%
+  filter(singletonCondition == "absent", phase == "test") %>%
+  mutate(tarLocProb = ifelse(targetLoc == highProbLoc, "high", "low"),
+         tarLocProb = factor(tarLocProb, levels = c("high", "low"))) %>%
+  group_by(group, cb, subject, tarLocProb) %>%
+  summarise(meanRT = mean(respRT)) %>% #mean(log(respRT))
+  group_by(group, subject, tarLocProb) %>%
+  summarise(meanRT = mean(meanRT)) %>%
+  ungroup()
+
+ERData2 <- RawData %>%
+  filter(singletonCondition == "absent", phase == "test") %>%
+  mutate(tarLocProb = ifelse(targetLoc == highProbLoc, "high", "low"),
+         tarLocProb = factor(tarLocProb, levels = c("high", "low"))) %>%
+  mutate(respER = (1-respAC)) %>% select(-respAC) %>%
+  group_by(group, cb, subject, tarLocProb) %>%
+  summarise(meanER = mean(respER)) %>%
+  group_by(group, subject, tarLocProb) %>%
+  summarise(meanER = mean(meanER)*100) %>%
+  ungroup()
+
+##### ANOVA on RTs
+aov_car(meanRT ~ group*tarLocProb + Error(subject/tarLocProb), meanData2)
+
+#####  Means on RTs
+aggregate(meanRT ~ tarLocProb, meanData2, mean) 
+aggregate(meanRT ~ tarLocProb*group, meanData2, mean) %>%  #*block
+  pivot_wider(names_from = c("tarLocProb"), values_from = meanRT) %>%
+  mutate(SL = high - low)
+
+#####  Planned comparisons on RT
+meanData2 %>% 
+  group_by(group) %>%
+  t_test(meanRT ~ tarLocProb, paired = TRUE, alternative = "greater")
+
+meanData2 %>% 
+  group_by(group) %>%
+  cohens_d(meanRT ~ tarLocProb, paired = TRUE)
+
+# ##### ANOVA on ERs -----
+# aov_car(meanER ~ group*tarLocProb + Error(subject/tarLocProb), ERData2)
+# 
+# #####  Means on Accuracy
+# aggregate(meanER ~ tarLocProb, ERData2, mean)
+# 
+# aggregate(meanER ~ tarLocProb*group, ERData2, mean) %>%  #*block
+#   pivot_wider(names_from = c("tarLocProb"), values_from = meanER) %>%
+#   mutate(SL = high - low)
+# 
+# #####  Planned comparisons on Accuracy
+# ERData2 %>%
+#   group_by(group) %>%
+#   t_test(meanER ~ tarLocProb, paired = TRUE, alternative = "greater")
+# 
+# ERData2 %>%
+#   group_by(group) %>%
+#   cohens_d(meanER ~ tarLocProb, paired = TRUE)
+# 
+# #########################################
+# ## Correlating Mean Absent IES with SL (in the test phase):
+# #########################################
+# corrData <- IESData %>%
+#   filter(phase == "test") %>%
+#   group_by(group, subject, singletonCondition) %>%
+#   summarise(meanRT = mean(meanRT)) %>% #meanRT meanER
+#   ungroup() %>%
+#   pivot_wider(names_from = singletonCondition, values_from = meanRT) %>%
+#   mutate(SL = inLowProbLoc - inhighProbLoc) %>%
+#   select(-inLowProbLoc, -inhighProbLoc)
+# 
+# corrData %>%
+#   group_by(group) %>%
+#   cor_test(absent, SL)
+# 
+# corrData %>%
+#   group_by(group) %>% 
+#   do(plots=ggplot(data=., aes(x = absent, y = SL)) +
+#       geom_point() +
+#       geom_smooth(method = "lm", se = TRUE, color = "black")  +
+#       ggtitle(unique(.$group)) +
+#       xlab("Mean IES on distractor-absent trials") + ylab("Statistical learning")  +
+#       theme_apa(box = FALSE) +
+#       theme(legend.position= c(0.2, 0.895),
+#             legend.background = element_blank(), 
+#             text = element_text(size=28, family ="Times-Roman"),
+#             axis.title.x = element_text(face="bold"),
+#             axis.title.y = element_text(colour="black"),
+#             axis.text.x=element_text(colour="black"),
+#             axis.text.y=element_text(colour="black"))) -> corPlots; corPlots$plots
+
+######################################
+#####  Learning phase: SL x group (controlling for ITP at HP location)
+######################################
+
+ITP_RTs <- cleanedData %>%
+  filter(singletonCondition == "inhighProbLoc", phase == "learning", priming != "absent-1") %>%
+  group_by(group, cb, subject, singletonCondition, priming) %>%
+  summarise(meanRT = mean(respRT)) %>% #mean(log(respRT))
+  group_by(group, subject, singletonCondition, priming) %>%
+  summarise(meanRT = mean(meanRT)) %>%
+  ungroup()
+
+ITP_ERs <- RawData %>%
+  filter(singletonCondition == "inhighProbLoc", phase == "learning", priming != "absent-1") %>%
+  mutate(respER = (1-respAC)) %>% select(-respAC) %>%
+  group_by(group, cb, subject, singletonCondition, priming) %>%
+  summarise(meanER = mean(respER)) %>%
+  group_by(group, subject, singletonCondition, priming) %>%
+  summarise(meanER = mean(meanER)*100) %>% #converting meanERs to a better-looking % (i.e., 0 to 100%)
+  ungroup()
+
+#####  ANOVA on RTs
+aov_car(meanRT ~ group*priming + Error(subject/priming), ITP_RTs)
+
+#####  Means on RTs
+aggregate(meanRT ~ group*priming, ITP_RTs, mean) %>%
+  pivot_wider(names_from = c("priming"), values_from = meanRT) %>%
+  mutate(priming = diff - `repeat`)
+
+#####  Planned comparisons on RTs
+ITP_RTs %>%
+  group_by(group) %>%
+  t_test(meanRT ~ priming, paired = TRUE, alternative = "greater") %>%
+  as.data.frame()
+
+ITP_RTs %>%
+  group_by(group) %>%
+  cohens_d(meanRT ~ priming, paired = TRUE)
+
+# #####  ANOVA on Accuracy
+# aov_car(meanER ~ group*priming + Error(subject/priming), ITP_ERs)
+# 
+# #####  Means on Accuracy
+# aggregate(meanER ~ group*priming, ITP_ERs, mean) %>%
+#   pivot_wider(names_from = c("priming"), values_from = meanER) %>%
+#   mutate(priming = diff - `repeat`)
+# 
+# #####  Planned comparisons on Accuracy
+# ITP_ERs %>%
+#   group_by(group) %>%
+#   t_test(meanER ~ priming, paired = TRUE, alternative = "greater") %>%
+#   as.data.frame()
+# 
+# ITP_ERs %>%
+#   group_by(group) %>%
+#   cohens_d(meanER ~ priming, paired = TRUE)
+
+# #########################################
+# ## Vincentisation on test-phase: 3 HP trials in each of the 3 bins 
+# #########################################
+#
+# ## Not possible to use IES. Accuracy cannot be vincentized. 
+# correctData %>%
+#   filter(phase == "test", group == "cue", singletonCondition!="absent") %>%
+#   group_by(subject) %>%
+#   mutate(bins = ntile(respRT, 3)) %>%
+#   ungroup() %>%
+#   # summarise(mean(trialIndex), min(trialIndex), max(trialIndex), sd(trialIndex))
+#   # count(subject, bins, singletonCondition)
+#   group_by(subject, bins, singletonCondition) %>% 
+#   summarize(meanRT = mean(respRT)) -> vincentData
+# 
+# aov_car(meanRT ~ bins*singletonCondition + 
+#           Error(subject/singletonCondition*bins), vincentData)
+# 
+# #Generate plots
+# vincentData %>%
+#   group_by(bins, singletonCondition) %>%
+#   summarize(meanRT = mean(meanRT)) -> plotData
+# 
+# ggplot(plotData, aes(x=singletonCondition, y=meanRT))+
+#   geom_bar(position="dodge", stat="identity", width = 0.7, colour="black")+
+#   xlab("singletonCondition") + ylab("meanRT") + 
+#   facet_wrap(.~bins)
