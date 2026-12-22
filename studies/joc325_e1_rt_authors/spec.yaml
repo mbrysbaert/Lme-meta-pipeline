@@ -1,0 +1,44 @@
+# Detection of a black square after a central cue that gave a direction (scene, schema or word); cue validity
+# and cue format within participants.
+id: joc325_e1_rt_authors
+sample: authors
+variant_of: joc325_e1_rt
+paper:
+  doi: 10.5334/joc.325
+  journal: Journal of Cognition
+  title: "Allocation of Space-Based Attention is Guided by Efficient Comprehension of Spatial Direction"
+experiment: '1'
+data:
+  file: data/exp1.zip
+  url: "osf:78z3d:/Exp1/Data"
+  prepare: prepare.R
+  reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[^/._][^/]*[.]csv$'}
+  derive:
+    - {name: TrialType, expr: "ifelse(grepl('_invalid$', validity), 'invalid', ifelse(grepl('_valid$', validity), 'valid', NA))"}
+    - {name: CueFormat, expr: "ifelse(grepl('word', cue_file), 'word', ifelse(grepl('schema', cue_file), 'schema', ifelse(grepl('image|scene', cue_file), 'scene', NA)))"}
+    - {name: acc, expr: "as.numeric(!is.na(`Resp.keys`) & `Resp.keys` == 'space')"}
+    - {name: rtms, expr: "as.numeric(`Resp.rt`) * 1000"}
+  filter: "!is.na(TrialType) & !is.na(CueFormat)"
+columns:
+  participant: participant
+  item: cue_file
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: TrialType, levels: ['valid', 'invalid']}
+  - {name: CueFormat, column: CueFormat, levels: ['schema', 'word', 'scene']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "slower after an invalid cue", family: Cue validity effect}
+  - {term: 'CueFormat', type: main, predicted: "slower with scenes"}
+  - {term: 'TrialType:CueFormat', type: interaction, predicted: "validity effect smallest for scenes"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "see paper (attention checks, RT outliers)"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "Trial type F(1, 99) = 18.73; Trial type x Cue format F(2, 198) = 6.52, p = .002"
+  p: null
+  n: 100
+notes: "Sensitivity analysis on the authors' sample (100 of 119 in the paper; the folder holds 147 files), rebuilt from their three criteria: > 1/3 of the attention checks wrong, > 25% false alarms on catch trials, > 10% misses. Paper: valid 388 / invalid 400 ms. Schemas and words were predicted to be processed faster and to give larger validity effects than scenes. Ahead (neutral) cues and catch trials are left out, as in the paper. A miss counts as an error."
