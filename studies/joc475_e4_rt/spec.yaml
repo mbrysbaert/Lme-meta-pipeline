@@ -1,0 +1,34 @@
+# Participants pressed the key of the number shown (1-4) as digit, Hebrew number word or Gestalt-based number word.
+# Stimulus type within participants (control experiment on perceptual difficulty).
+id: joc475_e4_rt
+paper:
+  doi: 10.5334/joc.475
+  journal: Journal of Cognition
+  title: "Irrelevant Task Difficulty Modulates the Emergence of Task Conflict"
+experiment: '4'
+data:
+  file: data/Exp_4.csv
+  url: https://osf.io/download/685d2bb7ce1d789d13d1ae2b/?view_only=c94d9d6d718d4883b30f991c8a2cd1f0
+  derive:
+    acc: "as.numeric(data_score == 1)"
+  filter: "data_block == 'exp' & name %in% c('digits', 'texts', 'revtexts')"
+columns:
+  participant: sessionId
+  item: data_media
+  dv: latency
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: StimulusType, column: name, levels: ['digits', 'texts', 'revtexts']}
+covariates: []
+focal:
+  - {term: 'StimulusType', type: main, predicted: "slower for harder stimuli"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+authors_exclusions: "5 of 29 participants below 50% correct; RT > 2.5 SD"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "F(2, 46) = 135.56"
+  p: null
+  n: 24
+notes: "Paper (Table 2), digits / words / Gestalt words: 560 / 602 / 637 ms; errors 18.93 / 21.83 / 27.90%. texts = plain words and revtexts = Gestalt words (checked against the cell means). Only 12 stimuli."

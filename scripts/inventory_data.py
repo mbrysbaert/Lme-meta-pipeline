@@ -146,6 +146,28 @@ def dataverse_list(host, doi):
     return out
 
 
+def mendeley_list(ds, version):
+    """Files of a public Mendeley dataset, folder by folder."""
+    base = f"https://data.mendeley.com/public-api/datasets/{ds}"
+    folders = [("root", "")]
+    try:
+        fo = json.loads(http(f"{base}/folders/{version}"))
+        names = {x["id"]: x for x in fo}
+        def full(x):
+            par = names.get(x.get("parent_id"))
+            return (full(par) if par else "") + "/" + x["name"]
+        folders += [(x["id"], full(x)) for x in fo]
+    except Exception:  # noqa: BLE001  (datasets without folders)
+        pass
+    out = []
+    for fid, fname in folders:
+        for f in json.loads(http(f"{base}/files?folder_id={fid}&version={version}")):
+            cd = f.get("content_details") or {}
+            out.append({"name": f["filename"], "path": f"{fname}/{f['filename']}", "size": f.get("size") or cd.get("size") or 0,
+                        "url": cd.get("download_url") or f"https://data.mendeley.com/public-files/datasets/{ds}/files/{f['id']}/file_downloaded"})
+    return out
+
+
 def repositories(links):
     """Map the article's links onto repositories we can list."""
     out, seen = [], set()
@@ -161,6 +183,8 @@ def repositories(links):
             key = ("github", m.group(1), m.group(2).removesuffix(".git"))
         elif (m := re.search(r"zenodo\.org/(?:records?|record)/(\d+)|10\.5281/zenodo\.(\d+)", u)):
             key = ("zenodo", m.group(1) or m.group(2), None)
+        elif (m := re.search(r"(?:data\.mendeley\.com/datasets|10\.17632)/([a-z0-9]{10})(?:[/.](\d+))?", u)):
+            key = ("mendeley", m.group(1), m.group(2) or "1")
         elif (m := re.search(r"10\.6084/m9\.figshare\.(\d+)|figshare\.com/articles/(?:[^/]+/)*(\d{5,})", u)):
             key = ("figshare", m.group(1) or m.group(2), None)
         elif (m := re.search(r"(10\.\d{4,5})/([A-Za-z0-9./_-]+)", u)) and m.group(1) in DATAVERSE:
@@ -288,6 +312,8 @@ def main():
                     fl = zenodo_list(a)
                 elif kind == "figshare":
                     fl = figshare_list(a)
+                elif kind == "mendeley":
+                    fl = mendeley_list(a, b)
                 elif kind == "dataverse":
                     fl = dataverse_list(b, a)
                 else:

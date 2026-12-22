@@ -1,0 +1,40 @@
+# Participants chose the higher or lower of two cards after a virtual co-actor had chosen. Between participants: Task Goal (individual /
+# joint) and Action Goal (same / opposite choice as the co-actor); within: Movement Goal (same / opposite side).
+id: joc483_e1_rt
+paper:
+  doi: 10.5334/joc.483
+  journal: Journal of Cognition
+  title: "Do Individual and Joint Action Goals Modulate Imitative Response Tendencies?"
+experiment: '1'
+data:
+  file: data/exp1.zip
+  url: "osf:wc96q?view_only=dd5091015d744e81a0295afdb0050d49:/Study I - Do Individual and Joint Action Goals Modulate Imitative Response Tendencies/Raw Data/Experiment 1 - Raw Data.zip"
+  reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[A-Za-z][^/]*[.]csv$'}
+  derive:
+    corr: "ifelse(tolower(as.character(ResponseCorrect)) == 'missing', NA, as.numeric(tolower(as.character(ResponseCorrect)) == 'true'))"
+    rtn: "suppressWarnings(as.numeric(rt))"
+  filter: "expPhase == 'test' & trialInfo == 'followerResponse' & !is.na(corr)"
+columns:
+  participant: subject_id
+  dv: rtn
+  accuracy: corr
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TaskGoal, column: expCondition, levels: ['imitation', 'JointGoal']}
+  - {name: ActionGoal, column: trialCond, levels: ['Match', 'MissMatch']}
+  - {name: MovementGoal, column: spatialRespCongr, levels: ['con', 'incon']}
+covariates: []
+focal:
+  - {term: 'ActionGoal', type: main, predicted: "better when the action goal is the same", family: Imitative congruency}
+  - {term: 'MovementGoal', type: main, predicted: "better when the movement goal is the same", family: Imitative congruency}
+  - {term: 'ActionGoal:TaskGoal', type: interaction, predicted: "congruency effect smaller with a joint task goal"}
+  - {term: 'ActionGoal:MovementGoal', type: interaction, predicted: "movement congruency effect only (or larger) when action goals are congruent"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "8 of 200 participants (preregistered criteria)"
+reported:
+  model: "mixed ANOVA"
+  statistic: "Action Goal F(1, 188) = 23.1, p < .001; Action x Movement F(1, 188) = 10.1, p = .002; Action x Task F < 1"
+  p: null
+  n: 192
+notes: "Paper: RT congruent 1008, incongruent 1156 ms action goal; movement congruent / incongruent 998 / 1017 (action congruent), 1168 / 1147 (action incongruent). Omitted responses (about 1%) left out, as in the paper. No item column: the stimuli are card or line combinations drawn at random."

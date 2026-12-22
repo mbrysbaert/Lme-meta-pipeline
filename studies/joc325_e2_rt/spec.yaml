@@ -1,0 +1,41 @@
+# Detection of a black square after a central cue that gave a direction (scene, schema or word); cue validity
+# and cue format within participants.
+id: joc325_e2_rt
+paper:
+  doi: 10.5334/joc.325
+  journal: Journal of Cognition
+  title: "Allocation of Space-Based Attention is Guided by Efficient Comprehension of Spatial Direction"
+experiment: '2'
+data:
+  file: data/exp2.zip
+  url: "osf:78z3d:/Exp2/Data"
+  reader: {type: zip, member_type: csv, sep: ',', member: '(^|/)[^/._][^/]*[.]csv$'}
+  derive:
+    TrialType: "ifelse(grepl('_invalid$', validity), 'invalid', ifelse(grepl('_valid$', validity), 'valid', NA))"
+    CueFormat: "ifelse(grepl('word', cue_file), 'word', ifelse(grepl('schema', cue_file), 'schema', ifelse(grepl('image|scene', cue_file), 'scene', NA)))"
+    acc: "as.numeric(!is.na(`Resp.keys`) & `Resp.keys` == 'space')"
+    rtms: "as.numeric(`Resp.rt`) * 1000"
+  filter: "!is.na(TrialType) & !is.na(CueFormat)"
+columns:
+  participant: participant
+  item: cue_file
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: TrialType, levels: ['valid', 'invalid']}
+  - {name: CueFormat, column: CueFormat, levels: ['schema', 'word', 'scene']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "slower after an invalid cue", family: Cue validity effect}
+  - {term: 'CueFormat', type: main, predicted: "slower with scenes"}
+  - {term: 'TrialType:CueFormat', type: interaction, predicted: "validity effect smallest for scenes"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "see paper (attention checks, RT outliers)"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "Trial type F(1, 100) = 40.28; Trial type x Cue format F(2, 200) = 7.07, p = .001"
+  p: null
+  n: 101
+notes: "Paper: valid 398 / invalid 411 ms. Schemas and words were predicted to be processed faster and to give larger validity effects than scenes. Ahead (neutral) cues and catch trials are left out, as in the paper. A miss counts as an error."

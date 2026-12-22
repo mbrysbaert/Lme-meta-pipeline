@@ -1,4 +1,5 @@
-"""osf:<guid>[?view_only=token]:<path> -> download address (used by scripts/probe_batch.sh).
+"""osf:<guid>[?view_only=token]:<path> -> download address (used by scripts/probe_batch.sh and
+fetch_data.py). A path to a folder gives the address of the whole folder as one zip.
 Goes down the folders of the path only; the full project listing (minutes for large projects) is
 the fallback, for files that sit in a component of the project."""
 import json, os, sys
@@ -20,6 +21,8 @@ def direct(guid, tok, path):
             return None
         if i == len(parts) - 1:
             u = hit["links"].get("upload") or hit["links"]["download"]
+            if hit["attributes"]["kind"] == "folder":   # path ends in a folder: the whole folder as one zip
+                return u.split("?")[0].rstrip("/") + "/?zip=" + (f"&view_only={tok}" if tok else "")
             return u + (("&" if "?" in u else "?") + f"view_only={tok}" if tok and "view_only=" not in u else "")
         url = hit["relationships"]["files"]["links"]["related"]["href"]
         url += ("&" if "?" in url else "?") + "page[size]=100" + amp

@@ -1,0 +1,40 @@
+# Moral dilemmas read in the native (English) or a foreign language (Spanish); quick decision, feeling of rightness (1-7),
+# then a decision without time limit and a final confidence rating. Language between participants, dilemma type within.
+id: joc472_e1_dec
+paper:
+  doi: 10.5334/joc.472
+  journal: Journal of Cognition
+  title: "The Impact of Foreign Language on Meta-Reasoning in Moral Decisions"
+experiment: '1'
+data:
+  file: data/data_exp1.csv
+  url: https://osf.io/download/fhbnx/
+  derive:
+    Language: "substr(Block_Name, 1, 2)"
+    Dilemma: "ifelse(Trial_Id <= 12, 'personal', 'impersonal')"
+    util: "as.numeric(`moral decision initial` == 'utilitarian')"
+    reversal: "as.numeric(`moral decision initial` != `moral decision final`)"
+    dt: "`initial rt`"
+  filter: "Task_Nr == 4 & !is.na(Trial_Id)"
+columns:
+  participant: exp_subject_id
+  item: Trial_Id
+  dv: util
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Language, column: Language, levels: ['EN', 'ES']}
+  - {name: Dilemma, column: Dilemma, levels: ['personal', 'impersonal']}
+covariates: []
+focal:
+  - {term: 'Language', type: main, predicted: "more utilitarian in the foreign language", family: Foreign-language effect}
+  - {term: 'Dilemma', type: main, predicted: "fewer utilitarian choices for personal dilemmas", family: Moral dilemma effect}
+  - {term: 'Language:Dilemma', type: interaction, predicted: "foreign-language effect larger for personal dilemmas"}
+exclusions: {standard: true}
+authors_exclusions: "comprehension checks; participants > 2.5 SD in total time; trials not answered with the first thought"
+reported:
+  model: "(generalised) linear mixed model"
+  statistic: "Language OR = 0.98, p = .922; Dilemma OR = 0.75, p = .002; interaction ns"
+  p: null
+  n: 150
+notes: "Everybody with main-task trials is included. The authors dropped 5 participants for the comprehension checks and 2 slow ones, and trials where people said it was not their first answer. "

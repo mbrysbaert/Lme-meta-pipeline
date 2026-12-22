@@ -29,17 +29,14 @@ def resolve(url):
     first: osf.io/download sometimes answers with its sign-in page)."""
     if not url.startswith("osf:"):
         return url
-    from inventory_data import osf_list
-    _, guid, path = url.split(":", 2)
-    tok = None
-    if "?view_only=" in guid:
-        guid, tok = guid.split("?view_only=")
-    if guid not in _osf_cache:
-        _osf_cache[guid] = osf_list(guid, tok)
-    for f in _osf_cache[guid]:
-        if f["path"] == path:
-            return f.get("wb") or f["url"]
-    raise RuntimeError(f"{path} not found in OSF project {guid}")
+    import osf_url
+    if url not in _osf_cache:
+        try:
+            _osf_cache[url] = osf_url.resolve(url)
+        except SystemExit as e:
+            raise RuntimeError(str(e))
+    return _osf_cache[url]
+
 
 UA = "lme-meta-pipeline/0.1 (https://github.com/mbrysbaert/lme-meta-pipeline)"
 import time, shutil

@@ -1,0 +1,34 @@
+# Participants counted the colours (1-4) of a coloured rectangle; the irrelevant dimension was a number:
+# Hebrew number words. Neutral stimuli had no number. Congruency within participants, 432 trials.
+id: joc475_e2_rt
+paper:
+  doi: 10.5334/joc.475
+  journal: Journal of Cognition
+  title: "Irrelevant Task Difficulty Modulates the Emergence of Task Conflict"
+experiment: '2'
+data:
+  file: data/Exp_2.csv
+  url: https://osf.io/download/685d2ba0bd90041c875cfbc3/?view_only=c94d9d6d718d4883b30f991c8a2cd1f0
+  derive:
+    acc: "as.numeric(data_score == 1)"
+  filter: "data_block == 'exp' & name %in% c('cong', 'neu', 'incong')"
+columns:
+  participant: sessionId
+  item: media_1
+  dv: latency
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: name, levels: ['cong', 'neu', 'incong']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "slowest when incongruent", family: Stroop effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+authors_exclusions: "RT > 2.5 SD per participant"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "F(2, 68) = 44.66; congruent vs neutral t = 1.18, ns"
+  p: null
+  n: 35
+notes: "Paper (Table 2), congruent / neutral / incongruent: 605 / 602 / 640 ms; errors 12.35 / 11.07 / 17.30%. Time-outs (data_score -1) count as errors. The congruent-neutral difference is the paper's index of task conflict across experiments."

@@ -1,0 +1,32 @@
+# Participants counted the colours (1-4) of a coloured rectangle; the irrelevant dimension was a number:
+# digits (easy). Neutral stimuli had no number. Congruency within participants, 432 trials.
+id: joc475_e1_acc
+paper:
+  doi: 10.5334/joc.475
+  journal: Journal of Cognition
+  title: "Irrelevant Task Difficulty Modulates the Emergence of Task Conflict"
+experiment: '1'
+data:
+  file: data/Exp_1.csv
+  url: https://osf.io/download/tb65d/?view_only=c94d9d6d718d4883b30f991c8a2cd1f0
+  derive:
+    acc: "as.numeric(data_score == 1)"
+  filter: "data_block == 'exp' & name %in% c('cong', 'neu', 'incong')"
+columns:
+  participant: sessionId
+  item: media_1
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: name, levels: ['incong', 'neu', 'cong']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "least accurate when incongruent", family: Stroop effect}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "F(2, 82) = 21.94"
+  p: null
+  n: 42
+notes: "Paper (Table 2), congruent / neutral / incongruent: 585 / 596 / 637 ms; errors 3.76 / 4.33 / 6.33%. Time-outs (data_score -1) count as errors. The congruent-neutral difference is the paper's index of task conflict across experiments."
