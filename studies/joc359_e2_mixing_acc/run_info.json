@@ -1,0 +1,39 @@
+{
+  "id": "joc359_e2_mixing_acc",
+  "cache_key": "fcbf7e973ed0ef4fa5e0d922a296442a7ab91167cee5b96253ac4a197b661f8a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 09:24",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "564a56d52bfbeb7299f03fac0e1d5ecc81c50f8cc705ee2408d9eec9cbcfecdb",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 11714,
+    "participants_in": 48,
+    "rows_out": 11714,
+    "participants_out": 48
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Language * Trial + (1 + re_Language_1 + re_Trial_1 + re_Language_x_Trial_1 || participant) + (1 + re_Language_1 + re_Trial_1 || item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Language * Trial + (1 + re_Language_1 + re_Trial_1 + re_Language_x_Trial_1 || participant) + (1 + re_Language_1 + re_Trial_1 || item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Language", "Trial"],
+  "within_items": ["Language", "Trial"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
