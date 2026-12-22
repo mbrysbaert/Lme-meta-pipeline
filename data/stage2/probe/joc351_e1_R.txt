@@ -1,0 +1,683 @@
+==== zip listing
+Archive:  probe_tmp/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     2932  2023-04-18 15:45   R/01_HearingTest.R
+     6070  2024-01-29 10:54   R/02_PLV.R
+     7271  2024-01-29 11:36   R/03_2AFC_data.R
+     9558  2024-01-29 10:51   R/04_2AFC_analysis.R
+---------                     -------
+    25831                     4 files
+
+==== raw text: R/01_HearingTest.R
+# Hearing test 
+
+# 0/ Libraries 
+library(tidyverse)
+library(readxl)
+
+# 1/ Data Hand
+HT_Hand <- read_excel("Data/SL/Hand-experiment/Hearing Test/data_exp_23475-v6_task-yz1f.xlsx")
+
+names(HT_Hand)
+
+names(HT_Hand)[13] <- "Participant_Private_ID"
+names(HT_Hand)[25] <- "Task_Name"
+names(HT_Hand)[35] <- "Zone_Type"
+
+HT_Hand <- HT_Hand %>% 
+  filter(Zone_Type == "response_button_text")%>%
+  select(Participant_Private_ID, Response, ANSWER)%>%
+  mutate(Response=recode(Response,"FIRST sound is SOFTEST" = "1", 
+                         "SECOND sound is SOFTEST\r\n" = "2", 
+                         "THIRD sound is SOFTEST\r\n" = "3"))%>%
+  mutate(ANSWER=recode(ANSWER,"FIRST sound is softest" = "1", 
+                       "SECOND sound is softest" = "2", 
+                       "THIRD sound is softest" = "3")) 
+
+participant_numbers <- unique(HT_Hand$Participant_Private_ID)
+
+N <- length(unique(HT_Hand$Participant_Private_ID))
+
+# 2/ Exclusions hand
+
+# filter the data, now keeping only the rows in which the response (Response) 
+# of the participant did not match with the correct answer (ANSWER)
+df_correct <- HT_Hand %>%
+  group_by(Participant_Private_ID) %>%
+  summarise(correct = sum(Response == ANSWER))
+
+# Filter for subjects with less than 4 correct answers
+exclusions <- df_correct %>%
+  filter(correct <= 5) %>%
+  pull(Participant_Private_ID)
+
+saveRDS(exclusions, file = "Data/Dataframes/HT_hand.rds")
+
+##------------------------------------------------------------------------
+
+# 3/ Data Mouth 
+HT_Mouth <- read_excel("Data/SL/Mouth-experiment/Hearing Test/data_exp_22160-v10_task-yz1f.xlsx")
+
+names(HT_Mouth)
+
+names(HT_Mouth)[13] <- "Participant_Private_ID"
+names(HT_Mouth)[25] <- "Task_Name"
+names(HT_Mouth)[35] <- "Zone_Type"
+
+HT_Mouth <- HT_Mouth %>% 
+  filter(Zone_Type == "response_button_text")%>%
+  select(Participant_Private_ID, Response, ANSWER)%>%
+  mutate(Response=recode(Response,"FIRST sound is SOFTEST" = "1", 
+                         "SECOND sound is SOFTEST\r\n" = "2", 
+                         "THIRD sound is SOFTEST\r\n" = "3"))%>%
+  mutate(ANSWER=recode(ANSWER,"FIRST sound is softest" = "1", 
+                       "SECOND sound is softest" = "2", 
+                       "THIRD sound is softest" = "3"))
+
+participant_numbers <- unique(HT_Mouth$Participant_Private_ID)
+
+N <- length(unique(HT_Mouth$Participant_Private_ID))
+
+# 4/ Exclusions mouth
+
+# filter the data, now keeping only the rows in which the response (Response) 
+# of the participant did not match with the correct answer (ANSWER)
+df_correct <- HT_Mouth %>%
+  group_by(Participant_Private_ID) %>%
+  summarise(correct = sum(Response == ANSWER))
+
+# Filter for subjects with less than 4 correct answers
+exclusions <- df_correct %>%
+  filter(correct <= 5) %>%
+  pull(Participant_Private_ID)
+
+saveRDS(exclusions, file = "Data/Dataframes/HT_mouth.rds")
+
+
+
+==== raw text: R/02_PLV.R
+# PLV clustering for all participants 
+
+# 0/ Libraries 
+library("tidyverse")
+library("readxl")
+library("factoextra")
+
+##------------------------------------------------------------------------
+
+# 1/ Hand group 
+
+AFC_hand <- readRDS('Data/Dataframes/2AFC_hand.rds')
+subjects <- unique(AFC_hand$Subject)
+
+# read in excell files with PLV results 
+set1 <- read_excel('Data/Synchronisation/Hand-experiment/extra/results/PLV_data_set1.xlsx')
+set2 <- read_excel('Data/Synchronisation/Hand-experiment/extra/results/PLV_data_set2.xlsx')
+PLV <- rbind(set1, set2)
+
+# filter dataframe and take the mean PLV per subject
+PLV_fil <- PLV%>%
+  mutate(Subject = gsub("^s_", "", Subject))%>%
+  filter(Subject %in% subjects)%>%
+  rowwise()%>%
+  mutate(avg_PLV = mean(c(PLV_Run1, PLV_Run2)))
+
+# K-means clustering
+set.seed(123)
+clusters <- kmeans(PLV_fil$avg_PLV, 2, nstart = 50)
+clusters
+
+PLV_fil$synchrony <- as.factor(clusters$cluster)
+PLV_fil$sync_factor <-  ifelse(PLV_fil$synchrony == 1, "low", "high")
+
+sil <- cluster::silhouette(clusters$cluster, dist(PLV_fil$avg_PLV))
+factoextra::fviz_silhouette(sil)
+
+# save dataframe
+saveRDS(PLV_fil, file = "Data/Dataframes/PLV_hand_total.rds")
+
+##------------------------------------------------------------------------
+# load dataframe
+PLV_fil <- readRDS("Data/Dataframes/PLV_hand_total.rds")
+
+# Summary 
+meansync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, mean)
+sdsync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, sd)
+
+overallmean <- mean(PLV_fil$avg_PLV)
+overallSD <- sd(PLV_fil$avg_PLV)
+
+PLV_hand <- PLV_fil$avg_PLV
+
+# Plot
+Plot_HandSync <- ggplot(PLV_fil, aes(x=avg_PLV),xlim(-1,2)) + 
+  #ggtitle("Spontaneous motor synchronization - Clapping group") +
+  theme(axis.title.x = element_text(size = 28, face = "bold"),
+        axis.title.y = element_text(size = 28, face = "bold"),
+        axis.text = element_text(size = 28))+
+  geom_histogram(binwidth = 0.09, fill="#69b3a2", color="#e9ecef") +
+  ylab("Participants")+
+  xlab("PLV (mean across blocks)")+
+  stat_function(fun = dnorm, color = 'blue', 
+                args = list(mean = meansync[1], sd = sdsync[1]), 
+                xlim = c(meansync[1] - 3*sdsync[1], meansync[1] + 3*sdsync[1]),
+                fill = "steelblue", geom = "area", alpha = 0.2)+
+  stat_function(fun = dnorm, color = "red", 
+                args = list(mean = meansync[2], sd = sdsync[2]), 
+                xlim = c(meansync[2] - 3*sdsync[2], meansync[2] + 3*sdsync[2]), 
+                fill = "firebrick1", geom = "area", alpha = 0.2) +
+  coord_cartesian(ylim = c(0,7))+
+  scale_color_manual(breaks=c('Low synchronizers', 'High synchronizers'),
+                     values=c('Low synchronizers'='steelblue', 
+                              'High synchronizers'='firebrick1'))+
+  theme(legend.text=element_text(size=28))+
+  theme_bw(base_size = 28)
+Plot_HandSync
+
+tiff(file="Figures/Exp1_PLV_HandTotal.tiff", width = 1100, height = 900)
+Plot_HandSync
+dev.off()
+
+##------------------------------------------------------------------------
+
+# 2/ Mouth group 
+
+AFC_mouth <- readRDS("Data/Dataframes/2AFC_mouth.rds")
+subjects <- unique(AFC_mouth$Subject)
+
+# read in excell files with PLV results 
+set1 <- read_excel('Data/Synchronisation/Mouth-experiment/extra/results/PLV_data_set1.xlsx')
+set2 <- read_excel('Data/Synchronisation/Mouth-experiment/extra/results/PLV_data_set2.xlsx')
+PLV <- rbind(set1, set2)
+
+# filter dataframe and take the mean PLV per subject
+PLV_fil <- PLV%>%
+  mutate(Subject = gsub("^s_", "", Subject))%>%
+  filter(Subject %in% subjects)%>%
+  rowwise()%>%
+  mutate(avg_PLV = mean(c(PLV_Run1, PLV_Run2)))
+
+# K-means clustering
+set.seed(123)
+clusters <- kmeans(PLV_fil$avg_PLV, 2, nstart = 50)
+clusters
+
+PLV_fil$synchrony <- as.factor(clusters$cluster)
+PLV_fil$sync_factor <-  ifelse(PLV_fil$synchrony == 1, "high", "low")
+
+sil <- cluster::silhouette(clusters$cluster, dist(PLV_fil$avg_PLV))
+factoextra::fviz_silhouette(sil)
+
+# save dataframe
+saveRDS(PLV_fil, file = "Data/Dataframes/PLV_mouth_total.rds")
+
+##------------------------------------------------------------------------
+# load dataframe
+PLV_fil <- readRDS("Data/Dataframes/PLV_mouth_total.rds")
+
+# Summary
+meansync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, mean)
+sdsync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, sd)
+
+overallmean <- mean(PLV_fil$avg_PLV)
+overallSD <- sd(PLV_fil$avg_PLV)
+
+PLV_mouth <- PLV_fil$avg_PLV
+
+# Plot
+Plot_MouthSync <- ggplot(PLV_fil, aes(x=avg_PLV),xlim(-1,2)) + 
+  hrbrthemes::theme_ipsum() +
+  #ggtitle("Spontaneous motor synchronization - Whispering group") +
+  theme(axis.title.x = element_text(size = 28, face = "bold"),
+        axis.title.y = element_text(size = 28, face = "bold"),
+        axis.text = element_text(size = 28))+
+  geom_histogram(binwidth = 0.07, fill="#69b3a2", color="#e9ecef") +
+  ylab("Participants")+
+  xlab("PLV (mean across blocks)")+
+  stat_function(fun = dnorm, color = "red", 
+                args = list(mean = meansync[1], sd = sdsync[1]), 
+                xlim = c(meansync[1] - 3*sdsync[1], meansync[1] + 3*sdsync[1]),
+                fill = "firebrick1", geom = "area", alpha = 0.2)+
+  stat_function(fun = dnorm, color = 'blue', 
+                args = list(mean = meansync[2], sd = sdsync[2]), 
+                xlim = c(meansync[2] - 3*sdsync[2], meansync[2] + 3*sdsync[2]), 
+                fill = "steelblue", geom = "area", alpha = 0.2) +
+  coord_cartesian(ylim = c(0,7))+
+  scale_color_manual(breaks=c('Low synchronizers', 'High synchronizers'),
+                     values=c('Low synchronizers'='steelblue', 
+                              'High synchronizers'='firebrick1'))+
+  theme(legend.text=element_text(size=28))+
+  theme_bw(base_size = 28)
+Plot_MouthSync
+
+tiff(file="Figures/Exp1_PLV_MouthTotal.tiff", width = 1100, height = 900)
+Plot_MouthSync
+dev.off()
+
+##------------------------------------------------------------------------
+t.test(PLV_hand, PLV_mouth, alternative = 'greater')
+
+==== raw text: R/03_2AFC_data.R
+# 2AFC data - PREPROCESSING
+
+# 0/ Libraries 
+library("tidyverse")
+
+##---------------------------------------------------------------------
+# 1/ HAND group 
+# Load in raw data 
+raw_data_hand <- read.csv("Data/SL/Hand-experiment/2AFC/data_exp_23475-v6_task-3pao.csv",
+                          sep=";")
+
+
+# make list of participants to include 
+# participants included for PLV analysis
+PLV_hand <- readRDS("Data/Dataframes/PLV_hand_total.RDS")
+inclusions <- PLV_hand$Subject
+
+# Filtered dataframe 
+data_hand <- raw_data_hand %>%
+  filter(Zone.Type == "response_button_text")%>%
+  filter(Participant.Private.ID %in% inclusions)%>%
+  mutate(Group = "Hand")%>%
+  mutate(MemoryJudg = case_when(Response == "I remember it" ~ "I remember it", 
+                                Response == "it sounds familiar" ~ "It sounds familiar",
+                                Response == "I guessed" ~ "I guessed"))%>%
+  mutate(across(MemoryJudg, factor, levels=c("I guessed","It sounds familiar","I remember it")))%>%
+  mutate(Resp = case_when(Response == "word 1" ~ "word 1",
+                          Response == "word 2" ~ "word 2"))%>%
+  mutate_at(c("MemoryJudg"), funs(lead), n = 1 )%>%
+  mutate(Mem_cont = as.numeric(relevel(MemoryJudg, ref = 'I guessed')))%>%
+  mutate(Set = case_when(Audio1 == 'BEDA.wav' ~ 2, 
+                         Audio1 == 'GODI.wav' ~ 2,
+                         Audio1 == 'KULA.wav' ~ 2,
+                         Audio1 == 'BEGO.wav' ~ 2,
+                         Audio1 == 'KUDA.wav' ~ 2,
+                         Audio1 == 'LADI.wav' ~ 2, 
+                         TRUE ~ 1))%>%
+  filter(Screen.Name == "Screen 5")%>%
+  mutate(Condition = if_else(randomiser.kn42 == "order 1" & Set == 2, "Listen",
+                             if_else(randomiser.kn42 == "order 2" & Set == 1, "Listen",
+                                     if_else(randomiser.kn42 == "order 3" & Set == 1, "Listen", 
+                                             if_else(randomiser.kn42 == "order 4" & Set == 2, "Listen",
+                                                     if_else(randomiser.kn42 == "order 1" & Set == 1, "Clap", 
+                                                             if_else(randomiser.kn42 == "order 2" & Set == 2, "Clap",
+                                                                     if_else(randomiser.kn42 == "order 3" & Set == 2, "Clap",
+                                                                             if_else(randomiser.kn42 == "order 4" & Set == 1, "Clap", "Other")))))))))%>%
+  mutate(across(Condition, factor, levels=c("Listen","Clap")))%>%
+  mutate(Set = as.factor(Set))%>%
+  mutate(Trial.Number = as.factor(Trial.Number))%>%
+  mutate(Participant.Private.ID = as.factor(Participant.Private.ID))%>%
+  select(Participant.Private.ID, randomiser.kn42, Set, Trial.Number, ANSWER, 
+         Resp, Correct, Audio1, Audio2, MemoryJudg, Group, Condition, Mem_cont)%>%
+  rename(Subject = Participant.Private.ID, Order = randomiser.kn42, 
+         Trial = Trial.Number, Answer = ANSWER, Response = Resp, Accuracy = Correct)
+data_hand
+
+saveRDS(data_hand, file = "Data/Dataframes/2AFC_hand.rds")
+
+##------------------------------------------------------------------------
+# /2 Mouth group 
+
+# Load in raw data 
+raw_data_mouth <- read.csv("Data/SL/Mouth-experiment/2AFC/data_exp_22160-v10_task-3pao.csv",
+                          sep=";")
+
+# make list of participants to include 
+# participants included for PLV analysis
+PLV_mouth <- readRDS("Data/Dataframes/PLV_mouth_total.RDS")
+inclusions <- PLV_mouth$Subject
+
+# Filtered dataframe 
+data_mouth <- raw_data_mouth %>%
+  filter(Zone.Type == "response_button_text")%>%
+  filter(Participant.Private.ID %in% inclusions)%>%
+  mutate(Group = "Mouth")%>%
+  mutate(MemoryJudg = case_when(Response == "I remember it" ~ "I remember it", 
+                                Response == "it sounds familiar" ~ "It sounds familiar",
+                                Response == "I guessed" ~ "I guessed"))%>%
+  mutate(across(MemoryJudg, factor, levels=c("I guessed","It sounds familiar","I remember it")))%>%
+  mutate(Resp = case_when(Response == "word 1" ~ "word 1",
+                          Response == "word 2" ~ "word 2"))%>%
+  mutate_at(c("MemoryJudg"), funs(lead), n = 1 )%>% 
+  mutate(Mem_cont = as.numeric(relevel(MemoryJudg, ref = 'I guessed')))%>%
+  mutate(Set = case_when(Audio1 == 'BEDA.wav' ~ 2, 
+                         Audio1 == 'GODI.wav' ~ 2,
+                         Audio1 == 'KULA.wav' ~ 2,
+                         Audio1 == 'BEGO.wav' ~ 2,
+                         Audio1 == 'KUDA.wav' ~ 2,
+                         Audio1 == 'LADI.wav' ~ 2, 
+                         TRUE ~ 1))%>%
+  filter(Screen.Name == "Screen 5")%>%
+  mutate(Condition = if_else(randomiser.kn42 == "order 1" & Set == 2, "Listen",
+                             if_else(randomiser.kn42 == "order 2" & Set == 1, "Listen",
+                                     if_else(randomiser.kn42 == "order 3" & Set == 1, "Listen", 
+                                             if_else(randomiser.kn42 == "order 4" & Set == 2, "Listen",
+                                                     if_else(randomiser.kn42 == "order 1" & Set == 1, "Whisper", 
+                                                             if_else(randomiser.kn42 == "order 2" & Set == 2, "Whisper",
+                                                                     if_else(randomiser.kn42 == "order 3" & Set == 2, "Whisper",
+                                                                             if_else(randomiser.kn42 == "order 4" & Set == 1, "Whisper", "Other")))))))))%>%
+  mutate(Condition = as.factor(Condition))%>%
+  mutate(Trial.Number = as.factor(Trial.Number))%>%
+  mutate(Set = as.factor(Set))%>%
+  mutate(Participant.Private.ID = as.factor(Participant.Private.ID))%>%
+  select(Participant.Private.ID, randomiser.kn42, Set, Trial.Number, ANSWER, 
+         Resp, Correct, Audio1, Audio2, MemoryJudg, Group, Condition, Mem_cont)%>%
+  rename(Subject = Participant.Private.ID, Order = randomiser.kn42, 
+         Trial = Trial.Number, Answer = ANSWER, Response = Resp, Accuracy = Correct)
+data_mouth
+
+saveRDS(data_mouth, file = "Data/Dataframes/2AFC_mouth.rds")
+
+##------------------------------------------------------------------------
+# 3/ Full dataframe containing data of both groups 
+comb <- rbind(data_hand, data_mouth)
+
+comb$Subject<-as.character(comb$Subject)
+
+saveRDS(comb, file = "Data/Dataframes/2AFC_full.rds")
+comb <- readRDS("Data/Dataframes/2AFC_full.rds")
+
+##------------------------------------------------------------------------
+
+Export <- comb%>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))
+
+write.csv(Export,"Data/Dataframes/Exp1_2AFC.csv", row.names=FALSE)
+
+
+result_df <- Export %>%
+  filter(Group == "Mouth") %>%  # Filter by Group == Mouth
+  select(Subject, Condition, score) %>%  # Select relevant columns
+  pivot_wider(names_from = Condition, values_from = score) %>%  # Pivot data
+  rename(Score_whisper = "Whisper", Score_listen = "Listen")
+
+write.csv(result_df, "Data/Dataframes/Exp1_2AFC_mouth.csv", row.names=FALSE)
+
+==== raw text: R/04_2AFC_analysis.R
+# 2AFC data - Analysis 
+
+# 0/ Libraries 
+library("tidyverse")
+library("afex")
+library("lme4")
+library("effsize")
+library("lmerTest")
+library('car')
+library('lsr')
+
+##---------------------------------------------------------------------
+# 1/ Data
+
+# Load data 
+data_hand <- readRDS('Data/Dataframes/2AFC_hand.rds')
+data_mouth <- readRDS('Data/Dataframes/2AFC_mouth.rds')
+data_full <- readRDS('Data/Dataframes/2AFC_full.rds')
+
+data_full2 <- data_full %>%
+  mutate(Condition = fct_recode(Condition, 
+                              "Listen" = "Listen", 
+                              "Motor" = "Clap", 
+                              "Motor" = "Whisper"))
+  
+
+##---------------------------------------------------------------------
+# 2/ Baseline learning 
+
+# one sample t-test (PL hand)
+data_hand_bl <- data_hand %>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))%>%
+  filter(Condition == 'Listen')
+
+t.test(data_hand_bl$score, mu = 0.5, alternative = "greater")
+
+cohensD(data_hand_bl$score,mu = 0.5)
+
+# one sample t-test (PL Lip)
+data_mouth_bl <- data_mouth %>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))%>%
+  filter(Condition == 'Listen')
+
+t.test(data_mouth_bl$score, mu = 0.5, alternative = "greater")
+
+cohensD(data_mouth_bl$score,mu = 0.5)
+
+# independent sample t-test 
+baseline <- bind_rows(data_hand_bl, data_mouth_bl)
+
+## Normality check
+with(baseline, shapiro.test(score[Group == "Hand"])) #p = 0.7847
+with(baseline, shapiro.test(score[Group == "Mouth"])) #p = 0.6656
+
+## equal variance check
+var.test(score ~ Group, data = baseline) #p = 0.1785
+
+## t-test - cohen's d
+t.test(score ~ Group, data = baseline, var.equal = TRUE)
+cohensD(score ~ Group, data = baseline) 
+
+##---------------------------------------------------------------------
+# 3/ Mixed effect model - Accuracy data
+
+data_model <- data_full %>%
+  mutate(Condition = dplyr::recode(Condition, "Whisper" = "Motor", 
+                                   "Clap" = "Motor", "Listen" = "Listen"))%>%
+  mutate(Target = if_else(Response == 'word 1', Audio1, Audio2))%>%
+  mutate(Target = as.factor(Target))%>%
+  mutate(Group = as.factor(Group))%>%
+  mutate(Subject = as.factor(Subject))%>%
+  mutate(Condition = as.factor(Condition))%>%
+  mutate(Trial = as.factor(Trial))%>%
+  mutate(Subject = as.factor(Subject))
+
+contrasts(data_model$Condition) <- contr.sum
+contrasts(data_model$Group) <- contr.sum
+
+
+model1 <- glmer(Accuracy ~ Set + Condition*Group + (1|Subject),
+                data = data_model, family = 'binomial')
+saveRDS(model1,'Data/Dataframes/2AFC_model.rds')
+
+model1 <- read.RDS('Data/Dataframes/2AFC_model.rds')
+
+summary(model1)
+Anova(model1, type = 'III', ddf = "Kenward-Roger")
+
+
+# effect sizes 
+emm <- emmeans::emmeans(model1, ~ Condition)
+emmeans::eff_size(emm, sigma = sigma(model1), edf = df.residual(model1))
+
+emm <- emmeans::emmeans(model1, ~ Condition*Group)
+emmeans::eff_size(emm, sigma = sigma(model1), edf = df.residual(model1))
+
+##---------------------------------------------------------------------
+
+# model comparison using Akaike information criterion
+
+# the models 
+model1 <- glmer(Accuracy ~ (1 | Subject),
+                data = data_model, family = 'binomial')
+model2 <- glmer(Accuracy ~ Group + (1 | Subject),
+                data = data_model, family = 'binomial')
+model3 <- glmer(Accuracy ~ Condition + (1 | Subject),
+                data = data_model, family = 'binomial')
+model4 <- glmer(Accuracy ~ Group + Condition + (1 | Subject),
+                data = data_model, family = 'binomial')
+model5 <- glmer(Accuracy ~ Condition*Group + (1|Subject),
+                data = data_model, family = 'binomial')
+model6 <- glmer(Accuracy ~ Set + Condition*Group + (1|Subject),
+                data = data_model, family = 'binomial')
+
+# Calculate AIC for each model
+AIC1 <- AIC(model1)
+AIC2 <- AIC(model2)
+AIC3 <- AIC(model3)
+AIC4 <- AIC(model4)
+AIC5 <- AIC(model5)
+AIC6 <- AIC(model6)
+
+
+##---------------------------------------------------------------------
+# 4/ Accuracy - Memory Judgement correlation
+
+data_mem_sum <- data_full2 %>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy),
+            mem_score = mean(Mem_cont))
+
+# Create an empty list to store the results
+results_list <- list()
+
+# Loop through each group and condition
+for (g in unique(data_mem_sum$Group)) {
+  for (c in unique(data_mem_sum$Condition)) {
+    
+    # Subset the data for the current group and condition
+    subset_data <- data_mem_sum%>%
+      filter(Group == g)%>%
+      filter(Condition == c)
+    
+    # Perform the correlation test and store the result in the list
+    result <- cor.test(subset_data$score, subset_data$mem_score)
+    results_list <- append(results_list, list(result))
+  }
+}
+
+print(results_list)
+saveRDS(results_list, file = "Data/Dataframes/Cor_test_results.rds")
+
+# results <- readRDS('Data/Dataframes/cor_test_results.rds')
+# print(results)
+
+##---------------------------------------------------------------------
+# 5/ Accuracy - Memory Judgement correlation - Correct responses 
+
+data_mem_sum_correct <- data_full2 %>%
+  group_by(Subject, Condition, Group)%>%
+  filter(Accuracy == 1)%>%
+  summarise(Ntrials = n(), 
+            Accuracy = Ntrials/18,
+            mem_score = mean(Mem_cont))
+
+# Create an empty list to store the results
+results_list_correct <- list()
+
+# Loop through each group and condition
+for (g in unique(data_mem_sum_correct$Group)) {
+  for (c in unique(data_mem_sum_correct$Condition)) {
+    
+    # Subset the data for the current group and condition
+    subset_data <- data_mem_sum_correct%>%
+      filter(Group == g)%>%
+      filter(Condition == c)
+    
+    # Perform the correlation test and store the result in the list
+    result <- cor.test(subset_data$Accuracy, subset_data$mem_score)
+    results_list_correct <- append(results_list_correct, list(result))
+  }
+}
+
+print(results_list_correct)
+saveRDS(results_list_correct, file = "Data/Dataframes/Cor_test_results_correct.rds")
+
+# results <- readRDS('Data/Dataframes/Cor_test_results_correct.rds')
+# print(results)
+
+# T-Test memory judgements 
+
+# Mouth group 
+t.test(mem_score ~ Condition, var.equal = TRUE, 
+       data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Mouth',])
+
+Mouth_Listen <- data_mem_sum_correct%>%
+  filter(Group == 'Mouth' & Condition == 'Listen')
+se_ML <- sd(Mouth_Listen$mem_score) / sqrt(nrow(Mouth_Listen))
+
+Mouth_Motor <- data_mem_sum_correct%>%
+  filter(Group == 'Mouth' & Condition == 'Motor')
+se_MM <- sd(Mouth_Motor$mem_score) / sqrt(nrow(Mouth_Motor))
+
+cohensD(mem_score ~ Condition, 
+        data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Mouth',]) 
+
+# Hand group 
+t.test(mem_score ~ Condition, var.equal = TRUE, 
+       data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Hand',])
+
+Hand_Listen <- data_mem_sum_correct%>%
+  filter(Group == 'Hand' & Condition == 'Listen')
+se_HL <- sd(Hand_Listen$mem_score) / sqrt(nrow(Hand_Listen))
+
+Hand_Motor <- data_mem_sum_correct%>%
+  filter(Group == 'Hand' & Condition == 'Motor')
+se_HM <- sd(Hand_Motor$mem_score) / sqrt(nrow(Hand_Motor))
+
+cohensD(mem_score ~ Condition, 
+        data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Hand',])
+
+# Make dataframe for Mouth group 
+Exp1_Mouth <- data_mem_sum_correct%>%
+  filter(Group == 'Mouth')
+saveRDS(Exp1_Mouth, file = "Data/Dataframes/Exp1_Mouth.rds")
+
+##---------------------------------------------------------------------
+# 6/ Accuracy - Memory Judgement correlation - Guess responses 
+
+#   Guessing criterion: when there is above chance accuracy on guess trials
+#   acquired knowledged is implied to be implicit
+
+data_mem_guess <- data_full2 %>%
+  group_by(Subject, Condition, Group)%>%
+  filter(MemoryJudg == "I guessed")%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy),
+            mem_score = mean(Mem_cont))
+
+guess_mouth_whisper <- data_mem_guess%>%
+  filter(Group == "Mouth")%>%
+  filter(Condition == 'Motor')
+
+t.test(guess_mouth_whisper$score, mu = 0.5, alternative = "two.sided") 
+
+##---------------------------------------------------------------------
+# 8/ Accuracy - Memory Judgement correlation - Incorrect responses 
+
+data_mem_sum_incorrect <- data_full2 %>%
+  group_by(Subject, Condition, Group)%>%
+  filter(Accuracy == 0)%>%
+  summarise(Ntrials = n(), 
+            score = Ntrials/18,
+            mem_score = mean(Mem_cont))
+
+# Create an empty list to store the results
+results_list_incorrect <- list()
+
+# Loop through each group and condition
+for (g in unique(data_mem_sum_incorrect$Group)) {
+  for (c in unique(data_mem_sum_incorrect$Condition)) {
+    
+    # Subset the data for the current group and condition
+    subset_data <- data_mem_sum_incorrect%>%
+      filter(Group == g)%>%
+      filter(Condition == c)
+    
+    # Perform the correlation test and store the result in the list
+    result <- cor.test(subset_data$score, subset_data$mem_score)
+    results_list_incorrect <- append(results_list_incorrect, list(result))
+  }
+}
+
+print(results_list_incorrect)
+saveRDS(results_list_incorrect, file = "Data/Dataframes/Cor_test_results_incorrect.rds")
+
+# results <- readRDS('Data/Dataframes/cor_test_results_incorrect.rds')
+# print(results)
