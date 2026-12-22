@@ -1,0 +1,109 @@
+==== raw text
+library(data.table)
+library(stringr)
+library(lmerTest)
+library(ez)
+library(ggeasy)
+library(psychReport)
+library(gridExtra)
+
+source('bds_recode.r')
+source('crt_recode.r')
+source('nfc_recode.r')
+
+olddata_wide <- fread('results_20240305.csv')
+
+# add NFC, BDS, and CRT scores
+olddata_wide <- nfc_recode(olddata_wide)
+olddata_wide <- bds_recode(olddata_wide)
+olddata_wide <- crt_recode(olddata_wide)
+
+olddata_wide[,Condition := as.character(Condition)]
+olddata_wide[Condition==1, Condition := "functional"]
+olddata_wide[Condition==2, Condition := "mechanistic"]
+olddata_wide[Condition==3, Condition := "control"]
+
+# how many TF questions correct? (not applicable to control condition)
+olddata_wide[Condition == "functional", TF_correct := Teleological_TF_correct]
+olddata_wide[Condition == "mechanistic", TF_correct := Mechanistic_TF_correct]
+
+# a list of the column headers is in names(olddata_wide) this command checks
+# whether "(U)" is in the column name and, if so, returns the column index
+cols_to_keep <- grep("\\(U)", names(olddata_wide))
+
+# wide to long!
+data_long <- melt(olddata_wide, id.vars = c("ResponseId", "Condition", "TF_correct"), 
+                  measure.vars = cols_to_keep,
+                  variable.name = "device",
+                  value.name = "rating")
+
+# replace device identifiers with labels
+device_ids <- unique(data_long[,device])
+device_labels <- rep(c("coffeemachine", "AC", "swiffer", "lazysusan", "lotionbottle", "spraybottle", "ballpointpen", "airfryer", "steamiron", "airfreshener", "heatingpad", "oildiffuser", "car", "flashlight", "whistle", "wheelchair", "waterfilter", "recordplayer", "bicycle", "pencilsharp", "kite", "blender", "padlock", "mechpencil", "lamp", "deskfan", "umbrella", "propeller", "pogostick", "nerfgun", "leafblower", "stapler", "marker", "camera", "vacuum", "pez", "blowtorch", "tensionrod", "binoculars", "lighter", "sewingmachine"), 3)
+lapply(device_ids, function(i) { data_long[device==i, device := device_labels[which(device_ids==i)]] })
+data_long[, device := factor(device)]
+
+# which people answered all four memory questions correctly
+olddata_wide[,memory_sum := (`Memory-1` == "Coffee Machine") + (`Memory-2` == "Clothing Iron") + (`Memory-3` == "Car vent Clip Air Freshener") + (`Memory-4` == "Aromatherapy Diffuser")]
+
+# merge covariates
+tmp <- olddata_wide[,.(ResponseId, NeedforCognition_sum, bds_score, crt_total_analytical, memory_sum)]
+data_long <- merge(data_long, tmp)
+
+# delete the text in the Likert scale and change them from strings to numbers
+# alternatively, you could do this in Excel
+data_long[rating == "Not at all1", rating := 1]
+data_long[rating == "Somewhat4", rating := 4]
+data_long[rating == "Extremely Well7", rating := 7]
+data_long[, rating := as.numeric(rating)]
+
+# drop any rows from the table where the user did not provide a rating
+# (Because they were in a different condition)
+data_long <- data_long[!(is.na(rating))]
+
+data_long[,Condition := factor(Condition)]
+data_long[,device := factor(device)]
+data_long$Condition <- relevel(data_long$Condition,"functional")
+
+#without covariates
+#summary(lmer(rating ~ Condition + (1|device) + (1|ResponseId), data=data_long))
+ezANOVA(wid=ResponseId, dv=rating, between=Condition, within=device, data=data_long)
+ezANOVA(wid=ResponseId, dv=rating, between=Condition, within=device, data=data_long[Condition != "control"])
+ezANOVA(wid=ResponseId, dv=rating, between=Condition, within=device, data=data_long[Condition != "mechanistic"])
+ezANOVA(wid=ResponseId, dv=rating, between=Condition, within=device, data=data_long[Condition != "functional"])
+
+
+# plots
+ggplot(data_long[,.(rating=mean(rating)),by=.(ResponseId,Condition)], aes(x=Condition, y=rating)) + geom_boxplot() + theme_classic() + ylab("Understanding rating") + xlab("Condition") + theme(text=element_text(size=21)) + coord_cartesian(ylim=c(1,7)) + scale_y_continuous(breaks=seq(1,7))
+
+# alternative plot by device
+ggplot(mean_bydevice, aes(x=device, y=rating, fill=Condition)) + geom_bar(stat="identity", position="dodge") + theme_classic() + theme(axis.text.x = element_text(angle = 90, hjust=.95, vjust=.2)) + coord_cartesian(ylim = c(2.5, 7)) + scale_y_continuous(breaks=seq(1,7)) + xlab("") + ylab("Understanding rating") + theme(text=element_text(size=21))
+
+mean_bydevice <- data_long[,.(rating=mean(rating)),by=.(device,Condition)]
+tmp <- dcast(mean_bydevice, device ~ Condition)
+tmp[,rating_diff_functional := functional - mechanistic]
+tmp[,rating_diff_control := control - mechanistic]
+
+setorder(tmp, -rating_diff_functional)
+tmp[, color_group := rep(c("odd", "even"), length.out = .N)]
+
+# difference scores only
+a <- ggplot(tmp, aes(y=reorder(device, -rating_diff_functional), x=rating_diff_functional, fill=color_group)) + geom_bar(stat="identity", position="dodge") + theme_classic() + theme(axis.text.y = element_text(angle = 0)) + geom_vline(xintercept=0, linetype="dashed") + easy_remove_y_axis(what=c("line","tick")) + theme(text=element_text(size=21)) + xlab("Mean rating difference\n(Functional minus Mechanistic)") + theme(text=element_text(size=21)) + ylab("Device") + xlim(-0.5,1) + scale_fill_manual(values=c("odd"="#317CFF", "even"="#F8766D"), guide=FALSE)
+
+b <- ggplot(tmp, aes(y=reorder(device, -rating_diff_functional), x=rating_diff_control, fill=color_group)) + geom_bar(stat="identity", position="dodge") + theme_classic() + theme(axis.text.y = element_blank(), axis.ticks.y = element_blank()) + geom_vline(xintercept=0, linetype="dashed") + easy_remove_y_axis(what=c("line","tick")) + theme(text=element_text(size=21)) + xlab("Mean rating difference\n(Control minus Mechanistic)") + theme(text=element_text(size=21)) + ylab("") + xlim(-0.5,1) + scale_fill_manual(values=c("odd"="#317CFF", "even"="#F8766D"), guide=FALSE)
+
+diff_plot <- arrangeGrob(a,b,ncol=2)
+ggsave("ratings_bydevice_diff.png", plot=diff_plot, width=12, height=12)
+
+# with all covariates
+summary(lmer(rating ~ bds_score + NeedforCognition_sum + crt_total_analytical + Condition + (1|device) + (1|ResponseId), data=data_long))
+
+# only some covariate
+summary(lmer(rating ~ Condition + crt_total_analytical + (1|device) + (1|ResponseId), data=data_long)) # no
+summary(lmer(rating ~ Condition + bds_score + (1|device) + (1|ResponseId), data=data_long)) # no
+summary(lmer(rating ~ Condition + NeedforCognition_sum +  (1|device) + (1|ResponseId), data=data_long)) # yes
+
+# memory
+summary(lmer(rating ~ Condition + memory_sum +  (1|device) + (1|ResponseId), data=data_long)) # yes
+
+
