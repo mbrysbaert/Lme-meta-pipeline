@@ -1,0 +1,1094 @@
+==== zip listing
+Archive:  probe_tmp/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   786218  2023-06-28 13:04   JoC_simplified_and_compiled_data_and_scripts/Exp1_Mixing_cost_data_without_outliers_and_no_responses_LMER.xlsx
+   815132  2023-07-06 17:17   JoC_simplified_and_compiled_data_and_scripts/Exp1_Mixing_cost_error_rates_violin_plots.xlsx
+   747810  2023-07-06 14:24   JoC_simplified_and_compiled_data_and_scripts/Exp1_switch_cost_error_rate_violin_plots.xlsx
+   778220  2023-06-28 13:35   JoC_simplified_and_compiled_data_and_scripts/Exp1_Switch_cost_mixed_block_only_with_z_scores_LMER.xlsx
+     7715  2023-06-28 16:13   JoC_simplified_and_compiled_data_and_scripts/Exp1_Table5_Exp2_Table7_RTs_and_SDs.R
+  1062328  2023-07-06 13:28   JoC_simplified_and_compiled_data_and_scripts/Exp1_Total_Raw_data_violin_plots.xlsx
+    22534  2023-07-07 15:32   JoC_simplified_and_compiled_data_and_scripts/Exp2_GLMER_script_data_and_results_check.R
+    19631  2023-07-07 14:29   JoC_simplified_and_compiled_data_and_scripts/Exp2_LMER_script_data_and_results_Check.R
+   783856  2023-06-23 18:20   JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_cost_data_without_outliers_and_no_responses_GLMER.xlsx
+     7991  2023-07-07 15:25   JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_Cost_GLMER_follow_up_analyses.R
+     7026  2023-07-07 15:01   JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_Cost_LMER_follow_up_analyses data and results check.R
+   751227  2023-06-23 13:41   JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_cost_only_correct_answers_dataset_LMER.xlsx
+     6562  2023-07-07 13:42   JoC_simplified_and_compiled_data_and_scripts/Exp2_Switch_Cost_LMER_follow_up_analyses.R
+   793390  2023-06-22 11:37   JoC_simplified_and_compiled_data_and_scripts/Exp2_Switch_cost_mixed_block_only_with_z_scores_GLMER.xlsx
+   734266  2023-06-23 10:09   JoC_simplified_and_compiled_data_and_scripts/Exp2_Switch_cost_only_correct_answers_dataset_LMER.xlsx
+     6479  2023-06-23 17:41   JoC_simplified_and_compiled_data_and_scripts/Exp2_Switching_Cost_GLMER_follow_up_analyses.R
+   785796  2023-06-28 13:02   JoC_simplified_and_compiled_data_and_scripts/Mixing_cost_only_correct_answers_dataframe.xlsx
+   775003  2023-06-16 11:47   JoC_simplified_and_compiled_data_and_scripts/Switch_cost_only_correct_answers_dataframe_updated_TrialType_for_plots.xlsx
+    50577  2023-08-09 15:51   JoC_simplified_and_compiled_data_and_scripts/Violin_plots_only_scripts.R
+   800066  2023-07-11 12:24   JoC_simplified_and_compiled_data_and_scripts/VR_Mixing_cost_only_correct_answers_dataframe_updated_TrialType_for_plots.xlsx
+   787593  2023-06-22 10:50   JoC_simplified_and_compiled_data_and_scripts/VR_Switch_cost_only_correct_answers_dataframe_updated_TrialType_for_plots.xlsx
+---------                     -------
+ 10529420                     21 files
+
+==== raw text: JoC_simplified_and_compiled_data_and_scripts/Exp1_Table5_Exp2_Table7_RTs_and_SDs.R
+#Below is to get the numbers from Table 4 Exp1 and Table 7 (Exp 2) 
+#load packages
+library(openxlsx)
+library(lme4)
+library(readxl)
+library(lmerTest)
+library(lattice)
+library(lme4)
+library(ggplot2)
+library(readxl)
+library(tidyverse)
+library(plyr)
+library(dplyr)
+library(data.table)
+library(buildmer)
+
+#Experiment 1 Switch cost dataset, Mixed block only
+
+#Load the Switch cost Dataset 
+Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp1_Switch_cost_mixed_block_only_with_z_scores_LMER.xlsx')
+
+#Confirm what the data looks like 
+summary(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors)
+
+#Z-score was a character and needed to be converted to a numeric to be workable
+Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$z_score = as.numeric(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$z_score)
+
+#With this dataset there are no errors or outliers 
+#In other words, the false starts, hesitations, incorrect item response and incorrect language response, no response have all been removed already
+
+#double-check to confirm all errors have been removed
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$z_score >= 2.5)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$z_score <= -2.5)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$RT >= 4000)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$RT <= 400)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$No.Response)
+#0
+
+#swtich_cost dataset. This dataset has all outliers and non-responses removed and only needs to have incorrect responses removed. 
+#Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses
+
+#double check to make sure all of the errors have been removed 
+
+#Now I want to check the sums to confirm that all incorrect responses have been removed
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$Hesitation)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$False.start)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$Incorrect.item.response)
+#0
+sum(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$Incorrect.language.response)
+#0
+
+#For Language Dutch = -0.5 and English = 0.5 
+
+#remove language repeat trials from the dataset to run the updated tapply mean and SD numbers
+Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials <- Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors[!(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$TrialType == "-0.5"),]
+
+tapply(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$RT, list(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), mean)
+#-0.5 = 1354.238 
+#0.5 = 1284.444
+
+tapply(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$RT, list(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), sd)
+#-0.5 = 430.6505
+#0.5 = 419.2535
+
+
+#remove language Switch trials from the dataset to run the updated tapply mean and SD numbers
+Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials <- Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors[!(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors$TrialType == "0.5"),]
+
+tapply(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT,list(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), mean)
+#-0.5 = 1309.978 
+#0.5 = 1213.553
+
+tapply(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT, list(Exp1_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), sd)
+#-0.5 = 433.2298
+#0.5 = 400.6450
+
+########################
+
+#Experiment 1 Switch cost dataset, Mixed block only
+Exp2_Switching_cost_no_outliers_without_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Switch_cost_only_correct_answers_dataset_LMER.xlsx')
+
+#Get an overview of the data
+summary(Exp2_Switching_cost_no_outliers_without_errors)
+
+#With this dataset there are no errors or outliers 
+#In other words, the false starts, hesitations, incorrect item response and incorrect language response, no response have all been removed already
+
+#double-check to confirm all errors have been removed
+sum(Exp2_Switching_cost_no_outliers_without_errors$z_score >= 2.5)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$z_score <= -2.5)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$RT >= 4000)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$RT <= 400)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$No.Response)
+#0
+
+#swtich_cost dataset. This dataset has all outliers and non-responses removed and only needs to have incorrect responses removed. 
+#Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses
+
+#double check to make sure all of the errors have been removed 
+
+#Now I want to check the sums to confirm that all incorrect responses have been removed
+sum(Exp2_Switching_cost_no_outliers_without_errors$Hesitation)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$False.start)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$Incorrect.item.response)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$Incorrect.language.response)
+#0
+
+#For Language Dutch = -0.5 and English = 0.5 
+
+#remove language repeat trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials <- Exp2_Switching_cost_no_outliers_without_errors[!(Exp2_Switching_cost_no_outliers_without_errors$TrialType == "-0.5"),]
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$RT, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), mean)
+#-0.5 = 1501.674 
+#0.5 = 1438.790
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$RT, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), sd)
+#-0.5 = 409.1935
+#0.5 = 393.2457
+
+
+#remove language Switch trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials <- Exp2_Switching_cost_no_outliers_without_errors[!(Exp2_Switching_cost_no_outliers_without_errors$TrialType == "0.5"),]
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT,list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), mean)
+#-0.5 = 1512.442  
+#0.5 = 1397.248
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), sd)
+#-0.5 = 431.2855
+#0.5 = 382.4285
+
+
+
+==== raw text: JoC_simplified_and_compiled_data_and_scripts/Exp2_GLMER_script_data_and_results_check.R
+#Exp2_GLMER data and results check 
+
+library(openxlsx)
+library(lme4)
+library(readxl)
+library(lmerTest)
+library(lattice)
+library(lme4)
+library(ggplot2)
+library(readxl)
+library(tidyverse)
+library(plyr)
+library(dplyr)
+library(data.table)
+library(buildmer)
+
+#Load the data
+Exp2_Data_without_All_Practice_Trials_with_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Total_raw_data_frame_RT_with_error_rates_not_outliers.xlsx')
+
+summary(Exp2_Data_without_All_Practice_Trials_with_errors)
+#Language is a character value that needs to be changed to a numeric for the later analyses
+
+Exp2_Data_without_All_Practice_Trials_with_errors$Language = as.numeric(Exp2_Data_without_All_Practice_Trials_with_errors$Language)
+
+summary(Exp2_Data_without_All_Practice_Trials_with_errors)
+
+#Now it the language column needs to be contrast coded
+#For Language Dutch = -0.5 and English = 0.5
+#For TrialType Language repeat  = -0.5 and Language Switch = 0.5 
+#Language repeat is labaled as AvSwitch and Language Switch is labaled as Switch in the data table
+# English = 2 Dutch = 1
+Exp2_Data_without_All_Practice_Trials_with_errors$Language[Exp2_Data_without_All_Practice_Trials_with_errors$Language == 2] <- 0.5
+
+Exp2_Data_without_All_Practice_Trials_with_errors$Language[Exp2_Data_without_All_Practice_Trials_with_errors$Language == 1] <- -0.5
+
+
+#convert all NA to zeros
+Exp2_Data_without_All_Practice_Trials_with_errors[is.na(Exp2_Data_without_All_Practice_Trials_with_errors)] <- 0 
+
+#All totals below are based on 3 that was a manual input from the excel file 
+
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$Hesitation)
+#219
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$False.start)
+#370
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$Incorrect.item.response)
+#216 
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$Incorrect.language.response)
+#127 
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$No.Response)
+#197
+
+#Total equals 932, same as accuracy column
+
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$Accuracy)
+#932
+
+#Total behavioral errors including No.Response, recorded is 1129 occurences
+#197 No.Response manually recorded or 932 total errors that were manurally recorded. 
+
+#18432 total trials. 
+#1129 divided by 18432 is 6.125% of the total trials. 
+
+#I have converted and updated the raw data file to have ms instead of seconds. The original file has seconds.  
+
+#Below I add the error rate data to the RT behavioral data
+#In the VR experiment, all Rts are shown in seconds and not milliseconds
+
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$RT >= 4000)
+#37
+sum(Exp2_Data_without_All_Practice_Trials_with_errors$RT <= 400)
+#279
+#total is 1052, what will be considered outliers, prior to turning them into z_scores for secondary outleir removal. 
+
+#Need to make a seperate file for the mixing cost analysis and the switch cost analysis. 
+
+Exp2_Switch_cost_dataframe_mixed_block_only_with_single_language_blocks <-data.frame(Exp2_Data_without_All_Practice_Trials_with_errors)
+
+Exp2_Mixing_cost_dataframe_repeat_only_and_single_language_blocks <- data.frame(Exp2_Data_without_All_Practice_Trials_with_errors)
+
+#First remove each of the single-language blocks and only leave the mixed block left 
+
+Exp2_Switch_cost_dataframe_mixed_block_only <- Exp2_Switch_cost_dataframe_mixed_block_only_with_single_language_blocks[!(Exp2_Switch_cost_dataframe_mixed_block_only_with_single_language_blocks$BlockName == "2" | Exp2_Switch_cost_dataframe_mixed_block_only_with_single_language_blocks$BlockName == "1"),]
+
+summary(Exp2_Switch_cost_dataframe_mixed_block_only)
+
+#The below code takes all values above 4000ms and below 400ms and changes them to 0s. All that needs to be changed is <= 400 to >= 4000
+for (i in 1:nrow(Exp2_Switch_cost_dataframe_mixed_block_only))
+{
+  if (Exp2_Switch_cost_dataframe_mixed_block_only$RT[i] <= 400) {Exp2_Switch_cost_dataframe_mixed_block_only$RT[i] = 0}
+  else {}
+}
+
+for (i in 1:nrow(Exp2_Switch_cost_dataframe_mixed_block_only))
+{
+  if (Exp2_Switch_cost_dataframe_mixed_block_only$RT[i] >= 4000) {Exp2_Switch_cost_dataframe_mixed_block_only$RT[i] = 0}
+  else {}
+}
+
+#Total 0s before removing them
+sum(Exp2_Switch_cost_dataframe_mixed_block_only$RT == 0)
+#223
+
+#This removes all of the 0s
+Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers <- Exp2_Switch_cost_dataframe_mixed_block_only[!(Exp2_Switch_cost_dataframe_mixed_block_only$RT == "0"),]
+
+#The below confirm that the 0s have been removed.
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers$RT == 0)
+#0
+#To confirm the times below 400ms have been removed
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers$RT <= 400)
+#0
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers$RT >= 4000)
+#0
+
+#Z_scores for each invidual trial
+Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers_z_scores <- ddply(Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers, .(PpNumber), summarize, z_score=scale(RT))
+
+#Here I add the z-scores from all of the RTs
+
+Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores <- cbind(Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers, Exp2_Switch_cost_dataframe_mixed_block_only_without_RT_outliers_z_scores)
+
+summary(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores)
+#Remove the duplicated ptp column which is column 16
+
+Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores = subset(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores, select = -c(16))
+
+#Here I remove the outliers. In other words 2.5 SD above and below the mean. 
+
+#The first is 2.5 SD above
+
+#To see how many trials will be removed 
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores$z_score >= 2.5)
+#278
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores$z_score <= -2.5)
+#29
+
+#Remove the SD outliers 
+Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers <- Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores[!rowSums(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores$z_score >= 2.5 | Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores$z_score <= -2.5),]
+
+#double to check to confirm 
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers$z_score >= 2.5)
+#0
+#double to check to confirm
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers$z_score <= -2.5)
+#0
+
+#get a visual of the data
+hist(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers$z_score)
+
+#Check to see how many No.Responses there are in the data
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers$No.Response)
+#93
+Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses <- Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers[!(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers$No.Response == "1"),]
+
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$No.Response)
+#0
+
+#confirming that the outliers are still not in the data
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$z_score <= -2.5)
+#0
+sum(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$z_score >= 2.5)
+#0
+
+
+#Run the basic general data checks Accuracy 
+
+#0.5 = English
+#-0.5 = Dutch
+tapply(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Accuracy, list(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Language), mean)
+#-0.5 = 0.06401384
+#0.5 =  0.05165675
+
+tapply(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Accuracy, list(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Language), sd)
+#-0.5 = 0.2447988
+#0.5 = 0.2213519
+
+#0.5 = Switch
+#-0.5 = Av_switch
+tapply(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Accuracy, list(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$TrialType), sd)
+#-0.5 = 0.2130465
+#0.5 = 0.2516179
+
+tapply(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$Accuracy, list(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$TrialType), mean)
+#-0.5 = 0.04765170
+#0.5 = 0.06791288
+
+#write an excel file for the GLMER analyses only
+#write.xlsx(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Switch_cost_mixed_block_only_with_z_scores_GLMER.xlsx')
+
+#run glmer analyses
+Exp2_Switch_Cost_Error_Model_glmer <- glmer(Accuracy ~ Language*TrialType  + (1 +Language*TrialType | PpNumber) + (1 + Language*TrialType|Item), data=Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses, family = binomial(link = "logit"))
+summary(Exp2_Switch_Cost_Error_Model_glmer)
+#model failed to converge
+
+#Prepare the buildmer
+form_Exp2_Switch_Cost_Error_Model_glmer = Accuracy ~ Language*TrialType  + (1 + Language*TrialType | PpNumber) + (1 + Language*TrialType|Item)
+
+#run the buildmer
+Exp2_Error_rate_Switch_cost_model_buildmer <- buildmer(form_Exp2_Switch_Cost_Error_Model_glmer, data=Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses, buildmerControl=buildmerControl(direction='order', args=list(control=lmerControl(optimizer='bobyqa'))))
+
+print(Exp2_Error_rate_Switch_cost_model_buildmer)
+#Formula: Accuracy ~ 1 + TrialType + Language + TrialType:Language + (1 + Language | PpNumber) + (1 + Language | Item)
+#Data: Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses
+
+Exp2_Switch_Cost_Error_Model_glmer_buildmer <- glmer(Accuracy ~ 1 + TrialType + Language + TrialType:Language + (1 + Language | PpNumber) + (1 + Language | Item), data=Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses, family = binomial(link = "logit"))
+summary(Exp2_Switch_Cost_Error_Model_glmer_buildmer)
+
+AIC      BIC   logLik deviance df.resid 
+4730.5   4804.2  -2355.3   4710.5    11655 
+
+Scaled residuals: 
+  Min      1Q  Median      3Q     Max 
+-0.9968 -0.2600 -0.1884 -0.1382 11.0021 
+
+Random effects:
+  Groups   Name        Variance Std.Dev. Corr
+PpNumber (Intercept) 0.5996   0.7743       
+Language    0.3779   0.6147   0.01
+Item     (Intercept) 0.2237   0.4730       
+Language    0.4154   0.6445   0.29
+Number of obs: 11665, groups:  PpNumber, 48; Item, 16
+
+Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        -3.22846    0.17201 -18.769  < 2e-16 ***
+  TrialType           0.40619    0.08196   4.956 7.19e-07 ***
+  Language           -0.32448    0.21452  -1.513    0.130    
+TrialType:Language -0.04781    0.16391  -0.292    0.771    
+
+##############Mixing cost 
+
+############################ Mixing cost dataframe below with erro###################################
+
+summary(Exp2_Mixing_cost_dataframe_repeat_only_and_single_language_blocks)
+
+Exp2_Mixing_cost_switch_trials_only <- Exp2_Mixing_cost_dataframe_repeat_only_and_single_language_blocks[!(Exp2_Mixing_cost_dataframe_repeat_only_and_single_language_blocks$TrialType == "0.5"),]
+
+summary(Exp2_Mixing_cost_switch_trials_only)
+#Total trials remaining is 12288. This is correct. 
+#Contrast codes of the Baseline blocks = 0.5 and Mixed block = -0.5
+
+#Export the Mixing_cost_file to make it easier to run the analyses in the future
+#write.xlsx(Exp2_Mixing_cost_switch_trials_only,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Mixing_cost_switch_trials_only_Raw.xlsx')
+
+#Here I look to see how many times out of the total observations was there no respones recorded
+#This does not include the manual recordings of no responses. This will need to be discussed if they will need to be combined or not
+sum(Exp2_Mixing_cost_switch_trials_only$RT >= 4000)
+#21
+sum(Exp2_Mixing_cost_switch_trials_only$RT <= 400)
+#181
+
+#Make a new df to then remove the zeros
+Exp2_Mixing_cost_switch_trials_only_removing_zeroes <- Exp2_Mixing_cost_switch_trials_only
+
+#This converts all of the RTs over 4000 and below 400ms to 0s and will make it easier to remove them
+
+for (i in 1:nrow(Exp2_Mixing_cost_switch_trials_only_removing_zeroes))
+{
+  if (Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT[i] <= 400) {Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT[i] = 0}
+  else {}
+}
+
+for (i in 1:nrow(Exp2_Mixing_cost_switch_trials_only_removing_zeroes))
+{
+  if (Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT[i] >= 4000) {Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT[i] = 0}
+  else {}
+}
+
+#Total 0s before removing them
+sum(Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT == 0)
+#202
+
+#This removes all of the RT outliers
+Exp2_Mixing_cost_switch_trials_without_RT_outliers <- Exp2_Mixing_cost_switch_trials_only_removing_zeroes[!(Exp2_Mixing_cost_switch_trials_only_removing_zeroes$RT == "0"),]
+
+#Check to see if the RT outliers have been removed
+sum(Exp2_Mixing_cost_switch_trials_without_RT_outliers$RT == 0)
+#0
+
+#See how the data looks 
+hist(Exp2_Mixing_cost_switch_trials_without_RT_outliers$RT)
+
+#Get z-scores to remove the outliers from the data
+Exp2_Mixing_cost_switch_trials_without_RT_outliers_Z_scores_raw <- ddply(Exp2_Mixing_cost_switch_trials_without_RT_outliers, .(PpNumber), summarize, z_score=scale(RT))
+
+#combine the z_scores and the original reduced RT data
+Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined <- cbind(Exp2_Mixing_cost_switch_trials_without_RT_outliers, Exp2_Mixing_cost_switch_trials_without_RT_outliers_Z_scores_raw)
+
+summary(Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined)
+
+#I remove the duplicated ptp column after adding the z-scores
+Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined = subset(Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined, select = -c(16))
+
+#Here I remove the outliers. In other words 2.5 SD above and below the mean. 
+
+#The first is 2.5 SD above
+
+#To see how many trials will be removed 
+sum(Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined$z_score >= 2.5)
+#286
+sum(Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined$z_score <= -2.5)
+#4
+
+#This removes the SD outliers
+
+Exp2_Mixing_cost_dataframe_without_outliers <- Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined[!rowSums(Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined$z_score >= 2.5 | Exp2_Mixing_cost_switch_trials_without_RT_outliers_raw_zscores_combined$z_score <= -2.5 ),]
+
+#double to check to confirm 
+sum(Exp2_Mixing_cost_dataframe_without_outliers$z_score >= 2.5)
+#0
+sum(Exp2_Mixing_cost_dataframe_without_outliers$z_score <= -2.5)
+#0
+
+#This the Exp2_Mixing_cost_dataframe_without_outliers that can be used later to go through all of this quicker
+#write.xlsx(Exp2_Mixing_cost_dataframe_without_outliers,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Mixing_cost_dataframe_without_outliers.xlsx')
+
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses <- Exp2_Mixing_cost_dataframe_without_outliers[!(Exp2_Mixing_cost_dataframe_without_outliers$No.Response == "1"),]
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$No.Responses)
+#0
+
+#This is the Exp1 mixing cost GLMER data that can be loaded and be tested 
+write.xlsx(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Mixing_cost_data_without_outliers_and_no_responses_GLMER.xlsx')
+
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses)
+
+#The single language block is labeled as 0.5 and repeat trials in the mixed block as -0.5
+
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName[Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName == 2] <- 0.5
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName[Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName == 1] <- 0.5
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName[Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName == 3] <- -0.5
+
+#check to make sure this was done
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses)
+
+#Now run the analyses
+#-0.5 = Dutch
+#0.5 = English
+tapply(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Accuracy, list(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Language), mean)
+#-0.5 = 0.03776795
+#0.5 = 0.04376479
+
+tapply(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Accuracy, list(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Language), sd)
+#-0.5 = 0.1906508
+# 0.5 = 0.2045886
+
+#0.5 = Single language block
+#-0.5 = Mixed block
+tapply(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Accuracy, list(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName), sd)
+#-0.5 = 0.2090980
+#0.5 =0.2045886
+
+tapply(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$Accuracy, list(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses$BlockName), mean)
+#-0.5 = 0.04581332
+#0.5 = 0.03585791
+
+#The GLMER analysis
+Exp2_Mixing_Cost_Error_Model_Experiment2_glmer <- glmer(Accuracy ~ Language*BlockName  + (1 +Language*BlockName | PpNumber) + (1 + Language*BlockName|Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_Experiment2_glmer)
+#model failed to converge
+
+#Get the form for the builder 
+form_Exp2_Mixing_Cost_Error_Model_glmer = Accuracy ~ Language*BlockName  + (1 + Language*BlockName | PpNumber) + (1 + Language*BlockName|Item)
+
+Exp2_Error_rate_Mixing_cost_model_buildmer <- buildmer(form_Exp2_Mixing_Cost_Error_Model_glmer, data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses, buildmerControl=buildmerControl(direction='order', args=list(control=lmerControl(optimizer='bobyqa'))))
+
+#See what the final model is
+print(Exp2_Error_rate_Mixing_cost_model_buildmer)
+
+#The buildmer did not work for some reason, but this is the formula it came up with. 
+#Formula: Accuracy ~ 1 + BlockName + Language + BlockName:Language + (1 +      Language + BlockName + Language:BlockName | PpNumber) + (1 +      Language | Item)
+#Data: Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses
+
+#The buildmer model 
+Exp2_Mixing_Cost_Error_Model_glmer_buildmer <- glmer(Accuracy ~ 1 + BlockName + Language + BlockName:Language + (1 +  Language + BlockName + Language:BlockName | PpNumber) + (1 +Language | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_glmer_buildmer)
+#Model failed to converge
+
+#This model was used on the switch cost analyses above and it worked and converged here. 
+#Accuracy ~ 1 + BlockName + Language + BlockName:Language + (1 +  Language | PpNumber) + (1 + Language | Item)
+
+Exp2_Mixing_Cost_Error_Model_glmer_buildmer2 <- glmer(Accuracy ~ 1 + BlockName + Language + BlockName:Language + (1 + Language | PpNumber) + (1 + Language | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_glmer_buildmer2)
+#This model converged 
+
+AIC      BIC   logLik deviance df.resid 
+3512.0   3585.8  -1746.0   3492.0    11786 
+
+Scaled residuals: 
+  Min      1Q  Median      3Q     Max 
+-1.2999 -0.2054 -0.1362 -0.0934 11.5061 
+
+Random effects:
+  Groups   Name        Variance Std.Dev. Corr
+PpNumber (Intercept) 0.9449   0.9721       
+Language    0.8941   0.9456   0.49
+Item     (Intercept) 0.4934   0.7024       
+Language    0.4829   0.6949   0.32
+Number of obs: 11796, groups:  PpNumber, 48; Item, 16
+
+Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept)        -3.92065    0.23823 -16.458  < 2e-16 ***
+  BlockName          -0.33579    0.09705  -3.460  0.00054 ***
+  Language           -0.16048    0.27064  -0.593  0.55320    
+BlockName:Language  0.84065    0.19409   4.331 1.48e-05 ***
+  
+  
+  
+summary(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses)
+  
+#For Language Dutch = -0.5 and English = 0.5 
+#remove language repeat trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials <- Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses[!(Exp2_Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses$TrialType == "-0.5"),]
+
+summary(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials)
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Accuracy, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), mean)
+#-0.5 = 0.07513850 
+#0.5 = 0.06082229
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Accuracy, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_repeat_trials$Language), sd)
+#-0.5 = 0.2636604 
+#0.5 = 0.2390447
+
+
+==== raw text: JoC_simplified_and_compiled_data_and_scripts/Exp2_LMER_script_data_and_results_Check.R
+#Exp2_LMER_script_data_and_results_Check
+
+library(openxlsx)
+library(lme4)
+library(readxl)
+library(lmerTest)
+library(lattice)
+library(lme4)
+library(ggplot2)
+library(readxl)
+library(tidyverse)
+library(plyr)
+library(dplyr)
+library(data.table)
+library(buildmer)
+
+Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Switch_cost_mixed_block_only_with_z_scores_GLMER.xlsx')
+
+
+summary(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors)
+
+#Language is a character value that needs to be changed to a numeric for the later analyses
+Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language = as.numeric(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language)
+
+#Now convert them to contrast codes 
+#Now it the language column needs to be contrast coded
+#For Language Dutch = -0.5 and English = 0.5
+#For TrialType Language repeat  = -0.5 and Language Switch = 0.5 
+#Language repeat is labaled as AvSwitch and Language Switch is labaled as Switch in the data table
+# English = 2 Dutch = 1
+
+Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language[Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language == 2] <- 0.5
+
+Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language[Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Language == 1] <- -0.5
+
+#Z-score was a character and needed to be converted to a numeric to be workable
+Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$z_score = as.numeric(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$z_score)
+
+#With this dataset, you only need to remove all the behavioral errors. 
+#In other words, the false starts, hesitations, incorrect item response and incorrect language response to only leave correct responses
+
+#double-check to confirm this is correct
+sum(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$z_score >= 2.5)
+#0
+sum(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$z_score <= -2.5)
+#0
+sum(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$RT >= 4000)
+#0
+sum(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$RT <= 400)
+#0
+sum(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$No.Response)
+#0
+
+#swtich_cost dataset. This dataset has all outliers and non-responses removed and only needs to have incorrect responses removed. 
+#Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses
+
+Exp2_Switch_cost_only_correct_answers_dataframe <-Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors[!(Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$False.start == "1" | Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Hesitation == "1" | Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Incorrect.item.response == "1" | Exp2_Switch_cost_mixed_block_only_no_outliers_with_errors$Incorrect.language.response == "1"),]
+
+summary(Exp2_Switch_cost_only_correct_answers_dataframe)
+
+#double check to make sure all of the errors have been removed 
+
+#Now I want to check the sums to confirm that all incorrect responses have been removed
+sum(Exp2_Switch_cost_only_correct_answers_dataframe$Hesitation)
+#0
+sum(Exp2_Switch_cost_only_correct_answers_dataframe$False.start)
+#0
+sum(Exp2_Switch_cost_only_correct_answers_dataframe$Incorrect.item.response)
+#0
+sum(Exp2_Switch_cost_only_correct_answers_dataframe$Incorrect.language.response)
+#0
+
+#export to an excel file to more easily just load this dataset to run the analyses
+#write.xlsx(Exp2_Switch_cost_only_correct_answers_dataframe,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Switch_cost_only_correct_answers_dataset_LMER.xlsx')
+
+#check the plots again
+hist(Exp2_Switch_cost_only_correct_answers_dataframe$z_score)
+hist(Exp2_Switch_cost_only_correct_answers_dataframe$RT)
+
+#For Language Dutch = -0.5 and English = 0.5
+#For TrialType Language repeat  = -0.5 and Language Switch = 0.5 
+
+tapply(Exp2_Switch_cost_only_correct_answers_dataframe$RT, list(Exp2_Switch_cost_only_correct_answers_dataframe$TrialType), mean)
+#-0.5 = 1454.036
+#0.5 = 1469.694
+
+tapply(Exp2_Switch_cost_only_correct_answers_dataframe$RT,list(Exp2_Switch_cost_only_correct_answers_dataframe$Language), mean)
+#-0.5 = 1507.126
+#0.5 = 1417.822
+
+tapply(Exp2_Switch_cost_only_correct_answers_dataframe$RT, list(Exp2_Switch_cost_only_correct_answers_dataframe$TrialType), sd)
+#-0.5 = 411.2635
+#0.5 = 402.3557
+
+tapply(Exp2_Switch_cost_only_correct_answers_dataframe$RT, list(Exp2_Switch_cost_only_correct_answers_dataframe$Language), sd)
+#-0.5 = 420.5191
+#0.5 = 388.3446
+
+#Run the lmer on the RT data first and if the model does not converge, run it on the RT2 data 
+Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER = lmer(RT ~ Language*TrialType + (1+Language*TrialType|PpNumber) + (1+Language*TrialType|Item), data=Exp2_Switch_cost_only_correct_answers_dataframe, REML=FALSE)
+summary(Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER)
+#Model Failed to converge
+
+#Inverse transform on RTs to see if the RTs normalize more 
+qqnorm(-1000/Exp2_Switch_cost_only_correct_answers_dataframe_LMER$RT)
+Exp2_Switch_cost_only_correct_answers_dataframe$RT2 = -1000/Exp2_Switch_cost_only_correct_answers_dataframe$RT
+qqnorm(Exp2_Switch_cost_only_correct_answers_dataframe$RT2)
+
+#I use the RT data instead of the RT data to see if the normalization has an effect on the result
+Exp2_Switch_cost_only_correct_answers_dataframe_RT2_LMER = lmer(RT2 ~ Language*TrialType + (1+Language*TrialType|PpNumber) + (1+Language*TrialType|Item), data=Exp2_Switch_cost_only_correct_answers_dataframe, REML=FALSE)
+summary(Exp2_Switch_cost_only_correct_answers_dataframe_RT2_LMER)
+#model also failed to converge
+
+#Prepare the buildmer
+form_Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER_buildmer = RT ~ Language*TrialType + (1+Language*TrialType|PpNumber) + (1+Language*TrialType|Item)
+
+#run the buildmer
+Exp2_Switch_cost_model_LMER_buildmer <- buildmer(form_Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER_buildmer, data=Exp2_Switch_cost_only_correct_answers_dataframe, buildmerControl=buildmerControl(direction='order', args=list(control=lmerControl(optimizer='bobyqa'))))
+
+print(Exp2_Switch_cost_model_LMER_buildmer)
+#Formula: RT ~ 1 + Language + TrialType + Language:TrialType + (1 + Language +      TrialType | PpNumber) + (1 + Language + TrialType | Item)
+#Data: Exp2_Switch_cost_only_correct_answers_dataframe
+
+Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER_buildmer <- lmer(RT ~ 1 + Language + TrialType + Language:TrialType + (1 + Language +      TrialType | PpNumber) + (1 + Language + TrialType | Item), data=Exp2_Switch_cost_only_correct_answers_dataframe, REML=FALSE)
+summary(Exp2_Switch_cost_only_correct_answers_dataframe_RT_LMER_buildmer)
+#model converged
+
+AIC      BIC   logLik deviance df.resid 
+158238.7 158362.9 -79102.3 158204.7    10974 
+
+Scaled residuals: 
+  Min      1Q  Median      3Q     Max 
+-4.1711 -0.6121 -0.1124  0.4952  5.0724 
+
+Random effects:
+  Groups   Name        Variance Std.Dev. Corr       
+PpNumber (Intercept)  56561.3 237.83              
+Language      6319.4  79.49   -0.27      
+TrialType      147.2  12.13    0.91 -0.64
+Item     (Intercept)   5295.7  72.77              
+Language      1608.6  40.11   -0.55      
+TrialType      776.6  27.87   -0.02 -0.13
+Residual             100795.9 317.48              
+Number of obs: 10991, groups:  PpNumber, 48; Item, 16
+
+Fixed effects:
+  Estimate Std. Error        df t value Pr(>|t|)    
+(Intercept)         1467.961     38.969    62.193  37.670  < 2e-16 ***
+  Language             -91.036     16.408    39.810  -5.548 2.07e-06 ***
+  TrialType             17.880      9.414    16.906   1.899   0.0747 .  
+Language:TrialType    48.013     12.160 10873.614   3.949 7.91e-05 ***
+  
+#follow-up analysis needed to check the interaction effect
+
+  
+  
+  
+
+#Load the GLMER data file as it already has removed the outliers (i.e., RTs and SDs) as well as the no response trials
+#Exp1_Mixing_cost_dataframe_without_outliers_and_no_responses
+Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Mixing_cost_data_without_outliers_and_no_responses_GLMER.xlsx')
+
+#check to see if all of the data has been loaded correctly and if some of the columns need to be changed to factors or numerics 
+summary(Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors)
+
+#z-score is a charachter and needs to be converted back to a numeric 
+Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$z_score = as.numeric(Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$z_score)
+
+#The single language block is labeled as 0.5 and repeat trials in the mixed block as -0.5
+
+Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName[Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName == 2] <- 0.5
+Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName[Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName == 1] <- 0.5
+Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName[Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$BlockName == 3] <- -0.5
+
+#remove all of the errors 
+Exp2_Mixing_cost_no_outliers_without_errors <-Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors[!(Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$False.start == "1" | Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$No.Response == "1" | Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$Incorrect.item.response == "1" | Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$Incorrect.language.response == "1" | Exp2_Mixing_costs_repeat_only_trials_no_outliers_with_errors$Hesitation == "1"),]
+
+summary(Exp2_Mixing_cost_no_outliers_without_errors)
+#double check to make sure all errors have been removed 
+sum(Exp2_Mixing_cost_no_outliers_without_errors$Accuracy)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$Hesitation)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$Incorrect.item.response)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$Incorrect.language.response)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$False.start)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$No.Response)
+#0
+
+#Checking to see if the RT and SD outliers are also not in the data
+
+sum(Exp2_Mixing_cost_no_outliers_without_errors$RT <= 400)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$RT >= 4000)
+#0
+
+#double to check to confirm 
+sum(Exp2_Mixing_cost_no_outliers_without_errors$z_score >= 2.5)
+#0
+sum(Exp2_Mixing_cost_no_outliers_without_errors$z_score <= -2.5)
+#0
+
+summary(Exp2_Mixing_cost_no_outliers_without_errors)
+
+#Checking to see what the data looks like
+hist(Exp2_Mixing_cost_no_outliers_without_errors$RT)
+hist(Exp2_Mixing_cost_no_outliers_without_errors$z_score)
+
+#export to an excel file to more easily just load this dataset to run the analyses
+write.xlsx(Exp2_Mixing_cost_no_outliers_without_errors,'C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\Exp2_Mixing_cost_only_correct_answers_dataset_LMER.xlsx')
+
+summary(Exp2_Mixing_cost_no_outliers_without_errors)
+
+#Run the basic analyses
+tapply(Exp2_Mixing_cost_no_outliers_without_errors$RT, list(Exp2_Mixing_cost_no_outliers_without_errors$BlockName), mean)
+#-0.5 = 1442.926
+#0.5 =  1166.528
+
+tapply(Exp2_Mixing_cost_no_outliers_without_errors$RT,list(Exp2_Mixing_cost_no_outliers_without_errors$Language), mean)
+#-0.5 = 1341.733
+#0.5 =  1262.783
+
+tapply(Exp2_Mixing_cost_no_outliers_without_errors$RT, list(Exp2_Mixing_cost_no_outliers_without_errors$Language), sd)
+#-0.5 = 432.7159
+#0.5 =  393.0333
+
+tapply(Exp2_Mixing_cost_no_outliers_without_errors$RT, list(Exp2_Mixing_cost_no_outliers_without_errors$TrialType), sd)
+#-0.5 = 401.7845
+#0.5 =  381.3923
+
+#Run the Mixing costs LMER
+Exp2_Mixing_cost_no_outliers_without_errors_LMER = lmer(RT ~ Language*BlockName + (1+Language*BlockName|PpNumber) + (1+Language*BlockName|Item), data=Exp2_Mixing_cost_no_outliers_without_errors, REML=FALSE)
+summary(Exp2_Mixing_cost_no_outliers_without_errors_LMER)
+#Model converged
+
+AIC      BIC   logLik deviance df.resid 
+161202.9 161386.0 -80576.4 161152.9    11210 
+
+Scaled residuals: 
+  Min      1Q  Median      3Q     Max 
+-4.3524 -0.6051 -0.1290  0.4628  5.5776 
+
+Random effects:
+  Groups   Name               Variance Std.Dev. Corr             
+PpNumber (Intercept)        46278.1  215.12                    
+Language            8235.6   90.75   -0.21            
+BlockName          14750.9  121.45   -0.10  0.09      
+Language:BlockName 11089.6  105.31    0.24  0.27 -0.25
+Item     (Intercept)         5535.8   74.40                    
+Language            1831.4   42.79   -0.66            
+BlockName            254.8   15.96    0.79 -0.47      
+Language:BlockName   601.1   24.52   -0.33 -0.49 -0.24
+Residual                    94632.8  307.62                    
+Number of obs: 11235, groups:  PpNumber, 48; Item, 16
+
+Fixed effects:
+  Estimate Std. Error      df t value Pr(>|t|)    
+(Intercept)         1310.89      36.31   62.16  36.100  < 2e-16 ***
+  Language             -82.37      17.89   44.46  -4.605 3.46e-05 ***
+  BlockName           -275.36      18.90   49.20 -14.570  < 2e-16 ***
+  Language:BlockName    55.52      20.11   44.20   2.761  0.00836 ** 
+
+
+  
+#For Language Dutch = -0.5 and English = 0.5
+#For TrialType Language repeat  = -0.5 and Language Switch = 0.5 
+  
+#Load the Switch cost Dataset 
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Switch_cost_only_correct_answers_dataset_LMER.xlsx')
+
+summary(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors)
+#The single language block is labeled as 0.5 and repeat trials in the mixed block as -0.5
+#remove language repeat trials from the dataset to run the updated tapply mean and SD numbers
+
+Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials <- Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors[!(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors$TrialType == "-0.5"),]
+
+summary(Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials)
+tapply(Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials$RT, list(Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials$Language), mean)
+#-0.5 = 1501.674 
+#0.5 = 1438.790
+
+tapply(Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials$RT, list(Exp2_Switch_cost_no_outliers_without_errors_Language_repeat_trials$Language), sd)
+#-0.5 = 409.1935
+#0.5 = 393.2457
+
+
+#####################################
+
+Exp2_Switching_cost_no_outliers_without_errors <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Mixing_cost_only_correct_answers_dataset_LMER.xlsx')
+
+#Get an overview of the data
+summary(Exp2_Switching_cost_no_outliers_without_errors)
+
+#With this dataset there are no errors or outliers 
+#In other words, the false starts, hesitations, incorrect item response and incorrect language response, no response have all been removed already
+
+#double-check to confirm all errors have been removed
+sum(Exp2_Switching_cost_no_outliers_without_errors$z_score >= 2.5)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$z_score <= -2.5)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$RT >= 4000)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$RT <= 400)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$No.Response)
+#0
+
+#swtich_cost dataset. This dataset has all outliers and non-responses removed and only needs to have incorrect responses removed. 
+#Switch_cost_dataframe_mixed_block_only_with_z_scores_without_outliers_and_no_responses
+
+#double check to make sure all of the errors have been removed 
+
+#Now I want to check the sums to confirm that all incorrect responses have been removed
+sum(Exp2_Switching_cost_no_outliers_without_errors$Hesitation)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$False.start)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$Incorrect.item.response)
+#0
+sum(Exp2_Switching_cost_no_outliers_without_errors$Incorrect.language.response)
+#0
+
+
+
+#The single language block is labeled as 0.5 and repeat trials in the mixed block as -0.5
+
+#remove language repeat trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Mixing_cost_without_mixed_block <- Exp2_Switching_cost_no_outliers_without_errors[!(Exp2_Switching_cost_no_outliers_without_errors$BlockName == "-0.5"),]
+
+tapply(Exp2_Mixing_cost_without_mixed_block$RT, list(Exp2_Mixing_cost_without_mixed_block$Language), mean)
+#-0.5 = 1195.527 
+#0.5 = 1136.685
+
+tapply(Exp2_Mixing_cost_without_mixed_block$RT, list(Exp2_Mixing_cost_without_mixed_block$Language), sd)
+#-0.5 = 392.4132
+#0.5 = 367.3947
+
+
+#remove language Switch trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials <- Exp2_Switching_cost_no_outliers_without_errors[!(Exp2_Switching_cost_no_outliers_without_errors$TrialType == "0.5"),]
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT,list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), mean)
+#-0.5 = 1512.442  
+#0.5 = 1397.248
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), sd)
+#-0.5 = 431.2855
+#0.5 = 382.4285
+
+
+
+#remove language Switch trials from the dataset to run the updated tapply mean and SD numbers
+Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials <- Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors[!(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors$TrialType == "0.5"),]
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT,list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), mean)
+#-0.5 = 1512.442 
+#0.5 = 1397.248
+
+tapply(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$RT, list(Exp2_Switch_cost_mixed_block_only_no_outliers_without_errors_without_Language_switch_trials$Language), sd)
+#-0.5 = 431.2855
+#0.5 = 382.4285
+
+
+
+
+  
+==== raw text: JoC_simplified_and_compiled_data_and_scripts/Exp2_Mixing_Cost_GLMER_follow_up_analyses.R
+#Exp1_Mixing_Cost_GLMER_follow_up_analyses data and results check 
+
+library(openxlsx)
+library(lme4)
+library(readxl)
+library(lmerTest)
+library(lattice)
+library(lme4)
+library(ggplot2)
+library(readxl)
+library(tidyverse)
+library(plyr)
+library(dplyr)
+library(data.table)
+library(buildmer)
+
+#################i took the original excel file and removed one factor from each condition and then loaded it here to test the interaction effects. 
+#first load the data in
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total <- read.xlsx('C:\\Users\\Gebruiker\\OneDrive\\CLS PhD\\Project_1\\JOC_submission\\Resubmission_to_Editors_and_Reviewers_responses\\Resubmission#2\\materials\\Lists\\Total_Error_Lists\\JoC_data_and_scripts\\Exp2_Mixing_cost_data_without_outliers_and_no_responses_GLMER.xlsx')
+
+#See what the data looks like
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total)
+
+#check to see that it still has errors but is without no responses
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$False.start)
+#150
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$Hesitation)
+#120
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$Incorrect.item.response)
+#150
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$Incorrect.language.response)
+#61
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$No.Response)
+#0
+
+#check to make sure all the outliers are not included in the dataset 
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$RT <= 400)
+#0
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$RT >= 4000)
+#0
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$z_score <= -2.5)
+#0
+sum(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total$z_score >= 2.5)
+#0
+
+#Make seperate dataframes to then be able to remove each individual factor to run follow-up analyses. 
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Total
+
+#For Language Dutch = -0.5 and English = 0.5
+#For TrialType mixed block  = -0.5 and single langauge block = 0.5 
+#Language repeat is labaled as AvSwitch and Language Switch is labaled as Switch in the data table
+# English = 2 Dutch = 1
+
+
+#Remove the Dutch Trials 
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch[!(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch$Language == "-0.5"),]
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch)
+#0
+
+#run the lmer 
+Exp2_Mixing_Cost_Error_Model_glmer_without_Dutch <- glmer(Accuracy ~ 1 + BlockName + (1 + BlockName | PpNumber) + (1 + BlockName | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Dutch, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_glmer_without_Dutch)
+#Significant effect 
+Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -4.08102    0.31978 -12.762   <2e-16 ***
+  BlockName    0.07841    0.27373   0.286    0.775  
+
+
+#Remove the English Trials 
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English[!(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English$Language == "0.5"),]
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English)
+
+#run the lmer
+Exp2_Mixing_Cost_Error_Model_glmer_without_English <- glmer(Accuracy ~ 1 + BlockName + (1 + BlockName | PpNumber) + (1 + BlockName | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_English, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_glmer_without_English)
+#effect found
+#Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -4.1346834  0.0006872   -6017   <2e-16 ***
+BlockName   -1.6218683  0.0006874   -2359   <2e-16 ***
+  
+#Remove the Single Language Blocks
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks[!(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks$BlockName == "0.5"),]
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks)
+
+#run the lmer
+Exp2_Mixing_Cost_Error_Model_glmer_without_Single_language_blocks <- glmer(Accuracy ~ 1 + Language + (1 + Language | PpNumber) + (1 + Language | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Single_language_blocks, family = binomial(link = "logit"))
+summary(Exp2_Mixing_Cost_Error_Model_glmer_without_Single_language_blocks)
+#effect found 
+Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -3.6859156  0.0006559   -5620   <2e-16 ***
+Language    -0.7523219  0.0006558   -1147   <2e-16 ***
+  
+#Remove the Mixed Block 
+
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block)
+  
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block <- Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block[!(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block$BlockName == "-0.5"),]
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block)
+
+#run the lmer
+Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block <- glmer(Accuracy ~ 1 + Language + (1 + Language | PpNumber) + (1 + Language | Item), data=Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block, family = binomial(link = "logit"))
+summary(Exp2_Mixing_cost_dataframe_without_outliers_and_no_responses_Without_Mixed_block)
+#effect found
+
+Fixed effects:
+  Estimate Std. Error z value Pr(>|z|)    
+(Intercept)  -4.4868     0.3446  -13.02  < 2e-16 ***
+  Language      0.9802     0.3565    2.75  0.00596 ** 
+
+  
+#For the tables 
+
+summary(Exp2_Mixing_cost_dataframe_with
