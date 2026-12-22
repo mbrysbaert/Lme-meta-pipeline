@@ -11,7 +11,8 @@ GitHub Actions downloads the data and runs all analyses.
    open questions. It replaces reading docs. Do NOT read progress.md, protocol.md, the registration
    or inventories at the start.
 3. Work the check-in: `sed -n '/^## 6/,/^## 7/p' docs/handover.md`.
-4. Close it: `scripts/close.sh "message" --checkin`, then schedule the next one (480 minutes).
+4. Close it: `scripts/close.sh "message" --checkin`. If status says FRESH CHATS: on, schedule nothing
+   (the repeating task does it); otherwise schedule the next check-in (480 minutes).
 
 Look up only when needed, in docs/handover.md: section 2 hard rules, 3 analysis decisions, 4 spec
 format, readers and workflows, 7 lessons. Per paper: `scripts/brief.py`. Writing specs:

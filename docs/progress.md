@@ -1062,3 +1062,8 @@ more than 20% and their selection can be rebuilt; (3) the 29 leftovers of 2018-2
 (4) batches of 8-10 papers, 8-hour rhythm, a new chat after 3-4 check-ins.
 New sessions made cheap: CLAUDE.md (start page), scripts/status.py (live state), docs/state.yaml,
 scripts/close.sh, scripts/specgen.py; the state section left handover.md.
+
+## 22 Dec, 11:15: one new chat per check-in
+
+Author agrees to try it: test at tonight's check-in and switch if it works, without waiting for
+him. Criteria, lock and fallback: handover.md, section 6a.

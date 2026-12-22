@@ -200,7 +200,7 @@ Steps:
    in protocol.md and in the registration's decision log (recipe in section 3).
 7. docs/state.yaml: `batch` = the papers of N+1, notes on papers left open, questions
    for the author. `scripts/close.sh "message" --model "<yours>" --checkin`, schedule
-   the next check-in (480 minutes), report briefly to the author.
+   the next check-in (480 minutes; not when fresh_chats is on), report briefly.
 
 Token rules (reading is the main cost, not writing):
 - Never print a whole inventory, probe or paper: use brief.py, grep, `head -c`.
@@ -214,6 +214,27 @@ Token rules (reading is the main cost, not writing):
 - Claude cannot see the author's weekly allowance. The author gives the signal;
   the dial is the batch size (6 papers when tight, 12 when there is room), not
   the check-in rhythm, because GitHub then stays occupied.
+
+## 6a. One new chat per check-in (author, 22 Dec: "look tonight whether it would work and then implement it")
+
+A repeating scheduled task (02:07, 10:07, 18:07 Berlin) starts a new chat for each check-in. It is
+LOCKED until `fresh_chats: on` stands in docs/state.yaml: a run that finds "locked" or "off", or a
+last check-in less than 5 hours ago, stops at once and changes nothing.
+
+Decision at the check-in of 22 Dec, 18:06 (old chat; the author may be away, so decide without him).
+Work that check-in ONLY from CLAUDE.md, status.py and section 6, as a new chat would. Unlock if all hold:
+1. nothing was needed that stands only in the chat (what was missing is added to the repository);
+2. at least 6 papers were coded or excluded, and every new spec passed the dry run within two rounds;
+3. cell means agree with the papers where they report them, or the difference is explained in the log;
+4. commit, push, dry run, analysis and probe queue all worked without help.
+All hold: set `fresh_chats: on`, log the reasons, set a reminder in the old chat for 23 Dec, 03:30, to see
+whether the first new chat (02:07) really did its check-in (last_checkin moved, new commits). If it did,
+the old chat is finished. If not: `fresh_chats: off`, continue 8-hourly in the old chat, tell the author why.
+Not all hold: leave it locked, continue in the old chat, log what failed, try again next check-in.
+In a new chat, a policy question goes to questions_open in state.yaml with the papers it blocks; go on with
+other papers; never wait for an answer. Every report repeats the open questions. When the JoC work list is
+empty, set `fresh_chats: off`, turn the repeating task off and tell the author: other journals start only
+after the registration is submitted.
 
 ## 7. Lessons learned (avoid repeating)
 
