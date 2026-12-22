@@ -1,9 +1,9 @@
 {
   "id": "joc388_e2_checks",
-  "cache_key": "5a54f44b3cd55016fe36e4f61bc0742a2ed72de3a214a3f3a5501b4092db3e71",
+  "cache_key": "e06f460645c2d44b307433301d17d584c59f04aafc2022fa5ea1608aeb995d50",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-22 09:32",
+  "date": "2026-12-22 09:45",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -20,8 +20,8 @@
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Block * Clock * Minute + (1 + re_Block_1 + re_Minute_1 + re_Minute_2 + re_Minute_3 + re_Block_x_Minute_1 + re_Block_x_Minute_2 + re_Block_x_Minute_3 || participant)",
-      "fallback_step": 2,
+      "formula": "dv ~ Block * Clock * Minute + (1 + re_Block_1 + re_Minute_1 + re_Minute_2 + re_Minute_3 || participant)",
+      "fallback_step": 3,
       "converged": true,
       "note": ""
     }
