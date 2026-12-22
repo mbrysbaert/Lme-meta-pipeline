@@ -1,0 +1,203 @@
+==== raw text
+library(data.table)
+library(ggplot2)
+library(ez)
+library(Rmisc)
+library(ggeasy)
+library(lmerTest)
+library(gridExtra)
+
+# plot with error bars
+bbar <- function(plotdat) {
+    n<-names(plotdat)
+    len<-length(n)
+    y<-n[len]
+    x<-n[1]
+    plotSummary <- summarySE(plotdat,measurevar=y,groupvars=n[1:len-1],na.rm=TRUE)
+    if (len > 2) { 
+        group<-n[2] 
+        plot <- ggplot(plotSummary,aes(y=get(y),x=get(x),fill=get(group)),environment=environment()) + geom_bar(stat="identity",position="dodge") + scale_fill_discrete(name=group)
+    }
+    else {
+        plot <- ggplot(plotSummary,aes(y=get(y),x=get(x)),environment=environment()) + geom_bar(stat="identity")
+    }
+    plot <- plot + xlab(x) + ylab(y)
+    plot <- plot + geom_errorbar(width=.1, aes(ymin=get(y)-se, ymax=get(y)+se),position=position_dodge(.9))
+    plot
+}
+
+
+## PRE-PROCESSING
+preprocess <- function(dat) {
+    dat[condition=="part", condition := "internal"]
+    dat[condition=="whole", condition := "external"]
+
+    dat[,condition := as.factor(condition)]
+    dat[,id := as.factor(id)]
+
+    # wide to long (ss -> ss x understanding Q)
+    dat <- melt(dat, variable.name="device", value.name="rating", measure.vars=c("understanding-coffeemachine","understanding-AC","understanding-swiffer","understanding-lazysusan","understanding-lotionbottle","understanding-spraybottle","understanding-ballpointpen","understanding-airfryer","understanding-steamiron","understanding-airfreshener","understanding-heatingpad","understanding-oildiffuser","understanding-car","understanding-flashlight","understanding-whistle","understanding-wheelchair","understanding-waterfilter","understanding-recordplayer","understanding-bicycle","understanding-pencilsharp","understanding-kite","understanding-blender","understanding-padlock","understanding-mechpencil","understanding-lamp","understanding-deskfan","understanding-umbrella","understanding-propeller","understanding-pogostick","understanding-nerfgun","understanding-leafblower","understanding-stapler","understanding-marker","understanding-camera","understanding-vacuum","understanding-pez","understanding-blowtorch","understanding-tensionrod","understanding-binoculars","understanding-lighter","understanding-sewingmachine"))
+
+    # shorten device names
+    dat$device <- gsub("understanding-","",dat$device)
+    dat[,device := as.factor(device)]
+    dat <- crt_recode(dat)
+    dat <- nfc_recode(dat)
+    dat <- bds_score(dat)
+    return(dat)
+}
+
+# CRT re-code
+crt_recode <- function(dat) {
+    dat[,crt_soup_analytical := 0]
+    dat[,crt_soup_intuitive := 0]
+    dat[crt_soup %in% c("0.25", "$0.25", "25 cents", "25 Cents", "25cents", "0.25$"), crt_soup_analytical := 1]
+    dat[crt_soup %in% c("0.5", "50 cents", "$0.50", ".50 cents", "50c", "50cent", "The crackers cost $0.50.", "0.5dollar", ".50$", "0.50$", "0.5＄"), crt_soup_intuitive := 1]
+
+    dat[,crt_blood_analytical := 0]
+    dat[,crt_blood_intuitive := 0]
+    dat[crt_blood %in% c("2 minutes", "2 minuts", "2 Minutes", "2min", "2 min", "2", "2 mins", "200min", "2minutes", "It would take 2 minutes."), crt_blood_analytical := 1]
+    dat[crt_blood %in% c("200mins", "200 min", "200 Minutes", "200 minutes. 3 hrs", "3 hours 20 minutes", "200", "200 minutes", "200minutes", "200 minutes or 3.33 hours", "200 mins", "200 minutes or 3 hours and 20 minutes", "200 nurses", "200 minute", "2 hours and 40 minutes"), crt_blood_intuitive := 1]
+
+    dat[,crt_suntea_analytical := 0]
+    dat[,crt_suntea_intuitive := 0]
+    dat[crt_suntea %in% c("5", "5 hours", "5hours", "5hrs", "Hour 5", "It would take 5 hours."), crt_suntea_analytical := 1]
+    dat[crt_suntea %in% c("3", "3 hour", "3 hours", "3 hrs", "3??", "3.5 hours", "3h", "3hours", "3hous", "3hrs"), crt_suntea_intuitive := 1]
+
+    dat[,crt_total_intuitive := crt_soup_intuitive + crt_blood_intuitive + crt_suntea_intuitive]
+    dat[,crt_total_analytical := crt_soup_analytical + crt_blood_analytical + crt_suntea_analytical]
+    return(dat)
+}
+
+# Need For Cognition reverse score
+nfc_recode <- function(dat) {
+    dat[,NeedforCognition_3 := 6 - NeedforCognition_3]
+    dat[,NeedforCognition_4 := 6 - NeedforCognition_4]
+    dat[,NeedforCognition_5 := 6 - NeedforCognition_5]
+    dat[,NeedforCognition_7 := 6 - NeedforCognition_7]
+    dat[,NeedforCognition_8 := 6 - NeedforCognition_8]
+    dat[,NeedforCognition_9 := 6 - NeedforCognition_9]
+    dat[,NeedforCognition_12 := 6 - NeedforCognition_12]
+    dat[,NeedforCognition_16 := 6 - NeedforCognition_16]
+    dat[,NeedforCognition_17 := 6 - NeedforCognition_17]
+    dat[,NeedforCognition_sum := NeedforCognition_1 + NeedforCognition_2 + NeedforCognition_3 + NeedforCognition_4 + NeedforCognition_5 + NeedforCognition_6 + NeedforCognition_7 + NeedforCognition_8 + NeedforCognition_9 + NeedforCognition_10 + NeedforCognition_11 + NeedforCognition_12 + NeedforCognition_13 + NeedforCognition_14 + NeedforCognition_15 + NeedforCognition_16 + NeedforCognition_17 + NeedforCognition_18]
+
+    # median split, for plotting
+    median_nfc <- unique(dat[,.(id,NeedforCognition_sum)])[,median(NeedforCognition_sum)]
+    dat[, nfc_upperhalf := 0]
+    dat[NeedforCognition_sum > median_nfc, nfc_upperhalf := 1] # > is closer to 50/50 than >=
+    
+    return(dat)
+}
+
+# Backwards digit span
+bds_score <- function(dat) {
+
+    # cleaning (removes spaces and commas)
+    dat$bds3seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds3seq1)))]
+    dat$bds3seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds3seq2)))]
+    dat$bds4seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds4seq1)))]
+    dat$bds4seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds4seq2)))]
+    dat$bds5seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds5seq1)))]
+    dat$bds5seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds5seq2)))]
+    dat$bds6seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds6seq1)))]
+    dat$bds6seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds6seq2)))]
+    dat$bds7seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds7seq1)))]
+    dat$bds7seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds7seq2)))]
+    dat$bds8seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds8seq1)))]
+    dat$bds8seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds8seq2)))]
+    dat$bds9seq1 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds9seq1)))]
+    dat$bds9seq2 <- dat[,as.numeric(gsub(',','',gsub(' ','',bds9seq2)))]
+
+    # initialize variables that tell us whether trial is correct or not
+    dat[,bds3seq1y := 0]
+    dat[,bds3seq2y := 0]
+    dat[,bds4seq1y := 0]
+    dat[,bds4seq2y := 0]
+    dat[,bds5seq1y := 0]
+    dat[,bds5seq2y := 0]
+    dat[,bds6seq1y := 0]
+    dat[,bds6seq2y := 0]
+    dat[,bds7seq1y := 0]
+    dat[,bds7seq2y := 0]
+    dat[,bds8seq1y := 0]
+    dat[,bds8seq2y := 0]
+    dat[,bds9seq1y := 0]
+    dat[,bds9seq2y := 0]
+
+    # correct?
+    dat[bds3seq1 == 747, bds3seq1y := 1]
+    dat[bds3seq2 == 736, bds3seq2y := 1]
+    dat[bds4seq1 == 3876, bds4seq1y := 1]
+    dat[bds4seq2 == 2893, bds4seq2y := 1]
+    dat[bds5seq1 == 31268, bds5seq1y := 1]
+    dat[bds5seq2 == 94184, bds5seq2y := 1]
+    dat[bds6seq1 == 456397, bds6seq1y := 1]
+    dat[bds6seq2 == 812916, bds6seq2y := 1]
+    dat[bds7seq1 == 8758267, bds7seq1y := 1]
+    dat[bds7seq2 == 8415984, bds7seq2y := 1]
+    dat[bds8seq1 == 98252163, bds8seq1y := 1]
+    dat[bds8seq2 == 53787676, bds8seq2y := 1]
+    dat[bds9seq1 == 961365213, bds9seq1y := 1]
+    dat[bds9seq2 == 148979634, bds9seq2y := 1]
+
+    dat[,bds_score := bds3seq1y + bds3seq2y + bds4seq1y + bds4seq2y + bds5seq1y + bds5seq2y + bds6seq1y + bds6seq2y + bds7seq1y + bds7seq2y + bds8seq1y + bds8seq2y + bds9seq1y + bds9seq2y]
+   
+    # median split too, for plotting
+    median_bds <- unique(dat[,.(id,bds_score)])[,median(bds_score)]
+    dat[, bds_upperhalf := 0]
+    dat[bds_score >= median_bds, bds_upperhalf := 1] # >= is closer to 50/50 than >
+
+    return(dat)
+}
+
+## main
+
+dat <-fread('results_clean_20220403.csv')
+dat <- preprocess(dat)
+
+# create additional data tables
+    # mean rating of device x condition
+    mean_bydevice <- dat[,.(rating=mean(rating)),by=.(condition,device)]
+
+    # add rating diff (by condition)
+    mean_bydevice_wide <- dcast(mean_bydevice, device ~ condition, value.var="rating")
+    mean_bydevice_wide[,rating_diff := external-internal]
+    mean_bydevice <- merge(mean_bydevice,mean_bydevice_wide[,.(device, rating_diff)], by="device")
+
+    # mean rating by participant x condition
+    mean_byid <- unique(dat[,.(condition, rating=mean(rating), crt_total_analytical, bds_score, bds_upperhalf, nfc_upperhalf, NeedforCognition_sum),by=id])    
+
+    
+# show raw ratings in both conditions
+ggplot(mean_bydevice, aes(x=reorder(device, -rating_diff), y=rating, fill=condition)) + geom_bar(stat="identity", position="dodge") + theme_classic() + theme(axis.text.x = element_text(angle = 90, hjust=.95, vjust=.2)) + scale_y_continuous(expand = c(0, 0), limits=c(0,7)) + xlab("") + ylab("Understanding rating")
+
+# alternative plot to above, show only rating diff
+ggplot(mean_bydevice[condition=="external"], aes(x=reorder(device, -rating_diff), y=rating_diff)) + geom_bar(stat="identity", position="dodge") + theme_classic() + theme(axis.text.x = element_text(angle = 90)) + ylim(-7,7) + geom_hline(yintercept=0, linetype="dashed") + easy_remove_x_axis(what=c("line","tick"))
+
+ggplot(mean_byid, aes(x=condition, y=rating)) + geom_boxplot() + theme_classic() + ylab("Understanding rating") + scale_y_discrete(limit=seq(0,7)) + xlab("Condition")
+
+# is there a difference in ratings by condition?
+ezANOVA(wid=id, dv=rating, between=condition, within=device, data=dat)
+
+# covariates
+
+# CRT plot
+a <- bbar(mean_byid[,rating,by=.(condition,factor(crt_total_analytical))]) + scale_fill_discrete(name = "# CRT correct") + theme_classic() + easy_move_legend("top") + ylim(0,7)
+
+# BDS plot
+b <- bbar(mean_byid[,rating,by=.(condition,factor(bds_upperhalf))]) + scale_fill_discrete(name = "BDS median split") + coord_cartesian(ylim=c(3,6)) + theme_classic() + easy_move_legend("top") + ylim(0,7)
+
+# NFC plot
+c <- bbar(mean_byid[,rating,by=.(condition,factor(nfc_upperhalf))]) + scale_fill_discrete(name = "NFC median split") + theme_classic() + easy_move_legend("top") + ylim(0,7)
+
+#grid.arrange(a, b, c, ncol = 3)
+
+# condition and CRT are significant, NFC and BDS are not
+summary(lmer(rating ~ condition + crt_total_analytical + NeedforCognition_sum + bds_score + (1|device) + (1|id), data=dat))
+
+# when each covariate is separate, CRT and BDS are significant but NfC is not
+summary(lmer(rating ~ condition + crt_total_analytical + (1|device) + (1|id), data=dat)) # yes
+summary(lmer(rating ~ condition + bds_score + (1|device) + (1|id), data=dat)) # yes
+summary(lmer(rating ~ condition + NeedforCognition_sum + (1|device) + (1|id), data=dat)) # no
+
