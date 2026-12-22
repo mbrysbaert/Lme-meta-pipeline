@@ -1,6 +1,28 @@
-"""osf:<guid>[?view_only=token]:<path> -> download address (used by scripts/probe_batch.sh)."""
-import os, sys
+"""osf:<guid>[?view_only=token]:<path> -> download address (used by scripts/probe_batch.sh).
+Goes down the folders of the path only; the full project listing (minutes for large projects) is
+the fallback, for files that sit in a component of the project."""
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+
+def direct(guid, tok, path):
+    from inventory_data import http
+    amp = f"&view_only={tok}" if tok else ""
+    parts = [p for p in path.split("/") if p]
+    url = f"https://api.osf.io/v2/nodes/{guid}/files/osfstorage/?page[size]=100{amp}"
+    for i, name in enumerate(parts):
+        hit = None
+        while url and hit is None:
+            page = json.loads(http(url))
+            hit = next((x for x in page["data"] if x["attributes"]["name"] == name), None)
+            url = page["links"].get("next")
+        if hit is None:
+            return None
+        if i == len(parts) - 1:
+            u = hit["links"].get("upload") or hit["links"]["download"]
+            return u + (("&" if "?" in u else "?") + f"view_only={tok}" if tok and "view_only=" not in u else "")
+        url = hit["relationships"]["files"]["links"]["related"]["href"]
+        url += ("&" if "?" in url else "?") + "page[size]=100" + amp
 
 
 def resolve(url):
@@ -9,6 +31,12 @@ def resolve(url):
     tok = None
     if "?view_only=" in guid:
         guid, tok = guid.split("?view_only=")
+    try:
+        u = direct(guid, tok, path)
+        if u:
+            return u
+    except Exception as e:  # noqa: BLE001
+        print(f"direct lookup failed: {e}", file=sys.stderr)
     for f in osf_list(guid, tok):
         if f["path"] == path:
             return f.get("wb") or f["url"]

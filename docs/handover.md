@@ -30,7 +30,8 @@ this file says where everything is and which rules hold.
   hosts). Probe with the probe workflow (section 5).
 - Commits: `git -c user.name="Claude" -c user.email="noreply@anthropic.com"`,
   message ending with
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and the session
+  `Co-Authored-By: Claude <model actually in use> <noreply@anthropic.com>`
+  (author, 22 Dec: fine that the model changes between sessions) and the session
   line `Claude-Session: d186d1bf-3c71-5949-b2cc-f078a425c5b8` (keep using
   this ID; author's decision).
 - Push with a retry loop: `git pull --rebase`, then push; up to 3 tries.
@@ -58,6 +59,15 @@ this file says where everything is and which rules hold.
   accuracy, clmm for ordinal ratings, lmer on -1000/RT for RTs (author,
   17 Dec: report both raw and -1000/RT, for future studies too). Shifted
   lognormal deferred.
+- Authors' sample as a second analysis (author, 22 Dec, for joc.351): where the
+  authors dropped so many participants that the result may depend on it, and
+  their selection can be rebuilt from the shared files, run BOTH: the standard
+  spec and `<id>_authors` (`sample: authors`, `variant_of: <id>`), and note the
+  discrepancy. Working threshold (Claude's proposal): more than 20% dropped.
+  meta_table_studies.csv has a `sample` column (standard / authors): never pool
+  both. Which one enters the meta-analysis is NOT decided. Where possible also
+  compare the quality of kept and dropped participants on indicators that do
+  not use the contested effect (example: scripts/adhoc/joc351_quality.R).
 - Coding +-0.5 with the level predicted to score higher LAST; contr.sum for
   factors with more than 2 levels (multi-df omnibus tests).
 - All hypothesised focal effects, interactions included, each with family /
@@ -114,15 +124,24 @@ this file says where everything is and which rules hold.
   fixed = TRUE, ifelse instead of backreferences).
 - Workflows (dispatch with
   `gh api -X POST repos/mbrysbaert/lme-meta-pipeline/actions/workflows/<wf>/dispatches -f ref=main -f "inputs[...]=..."`):
-  - analyse.yml: runs every spec without a valid cache (cache key = spec
-    digest + runner settings), commits per experiment; run_all.R only
-    rebuilds tables (`--tables-only`). Pushes of specs trigger it; dispatch
-    manually if a push did not.
-  - probe.yml (inputs url, name, member): member = '' (table summary),
+  - analyse.yml (parallel since 22 Dec): lists the specs without a valid result
+    (scripts/stale.R; cache key = spec digest + runner settings), divides them over
+    up to 4 jobs, commits per experiment, then rebuilds the tables. Starts on
+    every push of a spec.yaml or prepare.R. One new spec: about 4 minutes.
+  - dryrun.yml: starts on the same push; reads, filters and codes the changed
+    specs without fitting; report in results/dryrun.md after 2-3 minutes. By
+    hand: `-f "inputs[pattern]=^joc(382|388)_"`.
+  - probe_batch.yml: starts on a push of probes/queue.tsv (name TAB url TAB
+    member, same member codes as probe.yml); all entries in one run; finished
+    ones are skipped. Fill it with `python3 scripts/queue_next.py 10 --write`
+    (authors' scripts and codebooks) plus lines of your own.
+  - probe.yml: one file (inputs url, name, member): member = '' (table summary),
     a regex (zip member), `raw` (text; for a zip: listing + text members such
     as .R/.Rmd), `count:<group>:<id>` and `count:<group>:<id>@<member regex>`
     (distinct ids per group, also inside a zip). Output in
     data/stage2/probe/<name>.txt. Recognises xz/bz2/uncompressed .RData.
+  - adhoc.yml (inputs script, url): runs scripts/adhoc/<script>.R on one
+    downloaded file, commits results/adhoc/<script>/ (summaries only).
   - inventory.yml, harvest.yml: stage-1/2 listings (data/stage2/inventory/).
 - Results: studies/<id>/results.csv, run_info.json, results/run_log_studies.csv,
   results/meta_table_studies.csv, results/varcomp.csv.
@@ -131,8 +150,12 @@ this file says where everything is and which rules hold.
 
 ## 5. State on 22 Dec 2026
 
-- 369 specs from 102 papers; 96 papers in the exclusion table.
-- JoC 2018-2023: essentially done. Open 2023 items: joc.256 H1a/b (liking
+- 370 specs from 102 papers (one of them a second analysis, joc351_e1_authors); 96 papers in the exclusion table.
+- Work list: `python3 scripts/queue_next.py --list` (papers without specs or
+  exclusion). On 22 Dec it shows 74: 29 of 2018-2023 (deferred or never logged,
+  e.g. joc.59, 62, 73, 85, 86, 89), 3 of 2024, 41 of 2026, and joc.408 (listed by
+  mistake: it is excluded per experiment). JoC 2025 is complete.
+- JoC 2018-2023: mostly done; see the work list for what was deferred. Open 2023 items: joc.256 H1a/b (liking
   ratings pre/post by go / no-go / untrained food; match pre-training images
   to post-training trial codes), joc.317 (12 Gorilla files), joc.215
   (PsychArchives Level 0, direct link), joc.259 (low priority,
@@ -142,33 +165,66 @@ this file says where everything is and which rules hold.
   see the table. Still open: 325 (one PsychoPy csv per participant), 344
   (ResearchBox 1539: public files, find a download endpoint), 380 (.mat
   files: needs an R.matlab reader).
-- JoC 2025: 24 papers had specs in the earlier phase; check what is left.
-  JoC 2026: not started (~41 papers without screening exclusion).
-- Last checks: progress.md, section "Check-in 22 Dec, 10:10". Pending run
-  results: joc342_* (3, reader fixed), joc335_*, joc351_*, joc359_*,
-  joc382_*, joc388_*, joc393_* (30).
+- JoC 2025: complete. JoC 2026: not started (41 papers).
+- Last checks: progress.md, section "Check-in 22 Dec, 10:10". All results of that batch are
+  checked. Next: batch joc.325, 380, 471, 472, 474, 475, 478, 481, 483, 484
+  (authors' scripts queued in probes/queue.tsv where shared).
 - Session switch on 22 Dec, 09:45; the new session took over at 09:48 and
   schedules its own check-ins every 8 hours.
 - Interim numbers (18 Dec, 78 articles): docs/discussion_notes.md and
   results/interim_summary_r.csv style tables (median |r| main C3 .10, C4 .35;
   interactions C3 .046, C4 .15).
 
-## 6. Working method per check-in (agreed 22 Dec)
+## 6. Working method: specification for 8-hour check-ins (22 Dec 2026)
 
-1. Pull; check the latest analysis runs against `reported.statistic`; log
-   "match / mismatch / partial" lines in progress.md; fix failures.
-2. Write specs for 6-8 new papers per check-in (author's decision 22 Dec:
-   bigger batches, because GitHub otherwise idles between 8-hourly
-   check-ins). Probe data and the authors' scripts first (raw mode) to get
-   column codes and the paper's own filters.
-3. Dry run (proposed 22 Dec, NOT yet approved: ask the author first): a
-   workflow mode that reads, filters and codes new specs without fitting, so
-   data errors are fixed within the same check-in instead of costing an
-   8-hour cycle.
-4. Log exclusions in the table, decisions in progress.md, protocol changes
-   also in protocol.md and in the registration's decision log.
-5. Commit, push, make sure an analysis run is queued, schedule the next
-   check-in, report briefly to the author.
+Why: check-ins went from every 3 to every 8 hours to stay within the author's
+weekly Claude allowance. GitHub time is free (public repository) and was idle
+for most of the 8 hours, because every step waited for Claude: one file per
+probe run, data errors found one check-in later, analyses one at a time.
+Principle: Claude's tokens are the scarce resource, GitHub's minutes are not.
+Whatever a script can do runs on GitHub, before Claude needs it.
+
+Three batches overlap at every check-in N:
+
+| Batch | Work at check-in N | GitHub between N and N+1 |
+| --- | --- | --- |
+| N-1 (analysed) | compare with the papers, log | - |
+| N (probes ready) | write specs, dry run, repair | full analyses |
+| N+1 (next) | fill the probe queue | probes |
+
+Steps:
+
+1. `git pull`; `python3 scripts/check_results.py --since <last check-in>`:
+   failures, then one line per effect against the paper. Log match / mismatch /
+   partial in progress.md; repair failures.
+2. Write the specs of batch N: 8-10 papers. Read `scripts/brief.py joc.N`, then
+   only the sections needed (`--sec "Results|Procedure" 2500`), then the probe
+   outputs that are already there.
+3. Validate the YAML, commit, push. This starts the dry run and the full
+   analysis together. Use the waiting time for steps 5 and 6.
+4. Read results/dryrun.md (2-3 minutes later). For every spec: no error; n close
+   to the paper's; no empty cells; plausible units; CELL MEANS EQUAL TO THE
+   PAPER'S TABLE where it has one; sign of the crude effect. "ok" only means
+   that the data could be coded: on 22 Dec joc.388 Exp 2 was "ok" with the wrong
+   control group, visible only in the cell means. Repair and push again, at most
+   two rounds; what still fails goes back to the open list with a note.
+5. `python3 scripts/queue_next.py 10 --write` for batch N+1; read the inventory of
+   those papers only as far as needed to add data files that need a probe
+   (value labels, zip members, `count:`). Commit and push: the probes run at once.
+6. Log exclusions in the table, decisions in progress.md, protocol changes also
+   in protocol.md and in the registration's decision log. Update section 5.
+7. Schedule the next check-in (480 minutes), report briefly to the author.
+
+Token rules (reading is the main cost, not writing):
+- Never print a whole inventory, probe or paper: use brief.py, grep, `head -c`.
+- Several papers per command; no waiting loops that print.
+- Set up nothing locally that the dry run does. Mock data only for a long
+  prepare.R.
+- A long chat re-reads its own history at every check-in. Start a new session
+  when a chat has had about 3-4 check-ins (handover first, as now).
+- Claude cannot see the author's weekly allowance. The author gives the signal;
+  the dial is the batch size (6 papers when tight, 12 when there is room), not
+  the check-in rhythm, because GitHub then stays occupied.
 
 ## 7. Lessons learned (avoid repeating)
 
@@ -176,6 +232,7 @@ this file says where everything is and which rules hold.
   practice blocks, column names differ between experiments of one paper).
 - Inquisit `values.*` columns may not be reset per trial; prefer trial codes.
 - Check column sets of every file before stacking.
+- A run that ends "ok" can still be miscoded: compare cell means with the paper.
 - One wide column named after the whole header = wrong separator: the runner
   guesses only comma, semicolon and tab; set `sep: ' '` for space-separated files.
 - An empty or one-valued DV after filtering usually means a label mismatch.

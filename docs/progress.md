@@ -1005,3 +1005,52 @@ First results of the same run (p Gaussian / route model), checked 22 Dec, 10:25:
 - joc.359 Exp 1 switch errors: Language 2e-4 / 4e-8, Trial 1e-5 / 6e-12,
   interaction .73 / .24 (p = .11): match.
 - Still running: joc.359 (rest), 382, 388, 393.
+
+## 22 Dec, 10:35-11:10: author's answers, dry run, joc.351 quality check
+
+Author: (1) analyse joc.351 with and without the dropped participants, note the
+discrepancy, check the quality of the dropped ones; choice for the
+meta-analysis open. (2) Dry run approved; optimise the work for 8-hour
+check-ins (handover, section 6). (3) Model name in the commit line: fine.
+
+joc.351 Exp 1 (results/adhoc/joc351_quality/; joc351_e1_authors). The authors'
+criteria rebuilt from the shared files (headphone test >= 5 of 6 AND an analysed
+recording) give 73 participants (36 clap, 37 whisper); the paper reports 34 + 34.
+- Interaction Condition x Group: everybody (186) p = .27 / .25; authors' sample
+  (73) .017 / .013 with our model, .0019 with the paper's random intercepts only
+  (paper .003); headphone test passed (155) .12; all dropped (113) b = -0.09,
+  p = .46. The interaction differs between kept and dropped (three-way p = .005).
+  Main effect of the motor task: p < .05 in every sample.
+- Quality: 31 failed the headphone test, 82 passed but have no analysed recording.
+  Careless responding is rare everywhere (4 of 73 kept, 4 of 113 dropped).
+  Headphone failures do not differ from the kept (accuracy in the listening
+  stream .59 vs .61; only more audio errors, p = .01). Those without a recording
+  tend to be weaker: listening accuracy .557 vs .606 (p = .06), accuracy when
+  confident .55 vs .67 (p = .009; one of 16 uncorrected tests), but still above chance.
+- 20,000 random selections of 36 + 37 from everybody: 1.1% give an interaction as
+  large as the authors' sample. So chance selection is an unlikely explanation;
+  the recording criterion is related to the effect. A possible harmless reason:
+  clapping too loudly or background noise masks the stream, so dropping these
+  people removes harm done by clapping. Not testable from the shared data, and
+  the paper mentions no preregistration of the criteria.
+
+joc.388 Exp 2 corrected: the control group is group 1, not 4 (found in the dry run:
+0.77 checks per minute against about 2.4 in the paper). After the correction
+checks Block x Clock-speed p = .089 (paper .090) and x Minute 1e-6 (paper < .001);
+timing .095 (.053); completion .90 / .99 (.560): match.
+
+Other results of the batch:
+- joc.359 Exp 1 switch RT: Language 8e-5 / 2e-6, Trial 3e-6 / 4e-6, interaction .20 /
+  .59: match. Exp 2 mixing RT 5e-5, 8e-20, .004 (route .40; paper .01), mixing errors
+  .52, .097 / .003, .002 / 5e-5 (route matches); switch RT 3e-6, .092 / .035, .013 /
+  .028 (paper .07 and < .001), switch errors .003 / .14, 2e-6 / 5e-4, .50 / .99: match.
+- joc.382: all 10 match (Exp 2 test phase, Distractor x Group RT 6e-4 / .007, paper
+  < .001; the main effect .017 / .005 vs .085, weaker in the paper).
+- joc.388 Exp 1: completion .002 (paper .034) and checks x Minute .020 (.012): match;
+  timing .017 vs .065 and checks Block x Clock .47 vs .007: mismatch (80 participants
+  here, 65 in the paper after health and awareness exclusions, 19% dropped).
+- joc.393: Exp 1 2e-15 (F = 111.7); Exp 2 .036 / .073 (p = .036): match.
+
+Work list (scripts/queue_next.py --list): JoC 2025 is complete, but 29 papers of
+2018-2023 have neither specs nor an entry in the exclusion table (deferred, or never logged).
+
