@@ -1,0 +1,79 @@
+headphone items per participant:hn
+  6 
+186 
+headphone score:hs
+  0   1   2   3   4   5   6 
+  7   3   6   5  10  30 125 
+participants with an analysed recording: 73 
+
+status by group:
+                             
+                              clap whisper
+  failed headphone test         15      16
+  kept                          36      37
+  passed, no usable recording   46      36
+recording but headphone test failed: 0 
+device:
+                             
+                              computer mobile tablet
+  failed headphone test             27      3      1
+  kept                              69      4      0
+  passed, no usable recording       72     10      0
+
+quality indicators (means; Wilcoxon p against kept):
+          indicator    kept failed_headphone p_vs_kept no_recording p_vs_kept2
+             trials 36.0000           36.000       NaN      36.0000        NaN
+         acc_listen  0.6060            0.586    0.5240       0.5570    0.05920
+          side_bias  0.1040            0.114    0.5380       0.0918    0.15000
+        longest_run  6.2700            6.290    0.7590       6.0900    0.63800
+            guessed  0.2390            0.222    0.8450       0.2470    0.76000
+ acc_when_confident  0.6710            0.664    0.8730       0.5510    0.00921
+    same_confidence  0.5860            0.578    0.7620       0.5820    0.79200
+            minutes  4.2100            4.940    0.1800       4.3000    0.64800
+       audio_errors  0.0137            0.129    0.0127       0.0122    0.94200
+
+listening-only accuracy against chance (.5), t test:
+  failed headphone test        M = 0.586 [0.525, 0.647], p = 0.0072, n = 31
+  kept                         M = 0.606 [0.565, 0.647], p = 2.1e-06, n = 73
+  passed, no usable recording  M = 0.557 [0.524, 0.590], p = 0.00083, n = 82
+
+careless by status:
+                             
+                              FALSE TRUE
+  failed headphone test          30    1
+  kept                           69    4
+  passed, no usable recording    79    3
+
+effects per sample (glmer, random intercepts):
+                sample n_clap n_whisper clap_listen clap_motor whisper_listen
+             everybody     97        89       0.559      0.502          0.605
+          not careless     92        86       0.562      0.502          0.608
+ headphone test passed     82        73       0.556      0.501          0.607
+       authors' sample     36        37       0.563      0.542          0.647
+           all dropped     61        52       0.556      0.479          0.575
+ failed headphone test     15        16       0.574      0.507          0.597
+  passed, no recording     46        36       0.551      0.470          0.565
+ whisper_motor b_condition p_condition b_interaction se_interaction
+         0.517       0.303    1.50e-09        0.1360          0.100
+         0.519       0.314    8.35e-10        0.1250          0.102
+         0.512       0.312    1.39e-08        0.1720          0.110
+         0.512       0.332    3.86e-05        0.5010          0.161
+         0.520       0.272    2.22e-05       -0.0937          0.128
+         0.538       0.266    3.05e-02       -0.0388          0.245
+         0.512       0.274    2.76e-04       -0.1200          0.151
+ p_interaction
+        0.1750
+        0.2220
+        0.1170
+        0.0019
+        0.4640
+        0.8740
+        0.4270
+
+does the interaction differ between kept and dropped participants?
+      Estimate Std. Error z value Pr(>|z|)
+C:K     0.0562     0.1028  0.5467   0.5846
+C:G:K   0.5812     0.2056  2.8271   0.0047
+
+interaction (difference of differences): everybody 0.031, authors' sample 0.114
+random samples of 36 + 37: mean 0.031, SD 0.036; as large as the authors': 0.0111
