@@ -1,9 +1,9 @@
 {
   "id": "joc368_e2",
-  "cache_key": "603e2ad11b402a16b9e84081800dfa7e68da1d381bcf714f42bc5bfd654bea17",
+  "cache_key": "a47ff5206db645e03d70fdec9177b5adb391222e8c0301337942ae6c9ff369d2",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-21 16:21",
+  "date": "2026-12-22 00:32",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "58409dcdc4473554e69d58820954d04f26b6c32b6c1d2dd1f6b364589fb49bed",
-  "status": "error",
-  "error": "the dependent variable has a single value after filtering: check the filter and the dv coding [stage: exclusions and coding; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 9280,
-    "columns": ["ID", "ones", "block", "pair", "cueWord", "option1", "option2", "option3", "option4", "recalledWord", "testorder", "setsize", "WMload", "LTMload", "condition", "pairtype", "response", "respindx", "ACC", "RT"],
-    "rows_after_filter": 0,
-    "dv_values": [],
-    "dv_missing": 0,
-    "rows_after_exclusions": 0,
-    "slopes_unidentified": ""
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3712,
+    "participants_in": 29,
+    "rows_out": 3712,
+    "participants_out": 29
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ LTMload + (1 + re_LTMload_1 | item) + (1 + re_LTMload_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ LTMload + (1 | item) + (1 + re_LTMload_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "LTMload",
+  "within_items": "LTMload",
+  "slopes_unidentified": "",
+  "n_rows": 10
 }
