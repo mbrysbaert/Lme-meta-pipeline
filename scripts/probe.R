@@ -19,6 +19,7 @@ sniff <- function(p) {
   if (length(b) >= 2 && b[1] == as.raw(0x1f) && b[2] == as.raw(0x8b)) return("gzip")  # .rds
   if (length(b) >= 6 && all(b[1:6] == as.raw(c(0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00)))) return("gzip")  # xz-compressed R file
   if (length(b) >= 3 && rawToChar(b[1:3]) == "BZh") return("gzip")  # bzip2-compressed R file
+  if (length(b) >= 4 && rawToChar(b[1:4]) %in% c("RDX2", "RDX3", "RDA2", "RDA3")) return("rdata_raw")  # uncompressed .RData
   if (length(b) >= 4 && rawToChar(b[1:4]) == "%PDF") return("pdf")
   if (length(b) >= 4 && rawToChar(b[1:4]) %in% c("$FL2", "$FL3")) return("sav")
   "other"
@@ -44,6 +45,7 @@ describe <- function(p, label) {
   ext <- tolower(tools::file_ext(label))
   kind <- sniff(p)
   res <- try({
+    if (kind == "rdata_raw" && ext == "") ext <- "rdata"
     if (kind == "gzip" && ext == "" && inherits(try(readRDS(p), silent = TRUE), "try-error")) {
       ext <- "rdata"   # an unlabelled compressed R workspace (.RData), not a single .rds object
     }
