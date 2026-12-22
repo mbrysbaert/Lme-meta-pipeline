@@ -1,0 +1,39 @@
+{
+  "id": "joc351_e1",
+  "cache_key": "aedf812dce5b45939565437d71515f30c87f2aa27c91240c489cfc6624704ff5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 09:17",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "90537e01da3fc68978e54bcb360baf48a1f009773aa8c0eaa7b05eed81d18705",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 6696,
+    "participants_in": 186,
+    "rows_out": 6696,
+    "participants_out": 186
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Condition * Group + (1 + re_Condition_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Condition * Group + (1 + re_Condition_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Condition",
+  "within_items": ["Condition", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
