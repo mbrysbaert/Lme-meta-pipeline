@@ -985,3 +985,23 @@ New specs (6 papers, 30 specs):
 
 Still open in 2024: 325 (one PsychoPy csv per participant), 344 (ResearchBox
 download), 380 (.mat files).
+
+First results of the same run (p Gaussian / route model), checked 22 Dec, 10:25:
+- joc.342: Prediction children p = .66 / .65, adults lab .78 / .77, adults
+  online .67 / .67 (paper: no prediction error boost, p = .669 across ages):
+  match.
+- joc.335: TW x Presentation errors p = 8e-8 / 1e-7, RT .001 / 1.5e-4 (paper
+  z = 7.01, t = 5.20): match. TW main effect errors 2e-5 / 5e-4 (z = 4.65,
+  match); RT .068 / .023 vs t = 2.66 (Gaussian weaker, route significant).
+- joc.351 Exp 1: Condition 1e-6 / 4e-7 (paper chi2 = 15.45: match), but
+  Condition x Group .27 / .25 vs p = .003: mismatch. We analyse 186
+  participants, the paper 68 (screening not applied): see the point above.
+- joc.351 Exp 2: Condition .19 / .21 (p = .12: match); Condition x Group
+  .072 / .078 vs p = .05 (borderline, same direction).
+- joc.359 Exp 1 mixing RT: Language 2e-5 / 4e-6, Trial 6e-16 / 5e-16,
+  interaction .97 / .011 (paper p = .67: Gaussian matches; on -1000/RT the L2
+  cost is larger). Mixing errors: Trial 2e-4 / 9e-6, interaction 3e-4 / 7e-8
+  (larger cost in L1), Language .042 / .17 (p = .15, route matches): match.
+- joc.359 Exp 1 switch errors: Language 2e-4 / 4e-8, Trial 1e-5 / 6e-12,
+  interaction .73 / .24 (p = .11): match.
+- Still running: joc.359 (rest), 382, 388, 393.
