@@ -1,0 +1,30 @@
+==== raw text
+library(lme4)
+library(ggplot2)
+library(plyr)
+
+setwd('C://Users//Josh//Desktop//Josh work//Experiments//TW attention//serial_parallel')
+data <- read.csv('all_data.txt')
+
+data <- data[data$grammaticality != 'gram1',]
+data <- data[data$grammaticality != 'gram2',]
+
+data <- data[data$correct == 1,]
+
+outlier1 <- mean(data$RT) + 2.5 * sd(data$RT)
+outlier2 <- mean(data$RT) - 2.5 * sd(data$RT)
+data <- data[data$RT > outlier2,]
+data <- data[data$RT < outlier1,]
+
+
+data$grammaticality <- relevel(data$grammaticality, ref="control")
+
+
+
+model1 <- lmer(
+    RT ~  grammaticality  + (1|item) + (1+grammaticality|subject),
+    data=data,)
+
+summary(model1)
+
+
