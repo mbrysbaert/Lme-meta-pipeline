@@ -6,19 +6,24 @@ import fnmatch, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
+HINT = []   # names found in the folder where a lookup failed
+
+
 def direct(guid, tok, path):
     from inventory_data import http
     amp = f"&view_only={tok}" if tok else ""
     parts = [p for p in path.split("/") if p]
     url = f"https://api.osf.io/v2/nodes/{guid}/files/osfstorage/?page[size]=100{amp}"
     for i, name in enumerate(parts):
-        hit = None
+        hit, seen = None, []
         while url and hit is None:
-            page = json.loads(http(url))
+            page = json.loads(http(url)); seen += [x["attributes"]["name"] for x in page["data"]]
             hit = next((x for x in page["data"] if x["attributes"]["name"] == name
                         or ("*" in name and fnmatch.fnmatch(x["attributes"]["name"], name))), None)
             url = page["links"].get("next")
         if hit is None:
+            print(f"no '{name}' among: {' | '.join(seen[:40])}"[:3000], file=sys.stderr)
+            HINT.append(f"folder holds: {' | '.join(seen[:12])}"[:600])
             return None
         if i == len(parts) - 1:
             u = hit["links"].get("upload") or hit["links"]["download"]
@@ -44,7 +49,7 @@ def resolve(url):
     for f in osf_list(guid, tok):
         if f["path"] == path:
             return f.get("wb") or f["url"]
-    raise SystemExit(f"{path} not found in {guid}")
+    raise SystemExit(f"{path} not found in {guid}; {HINT[-1] if HINT else ''}")
 
 
 if __name__ == "__main__":
