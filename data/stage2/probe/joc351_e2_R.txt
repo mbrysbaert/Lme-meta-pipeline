@@ -1,0 +1,727 @@
+==== zip listing
+Archive:  probe_tmp/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     6592  2024-01-29 12:05   R/01_2AFC_data.R
+    17462  2024-01-29 12:08   R/02_2AFC_analysis.R
+     6749  2024-01-29 11:54   R/03_PLV.R
+---------                     -------
+    30803                     3 files
+
+==== raw text: R/01_2AFC_data.R
+#2AFC data - Preprocessing
+
+# 0/ Libraries 
+library("tidyverse")
+
+##---------------------------------------------------------------------
+# 1/ Tone group 
+raw_data_tone <- read.csv("Data/Tone group/2AFC/data_exp_108616-vtot_task-berf.csv", 
+                          sep=";")
+
+# Participants that passed the hearing test but did not follow instructions (e.g., long silent periods in the recording)
+exclusions <- c('7640017',
+                '7640151',
+                '7640060',
+                '7640146',
+                '7640300',
+                '7640089',
+                '7650003',
+                '7640769')
+
+data_tone <- raw_data_tone %>%
+  filter(Zone.Type == "response_button_text")%>%
+  filter(!(Participant.Private.ID %in% exclusions))%>%
+  mutate(MemoryJudg = case_when(Response == "I remember it" ~ "I remember it", 
+                                Response == "it sounds familiar" ~ "It sounds familiar",
+                                Response == "I guessed" ~ "I guessed"))%>%
+  mutate(across(MemoryJudg, factor, levels=c("I guessed","It sounds familiar","I remember it")))%>%
+  mutate_at(c("MemoryJudg"), funs(lead), n = 1 )%>%
+  mutate(Mem_cont = as.numeric(relevel(MemoryJudg, ref = 'I guessed')))%>%
+  filter(Screen.Name == "Screen 5")%>%
+  mutate(Condition = if_else(randomiser.fwkh == "order1_instr1_audio1" & Set == 2, "Listen",
+                             if_else(randomiser.fwkh == "order2_instr1_audio2" & Set == 1, "Listen",
+                                     if_else(randomiser.fwkh == "order3_instr2_audio1" & Set == 1, "Listen", 
+                                             if_else(randomiser.fwkh == "order4_instr2_audio2" & Set == 2, "Listen",
+                                                     if_else(randomiser.fwkh == "order1_instr1_audio1" & Set == 1, "Whisper", 
+                                                             if_else(randomiser.fwkh == "order2_instr1_audio2" & Set == 2, "Whisper",
+                                                                     if_else(randomiser.fwkh == "order3_instr2_audio1" & Set == 2, "Whisper",
+                                                                             if_else(randomiser.fwkh == "order4_instr2_audio2" & Set == 1, "Whisper", "Other")))))))))%>%
+  mutate(across(Condition, factor, levels=c("Listen","Whisper")))%>%
+  mutate(Set = as.factor(Set))%>%
+  mutate(Trial.Number = as.factor(Trial.Number))%>%
+  mutate(Participant.Private.ID = as.factor(Participant.Private.ID))%>%
+  select(Participant.Private.ID, randomiser.juw9, randomiser.fwkh, Trial.Number, Screen.Name, Zone.Type, Response, 
+         Correct, ANSWER, MemoryJudg, Mem_cont, Audio1, Audio2, Set, Condition)%>%
+  rename(Subject = Participant.Private.ID, Group = randomiser.juw9, Order = randomiser.fwkh, Trial = Trial.Number, Answer = ANSWER, Accuracy = Correct)
+
+
+saveRDS(data_tone, file = "Data/Dataframes/2AFC_tone.rds")
+
+##------------------------------------------------------------------------
+
+# 2/ Syllable group
+raw_data_syllable <- read.csv("Data/Syllable group/2AFC/data_exp_108616-vtot_task-gfwn.csv", 
+                              sep=";")
+
+# Participants that passed the hearing test but did not follow instructions (e.g., long silent periods in the recording)
+exclusions <- c('7640155',
+                '7640225',
+                '7640110',
+                '7649988')
+
+data_syllable <- raw_data_syllable %>%
+  filter(Zone.Type == "response_button_text")%>%
+  filter(!(Participant.Private.ID %in% exclusions))%>%
+  mutate(MemoryJudg = case_when(Response == "I remember it" ~ "I remember it", 
+                                Response == "it sounds familiar" ~ "It sounds familiar",
+                                Response == "I guessed" ~ "I guessed"))%>%
+  mutate(across(MemoryJudg, factor, levels=c("I guessed","It sounds familiar","I remember it")))%>%
+  mutate_at(c("MemoryJudg"), funs(lead), n = 1 )%>%
+  mutate(Mem_cont = as.numeric(relevel(MemoryJudg, ref = 'I guessed')))%>%
+  filter(Screen.Name == "Screen 5")%>%
+  mutate(Condition = if_else(randomiser.da1m == "order1_instr1_audio1" & Set == 2, "Listen",
+                             if_else(randomiser.da1m == "order2_instr1_audio2" & Set == 1, "Listen",
+                                     if_else(randomiser.da1m == "order3_instr2_audio1" & Set == 1, "Listen", 
+                                             if_else(randomiser.da1m == "order4_instr2_audio2" & Set == 2, "Listen",
+                                                     if_else(randomiser.da1m == "order1_instr1_audio1" & Set == 1, "Whisper", 
+                                                             if_else(randomiser.da1m == "order2_instr1_audio2" & Set == 2, "Whisper",
+                                                                     if_else(randomiser.da1m == "order3_instr2_audio1" & Set == 2, "Whisper",
+                                                                             if_else(randomiser.da1m == "order4_instr2_audio2" & Set == 1, "Whisper", "Other")))))))))%>%
+  mutate(across(Condition, factor, levels=c("Listen","Whisper")))%>%
+  mutate(Set = as.factor(Set))%>%
+  mutate(Trial.Number = as.factor(Trial.Number))%>%
+  mutate(Participant.Private.ID = as.factor(Participant.Private.ID))%>%
+  select(Participant.Private.ID, randomiser.juw9, randomiser.da1m, Trial.Number, Screen.Name, Zone.Type, Response, 
+         Correct, ANSWER, MemoryJudg, Mem_cont, Audio1, Audio2, Set, Condition)%>%
+  rename(Subject = Participant.Private.ID, Group = randomiser.juw9, Order = randomiser.da1m, Trial = Trial.Number, Answer = ANSWER, Accuracy = Correct)
+
+saveRDS(data_syllable, file = "Data/Dataframes/2AFC_syllable.rds")
+
+##------------------------------------------------------------------------
+# Combination
+
+comb <- rbind(data_tone, data_syllable)
+
+saveRDS(comb, file = "Data/Dataframes/2AFC_full.rds")
+
+##------------------------------------------------------------------------
+Export <- comb%>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))
+
+write.csv(Export,"Data/Dataframes/Exp2_2AFC.csv", row.names=FALSE)
+
+listen <-  subset(Export, Condition == 'Listen')
+whisper <- subset(Export, Condition == 'Whisper')
+
+JASP <- merge(listen, whisper, by = "Subject", all.x = TRUE)
+JASP <- JASP %>%
+  select('Subject', 'Group.x', 'score.x', 'score.y')%>%
+  rename(Group = Group.x, ListenScore = score.x, WhisperScore = score.y)
+
+write.csv(JASP,"Data/Dataframes/Exp2_2AFC_wide.csv", row.names=FALSE)
+
+==== raw text: R/02_2AFC_analysis.R
+# 2AFC data - Analysis
+
+# 0/ Libraries 
+library("tidyverse")
+library("afex")
+library("lme4")
+library("effsize")
+library("lmerTest")
+library('lsr')
+
+##---------------------------------------------------------------------
+# 1/ Data
+# load in the data
+data_tone <- readRDS('Data/Dataframes/2AFC_tone.rds')
+data_syllable <- readRDS('Data/Dataframes/2AFC_syllable.rds')
+
+# Change the names of the individual items
+tone <- data_tone%>%
+  mutate(Group = as.factor(Group))%>%
+  mutate(Item = if_else(Audio1 == "1W_1_3.mp3" | Audio2 == "1W_1_3.mp3", 1,
+                        if_else(Audio1 == "1W_5_7.mp3" | Audio2 == "1W_5_7.mp3", 2,
+                                if_else(Audio1 == "1W_9_11.mp3" | Audio2 == "1W_9_11.mp3", 3,
+                                        if_else(Audio1 == "2W_2_4.mp3" | Audio2 == "2W_2_4.mp3", 4,
+                                                if_else(Audio1 == "2W_6_8.mp3" | Audio2 == "2W_6_8.mp3", 5, 
+                                                        if_else(Audio1 == "2W_10_12.mp3" | Audio2 == "2W_10_12.mp3", 6, 0)))))))
+# change the names of the individual items
+syllab <- data_syllable %>%
+  mutate(Group = as.factor(Group))%>%
+  mutate(Item = if_else(Audio1 == "TUPI.mp3" | Audio2 == "TUPI.mp3", 1,
+                        if_else(Audio1 == "ROBU.mp3" | Audio2 == "ROBU.mp3", 2,
+                                if_else(Audio1 == "PATA.mp3" | Audio2 == "PATA.mp3", 3,
+                                        if_else(Audio1 == "KULA.mp3" | Audio2 == "KULA.mp3", 4,
+                                                if_else(Audio1 == "GODI.mp3" | Audio2 == "GODI.mp3", 5, 
+                                                        if_else(Audio1 == "BEDA.mp3" | Audio2 == "BEDA.mp3", 6, 0)))))))
+
+comb <- rbind(tone, syllab)
+
+comb <- comb %>%
+  mutate(Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Syllable Group' = 'Speech', 
+                               'Tone group' = 'Non-Speech'))%>%
+  mutate(Group = as.factor(Group))
+  
+saveRDS(comb, file = "Data/Dataframes/2AFC_extra.rds")
+
+comb <- readRDS("Data/Dataframes/2AFC_extra.rds")
+
+##---------------------------------------------------------------------
+
+Export <- comb%>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))
+
+write.csv(Export,"Data/Dataframes/Exp2_2AFC.csv", row.names=FALSE)
+
+##---------------------------------------------------------------------
+# 2/ Baseline learning
+
+# one sample t-test (PL tone)
+data_tone_bl <- tone %>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))%>%
+  filter(Condition == 'Listen')
+
+t.test(data_tone_bl$score, mu = 0.5, alternative = "greater")
+
+cohensD(data_tone_bl$score,mu = 0.5)
+
+
+# one sample t-test (PL syllable)
+data_syllab_bl <- syllab %>%
+  group_by(Subject, Condition, Group)%>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy))%>%
+  filter(Condition == 'Listen')
+
+t.test(data_syllab_bl$score, mu = 0.5, alternative = "greater")
+
+cohensD(data_syllab_bl$score,mu = 0.5)
+
+
+# independent sample t-test 
+baseline <- bind_rows(data_tone_bl, data_syllab_bl)
+
+## Normality check
+with(baseline, shapiro.test(score[Group == "Tone group"]))
+with(baseline, shapiro.test(score[Group == "Syllable Group"])) 
+
+## equal variance check
+var.test(score ~ Group, data = baseline)
+
+# t-test - cohen's d
+t.test(score ~ Group, data = baseline, var.equal = TRUE)
+cohensD(score ~ Group, data = baseline) 
+
+##---------------------------------------------------------------------
+# 3/ Hierarchical logistic regression - Full dataset
+
+# set contrasts 
+contrasts(comb$Condition) <- contr.sum
+contrasts(comb$Set) <- contr.sum
+contrasts(comb$Group) <- contr.sum
+
+# by-subject and by-item random intercepts, and by-subject random slopes for Condition
+model_full <- glmer(Accuracy ~ Condition*Group + (1 |Item) + (1 + Condition|Subject),
+                    data = comb, family = 'binomial')
+summary(model_full)
+
+# There is a high correlation of intercept and slope for the subject random effect (1.00):
+# model is overparameterized 
+# simplify model_full by removing correlation parameter and by assuming 
+# homoskedasticity for subjects with respect to the conditions
+model_full1 <- glmer(Accuracy ~ Condition*Group + (1 |Item) + (1 | Subject) + (1 |Condition:Subject),
+                     data = comb, family = 'binomial')
+summary(model_full1)
+
+# Variance of by subject adjustments for condition is small (and redundant)
+# we simplify further
+model_full2 <- glmer(Accuracy ~ Condition*Group + (1 |Item) + (1 | Subject), 
+                     data = comb, family = 'binomial')
+summary(model_full2)
+
+# likelihood ratio test
+# checks whether the simplification is justified: 
+# compares the most general model with the more specific model (model_full2)
+anova(model_full, model_full2)
+
+saveRDS(model_full2, file = "Data/Dataframes/2AFC_model.rds")
+
+##---------------------------------------------------------------------
+
+# Model comparison using Akaike Information criterion 
+model1 <- glmer(Accuracy ~ (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+model2 <- glmer(Accuracy ~ Group + (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+model3 <- glmer(Accuracy ~ Condition + (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+model4 <- glmer(Accuracy ~ Group + Condition + (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+model5 <- glmer(Accuracy ~ Group*Condition + (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+model6 <- glmer(Accuracy ~ Set + Group*Condition + (1 | Item) + (1 | Subject),
+                data = comb, family = 'binomial')
+
+# Calculate AIC for each model
+AIC1 <- AIC(model1)
+AIC2 <- AIC(model2)
+AIC3 <- AIC(model3)
+AIC4 <- AIC(model4)
+AIC5 <- AIC(model5)
+AIC6 <- AIC(model6)
+
+##---------------------------------------------------------------------
+# 4/ Hierarchical logistic regression - Memory Judgement - Non-speech
+
+# Non-speech (tones)
+data_tone_mem <- data_tone %>%
+  mutate(MemoryPooled = case_when(MemoryJudg == "I remember it" ~ "Confident", 
+                                  MemoryJudg == "It sounds familiar" ~ "Unconfident",
+                                  MemoryJudg == "I guessed" ~ "Unconfident"))%>%
+  mutate(across(MemoryPooled, factor, levels=c("Unconfident","Confident")))%>%
+  mutate(Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Tone group' = 'Non-Speech'))%>%
+  mutate(Item = if_else(Audio1 == "1W_1_3.mp3" | Audio2 == "1W_1_3.mp3", 1,
+                        if_else(Audio1 == "1W_5_7.mp3" | Audio2 == "1W_5_7.mp3", 2,
+                                if_else(Audio1 == "1W_9_11.mp3" | Audio2 == "1W_9_11.mp3", 3,
+                                        if_else(Audio1 == "2W_2_4.mp3" | Audio2 == "2W_2_4.mp3", 4,
+                                                if_else(Audio1 == "2W_6_8.mp3" | Audio2 == "2W_6_8.mp3", 5, 
+                                                        if_else(Audio1 == "2W_10_12.mp3" | Audio2 == "2W_10_12.mp3", 6, 0)))))))%>%
+  mutate(Group = as.factor(Group))%>%
+  mutate(Order = as.factor(Order))
+
+contrasts(data_tone_mem$Condition) <- contr.sum
+contrasts(data_tone_mem$Set) <- contr.sum
+contrasts(data_tone_mem$MemoryPooled) <- contr.sum
+
+# random intercept for item and by-subject adjustments for Condition
+tone_mem_model1 <- glmer(Accuracy ~ Condition*MemoryPooled + (1|Item) + 
+                           (1|Condition:Subject), data = data_tone_mem, family = 'binomial')
+summary(tone_mem_model1)
+
+# the variance for the random intercepts for item are small so we remove those 
+tone_mem_model2 <- glmer(Accuracy ~ Condition*MemoryPooled + 
+                           (1|Condition:Subject), data = data_tone_mem, family = 'binomial')
+summary(tone_mem_model2)
+anova(tone_mem_model1, tone_mem_model2)
+# simplification is justified
+
+# only random intercept per subject
+tone_mem_model3 <- glmer(Accuracy ~ Condition*MemoryPooled + 
+                           (1|Subject), data = data_tone_mem, family = 'binomial')
+summary(tone_mem_model3)
+anova(tone_mem_model2, tone_mem_model3)
+# p-value is 0: further simplification is not justified 
+
+# Final model
+summary(tone_mem_model2)
+Anova(tone_mem_model2, type = 'III', ddf = "Kenward-Roger")
+
+##---------------------------------------------------------------------
+# 5/ Hierarchical logistic regression - Memory Judgement - Speech
+
+# Speech (syllables)
+
+data_syllab_mem <- data_syllable %>%
+  mutate(MemoryPooled = case_when(MemoryJudg == "I remember it" ~ "Confident", 
+                                  MemoryJudg == "It sounds familiar" ~ "Unconfident",
+                                  MemoryJudg == "I guessed" ~ "Unconfident"))%>%
+  mutate(across(MemoryPooled, factor, levels=c("Unconfident","Confident")))%>%
+  mutate(Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Syllable Group' = 'Speech'))%>%
+  mutate(Item = if_else(Audio1 == "TUPI.mp3" | Audio2 == "TUPI.mp3", 1,
+                        if_else(Audio1 == "ROBU.mp3" | Audio2 == "ROBU.mp3", 2,
+                                if_else(Audio1 == "PATA.mp3" | Audio2 == "PATA.mp3", 3,
+                                        if_else(Audio1 == "KULA.mp3" | Audio2 == "KULA.mp3", 4,
+                                                if_else(Audio1 == "GODI.mp3" | Audio2 == "GODI.mp3", 5, 
+                                                        if_else(Audio1 == "BEDA.mp3" | Audio2 == "BEDA.mp3", 6, 0)))))))%>%
+  mutate(Group = as.factor(Group))%>%
+  mutate(Order = as.factor(Order))
+
+
+contrasts(data_syllab_mem$Condition) <- contr.sum
+contrasts(data_syllab_mem$Set) <- contr.sum
+contrasts(data_syllab_mem$MemoryPooled) <- contr.sum
+
+# model with only random intercepts for item and subject
+syllab_mem_model1 <- glmer(Accuracy ~ Condition*MemoryPooled + (1|Item) + 
+                             (1|Subject), data = data_syllab_mem, family = 'binomial')
+summary(syllab_mem_model1)
+
+syllab_mem_model2 <- glmer(Accuracy ~ Condition*MemoryPooled + 
+                             (1|Item), data = data_syllab_mem, family = 'binomial')
+anova(syllab_mem_model1,syllab_mem_model2)
+
+# Final model
+summary(syllab_mem_model1)
+Anova(syllab_mem_model1, type = 'III', ddf = "Kenward-Roger")
+
+##---------------------------------------------------------------------
+# 6/ Accuracy - Memory Judgement correlation
+
+data_mem <- readRDS("Data/Dataframes/2AFC_full.rds")
+
+data_mem_sum <- data_mem %>%
+  mutate(Group = as.factor(Group),
+         Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Syllable Group' = 'Speech', 
+                               'Tone group' = 'Non-Speech')) %>%
+  group_by(Subject, Condition, Group) %>%
+  summarise(Ntrials = n(), 
+            score = mean(Accuracy),
+            mem_score = mean(Mem_cont)) %>%
+  rename(Accuracy = score)%>%
+  mutate(Condition = fct_relevel(Condition, "PL", "AS"))
+
+# Create an empty list to store the results
+results_list <- list()
+
+# Loop through each group and condition
+for (g in unique(data_mem_sum$Group)) {
+  for (c in unique(data_mem_sum$Condition)) {
+    
+    # Subset the data for the current group and condition
+    subset_data <- data_mem_sum%>%
+      filter(Group == g)%>%
+      filter(Condition == c)
+    
+    # Perform the correlation test and store the result in the list
+    result <- cor.test(subset_data$Accuracy, subset_data$mem_score)
+    results_list <- append(results_list, list(result))
+  }
+}
+
+print(results_list)
+saveRDS(results_list, file = "Data/Dataframes/cor_test_results.rds")
+
+# results <- readRDS('Data/Dataframes/cor_test_results.rds')
+# print(results)
+
+##---------------------------------------------------------------------
+# 7/ Accuracy - Memory Judgement correlation - Correct responses 
+
+data_mem_sum_correct <- data_mem %>%
+  mutate(Group = as.factor(Group),
+         Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Syllable Group' = 'Speech', 
+                               'Tone group' = 'Non-Speech')) %>%
+  group_by(Subject, Condition, Group) %>%
+  filter(Accuracy == 1)%>%
+  summarise(Ntrials = n(), 
+            score = Ntrials/18,
+            mem_score = mean(Mem_cont)) %>%
+  rename(Accuracy = score)%>%
+  mutate(Condition = fct_relevel(Condition, "PL", "AS"))
+
+# Create an empty list to store the results
+results_list_correct <- list()
+
+# Loop through each group and condition
+for (g in unique(data_mem_sum_correct$Group)) {
+  for (c in unique(data_mem_sum_correct$Condition)) {
+    
+    # Subset the data for the current group and condition
+    subset_data <- data_mem_sum_correct%>%
+      filter(Group == g)%>%
+      filter(Condition == c)
+    
+    # Perform the correlation test and store the result in the list
+    result <- cor.test(subset_data$Accuracy, subset_data$mem_score)
+    results_list_correct <- append(results_list_correct, list(result))
+  }
+}
+
+print(results_list_correct)
+saveRDS(results_list_correct, file = "Data/Dataframes/cor_test_results_correct.rds")
+
+
+# T-test confidence ratings
+
+# Speech group
+t.test(mem_score ~ Condition, var.equal = TRUE, 
+       data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Speech',])
+
+Speech_Listen <- data_mem_sum_correct%>%
+  filter(Group == 'Speech' & Condition == 'PL')
+se_SL <- sd(Speech_Listen$mem_score) / sqrt(nrow(Speech_Listen))
+
+Speech_Motor <- data_mem_sum_correct%>%
+  filter(Group == 'Speech' & Condition == 'AS')
+se_SM <- sd(Speech_Motor$mem_score) / sqrt(nrow(Speech_Motor))
+
+cohensD(mem_score ~ Condition, 
+        data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Speech',]) 
+
+# Non-speech group
+t.test(mem_score ~ Condition, var.equal = TRUE, 
+       data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Non-Speech',])
+
+NSpeech_Listen <- data_mem_sum_correct%>%
+  filter(Group == 'Non-Speech' & Condition == 'PL')
+se_NL <- sd(NSpeech_Listen$mem_score) / sqrt(nrow(NSpeech_Listen))
+
+NSpeech_Motor <- data_mem_sum_correct%>%
+  filter(Group == 'Non-Speech' & Condition == 'AS')
+se_NM <- sd(NSpeech_Motor$mem_score) / sqrt(nrow(NSpeech_Motor))
+
+cohensD(mem_score ~ Condition, 
+        data = data_mem_sum_correct[data_mem_sum_correct$Group == 'Non-Speech',])
+
+##---------------------------------------------------------------------
+# 8/ Accuracy - Memory Judgement correlation - Correct responses 
+
+data_mem_guess <- data_mem %>%
+  mutate(Group = as.factor(Group),
+         Condition = recode_factor(Condition, 
+                                   'Whisper' = 'AS',
+                                   'Listen' = 'PL'),
+         Group = recode_factor(Group, 
+                               'Syllable Group' = 'Speech', 
+                               'Tone group' = 'Non-Speech')) %>%
+  group_by(Subject, Condition, Group) %>%
+  filter(MemoryJudg == "I guessed")%>%
+  summarise(Ntrials = n(), 
+            score = Ntrials/18,
+            mem_score = mean(Mem_cont)) %>%
+  rename(Accuracy = score)%>%
+  mutate(Condition = fct_relevel(Condition, "PL", "AS"))
+
+guess_speech_AS <- data_mem_guess%>%
+  filter(Group == "Speech")%>%
+  filter(Condition == 'AS')
+
+t.test(guess_speech_AS$Accuracy, mu = 0.5, alternative = "two.sided") 
+
+##---------------------------------------------------------------------
+
+# 9/ Correlation: Accuracy - Confidence - EXP 1 & 2 POOLED
+
+# exp 1 
+# copy dataframe on with the confidence ratings of correct responses to the R folder
+# read in this dataframe 
+Exp1_Mouth <- readRDS('Data/Dataframes/Exp1_Mouth.rds')
+
+# rename the condition to 'PL' and 'AS'
+Exp1_Mouth <- Exp1_Mouth%>%
+  mutate(Condition = recode_factor(Condition, 
+                                   'Motor' = 'AS',
+                                   'Listen' = 'PL'))
+
+# exp 2 
+Exp2_Speech <- data_mem_sum_correct%>%
+  filter(Group == 'Speech')
+
+# merge both dataframes 
+SpeechMouth_Comb <- rbind(Exp1_Mouth, Exp2_Speech)
+
+# correlation accuracy - confidence
+
+# passive listening
+cor.test(SpeechMouth_Comb[SpeechMouth_Comb$Condition == 'PL',]$Accuracy, 
+         SpeechMouth_Comb[SpeechMouth_Comb$Condition == 'PL',]$mem_score)
+
+# articulatory suppression 
+cor.test(SpeechMouth_Comb[SpeechMouth_Comb$Condition == 'AS',]$Accuracy, 
+         SpeechMouth_Comb[SpeechMouth_Comb$Condition == 'AS',]$mem_score)
+
+saveRDS(SpeechMouth_Comb, file = "Data/Dataframes/Comb_exp1_2.rds")
+
+==== raw text: R/03_PLV.R
+# PLV clustering for all participants 
+
+# 0/ Libraries 
+library("tidyverse")
+library("readxl")
+library("factoextra")
+
+##------------------------------------------------------------------------
+# 1/ Tone group
+
+AFC_tone <- readRDS('Data/Dataframes/2AFC_tone.rds')
+subjects <- unique(AFC_tone$Subject)
+
+set1part1 <- read_excel('Data/Tone group/PLV/Results/PLV_data_s1p1.xlsx')
+set1part2 <- read_excel('Data/Tone group/PLV/Results/PLV_data_s1p2.xlsx')
+set2part1 <- read_excel('Data/Tone group/PLV/Results/PLV_data_s2p1.xlsx')
+set2part2 <- read_excel('Data/Tone group/PLV/Results/PLV_data_s2p2.xlsx')
+
+set1 <- bind_cols(set1part1, set1part2 %>%
+                    rename(PLV_Run3 = PLV_Run1, PLV_Run4 = PLV_Run2)%>%
+                    select(-Subject))
+set2 <- bind_cols(set2part1, set2part2 %>%
+                    rename(PLV_Run3 = PLV_Run1, PLV_Run4 = PLV_Run2)%>%
+                    select(-Subject))
+
+PLV <- rbind(set1, set2)
+
+# filter dataframe and take the mean PLV per subject
+PLV_fil <- PLV%>%
+  mutate(Subject = gsub("^s_", "", Subject))%>%
+  filter(Subject %in% subjects)%>%
+  rowwise()%>%
+  mutate(avg_PLV = mean(c(PLV_Run1, PLV_Run2, PLV_Run3, PLV_Run4)))
+
+# K-means clustering
+set.seed(123)
+clusters <- kmeans(PLV_fil$avg_PLV, 2, nstart = 50)
+clusters
+
+PLV_fil$synchrony <- as.factor(clusters$cluster)
+PLV_fil$sync_factor <-  ifelse(PLV_fil$synchrony == 1, "high", "low")
+
+sil <- cluster::silhouette(clusters$cluster, dist(PLV_fil$avg_PLV))
+factoextra::fviz_silhouette(sil)
+
+# save dataframe
+saveRDS(PLV_fil, file = 'Data/Dataframes/PLV_Tone_total.rds')
+
+##------------------------------------------------------------------------
+
+# load dataframe
+PLV_fil <- readRDS("Data/Dataframes/PLV_Tone_total.rds")
+
+# Summary 
+meansync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, mean)
+sdsync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, sd)
+
+overallmean <- mean(PLV_fil$avg_PLV)
+overallsd <- sd(PLV_fil$avg_PLV)
+
+PLV_tone <- PLV_fil$avg_PLV
+
+# Plot
+Plot_ToneSync <- ggplot(PLV_fil, aes(x=avg_PLV),xlim(-1,2)) + 
+  #ggtitle("Spontaneous motor synchronization - Tone group") +
+  theme(axis.title.x = element_text(size = 28, face = "bold"),
+        axis.title.y = element_text(size = 28, face = "bold"),
+        axis.text = element_text(size = 28))+
+  geom_histogram(binwidth = 0.07, fill="#69b3a2", color="#e9ecef") +
+  ylab("Participants")+
+  xlab("PLV (mean across blocks)")+
+  stat_function(fun = dnorm, color = "red", 
+                args = list(mean = meansync[1], sd = sdsync[1]), 
+                xlim = c(meansync[1] - 3*sdsync[1], meansync[1] + 3*sdsync[1]),
+                fill = "firebrick1", geom = "area", alpha = 0.2)+
+  stat_function(fun = dnorm, color = 'blue', 
+                args = list(mean = meansync[2], sd = sdsync[2]), 
+                xlim = c(meansync[2] - 3*sdsync[2], meansync[2] + 3*sdsync[2]), 
+                fill = "steelblue", geom = "area", alpha = 0.2) +
+  coord_cartesian(ylim = c(0,8))+
+  scale_color_manual(breaks=c('Low synchronizers', 'High synchronizers'),
+                     values=c('Low synchronizers'='steelblue', 
+                              'High synchronizers'='firebrick1'))+
+  theme(legend.text=element_text(size=28))+
+  theme_bw(base_size = 28)
+Plot_ToneSync
+
+tiff(file="Figures/Exp2_PLV_ToneTotal.tiff", width = 1100, height = 900)
+Plot_ToneSync
+dev.off()
+
+
+##------------------------------------------------------------------------
+# 2/ Syllable group
+
+AFC_syllable <- readRDS('Data/Dataframes/2AFC_syllable.rds')
+subjects <- unique(AFC_syllable$Subject)
+
+set1part1 <- read_excel('Data/Syllable group/PLV/Results/PLV_data_s1p1.xlsx')
+set1part2 <- read_excel('Data/Syllable group/PLV/Results/PLV_data_s1p2.xlsx')
+set2part1 <- read_excel('Data/Syllable group/PLV/Results/PLV_data_s2p1.xlsx')
+set2part2 <- read_excel('Data/Syllable group/PLV/Results/PLV_data_s2p2.xlsx')
+
+set1 <- bind_cols(set1part1, set1part2 %>%
+                    rename(PLV_Run3 = PLV_Run1, PLV_Run4 = PLV_Run2)%>%
+                    select(-Subject))
+set2 <- bind_cols(set2part1, set2part2 %>%
+                    rename(PLV_Run3 = PLV_Run1, PLV_Run4 = PLV_Run2)%>%
+                    select(-Subject))
+
+PLV <- rbind(set1, set2)
+
+# filter dataframe and take the mean PLV per subject
+PLV_fil <- PLV%>%
+  mutate(Subject = gsub("^s_", "", Subject))%>%
+  filter(Subject %in% subjects)%>%
+  rowwise()%>%
+  mutate(avg_PLV = mean(c(PLV_Run1, PLV_Run2, PLV_Run3, PLV_Run4)))
+
+# K-means clustering
+set.seed(123)
+clusters <- kmeans(PLV_fil$avg_PLV, 2, nstart = 50)
+clusters
+
+PLV_fil$synchrony <- as.factor(clusters$cluster)
+PLV_fil$sync_factor <-  ifelse(PLV_fil$synchrony == 1, "high", "low")
+
+sil <- cluster::silhouette(clusters$cluster, dist(PLV_fil$avg_PLV))
+factoextra::fviz_silhouette(sil)
+
+# save dataframe
+saveRDS(PLV_fil, file = 'Data/Dataframes/PLV_Syllable_total.rds')
+
+##------------------------------------------------------------------------
+# load dataframe
+PLV_fil <- readRDS("Data/Dataframes/PLV_Syllable_total.rds")
+
+# Summary 
+meansync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, mean)
+sdsync <- tapply(PLV_fil$avg_PLV, PLV_fil$synchrony, sd)
+
+overallmean <- mean(PLV_fil$avg_PLV)
+overallsd <- sd(PLV_fil$avg_PLV)
+
+PLV_syllab <- PLV_fil$avg_PLV
+
+# Plot
+Plot_SyllabSync <- ggplot(PLV_fil, aes(x=avg_PLV),xlim(-1,2)) + 
+  #ggtitle("Spontaneous motor synchronization - Speech group") +
+  theme(axis.title.x = element_text(size = 28, face = "bold"),
+        axis.title.y = element_text(size = 28, face = "bold"),
+        axis.text = element_text(size = 28))+
+  geom_histogram(binwidth = 0.07, fill="#69b3a2", color="#e9ecef") +
+  ylab("Participants")+
+  xlab("PLV (mean across blocks)")+
+  stat_function(fun = dnorm, color = "blue", 
+                args = list(mean = meansync[2], sd = sdsync[2]), 
+                xlim = c(meansync[2] - 3*sdsync[2], meansync[2] + 3*sdsync[2]),
+                fill = "steelblue", geom = "area", alpha = 0.2)+
+  stat_function(fun = dnorm, color = 'red', 
+                args = list(mean = meansync[1], sd = sdsync[1]), 
+                xlim = c(meansync[1] - 3*sdsync[1], meansync[1] + 3*sdsync[1]), 
+                fill = "firebrick1", geom = "area", alpha = 0.2) +
+  coord_cartesian(ylim = c(0,8))+
+  scale_color_manual(breaks=c('Low synchronizers', 'High synchronizers'),
+                     values=c('Low synchronizers'='steelblue', 
+                              'High synchronizers'='firebrick1'))+
+  theme(legend.text=element_text(size=28))+
+  theme_bw(base_size = 28)
+Plot_SyllabSync
+
+tiff(file="Figures/Exp2_PLV_SyllabTotal.tiff", width = 1100, height = 900)
+Plot_SyllabSync
+dev.off()
