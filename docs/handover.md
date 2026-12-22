@@ -122,7 +122,13 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   use `'(^|/)name[.]csv$'`, not `'^name'`; member_type), several files via
   `files:` only when all files have the same columns (otherwise main file +
   `aux` + prepare.R).
-- URLs: OSF download links, `osf:<guid>:/path`, view-only
+- `derive:` is a LIST: `- {name: acc, expr: "R code"}` (close.sh refuses anything else).
+- Reader `mat` (Matlab): `vars: [subjNum, searchRT, ...]`, one vector per variable; `_` becomes `.`.
+- `.rar` files are repacked as zip by fetch_data.py: use the zip reader.
+- Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
+  `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.
+- URLs: `osf:<guid>:/folder` (a folder) and `osf:<guid>:/` (everything) come as one zip; a name may hold
+  `*`; a failed lookup prints what the folder holds. OSF download links, `osf:<guid>:/path`, view-only
   `osf:<guid>?view_only=<token>:/path`, figshare `ndownloader` links,
   Dataverse `api/access/datafile/<id>`, Mendeley public-files links.
 - YAML pitfalls: unquoted true/false/yes/no levels become booleans (quote
@@ -236,6 +242,11 @@ In a new chat, a policy question goes to questions_open in state.yaml with the p
 other papers; never wait for an answer. Every report repeats the open questions. When the JoC work list is
 empty, set `fresh_chats: off`, turn the repeating task off and tell the author: other journals start only
 after the registration is submitted.
+
+**Outcome, 22 Dec 18:06 check-in: NOT unlocked.** Criteria 1, 3 and 4 held (what was missing was added to
+section 4 and to specgen.py), 10 papers were dealt with, but criterion 2 failed: the specs needed up to five
+dry-run rounds (derive written as a mapping; accuracy over non-trial rows; a .rar; cue codes of joc.380).
+Most of these cannot recur now. Test again at the next check-in with the same criteria.
 
 ## 7. Lessons learned (avoid repeating)
 
