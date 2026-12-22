@@ -927,3 +927,10 @@ usage; each check-in schedules the next 480 minutes later.
   strings.
 - joc.329 (2024): 1 spec (Exp 1 RT, Mapping single/double x Type homograph/
   synonym x language group; errors and outliers removed by the authors).
+
+## Check-in 22 Dec, 09:26
+
+- joc.368 Exp 2: LTM load at WM load 4 p = .98 / .94 vs BF10 = 0.08 (no
+  effect): match.
+- joc.329: Mapping p = 5e-12 / 2e-13, Mapping x Type .030 / .021 (homograph
+  cost larger), Mapping x Group .52 / .69 (no group difference): match.
