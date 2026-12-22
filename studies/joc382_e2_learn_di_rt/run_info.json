@@ -1,0 +1,46 @@
+{
+  "id": "joc382_e2_learn_di_rt",
+  "cache_key": "08a8dfc1defa34d7627bfdf6301607c00ab6a80457c3139078a4f5ad7e1ddcff",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 09:30",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "e5fd5b083a2d36ad7aee168d9b18fea43c05aed227b55eb5261481b6998664f7",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 23256,
+    "participants_in": 114,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9186,
+    "error_trials": 1894,
+    "rt_median_correct": 684.4,
+    "rt_max_used": 3000,
+    "rt_outside_range": 3,
+    "rows_out": 21359,
+    "participants_out": 114
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Distractor * Group + (1 + re_Distractor_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Distractor * Group + (1 + re_Distractor_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Distractor",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
