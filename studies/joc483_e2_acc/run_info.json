@@ -1,0 +1,39 @@
+{
+  "id": "joc483_e2_acc",
+  "cache_key": "7b18587586856aeb682de588d817238ba5ee4dbbd1c89fd0cea3ad34cdbc4563",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-22 18:02",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "303b977733bb2edba3c0d60b95134f639c3b2890d9873ef0000bc9a2cfb4b66d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 9481,
+    "participants_in": 200,
+    "rows_out": 9481,
+    "participants_out": 200
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ TaskGoal * ActionGoal * MovementGoal + (1 + re_MovementGoal_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ TaskGoal * ActionGoal * MovementGoal + (1 + re_MovementGoal_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "MovementGoal",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 40
+}
