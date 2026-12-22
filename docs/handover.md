@@ -147,6 +147,11 @@ this file says where everything is and which rules hold.
   JoC 2026: not started (~41 papers without screening exclusion).
 - Last checks: progress.md, section "Check-in 22 Dec, 09:26". Pending run
   results: joc342_* (3 specs).
+- Session switch (22 Dec, 09:45): the author closed the old session. Its
+  pending check-in was cancelled. The NEW session must (a) check the
+  joc342_* results, (b) schedule its own check-ins every 8 hours (each one
+  schedules the next, 480 minutes later), (c) continue with the 2024 list
+  in batches of 6-8 papers.
 - Interim numbers (18 Dec, 78 articles): docs/discussion_notes.md and
   results/interim_summary_r.csv style tables (median |r| main C3 .10, C4 .35;
   interactions C3 .046, C4 .15).
@@ -155,12 +160,14 @@ this file says where everything is and which rules hold.
 
 1. Pull; check the latest analysis runs against `reported.statistic`; log
    "match / mismatch / partial" lines in progress.md; fix failures.
-2. Write specs for 6-8 new papers (bigger batches; fixed costs per check-in
-   are high). Probe data and the authors' scripts first (raw mode) to get
+2. Write specs for 6-8 new papers per check-in (author's decision 22 Dec:
+   bigger batches, because GitHub otherwise idles between 8-hourly
+   check-ins). Probe data and the authors' scripts first (raw mode) to get
    column codes and the paper's own filters.
-3. Dry run (planned 22 Dec): read, filter and code the new specs without
-   fitting, so data errors are fixed within the same check-in instead of
-   costing an 8-hour cycle.
+3. Dry run (proposed 22 Dec, NOT yet approved: ask the author first): a
+   workflow mode that reads, filters and codes new specs without fitting, so
+   data errors are fixed within the same check-in instead of costing an
+   8-hour cycle.
 4. Log exclusions in the table, decisions in progress.md, protocol changes
    also in protocol.md and in the registration's decision log.
 5. Commit, push, make sure an analysis run is queued, schedule the next
