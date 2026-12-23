@@ -1,0 +1,34 @@
+# Two-alternative recognition of natural scenes; the lure resembled the target (A-A'), another studied picture (A-B') or neither (A-X).
+# After each choice: vividness, confidence (0-100) and whether the picture was remembered (yes / no). Everything within participants.
+id: joc477_s1_pair_conf
+paper:
+  doi: 10.5334/joc.477
+  journal: Journal of Cognition
+  title: "Does the Experience of Remembering Differentially Influence the Factual Accuracy of Recognition, and Confidence in Its Accuracy?"
+experiment: '1'
+data:
+  files:
+    - {file: data/s1_2020.xlsx, url: 'https://datastorre.stir.ac.uk/bitstream/11667/238/1/study%20summary%20results%202020.xlsx'}
+    - {file: data/s1_2021.xlsx, url: 'https://datastorre.stir.ac.uk/bitstream/11667/238/2/study%20summary%20results%202021.xlsx'}
+  reader: {type: xlsx, sheets: '^ *[Ss]ummary'}
+  prepare: prepare.R
+  filter: "Pair != 'A-X'"
+columns:
+  participant: id
+  item: Picture
+  dv: conf
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Pair, column: Pair, levels: ['A-A', 'A-B']}
+covariates: []
+focal:
+  - {term: 'Pair', type: main, predicted: "more confidence when the lure resembles another studied picture", family: Confidence-accuracy inversion}
+exclusions: {standard: true}
+authors_exclusions: "one participant with accuracy .28; five who answered 'remembered' on every trial"
+reported:
+  model: "pairwise t-test over trials"
+  statistic: "A-B' > A-A', p = .01, d = 0.14"
+  p: null
+  n: 64
+notes: "Study 1: both workbooks (2020 and 2021) belong to it. Means in the paper: confidence A-A' 44.6, A-B' 48.7, A-X 47.2; proportion correct .63 / .59 / .65; confidence 62.9 when remembered and 28.2 when not. Study 2 crosses accuracy and vividness, both continuous (E9), and is not analysed."
