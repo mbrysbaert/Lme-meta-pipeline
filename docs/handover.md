@@ -267,6 +267,11 @@ passed within two rounds, cell means agree). Criterion 4 did not hold strictly: 
 and had to be repaired and started by hand, and an OSF outage left probes unfinished. Both causes are dealt
 with; test again at the next check-in.
 
+**Outcome, 23 Dec 12:00 check-in: NOT unlocked.** Criteria 1 and 3 held. Criterion 2 failed: joc495_e3_afc needed three
+dry-run rounds and joc.490 four (escape in `sep`, folder of a component, nameless last column). Criterion 4: OSF outage again (joc.500).
+All were ordinary repairs that a new chat can make the same way. The two-round criterion is not a good test of new
+chats, so the author is asked for a plain yes (questions_open); do not unlock without it.
+
 ## 7. Lessons learned (avoid repeating)
 
 - Read the paper's analysis script before coding conditions (trial codes,

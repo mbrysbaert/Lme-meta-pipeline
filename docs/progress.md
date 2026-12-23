@@ -1163,3 +1163,29 @@ Crossing .05, RT: only joc.197 Exp 1 Overlap (.0504 -> 2e-7): one of 61 people w
 participant slopes (fallback step 5), but -1000/RT keeps them and gives 8e-7. -1000/RT: joc.153 Exp 1 three-way
 .046 -> .057; joc.197 Overlap x FeatureType .084 -> .022; joc.257 E3 lag Updating x Lag .098 -> .016.
 Registration draft: methods paragraph and decision log updated (rev 18). Word copy of the protocol sent again.
+
+
+## 23 Dec, 12:00 check-in (Claude Opus 5.6)
+
+Coded: joc.490 (4 analyses), 495, 496, 499, 501 (30 analyses). Excluded: joc.497, 502 (E6-aggregated).
+Not yet coded: joc.500 (OSF error 500), 503 and 504 (data found, open; notes in state.yaml), 477.
+Leftovers: joc491_e1_acc CL p 1e-7, ER 3e-9, PCL .19, CL x PCL .068. joc494_e1_acc S x R .057 (glmer .024), x Feedback .74.
+joc494_e1_rt under the new accuracy limit (n 72): S x R .10, x Feedback .066; conclusions unchanged. All 57 reruns are now checked.
+Dry runs, cell means against the papers:
+- 490: Exp 1 congruent / incongruent 593-606 / 628-645 ms (paper 597 / 632). Fits still to come.
+- 495, 499 match; 495 Exp 1 cued recall is at floor (1.4%, as in the paper).
+- 501: >50% dropped by the authors; their samples (360, 352) rebuilt as sensitivity analyses.
+Fits: 495: no predictability effect in Exp 1, as in the paper; Exp 2 -1000/RT .005, accuracy .057, where the paper finds none
+(RT ps > .269, accuracy ps > .447). Ours is the 2-df test over the three levels (condition means 684 / 680 / 687 ms), the paper tests
+two contrasts with neutral; its larger SEs (next point) play a part too.
+Priming is much stronger than in the paper (Exp 1 accuracy p 3e-5 against .076; Exp 2 1e-9 against .026). Same data and means
+(85.6% primed, 81.4% unprimed). The effect agrees, the SE does not: the paper's contrast has weights 1, 1, 1, -3, so .384 (SE .217)
+per unit against our SE of about .09. The script on OSF has random intercepts only, which would not give so large an SE;
+cause not found.
+496 Exp 2: Seek x Prime x Valence p .0009 (RT), 3e-7 (-1000/RT). Exp 1: PrimeTask x Prime x Valence .68 (RT), .0066 (-1000/RT);
+paper F(1, 96) = 6.70, p = .011. The raw RT model misses it, the inverse one finds it.
+501 authors' sample Exp 1: Group x Knowledge p 8e-19 (paper z = 7.75).
+Pending: joc490 (all), 495_e3_afc (rerun), 496 e1_acc, e2_acc, e2_prime_rt, 499 (both), 501 e1, e2, e2_authors.
+Technical: stack_tables drops nameless columns; clmm is refitted with ucminf when nlminb does not converge (same model; the optimizer
+is in run_info; found with joc499_e1_learn, not yet confirmed to work); failed probes are repeated.
+New-chat test: not all criteria held (section 6a); question to the author.
