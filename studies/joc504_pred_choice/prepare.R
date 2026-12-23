@@ -1,13 +1,13 @@
-## joc.504: task (the interval between tone and gratings is 500 ms in the reactive and 1350 ms in the predictive
-## task), section of the block (1-27, 28-53, 54-80) and the tone-location rule of the first half of the block
+## joc.504: task (from tone to gratings 0.8 s in the reactive and 1.8 s in the predictive task, where the response
+## comes before the gratings; `ins` True = true information, checked with the counts of unexpected trials), section of the block (1-27, 28-53, 54-80) and the tone-location rule of the first half of the block
 raw$part <- ceiling(ave(seq_len(nrow(raw)), raw$.source, FUN = seq_along) / 324)
 d <- raw[raw$trial_type != "question", ]
 d$trial <- as.numeric(d$trial)
 num <- function(x) suppressWarnings(as.numeric(as.character(x)))   # some files hold text in the time columns
-isi <- num(d$isi_end) - num(d$isi_start)
+isi <- num(d$stim_start) - num(d$sound_start)
 half <- paste(d$.source, d$part)   # the tasks follow each other, 324 rows each; the interval is missing on 2 trials
 isi <- ave(isi, half, FUN = function(x) stats::median(x, na.rm = TRUE))
-d$Task <- ifelse(isi > 0.9, "predictive", "reactive")
+d$Task <- ifelse(isi > 1.3, "predictive", "reactive")
 d$Environment <- ifelse(d$env == "vol", "reversal", "stable")
 d$Prior <- ifelse(tolower(as.character(d$ins)) == "true", "true", "false")
 d$Phase <- ifelse(d$trial <= 27, "initial", ifelse(d$trial <= 53, "middle", "last"))

@@ -1,0 +1,36 @@
+# Two people choose one of four images without communicating and try to choose the same one (tacit coordination); the dyad is the participant.
+# Block before and after a 10-minute exercise (within dyads): neutral control (NEU), focused attention (FAM) or loving kindness meditation (LKM), between dyads.
+id: joc503_e1_other
+paper:
+  doi: 10.5334/joc.503
+  journal: Journal of Cognition
+  title: "The Role of Different Thoughts in Tacit Coordination and Its Malleability by Interventions"
+experiment: '1'
+data:
+  file: data/varela.zip
+  url: https://unishare.nl/index.php/s/mKBRMRetStazctA/download
+  reader: {type: zip, member_type: rda, object: data, member: '(^|/)behav_data[.]rda$'}
+  derive:
+    - {name: t1, expr: "suppressWarnings(as.numeric(as.character(p1_thought_probe_resp)))"}
+    - {name: t2, expr: "suppressWarnings(as.numeric(as.character(p2_thought_probe_resp)))"}
+    - {name: Focus, expr: "ifelse(t1 == 1 & t2 == 1, 'both other', 'a self')"}
+  filter: "t1 %in% c(1, 2) & t2 %in% c(1, 2)"
+columns:
+  participant: session
+  item: image_set
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Focus, column: Focus, levels: ['a self', 'both other']}
+  - {name: Block, column: block, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: 'Focus', type: main, predicted: "more matches when both thought of the other person", family: Other-focused thought}
+exclusions: {standard: true}
+reported:
+  model: "logistic regression without random effects"
+  statistic: "chi2(1) = 27.04, p < .001"
+  p: null
+  n: 58
+notes: "58 dyads (session 23 is left out by the authors, technical). Matching frequency in the paper: shapes .75, colours .77. Item = set of four images. Thoughts are measured (probe after 1 of 6 trials), not manipulated. Only probes on which both were on task."
