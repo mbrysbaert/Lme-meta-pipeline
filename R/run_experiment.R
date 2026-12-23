@@ -496,12 +496,20 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE, mode = c("run
       d$dv_ord <- factor(d$dv, ordered = TRUE)
       fo <- stats::as.formula(paste("dv_ord ~", fixed_rhs, "+ (1 | participant)",
                                     if (has_item) "+ (1 | item)" else ""))
-      cf <- ordinal::clmm(fo, data = d, link = "logit")
+      ## same model, other optimizer when nlminb stops without converging (joc.499)
+      clmm_opt <- "nlminb"
+      cf <- tryCatch(ordinal::clmm(fo, data = d, link = "logit"), error = function(e) {
+        if (!grepl("converge", conditionMessage(e))) stop(e)
+        clmm_opt <<- "ucminf"
+        ordinal::clmm(fo, data = d, link = "logit",
+                      control = ordinal::clmm.control(method = "ucminf"))
+      })
       es_r <- lme_eff_sizes(cf, id = "participant", data = d, html = FALSE, quiet = TRUE)
       saveRDS(cf, file.path(study_dir, "fit_route.rds"), compress = "xz")
       saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
       out$route <- focal_rows(es_r, focal, "route: clmm logit")
-      flags$route <- list(formula = paste(deparse(fo, width.cutoff = 500L), collapse = ""))
+      flags$route <- list(formula = paste(deparse(fo, width.cutoff = 500L), collapse = ""),
+                          optimizer = clmm_opt)
     }
 
     tab <- do.call(rbind, out)
