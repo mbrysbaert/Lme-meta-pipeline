@@ -1,9 +1,9 @@
 {
   "id": "joc350_l2_rt",
-  "cache_key": "694c95f6c4ccad2eb169370622e311d5c8bb5f0a3d4d0cfa1f1aa8106a350c33",
+  "cache_key": "f236ac416339f3fa720c391273bdd8ff58777e19713c4e2ee3feb18609ec3844",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-19 13:57",
+  "date": "2026-12-23 08:17",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 12000,
     "participants_in": 125,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 4,
-    "accuracy_retained": 0.9423,
-    "error_trials": 681,
-    "rt_median_correct": 683.4,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9375,
+    "participants_low_accuracy": 11,
+    "accuracy_retained": 0.9418,
+    "error_trials": 654,
+    "rt_median_correct": 684.2,
     "rt_max_used": 3000,
-    "rt_outside_range": 68,
-    "rows_out": 11059,
-    "participants_out": 123
+    "rt_min_used": 200,
+    "rt_below_min": 8,
+    "rt_outside_range": 67,
+    "rows_out": 10511,
+    "participants_out": 117
   },
   "models": {
     "gaussian": {
