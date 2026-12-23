@@ -135,6 +135,7 @@ apply_exclusions <- function(d, spec, acc_all = NULL) {
     if ("accuracy" %in% names(d)) {
       acc <- if (!is.null(acc_all)) acc_all else tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
       cut <- (rule$chance %||% 0.5) + 0.10
+      if (isTRUE(getOption("acc_survey"))) options(acc_last = list(acc = as.numeric(acc), chance = rule$chance %||% 0.5))
       low <- names(acc)[!is.na(acc) & acc <= cut]
       log$accuracy_cutoff <- cut
       log$participants_low_accuracy <- length(low)
