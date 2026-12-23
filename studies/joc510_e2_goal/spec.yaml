@@ -1,0 +1,34 @@
+# Listening to Estonian sentences with a fast or slow motion verb while looking at a scene (visual world); log total dwell time on the Goal.
+# Verb speed and scene (single; double = with distractor) within participants.
+id: joc510_e2_goal
+paper:
+  doi: 10.5334/joc.510
+  journal: Journal of Cognition
+  title: "The Impact of Verb Speed on the Processing of Goal-Oriented Visual Scenes"
+experiment: '2'
+data:
+  file: data/e2.txt
+  url: https://osf.io/download/h5gqj/
+  reader: {type: txt, sep: "\t", na: ['.', 'NA', '']}
+  prepare: prepare.R
+columns:
+  participant: RECORDING_SESSION_LABEL
+  item: sentence
+  dv: logdwell
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Speed, column: speed, levels: ['slow', 'fast']}
+  - {name: Scene, column: scene, levels: ['D', 'S']}
+covariates: []
+focal:
+  - {term: 'Speed', type: main, predicted: "longer dwell time after fast verbs (preregistered)", family: Mental simulation of speed}
+  - {term: 'Speed:Scene', type: interaction, predicted: "speed effect only in single scenes", family: Mental simulation of speed}
+exclusions: {standard: true}
+authors_exclusions: "replaced participants with < 80% correct answers or missing data"
+reported:
+  model: "linear mixed-effects model on log dwell time, with verb duration and frequency as covariates"
+  statistic: "speed chi2(1) = 2.73, p = .099; speed x scene chi2(1) = 10.03, p = .002"
+  p: null
+  n: 40
+notes: "Trials without a fixation on the area are missing, as in the paper. Preregistered for Experiment 2: Goal longer and Path shorter after fast verbs, the reverse of Experiment 1."

@@ -1,0 +1,31 @@
+# Which of two shapes is larger (or smaller) on the screen; shapes were made from visual anagrams with a high or a low centre of mass.
+# Congruent: the physically larger shape has the high centre of mass. Within participants.
+id: joc500_e1_acc
+paper:
+  doi: 10.5334/joc.500
+  journal: Journal of Cognition
+  title: "Centre-of-Mass Confounds Contribute to Familiar Size Stroop Effects with Boger and Firestone’s ‘Visual Anagrams’"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: https://osf.io/download/sdpr8/?view_only=a04f41d0c9da4b28bc95e8cde23df26e
+  derive:
+    - {name: Cong, expr: "ifelse(Cong1Incong2 == 1, 'congruent', 'incongruent')"}
+columns:
+  participant: ParticipantNumber
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Cong, levels: ['incongruent', 'congruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "worse when size on the screen and centre of mass disagree", family: Familiar-size Stroop effect}
+exclusions: {standard: true}
+authors_exclusions: "participant > 2.5 SD above the group mean RT; RT > 3 SD"
+reported:
+  model: "one-tailed Bayesian paired t-test"
+  statistic: "BF+0 = 0.127, d = 0.112"
+  p: null
+  n: 31
+notes: "Paper: 31 participants (one with slow responses left out). The file holds left and right image category but no item identity."
