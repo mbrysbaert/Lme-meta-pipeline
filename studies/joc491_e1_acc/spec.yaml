@@ -10,6 +10,7 @@ data:
   file: data/rrtasks.csv
   url: https://osf.io/download/67e275e313aef84135c7d046/?view_only=3de01cc02eb9427fba05738268d756ee
   prepare: prepare.R
+  filter: "!is.na(CL) & !is.na(PCL) & !is.na(ER)"
 columns:
   participant: ID
   dv: acc
