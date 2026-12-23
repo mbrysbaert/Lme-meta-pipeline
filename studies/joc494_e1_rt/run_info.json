@@ -1,0 +1,48 @@
+{
+  "id": "joc494_e1_rt",
+  "cache_key": "fd02ce7f8407565ea9e3a3ac37abd8f2f7485aa971a2b5ce9ea312ad861d51c7",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 02:19",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "3045ea536e203824533e75ef2cc3e1c2062c1d64949a0b6a537fdc0931fa45ef",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 11457,
+    "participants_in": 74,
+    "accuracy_cutoff": 0.6,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9563,
+    "error_trials": 501,
+    "rt_median_correct": 424,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 7,
+    "rt_outside_range": 7,
+    "rows_out": 10949,
+    "participants_out": 74
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ StimRel * RespRel * Feedback + (1 | participant) + (1 | item)",
+      "fallback_step": 9,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv_inv ~ StimRel * RespRel * Feedback + (1 + re_StimRel_x_RespRel_1 || participant) + (1 | item)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["StimRel", "RespRel", "Feedback"],
+  "within_items": ["StimRel", "RespRel", "Feedback"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
