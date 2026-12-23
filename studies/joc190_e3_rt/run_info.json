@@ -1,9 +1,9 @@
 {
   "id": "joc190_e3_rt",
-  "cache_key": "2e9a1c20095bfc64859feeaf35590ed920ab76ebaac421ace2b6b743c77bef00",
+  "cache_key": "9b57f7c9bccadc7182cf7c166f0abf363856560355175aab18c4fd43db0888e6",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:06",
+  "date": "2026-12-23 08:19",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 16192,
     "participants_in": 92,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9142,
-    "error_trials": 1390,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9347,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9169,
+    "error_trials": 1331,
     "rt_median_correct": 635.2,
     "rt_max_used": 3000,
-    "rt_outside_range": 71,
-    "rows_out": 14731,
-    "participants_out": 92
+    "rt_min_used": 200,
+    "rt_below_min": 70,
+    "rt_outside_range": 70,
+    "rows_out": 14615,
+    "participants_out": 91
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Overlap", "Experience"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
