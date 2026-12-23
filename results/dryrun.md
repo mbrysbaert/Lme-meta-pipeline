@@ -1,36 +1,40 @@
-# Dry run 2026-12-23 17:23 UTC, 5 experiments
+# Dry run 2026-12-23 17:25 UTC, 7 experiments
 
-## joc477_s1_pair_acc: ok
-rows 2520 -> 1590 -> 1590; participants 70 -> 70; items 24; within: Pair
-cells: A-B 0.586 | A-A 0.622
-  Pair: crude b = 0.0347
-  paper: A-A' versus A-B' p = .12
+## joc504_pred_choice: ERROR
+non-numeric argument to binary operator [prepare script]
+rows read 20736 / prepared - / after filter NA ; dv values:  
 
-## joc477_s1_pair_conf: ok
-rows 2520 -> 1590 -> 1590; participants 70 -> 70; items 24; within: Pair
-cells: A-A 44.2 | A-B   48
-  Pair: crude b = 4.02
-  paper: A-B' > A-A', p = .01, d = 0.14
+## joc504_pred_switch: ERROR
+non-numeric argument to binary operator [prepare script]
+rows read 20736 / prepared - / after filter NA ; dv values:  
 
-## joc477_s1_remember: ok
-rows 2520 -> 2392 -> 2392; participants 70 -> 70; items 36; within: Accuracy,Remembering
-cells: incorrect/no 26.8 | correct/no 28.7 | incorrect/yes 53.9 | correct/yes 62.4
-  Remembering: crude b = 32.1
-  Accuracy:Remembering: crude b = 3.64
-  paper: remembering F(1, 2192) = 1071, p < .001; accuracy x remembering p = .002
+## joc504_react_acc: ERROR
+non-numeric argument to binary operator [prepare script]
+rows read 20736 / prepared - / after filter NA ; dv values:  
 
-## joc507_e3_postverb: ok
-rows 43606 -> 3360 -> 2966; participants 140 -> 140; items 24; within: Complementiser,Adjunct
-cells: Unambiguous/Adjunct-absent  736 | Ambiguous/Adjunct-absent  729 | Unambiguous/Adjunct-present  739 | Ambiguous/Adjunct-present  751
-  Complementiser: crude b = 1.29
-  Complementiser:Adjunct: crude b = 19.7
-  paper: interaction t = 1.99
+## joc504_react_rt: ERROR
+non-numeric argument to binary operator [prepare script]
+rows read 20736 / prepared - / after filter NA ; dv values:  
 
-## joc507_e3_verb: ok
-rows 43606 -> 3360 -> 2984; participants 140 -> 140; items 24; within: Complementiser,Adjunct
-cells: Unambiguous/Adjunct-absent  823 | Ambiguous/Adjunct-absent  814 | Unambiguous/Adjunct-present  830 | Ambiguous/Adjunct-present  880
-  Complementiser: crude b =   22
-  Complementiser:Adjunct: crude b = 60.8
-  paper: complementiser t = 2.09; interaction t = 2.26
+## joc510_e1_goal: ok
+rows 20113 -> 1195 -> 1195; participants 40 -> 40; items 32; within: Speed,Scene
+cells: fast/D 6.61 | slow/D 6.57 | fast/S 7.03 | slow/S 6.94
+  Speed: crude b = -0.0488 (against the coded prediction)
+  Speed:Scene: crude b = -0.0749 (against the coded prediction)
+  paper: neither speed nor speed x scene significant; slow - fast: single -0.07, double -0.02
 
-TOTAL: 5 ok, 0 with errors
+## joc510_e2_goal: ok
+rows 28297 -> 1244 -> 1244; participants 40 -> 40; items 32; within: Speed,Scene
+cells: slow/D 6.83 | fast/D 6.93 | slow/S 7.26 | fast/S 7.13
+  Speed: crude b = -0.0176 (against the coded prediction)
+  Speed:Scene: crude b = -0.217 (against the coded prediction)
+  paper: speed chi2(1) = 2.73, p = .099; speed x scene chi2(1) = 10.03, p = .002
+
+## joc510_e2_path: ok
+rows 28297 -> 548 -> 548; participants 40 -> 40; items 32; within: Speed,Scene
+cells: fast/D 5.66 | slow/D  5.6 | fast/S 6.27 | slow/S 6.37
+  Speed: crude b = -0.0113 (against the coded prediction)
+  Speed:Scene: crude b = 0.0602
+  paper: speed chi2(1) = 0.89, p = .346; speed x scene chi2(1) = 0.51, p = .473
+
+TOTAL: 3 ok, 4 with errors: joc504_pred_choice, joc504_pred_switch, joc504_react_acc, joc504_react_rt
