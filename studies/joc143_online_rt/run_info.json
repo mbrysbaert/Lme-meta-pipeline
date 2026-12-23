@@ -1,9 +1,9 @@
 {
   "id": "joc143_online_rt",
-  "cache_key": "d2e4206ce931d94b804b7a77a4e7625cc3bda57728938664e35bf0c0ba0fe4c3",
+  "cache_key": "776cb7f9a46d1901efc6eb4e05f09a20ee75c497b603ee0bf28e415fbdbd301f",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 01:51",
+  "date": "2026-12-23 08:14",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 52879,
     "participants_in": 62,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 4,
-    "accuracy_retained": 0.9122,
-    "error_trials": 4576,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.901,
+    "participants_low_accuracy": 6,
+    "accuracy_retained": 0.9155,
+    "error_trials": 4348,
     "rt_median_correct": 707,
     "rt_max_used": 3000,
-    "rt_outside_range": 7,
-    "rows_out": 47523,
-    "participants_out": 60
+    "rt_min_used": 200,
+    "rt_below_min": 6,
+    "rt_outside_range": 6,
+    "rows_out": 47115,
+    "participants_out": 59
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Congruency", "PrevCongruency", "Order"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 30
 }
