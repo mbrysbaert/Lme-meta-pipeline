@@ -1,0 +1,39 @@
+{
+  "id": "joc495_e3_prime_acc",
+  "cache_key": "5d3a79f9cb4d3b8dc1eb28df46bf3a41e30742f48422fd676e69df7f4fc7bdbe",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:15",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ef33452bc7e976c403d9f06779207f884069b6f2951b903e19a5fd672bbe1e0b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 6819,
+    "participants_in": 120,
+    "rows_out": 6819,
+    "participants_out": 120
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Priming * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Priming * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Priming",
+  "within_items": ["Priming", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
