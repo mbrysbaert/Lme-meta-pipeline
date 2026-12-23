@@ -1,0 +1,49 @@
+{
+  "id": "joc496_e2_prime_rt",
+  "cache_key": "4a3ca97be5968f8dbc224995293383b4d95538976b2aa5149a99e35f878d0c5d",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:53",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "6817deba8f4333f34c500ea474d06451a3574446a896c9e7a40150e243de3d63",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 32320,
+    "participants_in": 202,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9688,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9604,
+    "error_trials": 1279,
+    "rt_median_correct": 649.3,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 2,
+    "rt_outside_range": 153,
+    "rows_out": 30888,
+    "participants_out": 202
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SeekInstruction * PrimeStim + (1 + re_PrimeStim_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ SeekInstruction * PrimeStim + (1 + re_PrimeStim_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "PrimeStim",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
