@@ -1,0 +1,33 @@
+# Two digits were judged (match or sequence; or their colour), then a word was categorised as positive or negative.
+# Prime task, prime stimulus (match / sequence) and valence of the word within participants.
+id: joc496_e1_prime_rt
+paper:
+  doi: 10.5334/joc.496
+  journal: Journal of Cognition
+  title: "Playing With Matches: Preparatory Cognitive Processing Shapes Affective Evaluation"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: https://osf.io/download/w3unh/
+  derive:
+    - {name: rtms, expr: "prime_resp.rt * 1000"}
+    - {name: acc, expr: "as.numeric(prime_resp.corr == 1)"}
+  filter: "is_prac == 0 & prime_type == 'task_is_is'"
+columns:
+  participant: id
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: PrimeStim, column: dig_ident, levels: ['identical', 'sequential']}
+covariates: []
+focal:
+  - {term: 'PrimeStim', type: main, predicted: "faster for matches", family: Fast-same effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+reported:
+  model: "t test / ANOVA"
+  statistic: "see paper"
+  p: null
+  n: 97
+notes: "Judgement of the two digits (first task of the trial)."

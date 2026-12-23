@@ -1,0 +1,31 @@
+# Two-alternative choice of the unrelated word from the exposure sentences.
+# Within participants: predictability of the word in its sentence.
+id: joc495_e2_afc
+paper:
+  doi: 10.5334/joc.495
+  journal: Journal of Cognition
+  title: "No Effects of Predictability on Word-Meaning Priming and Incidental Memory"
+experiment: '2'
+data:
+  file: data/joc495_e2_afc.csv
+  url: https://osf.io/download/m8btq/?view_only=0fe94de6d5ce4000975ca304945a6b91
+  derive:
+    - {name: item, expr: "gsub('[^0-9]', '', Item)"}
+columns:
+  participant: ID
+  item: item
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Predictability, column: Condition, levels: ['Expected', 'Neutral', 'Unexpected']}
+covariates: []
+focal:
+  - {term: 'Predictability', type: main, predicted: "better memory for expected and unexpected than for neutral words"}
+exclusions: {standard: true}
+reported:
+  model: "generalised mixed-effects model"
+  statistic: "no effect of predictability, see paper"
+  p: null
+  n: 81
+notes: "Incidental memory test."

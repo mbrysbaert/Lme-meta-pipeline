@@ -1,0 +1,39 @@
+# Meaning of a new word inferred from two sentences (congruent, M+, or incongruent, M-); enjoyment rated after each word (1-9).
+# Congruency within, modality (listening, reading, both) between participants; learning success and memory after 24 hours as measured factors.
+id: joc499_e1_memory
+paper:
+  doi: 10.5334/joc.499
+  journal: Journal of Cognition
+  title: "Intrinsic Reward Modulates Word Learning in Both Oral and Written Contexts"
+experiment: '1'
+data:
+  file: data/full.csv
+  url: https://osf.io/download/yc65j/
+  derive:
+    - {name: Modality, expr: "trimws(gsub('Main Task -', '', Task.Name))"}
+    - {name: Accuracy, expr: "ifelse(Correct == 1, 'correct', 'incorrect')"}
+    - {name: Memory, expr: "ifelse(CorrectDay2 == 1, 'remembered', 'forgotten')"}
+  filter: "Correct == 1 & ConfidenceDay2 > 1"
+columns:
+  participant: ID
+  item: Word
+  dv: Enjoyment
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Type, levels: ['MM', 'MP']}
+  - {name: Memory, column: Memory, levels: ['forgotten', 'remembered']}
+  - {name: Modality, column: Modality, levels: ['Listening', 'Reading', 'Reading and Listening']}
+covariates: []
+focal:
+  - {term: 'Memory', type: main, predicted: "more enjoyment for words remembered later"}
+  - {term: 'Congruency:Memory', type: interaction, predicted: "memory effect only for congruent (M+) words"}
+  - {term: 'Congruency:Memory:Modality', type: interaction, predicted: "no difference between modalities expected"}
+exclusions: {standard: true}
+authors_exclusions: "see paper (14 participants)"
+reported:
+  model: "linear mixed-effects model"
+  statistic: "Congruency x Memory significant; M+ remembered 5.46, forgotten 5.25 (z = 3.58, p = .002)"
+  p: null
+  n: 112
+notes: "Paper: 112 participants; the file holds 126. Learned: M+ 63.2%, M- 36.0% of the words. Learning success and memory are measured, not manipulated. Only words learned on day 1 with a day-2 confidence above 1: this defines the question."

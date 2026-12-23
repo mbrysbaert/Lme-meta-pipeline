@@ -1,0 +1,32 @@
+# Old/new recognition of words from sentences read before (old words only).
+# Within participants: predictability of the word in its sentence.
+id: joc495_e4_recog
+paper:
+  doi: 10.5334/joc.495
+  journal: Journal of Cognition
+  title: "No Effects of Predictability on Word-Meaning Priming and Incidental Memory"
+experiment: '4'
+data:
+  file: data/joc495_e4_recog.csv
+  url: https://osf.io/download/679f6f23cc4f0b9479468ed3/?view_only=0fe94de6d5ce4000975ca304945a6b91
+  derive:
+    - {name: item, expr: "gsub('[^0-9]', '', Item)"}
+  filter: "Condition %in% c('Expected', 'Neutral', 'Unexpected', 'Incongruent')"
+columns:
+  participant: ID
+  item: item
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Predictability, column: Condition, levels: ['Incongruent', 'Expected', 'Neutral', 'Unexpected']}
+covariates: []
+focal:
+  - {term: 'Predictability', type: main, predicted: "better memory for expected and unexpected than for neutral words"}
+exclusions: {standard: true}
+reported:
+  model: "generalised mixed-effects model"
+  statistic: "neutral vs incongruent beta = 0.745, z = 4.88, p < .001; others ps > .258"
+  p: null
+  n: 81
+notes: "Paper: expected 81.9, neutral 83.9, unexpected 82.0, incongruent 71.0%."

@@ -1,0 +1,35 @@
+# Sentences primed one meaning aspect of a word; later speeded relatedness judgements on word pairs that fit that aspect.
+# Within participants: the word was expected, neutral or unexpected in its sentence, or unprimed.
+# Sleep or wake between exposure and test (between participants).
+id: joc495_e3_pred_acc
+paper:
+  doi: 10.5334/joc.495
+  journal: Journal of Cognition
+  title: "No Effects of Predictability on Word-Meaning Priming and Incidental Memory"
+experiment: '3'
+data:
+  file: data/rj3.csv
+  url: https://osf.io/download/679f81c02acb8309d5468dc3/?view_only=0fe94de6d5ce4000975ca304945a6b91
+  derive:
+    - {name: item, expr: "gsub('[^0-9]', '', Item)"}
+  filter: "Condition != 'Unprimed'"
+columns:
+  participant: ID
+  item: item
+  dv: Correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Predictability, column: Condition, levels: ['Neutral', 'Unexpected']}
+  - {name: Group, column: Group, levels: ['Wake', 'Sleep']}
+covariates: []
+focal:
+  - {term: 'Predictability', type: main, predicted: "better for expected and unexpected than for neutral words"}
+  - {term: 'Predictability:Group', type: interaction, predicted: "predictability effect larger after sleep"}
+exclusions: {standard: true}
+reported:
+  model: "generalised mixed-effects model"
+  statistic: "see paper"
+  p: null
+  n: 120
+notes: "Paper: RT neutral / unexpected / unprimed: sleep 701 / 723 / 726, wake 708 / 710 / 721 ms. The priming effect (primed versus unprimed) and the effect of predictability among the primed words are separate specs on the same data. Only pairs whose correct answer is 'related' are shared. Item = number of the target word."

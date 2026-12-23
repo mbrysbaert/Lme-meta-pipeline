@@ -121,6 +121,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.486 (2026) | E9-analysis | focal claim is the correlation, across participants, between the size and the distance effect; both effects are regressions on continuous numbers |
 | joc.489 (2026) | E9-analysis | validation of a working-memory battery: reliability and correlations of span scores |
 | joc.492 (2026) | E7-unusable | focal tests are sample-by-sample regressions on gaze and pupil traces; the tables shared hold no eye data per trial, only the behavioural accuracy, for which no effect is predicted |
+| joc.497 (2026) | E6-aggregated | only counts of remembered words per participant and condition, and only for Experiment 1 of 6; the other data files named in the scripts are not shared |
+| joc.502 (2026) | E6-aggregated | one mean RT and error rate per participant and condition |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |

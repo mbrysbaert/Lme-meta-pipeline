@@ -1,0 +1,38 @@
+# Two digits were judged (match or sequence; instructed to look for one of them), then a word was categorised as positive or negative.
+# Instruction (seek matches or sequences), prime stimulus (match / sequence) and valence of the word; see notes for the design.
+id: joc496_e2_rt
+paper:
+  doi: 10.5334/joc.496
+  journal: Journal of Cognition
+  title: "Playing With Matches: Preparatory Cognitive Processing Shapes Affective Evaluation"
+experiment: '2'
+data:
+  file: data/e2.csv
+  url: https://osf.io/download/xarn7/
+  derive:
+    - {name: rtms, expr: "probe_resp.time * 1000"}
+    - {name: acc, expr: "as.numeric(probe_resp.corr == 1)"}
+  filter: "is_prac == 0"
+columns:
+  participant: id
+  item: probe_word
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SeekInstruction, column: prime_type, levels: ['task_is_s', 'task_is_i']}
+  - {name: PrimeStim, column: dig_ident, levels: ['identical', 'sequential']}
+  - {name: Valence, column: probe_val_bin, levels: ['pos', 'neg']}
+covariates: []
+focal:
+  - {term: 'PrimeStim:Valence', type: interaction, predicted: "positive words relatively faster after matches", family: Affective priming}
+  - {term: 'PrimeStim:Valence:SeekInstruction', type: interaction, predicted: "reversed when people look for sequences"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "accuracy < 70% in a task; mean RT > 3 SD; late submission"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "see paper"
+  p: null
+  n: None
+notes: "Affective priming: a match should make the next positive word faster when people look for matches. The authors tested differences of means per participant. Error trials of the prime task are kept (one exclusion rule)."

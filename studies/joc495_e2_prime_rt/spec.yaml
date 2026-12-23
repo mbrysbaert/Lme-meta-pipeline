@@ -1,0 +1,33 @@
+# Sentences primed one meaning aspect of a word; later speeded relatedness judgements on word pairs that fit that aspect.
+# Within participants: the word was expected, neutral or unexpected in its sentence, or unprimed.
+id: joc495_e2_prime_rt
+paper:
+  doi: 10.5334/joc.495
+  journal: Journal of Cognition
+  title: "No Effects of Predictability on Word-Meaning Priming and Incidental Memory"
+experiment: '2'
+data:
+  file: data/rj2.csv
+  url: https://osf.io/download/679f8e78a3b2d1e8ba0ead9a/?view_only=0fe94de6d5ce4000975ca304945a6b91
+  derive:
+    - {name: item, expr: "gsub('[^0-9]', '', Item)"}
+    - {name: Primed, expr: "ifelse(Condition == 'Unprimed', 'unprimed', 'primed')"}
+columns:
+  participant: ID
+  item: item
+  dv: RT
+  accuracy: Correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Priming, column: Primed, levels: ['primed', 'unprimed']}
+covariates: []
+focal:
+  - {term: 'Priming', type: main, predicted: "better after priming", family: Word-meaning priming}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: "generalised mixed-effects model"
+  statistic: "Priming beta = -0.188, z = -4.05, p < .001; predictability ps > .269"
+  p: null
+  n: 81
+notes: "Paper: expected / neutral / unexpected / unprimed: accuracy 87.0 / 87.7 / 85.5 / 81.6%, RT 684 / 680 / 687 / 720 ms. The priming effect (primed versus unprimed) and the effect of predictability among the primed words are separate specs on the same data. Only pairs whose correct answer is 'related' are shared. Item = number of the target word."

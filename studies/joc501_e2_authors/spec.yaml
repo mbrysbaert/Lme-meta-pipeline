@@ -1,0 +1,36 @@
+# People answered three questions on each of six chapters, then chose to read or skip each chapter.
+# Group (scores of the pretest shown or not) between participants; prior knowledge per chapter (0-3 correct) measured.
+id: joc501_e2_authors
+sample: authors
+variant_of: joc501_e2
+paper:
+  doi: 10.5334/joc.501
+  journal: Journal of Cognition
+  title: "Knowledge Gap Illustrations Spark Curiosity"
+experiment: '2'
+data:
+  files:
+    - {file: data/exp2a.csv, url: https://osf.io/download/4z52h/}
+    - {file: data/exp2b.csv, url: https://osf.io/download/bnwez/}
+  prepare: prepare.R
+columns:
+  participant: prolific_id
+  item: knowledge_section
+  dv: choice
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Group, column: condition, levels: ['-1', '1']}
+  - {name: Knowledge, column: Known, levels: ['100%', '67%', '33%', '0%']}
+covariates: []
+focal:
+  - {term: 'Group', type: main, predicted: "more reading when the knowledge gap is shown", family: Curiosity / knowledge gap}
+  - {term: 'Group:Knowledge', type: interaction, predicted: "illustration helps most at moderate knowledge gaps (33% and 67%)", family: Curiosity / knowledge gap}
+exclusions: {standard: true}
+authors_exclusions: "people who always read or always skipped (preregistered)"
+reported:
+  model: "hierarchical logistic regression with polynomial terms"
+  statistic: "Group x Knowledge, see paper"
+  p: null
+  n: None
+notes: "Sensitivity analysis on the authors' preregistered sample. dv: 1 = chose to read."
