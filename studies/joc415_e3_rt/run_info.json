@@ -1,9 +1,9 @@
 {
   "id": "joc415_e3_rt",
-  "cache_key": "afa11374f5b5206b3c070e527ec1ca29a3ff71db5cb6a7f58c88e5e74ad6a48e",
+  "cache_key": "e2dcb177d474a1970c5486fdebadc8dd281f58b03ba59cf7c28e1197ea56ef7e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:56",
+  "date": "2026-12-23 08:18",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 13852,
     "participants_in": 50,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9261,
-    "error_trials": 1023,
-    "rt_median_correct": 394.9,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.946,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9363,
+    "error_trials": 850,
+    "rt_median_correct": 395.2,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 0,
-    "rows_out": 12829,
-    "participants_out": 50
+    "rows_out": 12493,
+    "participants_out": 48
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Reward", "Difficulty"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
