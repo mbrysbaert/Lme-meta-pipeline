@@ -1,9 +1,9 @@
 {
   "id": "joc39_e1_nonsuffix_rt",
-  "cache_key": "95773eb04c720c64c4578914dc35aaa3adff698d0c2d6d98e38940e8df6bd6b5",
+  "cache_key": "f37344eead4e0c1dd9382e85db456829e04aaa8048b833d36fbf6ca7c9a1595d",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:52",
+  "date": "2026-12-23 08:18",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 2004,
     "participants_in": 68,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9521,
-    "error_trials": 96,
-    "rt_median_correct": 582.2,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9661,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9574,
+    "error_trials": 84,
+    "rt_median_correct": 583.5,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 0,
-    "rows_out": 1908,
-    "participants_out": 68
+    "rows_out": 1890,
+    "participants_out": 67
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": "Prime",
   "within_items": "Prime",
+  "slopes_unidentified": "",
   "n_rows": 10
 }
