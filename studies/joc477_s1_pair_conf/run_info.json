@@ -1,0 +1,33 @@
+{
+  "id": "joc477_s1_pair_conf",
+  "cache_key": "86530da8b5f09ec831d12a0c51e708736bb0391369fbe1c2579876c5fae8051e",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 20:10",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": ["51f23aa433a94531cc0a3d814dcd6a075791ce6e69c0de9d20ebd7895a57f366", "24613f6107fac971cbf94bacd5dd5d064181380dcf23f00b480d3ede57583f28"],
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1590,
+    "participants_in": 70,
+    "rows_out": 1590,
+    "participants_out": 70
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Pair + (1 + re_Pair_1 | participant) + (1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Pair",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 5
+}
