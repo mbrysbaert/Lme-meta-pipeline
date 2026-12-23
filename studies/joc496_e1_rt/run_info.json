@@ -1,0 +1,49 @@
+{
+  "id": "joc496_e1_rt",
+  "cache_key": "a0095a292dc5b14085596a073254386584016b8a0f9864d5e0cc9035f3d3f44f",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "618cc7819c3969e6ae1f05936a5a9ac3d795b2efe19bded2d4f26b7419dc3ba9",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 33920,
+    "participants_in": 106,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9156,
+    "participants_low_accuracy": 3,
+    "accuracy_retained": 0.9066,
+    "error_trials": 3077,
+    "rt_median_correct": 782.5,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 32,
+    "rt_outside_range": 217,
+    "rows_out": 29666,
+    "participants_out": 103
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ PrimeTask * PrimeStim * Valence + (1 + re_PrimeTask_1 + re_PrimeStim_1 + re_Valence_1 + re_PrimeTask_x_PrimeStim_1 + re_PrimeTask_x_Valence_1 + re_PrimeStim_x_Valence_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ PrimeTask * PrimeStim * Valence + (1 + re_PrimeTask_1 + re_PrimeStim_1 + re_Valence_1 + re_PrimeTask_x_PrimeStim_1 + re_PrimeTask_x_Valence_1 + re_PrimeStim_x_Valence_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["PrimeTask", "PrimeStim", "Valence"],
+  "within_items": ["PrimeTask", "PrimeStim"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
