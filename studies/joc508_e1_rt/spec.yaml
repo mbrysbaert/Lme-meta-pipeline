@@ -1,0 +1,34 @@
+# Key press for the location of an asterisk (4 options) while keeping five words in mind; on experimental trials also press Enter for an animal word.
+# Trial type (control, experimental) and presentation (blocked, alternating) within participants.
+id: joc508_e1_rt
+paper:
+  doi: 10.5334/joc.508
+  journal: Journal of Cognition
+  title: "Is Prospective Memory Monitoring Governed by Dual Processes of Initiating a Retrieval Mode and Checking for Targets?"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: https://osf.io/download/4skch/
+  filter: "procedure == 'test' & !(pm_target %in% 1)"
+columns:
+  participant: participant
+  dv: asterisk_rt
+  accuracy: asterisk_corr
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: trial_type, levels: ['control', 'experimental']}
+  - {name: Presentation, column: trial_presentation, levels: ['blocked', 'alternating']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "slower on experimental trials (monitoring cost)", family: Prospective-memory monitoring cost}
+  - {term: 'Presentation', type: main, predicted: "slower when trial types alternate", family: Prospective-memory monitoring cost}
+  - {term: 'TrialType:Presentation', type: interaction, predicted: "alternation cost larger on control trials", family: Prospective-memory monitoring cost}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed}
+authors_exclusions: "RT < 100 ms"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "control: blocked < alternating by 40 ms, t(135) = 5.84; experimental 11 ms, t = 1.78; interaction significant"
+  p: null
+  n: 136
+notes: "Trials with a prospective-memory target are left out, as in the paper. Means in the paper (blocked control / blocked experimental / alternating control / alternating experimental): RT 694 / 744 / 731 / 756 ms."

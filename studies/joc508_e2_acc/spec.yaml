@@ -1,0 +1,34 @@
+# Lexical decision; on experimental trials also press Enter for an animal word.
+# Trial type (control, experimental) and presentation (blocked, alternating) within participants.
+id: joc508_e2_acc
+paper:
+  doi: 10.5334/joc.508
+  journal: Journal of Cognition
+  title: "Is Prospective Memory Monitoring Governed by Dual Processes of Initiating a Retrieval Mode and Checking for Targets?"
+experiment: '2'
+data:
+  file: data/e2.csv
+  url: https://osf.io/download/gvrmu/
+  filter: "procedure == 'test' & target_trial == 0"
+columns:
+  participant: participant
+  item: word
+  dv: correct
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: trial_type, levels: ['experimental', 'control']}
+  - {name: Presentation, column: trial_presentation, levels: ['alternating', 'blocked']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "less accurate on experimental trials (monitoring cost)", family: Prospective-memory monitoring cost}
+  - {term: 'Presentation', type: main, predicted: "less accurate when trial types alternate", family: Prospective-memory monitoring cost}
+  - {term: 'TrialType:Presentation', type: interaction, predicted: "alternation cost larger on control trials", family: Prospective-memory monitoring cost}
+exclusions: {standard: true, accuracy_over: analysed}
+authors_exclusions: "RT < 100 ms; RT > 2.5 SD per condition"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "control > experimental; presentation and interaction not significant"
+  p: null
+  n: 136
+notes: "Trials with a prospective-memory target are left out, as in the paper. Means in the paper (blocked control / blocked experimental / alternating control / alternating experimental): .94 / .93 / .94 / .93."

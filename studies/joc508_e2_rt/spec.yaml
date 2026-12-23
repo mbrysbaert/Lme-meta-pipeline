@@ -1,0 +1,35 @@
+# Lexical decision; on experimental trials also press Enter for an animal word.
+# Trial type (control, experimental) and presentation (blocked, alternating) within participants.
+id: joc508_e2_rt
+paper:
+  doi: 10.5334/joc.508
+  journal: Journal of Cognition
+  title: "Is Prospective Memory Monitoring Governed by Dual Processes of Initiating a Retrieval Mode and Checking for Targets?"
+experiment: '2'
+data:
+  file: data/e2.csv
+  url: https://osf.io/download/gvrmu/
+  filter: "procedure == 'test' & target_trial == 0"
+columns:
+  participant: participant
+  item: word
+  dv: response_time
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: trial_type, levels: ['control', 'experimental']}
+  - {name: Presentation, column: trial_presentation, levels: ['blocked', 'alternating']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "slower on experimental trials (monitoring cost)", family: Prospective-memory monitoring cost}
+  - {term: 'Presentation', type: main, predicted: "slower when trial types alternate", family: Prospective-memory monitoring cost}
+  - {term: 'TrialType:Presentation', type: interaction, predicted: "alternation cost larger on control trials", family: Prospective-memory monitoring cost}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "RT < 100 ms; RT > 2.5 SD per condition"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "control: blocked < alternating by 67 ms, t(135) = 6.67; experimental 18 ms, t = 2.33; interaction significant"
+  p: null
+  n: 136
+notes: "Trials with a prospective-memory target are left out, as in the paper. Means in the paper (blocked control / blocked experimental / alternating control / alternating experimental): RT 625 / 678 / 692 / 696 ms."

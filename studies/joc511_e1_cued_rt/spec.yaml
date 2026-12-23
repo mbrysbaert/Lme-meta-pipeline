@@ -1,0 +1,39 @@
+# Size or animacy judgements on words; first 40 trials of a block cued, last 40 with free choice of the task.
+# Reward schedule (task repetitions or switches rewarded more) within participants, two blocks each; autism or comparison group between participants.
+id: joc511_e1_cued_rt
+paper:
+  doi: 10.5334/joc.511
+  journal: Journal of Cognition
+  title: "Balancing Cognitive Flexibility and Stability: The Role of Reward, Autism, and Transdiagnostic Traits"
+experiment: '1'
+data:
+  file: data/exp.csv
+  url: https://osf.io/download/7hybv/
+  aux:
+    - {name: info, file: data/info.csv, url: 'https://osf.io/download/69d3baed1e7d5ee5b1dd7e6b/'}
+  prepare: prepare.R
+  filter: "phase == 'cued'"
+columns:
+  participant: subjectID
+  item: target_word
+  dv: rt
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Reward, column: blocktype, levels: ['repeat_reinforced', 'switch_reinforced']}
+  - {name: Interference, column: congruency, levels: ['congruent', 'incongruent']}
+  - {name: Group, column: Diagnosis, levels: ['autism', 'control']}
+covariates: []
+focal:
+  - {term: 'Interference', type: main, predicted: "worse when the two tasks require different responses", family: Task-rule congruency effect}
+  - {term: 'Reward:Interference', type: interaction, predicted: "larger interference when switches are rewarded", family: Reward of flexibility}
+  - {term: 'Reward:Interference:Group', type: interaction, predicted: "smaller reward effect in autism", family: Reward of flexibility}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "overall accuracy < 65% per task; switch rate < 20%; trials after errors; AQ cut-offs; people of the pilot study; RT outliers"
+reported:
+  model: "Bayesian mixed model"
+  statistic: "Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002"
+  p: null
+  n: 412
+notes: "The authors use Bayesian mixed models with age, gender and ability as covariates and add six pilot participants (preprocessed data only). Here everybody in the raw file."

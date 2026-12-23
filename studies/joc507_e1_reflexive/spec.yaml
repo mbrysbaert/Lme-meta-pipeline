@@ -1,0 +1,33 @@
+# Self-paced reading of sentences with a complement ambiguity (John hoped (that) the boy after washing himself took ...).
+# All factors within participants and items. Reading time of one region.
+id: joc507_e1_reflexive
+paper:
+  doi: 10.5334/joc.507
+  journal: Journal of Cognition
+  title: "Competing Biases in Real-Time Sentence Processing"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: https://osf.io/download/64gw3/
+  filter: "region_g == 'Reflexive region'"
+columns:
+  participant: subject
+  item: item
+  dv: RT
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Complementiser, column: ambiguity_g, levels: ['Unambiguous', 'Ambiguous']}
+  - {name: Gender, column: gender_g, levels: ['Gender match', 'Gender mismatch']}
+covariates: []
+focal:
+  - {term: 'Gender', type: main, predicted: "slower when the reflexive does not match the gender of the noun phrase", family: Gender-mismatch effect}
+  - {term: 'Complementiser:Gender', type: interaction, predicted: "mismatch effect only when the subject analysis is adopted", family: Gender-mismatch effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000}
+authors_exclusions: "RT < 200 or > 6000 ms"
+reported:
+  model: "linear mixed-effects model on log RT"
+  statistic: "gender t = 4.99; complementiser x gender t = -2.38"
+  p: null
+  n: 216
+notes: "The paper removes reading times below 200 and above 6000 ms. Regions of one experiment are separate specs on the same readers."

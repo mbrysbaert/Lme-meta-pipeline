@@ -1,0 +1,35 @@
+# Size or animacy judgements on words; first 40 trials of a block cued, last 40 with free choice of the task.
+# Reward schedule (task repetitions or switches rewarded more) within participants, two blocks each; autism or comparison group between participants.
+id: joc511_e1_cost_rt
+paper:
+  doi: 10.5334/joc.511
+  journal: Journal of Cognition
+  title: "Balancing Cognitive Flexibility and Stability: The Role of Reward, Autism, and Transdiagnostic Traits"
+experiment: '1'
+data:
+  file: data/exp.csv
+  url: https://osf.io/download/7hybv/
+  aux:
+    - {name: info, file: data/info.csv, url: 'https://osf.io/download/69d3baed1e7d5ee5b1dd7e6b/'}
+  prepare: prepare.R
+  filter: "phase == 'cued' & !is.na(Transition)"
+columns:
+  participant: subjectID
+  item: target_word
+  dv: rt
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Transition, column: Transition, levels: ['repeat', 'switch']}
+covariates: []
+focal:
+  - {term: 'Transition', type: main, predicted: "worse after a task switch", family: Task-switch cost}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "overall accuracy < 65% per task; switch rate < 20%; trials after errors; AQ cut-offs; people of the pilot study; RT outliers"
+reported:
+  model: "Bayesian mixed model"
+  statistic: "slower on switch trials, b = -0.054, 95% CI [-.064, -.044]"
+  p: null
+  n: 412
+notes: "The authors use Bayesian mixed models with age, gender and ability as covariates and add six pilot participants (preprocessed data only). Here everybody in the raw file. Cued trials."

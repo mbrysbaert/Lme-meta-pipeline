@@ -71,7 +71,15 @@ read_study_data <- function(path, reader = list()) {
       if (!is.null(reader$col_names)) names(x)[seq_along(reader$col_names)] <- unlist(reader$col_names)
       x
     },
-    xlsx = , xls = as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)),
+    xlsx = , xls = if (is.null(reader$sheets)) as.data.frame(readxl::read_excel(path, sheet = reader$sheet %||% 1)) else {
+      ## reader$sheets: a regular expression; every matching sheet (e.g. one per participant), stacked;
+      ## all cells as text; the sheet name goes into .sheet; nameless columns are ...3 etc. (joc.477)
+      sh <- grep(reader$sheets, readxl::excel_sheets(path), value = TRUE)
+      if (!length(sh)) stop("no sheet matches ", reader$sheets)
+      stack_tables(lapply(sh, function(s) {
+        x <- as.data.frame(suppressMessages(readxl::read_excel(path, sheet = s, col_types = "text")))
+        x$.sheet <- rep(s, nrow(x)); x }))
+    },
     sav  = as.data.frame(haven::zap_labels(haven::read_sav(path))),
     rds  = {
       x <- readRDS(path)
@@ -501,8 +509,15 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE, mode = c("run
       cf <- tryCatch(ordinal::clmm(fo, data = d, link = "logit"), error = function(e) {
         if (!grepl("converge", conditionMessage(e))) stop(e)
         clmm_opt <<- "ucminf"
-        ordinal::clmm(fo, data = d, link = "logit",
-                      control = ordinal::clmm.control(method = "ucminf"))
+        tryCatch(ordinal::clmm(fo, data = d, link = "logit",
+                               control = ordinal::clmm.control(method = "ucminf")), error = function(e2) {
+          ## third try: nlminb with more iterations and a relative tolerance of 1e-8 instead of 1e-10
+          if (!grepl("converge", conditionMessage(e2))) stop(e2)
+          clmm_opt <<- "nlminb, iter.max 2000, rel.tol 1e-8"
+          ordinal::clmm(fo, data = d, link = "logit",
+                        control = ordinal::clmm.control(method = "nlminb", iter.max = 2000, eval.max = 4000,
+                                                        rel.tol = 1e-8))
+        })
       })
       es_r <- lme_eff_sizes(cf, id = "participant", data = d, html = FALSE, quiet = TRUE)
       saveRDS(cf, file.path(study_dir, "fit_route.rds"), compress = "xz")

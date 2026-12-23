@@ -1,0 +1,33 @@
+# Self-paced reading of sentences with a complement ambiguity (John hoped (that) the boy after washing himself took ...).
+# All factors within participants and items. Reading time of one region.
+id: joc507_e3_verb
+paper:
+  doi: 10.5334/joc.507
+  journal: Journal of Cognition
+  title: "Competing Biases in Real-Time Sentence Processing"
+experiment: '3'
+data:
+  file: data/e3.csv
+  url: https://osf.io/download/6vcj3/
+  filter: "region_g == 'Disambiguating region'"
+columns:
+  participant: subject
+  item: item
+  dv: RT
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Complementiser, column: ambiguity_g, levels: ['Unambiguous', 'Ambiguous']}
+  - {name: Adjunct, column: adjunct_g, levels: ['Adjunct absent', 'Adjunct present']}
+covariates: []
+focal:
+  - {term: 'Complementiser', type: main, predicted: "garden path: slower at the verb without the complementiser", family: Garden-path effect}
+  - {term: 'Complementiser:Adjunct', type: interaction, predicted: "garden path only with the temporal adjunct", family: Garden-path effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000}
+authors_exclusions: "RT < 200 or > 6000 ms"
+reported:
+  model: "linear mixed-effects model on log RT"
+  statistic: "complementiser t = 2.09; interaction t = 2.26"
+  p: null
+  n: null
+notes: "The paper removes reading times below 200 and above 6000 ms. Regions of one experiment are separate specs on the same readers."
