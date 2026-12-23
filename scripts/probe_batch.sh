@@ -6,7 +6,7 @@ set -u
 mkdir -p data/stage2/probe
 one() {
   IFS=$'\t' read -r NAME URL MEMBER <<< "$1"
-  out="data/stage2/probe/$NAME.txt"; [ -s "$out" ] && ! head -1 "$out" | grep -q "^PROBE FAILED" && return 0
+  out="data/stage2/probe/$NAME.txt"; [ -s "$out" ] && ! head -6 "$out" | grep -qE "^PROBE FAILED|<title>[45][0-9][0-9] |rate-limited" && return 0
   tmp=$(mktemp -d); f="$tmp/file"
   if [[ "$URL" == osf:* ]]; then
     R=$(python scripts/osf_url.py "$URL" 2>"$tmp/err") || { echo "PROBE FAILED: cannot resolve $URL: $(tail -1 "$tmp/err")" > "$out"; return 0; }

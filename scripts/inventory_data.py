@@ -176,7 +176,7 @@ def repositories(links):
         m0 = re.match(r"https?://(?:dx\.)?doi\.org/10\.17605/osf\.io/([a-z0-9]{5})", u, re.I)
         if m0:
             u = f"https://osf.io/{m0.group(1).lower()}/"
-        m = re.match(r"https?://(?:www\.)?osf\.io/(?:preprints/[^/]+/)?([a-z0-9]{5})\b/?(?:\?view_only=([0-9a-f]{20,}))?", u, re.I)
+        m = re.match(r"https?://(?:www\.)?osf\.io/(?:preprints/[^/]+/)?([a-z0-9]{5})\b/?(?:(?:overview|files|files/osfstorage|wiki|wiki/home)/?)?(?:\?view_only=([0-9a-f]{20,}))?", u, re.I)
         if m and "preprints" not in u:
             key = ("osf", m.group(1).lower(), m.group(2))
         elif (m := re.match(r"https?://github\.com/([\w.-]+)/([\w.-]+)", u)):
