@@ -1,9 +1,9 @@
 {
   "id": "joc491_e1_rt",
-  "cache_key": "d2f2942cfc7469556ef1ecf280e455114895a10187d50db981c90480d9ff6523",
+  "cache_key": "8399a349501ac7b1f1fdf7c1319bc7838c8f7821d0cee539a6b0ebfe72a9d304",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-23 02:19",
+  "date": "2026-12-23 02:50",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,38 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "ce9bacf56c12afba89398142217a5dcbb3dbd95238f8e60a8408fcf8e9ca1d4e",
-  "status": "error",
-  "error": "factor CL: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 36000,
-    "rows_prepared": 36000,
-    "columns": ["INDEX", "POSITION", "DECISION", "RT", "CORRECT", "FROM_A_LO", "FROM_A_HI", "FROM_B_LO", "FROM_B_HI", "FROM_C_LO", "FROM_C_HI", "ID", "block", "pos", "prev", "ok", "CL", "PCL", "pair_ok", "ER", "acc"],
-    "rows_after_filter": 36000,
-    "dv_values": ["467", "374", "449", "409", "476", "575"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 34533
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 32828,
+    "participants_in": 40,
+    "accuracy_cutoff": 0.43,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.962,
+    "error_trials": 1246,
+    "rt_median_correct": 413,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 52,
+    "rt_outside_range": 54,
+    "rows_out": 31528,
+    "participants_out": 40
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ CL * PCL * ER + (1 + re_CL_1 + re_PCL_1 + re_ER_1 + re_CL_x_PCL_1 + re_CL_x_ER_1 + re_PCL_x_ER_1 + re_CL_x_PCL_x_ER_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ CL * PCL * ER + (1 + re_CL_1 + re_PCL_1 + re_ER_1 + re_CL_x_PCL_1 + re_CL_x_ER_1 + re_PCL_x_ER_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["CL", "PCL", "ER"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 40
 }
