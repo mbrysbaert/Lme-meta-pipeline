@@ -34,7 +34,12 @@ jobs:
           AFTER: ${{ github.sha }}
         run: |
           if [ -n "$PATTERN" ]; then ls studies | grep -E "$PATTERN" | sed 's#^#studies/#' > todo.txt || true
-          else git diff --name-only "$BEFORE" "$AFTER" -- 'studies/*/spec.yaml' 'studies/*/prepare.R' | xargs -r -n1 dirname | sort -u | while read -r s; do [ -f "$s/spec.yaml" ] && echo "$s"; done > todo.txt || true; fi
+          else
+            # from the last commit that was dry-run (results/dryrun.sha), so that pushes whose waiting run
+            # was replaced by a newer one are still covered
+            B=$(cat results/dryrun.sha 2>/dev/null || true); git merge-base --is-ancestor "$B" HEAD 2>/dev/null || B=$BEFORE
+            git rev-parse HEAD > /tmp/dryrun.sha
+            git diff --name-only "$B" HEAD -- 'studies/*/spec.yaml' 'studies/*/prepare.R' | xargs -r -n1 dirname | sort -u | while read -r s; do [ -f "$s/spec.yaml" ] && echo "$s"; done > todo.txt || true; fi
           cat todo.txt
       - uses: actions/cache/restore@v4
         with:
@@ -56,5 +61,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/dryrun.md; git commit -q -m "Dry run" || exit 0
+          [ -f /tmp/dryrun.sha ] && cp /tmp/dryrun.sha results/dryrun.sha; git add results/dryrun.md results/dryrun.sha 2>/dev/null || git add results/dryrun.md; git commit -q -m "Dry run" || exit 0
           for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((k*4)); done
