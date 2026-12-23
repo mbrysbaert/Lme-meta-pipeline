@@ -1243,3 +1243,8 @@ Technical: xlsx reader with `sheets:`; section 4 of the handover. Probes for the
 The Gaussian analysis of enjoyment by learning success is reported without its ordinal counterpart (no optimizer converges). Logged in
 protocol.md, handover.md section 3, the spec's notes and the registration's decision log. The fit itself is still to come.
 joc.511: cued RT, free accuracy and free RT hit the 100-minute cap; question to the author (questions_open).
+
+## 23 Dec, evening: joc.511 settled (author)
+
+Cued RT, free accuracy and free RT start without by-item slopes (exception as for joc.284); TIMEOUT markers removed, rerun started.
+Logged in protocol.md, handover.md section 3, the three specs and the registration's decision log.
