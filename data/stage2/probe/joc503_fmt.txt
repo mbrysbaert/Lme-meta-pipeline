@@ -1,0 +1,547 @@
+Zip with 46 members
+
+==== meditation paper/format_data.Rmd
+---
+title: "format data"
+author: "Lionel"
+date: '2023-07-28'
+output: html_document
+---
+
+## Setup
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+
+remove(list = ls()) # clear environment
+
+# packages to load
+required_packages = c(
+  "plyr"
+  ,"tidyverse"
+  ,"stringr"
+  ,"readxl"
+)
+
+# install any new packages
+new_packages = required_packages[!(required_packages %in% installed.packages()[,"Package"])]
+if(length(new_packages)) install.packages(new_packages, dependences = TRUE)
+
+# load packages
+lapply(required_packages, library, character.only = TRUE)
+
+```
+
+## Behavioral
+```{r}
+# location of raw data
+dataDir = paste0(driveID, 'staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/data/main/behavioral')
+
+# session numbers to analyze 
+sessionsToAnalyze = c(1:22, 24:59) # exclude 23
+
+# specify columns of interest:
+cols = c("subject_nr"
+         ,"block_num" 
+         ,"live_row_main_trial_loop" # trial number (starts at 0)
+         ,"stim_type"
+         ,"intervention_type"
+         ,"image_set"
+         ,"correct"
+         ,"p1_resp1_rt"
+         ,"p2_resp1_rt"
+         ,"image_num_p1_resp_1"
+         ,"image_num_p2_resp_1"
+         ,"pos_p1_resp_1" # check response positions for position repetition (ie mindless key presses)
+         ,"pos_p2_resp_1"
+         ,"showProbe"
+         ,"p1_thought_probe_resp"
+         ,"p2_thought_probe_resp"
+         ,"p1_thought_probe_rt"
+         ,"p2_thought_probe_rt"
+         
+         # ,"num_resp_p1"
+         # ,"num_resp_p2"
+         # ,"num_correct_p1"
+         # ,"num_correct_p2"
+         # ,"num_p1_rt"
+         # ,"num_p2_rt"
+         # ,"num_sequence_p1"
+         # ,"num_sequence_p2"
+         # ,"num_idx"
+         # ,"curr_num_p1"
+         # ,"curr_num_p2"
+          # ,"num_corr_resp_p1"
+          # ,"num_corr_resp_p2"
+)
+
+data_raw = data.frame()
+for (idxSession in 1:length(sessionsToAnalyze)) { # loop over each session's data file
+  currSession = sessionsToAnalyze[idxSession]
+  currFileName = paste('subject-',currSession,'.csv',sep='')
+  currSessionData = read.table(paste(dataDir,currFileName,sep="/"),header=T, sep=',')
+  
+  currSessionData = currSessionData[,cols]
+  
+  data_raw <- rbind(data_raw, currSessionData)
+}
+
+data = data_raw
+
+# make trial start at 1 instead of 0
+data$live_row_main_trial_loop = data$live_row_main_trial_loop + 1
+
+# recode thought probe responses as 1-6 or NA 
+data$p1_thought_probe_resp[data$p1_thought_probe_resp=='None']=NA
+
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='z']=1
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='x']=2
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='c']=3
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='v']=4
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='b']=5
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='n']=6
+data$p2_thought_probe_resp[data$p2_thought_probe_resp=='None']=NA
+
+# rename intervention types for consistency with paper (for plots)
+data$intervention_type[with(data, intervention_type=="control")] = "NEU"
+data$intervention_type[with(data, intervention_type=="loving-kindness")] = "LKM"
+data$intervention_type[with(data, intervention_type=="focused-attention")] = "FAM"
+
+# rename cols for readability
+colnames(data)[colnames(data) == "subject_nr"] = "session"
+colnames(data)[colnames(data) == "block_num"] = "block"
+colnames(data)[colnames(data) == "live_row_main_trial_loop"] = "trial"
+
+# for subjects 41, 46, 48, 53, 54: fix block numbers (task crashed)
+data$block[with(data, session=="41" & stim_type=='shape')] = "2"
+data$block[with(data, session=="46" & stim_type=='color')] = "2"
+data$block[with(data, session=="48" & stim_type=='color')] = "2"
+data$block[with(data, session=="53" & stim_type=='shape')] = "2"
+data$block[with(data, session=="54" & stim_type=='color')] = "2"
+
+
+# change session and block to factor
+data$session = as.factor(data$session)
+data$block = as.factor(data$block)
+
+# save data to disk
+save(data, file=paste0(outDir_formatted, '/behav_data.rda'))
+```
+
+## Demographics
+```{r}
+p_info = data.frame(read_excel('Y:/staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/data/main/p_info_formatted.xlsx'))
+
+# get only relevant columns
+cols = c("Session", "Subject", "Sex", "time", "Age", "Education", "English")
+demog = p_info[,cols]
+
+# exclude session 23
+demog = filter(demog, Session!=23)
+
+demog$English[demog$English=="Fluent (C2)"] = 7
+demog$English[demog$English=="Advanced (C1)"] = 6
+demog$English[demog$English=="Upper-intermediate (B2)"] = 5
+demog$English[demog$English=="Intermediate (B1)"] = 4
+demog$English[demog$English=="Pre-intermediate (A2)"] = 3
+demog$English[demog$English=="Elementary (A1)"] = 2
+demog$English[demog$English=="Beginner (A0)"] = 1
+
+demog$Education[demog$Education=="PhD"] = 9
+demog$Education[demog$Education=="WO master (master in research university)"] = 8
+demog$Education[demog$Education=="HBO master (master in applied sciences university)"] = 7
+demog$Education[demog$Education=="WO bachelor (bachelor in research university)"] = 6
+demog$Education[demog$Education=="HBO bachelor (bachelor in applied sciences university)"] = 5
+demog$Education[demog$Education=="MBO (middle-level applied vocational education)"] = 4
+demog$Education[demog$Education=="VWO (university-preparatory secondary education) [most common for internationals currently in bachelor at research university]"] = 3
+demog$Education[demog$Education=="HAVO (senior general secondary education)"] = 2
+demog$Education[demog$Education=="VMBO (preparatory secondary vocational education)"] = 1
+
+demog$Education[demog$Education=="highschool" 
+                | demog$Education=="high school"
+                | demog$Education=="Highschool"
+                | demog$Education=="High school"
+                | demog$Education=="Secondary school/High school"
+                | demog$Education=="highschool, currently doing bachelor"
+                | demog$Education=="IBDP (high school)"
+                | demog$Education=="Highscool diploma (IB)"
+                | demog$Education=="secondary education, Romanian national college"
+                | demog$Education=="Turkish high school diploma"
+                | demog$Education=="Spanish secondary education diploma"
+                ] = 3
+
+demog$Education[demog$Education=="International bachelor" 
+                | demog$Education=="International Baccalaureate"
+                | demog$Education=="Bacalaureate"
+                ] = 5
+
+demog$Sex[demog$Sex=="Prefer not to say"] = NA
+
+demog$time = str_sub(demog$time, -8, -7)
+
+demog$time = as.numeric(demog$time)
+demog$Education = as.numeric(demog$Education)
+demog$English = as.numeric(demog$English)
+
+save(demog, file=paste0(outDir_formatted, "/demographics.rda"))
+
+```
+
+## Meditation experience
+```{r}
+
+# load participant info
+p_info = data.frame(read_excel('Y:/staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/data/main/p_info_formatted.xlsx'))
+
+# get only relevant columns
+cols = c("Session", "Subject", "Meditation_ever", "Meditation_ever_regular", "Meditation_current")
+p_info = p_info[,cols]
+
+# exclude session 23
+p_info = filter(p_info, Session!=23)
+
+# first format responses at subject level
+subj_medn_exp = p_info
+
+subj_medn_exp$Meditation_ever[with(subj_medn_exp, Meditation_ever=="NA" | is.na(Meditation_ever))] = "No"
+subj_medn_exp$Meditation_current[with(subj_medn_exp, Meditation_current=="NA" | is.na(Meditation_current))] = "No"
+subj_medn_exp$Meditation_ever_regular[with(subj_medn_exp, Meditation_ever_regular=="NA" | is.na(Meditation_ever_regular))] = "No"
+
+subj_medn_exp$Meditation_ever = as.factor(subj_medn_exp$Meditation_ever)
+subj_medn_exp$Meditation_ever_regular = as.factor(subj_medn_exp$Meditation_ever_regular)
+subj_medn_exp$Meditation_current = as.factor(subj_medn_exp$Meditation_current)
+
+save(subj_medn_exp, file=paste0(outDir_formatted, "/subj_medn_exp.rda"))
+
+
+# next format responses at session level
+
+# format participant info
+p_info$Meditation_ever[with(p_info, Meditation_ever=="Yes")] = 1
+p_info$Meditation_ever[with(p_info, Meditation_ever=="No")] = 0
+p_info$Meditation_current[with(p_info, Meditation_current=="Yes")] = 1
+p_info$Meditation_current[with(p_info, Meditation_current=="No")] = 0
+p_info$Meditation_ever_regular[with(p_info, Meditation_ever_regular=="Yes")] = 1
+p_info$Meditation_ever_regular[with(p_info, Meditation_ever_regular=="No")] = 0
+
+p_info$Meditation_current[with(p_info, Meditation_current=="NA" | is.na(Meditation_current))] = 0
+p_info$Meditation_ever_regular[with(p_info, Meditation_ever_regular=="NA" | is.na(Meditation_ever_regular))] = 0
+
+p_info$Meditation_ever = as.numeric(p_info$Meditation_ever)
+p_info$Meditation_ever_regular = as.numeric(p_info$Meditation_ever_regular)
+p_info$Meditation_current = as.numeric(p_info$Meditation_current)
+p_info$Session = as.factor(p_info$Session)
+
+# collapse subjects for each session and code any/one/both subjects 
+sess_medn_exp = ddply(p_info, "Session", function(x){
+  # ever meditate
+  if (sum(x$Meditation_ever) > 0)
+  {
+    Meditation_ever_any=1
+  }else{
+    Meditation_ever_any=0
+  }
+
+  if (sum(x$Meditation_ever) == 2)
+  {
+    Meditation_ever_both=1
+  } else {
+    Meditation_ever_both=0
+  }
+
+  # ever regular meditate
+  if (sum(x$Meditation_ever_regular) > 0)
+  {
+    Meditation_ever_regular_any=1
+  }else{
+    Meditation_ever_regular_any=0
+  }
+
+  if (sum(x$Meditation_ever_regular) == 2)
+  {
+    Meditation_ever_regular_both=1
+  } else {
+    Meditation_ever_regular_both=0
+  }
+
+  # current meditate
+  if (sum(x$Meditation_current) > 0)
+  {
+    Meditation_current_any=1
+  }else{
+    Meditation_current_any=0
+  }
+
+  if (sum(x$Meditation_current) == 2)
+  {
+    Meditation_current_both=1
+  } else {
+    Meditation_current_both=0
+  }
+
+  
+  data.frame(
+    Meditation_ever_any=Meditation_ever_any,
+    Meditation_ever_both=Meditation_ever_both,
+
+    Meditation_ever_regular_any=Meditation_ever_regular_any,
+    Meditation_ever_regular_both=Meditation_ever_regular_both,
+
+    Meditation_current_any=Meditation_current_any,
+    Meditation_current_both=Meditation_current_both
+  )
+})
+
+sess_medn_exp$Meditation_ever_any = as.factor(sess_medn_exp$Meditation_ever_any)
+sess_medn_exp$Meditation_ever_both = as.factor(sess_medn_exp$Meditation_ever_both)
+sess_medn_exp$Meditation_ever_regular_any = as.factor(sess_medn_exp$Meditation_ever_regular_any)
+sess_medn_exp$Meditation_ever_regular_both = as.factor(sess_medn_exp$Meditation_ever_regular_both)
+sess_medn_exp$Meditation_current_any = as.factor(sess_medn_exp$Meditation_current_any)
+sess_medn_exp$Meditation_current_both = as.factor(sess_medn_exp$Meditation_current_both)
+
+# make col name for session consistent with behav data for merging
+colnames(sess_medn_exp)[colnames(sess_medn_exp) == "Session"] = "session"
+
+save(sess_medn_exp, file=paste0(outDir_formatted, "/sess_medn_exp.rda"))
+```
+
+## Thought probes
+```{r}
+
+# load behavioral data
+load(paste(outDir_formatted, '/behav_data.rda', sep='/'))
+
+# define on-task and off-task
+ontask_resp = c("1", "2")
+off_task = c("3", "4", "5", "6")
+
+# for each session & each condition, get accuracy and thought probe responses
+sess_thought = ddply(data, c(
+  "session", 
+  "stim_type",
+  "intervention_type",
+  "block"),
+  function(x){
+    
+    currProbeData = filter(x, !is.na(p1_thought_probe_resp))
+    
+    # raw counts
+    # participant 1
+    count_ontask_p1 = sum(with(currProbeData, p1_thought_probe_resp %in% ontask_resp))
+    count_other_p1 = sum(with(currProbeData, p1_thought_probe_resp=="1"))
+    
+    count_resp3_p1 = sum(with(currProbeData, p1_thought_probe_resp=="3"))
+    count_resp4_p1 = sum(with(currProbeData, p1_thought_probe_resp=="4"))
+    count_resp5_p1 = sum(with(currProbeData, p1_thought_probe_resp=="5"))
+    count_resp6_p1 = sum(with(currProbeData, p1_thought_probe_resp=="6"))
+    
+    # participant 2
+    count_ontask_p2 = sum(with(currProbeData, p2_thought_probe_resp %in% ontask_resp))
+    count_other_p2 = sum(with(currProbeData, p2_thought_probe_resp=="1"))
+    
+    count_resp3_p2 = sum(with(currProbeData, p2_thought_probe_resp=="3"))
+    count_resp4_p2 = sum(with(currProbeData, p2_thought_probe_resp=="4"))
+    count_resp5_p2 = sum(with(currProbeData, p2_thought_probe_resp=="5"))
+    count_resp6_p2 = sum(with(currProbeData, p2_thought_probe_resp=="6"))
+    
+    
+    # percentages
+    # participant 1
+    perc_other_p1 = count_other_p1 / count_ontask_p1 # other-focused in proportion to only on-task responses
+    perc_ontask_p1 = count_ontask_p1 / length(currProbeData$p1_thought_probe_resp) # ontask in proportion to all responses
+    
+    perc_thoughtResp3_p1 = count_resp3_p1 / length(currProbeData$p1_thought_probe_resp)
+    perc_thoughtResp4_p1 = count_resp4_p1 / length(currProbeData$p1_thought_probe_resp)
+    perc_thoughtResp5_p1 = count_resp5_p1 / length(currProbeData$p1_thought_probe_resp)
+    perc_thoughtResp6_p1 = count_resp6_p1 / length(currProbeData$p1_thought_probe_resp)
+    
+    # participant 2
+    perc_other_p2 = count_other_p2 / count_ontask_p2 # other-focused in proportion to only on-task responses
+    perc_ontask_p2 = count_ontask_p2 / length(currProbeData$p2_thought_probe_resp) # ontask in proportion to all responses
+    
+    perc_thoughtResp3_p2 = count_resp3_p2 / length(currProbeData$p2_thought_probe_resp)
+    perc_thoughtResp4_p2 = count_resp4_p2 / length(currProbeData$p2_thought_probe_resp)
+    perc_thoughtResp5_p2 = count_resp5_p2 / length(currProbeData$p2_thought_probe_resp)
+    perc_thoughtResp6_p2 = count_resp6_p2 / length(currProbeData$p2_thought_probe_resp)
+    
+    data.frame(
+      mean_correct = mean(x$correct),
+      
+      count_ontask_p1 = count_ontask_p1,
+      count_other_p1 = count_other_p1,
+      
+      count_ontask_p2 = count_ontask_p2,
+      count_other_p2 = count_other_p2,
+      
+      perc_other_p1 = perc_other_p1,
+      perc_ontask_p1 = perc_ontask_p1,
+      
+      perc_thoughtResp3_p1 = perc_thoughtResp3_p1,
+      perc_thoughtResp4_p1 = perc_thoughtResp4_p1,
+      perc_thoughtResp5_p1 = perc_thoughtResp5_p1,
+      perc_thoughtResp6_p1 = perc_thoughtResp6_p1,
+      
+      perc_other_p2 = perc_other_p2,
+      perc_ontask_p2 = perc_ontask_p2,
+      
+      perc_thoughtResp3_p2 = perc_thoughtResp3_p2,
+      perc_thoughtResp4_p2 = perc_thoughtResp4_p2,
+      perc_thoughtResp5_p2 = perc_thoughtResp5_p2,
+      perc_thoughtResp6_p2 = perc_thoughtResp6_p2,
+      
+      sess_ontask = mean(c(perc_ontask_p1, perc_ontask_p2)),
+      sess_other = mean(c(perc_other_p1, perc_other_p2)),
+      
+      sess_thoughtResp3 = mean(c(perc_thoughtResp3_p1, perc_thoughtResp3_p2)),
+      sess_thoughtResp4 = mean(c(perc_thoughtResp4_p1, perc_thoughtResp4_p2)),
+      sess_thoughtResp5 = mean(c(perc_thoughtResp5_p1, perc_thoughtResp5_p2)),
+      sess_thoughtResp6 = mean(c(perc_thoughtResp6_p1, perc_thoughtResp6_p2))
+    )
+  })
+
+
+
+save(sess_thought, file=paste0(outDir_formatted, "/sess_thought.rda"))
+
+
+
+# now calculate thought probe responses for each subject instead of session
+# calculate mean on-task and mean other-focused for each subject
+subj_thought_wide = ddply(sess_thought, c("session", "intervention_type"), summarize,
+                              mean_other_p1 = mean(perc_other_p1),
+                              mean_other_p2 = mean(perc_other_p2),
+                              mean_ontask_p1 = mean(perc_ontask_p1),
+                              mean_ontask_p2 = mean(perc_ontask_p2)
+)
+# convert to long format
+subj_thought_long = gather(subj_thought_wide, thought, resp, mean_other_p1:mean_ontask_p2, factor_key=TRUE)
+
+# add subject number
+p1_idx = grepl("p1", subj_thought_long$thought)
+subj_thought_long$subject[p1_idx] = 1
+subj_thought_long$subject[!p1_idx] = 2
+
+# remove p number from thought probe variable 
+subj_thought_long$thought = str_sub(subj_thought_long$thought, end=-4)
+
+# back to wide format
+subj_thought = spread(subj_thought_long, thought, resp)
+
+save(subj_thought, file=paste0(outDir_formatted, "/subj_thought.rda"))
+
+
+# now calculate subject thought probe responses for each block separately
+subj_thought_block_wide = ddply(sess_thought, c("session", 
+                                                "stim_type", 
+                                                "intervention_type", 
+                                                "block"), summarize,
+                              mean_other_p1 = mean(perc_other_p1),
+                              mean_other_p2 = mean(perc_other_p2),
+                              mean_ontask_p1 = mean(perc_ontask_p1),
+                              mean_ontask_p2 = mean(perc_ontask_p2)
+)
+# convert to long format
+subj_thought_block_long = gather(subj_thought_block_wide, thought, resp, mean_other_p1:mean_ontask_p2, factor_key=TRUE)
+
+# add subject number
+p1_idx = grepl("p1", subj_thought_block_long$thought)
+subj_thought_block_long$subject[p1_idx] = 1
+subj_thought_block_long$subject[!p1_idx] = 2
+
+# remove p number from thought probe variable 
+subj_thought_block_long$thought = str_sub(subj_thought_block_long$thought, end=-4)
+
+# back to wide format
+subj_thought_block = spread(subj_thought_block_long, thought, resp)
+
+subj_thought_block$stim_type = as.factor(subj_thought_block$stim_type)
+subj_thought_block$intervention_type = as.factor(subj_thought_block$intervention_type)
+subj_thought_block$block = as.factor(subj_thought_block$block)
+subj_thought_block$subject = as.factor(subj_thought_block$subject)
+
+save(subj_thought_block, file=paste0(outDir_formatted, "/subj_thought_block.rda"))
+
+```
+
+
+## Questionnaires
+```{r}
+# this file is just csv downloaded directly from google form response sheet
+raw_data_filename = "IRI_FFMQ_raw_2023-07-27.csv" 
+dat_raw = read.csv(paste0("Y:/staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/data/main/questionnaires/", raw_data_filename))
+
+# get session and subject number each row
+dat_sessSubj = with(dat_raw, data.frame(
+  session = as.numeric(str_sub(Participant.number, start = 1, end = -3)),
+  subject = str_sub(Participant.number, start = -1, end = -1)
+  )
+)
+
+# get raw FFMQ scores
+ffmq_raw = dat_raw[,3:20]
+colnames(ffmq_raw) = paste0("FFMQ_", 1:18) 
+
+# get raw IRI scores
+iri_raw = dat_raw[,21:48]
+colnames(iri_raw) = paste0("IRI_", 1:28) 
+
+# initialize function for reverse scoring
+reverse <- function(x) {
+  y <- c()
+  for (element in x) {
+    if (element == 1) y <- c(y, 5)
+    if (element == 2) y <- c(y, 4)
+    if (element == 3) y <- c(y, 3)
+    if (element == 4) y <- c(y, 2)
+    if (element == 5) y <- c(y, 1)
+  }
+  return(y)
+}
+
+# FFMQ: reverse score items 4, 5, 7, 8, 10, 11, 15, 17
+ffmq_rev = ffmq_raw %>%
+  mutate(FFMQ_4 = reverse(FFMQ_4),
+         FFMQ_5 = reverse(FFMQ_5),
+         FFMQ_7 = reverse(FFMQ_7),
+         FFMQ_8 = reverse(FFMQ_8),
+         FFMQ_10 = reverse(FFMQ_10),
+         FFMQ_11 = reverse(FFMQ_11),
+         FFMQ_15 = reverse(FFMQ_15),
+         FFMQ_17 = reverse(FFMQ_17))
+
+# IRI: reverse score items 3, 4, 7, 12, 13, 14, 15, 18, 19
+iri_rev = iri_raw %>%
+  mutate(IRI_3 = reverse(IRI_3),
+         IRI_4 = reverse(IRI_4),
+         IRI_7 = reverse(IRI_7),
+         IRI_12 = reverse(IRI_12),
+         IRI_13 = reverse(IRI_13),
+         IRI_14 = reverse(IRI_14),
+         IRI_15 = reverse(IRI_15),
+         IRI_18 = reverse(IRI_18),
+         IRI_19 = reverse(IRI_19))
+
+# calculate total score each subject (score=mean)
+ffmq_total = rowMeans(ffmq_rev)
+iri_total = rowMeans(iri_rev)
+
+# calculate subscale score each subject
+ffmq_observe = rowMeans(ffmq_rev[,c(6,18,13)])
+ffmq_act  = rowMeans(ffmq_rev[,c(8,15,11)])
+ffmq_nonjudge = rowMeans(ffmq_rev[,c(7,17,4)])
+ffmq_describe = rowMeans(ffmq_rev[,c(1,5,2,14,10)])
+ffmq_nonreact = rowMeans(ffmq_rev[,c(16,12,3,9)])
+
+iri_perspective = rowMeans(iri_rev[,c(3,8,11,15,21,25,28)])
+iri_fantasy = rowMeans(iri_rev[,c(1,5,7,12,16,23,26)])
+iri_empathConcern = rowMeans(iri_rev[,c(2,4,9,14,18,20,22)])
+iri_persDistress = rowMeans(iri_rev[,c(6,10,13,17,19,24,27)])
+
+qScores = cbind(dat_sessSubj,ffmq_total,iri_total,
+            ffmq_observe,ffmq_act,ffmq_nonjudge,ffmq_describe,ffmq_nonreact,
+            iri_perspective,iri_fantasy,iri_empathConcern,iri_persDistress)
+
+# exclude session 23
+qScores = filter(qScores, session!=23)
+
+save(qScores, file=paste0(outDir_formatted,"/qScores.rda"))
+```

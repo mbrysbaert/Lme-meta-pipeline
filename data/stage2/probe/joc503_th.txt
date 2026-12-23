@@ -1,0 +1,78 @@
+Zip with 46 members
+
+==== meditation paper/data_formatted/subj_thought.rda
+-- object subj_thought 
+116 rows x 5 columns
+  session                        factor         58 distinct: 1, 2, 3, 4, 5, 6
+  intervention_type              character       3 distinct: LKM, NEU, FAM
+  subject                        numeric         2 distinct: 1, 2
+  mean_ontask                    numeric        14 distinct: 1, 0.966666666666667, 0.666666666666667, 0.8, 0.633333333333333, 0.8333333333333
+  mean_other                     numeric        41 distinct: 1, 0.733333333333333, 0.9375, 0.933333333333333, 0.833333333333333, 0.5785714285
+First rows:
+  session intervention_type subject mean_ontask mean_other
+1       1               LKM       1   1.0000000  1.0000000
+2       1               LKM       2   0.9666667  1.0000000
+3       2               NEU       1   1.0000000  0.7333333
+4       2               NEU       2   0.6666667  0.9375000
+5       3               FAM       1   1.0000000  1.0000000
+6       3               FAM       2   1.0000000  0.9333333
+
+==== meditation paper/data_formatted/sess_thought.rda
+-- object sess_thought 
+116 rows x 15 columns
+  session                        factor         58 distinct: 1, 2, 3, 4, 5, 6
+  stim_type                      character       2 distinct: color, shape
+  intervention_type              character       3 distinct: LKM, NEU, FAM
+  block                          factor          2 distinct: 1, 2
+  mean_correct                   numeric        39 distinct: 0.755555555555556, 0.9, 0.766666666666667, 0.6, 0.733333333333333, 0.64444444444
+  count_ontask_p1                integer         9 distinct: 15, 10, 14, 12, 11, 13
+  count_other_p1                 integer        14 distinct: 15, 14, 8, 13, 12, 10
+  count_ontask_p2                integer        10 distinct: 14, 15, 8, 12, 10, 11
+  count_other_p2                 integer        15 distinct: 14, 15, 7, 12, 13, 3
+  perc_other_p1                  numeric        25 distinct: 1, 0.933333333333333, 0.533333333333333, 0.866666666666667, 0.8, 0.6428571428571
+  perc_ontask_p1                 numeric         9 distinct: 1, 0.666666666666667, 0.933333333333333, 0.8, 0.733333333333333, 0.8666666666666
+  perc_other_p2                  numeric        23 distinct: 1, 0.875, 0.866666666666667, 0.3, 0.857142857142857, 0.727272727272727
+  perc_ontask_p2                 numeric        10 distinct: 0.933333333333333, 1, 0.533333333333333, 0.8, 0.666666666666667, 0.7333333333333
+  sess_ontask                    numeric        14 distinct: 0.966666666666667, 1, 0.766666666666667, 0.9, 0.833333333333333, 0.8666666666666
+  sess_other                     numeric        48 distinct: 1, 0.904166666666667, 0.766666666666667, 0.933333333333333, 0.583333333333333, 0
+First rows:
+  session stim_type intervention_type block mean_correct count_ontask_p1
+1       1     color               LKM     1    0.7555556              15
+2       1     shape               LKM     2    0.9000000              15
+3       2     color               NEU     2    0.7666667              15
+4       2     shape               NEU     1    0.6000000              15
+5       3     color               FAM     1    0.7333333              15
+6       3     shape               FAM     2    0.6444444              15
+  count_other_p1 count_ontask_p2 count_other_p2 perc_other_p1 perc_ontask_p1
+1             15              14             14     1.0000000              1
+2             15              15             15     1.0000000              1
+3             14               8              7     0.9333333              1
+4              8              12             12     0.5333333              1
+5             15              15             13     1.0000000              1
+6             15              15             15     1.0000000              1
+  perc_other_p2 perc_ontask_p2 sess_ontask sess_other
+1     1.0000000      0.9333333   0.9666667  1.0000000
+2     1.0000000      1.0000000   1.0000000  1.0000000
+3     0.8750000      0.5333333   0.7666667  0.9041667
+4     1.0000000      0.8000000   0.9000000  0.7666667
+5     0.8666667      1.0000000   1.0000000  0.9333333
+6     1.0000000      1.0000000   1.0000000  1.0000000
+
+==== meditation paper/data_formatted/demographics.rda
+-- object demog 
+116 rows x 7 columns
+  Session                        numeric        58 distinct: 1, 2, 3, 4, 5, 6
+  Subject                        numeric         2 distinct: 1, 2
+  Sex                            character       2 distinct: Female, Male
+  time                           numeric         6 distinct: 14, 13, 16, 10, 9, 8
+  Age                            numeric        14 distinct: 23, 21, 20, 24, 28, 18
+  Education                      numeric         8 distinct: 6, 3, 7, 2, 5, 8
+  English                        numeric         4 distinct: 5, 6, 7, 4
+First rows:
+  Session Subject    Sex time Age Education English
+1       1       1 Female   14  23         6       5
+2       1       2 Female   14  21         3       6
+3       2       1   Male   14  20         3       6
+4       2       2   Male   14  24         6       7
+5       3       1 Female   13  20         3       6
+6       3       2 Female   13  28         7       6
