@@ -1,9 +1,9 @@
 {
   "id": "joc257_e1_rt",
-  "cache_key": "bb4e9464e42c22759260bcd6fca61a2b4e22dc5b8ba8d61c612de14f1efd56a3",
+  "cache_key": "95195f8bf00771d1dc7b4ccb8c1d285a6519a843c385bf99b67720e4704a9373",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:49",
+  "date": "2026-12-23 08:19",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,20 +15,23 @@
   "exclusions": {
     "rows_in": 13966,
     "participants_in": 34,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 1,
-    "accuracy_retained": 0.9382,
-    "error_trials": 835,
-    "rt_median_correct": 759,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9596,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9515,
+    "error_trials": 635,
+    "rt_median_correct": 758,
     "rt_max_used": 3000,
-    "rt_outside_range": 391,
-    "rows_out": 12278,
-    "participants_out": 33
+    "rt_min_used": 200,
+    "rt_below_min": 36,
+    "rt_outside_range": 386,
+    "rows_out": 12072,
+    "participants_out": 32
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ SetSize * Updating * UpdateSwitch + (1 + re_SetSize_1 + re_Updating_1 + re_UpdateSwitch_1 + re_SetSize_x_Updating_1 || participant)",
-      "fallback_step": 4,
+      "formula": "dv ~ SetSize * Updating * UpdateSwitch + (1 + re_SetSize_1 + re_Updating_1 + re_UpdateSwitch_1 + re_SetSize_x_Updating_1 + re_SetSize_x_UpdateSwitch_1 + re_Updating_x_UpdateSwitch_1 + re_SetSize_x_Updating_x_UpdateSwitch_1 || participant)",
+      "fallback_step": 2,
       "converged": true,
       "note": ""
     },
@@ -41,5 +44,6 @@
   },
   "within_participants": ["SetSize", "Updating", "UpdateSwitch"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
