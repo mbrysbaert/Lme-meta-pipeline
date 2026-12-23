@@ -1,0 +1,44 @@
+{
+  "id": "joc507_e3_postverb",
+  "cache_key": "d0af4885c4952067200956f68208258b3696226fa761ee8a6b18dd6040979545",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 17:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ff4a250e8d176dedf977ea8a9ac1f4bece5bc056d45e0b1b137eee57900d1790",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3360,
+    "participants_in": 140,
+    "rt_median_correct": 687,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 2,
+    "rows_out": 2966,
+    "participants_out": 140
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Complementiser * Adjunct + (1 + re_Complementiser_1 || participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Complementiser * Adjunct + (1 + re_Complementiser_1 || participant) + (1 | item)",
+      "fallback_step": 6,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Complementiser", "Adjunct"],
+  "within_items": ["Complementiser", "Adjunct"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
