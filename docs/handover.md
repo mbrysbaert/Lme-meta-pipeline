@@ -141,6 +141,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
 - `.rar` files are repacked as zip by fetch_data.py: use the zip reader.
 - Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
   `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.
+- Dataverse `api/access/datafile/<id>`: add nothing after the id; `?format=original` gives 404 for plain csv files (joc.504).
+- One sheet per participant: `reader: {type: xlsx, sheets: '<regex>'}` stacks the matching sheets as text; the sheet name is in
+  `.sheet`, nameless columns are `...3` (joc.477). Script `xlsx_sheets` shows whether all sheets match the pattern.
 - URLs: `osf:<guid>:/folder` (a folder) and `osf:<guid>:/` (everything) come as one zip; a name may hold
   `*`; a failed lookup prints what the folder holds. OSF download links, `osf:<guid>:/path`, view-only
   `osf:<guid>?view_only=<token>:/path`, figshare `ndownloader` links,
