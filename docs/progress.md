@@ -1123,3 +1123,21 @@ no longer points the other way (Exp 1 .68, Exp 2 4e-5, same direction as RT); it
 .015 (was .74). joc.471 Exp 3: same conclusions. joc.439 mixed: 55721 -> 66933 trials, Context r .41 -> .58, and
 Context x Instructions .39 -> .024 (-1000/RT .75 -> .003): a changed conclusion; compare with the paper.
 Author's Word copy of the protocol (13 Dec, 09:32) returned with all changes tracked; protocol.md log completed.
+
+## 23 Dec, 03:04 check-in: batch 476, 477, 485, 486, 489-494
+
+Coded 4 papers (8 specs, incl. 1 sensitivity analysis); excluded 476, 486, 489, 492 (table above); open 477, 490 (state.yaml).
+- joc.485 (PsychArchives Level 0): RT2 SOA and task switch match; accuracy: task switch matches. SOA x Sequence ns.
+- joc.491: contingency, episodic retrieval and CL x PCL reliable as in the paper; the effect of the preceding
+  pair is weaker here (p = .066 RT, .015 -1000/RT; paper p < .001 with random intercepts only). Means agree in
+  size (-34 vs -32 ms contingency). Accuracy analysis still running at the close.
+- joc.493: authors' sample rebuilt exactly (175 of 244). Both samples: absolute and relative prevalence reliable,
+  their interaction and dangerousness ns, absolute x dangerousness p = .010 / .023 (paper .043): all match.
+- joc.494: replication failure confirmed: binding .082, binding x feedback .075 (paper < 1 and .072); means within
+  10 ms of the paper. Negative feedback = "reagiere schneller" and error messages. Accuracy still running at the close.
+- joc.439 mixed (question of 22 Dec): the paper reports deterministic and random blocks separately and gives no
+  RT test of Context x Instructions, so .024 cannot be checked; its diffusion model concludes that people prepared
+  the response before the stimulus, which supports the 100 ms limit.
+Repaired: the dry run now covers every spec changed since the last completed one (waiting runs were replaced by
+newer pushes) and names a factor with one level instead of crashing.
+New-chat test: criteria 1-3 held, 4 not strictly (section 6a). fresh_chats stays locked.

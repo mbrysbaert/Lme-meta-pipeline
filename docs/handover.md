@@ -258,6 +258,11 @@ section 4 and to specgen.py), 10 papers were dealt with, but criterion 2 failed:
 dry-run rounds (derive written as a mapping; accuracy over non-trial rows; a .rar; cue codes of joc.380).
 Most of these cannot recur now. Test again at the next check-in with the same criteria.
 
+**Outcome, 23 Dec 03:04 check-in: NOT unlocked yet.** Criteria 1-3 held (8 papers dealt with, every new spec
+passed within two rounds, cell means agree). Criterion 4 did not hold strictly: the dry run skipped a pushed fix
+and had to be repaired and started by hand, and an OSF outage left probes unfinished. Both causes are dealt
+with; test again at the next check-in.
+
 ## 7. Lessons learned (avoid repeating)
 
 - Read the paper's analysis script before coding conditions (trial codes,
