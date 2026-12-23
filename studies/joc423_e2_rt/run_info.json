@@ -1,9 +1,9 @@
 {
   "id": "joc423_e2_rt",
-  "cache_key": "f4f8ce99d750ca9864d91da5d0df760ae7790422506a3e757701cea31aea48d0",
+  "cache_key": "8434b0b30420373590ca961b3002950a6c1ba689fc3b76d78e14478e6c4f62c1",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:58",
+  "date": "2026-12-23 08:22",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 12240,
     "participants_in": 51,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 4,
-    "accuracy_retained": 0.8395,
-    "error_trials": 1811,
-    "rt_median_correct": 1160,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8542,
+    "participants_low_accuracy": 9,
+    "accuracy_retained": 0.861,
+    "error_trials": 1401,
+    "rt_median_correct": 1153.3,
     "rt_max_used": 3000,
-    "rt_outside_range": 245,
-    "rows_out": 9224,
-    "participants_out": 47
+    "rt_min_used": 200,
+    "rt_below_min": 3,
+    "rt_outside_range": 198,
+    "rows_out": 8481,
+    "participants_out": 42
   },
   "models": {
     "gaussian": {
@@ -33,13 +36,14 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Cue * Novelty + (1 | participant)",
-      "fallback_step": 4,
+      "formula": "dv_inv ~ Cue * Novelty + (1 + re_Cue_1 + re_Novelty_1 + re_Cue_x_Novelty_1 | participant)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Cue", "Novelty"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 30
 }
