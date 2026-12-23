@@ -1,0 +1,25 @@
+{
+  "id": "joc499_e1_learn",
+  "cache_key": "d4ff3ddc6bb171b1763580b72d175ee61084b2a53b7c72e4e724b704f82f94e4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:26",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "c2b89586e1d5d10a91f98e71c33d263a5c884a6458cea59c386315ebbd0672ed",
+  "status": "error",
+  "error": "optimizer nlminb failed to converge [stage: gaussian lme_eff_sizes; in: tryCatchOne < doTryCatch < withCallingHandlers < ordinal::clmm < clmm.fit.env < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 5040,
+    "columns": ["", "X.x", "ID", "Task.Name", "List", "Type", "Pair", "Word", "Correct", "Confidence", "Tiredness", "Enjoyment", "X.y", "CorrectDay2", "ConfidenceDay2"],
+    "rows_after_filter": 5040,
+    "dv_values": ["5", "3", "6", "4", "2", "1"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 5040,
+    "slopes_unidentified": ""
+  }
+}
