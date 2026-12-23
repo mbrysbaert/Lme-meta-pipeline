@@ -1,9 +1,9 @@
 {
   "id": "joc190_e2_rt",
-  "cache_key": "e3b7e32da28a08858dff4adb11b08a90411d945f0f6da55b78aee1592b2ea3f2",
+  "cache_key": "7d960f995a84cb4e798905dfcb962bda4e3f033b6b76a36d0fb763dbab526f45",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:06",
+  "date": "2026-12-23 08:14",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 18928,
     "participants_in": 91,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 3,
-    "accuracy_retained": 0.8565,
-    "error_trials": 2626,
-    "rt_median_correct": 497.8,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8558,
+    "participants_low_accuracy": 5,
+    "accuracy_retained": 0.8616,
+    "error_trials": 2475,
+    "rt_median_correct": 495.9,
     "rt_max_used": 3000,
-    "rt_outside_range": 77,
-    "rows_out": 15601,
-    "participants_out": 88
+    "rt_min_used": 200,
+    "rt_below_min": 70,
+    "rt_outside_range": 70,
+    "rows_out": 15343,
+    "participants_out": 86
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Overlap", "Deadline"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
