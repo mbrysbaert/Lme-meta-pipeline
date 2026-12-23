@@ -1,9 +1,9 @@
 {
   "id": "joc11_e2_noncontouter_rt",
-  "cache_key": "d49180e0b2064096ea998b7b2b346f071bc593f52733d5077d1b6f01cd830c8b",
+  "cache_key": "23426a4544c8c55962d4538d5cd226b6d384288404a06403dc3d3d468b29e6f6",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 01:45",
+  "date": "2026-12-23 08:14",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 1248,
     "participants_in": 47,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 2,
-    "accuracy_retained": 0.9323,
-    "error_trials": 81,
-    "rt_median_correct": 544.3,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9327,
+    "participants_low_accuracy": 3,
+    "accuracy_retained": 0.9362,
+    "error_trials": 73,
+    "rt_median_correct": 544.5,
     "rt_max_used": 3000,
-    "rt_outside_range": 1,
-    "rows_out": 1114,
-    "participants_out": 45
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 1071,
+    "participants_out": 44
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": "Prime",
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 10
 }
