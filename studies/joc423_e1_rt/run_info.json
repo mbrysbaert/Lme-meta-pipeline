@@ -1,9 +1,9 @@
 {
   "id": "joc423_e1_rt",
-  "cache_key": "993424dbfeca471ccaff078bb70d01691384b7468d344b7fde1bff8fd9b58e15",
+  "cache_key": "4ebc92acf65a3828c8bdcdaf811c234f85de8a2b63f740ed4a154617bc42597c",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:58",
+  "date": "2026-12-23 08:26",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,31 +15,35 @@
   "exclusions": {
     "rows_in": 14400,
     "participants_in": 60,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.8587,
-    "error_trials": 2035,
-    "rt_median_correct": 1175.9,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8708,
+    "participants_low_accuracy": 4,
+    "accuracy_retained": 0.8728,
+    "error_trials": 1709,
+    "rt_median_correct": 1161,
     "rt_max_used": 3000,
-    "rt_outside_range": 314,
-    "rows_out": 12051,
-    "participants_out": 60
+    "rt_min_used": 200,
+    "rt_below_min": 10,
+    "rt_outside_range": 252,
+    "rows_out": 11479,
+    "participants_out": 56
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Cue * Novelty + (1 + re_Cue_1 + re_Novelty_1 + re_Cue_x_Novelty_1 | participant)",
-      "fallback_step": 1,
+      "formula": "dv ~ Cue * Novelty + (1 + re_Cue_1 + re_Novelty_1 + re_Cue_x_Novelty_1 || participant)",
+      "fallback_step": 2,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Cue * Novelty + (1 | participant)",
-      "fallback_step": 4,
+      "formula": "dv_inv ~ Cue * Novelty + (1 + re_Cue_1 + re_Novelty_1 || participant)",
+      "fallback_step": 3,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Cue", "Novelty"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 30
 }
