@@ -1,9 +1,9 @@
 {
   "id": "joc415_e2_rt",
-  "cache_key": "5e7eac16cdf4292c6badadbf113e3b8687c3c76e901b1e96cec0125615a870a4",
+  "cache_key": "2632004f69c561026ace119f99028a7fd311b4e50e6d9436bdb38129d63662f8",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:56",
+  "date": "2026-12-23 08:22",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 9092,
     "participants_in": 49,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 2,
-    "accuracy_retained": 0.828,
-    "error_trials": 1500,
-    "rt_median_correct": 496.8,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8364,
+    "participants_low_accuracy": 9,
+    "accuracy_retained": 0.8528,
+    "error_trials": 1093,
+    "rt_median_correct": 488.7,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 0,
-    "rows_out": 7220,
-    "participants_out": 47
+    "rows_out": 6332,
+    "participants_out": 40
   },
   "models": {
     "gaussian": {
@@ -33,13 +36,14 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Reward * Difficulty + (1 + re_Reward_1 + re_Difficulty_1 + re_Reward_x_Difficulty_1 || participant)",
-      "fallback_step": 2,
+      "formula": "dv_inv ~ Reward * Difficulty + (1 + re_Reward_1 + re_Difficulty_1 + re_Reward_x_Difficulty_1 | participant)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Reward", "Difficulty"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
