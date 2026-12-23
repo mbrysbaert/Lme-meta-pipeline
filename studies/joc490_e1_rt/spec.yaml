@@ -1,0 +1,39 @@
+# Letter identification with flanking letters (congruent / incongruent) while the hand or arm was vibrated or not.
+# Congruency and vibration (none, constant, random) within participants.
+id: joc490_e1_rt
+paper:
+  doi: 10.5334/joc.490
+  journal: Journal of Cognition
+  title: "Continuous Hand-Arm Vibrations Do Not Interfere with Cognitive Processing"
+experiment: '1'
+data:
+  file: data/exp1.zip
+  url: "osf:xh8z3:/Data"
+  reader: {type: zip, member_type: txt, skip: 2, sep: '\t', member: '(^|/)vp_[0-9]+[.]txt$'}
+  derive:
+    - {name: Congruency, expr: "ifelse(targetstim == flankerstim, 'congruent', 'incongruent')"}
+    - {name: rtms, expr: "suppressWarnings(as.numeric(rt)) * 1000"}
+    - {name: accn, expr: "suppressWarnings(as.numeric(acc))"}
+  filter: "trialnum != 'question' & suppressWarnings(as.numeric(blocknum)) > 0 & suppressWarnings(as.numeric(trialnum)) > 2"
+columns:
+  participant: .source
+  dv: rtms
+  accuracy: accn
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Congruency, levels: ['congruent', 'incongruent']}
+  - {name: Vibration, column: blocktype, levels: ['none', 'constant', 'random']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "better when congruent", family: Flanker effect}
+  - {term: 'Vibration', type: main, predicted: "worse with (random) vibration"}
+  - {term: 'Congruency:Vibration', type: interaction, predicted: "congruency effect changed by vibration"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "see paper (technical failures)"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "see paper"
+  p: null
+  n: 48
+notes: "Paper: flanker: congruent 597, incongruent 632 ms. Block 0 is practice; the first two trials of a block are left out as in the authors' script. The authors expected or tested an influence of vibration on the congruency effect and found none."
