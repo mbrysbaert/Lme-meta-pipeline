@@ -1,0 +1,703 @@
+Zip with 46 members
+
+==== meditation paper/effects_on_performance.Rmd
+---
+title: "tacit coordination analysis"
+author: "Lionel Newman"
+date: "8 juli 2019"
+output: html_document
+---
+
+## Setup
+```{r, echo=FALSE, include=FALSE}
+remove(list = ls()) # clear environment
+
+if(.Platform$OS.type == "unix") {
+  driveID = '/Volumes/ydrive/'
+} else {
+  driveID = 'Y:/'
+}
+
+dataDir = paste0(driveID, 'staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/analyses/Lionel/results/data_formatted')
+outDir = paste0(driveID, 'staff/LowCost/fse/bi/cogmod/vanvugt/Lionel/varela/analyses/Lionel/results')
+
+load(paste0(dataDir, "/behav_data.rda")) # load behavioral data
+
+
+required_packages = c(
+   "lme4"
+  ,"plyr"
+  ,"data.table"
+  ,"reshape2"
+  ,"BayesFactor"
+  ,"tidyr"
+  ,"data.table"
+  ,"nlme"
+  ,"tidyverse"
+  ,"itsadug"
+  ,"mgcv"
+  ,"tidygam"
+  ,"webshot"
+  ,"sjPlot"
+  ,"xtable"
+  ,"readxl"
+  ,"broom"
+  ,"rstatix"
+  ,"emmeans"
+  ,"writexl"
+)
+
+new_packages = required_packages[!(required_packages %in% installed.packages()[,"Package"])]
+if(length(new_packages)) install.packages(new_packages, dependences = TRUE)
+
+lapply(required_packages, library, character.only = TRUE)
+
+# handy function for calculating standard error of mean
+se = function(x)
+{
+  sd(x)/(sqrt(length(x)))
+}
+
+
+```
+
+## Descriptive stats and plot
+```{r, echo=FALSE}
+
+
+# Get mean accuracy, standard deviation, and standard error for each condition
+acc_conditions = ddply(data, c(
+  #"session", # get accuracy for individual subjects
+  "stim_type",
+  "intervention_type"
+  #"block" # separate by block number
+), summarize,
+
+mean_correct = mean(correct),
+sd_correct = sd(correct),
+se_correct = se(correct)
+)
+
+acc_conditions
+
+# get mean correct for each condition per dyad
+mean_acc_dyad = ddply(data, c(
+  "session",
+  "intervention_type",
+  "stim_type"),
+  summarize, 
+  
+  mean_correct=mean(correct),
+  sd_correct = sd(correct),
+  se_correct = se(correct)
+)
+
+
+# bar plot accuracy for each condition including stim type
+acc_conditions_plot = ggplot(data=acc_conditions, aes(x=intervention_type, y=mean_correct, fill=intervention_type)) +
+  facet_grid(.~stim_type) +
+  geom_bar(stat="identity", position = "dodge", alpha=0.4) +
+  #geom_hline(aes(yintercept=0.25), linetype='dotted') +
+  # add point for each dyad's mean accuracy:
+  geom_point(data=mean_acc_dyad, size=2, aes(colour=intervention_type), position=position_jitter(width =.15)) +
+  geom_errorbar(aes(ymin=acc_conditions$mean_correct - acc_conditions$se_correct,
+                      ymax=acc_conditions$mean_correct + acc_conditions$se_correct),
+                  width=.2, position=position_dodge(.9),
+                  color="black") +
+  # text showing mean accuracy:
+  geom_text(aes(label=format(round(acc_conditions$mean_correct, 4))), color='black', vjust=2, size=6, position=position_dodge(width = 0.5)) +
+  xlab('intervention type') +
+  ylab('proportion correct') +
+  labs(colour='stimulus type') +
+  theme_bw(base_size=19) +
+  ggtitle(paste0('Coordination Performance by Intervention')) +
+  theme(plot.title = element_text(hjust = 0.5), legend.position = "none")
+acc_conditions_plot
+
+
+# save plot to disk
+plot.filename = 'accuracy_conditions.png'
+dir.create(file.path(outDir, "plots"), showWarnings = FALSE)
+setwd(file.path(outDir, "plots")) # output to "plots" folder within output directory
+ggsave(filename=plot.filename, plot=acc_conditions_plot, width=9, height=6)
+
+
+# Get block and intervention mean accuracy, standard deviation, and standard error 
+acc_block_conditions_dyad = ddply(data, c(
+  "session",
+  "intervention_type",
+  "block" # separate by block number
+), summarize,
+
+mean_correct = mean(correct),
+sd_correct = sd(correct),
+se_correct = se(correct)
+)
+
+# bar plot intervention and block accuracy 
+acc_block_conditions_plot_data = ddply(acc_block_conditions_dyad, c(
+  "intervention_type",
+  "block" # separate by block number
+), summarize,
+
+mean_corr = mean(mean_correct),
+sd_correct = sd(mean_correct),
+se_correct = se(mean_correct)
+)
+colnames(acc_block_conditions_plot_data)[3]="mean_correct" # give same variable name as dyad data for plotting
+
+acc_block_conditions_plot = ggplot(data=acc_block_conditions_plot_data, aes(x=intervention_type, y=mean_correct, fill=block)) +
+  geom_bar(aes(fill=block), stat="identity", position = "dodge", alpha=0.4) +
+  # add point for each dyad's mean accuracy:
+  # geom_point(data=acc_block_conditions_dyad, size=2, aes(colour=block), position=position_jitter(width =.15)) +
+  geom_errorbar(aes(ymin=acc_block_conditions_plot_data$mean_correct - acc_block_conditions_plot_data$se_correct,
+                      ymax=acc_block_conditions_plot_data$mean_correct + acc_block_conditions_plot_data$se_correct),
+                  width=.2, position=position_dodge(.9),
+                  color="black") +
+  # text showing mean accuracy:
+  # geom_text(aes(label=format(round(acc_block_conditions_plot_data$mean_correct, 4))), color='black', vjust=3, size=6, position=position_dodge(width = 0.02)) +
+  xlab('intervention type') +
+  ylab('proportion correct') +
+  # ylim(0,1) +
+  scale_y_continuous(breaks=seq(0,1,0.2), limits=c(0,1)) +
+  # guides(fill="block") +
+  theme_bw(base_size=19) +
+  ggtitle(paste0('Performance pre- and post-intervention')) +
+  # guides(fill=guide_legend(title="Block")) +
+  scale_fill_discrete(name = "Block", labels = c("pre", "post")) +
+  theme(plot.title = element_text(hjust = 0.5))
+acc_block_conditions_plot
+
+
+# save plot to disk
+plot.filename = 'accuracy_blocks_interventions.png'
+dir.create(file.path(outDir, "plots"), showWarnings = FALSE)
+setwd(file.path(outDir, "plots")) # output to "plots" folder within output directory
+ggsave(filename=plot.filename, plot=acc_block_conditions_plot, width=9, height=6)
+
+
+
+# now get pre-post difference in accuracy for each intervention type
+acc_diff_dyad = ddply(data, c(
+  "session", 
+  "intervention_type"), 
+  function(x){
+    stim_type1 = x$stim_type[with(x, block==1)][1] # stim type in block 1
+    mean_correct1 = mean(x$correct[with(x, block==1)])
+    mean_correct2 = mean(x$correct[with(x, block==2)])
+    
+    data.frame(stim_type1=stim_type1,
+               diff_correct = mean_correct2-mean_correct1)
+  })
+
+# plot 
+acc_diff_plot_data = ddply(acc_diff_dyad, c(
+  "intervention_type"),
+  summarize, 
+  
+  mean_diff_correct=mean(diff_correct),
+  sd_diff_correct = sd(diff_correct),
+  se_diff_correct = se(diff_correct)
+)
+colnames(acc_diff_dyad)[4] = "mean_diff_correct" # give y variable same name in both dyad and bar plot data for plotting
+
+
+# bar plot pre-post difference accuracy for each condition
+acc_conditions__diff_plot = ggplot(data=acc_diff_plot_data, aes(x=intervention_type, y=mean_diff_correct, fill=intervention_type)) +
+  geom_bar(stat="identity", position = "dodge", alpha=0.4) +
+  # add point for each dyad's mean accuracy:
+  geom_point(data=acc_diff_dyad, size=2, aes(colour=intervention_type), position=position_jitter(width =.15)) +
+  geom_errorbar(aes(ymin=acc_diff_plot_data$mean_diff_correct - acc_diff_plot_data$se_diff_correct,
+                      ymax=acc_diff_plot_data$mean_diff_correct + acc_diff_plot_data$se_diff_correct),
+                  width=.2, position=position_dodge(.9),
+                  color="black") +
+  # text showing mean accuracy:
+  geom_text(aes(label=format(round(acc_diff_plot_data$mean_diff_correct, 4))), color='black', vjust=3, size=6, position=position_dodge(width = 0.5)) +
+  xlab('intervention type') +
+  ylab('change proportion correct (post-pre)') +
+  labs(colour='stimulus type') +
+  theme_bw(base_size=19) +
+  ggtitle(paste0('Post-intervention improvement in performance')) +
+  theme(plot.title = element_text(hjust = 0.5), legend.position = "none")
+acc_conditions__diff_plot
+
+
+# save plot to disk
+plot.filename = 'accuracy_diff_interventions.png'
+dir.create(file.path(outDir, "plots"), showWarnings = FALSE)
+setwd(file.path(outDir, "plots")) # output to "plots" folder within output directory
+ggsave(filename=plot.filename, plot=acc_conditions__diff_plot, width=9, height=6)
+
+```
+
+## Coordination Index
+```{r, echo=FALSE}
+
+#=============================
+# Generate samples (analysis below)
+#=============================
+
+# Permutation test for coordination index
+nSamples = 1000 # number of samples to generate
+respCols = c("image_num_p1_resp_1", "image_num_p2_resp_1") # column names with responses
+
+# initialize function for generating random samples on each image set
+sample_coord_indx = function(stimData, nSamples, respCols) {
+  nImageSets = length(unique(stimData$image_set)) # generate sample for every image set
+  
+  sample_distr_df = data.frame(matrix(NA, nrow = nSamples*nImageSets, ncol = 6))
+  colnames(sample_distr_df)[1] = 'sample'
+  colnames(sample_distr_df)[2] = 'image_set'
+  colnames(sample_distr_df)[3] = 'p1'
+  colnames(sample_distr_df)[4] = 'p2'
+  colnames(sample_distr_df)[5] = 'resp_p1'
+  colnames(sample_distr_df)[6] = 'resp_p2'
+  
+  out_df_row = 1
+  
+  for (currSample in 1:nSamples)
+  {
+    for (currImageSet in sort(unique(stimData$image_set)))
+    {
+      
+      currImageSetData = stimData[stimData$image_set==currImageSet,]
+      randSessions = sample(currImageSetData$session, 2, replace=FALSE) # sample 2 random sessions
+      randSubjects = sample(1:2, 2, replace=TRUE) # sample 2 random subject numbers
+      
+      # get responses from specified random sessions
+      sessCols = currImageSetData[currImageSetData$session %in% randSessions, 
+                                  c("session", "image_num_p1_resp_1", "image_num_p2_resp_1")]
+      
+      # get responses from specified subjects in sessions
+      p1_resp = sessCols[sessCols$session==randSessions[1], respCols[randSubjects[1]]]
+      p2_resp = sessCols[sessCols$session==randSessions[2], respCols[randSubjects[2]]]
+      
+      sample_distr_df$sample[out_df_row] = currSample
+      sample_distr_df$image_set[out_df_row] = currImageSet
+      sample_distr_df$p1[out_df_row] = paste(as.character(randSessions[1]), 
+                                             as.character(randSubjects[1]), sep='_')
+      sample_distr_df$p2[out_df_row] = paste(as.character(randSessions[2]), 
+                                             as.character(randSubjects[2]), sep='_')
+      sample_distr_df$resp_p1[out_df_row] = p1_resp
+      sample_distr_df$resp_p2[out_df_row] = p2_resp
+      
+      out_df_row = out_df_row + 1
+      
+      sample_distr_df
+    }
+  }
+  
+  return(sample_distr_df)
+}
+
+
+# generate and save sample data for color stimuli
+colorData = subset(data, stim_type=='color')
+coord_idx_samples_color  = sample_coord_indx(colorData, nSamples, respCols)
+save(coord_idx_samples_color, file=paste0(outDir, "/coord_idx_samples_color.rda"), compress= "xz")
+
+# generate and save sample data for shape stimuli
+shapeData = subset(data, stim_type=='shape')
+coord_idx_samples_shape  = sample_coord_indx(shapeData, nSamples, respCols)
+save(coord_idx_samples_shape, file=paste0(outDir, "/coord_idx_samples_shape.rda"), compress= "xz")
+
+#=============================
+# Analyze generated samples
+#=============================
+
+# LOAD sample distributions
+load(paste0(outDir, "/coord_idx_samples_shape.rda"))
+load(paste0(outDir, "/coord_idx_samples_color.rda"))
+
+# code correct and incorrect
+coord_idx_samples_shape$correct[coord_idx_samples_shape$resp_p1==coord_idx_samples_shape$resp_p2] = 1
+coord_idx_samples_shape$correct[coord_idx_samples_shape$resp_p1!=coord_idx_samples_shape$resp_p2] = 0
+
+coord_idx_samples_color$correct[coord_idx_samples_color$resp_p1==coord_idx_samples_color $resp_p2] = 1
+coord_idx_samples_color$correct[coord_idx_samples_color$resp_p1!=coord_idx_samples_color $resp_p2] = 0
+
+# calculate mean accuracy for each random sample
+mean_acc_samples_shape = ddply(coord_idx_samples_shape, 
+                              "sample",
+                               summarize, mean_acc=mean(correct))
+
+mean_acc_samples_color = ddply(coord_idx_samples_color, 
+                              "sample",
+                               summarize, mean_acc=mean(correct))
+
+# mean_acc_samples_shape = group_by(coord_idx_samples_shape, sample) %>% summarize(mean_acc = mean(correct))
+# 
+# mean_acc_samples_color = group_by(coord_idx_sample_color , sample) %>% summarize(mean_acc = mean(correct))
+
+# final coordination index for each stim type
+coord_idx_shape = setorder(mean_acc_samples_shape, mean_acc)
+coord_idx_color = setorder(mean_acc_samples_color, mean_acc)
+
+# compare matching frequency with coordination indices
+matching_freq = group_by(data, stim_type) %>% dplyr::summarize(mean_acc = mean(correct))
+color_matching_freq = matching_freq$mean_acc[matching_freq$stim_type=='color']
+shape_matching_freq = matching_freq$mean_acc[matching_freq$stim_type=='shape']
+
+color_matching_freq
+shape_matching_freq
+
+
+p_color_match_freq = 1 - max(which(color_matching_freq >= coord_idx_color$mean_acc)) / nSamples
+p_color_match_freq
+
+p_shape_match_freq = 1 - max(which(shape_matching_freq >= coord_idx_shape$mean_acc)) / nSamples
+p_shape_match_freq
+
+# if p = 0, report p < 1/nSamples
+
+# get minimum value in .95 quantile of random samples
+top_quantile_color = coord_idx_color$mean_acc[length(coord_idx_color$mean_acc)-(0.05*length(coord_idx_color$mean_acc))]
+top_quantile_color
+
+top_quantile_shape = coord_idx_shape$mean_acc[length(coord_idx_shape$mean_acc)-(0.05*length(coord_idx_shape$mean_acc))]
+top_quantile_shape
+
+# plot histogram of coordination indices for color and shape
+# color:
+color_empirical_mean = mean(data$correct[data$stim_type=='color'])
+
+plot_coord_idx_color = ggplot(coord_idx_color, aes(x=mean_acc)) + geom_histogram() +
+  #geom_histogram(color="black", fill="white") +
+  geom_histogram(aes(fill = mean_acc < top_quantile_color)) +
+  scale_fill_manual(values = c("red", "black")) +
+  # geom_vline(aes(xintercept=color_empirical_mean),
+  #           color="white", linetype="dashed", size=1) +
+  scale_x_continuous(breaks = round(seq(min(coord_idx_color$mean_acc),
+                                        max(coord_idx_color$mean_acc), 
+                                        by = 0.05),2)) +
+  ylim(c(0,100)) +
+  labs(x='mean correct', y='sample count') +
+  ggtitle('color') +
+  theme(legend.position = "none",
+        axis.text=element_text(size=18), 
+        axis.title=element_text(size=18), 
+        title=element_text(size=23), 
+        axis.title.y=element_text(vjust=0), 
+        axis.title.x=element_text(vjust=0), 
+        plot.title=element_text(vjust=1, hjust=0.5),
+        plot.margin=unit(c(4,0,3,7), 'mm')
+  )
+plot_coord_idx_color
+ggsave(paste(outDir, "/plots/coord_idx_color.png", sep='/'), plot=plot_coord_idx_color)
+
+# shape:
+shape_empirical_mean = mean(data$correct[data$stim_type=='shape'])
+
+plot_coord_idx_shape = ggplot(coord_idx_shape, aes(x=mean_acc)) + geom_histogram() +
+  #geom_histogram(color="black", fill="white") +
+  geom_histogram(aes(fill = mean_acc < top_quantile_shape), ylim=c(0,100)) +
+  scale_fill_manual(values = c("red", "black")) +
+  # geom_vline(aes(xintercept=shape_empirical_mean),
+  #           color="white", linetype="dashed", size=1) +
+  scale_x_continuous(breaks = round(seq(min(coord_idx_shape$mean_acc),
+                                        max(coord_idx_shape$mean_acc), 
+                                        by = 0.05),2)) +
+  ylim(c(0,100)) +
+  labs(x='mean correct', y='sample count') +
+  ggtitle('shape') +
+  theme(legend.position = "none",
+        axis.text=element_text(size=18), 
+        axis.title=element_text(size=18), 
+        title=element_text(size=23), 
+        axis.title.y=element_text(vjust=0), 
+        axis.title.x=element_text(vjust=0), 
+        plot.title=element_text(vjust=1, hjust=0.5),
+        plot.margin=unit(c(4,0,3,7), 'mm'))
+        #legend.text=element_text(size=18), 
+        #legend.title=element_text(size=22))
+plot_coord_idx_shape
+ggsave(paste(outDir, "/plots/coord_idx_shape.png", sep='/'), plot=plot_coord_idx_shape)
+
+
+```
+
+## demographics -> mean performance
+```{r}
+# load demographics and behavioral data
+load(paste0(dataDir, "/demographics.rda"))
+
+# get mean age, education, and English per session
+sess_demog = ddply(demog, c("Session", "time"), function(x){
+  if (any(is.na(x$Sex)))
+  {
+    sex=NA
+  } else {
+    sex=x$Sex[1]
+  }
+  
+  
+  data.frame(
+    mean_age = mean(x$Age)
+    ,mean_education = mean(x$Education)
+    ,mean_english = mean(x$English)
+    ,sex
+  )
+})
+
+# get mean accuracy per session
+sess_acc = ddply(data, "session", summarize,
+                 mean_acc = mean(correct))
+
+# merge accuracy and demographics data
+colnames(sess_demog)[which(colnames(sess_demog)=="Session")] = "session"
+sess_acc_demog = merge(sess_acc, sess_demog, by="session")
+
+# test for effects of time of experiment, age, education, english level, sex
+model_null = lm(mean_acc ~ 1, data=sess_acc_demog)
+
+model = lm(mean_acc ~ time, data=sess_acc_demog)
+summary(model)
+
+model = lm(mean_acc ~ mean_age, data=sess_acc_demog)
+summary(model)
+
+model = lm(mean_acc ~ mean_education, data=sess_acc_demog)
+summary(model)
+
+model = lm(mean_acc ~ mean_english, data=sess_acc_demog)
+summary(model)
+
+model = lm(mean_acc ~ sex, data=sess_acc_demog)
+summary(model)
+
+
+```
+
+## questionnaires -> mean performance
+```{r, echo=FALSE}
+# load questionnaire scores 
+load(paste0(dataDir, "/qScores.rda"))
+
+# calculate mean score for each session (collapsing subjects)
+qScores_sess = ddply(qScores, "session", summarize, 
+                     ffmq_total=mean(ffmq_total),
+                     iri_total=mean(iri_total),
+                     ffmq_observe=mean(ffmq_observe),
+                     ffmq_act=mean(ffmq_act),
+                     ffmq_nonjudge=mean(ffmq_nonjudge),
+                     ffmq_describe=mean(ffmq_describe),
+                     ffmq_nonreact=mean(ffmq_nonreact),
+                     iri_perspective=mean(iri_perspective),
+                     iri_fantasy=mean(iri_fantasy),
+                     iri_empathConcern=mean(iri_empathConcern),
+                     iri_persDistress=mean(iri_persDistress)
+                     )
+
+
+# get mean accuracy for each session
+acc_sess = ddply(data, c(
+  "session", 
+  "intervention_type"), 
+  summarize, mean_correct=mean(correct))
+
+acc_qScores_sess = merge(acc_sess, qScores_sess, by="session")
+
+# specify dependent and independent variables for correlations
+dv_data = acc_qScores_sess$mean_correct
+iv_data = acc_qScores_sess[,4:14]
+
+ivNames = colnames(iv_data)
+
+estimates=c()
+pvalues=c()
+BFs=c()
+# BFs_r=c()
+for (currIv in ivNames)
+{
+  # run correlation and extract results
+  corrTest = cor.test(dv_data, iv_data[,currIv], method="pearson")
+  estimates[currIv] = corrTest$estimate
+  pvalues[currIv] = corrTest$p.value
+  
+  # run Bayes correlation and get results
+  BFcorr = correlationBF(dv_data, iv_data[,currIv])
+  BFs[currIv] = extractBF(BFcorr, logbf = FALSE, onlybf = TRUE)
+  # BFs_r[currIv] = substr(row.names(extractBF(BFcorr, logbf = FALSE, onlybf = FALSE)),start=9,stop=13)
+}
+qScores_acc_results_mean = data.frame(iv=ivNames,
+                                 estimate=estimates,
+                                 pvalue=pvalues,
+                                 BF=BFs
+                                 # BF_r = BFs_r
+)
+rownames(qScores_acc_results_mean)=NULL
+qScores_acc_results_mean
+
+# for publication write to excel table
+write_xlsx(qScores_acc_results_mean, paste0(outDir, "/qScores_accMean.xlsx"))
+
+
+# now do same for pre-post performance difference instead of mean performance
+
+# get post-pre change in performance for each session regardless of condition
+acc_sess_diff = ddply(data, c(
+  "session", 
+  "intervention_type"), 
+  function(x){
+    stim_type1 = x$stim_type[with(x, block==1)][1] # stim type in block 1
+    mean_correct1 = mean(x$correct[with(x, block==1)])
+    mean_correct2 = mean(x$correct[with(x, block==2)])
+    
+    data.frame(stim_type1=stim_type1,
+               diff_correct = mean_correct2-mean_correct1)
+  })
+
+acc_qScores_sess_diff = merge(acc_sess_diff, qScores_sess, by="session")
+
+# specify dependent and independent variables for correlations
+dv_data = acc_qScores_sess_diff$diff_correct
+iv_data = acc_qScores_sess_diff[,5:15]
+
+ivNames = colnames(iv_data)
+
+estimates=c()
+pvalues=c()
+BFs=c()
+# BFs_r=c()
+for (currIv in ivNames)
+{
+  # run correlation and extract results
+  corrTest = cor.test(dv_data, iv_data[,currIv], method="pearson")
+  estimates[currIv] = corrTest$estimate
+  pvalues[currIv] = corrTest$p.value
+  
+  # run Bayes correlation and get results
+  BFcorr = correlationBF(dv_data, iv_data[,currIv])
+  BFs[currIv] = extractBF(BFcorr, logbf = FALSE, onlybf = TRUE)
+  # BFs_r[currIv] = substr(row.names(extractBF(BFcorr, logbf = FALSE, onlybf = FALSE)),start=9,stop=13)
+}
+qScores_acc_results_diff = data.frame(iv=ivNames,
+                                 estimate=estimates,
+                                 pvalue=pvalues,
+                                 BF=BFs
+                                 # BF_r = BFs_r
+)
+rownames(qScores_acc_results_diff)=NULL
+qScores_acc_results_diff
+
+# for publication write to excel table
+write_xlsx(qScores_acc_results_diff, paste0(outDir, "/qScores_accDiff.xlsx"))
+
+```
+
+## meditation experience -> mean performance
+```{r, echo=FALSE}
+
+load(paste0(dataDir, "/sess_medn_exp.rda")) # load meditation experience data
+
+# get accuracy for each session regardless of condition
+sess_acc = ddply(data, "session", 
+  summarize, mean_correct=mean(correct))
+
+sess_acc_medn = merge(sess_medn_exp, sess_acc, by="session")
+
+# tests on ever any meditate
+meditate_ever_any0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_any==0)]
+meditate_ever_any1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_any==1)]
+
+
+shapiro.test(c(meditate_ever_any0,meditate_ever_any1))
+var.test(meditate_ever_any0,meditate_ever_any1)
+
+# t.test(meditate_ever_any0,meditate_ever_any1, var.equal=TRUE)
+wilcox.test(meditate_ever_any0, meditate_ever_any1, paired=FALSE)
+ttestBF(formula = mean_correct ~ Meditation_ever_any, data = sess_acc_medn)
+
+# tests on ever both meditate vs. not both
+meditate_ever_both0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_both==0)]
+meditate_ever_both1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_both==1)]
+
+shapiro.test(c(meditate_ever_both0,meditate_ever_both1))
+var.test(mean_correct ~ Meditation_ever_both, data=sess_acc_medn)
+
+t.test(meditate_ever_both0, meditate_ever_both1, var.equal=TRUE)
+wilcox.test(meditate_ever_both0, meditate_ever_both1, paired=FALSE)
+ttestBF(formula = mean_correct ~ Meditation_ever_both, data = sess_acc_medn)
+
+# tests on both vs none ever meditate
+meditation_ever_bothornone1=sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_both==1)]
+meditation_ever_bothornone0=sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_any==0)]
+
+sess_acc_medn$meditation_ever_bothornone[with(sess_acc_medn, Meditation_ever_both==1)] = 1
+sess_acc_medn$meditation_ever_bothornone[with(sess_acc_medn, Meditation_ever_any==0)] = 0
+sess_acc_medn$meditation_ever_bothornone = as.factor(sess_acc_medn$meditation_ever_bothornone)
+
+var.test(meditation_ever_bothornone1,meditation_ever_bothornone0)
+shapiro.test(c(meditation_ever_bothornone1,meditation_ever_bothornone0))
+
+#wilcox.test(meditation_ever_bothornone1, meditation_ever_bothornone0, paired=FALSE)
+t.test(meditation_ever_bothornone1, meditation_ever_bothornone0, var.equal=FALSE)
+ttestBF(formula = mean_correct ~ meditation_ever_bothornone, data = filter(sess_acc_medn, !is.na(meditation_ever_bothornone)))
+
+
+# tests on any ever regular meditate
+meditate_ever_regular_any0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_any==0)]
+meditate_ever_regular_any1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_any==1)]
+
+var.test(meditate_ever_regular_any0, meditate_ever_regular_any1)
+shapiro.test(c(meditate_ever_regular_any0,meditate_ever_regular_any1))
+
+# t.test(meditate_ever_regular_any0, meditate_ever_regular_any1, var.equal=FALSE)
+# wilcox.test(meditate_ever_regular_any0, meditate_ever_regular_any1, paired=FALSE)
+wilcox_test(mean_correct ~ Meditation_ever_regular_any, data=sess_acc_medn) # wilcox.test() can't handle ties
+
+ttestBF(formula = mean_correct ~ Meditation_ever_regular_any, data = sess_acc_medn)
+
+# tests on both ever regular meditate (one-sided) vs. not both
+meditate_ever_regular_both0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_both==0)]
+meditate_ever_regular_both1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_both==1)]
+
+t.test(meditate_ever_regular_both0, mu=meditate_ever_regular_both1, alternative="greater")
+
+# tests on both ever regular meditate (one-sided) vs. neither
+meditate_ever_regular_bothornone0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_any==0)]
+meditate_ever_regular_bothornone1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_ever_regular_both==1)]
+
+t.test(meditate_ever_regular_bothornone0, mu=meditate_ever_regular_bothornone1, alternative="greater")
+
+# tests on any current regular meditate vs. neither
+meditate_current_any0 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_current_any==0)]
+meditate_current_any1 = sess_acc_medn$mean_correct[with(sess_acc_medn, Meditation_current_any==1)]
+
+var.test(meditate_current_any0,meditate_current_any1)
+shapiro.test(c(meditate_current_any0,meditate_current_any1))
+
+wilcox.test(meditate_current_any0, meditate_current_any1, paired=FALSE)
+#t.test(meditate_current_any0, meditate_current_any1, var.equal=FALSE)
+ttestBF(formula = mean_correct ~ Meditation_current_any, data = sess_acc_medn)
+
+
+```
+
+## demographics & stim type -> change in performance (pre-post)
+```{r}
+# load demographics and behavioral data
+load(paste0(dataDir, "/demographics.rda"))
+
+# get mean age, education, and English per session
+sess_demog = ddply(demog, c("Session", "time"), function(x){
+  if (any(is.na(x$Sex)))
+  {
+    sex=NA
+  } else {
+    sex=x$Sex[1]
+  }
+  
+  
+  data.frame(
+    mean_age = mean(x$Age)
+    ,mean_education = mean(x$Education)
+    ,mean_english = mean(x$English)
+    ,sex
+  )
+})
+
+# get post-pre change in performance for each session regardless of condition
+acc_diff_dyad = ddply(data, c(
+  "session", 
+  "intervention_type"), 

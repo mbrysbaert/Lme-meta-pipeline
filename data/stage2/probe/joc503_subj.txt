@@ -1,0 +1,448 @@
+Zip with 46 members
+
+==== meditation paper/data_raw/behavioral/subject-13.csv
+Encoding: UTF-8 
+First lines (raw):
+"background","block_num","canvas_backend","clock_backend","color_backend","compensation","coordinates","correct","count_block_loop","count_block_sequence","count_break","count_experiment","count_experiment_begins","count_feedback","count_feedback_1","count_fixation_dot_prestim","count_instructions_f
+"white","1","legacy","legacy","legacy","0","uniform","0","0","0","0","0","0","0","2","3","0","0","0","0","0","0","0","0","0","0","0","2","0","0","0","0","0","0","3","1","NA","3","1","02/22/23 13:22:40","The main experiment item","yes","yes","","tacit_coordination_varela_color-shape.osexp","C:/Users/
+"white","1","legacy","legacy","legacy","0","uniform","1","0","0","0","0","0","1","2","4","0","0","0","0","0","0","1","0","1","0","0","2","0","0","0","0","0","0","4","2","NA","4","2","02/22/23 13:22:40","The main experiment item","yes","yes","","tacit_coordination_varela_color-shape.osexp","C:/Users/
+"white","1","legacy","legacy","legacy","0","uniform","1","0","0","0","0","0","2","2","5","0","0","0","0","0","0","2","0","2","0","0","2","0","0","0","0","0","0","5","3","NA","5","3","02/22/23 13:22:40","The main experiment item","yes","yes","","tacit_coordination_varela_color-shape.osexp","C:/Users/
+"white","1","legacy","legacy","legacy","0","uniform","0","0","0","0","0","0","3","2","6","0","0","0","0","0","0","3","0","3","0","0","2","0","0","0","0","0","0","6","4","NA","6","4","02/22/23 13:22:40","The main experiment item","yes","yes","","tacit_coordination_varela_color-shape.osexp","C:/Users/
+"white","1","legacy","legacy","legacy","0","uniform","0","0","0","0","0","0","4","2","7","0","0","0","0","0","0","4","0","4","0","0","2","0","0","0","0","0","0","7","5","NA","7","5","02/22/23 13:22:40","The main experiment item","yes","yes","","tacit_coordination_varela_color-shape.osexp","C:/Users/
+
+Header on line 1 ; separator comma 
+180 rows x 146 columns
+  background                     character       1 distinct: white
+  block_num                      integer         2 distinct: 1, 2
+  canvas_backend                 character       1 distinct: legacy
+  clock_backend                  character       1 distinct: legacy
+  color_backend                  character       1 distinct: legacy
+  compensation                   integer         1 distinct: 0
+  coordinates                    character       1 distinct: uniform
+  correct                        integer         2 distinct: 0, 1
+  count_block_loop               integer         1 distinct: 0
+  count_block_sequence           integer         2 distinct: 0, 1
+  count_break                    integer         2 distinct: 0, 1
+  count_experiment               integer         1 distinct: 0
+  count_experiment_begins        integer         2 distinct: 0, 1
+  count_feedback                 integer       180 distinct: 0, 1, 2, 3, 4, 5
+  count_feedback_1               integer         2 distinct: 2, 5
+  count_fixation_dot_prestim     integer       180 distinct: 3, 4, 5, 6, 7, 8
+  count_instructions_final       integer         2 distinct: 0, 1
+  count_instructions_general     integer         1 distinct: 0
+  count_instructions_image       integer         2 distinct: 0, 1
+  count_instructions_intervention integer         2 distinct: 0, 1
+  count_instructions_probe       integer         2 distinct: 0, 1
+  count_intervention             integer         2 distinct: 0, 1
+  count_logger                   integer       180 distinct: 0, 1, 2, 3, 4, 5
+  count_main_trial_loop          integer         2 distinct: 0, 1
+  count_main_trial_sequence      integer       180 distinct: 0, 1, 2, 3, 4, 5
+  count_outro                    integer         1 distinct: 0
+  count_prac_image_loop          integer         2 distinct: 0, 1
+  count_prac_image_trial_sequence integer         2 distinct: 2, 5
+  count_prac_loop                integer         2 distinct: 0, 1
+  count_prac_sequence            integer         2 distinct: 0, 1
+  count_preparation_block        integer         2 distinct: 0, 1
+  count_preparation_experiment   integer         1 distinct: 0
+  count_preparation_main_experiment integer         2 distinct: 0, 1
+  count_preparation_prac_image   integer         2 distinct: 0, 1
+  count_response_img             integer       180 distinct: 3, 4, 5, 6, 7, 8
+  count_response_probe           integer       180 distinct: 1, 2, 3, 4, 5, 6
+  count_response_probe_prac      logical         0 distinct: 
+  count_stimuli                  integer       180 distinct: 3, 4, 5, 6, 7, 8
+  count_thought_probe            integer       180 distinct: 1, 2, 3, 4, 5, 6
+  datetime                       character       1 distinct: 02/22/23 13:22:40
+  description                    character       1 distinct: The main experiment item
+  disable_garbage_collection     character       1 distinct: yes
+  doPractice                     character       1 distinct: yes
+  empty_column                   logical         0 distinct: 
+  experiment_file                character       1 distinct: tacit_coordination_varela_color-shape.osexp
+  experiment_path                character       1 distinct: C:/Users/F120734/Desktop/Varela experiment
+  font_bold                      character       1 distinct: no
+  font_family                    character       1 distinct: mono
+  font_italic                    character       1 distinct: no
+  font_size                      integer         1 distinct: 18
+  font_underline                 character       1 distinct: no
+  foreground                     character       1 distinct: black
+  form_clicks                    character       1 distinct: no
+  fullscreen                     character       1 distinct: no
+  height                         integer         1 distinct: 2160
+  image_num_p1_resp_1            integer         4 distinct: 0, 1, 2, 3
+  image_num_p2_resp_1            integer         4 distinct: 2, 0, 3, 1
+  image_set                      integer        90 distinct: 87, 34, 43, 78, 24, 61
+  intervention_type              character       1 distinct: loving-kindness
+  jitter_long                    integer         1 distinct: 3495
+  jitter_short                   integer         1 distinct: 995
+  jitter_step                    integer         1 distinct: 500
+  jittered_prestim               integer         5 distinct: 1495, 1995, 2495, 995, 2995
+  keyboard_backend               character       1 distinct: legacy
+  live_row                       integer        90 distinct: 0, 1, 2, 3, 4, 5
+  live_row_block_loop            integer         2 distinct: 0, 1
+  live_row_main_trial_loop       integer        90 distinct: 0, 1, 2, 3, 4, 5
+  live_row_prac_image_loop       integer         1 distinct: 2
+  live_row_prac_loop             integer         1 distinct: 0
+  logfile                        character       1 distinct: C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv
+  mouse_backend                  character       1 distinct: legacy
+  opensesame_codename            character       1 distinct: Kafkaesque Koffka
+  opensesame_version             character       1 distinct: 3.2.5
+  p1_image_order                 character      24 distinct: [2, 3, 1, 0], [1, 3, 0, 2], [3, 0, 2, 1], [1, 2, 3, 0], [0, 3, 1, 2], [0, 3, 2, 
+  p1_resp1_rt                    integer       179 distinct: 7647, 4874, 6380, 4259, 4036, 6149
+  p1_resp_1                      integer         4 distinct: 4, 3, 2, 1
+  p1_resp_1_time_abs             integer       180 distinct: 373965, 384149, 402637, 413261, 430054, 476773
+  p1_thought_probe_resp          character       5 distinct: None, 1, 2, 5, 3
+  p1_thought_probe_resp_time_abs character      31 distinct: None, 441669, 582101, 649197, 716741, 816956
+  p1_thought_probe_rt            character      31 distinct: None, 8030, 4564, 13962, 13607, 9439
+  p2_image_order                 character      24 distinct: [1, 2, 0, 3], [2, 3, 1, 0], [0, 2, 1, 3], [2, 0, 3, 1], [3, 2, 0, 1], [0, 2, 3, 
+  p2_resp1_rt                    integer       178 distinct: 6567, 11130, 7452, 12219, 4587, 7381
+  p2_resp_1                      character       4 distinct: x, v, z, c
+  p2_resp_1_time_abs             integer       180 distinct: 372885, 390405, 403709, 421221, 430605, 478005
+  p2_thought_probe_resp          character       6 distinct: None, z, x, c, n, v
+  p2_thought_probe_resp_time_abs character      31 distinct: None, 469309, 594045, 641028, 709317, 810037
+  p2_thought_probe_rt            character      31 distinct: None, 35670, 16508, 5793, 6183, 2520
+  pos_p1_resp_1                  integer         4 distinct: 3, 2, 1, 0
+  pos_p2_resp_1                  integer         4 distinct: 1, 3, 0, 2
+  pygame_hwsurface               character       1 distinct: yes
+  pygame_window_frame            character       1 distinct: no
+  pygame_window_pos              character       1 distinct: 0,0
+  repeat_cycle                   integer         1 distinct: 0
+  response                       logical         0 distinct: 
+  response_outro                 logical         0 distinct: 
+  response_time                  logical         0 distinct: 
+  response_time_outro            logical         0 distinct: 
+  round_decimals                 integer         1 distinct: 2
+  sampler_backend                character       1 distinct: legacy
+  secret_key                     integer         1 distinct: 9
+  secret_resp                    character       1 distinct: [9, 9]
+  showProbe                      integer         2 distinct: 0, 1
+  sound_buf_size                 integer         1 distinct: 1024
+  sound_channels                 integer         1 distinct: 2
+  sound_freq                     integer         1 distinct: 44100
+  sound_sample_size              integer         1 distinct: -16
+  start                          character       1 distinct: experiment
+  stim_type                      character       2 distinct: color, shape
+  subject_nr                     integer         1 distinct: 13
+  subject_parity                 character       1 distinct: odd
+  t0_stimuli_1                   integer       180 distinct: 366318, 379275, 396257, 409002, 426018, 470624
+  t0_thought_probe               integer        32 distinct: 146193, 433639, 577537, 635235, 703134, 807517
+  time_block_loop                integer         1 distinct: 7097
+  time_block_sequence            integer         2 distinct: 7258, 2312828
+  time_break                     integer         1 distinct: 1530032
+  time_experiment                integer         1 distinct: 990
+  time_experiment_begins         integer         2 distinct: 361565, 2509837
+  time_feedback                  integer       180 distinct: 373975, 390414, 403718, 421229, 430614, 478016
+  time_feedback_1                integer         2 distinct: 143154, 2445228
+  time_fixation_dot_prestim      integer       180 distinct: 364813, 377268, 393752, 407001, 424512, 469623
+  time_instructions_final        integer         2 distinct: 276694, 2470774
+  time_instructions_general      integer         1 distinct: 991
+  time_instructions_image        integer         2 distinct: 7590, 2313153
+  time_instructions_intervention integer         1 distinct: 1659948
+  time_instructions_probe        integer         2 distinct: 61320, 2377634
+  time_intervention              integer         1 distinct: 1675965
+  time_logger                    integer       180 distinct: 376993, 393427, 406736, 424245, 469321, 481039
+  time_main_trial_loop           integer         2 distinct: 364565, 2512837
+  time_main_trial_sequence       integer       180 distinct: 364813, 377268, 393751, 407001, 424512, 469623
+  time_outro                     logical         0 distinct: 
+  time_prac_image_loop           integer         2 distinct: 95822, 2405027
+  time_prac_image_trial_sequence integer         2 distinct: 131075, 2436796
+  time_prac_loop                 integer         2 distinct: 7259, 2312828
+  time_prac_sequence             integer         2 distinct: 7590, 2313153
+  time_preparation_block         integer         2 distinct: 7259, 2312828
+  time_preparation_experiment    integer         1 distinct: 991
+  time_preparation_main_experiment integer         2 distinct: 364565, 2512837
+  time_preparation_prac_image    integer         2 distinct: 95822, 2405027
+  time_response_img              integer       180 distinct: 366325, 379282, 396264, 409005, 426025, 470627
+  time_response_probe            integer        32 distinct: 146193, 433639, 577537, 635235, 703134, 807517
+  time_response_probe_prac       logical         0 distinct: 
+  time_stimuli                   integer       180 distinct: 366311, 379267, 396250, 408999, 426011, 470621
+  time_thought_probe             integer        32 distinct: 146187, 433632, 577534, 635228, 703127, 807510
+  title                          character       1 distinct: tacit coordination
+  uniform_coordinates            character       1 distinct: yes
+  width                          integer         1 distinct: 1920
+First rows:
+  background block_num canvas_backend clock_backend color_backend compensation
+1      white         1         legacy        legacy        legacy            0
+2      white         1         legacy        legacy        legacy            0
+3      white         1         legacy        legacy        legacy            0
+4      white         1         legacy        legacy        legacy            0
+5      white         1         legacy        legacy        legacy            0
+6      white         1         legacy        legacy        legacy            0
+  coordinates correct count_block_loop count_block_sequence count_break
+1     uniform       0                0                    0           0
+2     uniform       1                0                    0           0
+3     uniform       1                0                    0           0
+4     uniform       0                0                    0           0
+5     uniform       0                0                    0           0
+6     uniform       0                0                    0           0
+  count_experiment count_experiment_begins count_feedback count_feedback_1
+1                0                       0              0                2
+2                0                       0              1                2
+3                0                       0              2                2
+4                0                       0              3                2
+5                0                       0              4                2
+6                0                       0              5                2
+  count_fixation_dot_prestim count_instructions_final
+1                          3                        0
+2                          4                        0
+3                          5                        0
+4                          6                        0
+5                          7                        0
+6                          8                        0
+  count_instructions_general count_instructions_image
+1                          0                        0
+2                          0                        0
+3                          0                        0
+4                          0                        0
+5                          0                        0
+6                          0                        0
+  count_instructions_intervention count_instructions_probe count_intervention
+1                               0                        0                  0
+2                               0                        0                  0
+3                               0                        0                  0
+4                               0                        0                  0
+5                               0                        0                  0
+6                               0                        0                  0
+  count_logger count_main_trial_loop count_main_trial_sequence count_outro
+1            0                     0                         0           0
+2            1                     0                         1           0
+3            2                     0                         2           0
+4            3                     0                         3           0
+5            4                     0                         4           0
+6            5                     0                         5           0
+  count_prac_image_loop count_prac_image_trial_sequence count_prac_loop
+1                     0                               2               0
+2                     0                               2               0
+3                     0                               2               0
+4                     0                               2               0
+5                     0                               2               0
+6                     0                               2               0
+  count_prac_sequence count_preparation_block count_preparation_experiment
+1                   0                       0                            0
+2                   0                       0                            0
+3                   0                       0                            0
+4                   0                       0                            0
+5                   0                       0                            0
+6                   0                       0                            0
+  count_preparation_main_experiment count_preparation_prac_image
+1                                 0                            0
+2                                 0                            0
+3                                 0                            0
+4                                 0                            0
+5                                 0                            0
+6                                 0                            0
+  count_response_img count_response_probe count_response_probe_prac
+1                  3                    1                        NA
+2                  4                    2                        NA
+3                  5                    3                        NA
+4                  6                    4                        NA
+5                  7                    5                        NA
+6                  8                    6                        NA
+  count_stimuli count_thought_probe          datetime              description
+1             3                   1 02/22/23 13:22:40 The main experiment item
+2             4                   2 02/22/23 13:22:40 The main experiment item
+3             5                   3 02/22/23 13:22:40 The main experiment item
+4             6                   4 02/22/23 13:22:40 The main experiment item
+5             7                   5 02/22/23 13:22:40 The main experiment item
+6             8                   6 02/22/23 13:22:40 The main experiment item
+  disable_garbage_collection doPractice empty_column
+1                        yes        yes           NA
+2                        yes        yes           NA
+3                        yes        yes           NA
+4                        yes        yes           NA
+5                        yes        yes           NA
+6                        yes        yes           NA
+                              experiment_file
+1 tacit_coordination_varela_color-shape.osexp
+2 tacit_coordination_varela_color-shape.osexp
+3 tacit_coordination_varela_color-shape.osexp
+4 tacit_coordination_varela_color-shape.osexp
+5 tacit_coordination_varela_color-shape.osexp
+6 tacit_coordination_varela_color-shape.osexp
+                             experiment_path font_bold font_family font_italic
+1 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+2 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+3 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+4 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+5 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+6 C:/Users/F120734/Desktop/Varela experiment        no        mono          no
+  font_size font_underline foreground form_clicks fullscreen height
+1        18             no      black          no         no   2160
+2        18             no      black          no         no   2160
+3        18             no      black          no         no   2160
+4        18             no      black          no         no   2160
+5        18             no      black          no         no   2160
+6        18             no      black          no         no   2160
+  image_num_p1_resp_1 image_num_p2_resp_1 image_set intervention_type
+1                   0                   2        87   loving-kindness
+2                   0                   0        34   loving-kindness
+3                   0                   0        43   loving-kindness
+4                   1                   0        78   loving-kindness
+5                   0                   3        24   loving-kindness
+6                   2                   0        61   loving-kindness
+  jitter_long jitter_short jitter_step jittered_prestim keyboard_backend
+1        3495          995         500             1495           legacy
+2        3495          995         500             1995           legacy
+3        3495          995         500             2495           legacy
+4        3495          995         500             1995           legacy
+5        3495          995         500             1495           legacy
+6        3495          995         500              995           legacy
+  live_row live_row_block_loop live_row_main_trial_loop
+1        0                   0                        0
+2        1                   0                        1
+3        2                   0                        2
+4        3                   0                        3
+5        4                   0                        4
+6        5                   0                        5
+  live_row_prac_image_loop live_row_prac_loop
+1                        2                  0
+2                        2                  0
+3                        2                  0
+4                        2                  0
+5                        2                  0
+6                        2                  0
+                                                         logfile mouse_backend
+1 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+2 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+3 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+4 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+5 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+6 C:/Users/F120734/Desktop/Varela experiment/data/subject-13.csv        legacy
+  opensesame_codename opensesame_version p1_image_order p1_resp1_rt p1_resp_1
+1   Kafkaesque Koffka              3.2.5   [2, 3, 1, 0]        7647         4
+2   Kafkaesque Koffka              3.2.5   [1, 3, 0, 2]        4874         3
+3   Kafkaesque Koffka              3.2.5   [3, 0, 2, 1]        6380         2
+4   Kafkaesque Koffka              3.2.5   [1, 2, 3, 0]        4259         1
+5   Kafkaesque Koffka              3.2.5   [0, 3, 1, 2]        4036         1
+6   Kafkaesque Koffka              3.2.5   [0, 3, 2, 1]        6149         3
+  p1_resp_1_time_abs p1_thought_probe_resp p1_thought_probe_resp_time_abs
+1             373965                  None                           None
+2             384149                  None                           None
+3             402637                  None                           None
+4             413261                  None                           None
+5             430054                     1                         441669
+6             476773                  None                           None
+  p1_thought_probe_rt p2_image_order p2_resp1_rt p2_resp_1 p2_resp_1_time_abs
+1                None   [1, 2, 0, 3]        6567         x             372885
+2                None   [2, 3, 1, 0]       11130         v             390405
+3                None   [0, 2, 1, 3]        7452         z             403709
+4                None   [2, 0, 3, 1]       12219         x             421221
+5                8030   [3, 2, 0, 1]        4587         z             430605
+6                None   [0, 2, 3, 1]        7381         z             478005
+  p2_thought_probe_resp p2_thought_probe_resp_time_abs p2_thought_probe_rt
+1                  None                           None                None
+2                  None                           None                None
+3                  None                           None                None
+4                  None                           None                None
+5                     z                         469309               35670
+6                  None                           None                None
+  pos_p1_resp_1 pos_p2_resp_1 pygame_hwsurface pygame_window_frame
+1             3             1              yes                  no
+2             2             3              yes                  no
+3             1             0              yes                  no
+4             0             1              yes                  no
+5             0             0              yes                  no
+6             2             0              yes                  no
+  pygame_window_pos repeat_cycle response response_outro response_time
+1               0,0            0       NA             NA            NA
+2               0,0            0       NA             NA            NA
+3               0,0            0       NA             NA            NA
+4               0,0            0       NA             NA            NA
+5               0,0            0       NA             NA            NA
+6               0,0            0       NA             NA            NA
+  response_time_outro round_decimals sampler_backend secret_key secret_resp
+1                  NA              2          legacy          9      [9, 9]
+2                  NA              2          legacy          9      [9, 9]
+3                  NA              2          legacy          9      [9, 9]
+4                  NA              2          legacy          9      [9, 9]
+5                  NA              2          legacy          9      [9, 9]
+6                  NA              2          legacy          9      [9, 9]
+  showProbe sound_buf_size sound_channels sound_freq sound_sample_size
+1         0           1024              2      44100               -16
+2         0           1024              2      44100               -16
+3         0           1024              2      44100               -16
+4         0           1024              2      44100               -16
+5         1           1024              2      44100               -16
+6         0           1024              2      44100               -16
+       start stim_type subject_nr subject_parity t0_stimuli_1 t0_thought_probe
+1 experiment     color         13            odd       366318           146193
+2 experiment     color         13            odd       379275           146193
+3 experiment     color         13            odd       396257           146193
+4 experiment     color         13            odd       409002           146193
+5 experiment     color         13            odd       426018           433639
+6 experiment     color         13            odd       470624           433639
+  time_block_loop time_block_sequence time_break time_experiment
+1            7097                7258         NA             990
+2            7097                7258         NA             990
+3            7097                7258         NA             990
+4            7097                7258         NA             990
+5            7097                7258         NA             990
+6            7097                7258         NA             990
+  time_experiment_begins time_feedback time_feedback_1
+1                 361565        373975          143154
+2                 361565        390414          143154
+3                 361565        403718          143154
+4                 361565        421229          143154
+5                 361565        430614          143154
+6                 361565        478016          143154
+  time_fixation_dot_prestim time_instructions_final time_instructions_general
+1                    364813                  276694                       991
+2                    377268                  276694                       991
+3                    393752                  276694                       991
+4                    407001                  276694                       991
+5                    424512                  276694                       991
+6                    469623                  276694                       991
+  time_instructions_image time_instructions_intervention
+1                    7590                             NA
+2                    7590                             NA
+3                    7590                             NA
+4                    7590                             NA
+5                    7590                             NA
+6                    7590                             NA
+  time_instructions_probe time_intervention time_logger time_main_trial_loop
+1                   61320                NA      376993               364565
+2                   61320                NA      393427               364565
+3                   61320                NA      406736               364565
+4                   61320                NA      424245               364565
+5                   61320                NA      469321               364565
+6                   61320                NA      481039               364565
+  time_main_trial_sequence time_outro time_prac_image_loop
+1                   364813         NA                95822
+2                   377268         NA                95822
+3                   393751         NA                95822
+4                   407001         NA                95822
+5                   424512         NA                95822
+6                   469623         NA                95822
+  time_prac_image_trial_sequence time_prac_loop time_prac_sequence
+1                         131075           7259               7590
+2                         131075           7259               7590
+3                         131075           7259               7590
+4                         131075           7259               7590
+5                         131075           7259               7590
+6                         131075           7259               7590
+  time_preparation_block time_preparation_experiment
+1                   7259                         991
+2                   7259                         991
+3                   7259                         991
+4                   7259                         991
+5                   7259                         991
+6                   7259                         991
+  time_preparation_main_experiment time_preparation_prac_image
+1                           364565                       95822
+2                           364565                       95822
+3                           364565                       95822
+4                           364565                       95822
+5                           364565                       95822
+6                           364565                       95822
+  time_response_img time_response_probe time_response_probe_prac time_stimuli
+1            366325              146193                       NA       366311
+2            379282              146193                       NA       379267
+3            396264              146193                       NA       396250
+4            409005              146193                       NA       408999
+5            426025              433639                       NA       426011
+6            470627              433639                       NA       470621
+  time_thought_probe              title uniform_coordinates width
+1             146187 tacit coordination                 yes  1920
+2             146187 tacit coordination                 yes  1920
+3             146187 tacit coordination                 yes  1920
+4             146187 tacit coordination                 yes  1920
+5             433632 tacit coordination                 yes  1920
+6             433632 tacit coordination                 yes  1920
