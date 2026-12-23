@@ -1,1 +1,275 @@
-PROBE FAILED: cannot resolve osf:bfx3n:/DiFo.WM.LTM.Exp3.Analysis.R: RuntimeError: https://api.osf.io/v2/guids/bfx3n/: HTTP Error 500: Internal Server Error
+==== raw text
+## ---------------------------------------------------------------------------##
+## Analyzes and plots accuracy data  
+## Date: March 2022; October 2024
+## Hannah Dames  <hannah@vaske-dames.de>
+## Klaus Oberauer <k.oberauer@psychologie.uzh.ch>
+## University of Zurich
+## ---------------------------------------------------------------------------##
+
+
+##### Session Setup     ----------------------------------------------------####
+
+graphics.off()
+rm(list=ls(all=TRUE))
+
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))  # sets the directory of location of this script as the current directory
+
+#load  packages
+to_load <- c(
+  "rstan",
+  "brms",
+  "plyr",
+  "dplyr",
+  "tidyverse" )
+installed <- to_load %in% rownames(installed.packages())
+if(any(!installed)) install.packages(to_load[!installed])
+lapply(to_load, library, character.only = TRUE)
+
+rm(
+  "to_load",
+  "installed"
+)
+
+
+##### Data Preparation     -------------------------------------------------####
+
+wmdata <- readRDS("./Experiment3/prep_wm.rds")
+wmdata$probe_pos <- wmdata$probe_pos+1
+wmdata$group <- ifelse(wmdata$group == "no_expectation", -1, 1) # -1: no expectation, 1: expectation
+wmdata$cond <- wmdata$cond
+wmdata$cond[wmdata$condition=="removal" & wmdata$surprise=="no_difo"] <- "removal_R"
+wmdata$cond[wmdata$condition=="removal" & wmdata$surprise=="difo"] <- "removal_F"
+
+# define 3 contrasts
+wmdata$cSmallRemoval <- 999
+wmdata$cSmallRemoval[wmdata$condition=="small"] <- -1
+wmdata$cSmallRemoval[wmdata$condition=="large"] <- 0
+wmdata$cSmallRemoval[wmdata$condition=="removal" & wmdata$surprise=="no_difo"] <- 1
+wmdata$cSmallRemoval[wmdata$condition=="removal" & wmdata$surprise=="difo"] <- 0
+wmdata$cLargeRemoval <- 999
+wmdata$cLargeRemoval[wmdata$condition=="small"] <- 0
+wmdata$cLargeRemoval[wmdata$condition=="large"] <- -1
+wmdata$cLargeRemoval[wmdata$condition=="removal" & wmdata$surprise=="no_difo"] <- 1
+wmdata$cLargeRemoval[wmdata$condition=="removal" & wmdata$surprise=="difo"] <- 0
+wmdata$cDiFo <- 999
+wmdata$cDiFo[wmdata$condition=="small"] <- 0
+wmdata$cDiFo[wmdata$condition=="large"] <- 0
+wmdata$cDiFo[wmdata$condition=="removal" & wmdata$surprise=="no_difo"] <- 1
+wmdata$cDiFo[wmdata$condition=="removal" & wmdata$surprise=="difo"] <- -1
+
+
+WM.OldSum <- aggregate(cbind(wm_correct_item) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=wmdata, FUN=sum)
+pOldN <- aggregate(cbind(wm_correct_item) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=wmdata, FUN=length)
+WM.OldSum$nTests <- pOldN$wm_correct_item
+
+old <- subset(wmdata, wm_correct_item == 1)
+WM.MatchSum <- aggregate(cbind(wm_correct_binding) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=old, FUN=sum)
+pOldN <- aggregate(cbind(wm_correct_binding) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=old, FUN=length)
+WM.MatchSum$nTests <- pOldN$wm_correct_binding
+
+ltmdata <- readRDS("./Experiment3/prep_data_full.rds")
+ltmdata$group <- ifelse(ltmdata$group == "no_expectation", -1, 1) # -1: no expectation, 1: expectation
+
+# define 3 contrasts for the DiFo variable
+ltmdata$cSmallRemoval <- 999
+ltmdata$cSmallRemoval[ltmdata$condition=="small"] <- -1
+ltmdata$cSmallRemoval[ltmdata$condition=="large"] <- 0
+ltmdata$cSmallRemoval[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="remember"] <- 1
+ltmdata$cSmallRemoval[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="forget"] <- 0
+ltmdata$cLargeRemoval <- 999
+ltmdata$cLargeRemoval[ltmdata$condition=="small"] <- 0
+ltmdata$cLargeRemoval[ltmdata$condition=="large"] <- -1
+ltmdata$cLargeRemoval[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="remember"] <- 1
+ltmdata$cLargeRemoval[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="forget"] <- 0
+ltmdata$cDiFo <- 999
+ltmdata$cDiFo[ltmdata$condition=="small"] <- 0
+ltmdata$cDiFo[ltmdata$condition=="large"] <- 0
+ltmdata$cDiFo[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="remember"] <- 1
+ltmdata$cDiFo[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="forget"] <- -1
+
+
+LTM.OldSum <- aggregate(cbind(item_correct) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=ltmdata, FUN=sum)
+pOldN <- aggregate(cbind(item_correct) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=ltmdata, FUN=length)
+LTM.OldSum$nTests <- pOldN$item_correct
+
+old <- subset(ltmdata, item_correct == 1)
+LTM.MatchSum <- aggregate(cbind(binding_correct) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=old, FUN=sum)
+pOldN <- aggregate(cbind(binding_correct) ~ subject + cSmallRemoval + cLargeRemoval + cDiFo + group,  data=old, FUN=length)
+LTM.MatchSum$nTests <- pOldN$binding_correct
+
+
+############# Prepare brms and priors #######################
+
+options (mc.cores=parallel::detectCores()) # Run on multiple cores
+nIter <- 30000
+nChains <- 8
+
+### Set the default priors: 
+fixefPrior <- set_prior("logistic(0,0.3)", class="b")  
+ranefPrior <- set_prior("gamma(1,0.01)", class="sd")  
+
+##### Analysis of WM ####################################################
+
+### including contrast of small vs. removal
+
+WMOld1.full <- brm(wm_correct_item|trials(nTests) ~ group*cSmallRemoval + group*cDiFo + 
+                    (1 || subject), family="binomial",
+                  data = WM.OldSum, prior = c(fixefPrior, ranefPrior),
+                  iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(WMOld1.full, variable = "^b_")
+
+BFOld1.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cSmallRemoval"]), sd=sd(postSample[, "b_group:cSmallRemoval"]))  #
+BFOld1.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))   # 
+BFOld1.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFOld1.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cSmallRemoval"]), sd=sd(postSample[, "b_cSmallRemoval"]))   # 
+BFOld1.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))  # 
+
+
+WMMatch1.full <- brm(wm_correct_binding|trials(nTests) ~ group*cSmallRemoval + group*cDiFo + 
+                      (1 || subject), family="binomial",
+                    data = WM.MatchSum, prior = c(fixefPrior, ranefPrior),
+                    iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(WMMatch1.full, variable = "^b_")
+
+BFMatch1.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cSmallRemoval"]), sd=sd(postSample[, "b_group:cSmallRemoval"]))  # 
+BFMatch1.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))  # 
+BFMatch1.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFMatch1.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cSmallRemoval"]), sd=sd(postSample[, "b_cSmallRemoval"]))   # 
+BFMatch1.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))   # 
+
+
+### including contrast of large vs. removal
+
+WMOld2.full <- brm(wm_correct_item|trials(nTests) ~ group*cLargeRemoval + group*cDiFo + 
+                     (1 || subject), family="binomial",
+                   data = WM.OldSum, prior = c(fixefPrior, ranefPrior),
+                   iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(WMOld2.full, variable = "^b_")
+
+BFOld2.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cLargeRemoval"]), sd=sd(postSample[, "b_group:cLargeRemoval"]))  #
+BFOld2.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))   # 
+BFOld2.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFOld2.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cLargeRemoval"]), sd=sd(postSample[, "b_cLargeRemoval"]))   # 
+BFOld2.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))  # 
+
+
+WMMatch2.full <- brm(wm_correct_binding|trials(nTests) ~ group*cLargeRemoval + group*cDiFo + 
+                       (1 || subject), family="binomial",
+                     data = WM.MatchSum, prior = c(fixefPrior, ranefPrior),
+                     iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(WMMatch2.full, variable = "^b_")
+
+BFMatch2.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cLargeRemoval"]), sd=sd(postSample[, "b_group:cLargeRemoval"]))  # 
+BFMatch2.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))  # 
+BFMatch2.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFMatch2.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cLargeRemoval"]), sd=sd(postSample[, "b_cLargeRemoval"]))   # 
+BFMatch2.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))   # 
+
+
+#### Analysis of LTM ###############################
+
+## Including contrast of Removal vs Small
+
+LTMOld1.full <- brm(item_correct|trials(nTests) ~ group*cSmallRemoval + group*cDiFo + 
+               (1 || subject), family="binomial",
+             data = LTM.OldSum, prior = c(fixefPrior, ranefPrior),
+             iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(LTMOld1.full, variable = "^b_")
+
+BFOld1.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cSmallRemoval"]), sd=sd(postSample[, "b_group:cSmallRemoval"]))  #
+BFOld1.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))   # 
+BFOld1.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFOld1.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cSmallRemoval"]), sd=sd(postSample[, "b_cSmallRemoval"]))   # 
+BFOld1.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))  # 
+
+
+LTMMatch1.full <- brm(binding_correct|trials(nTests) ~ group*cSmallRemoval + group*cDiFo + 
+                     (1 || subject), family="binomial",
+                 data = LTM.MatchSum, prior = c(fixefPrior, ranefPrior),
+                 iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(LTMMatch1.full, variable = "^b_")
+
+BFMatch1.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cSmallRemoval"]), sd=sd(postSample[, "b_group:cSmallRemoval"]))  # 
+BFMatch1.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))  # 
+BFMatch1.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFMatch1.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cSmallRemoval"]), sd=sd(postSample[, "b_cSmallRemoval"]))   # 
+BFMatch1.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))   # 
+
+
+## Including contrast of Removal vs Large
+
+LTMOld1.full <- brm(item_correct|trials(nTests) ~ group*cLargeRemoval + group*cDiFo + 
+                      (1 || subject), family="binomial",
+                    data = LTM.OldSum, prior = c(fixefPrior, ranefPrior),
+                    iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(LTMOld1.full, variable = "^b_")
+
+BFOld2.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cLargeRemoval"]), sd=sd(postSample[, "b_group:cLargeRemoval"]))  #
+BFOld2.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))   # 
+BFOld2.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFOld2.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cLargeRemoval"]), sd=sd(postSample[, "b_cLargeRemoval"]))   # 
+BFOld2.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))  # 
+
+LTMMatch1.full <- brm(binding_correct|trials(nTests) ~ group*cLargeRemoval + group*cDiFo + 
+                        (1 || subject), family="binomial",
+                      data = LTM.MatchSum, prior = c(fixefPrior, ranefPrior),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(LTMMatch1.full, variable = "^b_")
+
+BFMatch2.GroupxSR <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cLargeRemoval"]), sd=sd(postSample[, "b_group:cLargeRemoval"]))  # 
+BFMatch2.GroupxDiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group:cDiFo"]), sd=sd(postSample[, "b_group:cDiFo"]))  # 
+BFMatch2.Group <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_group"]), sd=sd(postSample[, "b_group"]))   # 
+BFMatch2.SmallRemoval <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cLargeRemoval"]), sd=sd(postSample[, "b_cLargeRemoval"]))   # 
+BFMatch2.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_cDiFo"]), sd=sd(postSample[, "b_cDiFo"]))   # 
+
+
+

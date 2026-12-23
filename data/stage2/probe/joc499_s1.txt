@@ -1,1 +1,1508 @@
-PROBE FAILED: cannot resolve osf:e57u3:/Revision-Models.rmd: RuntimeError: https://api.osf.io/v2/guids/e57u3/: HTTP Error 500: Internal Server Error
+==== raw text
+---
+title: "ReadingListeningGLMs"
+author: "SK"
+date: "2026-01-26"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+
+knitr::opts_knit$set(root.dir = "/Users/salonikrishnan/Library/CloudStorage/OneDrive-UniversityCollegeLondon/Files/3-Projects/IntrinsicReward/AudVis/Analysis/FinalData")
+
+library(lme4)
+library(buildmer)
+library(sjPlot)
+library(broom.mixed)
+library(ggeffects)
+library(performance)
+library(glue)
+library(dplyr)
+library(emmeans)
+library(ggplot2)
+```
+
+
+```{r readdata,include=FALSE,echo=FALSE}
+############################################################################################
+## Demographics
+############################################################################################
+
+
+
+#Set your working directory to the folder in which all your separate CSV files are located
+#setwd("~/Library/CloudStorage/OneDrive-UniversityCollegeLondon/Files/3-Projects/IntrinsicReward/AudVis/Analysis/FinalData")
+
+Demographics<-read.csv("Demographics.csv",header = TRUE,sep=",")
+Demographics$Selected <- Demographics$nativelang != "English" #note that some of the credit participants do not have English as a native language
+Demographics$Selected2 <- Demographics$devdis == "Yes" #note that some of the credit participants may have a developmental disorder
+Demographics$Selected3 <- Demographics$splang != "No" #note that some of the credit participants may have a developmental disorder
+DemographicsNotNative <- subset(Demographics,Selected=="TRUE" | Selected2=="TRUE" | Selected3=="TRUE")
+
+#This reads in the full data at an item level
+FinalData <- read.csv("FullData.csv",header = TRUE,sep=",")
+FinalData <- FinalData %>% dplyr::select (-c(X.x,X,X.y)) #get rid of unneccessary variables
+FinalData$Select <- is.element(FinalData$ID, DemographicsNotNative$ID)
+FinalData <- subset(FinalData,Select=="FALSE")
+
+
+data_acc_Participant <- FinalData %>% 
+  dplyr::group_by(ID,Task.Name,Type) %>% 
+  dplyr::summarise_if(is.numeric,funs(mean)) 
+
+#set ID and List as factors
+FinalData$ID<-(as.factor(FinalData$ID))
+FinalData$List<-(as.factor(FinalData$List))
+
+FinalData$Task.Name <- dplyr::recode(FinalData$Task.Name, "Main Task - Listening" = "Listening",
+                              "Main Task - Reading and Listening"	= "Reading and Listening",
+                              "Main Task - Reading " = "Reading")
+
+FinalData <- FinalData %>%
+  mutate(Enjoyment_centered = Enjoyment - mean(Enjoyment, na.rm=TRUE))
+FinalData <- FinalData %>%
+  mutate(Tiredness_centered = Enjoyment - mean(Enjoyment, na.rm=TRUE))
+FinalData <- FinalData %>%
+  mutate(Confidence_centered = Confidence - mean(Confidence, na.rm=TRUE))
+
+
+L<-subset(FinalData,Task.Name=="Listening")
+R<-subset(FinalData,Task.Name=="Reading")
+RL<-subset(FinalData,Task.Name=="Reading and Listening")
+
+
+#We create the day 1 dataset with only the correct trials from Day 1, remebered with >1 confidence
+day2<-subset(FinalData,Correct==1 & ConfidenceDay2 > 1)
+L2<-subset(day2,Task.Name=="Listening")
+R2<-subset(day2,Task.Name=="Reading")
+RL2<-subset(day2,Task.Name=="Reading and Listening")
+
+# Count the number of unique trials changing confidence - approx 7%
+trial_counts <- day2 %>%
+  dplyr::group_by(Task.Name) %>%
+  dplyr::summarise(Count_Trials = n(), .groups = 'drop')
+```
+
+```{r}
+
+FinalData$Type <- as.factor(FinalData$Type)
+FinalData$Task.Name <- as.factor(FinalData$Task.Name)
+FinalData$Type <- relevel(FinalData$Type, ref = "MM")
+FinalData$Task.Name <- relevel(FinalData$Task.Name, ref = "Reading")
+
+
+```
+
+
+```{r Figure2}
+
+# Compute observed means and standard errors for Accuracy by Type and Task Name
+accuracy_summary <- FinalData %>%
+  dplyr::group_by(Type, Task.Name) %>%
+  dplyr::summarise(
+    mean_accuracy = mean(Correct, na.rm = TRUE),
+    se_accuracy = sd(Correct, na.rm = TRUE) / sqrt(n())
+  ) %>%
+  dplyr::ungroup() 
+
+accuracy_summary <- accuracy_summary %>%
+  dplyr::mutate(
+    mean_pct = round(mean_accuracy * 100, 1),
+    sd_pct   = round(se_accuracy * 100, 1)
+  )
+
+get_val <- function(type, task, stat) {
+  accuracy_summary %>%
+    filter(Type == type, Task.Name == task) %>%
+    pull({{stat}})
+}
+
+Accplot1 <- ggplot(accuracy_summary, aes(x = Task.Name, y = mean_accuracy, color = Type, group = Type)) +
+  # Add observed means
+  geom_point(size = 3) +  
+  geom_line(size = 1) +  
+  geom_errorbar(aes(ymin = mean_accuracy - se_accuracy, ymax = mean_accuracy + se_accuracy), 
+                width = 0.2) +  
+  # Formatting
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  
+  scale_y_continuous(limits = c(0.1, 0.7), breaks = seq(0.1, 0.7, by = .1)) +  # Set Y-axis range (4-6)
+  labs(title = " ",  
+       x = " ",  
+       y = "Accuracy",
+       color = "Congruency") +  
+  theme_minimal(base_size = 14) +  
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  
+    legend.text = element_text(size = 12),  
+    strip.text = element_text(face = "bold", size = 14),  # Bold facet labels
+    axis.text = element_text(size = 12),  
+    axis.text.x = element_text(face = "bold", size = 8),  # Bold task labels
+    axis.text.y = element_text(face = "bold", size = 14),  # Bold task labels
+    axis.title.x = element_text(face = "bold", size = 14),  
+    axis.title.y = element_text(face = "bold", size = 14),  
+    axis.line = element_line(size = 1.5, color = "black"),  
+    panel.grid.major = element_blank(),  
+    panel.grid.minor = element_blank(),  
+    panel.border = element_blank()  
+  )
+Accplot1
+
+
+# Compute observed means and standard errors for Accuracy by Type and Task Name
+Memory_summary2 <- day2 %>%
+  group_by(Type, Task.Name) %>%
+  summarise(
+    mean_accuracy = mean(CorrectDay2, na.rm = TRUE),
+    se_accuracy = sd(CorrectDay2, na.rm = TRUE) / sqrt(n())
+  ) %>%
+  ungroup() 
+
+plot2 <- ggplot(Memory_summary2, aes(x = Task.Name, y = mean_accuracy, color = Type, group = Type)) +
+  # Add observed means
+  geom_point(size = 3) +  
+  geom_line(size = 1) +  
+  geom_errorbar(aes(ymin = mean_accuracy - se_accuracy, ymax = mean_accuracy + se_accuracy), 
+                width = 0.2) +  
+  # Formatting
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  
+  scale_y_continuous(limits = c(0.1, 0.7), breaks = seq(0.1, 0.7, by = .1)) +  # Set Y-axis range (4-6)
+  labs(title = " ",  
+       x = " ",  
+       y = "Memory",
+       color = "Congruency") +  
+  theme_minimal(base_size = 14) +  
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  
+    legend.text = element_text(size = 12),  
+    strip.text = element_text(face = "bold", size = 14),  # Bold facet labels
+    axis.text = element_text(size = 12),  
+    axis.text.x = element_text(face = "bold", size = 8),  # Bold task labels
+    axis.text.y = element_text(face = "bold", size = 14),  # Bold task labels
+    axis.title.x = element_text(face = "bold", size = 14),  
+    axis.title.y = element_text(face = "bold", size = 14),  
+    axis.line = element_line(size = 1.5, color = "black"),  
+    panel.grid.major = element_blank(),  
+    panel.grid.minor = element_blank(),  
+    panel.border = element_blank()  
+  )
+
+plot2
+
+library(patchwork)
+
+# Arrange the plots side by side
+Accplot1 + plot2 + plot_layout(ncol = 2)
+
+ggsave("emm_acc.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300)
+
+```
+
+Model for accuracy
+
+```{r AccuracyDay1}
+
+FinalData$Correct    <- as.integer(FinalData$Correct)  # 0/1
+FinalData$Type       <- as.factor(FinalData$Type)
+FinalData$Task.Name  <- as.factor(FinalData$Task.Name)
+FinalData$List       <- as.factor(FinalData$List)
+FinalData$ID         <- as.factor(FinalData$ID)
+FinalData$Word       <- as.factor(FinalData$Word)
+
+options(contrasts = c("contr.sum","contr.poly"))
+contrasts(FinalData$Type)
+FinalData$Task.Name <- relevel(FinalData$Task.Name, ref = "Reading")
+contrasts(FinalData$Task.Name) <- contr.treatment(3)
+
+bm <- buildmer(
+  Correct ~ Type * Task.Name +
+    (1 + Type | ID) +
+    (1 + List + Type + Task.Name | Word),
+  data = FinalData,
+  family = binomial(link = "logit"),
+  buildmerControl=list(include=~Type + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bm@model)
+
+# Correct ~ 1 + Type + Task.Name + Type:Task.Name + (1 + Type | 
+#     ID) + (1 | Word) + (0 + Type | Word)
+
+final_mod <- bm@model   # final glmer model
+summary(final_mod)
+
+# Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) ['glmerMod']
+#  Family: binomial  ( logit )
+# Formula: Correct ~ 1 + Type + Task.Name + Type:Task.Name + (1 | ID) +      (1 | Word) + (0 + Type | Word)
+#    Data: FinalData
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#    5628.6    5699.1   -2803.3    5606.6      4469 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -3.3786 -0.7770 -0.3627  0.8198  2.8408 
+# 
+# Random effects:
+#  Groups Name        Variance Std.Dev. Corr 
+#  ID     (Intercept) 0.25462  0.5046        
+#  Word   (Intercept) 0.11164  0.3341        
+#  Word.1 TypeMM      0.08294  0.2880        
+#         TypeMP      0.24101  0.4909   -0.15
+# Number of obs: 4480, groups:  ID, 112; Word, 40
+# 
+# Fixed effects:
+#                   Estimate Std. Error z value Pr(>|z|)    
+# (Intercept)      -0.060406   0.115866  -0.521    0.602    
+# Type1            -0.499657   0.071429  -6.995 2.65e-12 ***
+# Task.Name2       -0.063064   0.139660  -0.452    0.652    
+# Task.Name3        0.197729   0.141028   1.402    0.161    
+# Type1:Task.Name2 -0.398505   0.080290  -4.963 6.93e-07 ***
+# Type1:Task.Name3  0.008777   0.079495   0.110    0.912    
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  Tsk.N2 Tsk.N3 T1:T.N2
+# Type1       -0.120                             
+# Task.Name2  -0.542  0.001                      
+# Task.Name3  -0.543  0.000  0.446               
+# Typ1:Tsk.N2  0.001 -0.475  0.008 -0.001        
+# Typ1:Tsk.N3  0.000 -0.492 -0.001 -0.013  0.429 
+
+ci_tab <- tidy(
+  bm@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tab
+
+# # A tibble: 6 × 8
+#   effect term             estimate std.error statistic  p.value conf.low conf.high
+#   <chr>  <chr>               <dbl>     <dbl>     <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)      -0.0604     0.116     -0.521 6.02e- 1  -0.287      0.167
+# 2 fixed  Type1            -0.500      0.0714    -7.00  2.65e-12  -0.640     -0.360
+# 3 fixed  Task.Name2       -0.0631     0.140     -0.452 6.52e- 1  -0.337      0.211
+# 4 fixed  Task.Name3        0.198      0.141      1.40  1.61e- 1  -0.0787     0.474
+# 5 fixed  Type1:Task.Name2 -0.399      0.0803    -4.96  6.93e- 7  -0.556     -0.241
+# 6 fixed  Type1:Task.Name3  0.00878    0.0795     0.110 9.12e- 1  -0.147      0.165
+
+
+```
+
+```{r MemoryDay2}
+
+options(contrasts = c("contr.sum","contr.poly"))
+day2$CorrectDay2    <- as.integer(day2$CorrectDay2)  # 0/1
+day2$Type <- as.factor(day2$Type)
+day2$Task.Name <- as.factor(day2$Task.Name)
+day2$List       <- as.factor(day2$List)
+day2$ID         <- as.factor(day2$ID)
+day2$Word       <- as.factor(day2$Word)
+day2$Type <- relevel(day2$Type, ref = "MM")
+day2$Task.Name <- relevel(day2$Task.Name, ref = "Reading")
+
+# All Day 2 trials
+all_day2 <- FinalData 
+
+# Excluded due to Day 1 learning failure
+excluded_day1 <- FinalData |>
+  filter(Correct != 1) |> nrow()
+
+# Excluded due to low confidence
+excluded_conf <- FinalData |>
+  filter(Correct == 1, ConfidenceDay2 <= 1) |> nrow()
+
+
+bm2 <- buildmer(
+  CorrectDay2 ~ Type * Task.Name +
+    (1 + Type | ID) +
+    (1 + List + Type + Task.Name | Word),
+  data = day2,
+  family = binomial(link = "logit"),
+  buildmerControl=list(include=~Type*Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bm2@model)
+
+# CorrectDay2 ~ 1 + Type + Task.Name + Type:Task.Name + (1 + Type | ID) + (1 + Type | Word)
+
+summary(bm2@model)
+
+# Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) ['glmerMod']
+#  Family: binomial  ( logit )
+# Formula: CorrectDay2 ~ 1 + Type + Task.Name + Type:Task.Name + (1 + Type |      ID) + (1 + Type | Word)
+#    Data: day2
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#    2804.1    2871.7   -1390.1    2780.1      2044 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -1.8773 -0.8787 -0.5862  0.9381  1.7827 
+# 
+# Random effects:
+#  Groups Name        Variance Std.Dev. Corr
+#  ID     (Intercept) 0.159828 0.39979      
+#         Type1       0.198549 0.44559  0.18
+#  Word   (Intercept) 0.004592 0.06776      
+#         Type1       0.086712 0.29447  0.02
+# Number of obs: 2056, groups:  ID, 110; Word, 40
+# 
+# Fixed effects:
+#                  Estimate Std. Error z value Pr(>|z|)  
+# (Intercept)      -0.11129    0.06803  -1.636   0.1019  
+# Type1            -0.05034    0.08368  -0.602   0.5475  
+# Task.Name1       -0.20004    0.08994  -2.224   0.0261 *
+# Task.Name2        0.15758    0.09617   1.639   0.1013  
+# Type1:Task.Name1 -0.03814    0.09337  -0.409   0.6829  
+# Type1:Task.Name2 -0.03415    0.09977  -0.342   0.7321  
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  Tsk.N1 Tsk.N2 T1:T.N1
+# Type1        0.270                             
+# Task.Name1  -0.101 -0.056                      
+# Task.Name2   0.084  0.076 -0.491               
+# Typ1:Tsk.N1 -0.067 -0.088  0.291 -0.177        
+# Typ1:Tsk.N2  0.087  0.066 -0.179  0.358 -0.488 
+
+ci_tab2 <- tidy(
+  bm2@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tab2
+
+# # A tibble: 6 × 8
+#   effect term             estimate std.error statistic p.value conf.low conf.high
+#   <chr>  <chr>               <dbl>     <dbl>     <dbl>   <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)       -0.111     0.0680    -1.64   0.102   -0.245     0.0221
+# 2 fixed  Type1             -0.0503    0.0837    -0.602  0.547   -0.214     0.114 
+# 3 fixed  Task.Name1        -0.200     0.0899    -2.22   0.0261  -0.376    -0.0238
+# 4 fixed  Task.Name2         0.158     0.0962     1.64   0.101   -0.0309    0.346 
+# 5 fixed  Type1:Task.Name1  -0.0381    0.0934    -0.409  0.683   -0.221     0.145 
+# 6 fixed  Type1:Task.Name2  -0.0342    0.0998    -0.342  0.732   -0.230     0.161 
+
+
+```
+
+```{r Day1_Enjoyment} 
+
+FinalData$Type <- as.factor(FinalData$Type)
+FinalData$Correct <- as.factor(FinalData$Correct)
+FinalData$Task.Name <- as.factor(FinalData$Task.Name)
+                                 
+FinalData$Type <- relevel(FinalData$Type, ref = "MM")
+FinalData$Correct <- relevel(FinalData$Correct, ref = "0")
+FinalData$Task.Name <- relevel(FinalData$Task.Name, ref = "Reading")
+
+contrasts(FinalData$Task.Name) <- contr.treatment(3)
+
+
+bmEnj <- buildmer(
+  Enjoyment ~ Type*Correct*Task.Name +
+    (1 + Type + Correct | ID) +
+    (1 + List + Type + Correct + Task.Name | Word),
+  data = FinalData,
+  buildmerControl=list(include=~Type + Correct + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmEnj@model)
+
+# Enjoyment ~ 1 + Type + Correct + Task.Name + Type:Correct + Correct:Task.Name + 
+#     (1 | ID) + (1 | Word)
+
+summary(bmEnj@model)
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Enjoyment ~ 1 + Type + Correct + Task.Name + Type:Correct + Correct:Task.Name +  
+#     (1 | ID) + (1 | Word)
+#    Data: FinalData
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#   13563.6   13634.1   -6770.8   13541.6      4469 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -5.6567 -0.4322  0.0092  0.4751  6.6874 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 1.94425  1.39436 
+#  Word     (Intercept) 0.00716  0.08462 
+#  Residual             1.07527  1.03695 
+# Number of obs: 4480, groups:  ID, 112; Word, 40
+# 
+# Fixed effects:
+#                       Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)            4.86973    0.21709  112.89499  22.432  < 2e-16 ***
+# Type1                 -0.06954    0.01627 4366.15776  -4.274 1.96e-05 ***
+# Correct1              -0.02060    0.02624 4351.89963  -0.785   0.4324    
+# Task.Name2             0.19235    0.32390  111.99887   0.594   0.5538    
+# Task.Name3             0.06617    0.31890  112.01375   0.208   0.8360    
+# Type1:Correct1         0.20030    0.01719 4345.78988  11.652  < 2e-16 ***
+# Correct1:Task.Name2   -0.07500    0.03944 4376.24029  -1.902   0.0573 .  
+# Correct1:Task.Name3    0.03129    0.03843 4369.64754   0.814   0.4156    
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  Crrct1 Tsk.N2 Tsk.N3 Ty1:C1 C1:T.N2
+# Type1        0.001                                           
+# Correct1    -0.003 -0.148                                    
+# Task.Name2  -0.667 -0.001  0.002                             
+# Task.Name3  -0.678  0.001  0.002  0.454                      
+# Typ1:Crrct1 -0.018 -0.025  0.023  0.001 -0.009               
+# Crrct1:T.N2  0.002 -0.004 -0.646  0.002 -0.001  0.009        
+# Crrct1:T.N3  0.002 -0.070 -0.652 -0.001 -0.005  0.004  0.439 
+
+ci_tab3 <- tidy(
+  bmEnj@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tab3
+
+# # A tibble: 8 × 9
+#   effect term                estimate std.error statistic    df  p.value conf.low conf.high
+#   <chr>  <chr>                  <dbl>     <dbl>     <dbl> <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)           4.87      0.217     22.4    113. 2.08e-43   4.44     5.30   
+# 2 fixed  Type1                -0.0695    0.0163    -4.27  4366. 1.96e- 5  -0.101   -0.0376 
+# 3 fixed  Correct1             -0.0206    0.0262    -0.785 4352. 4.32e- 1  -0.0720   0.0308 
+# 4 fixed  Task.Name2            0.192     0.324      0.594  112. 5.54e- 1  -0.449    0.834  
+# 5 fixed  Task.Name3            0.0662    0.319      0.208  112. 8.36e- 1  -0.566    0.698  
+# 6 fixed  Type1:Correct1        0.200     0.0172    11.7   4346. 6.44e-31   0.167    0.234  
+# 7 fixed  Correct1:Task.Name2  -0.0750    0.0394    -1.90  4376. 5.73e- 2  -0.152    0.00232
+# 8 fixed  Correct1:Task.Name3   0.0313    0.0384     0.814 4370. 4.16e- 1  -0.0441   0.107  
+
+
+emm <- emmeans(bmEnj@model, ~ Type + Correct)
+
+emm_df <- as.data.frame(emm)
+
+ # Type Correct   emmean        SE  df asymp.LCL asymp.UCL
+ # MM   0       5.051499 0.1359477 Inf  4.785046  5.317951
+ # MP   0       4.789964 0.1380318 Inf  4.519427  5.060502
+ # MM   1       4.721239 0.1384425 Inf  4.449897  4.992582
+ # MP   1       5.260923 0.1358790 Inf  4.994605  5.527241
+
+# Pairwise comparisons with Tukey adjustment for multiple comparisons
+pairwise_tests <- contrast(emm, method = "pairwise", adjust = "tukey")
+
+# Display the results
+print(pairwise_tests)
+
+# contrast                  estimate     SE  df z.ratio p.value
+#  MM Correct0 - MP Correct0   0.2615 0.0467 Inf   5.594  <.0001
+#  MM Correct0 - MM Correct1   0.3303 0.0495 Inf   6.676  <.0001
+#  MM Correct0 - MP Correct1  -0.2094 0.0398 Inf  -5.256  <.0001
+#  MP Correct0 - MM Correct1   0.0687 0.0533 Inf   1.289  0.5700
+#  MP Correct0 - MP Correct1  -0.4710 0.0472 Inf  -9.973  <.0001
+#  MM Correct1 - MP Correct1  -0.5397 0.0479 Inf -11.262  <.0001
+
+```
+```{r Figure3}
+
+emm <- emmeans(bmEnj@model, ~ Type + Correct + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_df <- as.data.frame(emm)
+
+ggplot(emm_df, aes(x = Correct, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Incorrect", "1" = "Correct")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Enjoyment",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_plot.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300,  bg = "white")
+
+
+```
+
+```{r Enjoyment_Day2}
+
+day2$Type <- as.factor(day2$Type)
+day2$CorrectDay2 <- as.factor(day2$CorrectDay2)
+day2$Task.Name <- as.factor(day2$Task.Name)
+                                 
+day2$Type <- relevel(day2$Type, ref = "MM")
+day2$CorrectDay2 <- relevel(day2$CorrectDay2, ref = "0")
+day2$Task.Name <- relevel(day2$Task.Name, ref = "Reading")
+
+contrasts(day2$Task.Name) <- contr.treatment(3)
+
+
+bmEnjDay2 <- buildmer(
+  Enjoyment ~ Type*CorrectDay2*Task.Name +
+    (1 + Type + CorrectDay2 + Task.Name | ID) +
+    (1 + List + Type + CorrectDay2 + Task.Name | Word),
+  data = day2,
+  buildmerControl=list(include=~Type + CorrectDay2 + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmEnjDay2@model)
+
+# Enjoyment ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 + 
+#     (1 | ID) + (1 | Word)
+
+summary(bmEnjDay2@model)
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Enjoyment ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 +      (1 | ID) + (1 | Word)
+#    Data: day2
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#    6555.9    6606.5   -3268.9    6537.9      2047 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -4.7915 -0.4611  0.0125  0.4940  5.9548 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 1.538159 1.24023 
+#  Word     (Intercept) 0.009092 0.09535 
+#  Residual             1.180083 1.08632 
+# Number of obs: 2056, groups:  ID, 110; Word, 40
+# 
+# Fixed effects:
+#                      Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)           4.98412    0.19863  107.46610  25.092  < 2e-16 ***
+# Type1                -0.29928    0.02732 1919.05590 -10.954  < 2e-16 ***
+# CorrectDay21         -0.04208    0.02631 1955.65495  -1.600  0.10984    
+# Task.Name2           -0.08049    0.28986  106.61992  -0.278  0.78180    
+# Task.Name3            0.29882    0.29684  106.51203   1.007  0.31638    
+# Type1:CorrectDay21    0.07110    0.02636 1949.28788   2.698  0.00704 ** 
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  CrrD21 Tsk.N2 Tsk.N3
+# Type1        0.036                            
+# CorrectDy21 -0.019 -0.049                     
+# Task.Name2  -0.680  0.019  0.013              
+# Task.Name3  -0.664  0.005  0.008  0.455       
+# Typ1:CrrD21 -0.007 -0.045  0.280  0.000  0.004
+
+ci_tab4 <- tidy(
+  bmEnjDay2@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tab4
+
+# A tibble: 6 × 9
+#   effect term               estimate std.error statistic    df  p.value conf.low conf.high
+#   <chr>  <chr>                 <dbl>     <dbl>     <dbl> <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)          4.98      0.199     25.1    107. 9.67e-47   4.59     5.38   
+# 2 fixed  Type1               -0.299     0.0273   -11.0   1919. 3.98e-27  -0.353   -0.246  
+# 3 fixed  CorrectDay21        -0.0421    0.0263    -1.60  1956. 1.10e- 1  -0.0937   0.00951
+# 4 fixed  Task.Name2          -0.0805    0.290     -0.278  107. 7.82e- 1  -0.655    0.494  
+# 5 fixed  Task.Name3           0.299     0.297      1.01   107. 3.16e- 1  -0.290    0.887  
+# 6 fixed  Type1:CorrectDay21   0.0711    0.0264     2.70  1949. 7.04e- 3   0.0194   0.123 
+
+emm2 <- emmeans(bmEnjDay2@model, ~ Type + CorrectDay2)
+
+# Convert to a dataframe for ggplot
+emm_df2 <- as.data.frame(emm2)
+
+# Pairwise comparisons with Tukey adjustment for multiple comparisons
+pairwise_tests2 <- contrast(emm2, method = "pairwise", adjust = "tukey")
+
+# Display the results
+print(pairwise_tests2)
+
+# contrast                          estimate     SE   df t.ratio p.value
+#  MM CorrectDay20 - MP CorrectDay20   -0.456 0.0744 1930  -6.132  <.0001
+#  MM CorrectDay20 - MM CorrectDay21    0.058 0.0844 1961   0.687  0.9019
+#  MM CorrectDay20 - MP CorrectDay21   -0.683 0.0742 1960  -9.206  <.0001
+#  MP CorrectDay20 - MM CorrectDay21    0.514 0.0779 1955   6.606  <.0001
+#  MP CorrectDay20 - MP CorrectDay21   -0.226 0.0633 1965  -3.575  0.0020
+#  MM CorrectDay21 - MP CorrectDay21   -0.741 0.0778 1949  -9.521  <.0001
+
+
+#plot
+
+emm2M <- emmeans(bmEnjDay2@model, ~ Type + CorrectDay2 + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_df2M <- as.data.frame(emm2M)
+
+ggplot(emm_df2M, aes(x = CorrectDay2, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Incorrect", "1" = "Correct")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Enjoyment",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_day2.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300, bg = "white")
+```
+
+```{r Day1_Tired} 
+
+FinalData$Type <- as.factor(FinalData$Type)
+FinalData$Correct <- as.factor(FinalData$Correct)
+FinalData$Task.Name <- as.factor(FinalData$Task.Name)
+                                 
+FinalData$Type <- relevel(FinalData$Type, ref = "MM")
+FinalData$Correct <- relevel(FinalData$Correct, ref = "0")
+FinalData$Task.Name <- relevel(FinalData$Task.Name, ref = "Reading")
+
+contrasts(FinalData$Task.Name) <- contr.treatment(3)
+
+
+bmT <- buildmer(
+  Tiredness ~ Type*Correct*Task.Name +
+    (1 + Type + Correct + Task.Name | ID) +
+    (1 + List + Type + Correct + Task.Name | Word),
+  data = FinalData,
+  buildmerControl=list(include=~Type + Correct + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmT@model)
+
+# Tiredness ~ 1 + Type + Correct + Task.Name + Type:Correct + (1 | 
+    # ID) + (1 | Word)
+
+summary(bmT@model)
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Tiredness ~ 1 + Type + Correct + Task.Name + Type:Correct + (1 |      ID) + (1 | Word)
+#    Data: FinalData
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#   11534.3   11592.0   -5758.1   11516.3      4471 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -6.5099 -0.4231 -0.0123  0.4428  5.5028 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 2.03261  1.4257  
+#  Word     (Intercept) 0.06442  0.2538  
+#  Residual             0.66417  0.8150  
+# Number of obs: 4480, groups:  ID, 112; Word, 40
+# 
+# Fixed effects:
+#                  Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)       5.60507    0.22452  119.09232  24.964  < 2e-16 ***
+# Type1            -0.01063    0.01282 4343.90857  -0.829 0.407113    
+# Correct1         -0.02779    0.01343 4361.89564  -2.070 0.038553 *  
+# Task.Name2       -0.04069    0.33025  111.99356  -0.123 0.902151    
+# Task.Name3       -0.64388    0.32514  112.00136  -1.980 0.050124 .  
+# Type1:Correct1    0.04668    0.01362 4357.06187   3.428 0.000614 ***
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  Crrct1 Tsk.N2 Tsk.N3
+# Type1        0.001                            
+# Correct1    -0.002 -0.283                     
+# Task.Name2  -0.658 -0.001  0.003              
+# Task.Name3  -0.668  0.000 -0.001  0.454       
+# Typ1:Crrct1 -0.014 -0.027  0.042  0.001 -0.007
+
+ci_tabT <- tidy(
+  bmT@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tabT
+
+# # A tibble: 8 × 9
+#   effect term           estimate std.error statistic    df  p.value conf.low conf.high
+#   <chr>  <chr>             <dbl>     <dbl>     <dbl> <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)      5.61      0.225     25.0    119. 3.79e-49   5.16    6.05    
+# 2 fixed  Type1           -0.0106    0.0128    -0.829 4344. 4.07e- 1  -0.0358  0.0145  
+# 3 fixed  Correct1        -0.0278    0.0134    -2.07  4362. 3.86e- 2  -0.0541 -0.00146 
+# 4 fixed  Task.Name2      -0.0407    0.330     -0.123  112. 9.02e- 1  -0.695   0.614   
+# 5 fixed  Task.Name3      -0.644     0.325     -1.98   112. 5.01e- 2  -1.29    0.000353
+# 6 fixed  Type1:Correct1   0.0467    0.0136     3.43  4357. 6.14e- 4   0.0200  0.0734  
+
+
+emm <- emmeans(bmT@model, ~ Type + Correct)
+
+emm_df <- as.data.frame(emm)
+
+ # Type Correct   emmean        SE  df asymp.LCL asymp.UCL
+ # MM   0       5.051499 0.1359477 Inf  4.785046  5.317951
+ # MP   0       4.789964 0.1380318 Inf  4.519427  5.060502
+ # MM   1       4.721239 0.1384425 Inf  4.449897  4.992582
+ # MP   1       5.260923 0.1358790 Inf  4.994605  5.527241
+
+# Pairwise comparisons with Tukey adjustment for multiple comparisons
+pairwise_tests <- contrast(emm, method = "pairwise", adjust = "tukey")
+
+# Display the results
+print(pairwise_tests)
+
+ # contrast                  estimate     SE  df z.ratio p.value
+ # MM Correct0 - MP Correct0   0.0721 0.0369 Inf   1.955  0.2054
+ # MM Correct0 - MM Correct1   0.0378 0.0391 Inf   0.967  0.7682
+ # MM Correct0 - MP Correct1  -0.0768 0.0314 Inf  -2.444  0.0690
+ # MP Correct0 - MM Correct1  -0.0343 0.0421 Inf  -0.816  0.8468
+ # MP Correct0 - MP Correct1  -0.1489 0.0374 Inf  -3.979  0.0004
+ # MM Correct1 - MP Correct1  -0.1146 0.0379 Inf  -3.023  0.0133
+
+
+emm <- emmeans(bmT@model, ~ Type + Correct + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_df <- as.data.frame(emm)
+
+ggplot(emm_df, aes(x = Correct, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Incorrect", "1" = "Correct")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Arousal",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_plot_Tired.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300,  bg = "white")
+
+
+```
+
+```{r Tiredness_Day2}
+
+day2$Type <- as.factor(day2$Type)
+day2$CorrectDay2 <- as.factor(day2$CorrectDay2)
+day2$Task.Name <- as.factor(day2$Task.Name)
+                                 
+day2$Type <- relevel(day2$Type, ref = "MM")
+day2$CorrectDay2 <- relevel(day2$CorrectDay2, ref = "0")
+day2$Task.Name <- relevel(day2$Task.Name, ref = "Reading")
+
+contrasts(day2$Task.Name) <- contr.treatment(3)
+
+
+bmTDay2 <- buildmer(
+  Tiredness ~ Type*CorrectDay2*Task.Name +
+    (1 + Type + CorrectDay2 | ID) +
+    (1 + List + Type + CorrectDay2 + Task.Name | Word),
+  data = day2,
+  buildmerControl=list(include=~Type + CorrectDay2 + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmTDay2@model)
+
+# Tiredness ~ 1 + Type + CorrectDay2 + Task.Name + CorrectDay2:Task.Name + 
+#     Type:Task.Name + Type:CorrectDay2 + Type:CorrectDay2:Task.Name + 
+#     (1 | ID) + (1 | Word)
+
+summary(bmTDay2@model)
+
+# Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Tiredness ~ 1 + Type + CorrectDay2 + Task.Name + CorrectDay2:Task.Name +  
+#     Type:Task.Name + Type:CorrectDay2 + Type:CorrectDay2:Task.Name +      (1 | ID) + (1 | Word)
+#    Data: day2
+# 
+# REML criterion at convergence: 5430.8
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -6.3077 -0.4211 -0.0318  0.4335  5.5826 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 1.9691   1.4032  
+#  Word     (Intercept) 0.0754   0.2746  
+#  Residual             0.6274   0.7921  
+# Number of obs: 2056, groups:  ID, 110; Word, 40
+# 
+# Fixed effects:
+#                                 Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)                    5.647e+00  2.256e-01  1.144e+02  25.031   <2e-16 ***
+# Type1                         -4.883e-02  3.334e-02  1.939e+03  -1.464   0.1432    
+# CorrectDay21                  -1.388e-02  3.137e-02  1.916e+03  -0.443   0.6582    
+# Task.Name2                    -6.749e-01  3.243e-01  1.074e+02  -2.081   0.0398 *  
+# Task.Name3                    -1.242e-01  3.318e-01  1.071e+02  -0.374   0.7090    
+# CorrectDay21:Task.Name2        1.181e-01  4.827e-02  1.915e+03   2.447   0.0145 *  
+# CorrectDay21:Task.Name3        4.341e-03  4.583e-02  1.915e+03   0.095   0.9245    
+# Type1:Task.Name2              -5.612e-02  4.981e-02  1.919e+03  -1.127   0.2600    
+# Type1:Task.Name3               2.002e-02  4.734e-02  1.918e+03   0.423   0.6724    
+# Type1:CorrectDay21             1.866e-02  3.193e-02  1.920e+03   0.584   0.5591    
+# Type1:CorrectDay21:Task.Name2  8.572e-02  4.838e-02  1.919e+03   1.772   0.0766 .  
+# Type1:CorrectDay21:Task.Name3 -7.311e-02  4.611e-02  1.917e+03  -1.586   0.1130    
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#              (Intr) Type1  CrrD21 Tsk.N2 Tsk.N3 CD21:T.N2 CD21:T.N3 T1:T.N2 T1:T.N3 Ty1:CD21 T1:CD21:T.N2
+# Type1         0.040                                                                                      
+# CorrectDy21  -0.021 -0.093                                                                               
+# Task.Name2   -0.670 -0.029  0.016                                                                        
+# Task.Name3   -0.655 -0.025  0.014  0.455                                                                 
+# CrrD21:T.N2   0.014  0.068 -0.649 -0.011 -0.009                                                          
+# CrrD21:T.N3   0.014  0.068 -0.685 -0.010 -0.012  0.446                                                   
+# Typ1:Tsk.N2  -0.026 -0.657  0.058  0.059  0.017 -0.061    -0.042                                         
+# Typ1:Tsk.N3  -0.027 -0.692  0.061  0.020  0.041 -0.045    -0.053     0.459                               
+# Typ1:CrrD21  -0.010 -0.146  0.248  0.007  0.007 -0.163    -0.171     0.094   0.100                       
+# T1:CD21:T.N2  0.007  0.105 -0.162 -0.007 -0.004  0.340     0.113    -0.054  -0.069  -0.658               
+# T1:CD21:T.N3  0.007  0.105 -0.172 -0.005 -0.005  0.113     0.228    -0.067  -0.070  -0.689    0.459 
+
+ci_tabT2 <- tidy(
+  bmTDay2@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tabT2
+
+#    effect term                          estimate std.error statistic    df  p.value conf.low conf.high
+#    <chr>  <chr>                            <dbl>     <dbl>     <dbl> <dbl>    <dbl>    <dbl>     <dbl>
+#  1 fixed  (Intercept)                    5.65       0.226    25.0     114. 3.08e-48  5.20       6.09  
+#  2 fixed  Type1                         -0.0488     0.0333   -1.46   1939. 1.43e- 1 -0.114      0.0166
+#  3 fixed  CorrectDay21                  -0.0139     0.0314   -0.443  1916. 6.58e- 1 -0.0754     0.0476
+#  4 fixed  Task.Name2                    -0.675      0.324    -2.08    107. 3.98e- 2 -1.32      -0.0321
+#  5 fixed  Task.Name3                    -0.124      0.332    -0.374   107. 7.09e- 1 -0.782      0.534 
+#  6 fixed  CorrectDay21:Task.Name2        0.118      0.0483    2.45   1915. 1.45e- 2  0.0235     0.213 
+#  7 fixed  CorrectDay21:Task.Name3        0.00434    0.0458    0.0947 1915. 9.25e- 1 -0.0855     0.0942
+#  8 fixed  Type1:Task.Name2              -0.0561     0.0498   -1.13   1919. 2.60e- 1 -0.154      0.0416
+#  9 fixed  Type1:Task.Name3               0.0200     0.0473    0.423  1918. 6.72e- 1 -0.0728     0.113 
+# 10 fixed  Type1:CorrectDay21             0.0187     0.0319    0.584  1920. 5.59e- 1 -0.0440     0.0813
+# 11 fixed  Type1:CorrectDay21:Task.Name2  0.0857     0.0484    1.77   1919. 7.66e- 2 -0.00916    0.181 
+# 12 fixed  Type1:CorrectDay21:Task.Name3 -0.0731     0.0461   -1.59   1917. 1.13e- 1 -0.164      0.0173
+
+emmT2 <- emmeans(bmTDay2@model, ~ Type + CorrectDay2)
+
+# Convert to a dataframe for ggplot
+emm_dfT2 <- as.data.frame(emmT2)
+
+# Pairwise comparisons with Tukey adjustment for multiple comparisons
+pairwise_testsT2 <- contrast(emm_dfT2, method = "pairwise", adjust = "tukey")
+
+# Display the results
+print(pairwise_tests2)
+
+
+#plot
+
+emm2M <- emmeans(bmTDay2@model, ~ Type + CorrectDay2 + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_df2M <- as.data.frame(emm2M)
+
+ggplot(emm_df2M, aes(x = CorrectDay2, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Forgotten", "1" = "Remembered")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Arousal",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_day2_Tired.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300, bg = "white")
+```
+
+```{r DescTable-Day1}
+
+
+library(dplyr)
+library(tidyr)
+library(stringr)
+
+summarise_by_condition <- function(data, dv) {
+  dv <- rlang::ensym(dv)
+  dv_name <- rlang::as_string(dv)
+
+  # Step 1: participant-level means
+  by_participant <- data %>%
+    dplyr::group_by(ID, Task.Name, Correct, Type) %>%
+    dplyr::summarise(
+      mean_value = dplyr::if_else(
+        all(is.na(!!dv)),
+        NA_real_,
+        mean(!!dv, na.rm = TRUE)
+      ),
+      .groups = "drop"
+    )
+
+  # Step 2: condition-level stats across participants
+  summary_tbl <- by_participant %>%
+    dplyr::group_by(Task.Name, Correct, Type) %>%
+    dplyr::summarise(
+      DV = dv_name,
+      n_participants = sum(!is.na(mean_value)),
+      mean = mean(mean_value, na.rm = TRUE),
+      sd   = sd(mean_value, na.rm = TRUE),
+      min  = min(mean_value, na.rm = TRUE),
+      max  = max(mean_value, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    dplyr::mutate(
+      mean_round = round(mean, 2),
+      sd_round   = round(sd, 2),
+      min_round  = round(min, 2),
+      max_round  = round(max, 2)
+    )
+
+  summary_tbl
+}
+
+make_pub_table <- function(...) {
+  long <- dplyr::bind_rows(...)
+
+  pub_long <- long %>%
+    dplyr::mutate(
+      cell = dplyr::if_else(
+        is.na(mean_round),
+        NA_character_,
+        sprintf("%.2f (%.2f) [%0.2f–%0.2f]",
+                mean_round, sd_round, min_round, max_round)
+      )
+    ) %>%
+    dplyr::select(Task.Name, Type, Correct, n_participants, DV, cell)
+
+  pub_wide <- pub_long %>%
+    tidyr::pivot_wider(names_from = DV, values_from = cell) %>%
+    dplyr::arrange(Task.Name, Type, Correct)
+
+  pub_wide
+}
+
+# --- Usage ---
+tab_enjoyment  <- summarise_by_condition(FinalData, Enjoyment)
+tab_confidence <- summarise_by_condition(FinalData, Confidence)
+tab_tiredness  <- summarise_by_condition(FinalData, Tiredness)
+
+pub_table <- make_pub_table(tab_enjoyment, tab_confidence, tab_tiredness)
+
+pub_table
+
+```
+
+```{r DescTable-Day2}
+
+summarise_by_condition2 <- function(data, dv) {
+  dv <- rlang::ensym(dv)
+  dv_name <- rlang::as_string(dv)
+
+  # Step 1: participant-level means
+  by_participant <- data %>%
+    dplyr::group_by(ID, Task.Name, CorrectDay2, Type) %>%
+    dplyr::summarise(
+      mean_value = dplyr::if_else(
+        all(is.na(!!dv)),
+        NA_real_,
+        mean(!!dv, na.rm = TRUE)
+      ),
+      .groups = "drop"
+    )
+
+  # Step 2: condition-level stats across participants
+  summary_tbl <- by_participant %>%
+    dplyr::group_by(Task.Name, CorrectDay2, Type) %>%
+    dplyr::summarise(
+      DV = dv_name,
+      n_participants = sum(!is.na(mean_value)),
+      mean = mean(mean_value, na.rm = TRUE),
+      sd   = sd(mean_value, na.rm = TRUE),
+      min  = min(mean_value, na.rm = TRUE),
+      max  = max(mean_value, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    dplyr::mutate(
+      mean_round = round(mean, 2),
+      sd_round   = round(sd, 2),
+      min_round  = round(min, 2),
+      max_round  = round(max, 2)
+    )
+
+  summary_tbl
+}
+
+make_pub_table2 <- function(...) {
+  long <- dplyr::bind_rows(...)
+
+  pub_long <- long %>%
+    dplyr::mutate(
+      cell = dplyr::if_else(
+        is.na(mean_round),
+        NA_character_,
+        sprintf("%.2f (%.2f) [%0.2f–%0.2f]",
+                mean_round, sd_round, min_round, max_round)
+      )
+    ) %>%
+    dplyr::select(Task.Name, Type, CorrectDay2, n_participants, DV, cell)
+
+  pub_wide <- pub_long %>%
+    tidyr::pivot_wider(names_from = DV, values_from = cell) %>%
+    dplyr::arrange(Task.Name, Type, CorrectDay2)
+
+  pub_wide
+}
+
+# --- Usage ---
+tab_enjoyment2  <- summarise_by_condition2(day2, Enjoyment)
+tab_confidence2 <- summarise_by_condition2(day2, Confidence)
+tab_tiredness2  <- summarise_by_condition2(day2, Tiredness)
+
+pub_table2 <- make_pub_table2(tab_enjoyment2, tab_confidence2, tab_tiredness2)
+
+pub_table2
+
+```
+
+```{r delaytime_removed}
+
+
+n_distinct(day2$ID)
+
+#removing anyone with delays > 30.02026786 + 8.499615196
+day2_SDel <- FinalData %>%
+  dplyr::filter(!ID %in% c(
+    2987577, 2796503, 2840294, 2815034, 2907093, 2834500,
+    2744448, 2790015, 2930943, 2838274, 2811725, 2886403,
+    2996422, 2847341, 2912587, 2921209, 2974194, 2956983,
+    2910986, 2790934
+  ))
+
+n_distinct(day2_SDel$ID)
+n_distinct(day2_SDel$Task.Name)
+
+day2_SDel %>%
+  dplyr::group_by(Task.Name) %>%
+  dplyr::summarise(
+    n_participants = dplyr::n_distinct(ID),
+    .groups = "drop"
+  )
+
+day2_SDel$Type <- as.factor(day2_SDel$Type)
+day2_SDel$CorrectDay2 <- as.factor(day2_SDel$CorrectDay2)
+day2_SDel$Task.Name <- as.factor(day2_SDel$Task.Name)
+                                 
+day2_SDel$Type <- relevel(day2_SDel$Type, ref = "MM")
+day2_SDel$CorrectDay2 <- relevel(day2_SDel$CorrectDay2, ref = "0")
+day2_SDel$Task.Name <- relevel(day2_SDel$Task.Name, ref = "Reading")
+
+contrasts(day2_SDel$Task.Name) <- contr.treatment(3)
+
+
+bmEnjDay2_delay <- buildmer(
+  Enjoyment ~ Type*CorrectDay2*Task.Name +
+    (1 + Type + CorrectDay2 + Task.Name | ID) +
+    (1 + List + Type + CorrectDay2 + Task.Name | Word),
+  data = day2_SDel,
+  buildmerControl=list(include=~Type + CorrectDay2 + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmEnjDay2_delay@model)
+
+# Enjoyment ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 + 
+#     (1 | ID) + (1 | Word)
+
+summary(bmEnjDay2_delay@model)
+
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Enjoyment ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 +      (1 | ID) + (1 | Word)
+#    Data: day2_SDel
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#   11145.1   11201.0   -5563.6   11127.1      3671 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -5.7783 -0.4461  0.0038  0.4878  6.9271 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 2.24077  1.4969  
+#  Word     (Intercept) 0.01087  0.1043  
+#  Residual             1.07017  1.0345  
+# Number of obs: 3680, groups:  ID, 92; Word, 40
+# 
+# Fixed effects:
+#                      Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)           4.84433    0.27546   92.69320  17.587  < 2e-16 ***
+# Type1                -0.09234    0.01740 3586.58861  -5.306 1.19e-07 ***
+# CorrectDay21         -0.03739    0.01787 3591.48856  -2.092   0.0365 *  
+# Task.Name2            0.23787    0.38566   91.99645   0.617   0.5389    
+# Task.Name3            0.16805    0.38567   92.00304   0.436   0.6640    
+# Type1:CorrectDay21    0.09375    0.01821 3595.98060   5.148 2.77e-07 ***
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  CrrD21 Tsk.N2 Tsk.N3
+# Type1       -0.001                            
+# CorrectDy21 -0.016  0.021                     
+# Task.Name2  -0.712  0.000  0.004              
+# Task.Name3  -0.712  0.001  0.006  0.508       
+# Typ1:CrrD21  0.004 -0.177  0.007 -0.001 -0.004
+
+ci_tab_delay <- tidy(
+  bmEnjDay2_delay@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tab_delay
+
+# A tibble: 6 × 9
+#   effect term               estimate std.error statistic     df  p.value conf.low conf.high
+#   <chr>  <chr>                 <dbl>     <dbl>     <dbl>  <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)          4.84      0.275     17.6     92.7 2.77e-31   4.30     5.39   
+# 2 fixed  Type1               -0.0923    0.0174    -5.31  3587.  1.19e- 7  -0.126   -0.0582 
+# 3 fixed  CorrectDay21        -0.0374    0.0179    -2.09  3591.  3.65e- 2  -0.0724  -0.00235
+# 4 fixed  Task.Name2           0.238     0.386      0.617   92.0 5.39e- 1  -0.528    1.00   
+# 5 fixed  Task.Name3           0.168     0.386      0.436   92.0 6.64e- 1  -0.598    0.934  
+# 6 fixed  Type1:CorrectDay21   0.0937    0.0182     5.15  3596.  2.77e- 7   0.0580   0.129  
+
+
+#plot
+
+emm2Mdelay <- emmeans(bmEnjDay2_delay@model, ~ Type + CorrectDay2 + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_df2Mdelay <- as.data.frame(emm2Mdelay)
+
+ggplot(emm_df2Mdelay, aes(x = CorrectDay2, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Forgotten", "1" = "Remembered")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Enjoyment",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_day2_delay.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300, bg = "white")
+
+```
+
+
+
+```{r Day1_Conf} 
+
+FinalData$Type <- as.factor(FinalData$Type)
+FinalData$Correct <- as.factor(FinalData$Correct)
+FinalData$Task.Name <- as.factor(FinalData$Task.Name)
+                                 
+FinalData$Type <- relevel(FinalData$Type, ref = "MM")
+FinalData$Correct <- relevel(FinalData$Correct, ref = "0")
+FinalData$Task.Name <- relevel(FinalData$Task.Name, ref = "Reading")
+
+contrasts(FinalData$Task.Name) <- contr.treatment(3)
+
+
+bmC <- buildmer(
+  Confidence ~ Type*Correct*Task.Name +
+    (1 + Type + Correct + Task.Name | ID) +
+    (1 + List + Type + Correct + Task.Name | Word),
+  data = FinalData,
+  buildmerControl=list(include=~Type + Correct + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmC@model)
+
+# Confidence ~ 1 + Type + Correct + Task.Name + Type:Correct + 
+#     Correct:Task.Name + (1 | ID) + (1 | Word)
+
+summary(bmC@model)
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Confidence ~ 1 + Type + Correct + Task.Name + Type:Correct +  
+#     Correct:Task.Name + (1 | ID) + (1 | Word)
+#    Data: FinalData
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#   17060.7   17131.2   -8519.4   17038.7      4469 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -4.1402 -0.5841 -0.0134  0.5765  4.4060 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 1.62953  1.2765  
+#  Word     (Intercept) 0.03503  0.1872  
+#  Residual             2.39517  1.5476  
+# Number of obs: 4480, groups:  ID, 112; Word, 40
+# 
+# Fixed effects:
+#                       Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)            4.69239    0.20282  116.64347  23.136  < 2e-16 ***
+# Type1                 -0.14854    0.02433 4369.26339  -6.106 1.11e-09 ***
+# Correct1              -0.12745    0.03924 4380.01249  -3.247  0.00117 ** 
+# Task.Name2            -0.02213    0.29987  111.97259  -0.074  0.94130    
+# Task.Name3             0.18565    0.29525  112.01117   0.629  0.53078    
+# Type1:Correct1         0.33899    0.02570 4399.50944  13.191  < 2e-16 ***
+# Correct1:Task.Name2   -0.12000    0.05889 4383.78673  -2.038  0.04162 *  
+# Correct1:Task.Name3    0.04664    0.05738 4371.64956   0.813  0.41635    
+# ---
+# Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+# 
+# Correlation of Fixed Effects:
+#             (Intr) Type1  Crrct1 Tsk.N2 Tsk.N3 Ty1:C1 C1:T.N2
+# Type1        0.001                                           
+# Correct1    -0.005 -0.148                                    
+# Task.Name2  -0.661 -0.002  0.004                             
+# Task.Name3  -0.671  0.001  0.003  0.454                      
+# Typ1:Crrct1 -0.029 -0.025  0.022  0.001 -0.014               
+# Crrct1:T.N2  0.003 -0.005 -0.645  0.004 -0.002  0.010        
+# Crrct1:T.N3  0.003 -0.068 -0.651 -0.002 -0.007  0.003  0.439 
+
+ci_tabC <- tidy(
+  bmC@model,
+  effects = "fixed",
+  conf.int = TRUE,
+  conf.level = 0.95
+)
+
+ci_tabC
+
+# # A tibble: 8 × 9
+#   effect term                estimate std.error statistic    df  p.value conf.low conf.high
+#   <chr>  <chr>                  <dbl>     <dbl>     <dbl> <dbl>    <dbl>    <dbl>     <dbl>
+# 1 fixed  (Intercept)           4.69      0.203    23.1     117. 2.11e-45   4.29     5.09   
+# 2 fixed  Type1                -0.149     0.0243   -6.11   4369. 1.11e- 9  -0.196   -0.101  
+# 3 fixed  Correct1             -0.127     0.0392   -3.25   4380. 1.17e- 3  -0.204   -0.0505 
+# 4 fixed  Task.Name2           -0.0221    0.300    -0.0738  112. 9.41e- 1  -0.616    0.572  
+# 5 fixed  Task.Name3            0.186     0.295     0.629   112. 5.31e- 1  -0.399    0.771  
+# 6 fixed  Type1:Correct1        0.339     0.0257   13.2    4400. 5.38e-39   0.289    0.389  
+# 7 fixed  Correct1:Task.Name2  -0.120     0.0589   -2.04   4384. 4.16e- 2  -0.235   -0.00456
+# 8 fixed  Correct1:Task.Name3   0.0466    0.0574    0.813  4372. 4.16e- 1  -0.0659   0.159  
+
+
+emmC <- emmeans(bmC@model, ~ Type + Correct)
+
+emm_dfC <- as.data.frame(emmC)
+
+ # Type Correct   emmean        SE  df asymp.LCL asymp.UCL
+ # MM   0       4.785446 0.1316696 Inf  4.527379  5.043514
+ # MP   0       4.404543 0.1364567 Inf  4.137093  4.671993
+ # MM   1       4.411257 0.1373617 Inf  4.142033  4.680481
+ # MP   1       5.386331 0.1315337 Inf  5.128530  5.644133
+
+# Pairwise comparisons with Tukey adjustment for multiple comparisons
+pairwise_tests <- contrast(emmC, method = "pairwise", adjust = "tukey")
+
+# Display the results
+print(pairwise_tests)
+
+ # contrast                  estimate     SE  df z.ratio p.value
+ # MM Correct0 - MP Correct0  0.38090 0.0699 Inf   5.452  <.0001
+ # MM Correct0 - MM Correct1  0.37419 0.0739 Inf   5.061  <.0001
+ # MM Correct0 - MP Correct1 -0.60088 0.0596 Inf -10.078  <.0001
+ # MP Correct0 - MM Correct1 -0.00671 0.0798 Inf  -0.084  0.9998
+ # MP Correct0 - MP Correct1 -0.98179 0.0707 Inf -13.878  <.0001
+ # MM Correct1 - MP Correct1 -0.97507 0.0717 Inf -13.605  <.0001
+
+
+
+emmC <- emmeans(bmC@model, ~ Type + Correct + Task.Name)
+
+# Convert to a dataframe for ggplot
+emm_dfC <- as.data.frame(emmC)
+
+ggplot(emm_dfC, aes(x = Correct, y = emmean, color = Type, group = Type)) +
+  geom_point(size = 3) +  # Points for each condition
+  geom_line(size = 1) +  # Lines connecting points
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +  # Error bars
+  facet_wrap(~ Task.Name) +
+  scale_x_discrete(labels = c("0" = "Incorrect", "1" = "Correct")) +  # Change x-axis labels
+  scale_y_continuous(limits = c(4, 6), breaks = seq(4, 6, by = 1)) +  # Set Y-axis range (4-6)
+  scale_color_manual(values = c("MM" = "navyblue", "MP" = "orange"), 
+                     labels = c("MM" = "M-", "MP" = "M+")) +  # Change legend labels
+  labs(title = "",  # No title
+       x = "Accuracy",  # Custom x-axis label
+       y = "Estimated Confidence",
+       color = "Congruency") +  # Change legend title
+  theme_minimal(base_size = 14) +  # Clean theme with larger text
+  theme(
+    legend.position = "bottom", 
+    legend.title = element_text(size = 14),  # Improve legend title readability
+    legend.text = element_text(size = 12),  # Improve legend text readability
+    strip.text = element_text(face = "bold", size = 14),  # Increase facet label size
+    axis.text = element_text(face = "bold", size = 12),  # Increase axis text size
+    axis.title.x = element_text(face = "bold", size = 14),  # Bold x-axis label
+    axis.title.y = element_text(face = "bold", size = 14),  # Bold y-axis label
+    axis.line = element_line(size = 1.5, color = "black"),  # Bold X and Y axes
+    panel.grid.major = element_blank(),  # Remove major gridlines
+    #panel.grid.minor = element_blank(),  # Remove minor gridlines
+    panel.border = element_blank()  # Removes boxes around the plot
+  )
+
+
+ggsave("emm_plot_Confidence.tiff", plot = last_plot(), width = 8, height = 4, dpi = 300,  bg = "white")
+
+
+```
+
+```{r Conf_Day2}
+
+day2$Type <- as.factor(day2$Type)
+day2$CorrectDay2 <- as.factor(day2$CorrectDay2)
+day2$Task.Name <- as.factor(day2$Task.Name)
+                                 
+day2$Type <- relevel(day2$Type, ref = "MM")
+day2$CorrectDay2 <- relevel(day2$CorrectDay2, ref = "0")
+day2$Task.Name <- relevel(day2$Task.Name, ref = "Reading")
+
+contrasts(day2$Task.Name) <- contr.treatment(3)
+
+bmCDay2 <- buildmer(
+  Confidence ~ Type*CorrectDay2*Task.Name +
+    (1 + Type + CorrectDay2 + Task.Name | ID) +
+    (1 + List + Type + CorrectDay2 + Task.Name | Word),
+  data = day2,
+  buildmerControl=list(include=~Type + CorrectDay2 + Task.Name+(1 | ID) + (1 | Word))
+)
+
+formula(bmCDay2@model)
+
+# Confidence ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 + 
+#     (1 | ID) + (1 | Word)
+
+summary(bmCDay2@model)
+
+# Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+# Formula: Confidence ~ 1 + Type + CorrectDay2 + Task.Name + Type:CorrectDay2 +      (1 | ID) + (1 | Word)
+#    Data: day2
+# 
+#       AIC       BIC    logLik -2*log(L)  df.resid 
+#    7989.5    8040.1   -3985.7    7971.5      2047 
+# 
+# Scaled residuals: 
+#     Min      1Q  Median      3Q     Max 
+# -3.5134 -0.5890  0.0185  0.6102  2.9782 
+# 
+# Random effects:
+#  Groups   Name        Variance Std.Dev.
+#  ID       (Intercept) 1.3405   1.1578  
+#  Word     (Intercept) 0.1114   0.3337  
+#  Residual             2.4338   1.5601  
+# Number of obs: 2056, groups:  ID, 110; Word, 40
+# 
+# Fixed effects:
+#                      Estimate Std. Error         df t value Pr(>|t|)    
+# (Intercept)           4.89604    0.19760  119.17231  24.777   <2e-16 ***
+# Type1                -0.53442    0.03958 2000.53462 -13.501   <2e-16 ***
+# Corre

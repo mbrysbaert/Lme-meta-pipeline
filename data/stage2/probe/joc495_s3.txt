@@ -1,1 +1,401 @@
-PROBE FAILED: cannot resolve osf:a8mj4?view_only=0fe94de6d5ce4000975ca304945a6b91:/Experiment 2/Analysis code/Exp2.R: RuntimeError: https://api.osf.io/v2/guids/a8mj4/?view_only=0fe94de6d5ce4000975ca304945a6b91: HTTP Error 500: Internal Server Error
+==== raw text
+################################
+##### EXPERIMENT 2 ANALYSES ####
+################################
+
+library(tidyverse)
+library(lme4)
+library(data.table)
+library(readr)
+library(dplyr)
+library(emmeans)
+library(ggplot2)
+library('Rmisc')
+library('buildmer')
+library('MASS')
+library("multcomp")
+
+
+setwd("X/X/X/XXXX") # Set working directory
+
+
+## RELATEDNESS JUDGMENTS:
+
+RJ_data_Exp2 <- read.csv("RelatednessJudgements_FinalSample_Exp2.csv")  # Read in relatedness judgement data
+
+
+# Accuracy:
+RJ_data_exp <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Expected", ]
+RJ_ppt_summary_exp <- aggregate(RJ_data_exp$Correct, list(RJ_data_exp$ID), FUN=mean)
+mean(RJ_ppt_summary_exp$x) # mean = 0.8695524
+sd(RJ_ppt_summary_exp$x) # SD = 0.09347785
+
+RJ_data_neutr <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Neutral", ]
+RJ_ppt_summary_neutr <- aggregate(RJ_data_neutr$Correct, list(RJ_data_neutr$ID), FUN=mean)
+mean(RJ_ppt_summary_neutr$x) # mean = 0.8768507
+sd(RJ_ppt_summary_neutr$x) # SD = 0.08619752
+
+RJ_data_unexp <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Unexpected", ]
+RJ_ppt_summary_unexp <- aggregate(RJ_data_unexp$Correct, list(RJ_data_unexp$ID), FUN=mean)
+mean(RJ_ppt_summary_unexp$x) # mean = 0.8545235
+sd(RJ_ppt_summary_unexp$x) # SD = 0.0896198
+
+RJ_data_unprim <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Unprimed", ]
+RJ_ppt_summary_unprim <- aggregate(RJ_data_unprim$Correct, list(RJ_data_unprim$ID), FUN=mean)
+mean(RJ_ppt_summary_unprim$x) # mean = 0.8157069
+sd(RJ_ppt_summary_unprim$x) # SD = 0.1008572
+
+
+# Reaction time (correct responses):
+RJ_data_RT_Exp2 <- RJ_data_Exp2 %>% 
+  filter(Correct == 1)
+
+RJ_data_RT_exp <- RJ_data_RT_Exp2[RJ_data_RT_Exp2$Condition == "Expected", ]
+RJ_ppt_summary_RT_exp <- aggregate(RJ_data_RT_exp$RT, list(RJ_data_RT_exp$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_exp$x) # mean = 683.6722 (correct)
+sd(RJ_ppt_summary_RT_exp$x) # SD = 81.07781 (correct)
+
+RJ_data_RT_neutr <- RJ_data_RT_Exp2[RJ_data_RT_Exp2$Condition == "Neutral", ]
+RJ_ppt_summary_RT_neutr <- aggregate(RJ_data_RT_neutr$RT, list(RJ_data_RT_neutr$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_neutr$x) # mean = 679.5529 (correct)
+sd(RJ_ppt_summary_RT_neutr$x) # SD = 81.82189 (correct)
+
+RJ_data_RT_unexp <- RJ_data_RT_Exp2[RJ_data_RT_Exp2$Condition == "Unexpected", ]
+RJ_ppt_summary_RT_unexp <- aggregate(RJ_data_RT_unexp$RT, list(RJ_data_RT_unexp$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_unexp$x) # mean = 687.4134 (correct)
+sd(RJ_ppt_summary_RT_unexp$x) # SD = 75.38238 (correct)
+
+RJ_data_RT_unprim <- RJ_data_RT_Exp2[RJ_data_RT_Exp2$Condition == "Unprimed", ]
+RJ_ppt_summary_RT_unprim <- aggregate(RJ_data_RT_unprim$RT, list(RJ_data_RT_unprim$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_unprim$x) # mean = 719.8347 (correct)
+sd(RJ_ppt_summary_RT_unprim$x) # SD = 85.32301 (correct)
+
+
+
+# Reaction time:
+RJ_data_RT_all_exp <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Expected", ]
+RJ_ppt_summary_RT_all_exp <- aggregate(RJ_data_RT_all_exp$RT, list(RJ_data_exp$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_exp$x) # mean = 694.2464 (all)
+sd(RJ_ppt_summary_RT_all_exp$x) # SD = 75.20976 (all)
+
+RJ_data_RT_all_neutr <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Neutral", ]
+RJ_ppt_summary_RT_all_neutr <- aggregate(RJ_data_RT_all_neutr$RT, list(RJ_data_neutr$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_neutr$x) # mean = 697.2558
+sd(RJ_ppt_summary_RT_all_neutr$x) # SD = 77.68993
+
+RJ_data_RT_all_unexp <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Unexpected", ]
+RJ_ppt_summary_RT_all_unexp <- aggregate(RJ_data_RT_all_unexp$RT, list(RJ_data_unexp$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unexp$x) # mean = 701.2429 (all)
+sd(RJ_ppt_summary_RT_all_unexp$x) # SD = 74.45442 (all)
+
+RJ_data_RT_all_unprim <- RJ_data_Exp2[RJ_data_Exp2$Condition == "Unprimed", ]
+RJ_ppt_summary_RT_all_unprim <- aggregate(RJ_data_RT_all_unprim$RT, list(RJ_data_unprim$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unprim$x) # mean = 732.4697 (all)
+sd(RJ_ppt_summary_RT_all_unprim$x) # SD = 81.93801 (all)
+
+
+# Expected:
+RJ_acc_exp <- RJ_ppt_summary_exp
+names(RJ_acc_exp)[names(RJ_acc_exp) == "x"] <- "Accuracy"
+names(RJ_acc_exp)[names(RJ_acc_exp) == "Group.1"] <- "ID"
+RJ_acc_exp$Acc2 <- RJ_acc_exp$Accuracy*100
+
+RJ_RT_exp <- RJ_ppt_summary_RT_all_exp
+names(RJ_RT_exp)[names(RJ_RT_exp) == "x"] <- "RT"
+names(RJ_RT_exp)[names(RJ_RT_exp) == "Group.1"] <- "ID"
+RJ_RT_exp$RT2 <- RJ_RT_exp$RT/60000
+
+
+RJ_exp <- merge(RJ_acc_exp, RJ_RT_exp, by = "ID")
+
+RJ_exp$AccByRT <- RJ_exp$Accuracy/RJ_exp$RT2
+RJ_exp$Condition <- 'Expected'
+
+mean(RJ_exp$AccByRT) # mean = 75.98911
+sd(RJ_exp$AccByRT) #SD = 11.53974
+
+
+# Neutral:
+RJ_acc_neutr <- RJ_ppt_summary_neutr
+names(RJ_acc_neutr)[names(RJ_acc_neutr) == "x"] <- "Accuracy"
+names(RJ_acc_neutr)[names(RJ_acc_neutr) == "Group.1"] <- "ID"
+RJ_acc_neutr$Acc2 <- RJ_acc_neutr$Accuracy*100
+
+RJ_RT_neutr <- RJ_ppt_summary_RT_all_neutr
+names(RJ_RT_neutr)[names(RJ_RT_neutr) == "x"] <- "RT"
+names(RJ_RT_neutr)[names(RJ_RT_neutr) == "Group.1"] <- "ID"
+RJ_RT_neutr$RT2 <- RJ_RT_neutr$RT/60000
+
+RJ_neutr <- merge(RJ_acc_neutr, RJ_RT_neutr, by = "ID")
+
+RJ_neutr$AccByRT <- RJ_neutr$Accuracy/RJ_neutr$RT2
+RJ_neutr$Condition <- 'Neutral'
+
+mean(RJ_neutr$AccByRT) # mean = 76.45489
+sd(RJ_neutr$AccByRT) #SD = 11.8124
+
+
+# Unexpected:
+RJ_acc_unexp <- RJ_ppt_summary_unexp
+names(RJ_acc_unexp)[names(RJ_acc_unexp) == "x"] <- "Accuracy"
+names(RJ_acc_unexp)[names(RJ_acc_unexp) == "Group.1"] <- "ID"
+RJ_acc_unexp$Acc2 <- RJ_acc_unexp$Accuracy*100
+
+RJ_RT_unexp <- RJ_ppt_summary_RT_all_unexp
+names(RJ_RT_unexp)[names(RJ_RT_unexp) == "x"] <- "RT"
+names(RJ_RT_unexp)[names(RJ_RT_unexp) == "Group.1"] <- "ID"
+RJ_RT_unexp$RT2 <- RJ_RT_unexp$RT/60000
+
+RJ_unexp <- merge(RJ_acc_unexp, RJ_RT_unexp, by = "ID")
+
+RJ_unexp$AccByRT <- RJ_unexp$Accuracy/RJ_unexp$RT2
+RJ_unexp$Condition <- 'Unexpected'
+
+mean(RJ_unexp$AccByRT) # mean = 73.88948
+sd(RJ_unexp$AccByRT) #SD = 10.64226
+
+
+# Unprimed:
+RJ_acc_unprim <- RJ_ppt_summary_unprim
+names(RJ_acc_unprim)[names(RJ_acc_unprim) == "x"] <- "Accuracy"
+names(RJ_acc_unprim)[names(RJ_acc_unprim) == "Group.1"] <- "ID"
+RJ_acc_unprim$Acc2 <- RJ_acc_unprim$Accuracy*100
+
+RJ_RT_unprim <- RJ_ppt_summary_RT_all_unprim
+names(RJ_RT_unprim)[names(RJ_RT_unprim) == "x"] <- "RT"
+names(RJ_RT_unprim)[names(RJ_RT_unprim) == "Group.1"] <- "ID"
+RJ_RT_unprim$RT2 <- RJ_RT_unprim$RT/60000
+
+RJ_unprim <- merge(RJ_acc_unprim, RJ_RT_unprim, by = "ID")
+
+RJ_unprim$AccByRT <- RJ_unprim$Accuracy/RJ_unprim$RT2
+RJ_unprim$Condition <- 'Unprimed'
+
+mean(RJ_unprim$AccByRT) # mean = 67.58677
+sd(RJ_unprim$AccByRT) #SD = 11.01875
+
+
+# Combined:
+RJ_all <- rbind(RJ_exp, RJ_neutr)
+RJ_all <- rbind(RJ_all, RJ_unexp)
+RJ_all <- rbind(RJ_all, RJ_unprim)
+
+aggregate(AccByRT ~ Condition,
+          data = RJ_all,
+          function(x) round(c(mean = mean(x), sd = sd(x)), 2)
+)
+
+RJ_all$Condition <- as.factor(RJ_all$Condition)
+RJ_all$Condition <- relevel(RJ_all$Condition, ref = "Unprimed")
+levels(RJ_all$Condition)
+
+res_aov <- aov(AccByRT ~ Condition,        # Rate of correct response (RCR) ANOVA
+               data = RJ_all)
+summary(res_aov)
+
+
+post_test <- glht(res_aov,
+                  linfct = mcp(Condition = "Dunnett")
+)
+summary(post_test)
+
+
+
+# Mixed-effects models:
+
+RJ_data_Exp2$Condition <- factor(RJ_data_Exp2$Condition)
+
+# Accuracy:
+t(contrasts <- rbind(
+  ExpvsNeutr = c(Expected = 1, Neutral = -1, Unexpected = 0, Unprimed = 0),
+  UnexpvsNeutr = c(Neutral = -1, Expected = 0, Unexpected = 1, Unprimed = 0),
+  UnprimedvsAllPrimed = c(Expected = 1, Neutral = 1, Unexpected = 1, Unprimed = -3)
+))
+
+ginv2 <- function(x)
+  fractions(provideDimnames(ginv(x),
+                            base=dimnames(x)[2:1]))
+
+(contrastMatrix <- ginv2(contrasts))
+
+contrasts(RJ_data_Exp2$Condition) <- contrastMatrix
+
+
+RJ_model_max <- Correct ~ Condition + (1 | ID) + (1 | Item)
+
+RJ_model_Exp2 <- buildmer(RJ_model_max, data=RJ_data_Exp2, 
+                      family = binomial(link = "logit"),
+                      buildmerControl=buildmerControl(direction='order',
+                                                      args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(RJ_model_Exp2)
+
+
+# Reaction times:
+RJ_data_RT_Exp2 <- RJ_data_Exp2 %>% 
+  filter(Correct == 1)
+
+ggqqplot(RJ_data_RT_Exp2$RT)  # Log-transform required
+
+
+RJ_data_RT_Exp2$logRT=log(RJ_data_RT_Exp2$RT)
+
+RJ_data_RT_Exp2$Condition <- factor(RJ_data_RT_Exp2$Condition)
+
+t(contrasts <- rbind(
+  ExpvsNeutr = c(Expected = 1, Neutral = -1, Unexpected = 0, Unprimed = 0),
+  UnexpvsNeutr = c(Neutral = -1, Expected = 0, Unexpected = 1, Unprimed = 0),
+  UnprimedvsAllPrimed = c(Expected = 1, Neutral = 1, Unexpected = 1, Unprimed = -3)
+))
+
+ginv2 <- function(x)
+  fractions(provideDimnames(ginv(x),
+                            base=dimnames(x)[2:1]))
+
+(contrastMatrix <- ginv2(contrasts))
+
+contrasts(RJ_data_RT_Exp2$Condition) <- contrastMatrix
+
+
+RJ_model_max_RT <- logRT ~ Condition + (1 | ID) + (1 | Item)
+
+RJ_model_RT_Exp2 <- buildmer(RJ_model_max_RT, data=RJ_data_RT_Exp2,
+                         buildmerControl=buildmerControl(direction='order',
+                                                         args=list(control=lmerControl(optimizer='bobyqa'))))
+summary(RJ_model_RT_Exp2)
+
+
+
+## ASSOCIATE PRODUCTION:
+
+AP_data_Exp2 <- read.csv("AssociateProduction_Rated_Exp2.csv")  # Read in associate production data
+
+# Experimenter ratings:
+AP_data_Exp2_exp <- AP_data_Exp2[AP_data_Exp2$Condition == "Expected", ]
+AP_data_Exp2_ppt_summary_exp <- aggregate(AP_data_Exp2_exp$Rating_Experimenter, list(AP_data_Exp2_exp$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_exp$x) # mean = 0.3974506
+sd(AP_data_Exp2_ppt_summary_exp$x) # SD = 0.2403445
+
+AP_data_Exp2_neutr <- AP_data_Exp2[AP_data_Exp2$Condition == "Neutral", ]
+AP_data_Exp2_ppt_summary_neutr <- aggregate(AP_data_Exp2_neutr$Rating_Experimenter, list(AP_data_Exp2_neutr$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_neutr$x) # mean = 0.4413905
+sd(AP_data_Exp2_ppt_summary_neutr$x) # SD = 0.2350511
+
+AP_data_Exp2_unexp <- AP_data_Exp2[AP_data_Exp2$Condition == "Unexpected", ]
+AP_data_Exp2_ppt_summary_unexp <- aggregate(AP_data_Exp2_unexp$Rating_Experimenter, list(AP_data_Exp2_unexp$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_unexp$x) # mean = 0.3974391
+sd(AP_data_Exp2_ppt_summary_unexp$x) # SD = 0.2173504
+
+AP_data_Exp2_unprim <- AP_data_Exp2[AP_data_Exp2$Condition == "Unprimed", ]
+AP_data_Exp2_ppt_summary_unprim <- aggregate(AP_data_Exp2_unprim$Rating_Experimenter, list(AP_data_Exp2_unprim$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_unprim$x) # mean = 0.3287735
+sd(AP_data_Exp2_ppt_summary_unprim$x) # SD = 0.1955974
+
+
+# External ratings (Prolific participants):
+AP_data_Exp2_exp <- AP_data_Exp2[AP_data_Exp2$Condition == "Expected", ]
+AP_data_Exp2_ppt_summary_exp <- aggregate(AP_data_Exp2_exp$MeanRating_External, list(AP_data_Exp2_exp$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_exp$x) # mean = 5.378809
+sd(AP_data_Exp2_ppt_summary_exp$x) # SD = 1.469012
+
+AP_data_Exp2_neutr <- AP_data_Exp2[AP_data_Exp2$Condition == "Neutral", ]
+AP_data_Exp2_ppt_summary_neutr <- aggregate(AP_data_Exp2_neutr$MeanRating_External, list(AP_data_Exp2_neutr$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_neutr$x) # mean = 5.667597
+sd(AP_data_Exp2_ppt_summary_neutr$x) # SD = 1.472855
+
+AP_data_Exp2_unexp <- AP_data_Exp2[AP_data_Exp2$Condition == "Unexpected", ]
+AP_data_Exp2_ppt_summary_unexp <- aggregate(AP_data_Exp2_unexp$MeanRating_External, list(AP_data_Exp2_unexp$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_unexp$x) # mean = 5.396207
+sd(AP_data_Exp2_ppt_summary_unexp$x) # SD = 1.401964
+
+AP_data_Exp2_unprim <- AP_data_Exp2[AP_data_Exp2$Condition == "Unprimed", ]
+AP_data_Exp2_ppt_summary_unprim <- aggregate(AP_data_Exp2_unprim$MeanRating_External, list(AP_data_Exp2_unprim$ID), FUN=mean)
+mean(AP_data_Exp2_ppt_summary_unprim$x) # mean = 5.257534
+sd(AP_data_Exp2_ppt_summary_unprim$x) # SD = 1.341275
+
+
+
+# Mixed-effects models:
+AP_data_Exp2$Condition <- factor(AP_data_Exp2$Condition)
+
+t(contrasts <- rbind(
+  ExpvsNeutr = c(Expected = 1, Neutral = -1, Unexpected = 0, Unprimed = 0),
+  UnexpvsNeutr = c(Neutral = -1, Expected = 0, Unexpected = 1, Unprimed = 0),
+  UnprimedvsAllPrimed = c(Expected = 1, Neutral = 1, Unexpected = 1, Unprimed = -3)
+))
+
+ginv2 <- function(x)
+  fractions(provideDimnames(ginv(x),
+                            base=dimnames(x)[2:1]))
+
+(contrastMatrix <- ginv2(contrasts))
+
+contrasts(AP_data_Exp2$Condition) <- contrastMatrix
+
+
+AP_data_model_max <- Rating_Experimenter ~ Condition + (1 | ID) + (1 | Item)
+
+AP_data_Exp2_model <- buildmer(AP_data_model_max, data=AP_data_Exp2, 
+                               family = binomial(link = "logit"),
+                               buildmerControl=buildmerControl(direction='order',
+                                                               args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(AP_data_Exp2_model)
+
+
+AP_data_model_max2 <- MeanRating_External ~ Condition + (1 | ID) + (1 | Item)
+
+AP_data_Exp2_model2 <- buildmer(AP_data_model_max2, data=AP_data_Exp2, 
+                                buildmerControl=buildmerControl(direction='order',
+                                                                args=list(control=lmerControl(optimizer='bobyqa'))))
+summary(AP_data_Exp2_model2)
+
+
+
+## INCIDENTAL MEMORY TEST (2AFC):
+
+AFC_data_Exp2 <- read.csv("AFC_FinalSample_Exp2.csv")  # Read in 2AFC data
+
+AFC_data_exp <- AFC_data_Exp2[AFC_data_Exp2$Condition == "Expected", ]
+AFC_ppt_summary_exp <- aggregate(AFC_data_exp$Correct, list(AFC_data_exp$ID), FUN=mean)
+mean(AFC_ppt_summary_exp$x) # mean = 0.5896801
+sd(AFC_ppt_summary_exp$x) # SD = 0.1377937
+
+AFC_data_neutr <- AFC_data_Exp2[AFC_data_Exp2$Condition == "Neutral", ]
+AFC_ppt_summary_neutr <- aggregate(AFC_data_neutr$Correct, list(AFC_data_neutr$ID), FUN=mean)
+mean(AFC_ppt_summary_neutr$x) # mean = 0.5753469
+sd(AFC_ppt_summary_neutr$x) # SD = 0.1270395
+
+AFC_data_unexp <- AFC_data_Exp2[AFC_data_Exp2$Condition == "Unexpected", ]
+AFC_ppt_summary_unexp <- aggregate(AFC_data_unexp$Correct, list(AFC_data_unexp$ID), FUN=mean)
+mean(AFC_ppt_summary_unexp$x) # mean = 0.598582
+sd(AFC_ppt_summary_unexp$x) # SD = 0.1454957
+
+
+AFC_data_Exp2$Condition <- factor(AFC_data_Exp2$Condition)
+
+t(contrasts <- rbind(
+  ExpvsNeutr = c(Expected = 1, Neutral = -1, Unexpected = 0),
+  UnexpvsNeutr = c(Neutral = -1, Expected = 0, Unexpected = 1)
+))
+
+ginv2 <- function(x)
+  fractions(provideDimnames(ginv(x),
+                            base=dimnames(x)[2:1]))
+
+(contrastMatrix <- ginv2(contrasts))
+
+AFC_data_Exp2 <- data.frame(AFC_data_Exp2)
+
+contrasts(AFC_data_Exp2$Condition) <- contrastMatrix
+
+
+AFC_model_max <- Correct ~ Condition + (1 | ID) + (1 | Item)
+
+AFC_model_Exp2 <- buildmer(AFC_model_max, data=AFC_data_Exp2, 
+                       family = binomial(link = "logit"),
+                       buildmerControl=buildmerControl(direction='order',
+                                                       args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(AFC_model_Exp2)
+
+t.test(x ~ 1, data = AFC_ppt_summary_exp, mu = 0.5) # t = 5.8575, df = 80, p-value = 9.978e-08 ***
+t.test(x ~ 1, data = AFC_ppt_summary_neutr, mu = 0.5) # t = 5.3379, df = 80, p-value = 8.573e-07 ***
+t.test(x ~ 1, data = AFC_ppt_summary_unexp, mu = 0.5) # t = 6.098, df = 80, p-value = 3.598e-08 ***

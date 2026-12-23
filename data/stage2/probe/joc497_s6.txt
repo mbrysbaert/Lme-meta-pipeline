@@ -1,1 +1,173 @@
-PROBE FAILED: cannot resolve osf:bfx3n:/DiFo.WM.LTM.Exp2.Analysis.R: RuntimeError: https://api.osf.io/v2/guids/bfx3n/: HTTP Error 500: Internal Server Error
+==== raw text
+## ---------------------------------------------------------------------------##
+## Analyzes and plots accuracy data  
+## Date: March 2022; October 2024
+## Hannah Dames  <hannah@vaske-dames.de>
+## Klaus Oberauer <k.oberauer@psychologie.uzh.ch>
+## University of Zurich
+## ---------------------------------------------------------------------------##
+
+
+##### Session Setup     ----------------------------------------------------####
+
+graphics.off()
+rm(list=ls(all=TRUE))
+
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))  # sets the directory of location of this script as the current directory
+
+#load  packages
+to_load <- c(
+  "rstan",
+  "brms",
+  "plyr",
+  "dplyr",
+  "tidyverse" )
+installed <- to_load %in% rownames(installed.packages())
+if(any(!installed)) install.packages(to_load[!installed])
+lapply(to_load, library, character.only = TRUE)
+
+rm(
+  "to_load",
+  "installed"
+)
+
+
+##### Data Preparation     -------------------------------------------------####
+
+data <- readRDS("./Experiment2/prep_data_full.rds")
+
+# only analyze LTM-test data of trials not tested in the WM phase
+data <- subset(data, data$wm_test_cond == "non-test")
+
+data$SCIms <- data$SCI
+data$SCI[data$SCIms==0] <- -1
+data$SCI[data$SCIms==1000] <- 1
+
+data$DiFo[data$ltm_test=="tbr"] <- -1
+data$DiFo[data$ltm_test=="tbf"] <- 1
+
+
+# Summary data for item memory = p(old)
+pOldSum <- aggregate(cbind(p_old) ~ subject + DiFo + SCI,  data=data, FUN=sum)
+pOldN <- aggregate(cbind(p_old) ~ subject + DiFo + SCI,  data=data, FUN=length)
+pOldSum$nTests <- pOldN$p_old
+
+
+## Summary data for binding memory = p(match/old)
+old <- subset(data, data$p_old == 1)
+pMatchSum <- aggregate(cbind(correct) ~ subject + DiFo + SCI, data=old, FUN=sum)
+pMatchN <- aggregate(cbind(correct) ~ subject + DiFo + SCI,  data=old, FUN=length)
+pMatchSum$nTests <- pMatchN$correct
+
+
+# Prepare brms and priors
+
+options (mc.cores=parallel::detectCores()) # Run on multiple cores
+nIter <- 30000
+nChains <- 8
+
+### Set the default priors: 
+fixefPrior <- set_prior("logistic(0,0.3)", class="b")  
+ranefPrior <- set_prior("gamma(1,0.01)", class="sd")  
+
+MOld.full <- brm(p_old|trials(nTests) ~ SCI*DiFo + 
+               (1 + SCI + DiFo || subject), family="binomial",
+             data = pOldSum, prior = c(fixefPrior, ranefPrior),
+             iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(MOld.full, variable = "^b_")
+
+BFOld.Inter <- dlogis(x=0, location=0, scale=0.3)/
+            dnorm(x=0, mean=mean(postSample[,"b_SCI:DiFo"]), sd=sd(postSample[, "b_SCI:DiFo"])) #0.96
+BFOld.SCI <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_SCI"]), sd=sd(postSample[, "b_SCI"]))    # 0.12
+BFOld.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_DiFo"]), sd=sd(postSample[, "b_DiFo"])) # 171221222
+
+MMatch.full <- brm(correct|trials(nTests) ~ SCI*DiFo + 
+                   (1 + SCI + DiFo || subject), family="binomial",
+                 data = pMatchSum, prior = c(fixefPrior, ranefPrior),
+                 iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(MMatch.full, variable = "^b_")
+
+BFMatch.Inter <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_SCI:DiFo"]), sd=sd(postSample[, "b_SCI:DiFo"])) # 0.09
+BFMatch.SCI <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_SCI"]), sd=sd(postSample[, "b_SCI"]))  # 0.09
+BFMatch.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_DiFo"]), sd=sd(postSample[, "b_DiFo"]))  # 38.8
+
+
+############### Test of "F" memory against chance ##########################################
+
+fixefPrior <- set_prior("logistic(0,1)", class="Intercept") # uniform prior on the probability scale
+
+MOld.intercept <- brm(p_old|trials(nTests) ~ 1 + 
+                   (1 || subject), family="binomial",
+                 data = subset(pOldSum, DiFo==1), prior = c(fixefPrior, ranefPrior),
+                 iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(MOld.intercept, variable = "Intercept")
+BFOld.Chance <- dlogis(x=log((2/3)/(1/3)), location=0, scale=1)/      # here, the null hypothesis is 2/3
+  dnorm(x=log((2/3)/(1/3)), mean=mean(postSample[,"Intercept"]), sd=sd(postSample[, "Intercept"])) # 223134794
+
+MMatch.intercept <- brm(correct|trials(nTests) ~ 1 + 
+                        (1 || subject), family="binomial",
+                      data = subset(pMatchSum, DiFo==1), prior = c(fixefPrior, ranefPrior),
+                      iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+
+postSample <- posterior_samples(MMatch.intercept, variable = "Intercept")
+BFMatch.Chance <- dlogis(x=0, location=0, scale=1)/             
+  dnorm(x=0, mean=mean(postSample[,"Intercept"]), sd=sd(postSample[, "Intercept"])) # 0.036
+
+tbfOld <- subset(pOldSum, DiFo==1)
+tbfMatch <- subset(pMatchSum, DiFo==1)
+print(c(mean(tbfOld$p_old/tbfOld$nTests), mean(tbfMatch$correct/tbfMatch$nTests)))
+
+
+
+############### Joint Analysis of Exp. 1 and Exp. 2 ##########################
+
+pOldSumJoint <- pOldSum
+pMatchSumJoint <- pMatchSum
+pOldSumJoint$Exp <- -1   # contrast-code experiment
+pMatchSumJoint$Exp <- -1
+rm(pOldSum)
+rm(pMatchSum)
+load("DiFo.WM.LTM.Exp1.SumData.RData")
+pOldSum$Exp <- 1
+pMatchSum$Exp <- 1
+pOldSumJoint <- rbind(pOldSumJoint, pOldSum)
+pMatchSumJoint <- rbind(pMatchSumJoint, pMatchSum)
+
+# select trials with R cue and short SCI, and with F cue and long SCI
+pOldSumJoint <- subset(pOldSumJoint, DiFo == SCI)
+pMatchSumJoint <- subset(pMatchSumJoint, DiFo == SCI)
+
+
+MOld.joint <- brm(p_old|trials(nTests) ~ DiFo*Exp + 
+                    (1 || subject), family="binomial",
+                  data = pOldSumJoint, prior = c(fixefPrior, ranefPrior),
+                  iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+mcmc_plot(MOld.joint, type = "trace", variable = "^b_", regex=T)
+
+postSample <- posterior_samples(MOld.joint, variable = "^b_")
+
+BFJointOld.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_DiFo"]), sd=sd(postSample[, "b_DiFo"]))  # 9.07
+
+MMatch.joint <- brm(correct|trials(nTests) ~ DiFo*Exp + 
+                    (1 || subject), family="binomial",
+                  data = pMatchSumJoint, prior = c(fixefPrior, ranefPrior),
+                  iter = nIter, warmup = 1000, chains = nChains, save_all_pars=T)
+mcmc_plot(MOld.joint, type = "trace", variable = "^b_", regex=T)
+
+postSample <- posterior_samples(MMatch.joint, variable = "^b_")
+
+BFJointMatch.DiFo <- dlogis(x=0, location=0, scale=0.3)/
+  dnorm(x=0, mean=mean(postSample[,"b_DiFo"]), sd=sd(postSample[, "b_DiFo"]))  # 3.22
+
+pOldSumJoint$pc <- pOldSumJoint$p_old/pOldSumJoint$nTests
+pMatchSumJoint$pc <- pMatchSumJoint$correct/pMatchSumJoint$nTests
+

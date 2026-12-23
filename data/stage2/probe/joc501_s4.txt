@@ -1,1 +1,426 @@
-PROBE FAILED: cannot resolve osf:bk9c3:/R Notebooks/elephants_online_pilot2.Rmd: RuntimeError: https://api.osf.io/v2/guids/bk9c3/: HTTP Error 500: Internal Server Error
+==== raw text
+---
+title: "elephants_online_pilot"
+output: html_notebook
+---
+
+```{r packages}
+library(data.table)
+library(tidyverse)
+library(sjPlot)
+library(lmerTest)
+library(patchwork)
+library(scales)
+library(tidyr)
+library(splitstackshape)
+library(dplyr)
+library(ggplot2)
+library(stringr)
+library(simr)
+library(forcats)
+library(reshape2)
+library(emmeans)
+library(ggeffects)
+library(grid)
+```
+
+```{r import data}
+df = read.csv("/~data.csv")
+df <- df %>%
+ group_by(prolific_id) %>%
+ mutate(view_trial_nr = row_number())
+unique(df$prolific_id)
+df = subset(df,prolific_id!= "tst" )
+uniqueN(df$prolific_id)
+df <- df %>%
+  filter(knowledge_section != 2 | is.na(knowledge_section)) %>% 
+  filter(url != "elephant_sections/2.html" | is.na(url))
+df
+```
+
+
+```{r identify, display and exclude uniform readers}
+#duration of experiment
+summary_stats <- df %>% 
+  group_by(prolific_id) %>% 
+  summarise(final_ms = last(time_elapsed)) %>%  
+  mutate(final_min = final_ms / 1000 / 60) %>% 
+  summarise(mean_min = mean(final_min, na.rm = TRUE), sd_min = sd(final_min,   na.rm = TRUE), n = n())
+summary_stats
+
+df_uniform <- df %>%
+  group_by(prolific_id, condition) %>%
+  summarize(total_true = sum(read == "True", na.rm = TRUE), total_false = sum(read == "False", na.rm = TRUE), .groups = "drop") %>%
+  mutate(always_true = total_true == 5, always_false = total_false == 5) %>%
+  group_by(condition) %>%
+  summarize(always_true_count = sum(always_true), always_false_count = sum(always_false), total_participants = n(), always_true_fraction = always_true_count / total_participants, always_false_fraction = always_false_count / total_participants, .groups = "drop")
+
+ids_to_exclude <- df %>%
+  group_by(prolific_id) %>%
+  summarize(true_count = sum(read == "True"), false_count = sum(read == "False")) %>%
+  filter(true_count == 5 | false_count == 5) %>% 
+  pull(prolific_id)
+```
+
+```{r dataframes}
+df_filtered <- df %>%
+ filter(!prolific_id %in% ids_to_exclude)
+df_filtered$read_num = as.numeric(df_filtered$read)
+df_filtered$read_int = as.numeric(as.factor(df_filtered$read))-2
+df_filtered
+
+df_view = df_filtered[df_filtered$experiment_part=="pretest" | df_filtered$experiment_part=="post_test" | df_filtered$experiment_part=="view_or_not",  ]
+df_view = subset(df_filtered, experiment_part=="view_or_not")
+df_view$condition2 = as.factor(df_view$condition)
+df_view$nr_correct2 = as.factor(df_view$nr_correct)
+df_view$condition2 <- factor(df_view$condition2, levels = c("1", "-1"))
+df_view
+
+df_react <- df_filtered %>%
+  arrange(prolific_id, time_elapsed) %>%
+  group_by(prolific_id) %>%
+  mutate(reaction_time = (time_elapsed - lag(time_elapsed)) / 1000, nr_correct_propagated = ifelse(!is.na(nr_correct), nr_correct, lag(nr_correct))) %>%
+  ungroup() %>%
+  filter(str_detect(url, "elephant_sections/\\d\\.html"))
+df_react$condition2 <- factor(df_react$condition, levels = c("1", "-1"))
+df_react$nr_correct_propagated2 = as.factor(df_react$nr_correct_propagated)
+df_react
+
+df_uni <- df %>%
+  semi_join(df %>%
+    group_by(prolific_id) %>%
+    summarize(true_count = sum(read == "True")) %>%
+    filter(true_count == 5), by = "prolific_id")
+
+df_react2 <- df_uni %>%
+  arrange(prolific_id, time_elapsed) %>%
+  group_by(prolific_id) %>%
+  mutate(reaction_time = (time_elapsed - lag(time_elapsed)) / 1000, nr_correct_propagated = ifelse(!is.na(nr_correct), nr_correct, lag(nr_correct))) %>%
+  ungroup() %>%
+  filter(str_detect(url, "elephant_sections/\\d\\.html"))
+df_react2$condition2 <- factor(df_react2$condition, levels = c("1", "-1"))
+df_react2$nr_correct_propagated2 = as.factor(df_react2$nr_correct_propagated)
+df_react2
+
+df_differences <- df_filtered %>%
+  filter(prepost %in% c(0, 1)) %>%
+  group_by(prolific_id, knowledge_section, condition) %>% 
+  summarise(pretest = nr_correct[prepost == 0], post_test = nr_correct[prepost == 1], .groups = "drop") %>%
+  mutate(diff = post_test - pretest)
+df_differences$condition2 = as.factor(df_differences$condition)
+df_differences$pretest2 = as.factor(df_differences$pretest)
+df_differences$post_test2 = as.factor(df_differences$post_test)
+df_differences
+
+df_diff_read <- df_filtered %>%
+  filter(!is.na(knowledge_section)) %>%
+  group_by(prolific_id, knowledge_section, condition) %>%
+  summarise(pretest_score = nr_correct[experiment_part == "pretest"], posttest_score = nr_correct[experiment_part == "post_test"], read_status = max(read_int[experiment_part == "view_or_not"], na.rm = TRUE), .groups = "drop") %>%
+  filter(!is.na(pretest_score), !is.na(posttest_score), read_status %in% c(0, 1)) %>%
+  mutate(score_difference = posttest_score - pretest_score, pretest_score = factor(pretest_score, levels = 0:3))
+df_diff_read$read_status <- recode(df_diff_read$read_status, "0" = "-1", "1" = "1")
+df_diff_read$read_status2 <- as.factor(df_diff_read$read_status)
+df_diff_read$pretest2 <- as.factor(df_diff_read$pretest_score)
+df_diff_read
+```
+
+```{r Number of Participants, Trials, and Average Trials per Participant by Group and Prior Knowledge}
+pp <- df_view %>%
+  count(condition2, prolific_id, nr_correct2, name = "cases") %>%
+  group_by(condition2, prolific_id) %>%
+  complete(nr_correct2 = sort(unique(df_view$nr_correct2)), fill = list(cases = 0)) %>%
+  ungroup()
+summary_table <- pp %>%
+  group_by(condition2, nr_correct2) %>%
+  summarise(n_participants_total = n_distinct(prolific_id), n_participants_with_cases = sum(cases > 0), n_cases = sum(cases), avg_cases_per_participant = mean(cases), .groups = "drop")
+print(summary_table)
+```
+
+
+```{r model and emmeans and plot for probability to read}
+m_ptr <- glmer(read_int ~ poly(nr_correct2, 2) * condition2 + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+summary(m_ptr)
+
+emm_ptr <- emmeans(m_ptr, ~ condition2 | nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3")), type = "response")
+contrast_results <- contrast(emm_ptr, method = "pairwise", adjust = "none")
+summary(contrast_results, type = "response")
+
+emm_within_c <- emmeans(m_ptr, ~ nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3"), condition2 = "-1"),
+  type = "response")
+contrast_results <- contrast(emm_within_c, method = "pairwise", adjust = "tukey")
+summary(contrast_results, type = "response")
+
+emm_within_e <- emmeans(m_ptr, ~ nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3"), condition2 = "1"), type = "response")
+contrast_results <- contrast(emm_within_e, method = "pairwise", adjust = "tukey")
+summary(contrast_results, type = "response")
+
+p_u_shape_ua = plot_model(m_ptr, type = "eff", terms = c("nr_correct2", "condition2")) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  scale_y_continuous(labels = scales::percent_format(), limits = c(0,1)) + 
+  scale_x_continuous(breaks = c(0, 1, 2, 3), labels = c("0%", "33%", "67%", "100%")  ) +
+  labs(x = "Prior Knowledge", y = "Probability to Read", title ="Pilot Experiment 2", color = "Group") +
+  theme_minimal() +
+  theme(plot.title = element_text(size= 14, hjust= 0.5), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.position = "none")
+p_u_shape_ua
+```
+
+```{r}
+#additional models for probability to read
+#mean centering for nr_correct
+df_view$nr_correct_centered = scale(df_view$nr_correct, center = T, scale = F)
+df_view
+
+df_view <- df_view %>%
+  group_by(prolific_id) %>%
+  mutate(nr_correct_total = mean(nr_correct_centered, na.rm = TRUE)) %>%
+  ungroup()
+df_view <- df_view %>%
+  arrange(prolific_id, trial_index) %>%
+  group_by(prolific_id) %>%
+  mutate( nr_correct_cumm = cummean(nr_correct)) %>%
+  ungroup()
+df_view <- as.data.table(df_view)
+na.omit(df_view$nr_correct_cumm)
+df_view[!is.na(df_view$nr_correct_cumm),] -> df_view2
+df_view2
+```
+
+
+```{r}
+m2 <- glmer(read_int ~  condition2 * poly(nr_correct_cumm, 2) + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+
+# first feedback on subsequent decision to read
+df_view3 <- df_view %>%
+  arrange(prolific_id, trial_index) %>%
+  group_by(prolific_id) %>%
+  mutate(nr_correct_first = first(nr_correct_centered)) %>%
+  ungroup()
+df_view3 <- as.data.table(df_view3)
+
+m3 <- glmer(read_int ~ nr_correct_first * condition2 + (1 | prolific_id), data = df_view3, family = binomial(link = "logit"))
+
+m1.2 <- glmer(read_int ~ poly(nr_correct_centered, 2) * condition2 + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+
+m4 <- glmer(read_int ~ poly(nr_correct_total, 2) * condition2 + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+
+m6 <- glmer(read_int ~ poly(nr_correct_centered, 2) * poly(nr_correct_total, 2) * condition2 + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+
+# models with median split prior knowledge high/low
+median_pk <- median(df_view$nr_correct_total, na.rm = TRUE)
+df_view <- df_view %>%
+  mutate(pk_group = ifelse(nr_correct_total <= median_pk, "low_pk", "high_pk")) %>%
+  mutate(pk_group = factor(pk_group))
+
+m5 <- glmer(read_int ~ pk_group * condition2 + (1 | prolific_id), data = df_view, family = binomial(link = "logit"))
+
+m7 <- glmer(read_int ~ pk_group * condition2 * poly(nr_correct_centered, 2) + (1 | prolific_id), data = df_view, family = binomial(link = "logit")) 
+
+BIC(m1.2, m2, m3, m4, m5, m6, m7)
+```
+
+```{r model and emmeans and plot for score difference by behavior}
+m_read_diff <- lmer(score_difference ~ pretest2 * read_status2 + (1 | prolific_id), data = df_diff_read)
+summary(m_read_diff)
+
+emm_read <- emmeans(m_read_diff, ~ read_status2 | pretest2)
+contrast(emm_read, method = "pairwise", adjust = "tukey")
+emm_read_df <- as.data.frame(emm_read)
+
+p_diff_read_ua <- ggplot(emm_read_df, aes(x = pretest2, y = emmean, color = read_status2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_color_manual(values = c("1" = "turquoise3", "-1" = "deeppink2"), labels = c("1" = "Read", "-1" = "Skip")) +
+  scale_y_continuous(limits = c(-0.5, 2.5),breaks = seq(-0.5, 2.5, by = 0.5)) +
+  scale_x_discrete(breaks = 0:3, labels = c("0%", "33%", "67%", "100%")) +
+  labs(title = "Pilot Experiment 2", x = "Prior Knowledge", y = "Mean Score Difference", color = "Decision") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5))
+p_diff_read_ua
+```
+
+```{r model and emmeans and plot for score difference by condition}
+m_diff <- lmer(diff ~ pretest2 * condition2 + (1 | prolific_id), data = df_differences)
+summary(m_diff)
+
+emm_diff <- emmeans(m_diff, ~ condition2 | pretest2)
+contrast(emm_diff, method = "pairwise", adjust = "tukey")
+emm_df <- as.data.frame(emm_diff)
+
+p_diff_ua <- ggplot(emm_df, aes(x = pretest2, y = emmean, color = condition2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  scale_y_continuous(limits = c(-0.5, 2.5),breaks = seq(-0.5, 2.5, by = 0.5)) +
+  scale_x_discrete(breaks = 0:3, labels = c("0%", "33%", "67%", "100%")) +
+  labs(title = "Pilot Experiment 2", x = "Prior Knowledge", y = "Mean Score Difference", color = "Group") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5))
+p_diff_ua
+```
+
+```{r Reading Time as a Function of Prior Knowlegde (final sample)}
+m_rt <- lmer(reaction_time ~ poly(nr_correct_propagated2, 2) * condition2 + (1 | prolific_id), data = df_react)
+summary(m_rt)
+emm_rt <- emmeans(m_rt, ~ condition2 | nr_correct_propagated2, at = list(nr_correct_propagated2 = c(0, 1, 2, 3)))
+contrast(emm_rt, method = "pairwise", adjust = "tukey")
+emm_rt_df = as.data.frame(emm_rt)
+p_rt_ua <- ggplot(emm_rt_df, aes(x = nr_correct_propagated2, y = emmean, color = condition2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3), labels = c("0%", "33%", "67%", "100%")) +
+  scale_y_continuous(limits = c(-60, 210),breaks = seq(-60, 210, by = 50)) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  labs(title = "Pilot Experiment 2", x = "Prior Knowledge", y = "Reading Time (s)", color = "Condition") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5), legend.position = "none")
+p_rt_ua
+```
+
+```{r Reading Time as a Function of Prior Knowlegde (Uniform Readers)}
+m_rt_uni <- lmer(reaction_time ~ poly(nr_correct_propagated2, 2) * condition2 + (1 | prolific_id), data = df_react2)
+summary(m_rt_uni)
+emm_rt_uni <- emmeans(m_rt_uni, ~ condition2 | nr_correct_propagated2, at = list(nr_correct_propagated2 = c(0, 1, 2, 3)))
+contrast(emm_rt_uni, method = "pairwise", adjust = "tukey")
+
+emm_rt_uni_df = as.data.frame(emm_rt_uni)
+p_rt_uni_ua <- ggplot(emm_rt_uni_df, aes(x = nr_correct_propagated2, y = emmean, color = condition2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3), labels = c("0%", "33%", "67%", "100%")) +
+  scale_y_continuous(limits = c(-60, 210),breaks = seq(-60, 210, by = 50)) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  labs(title = "Pilot Experiment 2", x = "Prior Knowledge", y = "Reading Time (s)", color = "Condition") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5), legend.position = "none")
+p_rt_uni_ua
+```
+
+
+```{r Analyses of full sample prior to excusion of uniform readers}
+df$read_num = as.numeric(df$read)
+df$read_int = as.numeric(as.factor(df$read))-2
+
+# Heatmap displaying correlations of prior knowledge between chapters
+pretest_wide <- df %>%
+  filter(experiment_part == "pretest") %>%
+  select(prolific_id, knowledge_section, nr_correct) %>%
+  pivot_wider(names_from  = knowledge_section, values_from = nr_correct, names_prefix = "chapter_") %>%
+  ungroup()
+chapter_labels <- c(chapter_0 = "Chapter 1", chapter_1 = "Chapter 2", chapter_3 = "Chapter 3", chapter_4 = "Chapter 4", chapter_5 = "Chapter 5")
+names(pretest_wide) <- c("prolific_id", chapter_labels[names(pretest_wide)[-1]])
+
+cor_mat <- cor(pretest_wide %>% select(-prolific_id), use = "pairwise.complete.obs")
+
+cor_long <- melt(cor_mat, varnames = c("Var1", "Var2"), value.name = "value")
+chapter_levels <- colnames(cor_mat)
+cor_long <- cor_long %>%
+  mutate(Var1 = factor(Var1, levels = chapter_levels), Var2 = factor(Var2, levels = chapter_levels)) %>%
+  filter(as.integer(Var1) > as.integer(Var2))
+
+p_cor_ua <- ggplot(cor_long, aes(Var1, Var2, fill = value)) +
+  geom_tile(color = "white", linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.2f", value)), size = 3) +
+  scale_fill_viridis_c(option = "magma", limits = c(0, 0.5), name = "r") +
+  coord_equal() +
+  labs(title = "Pilot Experiment 2") +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(hjust = 0.5), panel.grid = element_blank(), axis.title = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1), legend.key.height = unit(12, "mm"))
+p_cor_ua
+
+# Number of participants, trials, and average trials per participant by group and prior Knowledge 
+df_view2 = df[df$experiment_part=="pretest" | df$experiment_part=="post_test" | df$experiment_part=="view_or_not",  ]
+df_view2 = subset(df, experiment_part=="view_or_not")
+df_view2$condition2 = as.factor(df_view2$condition)
+df_view2$nr_correct2 = as.factor(df_view2$nr_correct)
+df_view2
+
+pp <- df_view2 %>%
+  count(condition2, prolific_id, nr_correct2, name = "cases") %>%
+  group_by(condition2, prolific_id) %>%
+  complete(nr_correct2 = sort(unique(df_view2$nr_correct2)), fill = list(cases = 0)) %>%
+  ungroup()
+
+summary_table <- pp %>%
+  group_by(condition2, nr_correct2) %>%
+  summarise(n_participants_total = n_distinct(prolific_id), n_participants_with_cases = sum(cases > 0), n_cases = sum(cases), avg_cases_per_participant = mean(cases), .groups = "drop")
+print(summary_table)
+
+# Probability to read as a function of prior knowledge
+m_ptr_all <- glmer(read_int ~ poly(nr_correct2, 2) * condition2 + (1 | prolific_id), data = df_view2, family = binomial(link = "logit"))
+summary(m_ptr_all)
+
+emm_ptr_all <- emmeans(m_ptr, ~ condition2 | nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3")), type = "response")
+contrast_results <- contrast(emm_ptr_all, method = "pairwise", adjust = "none")
+summary(contrast_results, type = "response")
+
+emm_within_c <- emmeans(m_ptr_all, ~ nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3"), condition2 = "-1"),
+  type = "response")
+contrast_results <- contrast(emm_within_c, method = "pairwise", adjust = "tukey")
+summary(contrast_results, type = "response")
+
+emm_within_e <- emmeans(m_ptr_all, ~ nr_correct2, at = list(nr_correct2 = c("0", "1", "2", "3"), condition2 = "1"), type = "response")
+contrast_results <- contrast(emm_within_e, method = "pairwise", adjust = "tukey")
+summary(contrast_results, type = "response")
+
+p_u_shape_all_ua = plot_model(m_ptr_all, type = "eff", terms = c("nr_correct2", "condition2")) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  scale_y_continuous(labels = scales::percent_format(), limits = c(0,1)) + 
+  scale_x_continuous(breaks = c(0, 1, 2, 3), labels = c("0%", "33%", "67%", "100%")  ) +
+  labs(x = "Prior Knowledge", y = "Probability to Read", title ="Pilot Experiment 2 (Full Sample)", color = "Group") +
+  theme_minimal() +
+  theme(plot.title = element_text(size= 14, hjust= 0.5), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.position = "none")
+p_u_shape_all_ua
+
+# Knowledge gains as a function of prior knowledge and decision to read
+df_diff_read2 <- df %>%
+  filter(!is.na(knowledge_section)) %>%
+  group_by(prolific_id, knowledge_section, condition) %>%
+  summarise(pretest_score = nr_correct[experiment_part == "pretest"], posttest_score = nr_correct[experiment_part == "post_test"], read_status = max(read_int[experiment_part == "view_or_not"], na.rm = TRUE), .groups = "drop") %>%
+  filter(!is.na(pretest_score), !is.na(posttest_score), read_status %in% c(0, 1)) %>%
+  mutate(score_difference = posttest_score - pretest_score, pretest_score = factor(pretest_score, levels = 0:3))
+df_diff_read2$read_status <- recode(df_diff_read2$read_status, "0" = "-1", "1" = "1")
+df_diff_read2$read_status2 <- as.factor(df_diff_read2$read_status)
+df_diff_read2$pretest2 <- as.factor(df_diff_read2$pretest_score)
+df_diff_read2
+
+m_read_diff_all <- lmer(score_difference ~ pretest2 * read_status2 + (1 | prolific_id), data = df_diff_read2)
+summary(m_read_diff)
+
+emm_read_all <- emmeans(m_read_diff_all, ~ read_status2 | pretest2)
+contrast(emm_read_all, method = "pairwise", adjust = "tukey")
+emm_read_all_df <- as.data.frame(emm_read)
+
+p_diff_read_all_ua <- ggplot(emm_read_all_df, aes(x = pretest2, y = emmean, color = read_status2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_color_manual(values = c("1" = "turquoise3", "-1" = "deeppink2"), labels = c("1" = "Read", "-1" = "Skip")) +
+  scale_y_continuous(limits = c(-0.5, 2.5),breaks = seq(-0.5, 2.5, by = 0.5)) +
+  scale_x_discrete(breaks = 0:3, labels = c("0%", "33%", "67%", "100%")) +
+  labs(title = "Pilot Experiment 2 (Full Sample)", x = "Prior Knowledge", y = "Mean Score Difference", color = "Decision") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5))
+p_diff_read_all_ua
+
+# Knowledge gains as a function of prior knowledge and group
+df_differences2 <- df %>%
+  filter(prepost %in% c(0, 1)) %>%
+  group_by(prolific_id, knowledge_section, condition) %>% 
+  summarise(pretest = nr_correct[prepost == 0], post_test = nr_correct[prepost == 1], .groups = "drop") %>%
+  mutate(diff = post_test - pretest)
+df_differences2$condition2 = as.factor(df_differences2$condition)
+df_differences2$pretest2 = as.factor(df_differences2$pretest)
+df_differences2$post_test2 = as.factor(df_differences2$post_test)
+df_differences2
+
+m_diff_all <- lmer(diff ~ pretest2 * condition2 + (1 | prolific_id), data = df_differences2)
+summary(m_diff)
+
+emm_diff_all <- emmeans(m_diff_all, ~ condition2 | pretest2)
+contrast(emm_diff_all, method = "pairwise", adjust = "tukey")
+emm_all_df <- as.data.frame(emm_diff_all)
+
+p_diff_all_ua <- ggplot(emm_all_df, aes(x = pretest2, y = emmean, color = condition2)) +
+  geom_pointrange(aes(ymin = emmean - SE, ymax = emmean + SE), position = position_dodge(0.15), width = 0.2) +
+  scale_color_manual(values = c("1" = "purple", "-1" = "orange"), labels = c("1" = "Experimental", "-1" = "Control")) +
+  scale_y_continuous(limits = c(-0.5, 2.5),breaks = seq(-0.5, 2.5, by = 0.5)) +
+  scale_x_discrete(breaks = 0:3, labels = c("0%", "33%", "67%", "100%")) +
+  labs(title = "Pilot Experiment 2 (Full Sample)", x = "Prior Knowledge", y = "Mean Score Difference", color = "Group") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5))
+p_diff_all_ua
+```

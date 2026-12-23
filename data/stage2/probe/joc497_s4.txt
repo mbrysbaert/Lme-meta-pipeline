@@ -1,1 +1,137 @@
-PROBE FAILED: cannot resolve osf:bfx3n:/DiFo.WM.LTM.Exp6.Plot.R: RuntimeError: https://api.osf.io/v2/guids/bfx3n/: HTTP Error 500: Internal Server Error
+==== raw text
+## ---------------------------------------------------------------------------##
+## Analyzes and plots accuracy data  
+## Date: March 2022; October 2024
+## Hannah Dames  <hannah@vaske-dames.de>
+## Klaus Oberauer <k.oberauer@psychologie.uzh.ch>
+## University of Zurich
+## ---------------------------------------------------------------------------##
+
+
+##### Session Setup     ----------------------------------------------------####
+
+graphics.off()
+rm(list=ls(all=TRUE))
+
+plotoption <- 1  # 1: R Studio window, 2: Tiff
+
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))  # sets the directory of location of this script as the current directory
+
+#load  packages
+to_load <- c(
+  "plyr",
+  "dplyr",
+  "tidyverse" )
+installed <- to_load %in% rownames(installed.packages())
+if(any(!installed)) install.packages(to_load[!installed])
+lapply(to_load, library, character.only = TRUE)
+
+rm(
+  "to_load",
+  "installed"
+)
+
+source("lineplot.ci3.R")
+
+##### Data Preparation     -------------------------------------------------####
+
+wmdata <- readRDS("./Experiment6/prep_wm.rds")
+wmdata$probe_pos <- wmdata$probe_pos+1
+wmdata$cond <- 999
+wmdata$cond[wmdata$condition=="small"] <- 1
+wmdata$cond[wmdata$condition=="removal"] <- 2
+
+WM.OldMean <- aggregate(cbind(wm_correct_item) ~ subject + cond,  data=wmdata, FUN=mean)
+
+old <- subset(wmdata, wm_correct_item == 1)
+WM.MatchMean <- aggregate(cbind(wm_correct_binding) ~ subject + cond,  data=old, FUN=mean)
+
+
+ltmdata <- readRDS("./Experiment6/prep_data_full.rds")
+ltmdata$cond <- 999
+ltmdata$cond[ltmdata$condition=="small"] <- 1
+ltmdata$cond[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="remember"] <- 3
+ltmdata$cond[ltmdata$condition=="removal" & ltmdata$ltm_probe_instr=="forget"] <- 4
+
+LTM.OldMean <- aggregate(cbind(item_correct) ~ subject + cond,  data=ltmdata, FUN=mean)
+
+old <- subset(ltmdata, item_correct == 1)
+LTM.MatchMean <- aggregate(cbind(binding_correct) ~ subject + cond,  data=old, FUN=mean)
+
+# Bakeman-McArthur (1998) correction for plotting within-subjects CI's
+
+subjMeans <- aggregate(wm_correct_item ~ subject, data=WM.OldMean, FUN=mean, na.rm=T)
+for (id in unique(WM.OldMean$subject)) WM.OldMean[WM.OldMean$subject==id, "wm_correct_item"] <- 
+  WM.OldMean[WM.OldMean$subject==id, "wm_correct_item"] - subjMeans[subjMeans$subject==id, "wm_correct_item"] + mean(subjMeans[, "wm_correct_item"]) 
+
+subjMeans <- aggregate(wm_correct_binding ~ subject, data=WM.MatchMean, FUN=mean, na.rm=T)
+for (id in unique(WM.MatchMean$subject)) WM.MatchMean[WM.MatchMean$subject==id, "wm_correct_binding"] <- 
+  WM.MatchMean[WM.MatchMean$subject==id, "wm_correct_binding"] - subjMeans[subjMeans$subject==id, "wm_correct_binding"] + mean(subjMeans[, "wm_correct_binding"]) 
+
+subjMeans <- aggregate(item_correct ~ subject, data=LTM.OldMean, FUN=mean, na.rm=T)
+for (id in unique(LTM.OldMean$subject)) LTM.OldMean[LTM.OldMean$subject==id, "item_correct"] <- 
+  LTM.OldMean[LTM.OldMean$subject==id, "item_correct"] - subjMeans[subjMeans$subject==id, "item_correct"] + mean(subjMeans[, "item_correct"]) 
+
+subjMeans <- aggregate(binding_correct ~ subject, data=LTM.MatchMean, FUN=mean, na.rm=T)
+for (id in unique(LTM.MatchMean$subject)) LTM.MatchMean[LTM.MatchMean$subject==id, "binding_correct"] <- 
+  LTM.MatchMean[LTM.MatchMean$subject==id, "binding_correct"] - subjMeans[subjMeans$subject==id, "binding_correct"] + mean(subjMeans[, "binding_correct"]) 
+
+
+
+######### plot WM ---------------------------------------------------------------####
+
+CondLabels <- c("Small", "Removal")
+Colors <- c("blue", "blue", "darkorange")
+Lines <- c(2,1,1)
+Points <- c(15,17,17)
+
+if (plotoption==1) x11(width=10, height=7)
+if (plotoption==2) tiff(paste0(getwd(), "/plots/Exp6_WM.tiff"), units="in", width=10, height=7, res=500)
+layout(matrix(1:2,1,2))
+par(cex=1.3)
+lineplot.ci3(iv=c("cond"), dv="wm_correct_item", xlim=c(0.5, 2.5), ylim=c(0.5, 1), data=subset(WM.OldMean, cond==1), 
+             xlab="Condition", ylab="P(Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F, pt=Points[1], col=Colors[1])
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="wm_correct_item", xlim=c(0.5, 2.5), ylim=c(0.5, 1), data=subset(WM.OldMean, cond==2), 
+             xlab="Condition", ylab="P(Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F, pt=Points[2], col=Colors[2], main="Item Memory")
+legend(0.5, 0.5, CondLabels[1:2], lty=Lines[1:2], pch=Points[1:2], col=Colors[1:2], yjust=0)
+
+lineplot.ci3(iv=c("cond"), dv="wm_correct_binding", xlim=c(0.5, 2.5), ylim=c(0, 1), data=subset(WM.MatchMean, cond==1), 
+             xlab="Condition", ylab="P(Match|Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F, pt=Points[1], col=Colors[1], main="Binding Memory")
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="wm_correct_binding", xlim=c(0.5, 2.5), ylim=c(0, 1), data=subset(WM.MatchMean, cond==2), 
+             xlab="Condition", ylab="P(Match|Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F, pt=Points[2], col=Colors[2])
+legend(0.5, 0, CondLabels[1:2], lty=Lines[1:2], pch=Points[1:2], col=Colors[1:2], yjust=0)
+if (plotoption==2) dev.off()
+
+
+######### plot LTM -----------------------------------------------------------####
+
+CondLabels <- c("Small", "Removal (Remember WM)", "Removal (Forget WM)")
+if (plotoption==1) x11(width=12, height=7)
+if (plotoption==2) tiff(paste0(getwd(), "/plots/Exp6_LTM.tiff"), units="in", width=12, height=7, res=500)
+layout(matrix(1:2,1,2))
+par(cex=1.3)
+lineplot.ci3(iv=c("cond"), dv="item_correct", xlim=c(0.5, 4.5), ylim=c(0.5, 1), data=subset(LTM.OldMean, cond==1), 
+             col=Colors[1], pt=15, xlab="Condition", ylab="P(Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F)
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="item_correct", xlim=c(0.5, 4.5), ylim=c(0.5, 1), data=subset(LTM.OldMean, cond==3), 
+             col=Colors[2], pt=17, xlab="Condition", ylab="P(Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F)
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="item_correct", xlim=c(0.5, 4.5), ylim=c(0.5, 1), data=subset(LTM.OldMean, cond==4), 
+             col=Colors[3], pt=17, xlab="Condition", ylab="P(Old)", xticks=expression('F'['WM']*'R'['LTM']), Bakeman=F, main="Item Memory")
+legend(0.5, 1, CondLabels, lty=1, pch=Points, col=Colors)
+
+lineplot.ci3(iv=c("cond"), dv="binding_correct", xlim=c(0.5, 4.5), ylim=c(0, 1), data=subset(LTM.MatchMean, cond==1), 
+             col=Colors[1], pt=15, xlab="Condition", ylab="P(Match|Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F)
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="binding_correct", xlim=c(0.5, 4.5), ylim=c(0, 1), data=subset(LTM.MatchMean, cond==3), 
+             col=Colors[2], pt=17, xlab="Condition", ylab="P(Match|Old)", xticks=expression('R'['WM']*'F'['LTM']), Bakeman=F)
+par(new=T)
+lineplot.ci3(iv=c("cond"), dv="binding_correct", xlim=c(0.5, 4.5), ylim=c(0, 1), data=subset(LTM.MatchMean, cond==4), 
+             col=Colors[3], pt=17, xlab="Condition", ylab="P(Match|Old)", xticks=expression('F'['WM']*'R'['LTM']), Bakeman=F, main="Binding Memory")
+legend(0.5, 1, CondLabels, lty=1, pch=Points, col=Colors)
+if (plotoption==2) dev.off()
+
+
+
