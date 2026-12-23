@@ -1,0 +1,39 @@
+{
+  "id": "joc504_react_acc",
+  "cache_key": "a979bce036a01024c3486b7e819a342a5136a84df83c6dc79dbcfb0d703f76c5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 20:13",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": ["82673f82489232182f46711ead559bce81cd6c4fd9f5527a15a6f645332b38fb", "bfcd37752079a0c944ac91b8de289e7dcc182411a8f02fb3354557fa97fc0f24", "b614f83584b2501f95c34aed5be6cac85e6bce479839921509906b272bcee0f7", "b8c4d0600160c5086b1c3b684b6b050d6c3a82487a4a88e4098ebac0b5df9a71", "ca0085ba0e0451df5dc663f0691eb56979b0053f8e4d13e5a8680256545145c7", "fb29f38ed86be2467c456232383b935abc1cfe390b726888e01a3ad4405284e8", "c27083886d3b92acfe8574feabe5bab283458e82a5b197b99666ce130754c817", "360b975cfe91367856d5bb1fa05b9397ab0fd0648a69056157d0fb258bfeebca", "6de3c3a57ea8d95025bc21ca00c4bebdc0c6c8271f617dfa591f57eda5f75edd", "56cdcfc3d14dbb9aa4b1c2027a264da89e3b1fd34a2732ef5a4939da3b8b5525", "0784f2469d29c5998b85d2107f9cbc8831fd36ea4937afe4efb4734baa09d367", "3f4717b5d1d1820a12aff04d1b61c6267d65d029e66a5faf8883c83d50d80896", "aebf56f87d247073315d57f93fa924d652044e4622457ed9a531fb02dcfe577c", "235497e5b3d7c4b5b5f509b8e77f3a323213bdd87398e3a516299d22f16c284c", "6dca029a5c0e817b9f2c487e91995d26f786530da2346f2de6d09d9c8a8dc7c1", "d4778fea155a26529aa191c23e5311b6761c774eb4730d68080ec83ffceb8652", "b3a2bec4d038e65d4d7ec191d484ec4d3e337aefaf49632260c8a8889b5f29e8", "ac73789a0bcd8459934b4b8acb00a19a74d5075e5cf80c72d3c959a0726447a7", "6beb2a7023e9903442c8c28eb14afc1a57548fcb36a33b0ba110db2d6e214bf0", "3d8bbde8b4081267678bc388f444089fcd9b7008a6f16ded97ae1adcb74f3241", "b2e612768a3234fa70a8fc5c4472fec702fa245a370202f8eeb0dd2b08064a6f", "17e4a8071a7a2eb5ce370ef0666a2e49b0619fe7d95763df6ef683a61fe83351", "ec2db596eb854ff6ebff49a1e458698b8571b4e79a509e0676e24b99ccb8bf19", "93e9f959dbe12271d38ce9912e60bb364b096b38a14d8c7785cdb59f2ac3f8f0", "4846c527cecf5b630ec7f209d54b91a52755b12e2bb0561bf3018d75b66926d6", "ed27219265f1695a113a4d8d249d3f22b41063123db88a6cb0a80511baf55e83", "241202f5a2d06a3358f56479d20460a673bc7cef6c1fe13b030123ef0f56de20", "955f85aff467cb64d2df3a23223b810ac1fcdf9a3b00a626e10958fb91c62f6d", "5d384e84c723efc4030854383555cb69a8bceb1913a70137d5090ff9c0a7b5fb", "fb35713a659505ae3750584e5de19acfe5dd713dc5e4bb1ac53e9f86117c4ed6", "eb3a11631f77bac144ce1ea931bfe6194ad938cfd734ac144b673a0a4bcb63e6", "5cc6001f64b80004c9c1229e338679db54fe1a4279ce972946226b2bf53bfa51"],
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 10240,
+    "participants_in": 32,
+    "rows_out": 10238,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Expectancy * Phase * Environment * Prior + (1 + re_Expectancy_x_Phase_x_Environment_1 + re_Expectancy_x_Phase_x_Environment_2 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Expectancy * Phase * Environment * Prior + (1 + re_Expectancy_x_Phase_x_Environment_1 + re_Expectancy_x_Phase_x_Environment_2 || participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Expectancy", "Phase", "Environment", "Prior"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
