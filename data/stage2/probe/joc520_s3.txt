@@ -1,0 +1,1358 @@
+==== raw text
+---
+title: "Analysis variability/reliability PhD1"
+author: "Sabia Costantini"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    keep_md: yes
+    number_sections: yes
+    toc: yes
+    toc_float: yes
+    theme: cosmo
+    df_print: kable
+---
+
+```{r setup, results= "hide", message=FALSE}
+
+#library(kableExtra)
+library(dplyr)
+library(brms)
+library(tibble)
+library(tidyr)
+library(purrr)
+library(cocor)
+library(ggplot2)
+library(patchwork)
+
+
+knitr::opts_chunk$set(echo = TRUE)
+options(scipen = 999)
+
+# Uses the computer cores available
+options(mc.cores = parallel::detectCores())
+
+```
+
+**Overview**
+
+The present document contains the script for the analyses reported in "Slower, but Also More Variable? What Variability in Naming Latencies Can Tell Us About Age-related Changes in Word Retrieval".
+
+The data consist of picture naming responses of 54 older adults. These are compared to the data from 50 young adults published in a previous study from our lab ([Fuhrmeister et al., 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10786007/)).
+
+
+# Group differences in naming speed 
+The aim of this first analysis is to compare naming latencies between the old and young participants. We do so by fitting a Bayesian hierarchical model that predicts naming latency as a function of group, with random intercepts for items and random intercepts for participants.
+
+
+## Session 1
+### Bayesian hierarchical model
+```{r speed_session_1, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign contrasts (-0.5 for young, 0.5 for old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+# specify priors
+priors <- c(
+                      prior(normal(1000, 200), class = Intercept), 
+                      prior(normal(0, 200), class = b), 
+                      prior(normal(0, 200), class = sigma), 
+                      prior(normal(0, 100), class = sd)              
+)
+
+# fit model 
+group_speed_s1 <-  brm(RT ~ Group + (1|Participant_ID) + (1|Target),
+                    family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                   data = s1_rt,
+                  save_pars = save_pars(all = TRUE))
+
+
+save(group_speed_s1, file="group_speed_s1.Rdata")
+
+```
+
+```{r speed_S1_result, message=FALSE, comment="", cache=TRUE}
+load(file="group_speed_s1.Rdata")
+print(summary_s1 <- summary(group_speed_s1), digits = 2) # descriptively, older adults are slower
+```
+
+### Bayes factors
+
+```{r speed_s1_bayes, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+# Specify different priors for each model
+priors_50 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 50), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)      
+)
+
+priors_100 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 100), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)            
+)
+
+priors_150 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 150), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)               
+)
+
+# Fit the models with the corresponding priors
+speed_s1_fit_prior_50 <- brm(
+  RT ~ Group + (1| Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_50,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s1_rt,
+  save_pars = save_pars(all = TRUE))
+
+
+speed_s1_fit_prior_100 <- brm(
+  RT ~ Group + (1| Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_100,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s1_rt,
+  save_pars = save_pars(all = TRUE))
+
+
+speed_s1_fit_prior_150 <- brm(
+  RT ~ Group + (1| Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_150,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s1_rt,
+  save_pars = save_pars(all = TRUE))
+
+
+# save the models 
+save(speed_s1_fit_prior_50, file = "speed_s1_fit_prior_50.RData")
+save(speed_s1_fit_prior_100, file = "speed_s1_fit_prior_100.RData")
+save(speed_s1_fit_prior_150, file = "speed_s1_fit_prior_150.RData")
+
+
+# now fit the same model without the predictor of age group
+priors_null <- c(
+  prior(normal(1000, 200), class = Intercept), 
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)           
+)
+
+speed_s1_fit_null <- brm(RT ~ 1 + (1| Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_null,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s1_rt,
+  save_pars = save_pars(all = TRUE))
+
+#summary(s1_fit_null)
+save(speed_s1_fit_null, file = "speed_s1_fit_null.RData")
+
+```
+
+
+```{r bayes 1, message=FALSE, comment="", cache=TRUE}
+
+# if not loaded, load models
+load(file="speed_s1_fit_prior_50.RData")
+load(file="speed_s1_fit_prior_100.RData")
+load(file="speed_s1_fit_prior_150.RData")
+load(file="speed_s1_fit_null.RData")
+
+# estimate and print Bayes factors
+print(bayes_factor(speed_s1_fit_prior_50, speed_s1_fit_null))
+print(bayes_factor(speed_s1_fit_prior_100, speed_s1_fit_null))
+print(bayes_factor(speed_s1_fit_prior_150, speed_s1_fit_null))
+
+```
+
+## Session 2
+
+### Bayesian hierarchical model
+```{r speed_session_2, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+# specify priors
+priors <- c(
+  prior(normal(1000, 200), class = Intercept), 
+  prior(normal(0, 200), class = b), 
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)             
+)
+
+# fit model 
+group_speed_s2 <-  brm(RT ~ Group + (1|Participant_ID) + (1|Target),
+               family = gaussian(),
+               prior = priors,
+               iter = 8000,
+               warmup = 4000,
+               chains = 4,
+               data = s2_rt,
+              save_pars = save_pars(all = TRUE))
+
+save(group_speed_s2, file="group_speed_s2.Rdata")
+
+```
+
+```{r speed_S2_result, message=FALSE, comment="", cache=TRUE}
+load(file="group_speed_s2.Rdata")
+print(summary_s2 <- summary(group_speed_s2), digits = 2) # descriptively, they are slower
+```
+
+### Bayes factors
+```{r speed_s2_bayes, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+# Specify different priors for each model
+priors_50 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 50), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)      
+)
+
+priors_100 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 100), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)            
+)
+
+priors_150 <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 150), class = b),
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)               
+)
+
+# Fit the models with the corresponding priors
+speed_s2_fit_prior_50 <- brm(
+  RT ~ Group + (1|Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_50,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s2_rt,
+  save_pars = save_pars(all = TRUE))
+
+#summary(s2_fit_prior_50)
+
+speed_s2_fit_prior_100 <- brm(
+  RT ~ Group + (1|Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_100,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s2_rt,
+  save_pars = save_pars(all = TRUE))
+
+#summary(s2_fit_prior_100)
+
+speed_s2_fit_prior_150 <- brm(
+  RT ~ Group + (1|Participant_ID) + (1|Target),
+  family = gaussian(),
+  prior = priors_150,
+  iter = 8000,
+  warmup = 4000,
+  chains = 4,
+  data = s2_rt,
+  save_pars = save_pars(all = TRUE))
+
+#summary(s2_fit_prior_150)
+
+# save the models 
+save(speed_s2_fit_prior_50, file = "speed_s2_fit_prior_50.RData")
+save(speed_s2_fit_prior_100, file = "speed_s2_fit_prior_100.RData")
+save(speed_s2_fit_prior_150, file = "speed_s2_fit_prior_150.RData")
+
+
+# now fit the same model without the predictor of age group
+priors_null <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 200), class = sigma), 
+  prior(normal(0, 100), class = sd)           
+)
+
+speed_s2_fit_null <- brm(RT ~ 1 + (1|Participant_ID) + (1|Target),
+                   family = gaussian(),
+                   prior = priors_null,
+                   iter = 8000,
+                   warmup = 4000,
+                   chains = 4,
+                   data = s2_rt,
+                   save_pars = save_pars(all = TRUE))
+
+
+#summary(s2_fit_null)
+save(speed_s2_fit_null, file = "speed_s2_fit_null.RData")
+
+```
+
+```{r bayes 2, message=FALSE, comment="", cache=TRUE}
+
+# if not loaded, load models
+load(file="speed_s2_fit_prior_50.RData")
+load(file="speed_s2_fit_prior_100.RData")
+load(file="speed_s2_fit_prior_150.RData")
+load(file="speed_s2_fit_null.RData")
+
+# calculate Bayes factors
+print(bayes_factor(speed_s2_fit_prior_50, speed_s2_fit_null))
+print(bayes_factor(speed_s2_fit_prior_100, speed_s2_fit_null))
+print(bayes_factor(speed_s2_fit_prior_150, speed_s2_fit_null))
+```
+
+# Group differences in between-item variability
+In this analysis we test whether older adults show greater variability in naming latencies across items compared to young adults. To do so, we first estimate between item variability within each group as follows: we fit a Bayesian hierarchical model predicting naming latency as a function of group. We include a fixed effect of trial number. In the random effects structure of the model, we include by-participant intercepts and by-item intercepts nested within group. The  by-item intercepts nested under group enable us to obtain an estimation of the variability in mean response times across items for each group. We then compare by-item variances across age groups.  
+
+## Session 1
+### Estimation of between-item variance
+
+```{r between_item_variability_1, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+
+priors <- c(
+  prior(normal(1000, 200), class = Intercept),         
+  prior(normal(0, 200), class = b, coef="Group1"),
+  prior(normal(0, 5), class = b, coef="Trial_Nbr"),
+  prior(normal(0, 200), class = sigma),
+  prior(normal(0, 100), class = sd)   
+  
+)
+
+between_item_s1<- brm(RT ~ Group+Trial_Nbr+I(Trial_Nbr^2)+(1|Participant_ID)+(1|Group/Target),
+                      family = gaussian(),
+                      prior = priors,
+                      iter = 8000,
+                      warmup = 4000,
+                      chains = 4,
+                      data = s1_rt,
+                      save_pars = save_pars(all = TRUE),
+                      control = list(adapt_delta = 0.995, max_treedepth = 15))        
+
+print(between_item_s1)
+save(between_item_s1, file="between_item_s1.Rdata")
+
+```
+
+```{r between_item_results_S1_print, message=FALSE, comment="", cache=TRUE}
+load(file="between_item_s1.Rdata")
+print(summary(between_item_s1))
+```
+
+### Test for group differences
+```{r between_item_results_S1, message=FALSE, comment="", cache=TRUE}
+
+# Extract random effects from model for the relevant random effects terms
+btw_item_s1_rf <- ranef(between_item_s1)[["Group:Target"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+
+btw_item_s1 <- btw_item_s1_rf %>%
+  separate(ID, into = c("Group", "Item"), sep = "_")
+
+# Calculate between-item variance for each group
+btw_items_variances_s1 <- btw_item_s1 %>%
+  group_by(Group) %>%
+  summarise(between_item_variance = var(Estimate.Intercept), .groups = "drop")
+
+# Print results
+btw_items_variances_s1 %>%
+  mutate(message = paste0("For the first session, the between-item variance of ", Group, " adults is ", round(between_item_variance, 2))) %>%
+  pull(message) %>%
+  walk(print)
+
+
+btw_item_young <- subset(btw_item_s1, Group == "young")
+btw_item_old <- subset(btw_item_s1, Group == "old")
+
+var_item_s1 <- var.test(btw_item_old$Estimate.Intercept, btw_item_young$Estimate.Intercept, alternative = "greater")
+print(var_item_s1)
+
+```
+
+## Session 2
+### Estimation of between-item variance
+```{r between_item_variability_2, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+
+priors <- c(
+  prior(normal(1000, 200), class = Intercept),         
+  prior(normal(0, 200), class = b, coef="Group1"),
+  prior(normal(0, 5), class = b, coef="c_Trial_Nbr"),
+  prior(normal(0, 200), class = sigma),
+  prior(normal(0, 100), class = sd)   
+  
+)
+
+between_item_s2<- brm(RT ~ Group+c_Trial_Nbr+I(c_Trial_Nbr^2)+(1|Participant_ID)+(1|Group/Target),
+                      family = gaussian(),
+                      prior = priors,
+                      iter = 8000,
+                      warmup = 4000,
+                      chains = 4,
+                      data = s2_rt,
+                      save_pars = save_pars(all = TRUE),                   
+                      control = list(adapt_delta = 0.995, max_treedepth = 15))
+
+
+print(between_item_s2)
+save(between_item_s2, file="between_item_s2.Rdata")
+```
+
+```{r between_item_results_S2_print, message=FALSE, comment="", cache=TRUE}
+load(file="between_item_s2.Rdata")
+print(summary(between_item_s2))
+```
+
+### Test for group differences
+
+```{r between_item_S2_RESULTS, message=FALSE, comment="", cache=TRUE}
+load(file="between_item_s2.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+btw_item_s2_rf <- ranef(between_item_s2)[["Group:Target"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+btw_item_s2 <- btw_item_s2_rf %>%
+  separate(ID, into = c("Group", "Item"), sep = "_")
+
+# Calculate between-item variance for each group
+btw_items_variances_s2 <- btw_item_s2 %>%
+  group_by(Group) %>%
+  summarise(between_item_variance = var(Estimate.Intercept), .groups = "drop")
+
+# Print results
+btw_items_variances_s2 %>%
+  mutate(message = paste0("For the second session, the between-item variance of ", Group, " adults is ", round(between_item_variance, 2))) %>%
+  pull(message) %>%
+  walk(print)
+
+
+btw_item_young_2 <- subset(btw_item_s2, Group == "young")
+btw_item_old_2 <- subset(btw_item_s2, Group == "old")
+
+var_item_s2 <- var.test(btw_item_old_2$Estimate.Intercept, btw_item_young_2$Estimate.Intercept, alternative = "greater")
+print(var_item_s2)
+```
+
+# Group differences in within-participant variability
+
+In this analysis, we examine whether older adults exhibit greater within-participant variability than younger adults. To do so, we fit a Bayesian distributional model predicting naming latency and sigma as a function of group, with random intercepts for items and for participants. We then compute Bayes Factors.
+
+
+## Session 1
+### Distributional model
+```{r within_part_s1_dist, message=FALSE, comment="", cache=TRUE, results="hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+## check these!
+
+priors <- c(
+  prior(normal(1000, 200), class = Intercept),    
+  prior(normal(0, 200), class = b, coef="Group1"), 
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 100), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+
+within_part_1<- brm(bf(RT ~ Group +(1|Participant_ID) + (1|Target), sigma ~ Group + (1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s1_rt,
+                    save_pars = save_pars(all = TRUE))
+
+
+
+
+save(within_part_1, file="within_part_1.Rdata")
+
+
+```
+
+```{r within_part_s1_results, message=FALSE, comment="", cache=TRUE}
+load(file="within_part_1.Rdata")
+print(summary(within_part_1), digits=2)
+```
+
+### Bayes factors
+
+```{r within-part_1_bayes, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+# Specify different priors for each model
+
+priors_25 <- c(
+  prior(normal(1000, 200), class = Intercept),    
+  prior(normal(0, 200), class = b, coef="Group1"), 
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 25), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+priors_50 <- c(
+  prior(normal(1000, 200), class = Intercept),    
+  prior(normal(0, 200), class = b, coef="Group1"),
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 50), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+
+priors_75 <- c(
+  prior(normal(1000, 200), class = Intercept),   
+  prior(normal(0, 200), class = b, coef="Group1"),
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 75), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+# Fit the models with the corresponding priors
+within_part_1_priors_25<- brm(bf(RT ~ Group +(1|Participant_ID) + (1|Target), sigma ~ Group +(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_25,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s1_rt,
+                    save_pars = save_pars(all = TRUE))
+
+#summary(within_part_1_priors_25)
+save(within_part_1_priors_25, file = "within_part_1_priors_25.RData")
+
+within_part_1_priors_50<- brm(bf(RT ~ Group +(1|Participant_ID) + (1|Target), sigma ~ Group +(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_50,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s1_rt,
+                    save_pars = save_pars(all = TRUE))
+
+save(within_part_1_priors_50, file = "within_part_1_priors_50.RData")
+
+within_part_1_priors_75<- brm(bf(RT ~ Group + (1|Participant_ID) + (1|Target), sigma ~ Group +(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_75,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s1_rt,
+                    save_pars = save_pars(all = TRUE))
+
+
+save(within_part_1_priors_75, file = "within_part_1_priors_75.RData")
+
+
+# now fit the same model without the predictor of age group
+priors_within_part_s1_null <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 100), class = sd))
+
+within_part_1_priors_null<- brm(bf(RT ~ Group+ (1|Participant_ID) + (1|Target), sigma ~ 1 + (1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_within_part_s1_null,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s1_rt,
+                    save_pars = save_pars(all = TRUE))
+
+
+save(within_part_1_priors_null, file = "within_part_1_priors_null.RData")
+
+```
+
+
+```{r bayes_sigma 1, message=FALSE, comment="", cache=TRUE}
+rm(list=ls())
+#load models
+load(file="within_part_1_priors_25.RData")
+load(file="within_part_1_priors_50.RData")
+load(file="within_part_1_priors_75.RData")
+load(file="within_part_1_priors_null.RData")
+  
+# calculate Bayes factors 
+print(bayes_factor(within_part_1_priors_25, within_part_1_priors_null))
+print(bayes_factor(within_part_1_priors_50, within_part_1_priors_null))
+print(bayes_factor(within_part_1_priors_75, within_part_1_priors_null))
+```
+
+## Session 2
+### Distributional model
+```{r within_part_s2, message=FALSE, comment="", cache=TRUE, results="hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+## check these!
+
+priors <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 100), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+
+within_part_2<- brm(bf(RT ~ Group+(1|Participant_ID) + (1|Target), sigma ~ Group +(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s2_rt,
+                    save_pars = save_pars(all = TRUE)) 
+
+
+
+
+save(within_part_2, file="within_part_2.Rdata")
+
+```
+
+```{r within_part_s2_results, message=FALSE, comment="", cache=TRUE}
+load(file="within_part_2.Rdata")
+print(summary(within_part_2), digits=2)
+```
+
+### Bayes factors
+```{r within-part_2_bayes, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+# Specify different priors for each model
+
+priors_25 <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 25), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+priors_50 <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 50), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+
+
+priors_75 <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 75), class = b,  coef="Group1", dpar= sigma),
+  prior(normal(0, 100), class = sd)
+
+)
+# Fit the models with the corresponding priors
+within_part_2_priors_25<- brm(bf(RT ~ Group+(1|Participant_ID) + (1|Target), sigma ~ Group+(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_25,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s2_rt,
+                    save_pars = save_pars(all = TRUE))
+
+save(within_part_2_priors_25, file = "within_part_2_priors_25.RData")
+
+within_part_2_priors_50<- brm(bf(RT ~ Group+(1|Participant_ID) + (1|Target), sigma ~ Group+(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_50,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s2_rt,
+                    save_pars = save_pars(all = TRUE))
+
+save(within_part_2_priors_50, file = "within_part_2_priors_50.RData")
+
+
+within_part_2_priors_75<- brm(bf(RT ~ Group+(1|Participant_ID) + (1|Target), sigma ~ Group+(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_75,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s2_rt,
+                    save_pars = save_pars(all = TRUE))
+
+save(within_part_2_priors_75, file = "within_part_2_priors_75.RData")
+
+
+# now fit the same model without the predictor of age group
+priors_within_part_s2_null <- c(
+  prior(normal(1000, 200), class = Intercept),    # prior for intercept
+  prior(normal(0, 200), class = b, coef="Group1"), # prior for effect of group on RT
+  prior(normal(0, 200), class = Intercept, dpar= sigma),
+  prior(normal(0, 100), class = sd))
+
+within_part_2_priors_null<- brm(bf(RT ~ Group+(1|Participant_ID) + (1|Target), sigma ~ 1 +(1|Participant_ID) + (1|Target)),
+                   family = gaussian(),
+                    prior = priors_within_part_s2_null,
+                    iter = 20000,
+                    warmup = 4000,
+                    chains = 4,
+                    data = s2_rt,
+                    save_pars = save_pars(all = TRUE))
+
+
+save(within_part_2_priors_null, file = "within_part_2_priors_null.RData")
+
+```
+
+Bayes Factors for session 2
+```{r bayes_sigma 2, message=FALSE, comment="", cache=TRUE}
+rm(list=ls())
+#load models
+load(file="within_part_2_priors_25.RData")
+load(file="within_part_2_priors_50.RData")
+load(file="within_part_2_priors_75.RData")
+load(file="within_part_2_priors_null.RData")
+
+# calculate Bayes factors 
+print(bayes_factor(within_part_2_priors_25, within_part_2_priors_null))
+print(bayes_factor(within_part_2_priors_50, within_part_2_priors_null))
+print(bayes_factor(within_part_2_priors_75, within_part_2_priors_null))
+```
+
+
+# Group differeces in split-half (within-session) reliability
+The aim of this analysis is to examine whether naming latencies are less reliable for older than younger adults within an experimental session. To do so, we estimate split-half reliability (the correlation between even and odd trials), which we then compare between groups. To estimate split-half reliability, we split trials into even and odd. We fit a no-intercept Bayesian hierarchical model predicting naming latency as a function of trial type (even vs odd), age, and the interaction between the two variables. The random structure includes by-item intercepts, and by-participant intercepts for trial type nested within group. As a result of these specifications, the model estimates an intercept for each combination of trial type and group. To test for group differences in split-half reliability, we extract the by-participant's intercepts for even and odd trials, compute correlations between these intercepts, and compare them between groups.
+
+## Session 1
+### Estimation of by-participant mean responses per trial type
+
+```{r rel_within_session_S1, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign contrasts (-0.5 for young, 0.5 for old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+# specify priors
+priors <- c(
+                      prior(normal(0, 200), class = b),  
+                      prior(normal(0, 200), class = sigma), 
+                      prior(normal(0, 100), class = sd)              
+)
+
+# fit model 
+sh_s1 <-  brm(RT ~ 0 + TrialType:Group + (0 + TrialType|Group/Participant_ID) + (1|Target),
+                    family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                   data = s1_rt,
+                  save_pars = save_pars(all = TRUE),
+                 control = list(adapt_delta = 0.99, max_treedepth = 15))
+
+
+save(sh_s1, file="split_half_s1.Rdata")
+
+
+```
+
+### Correlations of by-participant intercepts
+
+```{r correlation_s1, message=FALSE, comment="", cache=TRUE}
+load(file="split_half_s1.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+s1_re <- ranef(sh_s1)[["Group:Participant_ID"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+s1_re <- s1_re %>%
+  separate(ID, into = c("Group", "Participant_ID"), sep = "_")
+
+
+young_s1 <- s1_re %>%
+  filter(Group == "young")
+
+old_s1 <- s1_re %>%
+  filter(Group == "old")
+
+rel_s1_list <- list(young_s1 = as.data.frame(young_s1),
+                 old_s1 = as.data.frame(old_s1))
+
+
+# get group correlations
+cor.test(young_s1$Estimate.TrialTypeeven, young_s1$Estimate.TrialTypeodd, method = "pearson")
+cor.test(old_s1$Estimate.TrialTypeeven, old_s1$Estimate.TrialTypeodd, method = "pearson")
+
+# compare across groups
+cocor(formula = ~Estimate.TrialTypeeven + Estimate.TrialTypeodd | Estimate.TrialTypeeven + Estimate.TrialTypeodd, 
+      data = rel_s1_list)
+
+```
+## Session 2
+
+### Estimation of by-participant mean responses per trial type
+
+```{r rel_within_session_S2, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign contrasts (-0.5 for young, 0.5 for old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+# specify priors
+priors <- c(
+                      prior(normal(0, 200), class = b),  # Prior for the intercept
+                      prior(normal(0, 200), class = sigma), # residual standard deviation (within-part)
+                      prior(normal(0, 100), class = sd) # standard deviation of random terms              
+)
+
+# fit model 
+sh_s2 <-  brm(RT ~ 0 + TrialType:Group + (0 + TrialType|Group/Participant_ID) + (1|Target),
+                    family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                   data = s2_rt,
+                  save_pars = save_pars(all = TRUE),
+                 control = list(adapt_delta = 0.99, max_treedepth = 15))
+
+
+save(sh_s2, file="split_half_s2.Rdata")
+
+
+summary(sh_s2)
+
+```
+
+### Correlations of by-participant intercepts
+
+```{r correlation_s2, message=FALSE, comment="", cache=TRUE}
+rm(list=ls())
+load(file="split_half_s2.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+s2_re <- ranef(sh_s2)[["Group:Participant_ID"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+s2_re <- s2_re %>%
+  separate(ID, into = c("Group", "Participant_ID"), sep = "_")
+
+
+young_s2 <- s2_re %>%
+  filter(Group == "young")
+
+old_s2 <- s2_re %>%
+  filter(Group == "old")
+
+rel_s2_list <- list(young_s2 = as.data.frame(young_s2),
+                 old_s2 = as.data.frame(old_s2))
+
+
+# get group correlations
+cor.test(young_s2$Estimate.TrialTypeeven, young_s2$Estimate.TrialTypeodd, method = "pearson")
+cor.test(old_s2$Estimate.TrialTypeeven, old_s2$Estimate.TrialTypeodd, method = "pearson")
+
+# compare across groups
+cocor(formula = ~Estimate.TrialTypeeven + Estimate.TrialTypeodd | Estimate.TrialTypeeven + Estimate.TrialTypeodd, 
+      data = rel_s2_list)
+
+```
+# Group differences in test-retest (between-session) reliability
+The aim of this analysis is to examine whether older adults exhibit less reliable naming latencies than younger adults across experimental sessions. We estimate test-retest reliability (the correlation between trials in the first and in the second session), which we then compare between groups. We followed the same procedure we used for the analysis of split-half reliability, except that we fit a model where the fixed effect is session number (first or second) and by-participant intercepts are estimated for session number. 
+
+## Estimation of by-participant mean responses per session
+
+```{r rel_across_sessions, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+
+# add group as factor
+df$Group <- factor(df$Group, levels = c("young", "old"))
+df$Session <- factor(df$Session, levels = c("1", "2"))
+
+# assign contrasts (-0.5 for young, 0.5 for old)
+contrasts(df$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(df$Group)
+
+# specify priors
+priors <- c(
+                      prior(normal(0, 200), class = b),  
+                      prior(normal(0, 200), class = sigma), 
+                      prior(normal(0, 100), class = sd)               
+)
+
+# fit model 
+trt <-  brm(RT ~ 0 + Session:Group + (0 + Session|Group/Participant_ID) + (1|Target),
+                    family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                   data = df,
+                  save_pars = save_pars(all = TRUE),
+                  control = list(adapt_delta = 0.99, max_treedepth = 15))
+
+
+save(trt, file="test_retest.Rdata")
+
+summary(trt)
+
+```
+
+## Correlations of by-participant intercepts
+
+```{r trt_comparison, message=FALSE, comment="", cache=TRUE}
+rm(list=ls())
+load(file="test_retest.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+trt_re <- ranef(trt)[["Group:Participant_ID"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+trt_re <- trt_re %>%
+  separate(ID, into = c("Group", "Participant_ID"), sep = "_")
+
+
+young_trt <- trt_re %>%
+  filter(Group == "young")
+
+old_trt <- trt_re %>%
+  filter(Group == "old")
+
+trt_list <- list(young_trt = as.data.frame(young_trt),
+                 old_trt = as.data.frame(old_trt))
+
+# get group correlations
+cor.test(young_trt$Estimate.Session1, young_trt$Estimate.Session2, method = "pearson")
+cor.test(old_trt$Estimate.Session1, old_trt$Estimate.Session2, method = "pearson")
+
+# compare across groups
+cocor(formula = ~Estimate.Session1 + Estimate.Session2 | Estimate.Session1 + Estimate.Session2, 
+      data = trt_list)
+
+```
+
+# Group differences in between-participant variability 
+
+The aim of this analysis is to test whether older adults show greater between-participant variability in a picture naming task compared to young adults. To do so, we fit a model that is similar to the one ran in the first analysis (group differences in naming latencies), but we include by-participant random intercepts nested within age group. These intercepts reflect each participant’s deviation in mean naming latencies, relative to the average performance of their group and are adjusted for the effect of item properties. We then compare the variance of the by-participant intercepts between groups using an F-test. 
+
+## Session 1
+
+### Estimation of by-participant mean responses
+
+```{r between_part_s1, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+
+# load data
+df <- read.csv("data_reliability.csv")
+
+# separate data by testing session 
+s1_rt <- df %>%
+  dplyr::filter(Session == 1)
+length(unique(s1_rt$Participant_ID))
+print(unique(s1_rt$Session))
+
+# add group as factor
+s1_rt$Group <- factor(s1_rt$Group, levels = c("young", "old"))
+
+# assign contrasts (-0.5 for young, 0.5 for old)
+contrasts(s1_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s1_rt$Group)
+
+# specify priors
+priors <- c(
+                      prior(normal(1000, 200), class = Intercept),  
+                      prior(normal(0, 200), class = b), 
+                      prior(normal(0, 200), class = sigma),
+                      prior(normal(0, 100), class = sd)              
+)
+
+# fit model 
+between_part_s1 <-  brm(RT ~ Group + (1|Group/Participant_ID) + (1|Target),
+                    family = gaussian(),
+                    prior = priors,
+                    iter = 8000,
+                    warmup = 4000,
+                    chains = 4,
+                   data = s1_rt,
+                  save_pars = save_pars(all = TRUE),
+                 control = list(adapt_delta = 0.99, max_treedepth = 15))
+
+
+save(between_part_s1, file="between_part_s1.Rdata")
+
+
+```
+
+### Analysis of variance on by-participant intercepts 
+```{r between_part_variability_S1, message=FALSE, comment="", cache=TRUE}
+
+load(file="between_part_s1.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+library(tibble)
+library(tidyr)
+
+btw_part_1_rf <- ranef(fit_s1)[["Group:Participant_ID"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+btw_part_1 <- btw_part_1_rf %>%
+  separate(ID, into = c("Group", "Participant_ID"), sep = "_")
+
+# Calculate between-item variance for each group
+btw_variances <- btw_part_1 %>%
+  group_by(Group) %>%
+  summarise(between_item_variance = var(Estimate.Intercept), .groups = "drop")
+
+# Print results
+btw_variances %>%
+  mutate(message = paste0("For the first session, the between-participant variance of ", Group, " adults is ", round(between_item_variance, 2))) %>%
+  pull(message) %>%
+  walk(print)
+
+
+```
+
+```{r between_part_variability_S1_results, message=FALSE, comment="", cache=TRUE}
+
+btw_y <- subset(btw_part_1, Group == "young")
+btw_o <- subset(btw_part_1, Group == "old")
+btw_s1 <- var.test(btw_o$Estimate.Intercept, btw_y$Estimate.Intercept, alternative = "two.sided")
+print(btw_s1)
+```
+
+## Session 2
+### Estimation of by-participant mean responses
+```{r between_part_s2, message=FALSE, comment="", cache=TRUE, results= "hide", eval=FALSE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+# separate data by testing session 
+s2_rt <- df %>%
+  dplyr::filter(Session == 2)
+length(unique(s2_rt$Participant_ID))
+print(unique(s2_rt$Session))
+
+# add group as factor
+s2_rt$Group <- factor(s2_rt$Group, levels = c("young", "old"))
+
+# assign custom contrasts (-0.5 for Young, 0.5 for Old)
+contrasts(s2_rt$Group) <- matrix(c(-0.5, 0.5), ncol = 1)
+contrasts(s2_rt$Group)
+
+# specify priors
+priors <- c(
+  prior(normal(1000, 200), class = Intercept),  
+  prior(normal(0, 200), class = b), 
+  prior(normal(0, 200), class = sigma),
+  prior(normal(0, 100), class = sd)             
+)
+
+# fit model 
+between_part_s2 <-  brm(RT ~ Group + (1|Group/Participant_ID) + (1|Target),
+               family = gaussian(),
+               prior = priors,
+               iter = 8000,
+               warmup = 4000,
+               chains = 4,
+               data = s2_rt,
+               control = list(adapt_delta = 0.99, max_treedepth = 15))
+
+save(between_part_s2, file="between_part_s2.Rdata")
+
+```
+
+### Analysis of variance on by-participant intercepts 
+```{r between_part_variability_S2, message=FALSE, comment="", cache=TRUE}
+load(file="between_part_s2.Rdata")
+
+# Extract random effects from model for the relevant random effects terms
+library(tibble)
+
+# Access random effects for "Group:Participant_ID"
+btw_part_2_rf <- ranef(fit_s2)[["Group:Participant_ID"]] %>%
+  as.data.frame() %>%
+  rownames_to_column("ID")  # Convert row names to a column for easier processing
+
+# Separate the 'ID' column into 'Group' and 'Participant_ID'
+btw_part_2 <- btw_part_2_rf %>%
+  separate(ID, into = c("Group", "Participant_ID"), sep = "_")
+
+# Calculate between-item variance for each group
+btw_variances_2 <- btw_part_2 %>%
+  group_by(Group) %>%
+  summarise(between_item_variance = var(Estimate.Intercept), .groups = "drop")
+
+# Print results
+btw_variances_2 %>%
+  mutate(message = paste0("For the second session, the between-participant variance of ", Group, " adults is ", round(between_item_variance, 2))) %>%
+  pull(message) %>%
+  walk(print)
+
+```
+
+```{r between_part_variability_S2_results, message=FALSE, comment="", cache=TRUE}
+btw_y_2 <- subset(btw_part_2, Group == "young")
+btw_o_2 <- subset(btw_part_2, Group == "old")
+btw_s2 <- var.test(btw_o_2$Estimate.Intercept, btw_y_2$Estimate.Intercept, alternative = "two.sided")
+print(btw_s2)
+
+```
+
+# Densities of participants' mean naming latencies (by group and session)
+
+```{r plots_btw, message=FALSE, comment="", cache=TRUE}
+rm(list=ls())
+# load data
+df <- read.csv("data_reliability.csv")
+
+mean_rt_df <- df %>%
+  group_by(Participant_ID, Session, Group) %>%
+  summarise(mean_rt = mean(RT), .groups = "drop")
+
+ggplot(mean_rt_df, aes(x = mean_rt, fill = Group, color = Group)) +
+  geom_density(alpha = 0.5) +
+  facet_grid(. ~ Session, switch = "x", 
+             labeller = labeller(Session = c("1" = "Session 1", "2" = "Session 2"))) +
+  labs(title = "Density of Mean Response Times by Session and Group",
+       x = "Mean Response Time (ms)",
+       y = "Density") +
+  scale_fill_grey(start = 0.3, end = 0.7) +
+  scale_color_grey(start = 0.3, end = 0.7) +
+  theme_minimal() +
+  theme(
+    panel.spacing = unit(2, "cm"),
+    strip.placement = "outside",
+    strip.text.x = element_text(size = 12, margin = margin(t = 10, b = 10)),
+    axis.title.x = element_text(margin = margin(t = 20)),
+    strip.background = element_blank(),
+    text = element_text(size = 14)
+  )
+
+
+```
+
+
+

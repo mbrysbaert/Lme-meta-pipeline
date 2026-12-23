@@ -1,0 +1,37 @@
+==== raw text
+# Slower, but Also More Variable?  
+## What Variability in Naming Latencies Can Tell Us About Age-related Changes in Word Retrieval
+
+This repository contains **preprocessing and analysis scripts**, as well as the **data** used in the paper.
+
+
+
+## Directory Structure
+
+**Analyses**  
+  Contains: RMarkdown file for analyses, data file, saved models and plot of particiants' densities.
+
+**Data_preprocessing**  
+  Contains: RMarkdown file for data preprocessing, participants' preprocessed RTs, and data file with older participants' CFQ 2.0 scores which will be used to remove participants who score 2 SDs above the group mean on this test.
+
+**Participant_demographics**  
+  Contains: Data files with young and older participants’ demographic information, including, age, sex, and CFQ 2.0 scores (older adults only).
+
+
+## Data Description
+
+The main dataset is saved as a dataframe with the following variables:
+
+- **Participant_ID**: Participant number
+- **File_Name**: Name of the `.wav` recording for each stimulus and participant
+- **Session**: Session number (`1` or `2`)
+- **List**: Stimulus list (`a` or `b`)
+- **Trial_Nbr**: Trial number
+- **Target**: Name of pictured item (i.e.,noun) 
+- **RT**: Naming latency in milliseconds (interval between picture presentation and initiation of vocal response)
+- **Response_Trial**: Type of response provided by the participant, i.e., "correct" "disfluency", "no response", or "incorrect word". 
+- **Comment**: Used when annotating disfluencies or incorrect words to indicate the participant’s response.
+- **Group**: Age group (`young` or `old`)
+- **TrialType**: Indicates whether the trial is odd or even
+- **exp_half**: Indicates whether the trial belongs to the first or second half of the experiment
+- **c_Trial_Nbr**: Trial number centered

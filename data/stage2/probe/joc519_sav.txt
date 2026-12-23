@@ -1,0 +1,167 @@
+
+==== file
+labels Gender : Male = 0; Female = 1; Other = 2 
+103 rows x 43 columns
+  ID                             numeric       103 distinct: 1, 2, 3, 4, 5, 6
+  Gender                         haven_labelled      2 distinct: 1, 0
+  Extraversion                   numeric        35 distinct: 23, 44, 48, 38, 43, 32
+  Agreeableness                  numeric        29 distinct: 41, 54, 63, 38, 59, 55
+  Conscientiousness              numeric        34 distinct: 44, 38, 52, 41, 32, 53
+  Neuroticism                    numeric        36 distinct: 42, 29, 9, 21, 26, 49
+  Openness                       numeric        36 distinct: 41, 40, 58, 39, 48, 52
+  HSCL_anx                       numeric        21 distinct: 22, 14, 13, 16, 18, 17
+  HSCL_depression_total          numeric        31 distinct: 28, 21, 15, 18, 19, 22
+  HSCL_GlobalSymptomIndex        numeric        44 distinct: 50, 35, 28, 34, 33, 36
+  BSPS_Fear                      numeric        22 distinct: 20, 7, 0, 4, 3, 12
+  BSPS_Avoidance                 numeric        22 distinct: 11, 4, 2, 5, 12, 13
+  BSPS_Physiological             numeric        12 distinct: 6, 1, 0, 2, 4, 3
+  BSPS_Total                     numeric        44 distinct: 37, 12, 2, 11, 10, 23
+  Eyetracking                    numeric         0 distinct: 
+  Average_duration_of_fixations_angry numeric       103 distinct: 3131.166667, 2760.666667, 1218.833333, 2665.5, 6362.833333, 3739.5
+  Average_duration_of_fixations_disgusted numeric       103 distinct: 2655, 3663.833333, 1196.666667, 2427.166667, 5756.166667, 2692.5
+  Average_duration_of_fixations_fear numeric       103 distinct: 2858.333333, 3536, 1638.166667, 2040.666667, 5934.166667, 3523.333333
+  Average_duration_of_fixations_happy numeric       102 distinct: 4285.5, 2607.833333, 2199.5, 2834, 6717.833333, 4553.833333
+  Average_duration_of_fixations_neutral numeric       103 distinct: 3057.194444, 3183.777778, 1872.861111, 2224.583333, 548.5, 2388.555556
+  Average_duration_of_fixations_sad numeric       103 distinct: 2968.833333, 3363.166667, 2035.666667, 2047.333333, 6330.5, 3261.166667
+  Average_duration_of_fixations_surprised numeric       103 distinct: 3925, 2233.333333, 1699, 1998.333333, 6356.666667, 2919.5
+  Average_time_to_first_fixation_angry numeric       102 distinct: 1231.5, 770.1666667, 1778, 525, 447, 706.5
+  Average_time_to_first_fixation_disgusted numeric       103 distinct: 651.3333333, 1135.333333, 1278.333333, 705.8333333, 436.6666667, 1470.833333
+  Average_time_to_first_fixation_fear numeric       103 distinct: 607.3333333, 912.5, 1576.333333, 413.6666667, 426.6666667, 420
+  Average_time_to_first_fixation_happy numeric       102 distinct: 640, 844, 559.8333333, 409.1666667, 362.3333333, 541.3333333
+  Average_time_to_first_fixation_neutral numeric       103 distinct: 1789.305556, 725.1111111, 1307.314286, 490.9166667, 1109.633333, 832.2222222
+  Average_time_to_first_fixation_sad numeric       103 distinct: 764.1666667, 1089.833333, 1408.333333, 385.3333333, 552.1666667, 682
+  Average_time_to_first_fixation_surprised numeric       102 distinct: 677.8333333, 626.1666667, 738.1666667, 423.5, 391.8333333, 474.1666667
+  Fixation_duration_bias_angry   numeric       103 distinct: 0.505976721596653, 0.464411214965943, 0.394228263845856, 0.545082735505195, 0.92
+  Fixation_duration_bias_disgusted numeric       103 distinct: 0.464795102132556, 0.535052775867254, 0.389853669211525, 0.521774959316386, 0.91
+  Fixation_duration_bias_fear    numeric       103 distinct: 0.483191600268265, 0.526207877227216, 0.466577529595381, 0.47844010714495, 0.915
+  Fixation_duration_bias_happy   numeric       103 distinct: 0.583641336662436, 0.450277700456604, 0.540104362076057, 0.56023590271059, 0.924
+  Fixation_duration_bias_sad     numeric       103 distinct: 0.492668378385406, 0.513700199421808, 0.520826966731104, 0.479254042873691, 0.92
+  Fixation_duration_bias_surprised numeric       103 distinct: 0.562144184250392, 0.41227386465546, 0.475662392013988, 0.473211642817675, 0.920
+  Time_to_first_fixation_bias_angry numeric       103 distinct: 557.805556, -45.0555555999999, -470.685714, -34.0833333, 662.633333, 125.7222222
+  Time_to_first_fixation_bias_disgusted numeric       103 distinct: 1137.9722227, -410.2222219, 28.980953, -214.9166666, 672.9666663, -638.6111108
+  Time_to_first_fixation_bias_fear numeric       102 distinct: 1181.9722227, -187.3888889, -269.019047, 77.25, 682.9666663, 412.2222222
+  Time_to_first_fixation_bias_happy numeric       103 distinct: 1149.305556, -118.8888889, 747.4809527, 81.75, 747.2999997, 290.8888889
+  Time_to_first_fixation_bias_sad numeric       103 distinct: 1025.1388893, -364.7222219, -101.019047, 105.5833334, 557.4666663, 150.2222222
+  Time_to_first_fixation_bias_surprised numeric       103 distinct: 1111.4722227, 98.9444444000001, 569.1476193, 67.4166667, 717.7999997, 358.055555
+  FixDur                         numeric       103 distinct: 0.515402887215951, 0.483653938765714, 0.464542197245652, 0.509666565061415, 0.91
+  TTFFix                         numeric       103 distinct: 1027.27777823333, -171.222222133333, 84.1476195, 13.8333333666667, 673.522221883
+First rows:
+  ID Gender Extraversion Agreeableness Conscientiousness Neuroticism Openness
+1  1      1           23            41                44          42       41
+2  2      1           44            54                38          29       40
+3  3      1           48            63                52           9       58
+4  4      0           38            38                41          29       39
+5  5      0           43            59                32          21       48
+6  6      1           32            55                53          26       52
+  HSCL_anx HSCL_depression_total HSCL_GlobalSymptomIndex BSPS_Fear
+1       22                    28                      50        20
+2       14                    21                      35         7
+3       13                    15                      28         0
+4       16                    18                      34         4
+5       14                    19                      33         3
+6       14                    22                      36        12
+  BSPS_Avoidance BSPS_Physiological BSPS_Total Eyetracking
+1             11                  6         37          NA
+2              4                  1         12          NA
+3              2                  0          2          NA
+4              5                  2         11          NA
+5              5                  2         10          NA
+6             11                  0         23          NA
+  Average_duration_of_fixations_angry Average_duration_of_fixations_disgusted
+1                            3131.167                                2655.000
+2                            2760.667                                3663.833
+3                            1218.833                                1196.667
+4                            2665.500                                2427.167
+5                            6362.833                                5756.167
+6                            3739.500                                2692.500
+  Average_duration_of_fixations_fear Average_duration_of_fixations_happy
+1                           2858.333                            4285.500
+2                           3536.000                            2607.833
+3                           1638.167                            2199.500
+4                           2040.667                            2834.000
+5                           5934.167                            6717.833
+6                           3523.333                            4553.833
+  Average_duration_of_fixations_neutral Average_duration_of_fixations_sad
+1                              3057.194                          2968.833
+2                              3183.778                          3363.167
+3                              1872.861                          2035.667
+4                              2224.583                          2047.333
+5                               548.500                          6330.500
+6                              2388.556                          3261.167
+  Average_duration_of_fixations_surprised Average_time_to_first_fixation_angry
+1                                3925.000                            1231.5000
+2                                2233.333                             770.1667
+3                                1699.000                            1778.0000
+4                                1998.333                             525.0000
+5                                6356.667                             447.0000
+6                                2919.500                             706.5000
+  Average_time_to_first_fixation_disgusted Average_time_to_first_fixation_fear
+1                                 651.3333                            607.3333
+2                                1135.3333                            912.5000
+3                                1278.3333                           1576.3333
+4                                 705.8333                            413.6667
+5                                 436.6667                            426.6667
+6                                1470.8333                            420.0000
+  Average_time_to_first_fixation_happy Average_time_to_first_fixation_neutral
+1                             640.0000                              1789.3056
+2                             844.0000                               725.1111
+3                             559.8333                              1307.3143
+4                             409.1667                               490.9167
+5                             362.3333                              1109.6333
+6                             541.3333                               832.2222
+  Average_time_to_first_fixation_sad Average_time_to_first_fixation_surprised
+1                           764.1667                                 677.8333
+2                          1089.8333                                 626.1667
+3                          1408.3333                                 738.1667
+4                           385.3333                                 423.5000
+5                           552.1667                                 391.8333
+6                           682.0000                                 474.1667
+  Fixation_duration_bias_angry Fixation_duration_bias_disgusted
+1                    0.5059767                        0.4647951
+2                    0.4644112                        0.5350528
+3                    0.3942283                        0.3898537
+4                    0.5450827                        0.5217750
+5                    0.9206376                        0.9130010
+6                    0.6102262                        0.5299096
+  Fixation_duration_bias_fear Fixation_duration_bias_happy
+1                   0.4831916                    0.5836413
+2                   0.5262079                    0.4502777
+3                   0.4665775                    0.5401044
+4                   0.4784401                    0.5602359
+5                   0.9153898                    0.9245149
+6                   0.5959742                    0.6559462
+  Fixation_duration_bias_sad Fixation_duration_bias_surprised
+1                  0.4926684                        0.5621442
+2                  0.5137002                        0.4122739
+3                  0.5208270                        0.4756624
+4                  0.4792540                        0.4732116
+5                  0.9202646                        0.9205667
+6                  0.5772260                        0.5500131
+  Time_to_first_fixation_bias_angry Time_to_first_fixation_bias_disgusted
+1                         557.80556                            1137.97222
+2                         -45.05556                            -410.22222
+3                        -470.68571                              28.98095
+4                         -34.08333                            -214.91667
+5                         662.63333                             672.96667
+6                         125.72222                            -638.61111
+  Time_to_first_fixation_bias_fear Time_to_first_fixation_bias_happy
+1                        1181.9722                         1149.3056
+2                        -187.3889                         -118.8889
+3                        -269.0190                          747.4810
+4                          77.2500                           81.7500
+5                         682.9667                          747.3000
+6                         412.2222                          290.8889
+  Time_to_first_fixation_bias_sad Time_to_first_fixation_bias_surprised
+1                       1025.1389                            1111.47222
+2                       -364.7222                              98.94444
+3                       -101.0190                             569.14762
+4                        105.5833                              67.41667
+5                        557.4667                             717.80000
+6                        150.2222                             358.05556
+     FixDur     TTFFix
+1 0.5154029 1027.27778
+2 0.4836539 -171.22222
+3 0.4645422   84.14762
+4 0.5096666   13.83333
+5 0.9190624  673.52222
+6 0.5865492  116.41667

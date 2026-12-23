@@ -1,0 +1,260 @@
+==== raw text
+---
+title: "Data Wrangling PhD1"
+author: "Sabia Costantini"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    keep_md: yes
+    number_sections: yes
+    toc: yes
+    toc_float: yes
+    theme: cosmo
+    df_print: kable
+---
+
+```{r setup, message=FALSE, comment=""}
+
+# load packages we need
+library(kableExtra)
+library(dplyr)
+library(purrr)
+library(lme4)
+# set chunk options to show code in output (echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE)
+
+```
+
+# Selecting qualifying participants based on CFQ score
+We excluded participants if their data had not been properly recorded, if the quality of the vocal recordings was poor, if they did not meet the study inclusion criteria, or if they did not complete both sessions. We now want to exclude participants who score two standard deviations above the group’s mean on the Cognitive Failure Questionnaire 2.0 (CFQ; Goodhew et al., 2024). To do so, we load the data of remaining participants with corresponding CFQ scores, calculate group mean, identify and exclude participants who scored 2SDs above the mean and save the corresponding data set. 
+
+```{r cogfail, message=FALSE, comment=""}
+rm(list=ls())
+
+# we load the data of participants who are left after removing those with poor quality/incomplete data or data from participants who do not qualify.
+
+CFQ <- read.csv("older_participants_CFQs_all.csv")
+
+# we calculate the group mean for the CFQ score
+print(mean_score <- mean(CFQ$total_cogfail_score, na.rm = TRUE))
+print(sd_score <- sd(CFQ$total_cogfail_score, na.rm = TRUE))
+print(threshold <-  mean_score + 2 * sd_score)
+
+# identify individuals whose score falls 2SDs above the mean (i.e., < 34.40)
+above_threshold <- CFQ[CFQ$total_cogfail_score > threshold, ]
+
+CFQ_qualify <- CFQ %>%
+  filter(!Prolific_ID_input %in% above_threshold$Prolific_ID_input)
+
+# save the data
+#write.csv(CFQ_qualify, "older_participants_CFQs_final.csv", row.names = FALSE)
+
+```
+
+# Data wrangling 
+
+## Session 1
+
+Read in files for Session 1 for both groups, filter for correct responses only:
+
+```{r ses1readdata, message=FALSE, comment=""}
+rm(list=ls())
+# Read in one participant's data, remove unnecessary columns, and assign column classes to respective groups' full data frame
+test <- read.csv("/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_1_older_adults/results_5a9e9.csv")
+
+test <- test %>% select(-X)
+
+colclasses <- sapply(test, typeof)
+
+# make a list of files from session 1 for younger adults
+file_names_young <- list.files(path = "/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_1_young_adults/",  
+                           pattern = "*.csv",  
+                           full.names = TRUE)
+
+# make a list of files from session 1 for older adults
+file_names_older <- list.files(path = "/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_1_older_adults/",  
+                           pattern = "*.csv",  
+                           full.names = TRUE)
+
+# Use map function to iterate over files in list and read them in and assign the correct class to all the columns
+df_y <- map_dfr(file_names_young, read.csv, colClasses = colclasses)
+length(unique(df_y$Participant_ID))
+
+df_o <- map_dfr(file_names_older, read.csv, colClasses = colclasses)
+length(unique(df_o$Participant_ID))
+df_o <- df_o %>% select(-X)
+
+df_y$Group <- "young"
+df_o$Group <- "old"
+
+
+# count responses in %
+all_responses_s1 <- rbind(df_y, df_o)
+
+# Combine data frames into one big one and filter for correct responses only and positive response times (these two should overlap because answers other than correct got a response time of -1 assigned to them but to be sure I included both). Before doing that, remove unnecessary column in the older adult group dataframe.
+
+df <- rbind(df_y, df_o) %>%
+  filter(Response_Trial == "correct") %>%
+  filter(RT > 0)
+
+# Create a column for even/odd trials and experiment half
+df <- df %>%
+  group_by(Participant_ID) %>%
+  mutate(TrialType = ifelse(Trial_Nbr %% 2 == 0, "even", "odd")) %>%
+  mutate(trial_nr_adj = seq(from = 1, to = n())) %>%
+  mutate(exp_half = ifelse(trial_nr_adj < median(trial_nr_adj), "first", "second")) %>%
+  mutate(c_Trial_Nbr = Trial_Nbr - mean(Trial_Nbr))
+
+length(unique(df$Participant_ID))
+
+```
+
+## Session 2
+Read in files for Session 2 for both groups, filter for correct responses only:
+
+```{r ses2readdata, message=FALSE, comment=""}
+
+# Read in one participant's data, remove unnecessary columns, and assign column classes to respective groups' full data frame
+test_2 <- read.csv("/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_2_older_adults/results_5a9e9.csv")
+
+colclasses <- sapply(test, typeof)
+
+# make a list of files from session 1 for younger adults
+file_names_young_2 <- list.files(path = "/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_2_young_adults/",  
+                           pattern = "*.csv",  
+                           full.names = TRUE)
+
+# make a list of files from session 1 for older adults
+file_names_older_2 <- list.files(path = "/Users/sabiacostantini/Downloads/reliability_aging_RT_processed_CBL_2/Session_2_older_adults/",  
+                           pattern = "*.csv",  
+                           full.names = TRUE)
+
+# Use map function to iterate over files in list and read them in and assign the correct class to all the columns
+df_y_2 <- map_dfr(file_names_young_2, read.csv, colClasses = colclasses)
+length(unique(df_y_2$Participant_ID))
+
+df_o_2 <- map_dfr(file_names_older_2, read.csv, colClasses = colclasses)
+length(unique(df_o_2$Participant_ID))
+df_o_2 <- df_o_2 %>% select(-X)
+
+# check that participants across datasets are the same
+length(unique(df_y_2$Participant_ID)) == length(unique(df_y$Participant_ID))
+length(unique(df_o_2$Participant_ID)) == length(unique(df_o$Participant_ID))
+
+# add a group column to each dataframe to indicate group membership of participants
+df_y_2$Group <- "young"
+df_o_2$Group <- "old"
+
+all_responses_s2 <- rbind(df_y_2, df_o_2)
+
+
+# Combine data frames into one big one and filter for correct responses only and positive response times (these two should overlap because answers other than correct got a response time of -1 assigned to them but to be sure I included both). 
+
+df_2 <- rbind(df_y_2, df_o_2) %>%
+  filter(Response_Trial == "correct") %>%
+  filter(RT > 0)
+
+# Create a column for even/odd trials and experiment half
+df_2 <- df_2 %>%
+  group_by(Participant_ID) %>%
+  mutate(TrialType = ifelse(Trial_Nbr %% 2 == 0, "even", "odd")) %>%
+  mutate(trial_nr_adj = seq(from = 1, to = n())) %>%
+  mutate(exp_half = ifelse(trial_nr_adj < median(trial_nr_adj), "first", "second")) %>%
+  mutate(c_Trial_Nbr = Trial_Nbr - mean(Trial_Nbr))
+
+```
+
+Make big data frame for test-retest reliability:
+```{r trt, message=FALSE, comment=""}
+
+# combine data frames from each session into one big data frame
+df_all <- rbind(df, df_2)
+
+```
+
+# Compute percent accuracy per participant
+
+We want to eliminate participants who did not name at least 60% of the pictures correctly. We also want to report the mean and standard deviation of accuracy, so we compute this here.
+
+```{r accexp1, message=FALSE, comment=""}
+
+# create a data frame with the number of correct trials (here this is the same as the number of rows in the data frame for that participant at a particular session because we already filtered for correct responses)
+acc <- df_all %>%
+  group_by(Participant_ID, Group, Session) %>%
+  summarize(n = n()) 
+  
+# we computed each participant's proportion accuracy at each session to see if we need to eliminate them 
+# we take the number of rows, n, and divide by 150 (the number of total trials in the experiment)
+print(acc <- acc %>%
+  mutate(acc = round(n / 150, 2)))
+
+# create a data frame with participant IDs of those who got less than 60% accuracy on the task so we can filter them out of the other data frames
+eliminate <- acc %>%
+  filter(acc < .6)
+
+# number of participants who scored less than 60% accuracy on the task
+n_elim <- nrow(eliminate)
+n_elim  # no need to eliminate participants
+
+#write.csv(acc, file = "/Users/sabiacostantini/Desktop/accuracy_naming.csv")
+
+# compute the mean accuracy for each session
+print(exp1_mean_acc <- acc %>%
+  group_by(Session, Group) %>%
+  summarize(mean_acc = round(mean(acc),2)))
+
+
+# compute the standard deviation of accuracy for each session
+print(exp1_sd_acc <- acc %>%
+  group_by(Session, Group) %>%
+  summarize(sd_acc = round(sd(acc),2)))
+
+
+# write data keeping only relevant columns (uncomment line to write)
+
+df_final_all <- df_all[, !names(df_all) %in% c("Type_Trial", "Date_Correction","Assessor_Name", "Processed", "trial_nr_adj")]
+
+
+#write.csv(df_final_all, file = "data_reliability.csv") # THIS IS THE DATASET I WILL BE USING FOR THE ANALYSES
+
+```
+
+# Get overview of response types per group
+```{r}
+
+s1 <- all_responses_s1 %>%
+  group_by(Group, Response_Trial) %>%
+  summarise(n = n(), .groups = "drop_last") %>%
+  mutate(percent = round(n / sum(n) * 100, 2))
+
+s2 <- all_responses_s2 %>%
+  group_by(Group, Response_Trial) %>%
+  summarise(n = n(), .groups = "drop_last") %>%
+  mutate(percent = round(n / sum(n) * 100, 2))
+
+s1_labeled <- s1 %>%
+  mutate(Session = "1")
+
+s2_labeled <- s2 %>%
+  mutate(Session = "2")
+
+# Combine and order
+combined <- bind_rows(s1_labeled, s2_labeled) %>%
+  select(Session, Group, Response_Trial, n, percent) %>%
+  arrange(Session, Group)
+
+combined %>%
+  mutate(Response_Trial = recode(Response_Trial,
+                                no_resp = "no response",
+                                wrong_word = "incorrect word",
+                                # add more replacements if needed
+                                .default = Response_Trial)) %>%
+  kable(format = "html", digits = 2,
+        col.names = c("Session", "Group", "Trial Type", "Count", "Percentage (%)")) %>%
+  kable_styling(bootstrap_options = c("hover", "condensed", "responsive")) %>%
+  collapse_rows(columns = 1:2, valign = "top")
+
+
+
+```
+
