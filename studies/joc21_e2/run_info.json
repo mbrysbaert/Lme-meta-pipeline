@@ -1,9 +1,9 @@
 {
   "id": "joc21_e2",
-  "cache_key": "e23b8e18568ff126d5cb6501d48735deb72ed2b104dc6673a6a8bcefafe838eb",
+  "cache_key": "956b77e2eda030c45a309e6eafa55bc3e05e2199d86914ba0fc5d046f0a24239",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:19",
+  "date": "2026-12-23 08:20",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 3072,
     "participants_in": 24,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.8675,
-    "error_trials": 407,
-    "rt_median_correct": 1087,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.918,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.8838,
+    "error_trials": 342,
+    "rt_median_correct": 1096,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 24,
-    "rows_out": 2641,
-    "participants_out": 24
+    "rows_out": 2578,
+    "participants_out": 23
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["SetSize", "SOA"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
