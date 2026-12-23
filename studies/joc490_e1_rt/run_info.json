@@ -1,0 +1,49 @@
+{
+  "id": "joc490_e1_rt",
+  "cache_key": "115f29ce4f99101d3ef106211874e476da71550cc3914ef2a11a40b242f4951a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 12:11",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "be3275c355ab38322ecce2cc3e15c21241ceb88b8e08539f8d7b7d3a32ee8c6c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 29800,
+    "participants_in": 50,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9567,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9494,
+    "error_trials": 1509,
+    "rt_median_correct": 599.2,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 2,
+    "rt_outside_range": 4,
+    "rows_out": 28287,
+    "participants_out": 50
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Vibration + (1 + re_Congruency_1 + re_Vibration_1 + re_Vibration_2 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * Vibration + (1 + re_Congruency_1 + re_Vibration_1 + re_Vibration_2 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruency", "Vibration"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
