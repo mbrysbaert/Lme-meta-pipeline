@@ -1,0 +1,36 @@
+# Two tasks per trial (letter or digit categorisation); the second stimulus followed the first after 50 to 2000 ms.
+# Within participants: stimulus onset asynchrony (SOA) and whether the second task was the same or another task.
+id: joc485_e1_acc
+paper:
+  doi: 10.5334/joc.485
+  journal: Journal of Cognition
+  title: "Dissociating Task Selection and Response Selection in Dual-Task Contexts: Evidence from a Novel Trial-by-Trial Analysis of Temporal Overlap between Tasks"
+experiment: '1'
+data:
+  file: data/hirsch.csv
+  url: https://pada.psycharchives.org/bitstream/a15b5f28-923a-4b24-8660-ae9b54f3c057
+  reader: {type: csv, sep: ';'}
+  derive:
+    - {name: acc2, expr: "1 - error2"}
+    - {name: accboth, expr: "as.numeric(error1 == 0 & error2 == 0)"}
+  filter: "blocktype == 2 & trial > 1 & R1beforeS1onset == 0 & R2beforeS2onset == 0"
+columns:
+  participant: pp
+  dv: acc2
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SOA, column: SOA, levels: ['1', '2', '3', '4']}
+  - {name: Sequence, column: T1T2sequence, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: 'SOA', type: main, predicted: "worse with more overlap (short SOA)", family: Dual-task interference (PRP)}
+  - {term: 'Sequence', type: main, predicted: "worse after a task switch", family: Task switch cost}
+  - {term: 'SOA:Sequence', type: interaction, predicted: "switch cost depends on overlap"}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "RT2: SOA F(1.37, 58.92) = 121.74, p < .001; sequence F(1, 43) = 20.006, p < .001. Accuracy T2: sequence F(1, 43) = 15.864, p < .001 (8.5% vs 5.5% errors)"
+  p: null
+  n: 44
+notes: "Second task only. The RT analysis needs both responses correct, as in the paper. The paper's second, focal analysis uses the continuous interval between response 1 and stimulus 2 and is not re-analysed (continuous predictor)."
