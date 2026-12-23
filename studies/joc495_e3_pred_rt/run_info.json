@@ -1,0 +1,49 @@
+{
+  "id": "joc495_e3_pred_rt",
+  "cache_key": "2d753060c828aca40cc5909672a44748d73331ad9f3d2c3e8693de9450a0ad3a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:17",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ef33452bc7e976c403d9f06779207f884069b6f2951b903e19a5fd672bbe1e0b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4557,
+    "participants_in": 120,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8596,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.8598,
+    "error_trials": 639,
+    "rt_median_correct": 671.6,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 33,
+    "rt_outside_range": 33,
+    "rows_out": 3885,
+    "participants_out": 120
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Predictability * Group + (1 + re_Predictability_1 || participant) + (1 + re_Predictability_1 + re_Group_1 || item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Predictability * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Predictability",
+  "within_items": ["Predictability", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
