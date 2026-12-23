@@ -11,6 +11,7 @@ data:
   url: https://osf.io/download/679f822db502aef541468ded/?view_only=0fe94de6d5ce4000975ca304945a6b91
   derive:
     - {name: item, expr: "gsub('[^0-9]', '', Item)"}
+  filter: "Group %in% c('Sleep', 'Wake')"
 columns:
   participant: ID
   item: item
