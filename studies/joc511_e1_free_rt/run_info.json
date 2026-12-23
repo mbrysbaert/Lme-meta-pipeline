@@ -1,0 +1,49 @@
+{
+  "id": "joc511_e1_free_rt",
+  "cache_key": "f04fb87b07cf6d40138e1ffb6c25eebacafa68ff10e1a700ce20cbd8ae16523b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 20:13",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "a12b918e28324f96dd153fd89e716dbb3493abe003a44e4930ee0841a3a0b54c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 108960,
+    "participants_in": 681,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9156,
+    "participants_low_accuracy": 35,
+    "accuracy_retained": 0.9285,
+    "error_trials": 7395,
+    "rt_median_correct": 949,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 138,
+    "rt_outside_range": 1072,
+    "rows_out": 94893,
+    "participants_out": 646
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Reward * Interference * Group + (1 + re_Reward_1 + re_Interference_1 + re_Reward_x_Interference_1 | participant) + (1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Reward * Interference * Group + (1 + re_Interference_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Reward", "Interference"],
+  "within_items": ["Reward", "Interference", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
