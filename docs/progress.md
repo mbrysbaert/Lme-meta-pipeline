@@ -123,6 +123,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.492 (2026) | E7-unusable | focal tests are sample-by-sample regressions on gaze and pupil traces; the tables shared hold no eye data per trial, only the behavioural accuracy, for which no effect is predicted |
 | joc.497 (2026) | E6-aggregated | only counts of remembered words per participant and condition, and only for Experiment 1 of 6; the other data files named in the scripts are not shared |
 | joc.502 (2026) | E6-aggregated | one mean RT and error rate per participant and condition |
+| joc.509 (2026) | E9-analysis | picture-naming norms: the comparison of Quebec and France is of H-values and modal name agreement per picture, which are item statistics of a group, not trial scores; no data link in the paper |
+| joc.512 (2026) | E5-request-form | PsychArchives Sharing Level 1 (Scientific Use): download only through the request form |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |

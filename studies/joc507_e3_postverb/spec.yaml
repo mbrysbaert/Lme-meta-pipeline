@@ -18,7 +18,7 @@ dv_type: rt
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Complementiser, column: ambiguity_g, levels: ['Unambiguous', 'Ambiguous']}
-  - {name: Adjunct, column: adjunct_g, levels: ['Adjunct absent', 'Adjunct present']}
+  - {name: Adjunct, column: ajunct_g, levels: ['Adjunct-absent', 'Adjunct-present']}
 covariates: []
 focal:
   - {term: 'Complementiser', type: main, predicted: "garden path: slower at the verb without the complementiser", family: Garden-path effect}
@@ -29,5 +29,5 @@ reported:
   model: "linear mixed-effects model on log RT"
   statistic: "interaction t = 1.99"
   p: null
-  n: null
+  n: 140
 notes: "The paper removes reading times below 200 and above 6000 ms. Regions of one experiment are separate specs on the same readers."
