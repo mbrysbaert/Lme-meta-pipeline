@@ -111,6 +111,8 @@ read_study_data <- function(path, reader = list()) {
 
 ## rows of several tables stacked; columns missing from a table are NA
 stack_tables <- function(tabs) {
+  ## columns without a name (a tab or comma at the end of every line) are dropped
+  tabs <- lapply(tabs, function(x) x[, !is.na(names(x)) & nzchar(names(x)), drop = FALSE])
   cols <- unique(unlist(lapply(tabs, names)))
   do.call(rbind, lapply(tabs, function(x) {
     for (c in setdiff(cols, names(x))) x[[c]] <- NA

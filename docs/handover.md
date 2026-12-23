@@ -136,6 +136,8 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
 - A probe that comes back with an nginx error (500 / 502) or "rate-limited" means that the host was down: delete the output
   and touch probes/queue.tsv to repeat it. Do not push several times in a row: a waiting run is replaced
   by the newest one (the dry run catches up by itself since 23 Dec).
+- Tab-separated: `sep: "\t"` with DOUBLE quotes (single quotes keep the backslash). Failed probes are repeated by the
+  next push of probes/queue.tsv. Commit the queue before pulling.
 - `.rar` files are repacked as zip by fetch_data.py: use the zip reader.
 - Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
   `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.
