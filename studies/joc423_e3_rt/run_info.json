@@ -1,9 +1,9 @@
 {
   "id": "joc423_e3_rt",
-  "cache_key": "53eb19ae541a3559905e3cf3881345ca5b802617368142d2d4587f85c01ea7e9",
+  "cache_key": "a1ad424d26650ee7125ca1d38541e3ad5504c53c9327e6d073f306311b74d85a",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:58",
+  "date": "2026-12-23 08:18",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 15840,
     "participants_in": 66,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 9,
-    "accuracy_retained": 0.8515,
-    "error_trials": 2032,
-    "rt_median_correct": 903.5,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8604,
+    "participants_low_accuracy": 16,
+    "accuracy_retained": 0.8776,
+    "error_trials": 1469,
+    "rt_median_correct": 887.6,
     "rt_max_used": 3000,
-    "rt_outside_range": 7,
-    "rows_out": 11641,
-    "participants_out": 57
+    "rt_min_used": 200,
+    "rt_below_min": 6,
+    "rt_outside_range": 6,
+    "rows_out": 10525,
+    "participants_out": 50
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Cue", "Novelty"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 30
 }
