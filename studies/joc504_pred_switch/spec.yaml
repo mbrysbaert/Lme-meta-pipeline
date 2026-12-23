@@ -49,11 +49,10 @@ dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Environment, column: Environment, levels: ['stable', 'reversal']}
-  - {name: Prior, column: Prior, levels: ['true', 'false']}
+  - {name: Prior, column: Prior, levels: ['false', 'true']}
 covariates: []
 focal:
   - {term: 'Environment:Prior', type: interaction, predicted: "more switches when a change is announced", family: Prior beliefs about volatility}
-  - {term: 'Prior', type: main, predicted: "more switches after false information", family: Prior beliefs about volatility}
 exclusions: {standard: true}
 reported:
   model: "repeated-measures ANOVA"

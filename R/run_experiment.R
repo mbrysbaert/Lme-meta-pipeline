@@ -514,17 +514,25 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE, mode = c("run
           ## third try: nlminb with more iterations and a relative tolerance of 1e-8 instead of 1e-10
           if (!grepl("converge", conditionMessage(e2))) stop(e2)
           clmm_opt <<- "nlminb, iter.max 2000, rel.tol 1e-8"
-          ordinal::clmm(fo, data = d, link = "logit",
-                        control = ordinal::clmm.control(method = "nlminb", iter.max = 2000, eval.max = 4000,
-                                                        rel.tol = 1e-8))
+          tryCatch(ordinal::clmm(fo, data = d, link = "logit",
+                                 control = ordinal::clmm.control(method = "nlminb", iter.max = 2000, eval.max = 4000,
+                                                                 rel.tol = 1e-8)), error = function(e3) {
+            ## no optimizer converges: the Gaussian analysis is kept, the ordinal one is reported as missing
+            if (!grepl("converge", conditionMessage(e3))) stop(e3)
+            clmm_opt <<- "none converged (nlminb, ucminf, nlminb with rel.tol 1e-8)"
+            NULL
+          })
         })
       })
-      es_r <- lme_eff_sizes(cf, id = "participant", data = d, html = FALSE, quiet = TRUE)
-      saveRDS(cf, file.path(study_dir, "fit_route.rds"), compress = "xz")
-      saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
-      out$route <- focal_rows(es_r, focal, "route: clmm logit")
+      if (!is.null(cf)) {
+        es_r <- lme_eff_sizes(cf, id = "participant", data = d, html = FALSE, quiet = TRUE)
+        saveRDS(cf, file.path(study_dir, "fit_route.rds"), compress = "xz")
+        saveRDS(es_r, file.path(study_dir, "es_route.rds"), compress = "xz")
+        out$route <- focal_rows(es_r, focal, "route: clmm logit")
+      }
       flags$route <- list(formula = paste(deparse(fo, width.cutoff = 500L), collapse = ""),
-                          optimizer = clmm_opt)
+                          optimizer = clmm_opt, converged = !is.null(cf),
+                          note = if (is.null(cf)) "clmm did not converge: Gaussian analysis only" else "")
     }
 
     tab <- do.call(rbind, out)

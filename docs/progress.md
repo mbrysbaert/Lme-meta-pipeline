@@ -127,6 +127,8 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.512 (2026) | E5-request-form | PsychArchives Sharing Level 1 (Scientific Use): download only through the request form |
 | joc.519 (2026) | E6-aggregated | one mean fixation duration and time to first fixation per participant and emotion |
 | joc.521 (2026) | E5-request-form | PsychArchives Sharing Level 1 (Scientific Use), data and code |
+| joc.522 (2026) | E6-aggregated | one proportion correct per participant and condition |
+| joc.8 (2018) | E5-request-form | openICPSR E101179: download only after a login |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
@@ -1198,3 +1200,39 @@ New-chat test: not all criteria held (section 6a); question to the author.
 
 fresh_chats: on; the old chat's reminder is deleted. All pending fits have arrived and are unchecked: joc490 (4), joc495_e3_afc,
 496 (one), 499_e1_memory, 501 (two). joc499_e1_learn still fails: ucminf does not converge either.
+
+## 23 Dec, 18:07 check-in (Claude Opus 5.6; first new-chat check-in)
+
+Coded: joc.477 (3 analyses), 500 (2), 503 (3), 504 (4), 507 (7), 508 (4), 510 (3), 511 (8): 34 analyses, 8 papers.
+Excluded: joc.509 (E9), 512 and 521 (E5, PsychArchives level 1), 519 and 522 (E6), 8 (E5, login).
+Results of the previous batch:
+- 490 Exp 1: congruency p 5e-18 (paper F = 171), vibration .17 (.184), interaction .21 (.269); accuracy .0004 (.010), .94 (.744), .81 (.812):
+  match. Exp 2 (Bayesian in the paper): congruency only, as in the paper.
+- 495 Exp 3 2AFC: predictability .59, x group .49 (paper: all ps > .458): match.
+- 496: Exp 2 accuracy Seek x Prime x Valence .0003, in the direction of the RTs. Exp 1 accuracy: nothing.
+- 499 memory: congruency x memory .005 (significant in the paper), three-way .56 (ns): match.
+- 501: Group x Knowledge p 6e-26 (Exp 1) and 6e-41 (Exp 2) with everybody, 8e-19 and 7e-29 in the authors' samples: match.
+- 499 learning: a third optimizer setting does not converge either. The runner now keeps the Gaussian analysis when no optimizer
+  converges and reports the ordinal one as missing (run_info: models$route). Technical choice, only this analysis is affected so far.
+Dry runs, cell means against the papers:
+- 477 Study 1: 70 people = the paper's number before exclusions; confidence 44.2 / 48.0 (paper 44.6 / 48.7), accuracy .622 / .586 (.63 / .59).
+  Both workbooks (2020, 2021) are Study 1. Study 2 crosses two continuous measures (E9).
+- 503: matching .74-.84 per cell (paper .75 / .77 per stimulus type). Focus and on-task thought are measured, not manipulated.
+- 504: the tasks are told apart by the time from tone to gratings; `ins` = True means true information, checked with the counts of
+  unexpected trials per section in the paper (9, 6, 9). In one of the two files checked for this one block has 7 instead of 8 unexpected
+  trials; not followed up. Choices .94 (stable, true) to .12-.20 after the reversal, as in the figure.
+- 507: Exp 1 has 5280 trials per region, where 216 x 24 = 5184: some people have more than one row per item (cause unknown).
+- 508: Exp 1 RT 655 / 690 / 680 / 700 (paper, means of participants, 694 / 744 / 731 / 756): same pattern, slow people give fewer
+  responses in a fixed time and weigh less here. Exp 2 638 / 695 / 704 / 712 (paper, trimmed, 625 / 678 / 692 / 696); the file holds 132 of
+  the 136 people of the paper.
+- 510: 1195, 1244 and 548 trials with a look at the area = exactly the paper's numbers. Exp 2 Goal: the crossover of the paper.
+- 511: everybody in the raw file (681; 646 for RT); the authors' six pilot people (preprocessed data only) are not in it.
+- 500: the paper reports no means in the text; 508 / 523 ms, 16 ms effect.
+Fits so far: 507: garden path after the verb .018 (t = 2.11), gender .00001 (t = 4.99), complementiser x gender .006 (t = -2.38), Exp 2 none,
+Exp 3 interaction .005 (t = 2.26) at the verb: match; after the verb .17 / .031 (t = 1.99): partial. 508 Exp 1: RT trial type 2e-18,
+presentation 4e-5, interaction 1e-4 (all significant in the paper); accuracy nothing (.038 for the interaction in the logistic model): match.
+511: switch cost RT 2e-50, accuracy 7e-8 (RT significant in the paper).
+The negative sign of TrialType x Presentation (508) IS the predicted direction: with both factors coded by their main effects, a larger
+alternation cost on control trials gives a negative product.
+Dry-run rounds: 504 needed five (address, text in time columns, task coding), 510 two, 507 Exp 3 two.
+Technical: xlsx reader with `sheets:`; section 4 of the handover. Probes for the next batch are queued.
