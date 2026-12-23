@@ -1,9 +1,9 @@
 {
   "id": "joc256_e1_h2a",
-  "cache_key": "de8a537f3b58c52c330a414e06668e44e624232ab20ef140fe3254a7bb8ddc72",
+  "cache_key": "5add08e238023b40e3acaaca75d14aa76fc30708f4371bde01ea64ed73d4eff8",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-19 07:38",
+  "date": "2026-12-23 08:15",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 23040,
     "participants_in": 120,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 2,
-    "accuracy_retained": 0.9157,
-    "error_trials": 1911,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8571,
+    "participants_low_accuracy": 9,
+    "accuracy_retained": 0.9293,
+    "error_trials": 1507,
     "rt_median_correct": 559,
     "rt_max_used": 3000,
-    "rt_outside_range": 26,
-    "rows_out": 20719,
-    "participants_out": 118
+    "rt_min_used": 200,
+    "rt_below_min": 9,
+    "rt_outside_range": 9,
+    "rows_out": 19796,
+    "participants_out": 111
   },
   "models": {
     "gaussian": {
@@ -33,8 +36,8 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Congruence * PrimeType + (1 + re_Congruence_x_PrimeType_1 || participant) + (1 | item)",
-      "fallback_step": 4,
+      "formula": "dv_inv ~ Congruence * PrimeType + (1 + re_Congruence_1 + re_PrimeType_1 + re_Congruence_x_PrimeType_1 || participant) + (1 + re_PrimeType_1 || item)",
+      "fallback_step": 2,
       "converged": true,
       "note": ""
     }
