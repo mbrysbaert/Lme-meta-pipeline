@@ -128,6 +128,12 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   `aux` + prepare.R).
 - `derive:` is a LIST: `- {name: acc, expr: "R code"}` (close.sh refuses anything else).
 - Reader `mat` (Matlab): `vars: [subjNum, searchRT, ...]`, one vector per variable; `_` becomes `.`.
+- PsychArchives: probe the DOI with member `raw` and grep the output for "Level". Level 0 downloads directly from
+  https://pada.psycharchives.org/bitstream/<id> (ids are in the page); 0+ and 1 are E5-request-form.
+- Any workbook: `adhoc.yml` with script `xlsx_sheets` lists sheets, sizes and columns.
+- A probe that comes back with an nginx error (500 / 502) or "rate-limited" means that the host was down: delete the output
+  and touch probes/queue.tsv to repeat it. Do not push several times in a row: a waiting run is replaced
+  by the newest one (the dry run catches up by itself since 23 Dec).
 - `.rar` files are repacked as zip by fetch_data.py: use the zip reader.
 - Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
   `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.
