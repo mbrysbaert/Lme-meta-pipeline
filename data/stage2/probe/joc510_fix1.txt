@@ -1,0 +1,792 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"RECORDING_SESSION_LABEL"	"TRIAL_INDEX"	"CURRENT_FIX_ADJUSTED"	"CURRENT_FIX_BLINK_AROUND"	"CURRENT_FIX_BUTTON_0_PRESS"	"CURRENT_FIX_BUTTON_1_PRESS"	"CURRENT_FIX_BUTTON_2_PRESS"	"CURRENT_FIX_BUTTON_3_PRESS"	"CURRENT_FIX_BUTTON_4_PRESS"	"CURRENT_FIX_BUTTON_5_PRESS"	"CURRENT_FIX_BUTTON_6_PRESS"	"CURREN
+"1"	"KI_20_v3"	7	"false"	"NONE"	NA	NA	NA	NA	NA	NA	NA	NA	NA	602	1777	NA	1	"[]"	"[ 1]"	"[STATIC, RECTANGLE, 1473.0, 369.0, 1676.0, 620.0]"	602	1	NA	1	1	"Subject"	"50953,00"	1	"-56,40"	"-101,40"	"false"	"Fixation: 1176 ms"	0	"[]"	"[]"	NA	NA	1	"2,06"	"Subject"	"1552,00"	0	0	602	1	1	1176	NA	"SPAN_NONE"	"
+"2"	"KI_20_v3"	7	"false"	"NONE"	NA	NA	NA	NA	NA	NA	NA	NA	NA	522	2400	NA	2	"[]"	"[ 2]"	"[STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]"	2789	4	NA	2	2	"Goal"	"75888,00"	1	"60,90"	"-34,40"	"false"	"Fixation: 1879 ms"	0	"[]"	"[]"	NA	NA	2	"1,24"	"Goal"	"1984,00"	0	0	2789	1	4	1879	NA	"SPAN_NONE"	"456,90"	
+"3"	"KI_20_v3"	7	"false"	"NONE"	NA	NA	NA	NA	NA	NA	NA	NA	NA	364	2787	NA	3	"[]"	"[ 2]"	"[STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]"	2789	4	NA	2	2	"Goal"	"75888,00"	1	"33,00"	"-71,80"	"false"	"Fixation: 2424 ms"	0	"[]"	"[]"	NA	NA	2	"1,40"	"Goal"	"2217,00"	0	0	2789	2	4	2424	NA	"SPAN_NONE"	"429,00"	
+"4"	"KI_20_v3"	7	"false"	"NONE"	NA	NA	NA	NA	NA	NA	NA	NA	NA	1062	3872	NA	4	"[]"	"[ 2]"	"[STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]"	2789	4	NA	2	2	"Goal"	"75888,00"	1	"112,10"	"-70,50"	"false"	"Fixation: 2811 ms"	0	"[]"	"[]"	NA	NA	2	"2,34"	"Goal"	"2356,00"	0	0	2789	3	4	2811	NA	"SPAN_NONE"	"508,10
+"5"	"KI_20_v3"	7	"false"	"NONE"	NA	NA	NA	NA	NA	NA	NA	NA	NA	841	4751	NA	5	"[]"	"[ 2]"	"[STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]"	2789	4	NA	2	2	"Goal"	"75888,00"	1	"77,30"	"-108,90"	"false"	"Fixation: 3911 ms"	0	"[]"	"[]"	NA	NA	2	"2,37"	"Goal"	"2335,00"	0	0	2789	4	4	3911	NA	"SPAN_NONE"	"473,30"
+
+Header on line 1 ; separator tab 
+20000 rows x 276 columns
+  RECORDING_SESSION_LABEL        character      40 distinct: KI_20_v3, KI_21_v4, KI_24_v7, KI_25_v8, KI_27_v2, KI_28_v3
+  TRIAL_INDEX                    integer        64 distinct: 7, 8, 9, 10, 11, 12
+  CURRENT_FIX_ADJUSTED           character       2 distinct: false, true
+  CURRENT_FIX_BLINK_AROUND       character       4 distinct: NONE, AFTER, BEFORE, BOTH
+  CURRENT_FIX_BUTTON_0_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_1_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_2_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_3_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_4_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_5_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_6_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_7_PRESS     logical         0 distinct: 
+  CURRENT_FIX_BUTTON_8_PRESS     logical         0 distinct: 
+  CURRENT_FIX_DURATION           integer      1289 distinct: 602, 522, 364, 1062, 841, 164
+  CURRENT_FIX_END                integer      3809 distinct: 1777, 2400, 2787, 3872, 4751, 1431
+  CURRENT_FIX_END_OTHER          logical         0 distinct: 
+  CURRENT_FIX_INDEX              integer        15 distinct: 1, 2, 3, 4, 5, 6
+  CURRENT_FIX_INPUT_EVENTS       character       1 distinct: []
+  CURRENT_FIX_INTEREST_AREAS     character       7 distinct: [ 1], [ 2], [ ], [ 3], [ 4], [ 2, 4]
+  CURRENT_FIX_INTEREST_AREA_DATA character     217 distinct: [STATIC, RECTANGLE, 1473.0, 369.0, 1676.0, 620.0], [STATIC, RECTANGLE, 243.0, 41
+  CURRENT_FIX_INTEREST_AREA_DWELL_TIME integer      1706 distinct: 602, 2789, 1235, 1335, 949, 551
+  CURRENT_FIX_INTEREST_AREA_FIX_COUNT integer         9 distinct: 1, 4, 3, 2, 5, 6
+  CURRENT_FIX_INTEREST_AREA_GROUP logical         0 distinct: 
+  CURRENT_FIX_INTEREST_AREA_ID   integer         4 distinct: 1, 2, 3, 4
+  CURRENT_FIX_INTEREST_AREA_INDEX integer         4 distinct: 1, 2, 3, 4
+  CURRENT_FIX_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Distractor, Path
+  CURRENT_FIX_INTEREST_AREA_PIXEL_AREA character     216 distinct: 50953,00, 75888,00, 48160,00, 109218,00, 64664,00, 48552,00
+  CURRENT_FIX_INTEREST_AREA_RUN_ID integer         5 distinct: 1, 2, 3, 4, 5
+  CURRENT_FIX_INTEREST_AREA_X_OFFSET character    2543 distinct: -56,40, 60,90, 33,00, 112,10, 77,30, 5,30
+  CURRENT_FIX_INTEREST_AREA_Y_OFFSET character    2290 distinct: -101,40, -34,40, -71,80, -70,50, -108,90, -89,00
+  CURRENT_FIX_IS_RT_END          character       1 distinct: false
+  CURRENT_FIX_LABEL              character    3699 distinct: Fixation: 1176 ms, Fixation: 1879 ms, Fixation: 2424 ms, Fixation: 2811 ms, Fixa
+  CURRENT_FIX_MSG_COUNT          integer         4 distinct: 0, 1, 2, 3
+  CURRENT_FIX_MSG_LIST_TEXT      character     137 distinct: [], [TIMER_IMAGE_WITHOUT_SOUND], [TIMER_START_AUDIO, PLAY_SOUND], [TRACKER_TIME 
+  CURRENT_FIX_MSG_LIST_TIME      character     842 distinct: [], [4570], [1067, 1069], [4651], [1070, 1071], [4534]
+  CURRENT_FIX_MSG_TEXT_1         character     134 distinct: TIMER_IMAGE_WITHOUT_SOUND, TIMER_START_AUDIO, TRACKER_TIME 6 1726670.489, TRACKE
+  CURRENT_FIX_MSG_TIME_1         integer       686 distinct: 4570, 1067, 4651, 1070, 4534, 1069
+  CURRENT_FIX_NEAREST_INTEREST_AREA integer         4 distinct: 1, 2, 3, 4
+  CURRENT_FIX_NEAREST_INTEREST_AREA_DISTANCE character     777 distinct: 2,06, 1,24, 1,40, 2,34, 2,37, 1,58
+  CURRENT_FIX_NEAREST_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Path, Distractor
+  CURRENT_FIX_PUPIL              character    2561 distinct: 1552,00, 1984,00, 2217,00, 2356,00, 2335,00, 1518,00
+  CURRENT_FIX_REFIX_INTEREST_AREA integer        11 distinct: 0, 1, 2, 3, 4, 6
+  CURRENT_FIX_REFIX_PREV_INTEREST_AREA integer         2 distinct: 0, 1
+  CURRENT_FIX_RUN_DWELL_TIME     integer      1508 distinct: 602, 2789, 202, 1064, 716, 271
+  CURRENT_FIX_RUN_INDEX          integer         9 distinct: 1, 2, 3, 4, 5, 6
+  CURRENT_FIX_RUN_SIZE           integer         9 distinct: 1, 4, 2, 3, 5, 6
+  CURRENT_FIX_START              integer      3699 distinct: 1176, 1879, 2424, 2811, 3911, 1268
+  CURRENT_FIX_START_OTHER        logical         0 distinct: 
+  CURRENT_FIX_TRIAL_SPAN         character       1 distinct: SPAN_NONE
+  CURRENT_FIX_X                  character    8263 distinct: 1518,10, 456,90, 429,00, 508,10, 473,30, 1490,30
+  CURRENT_FIX_X_OTHER            logical         0 distinct: 
+  CURRENT_FIX_X_RESOLUTION       character      78 distinct: 57,55, 57,15, 57,35, 56,85, 57,05, 57,40
+  CURRENT_FIX_Y                  character    6715 distinct: 393,10, 499,60, 462,20, 463,50, 425,10, 467,70
+  CURRENT_FIX_Y_OTHER            logical         0 distinct: 
+  CURRENT_FIX_Y_RESOLUTION       character      71 distinct: 56,80, 56,50, 56,65, 56,40, 56,15, 56,85
+  DATA_FILE                      character      40 distinct: KI_20_v3.edf, KI_21_v4.edf, KI_24_v7.edf, KI_25_v8.edf, KI_27_v2.edf, KI_28_v3.e
+  GROUPING_VARIABLES             character       1 distinct: speed
+  IP_END_EVENT_MATCHED           character       1 distinct: true
+  IP_END_TIME                    integer      2546 distinct: 1605186, 1613819, 1622152, 1629735, 1637902, 1646702
+  IP_INDEX                       integer         1 distinct: 1
+  IP_LABEL                       character       1 distinct: FromAudioOnset
+  IP_START_EVENT_MATCHED         character       1 distinct: true
+  IP_START_TIME                  integer      2547 distinct: 1601389, 1610255, 1618505, 1626205, 1634171, 1642788
+  LAST_BUTTON_PRESSED            logical         0 distinct: 
+  LAST_BUTTON_PRESSED_TIME       logical         0 distinct: 
+  LAST_BUTTON_RELEASED           logical         0 distinct: 
+  LAST_BUTTON_RELEASED_TIME      logical         0 distinct: 
+  LAST_BUTTON_TIME               logical         0 distinct: 
+  NEXT_FIX_ANGLE                 character   12523 distinct: -174,20, 126,40, -0,95, 131,93, -172,59, -178,47
+  NEXT_FIX_BLINK_AROUND          character       4 distinct: NONE, AFTER, BEFORE, BOTH
+  NEXT_FIX_DIRECTION             character       4 distinct: LEFT, UP, RIGHT, DOWN
+  NEXT_FIX_DISTANCE              character    2228 distinct: 18,60, 0,82, 1,39, 0,91, 3,11, 17,26
+  NEXT_FIX_DURATION              integer      1196 distinct: 522, 364, 1062, 841, 177, 159
+  NEXT_FIX_END                   integer      3543 distinct: 2400, 2787, 3872, 4751, 1654, 1893
+  NEXT_FIX_END_OTHER             logical         0 distinct: 
+  NEXT_FIX_INPUT_EVENTS          character       1 distinct: []
+  NEXT_FIX_INTEREST_AREAS        character       7 distinct: [ 2], [ ], [ 1], [ 3], [ 4], [ 2, 4]
+  NEXT_FIX_INTEREST_AREA_DATA    character     217 distinct: [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0], [STATIC, RECTANGLE, 1354.0, 516
+  NEXT_FIX_INTEREST_AREA_DWELL_TIME integer      1679 distinct: 2789, 1335, 1235, 949, 551, 1526
+  NEXT_FIX_INTEREST_AREA_FIX_COUNT integer         9 distinct: 4, 3, 2, 5, 1, 6
+  NEXT_FIX_INTEREST_AREA_GROUP   logical         0 distinct: 
+  NEXT_FIX_INTEREST_AREA_ID      integer         4 distinct: 2, 1, 3, 4
+  NEXT_FIX_INTEREST_AREA_INDEX   integer         4 distinct: 2, 1, 3, 4
+  NEXT_FIX_INTEREST_AREA_LABEL   character       4 distinct: Goal, Subject, Distractor, Path
+  NEXT_FIX_INTEREST_AREA_PIXEL_AREA character     216 distinct: 75888,00, 109218,00, 48160,00, 64664,00, 48552,00, 54810,00
+  NEXT_FIX_INTEREST_AREA_RUN_ID  integer         5 distinct: 1, 2, 3, 4, 5
+  NEXT_FIX_IS_RT_END             character       1 distinct: false
+  NEXT_FIX_LABEL                 character    3513 distinct: Fixation: 1879 ms, Fixation: 2424 ms, Fixation: 2811 ms, Fixation: 3911 ms, Fixa
+  NEXT_FIX_MSG_COUNT             integer         3 distinct: 0, 1, 2
+  NEXT_FIX_MSG_LIST_TEXT         character     113 distinct: [], [TIMER_IMAGE_WITHOUT_SOUND], [TRACKER_TIME 6 1726670.489, TIMER_IMAGE_WITHOU
+  NEXT_FIX_MSG_LIST_TIME         character     717 distinct: [], [4570], [4651], [4534], [4740], [4941]
+  NEXT_FIX_MSG_TEXT_1            character     111 distinct: TIMER_IMAGE_WITHOUT_SOUND, TRACKER_TIME 6 1726670.489, TRACKER_TIME 7 1790278.90
+  NEXT_FIX_MSG_TIME_1            integer       631 distinct: 4570, 4651, 4534, 4740, 4941, 4511
+  NEXT_FIX_NEAREST_INTEREST_AREA integer         4 distinct: 2, 1, 3, 4
+  NEXT_FIX_NEAREST_INTEREST_AREA_DISTANCE character     768 distinct: 1,24, 1,40, 2,34, 2,37, 0,60, 0,28
+  NEXT_FIX_NEAREST_INTEREST_AREA_LABEL character       4 distinct: Goal, Subject, Path, Distractor
+  NEXT_FIX_PUPIL                 character    2512 distinct: 1984,00, 2217,00, 2356,00, 2335,00, 1574,00, 1464,00
+  NEXT_FIX_RUN_DWELL_TIME        integer      1478 distinct: 2789, 1064, 716, 271, 317, 512
+  NEXT_FIX_RUN_INDEX             integer         9 distinct: 1, 2, 3, 4, 5, 6
+  NEXT_FIX_RUN_SIZE              integer         9 distinct: 4, 2, 1, 3, 5, 6
+  NEXT_FIX_START                 integer      3513 distinct: 1879, 2424, 2811, 3911, 1478, 1735
+  NEXT_FIX_START_OTHER           logical         0 distinct: 
+  NEXT_FIX_TRIAL_SPAN            character       1 distinct: SPAN_NONE
+  NEXT_FIX_X                     character    7897 distinct: 456,90, 429,00, 508,10, 473,30, 1314,70, 327,50
+  NEXT_FIX_X_OTHER               logical         0 distinct: 
+  NEXT_FIX_X_RESOLUTION          character      78 distinct: 57,15, 57,35, 56,85, 57,05, 56,55, 57,85
+  NEXT_FIX_Y                     character    6413 distinct: 499,60, 462,20, 463,50, 425,10, 490,30, 516,30
+  NEXT_FIX_Y_OTHER               logical         0 distinct: 
+  NEXT_FIX_Y_RESOLUTION          character      70 distinct: 56,50, 56,65, 56,40, 56,15, 56,85, 56,95
+  NEXT_SAC_AMPLITUDE             character    2262 distinct: 18,86, 1,37, 1,64, 0,81, 17,34, 2,46
+  NEXT_SAC_ANGLE                 character   13074 distinct: -174,36, 142,91, 3,78, 109,19, 1,71, -172,56
+  NEXT_SAC_AVG_VELOCITY          character   12889 distinct: 204,80, 59,53, 67,95, 57,03, 227,65, 95,39
+  NEXT_SAC_BLINK_DURATION        integer       250 distinct: 124, 138, 147, 113, 151, 157
+  NEXT_SAC_BLINK_END             integer      1123 distinct: 3731, 2461, 4621, 4155, 4167, 2906
+  NEXT_SAC_BLINK_START           integer      1121 distinct: 3608, 2324, 4475, 4043, 4017, 2750
+  NEXT_SAC_CONTAINS_BLINK        character       2 distinct: false, true
+  NEXT_SAC_DIRECTION             character       4 distinct: LEFT, RIGHT, UP, DOWN
+  NEXT_SAC_DURATION              integer       367 distinct: 101, 23, 38, 82, 46, 80
+  NEXT_SAC_END_INTEREST_AREAS    character       5 distinct: [ 2], [ ], [ 1], [ 3], [ 4]
+  NEXT_SAC_END_INTEREST_AREA_ID  integer         4 distinct: 2, 1, 3, 4
+  NEXT_SAC_END_INTEREST_AREA_INDEX integer         4 distinct: 2, 1, 3, 4
+  NEXT_SAC_END_INTEREST_AREA_LABEL character       4 distinct: Goal, Subject, Distractor, Path
+  NEXT_SAC_END_TIME              integer      3762 distinct: 1878, 2423, 2810, 3910, 4833, 1477
+  NEXT_SAC_END_X                 character    8638 distinct: 444,50, 402,80, 524,00, 482,50, 1459,90, 1350,30
+  NEXT_SAC_END_X_RESOLUTION      character      49 distinct: 57,20, 57,50, 56,80, 57,00, 56,60, 57,70
+  NEXT_SAC_END_Y                 character    6552 distinct: 495,10, 452,30, 454,70, 423,60, 407,80, 482,90
+  NEXT_SAC_END_Y_RESOLUTION      character      46 distinct: 56,50, 56,70, 56,30, 56,60, 56,20, 56,80
+  NEXT_SAC_INDEX                 integer        18 distinct: 2, 3, 4, 5, 6, 7
+  NEXT_SAC_INPUT_EVENTS          character       1 distinct: []
+  NEXT_SAC_IS_RT_END             character       1 distinct: false
+  NEXT_SAC_LABEL                 character    3752 distinct: Saccade: 1778 ms, Saccade: 2401 ms, Saccade: 2788 ms, Saccade: 3873 ms, Saccade:
+  NEXT_SAC_MSG_COUNT             integer         3 distinct: 0, 2, 1
+  NEXT_SAC_MSG_LIST_TEXT         character      15 distinct: [], [TRACKER_TIME 4 1605122.343, TIMER_IMAGE_WITHOUT_SOUND], [TIMER_IMAGE_WITHOU
+  NEXT_SAC_MSG_LIST_TIME         character     182 distinct: [], [4810, 4810], [4816], [4906], [4685], [3964]
+  NEXT_SAC_MSG_TEXT_1            character      14 distinct: TRACKER_TIME 4 1605122.343, TIMER_IMAGE_WITHOUT_SOUND, TRACKER_TIME 7 2256251.54
+  NEXT_SAC_MSG_TIME_1            integer       175 distinct: 4810, 4816, 4906, 4685, 3964, 4624
+  NEXT_SAC_NEAREST_END_INTEREST_AREA integer         4 distinct: 2, 1, 3, 4
+  NEXT_SAC_NEAREST_END_INTEREST_AREA_LABEL character       4 distinct: Goal, Subject, Path, Distractor
+  NEXT_SAC_NEAREST_START_INTEREST_AREA integer         4 distinct: 1, 2, 3, 4
+  NEXT_SAC_NEAREST_START_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Path, Distractor
+  NEXT_SAC_PEAK_VELOCITY         character   15497 distinct: 377,96, 93,23, 120,04, 102,45, 503,66, 229,16
+  NEXT_SAC_START_INTEREST_AREAS  character       5 distinct: [ 1], [ 2], [ ], [ 3], [ 4]
+  NEXT_SAC_START_INTEREST_AREA_ID integer         4 distinct: 1, 2, 3, 4
+  NEXT_SAC_START_INTEREST_AREA_INDEX integer         4 distinct: 1, 2, 3, 4
+  NEXT_SAC_START_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Distractor, Path
+  NEXT_SAC_START_TIME            integer      3752 distinct: 1778, 2401, 2788, 3873, 4752, 1432
+  NEXT_SAC_START_X               character    8016 distinct: 1521,00, 465,60, 430,80, 497,70, 469,20, 1489,50
+  NEXT_SAC_START_X_RESOLUTION    character      45 distinct: 57,50, 57,10, 57,30, 56,90, 56,50, 58,00
+  NEXT_SAC_START_Y               character    6626 distinct: 390,10, 499,20, 460,80, 466,90, 437,00, 464,90
+  NEXT_SAC_START_Y_RESOLUTION    character      42 distinct: 56,80, 56,50, 56,60, 56,40, 56,10, 56,90
+  PREVIOUS_FIX_ANGLE             character   12522 distinct: 5,80, -53,60, 179,05, -48,07, 7,41, 1,53
+  PREVIOUS_FIX_BLINK_AROUND      character       4 distinct: NONE, AFTER, BEFORE, BOTH
+  PREVIOUS_FIX_DIRECTION         character       4 distinct: RIGHT, DOWN, LEFT, UP
+  PREVIOUS_FIX_DISTANCE          character    2228 distinct: 18,60, 0,82, 1,39, 0,91, 3,11, 17,26
+  PREVIOUS_FIX_DURATION          integer      1203 distinct: 602, 522, 364, 1062, 164, 177
+  PREVIOUS_FIX_END               integer      3504 distinct: 1777, 2400, 2787, 3872, 1431, 1654
+  PREVIOUS_FIX_END_OTHER         logical         0 distinct: 
+  PREVIOUS_FIX_INPUT_EVENTS      character       1 distinct: []
+  PREVIOUS_FIX_INTEREST_AREAS    character       7 distinct: [ 1], [ 2], [ ], [ 3], [ 4], [ 2, 4]
+  PREVIOUS_FIX_INTEREST_AREA_DATA character     217 distinct: [STATIC, RECTANGLE, 1473.0, 369.0, 1676.0, 620.0], [STATIC, RECTANGLE, 243.0, 41
+  PREVIOUS_FIX_INTEREST_AREA_DWELL_TIME integer      1684 distinct: 602, 2789, 1235, 1335, 949, 551
+  PREVIOUS_FIX_INTEREST_AREA_FIX_COUNT integer         9 distinct: 1, 4, 3, 2, 5, 6
+  PREVIOUS_FIX_INTEREST_AREA_GROUP logical         0 distinct: 
+  PREVIOUS_FIX_INTEREST_AREA_ID  integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_FIX_INTEREST_AREA_INDEX integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_FIX_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Distractor, Path
+  PREVIOUS_FIX_INTEREST_AREA_PIXEL_AREA character     216 distinct: 50953,00, 75888,00, 48160,00, 109218,00, 64664,00, 48552,00
+  PREVIOUS_FIX_INTEREST_AREA_RUN_ID integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_FIX_IS_RT_END         character       1 distinct: false
+  PREVIOUS_FIX_LABEL             character    3358 distinct: Fixation: 1176 ms, Fixation: 1879 ms, Fixation: 2424 ms, Fixation: 2811 ms, Fixa
+  PREVIOUS_FIX_MSG_COUNT         integer         4 distinct: 0, 2, 3, 1
+  PREVIOUS_FIX_MSG_LIST_TEXT     character      24 distinct: [], [TIMER_START_AUDIO, PLAY_SOUND], [TRACKER_TIME 8 1850918.027, TIMER_START_AU
+  PREVIOUS_FIX_MSG_LIST_TIME     character     125 distinct: [], [1067, 1069], [1070, 1071], [1069, 1071], [1075, 1076], [1068, 1070]
+  PREVIOUS_FIX_MSG_TEXT_1        character      23 distinct: TIMER_START_AUDIO, TRACKER_TIME 8 1850918.027, TRACKER_TIME 8 4867773.904, TRACK
+  PREVIOUS_FIX_MSG_TIME_1        integer        54 distinct: 1067, 1070, 1069, 1075, 1068, 1061
+  PREVIOUS_FIX_NEAREST_INTEREST_AREA integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_FIX_NEAREST_INTEREST_AREA_DISTANCE character     703 distinct: 2,06, 1,24, 1,40, 2,34, 1,58, 0,60
+  PREVIOUS_FIX_NEAREST_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Path, Distractor
+  PREVIOUS_FIX_PUPIL             character    2483 distinct: 1552,00, 1984,00, 2217,00, 2356,00, 1518,00, 1574,00
+  PREVIOUS_FIX_RUN_DWELL_TIME    integer      1481 distinct: 602, 2789, 202, 1064, 716, 271
+  PREVIOUS_FIX_RUN_INDEX         integer         9 distinct: 1, 2, 3, 4, 5, 6
+  PREVIOUS_FIX_RUN_SIZE          integer         9 distinct: 1, 4, 2, 3, 5, 6
+  PREVIOUS_FIX_START             integer      3358 distinct: 1176, 1879, 2424, 2811, 1268, 1478
+  PREVIOUS_FIX_START_OTHER       logical         0 distinct: 
+  PREVIOUS_FIX_TRIAL_SPAN        character       1 distinct: SPAN_NONE
+  PREVIOUS_FIX_X                 character    7708 distinct: 1518,10, 456,90, 429,00, 508,10, 1490,30, 1314,70
+  PREVIOUS_FIX_X_OTHER           logical         0 distinct: 
+  PREVIOUS_FIX_X_RESOLUTION      character      77 distinct: 57,55, 57,15, 57,35, 56,85, 57,40, 56,55
+  PREVIOUS_FIX_Y                 character    6513 distinct: 393,10, 499,60, 462,20, 463,50, 467,70, 490,30
+  PREVIOUS_FIX_Y_OTHER           logical         0 distinct: 
+  PREVIOUS_FIX_Y_RESOLUTION      character      69 distinct: 56,80, 56,50, 56,65, 56,40, 56,15, 56,85
+  PREVIOUS_SAC_AMPLITUDE         character    2241 distinct: 0,54, 18,86, 1,37, 1,64, 0,81, 20,84
+  PREVIOUS_SAC_ANGLE             character   13043 distinct: 119,33, -174,36, 142,91, 3,78, 109,19, -0,09
+  PREVIOUS_SAC_AVG_VELOCITY      character   12754 distinct: 34,50, 204,80, 59,53, 67,95, 57,03, 223,52
+  PREVIOUS_SAC_BLINK_DURATION    integer       249 distinct: 124, 138, 151, 157, 156, 130
+  PREVIOUS_SAC_BLINK_END         integer      1056 distinct: 3731, 2461, 4167, 2906, 1811, 1727
+  PREVIOUS_SAC_BLINK_START       integer      1065 distinct: 3608, 2324, 4017, 2750, 1656, 1598
+  PREVIOUS_SAC_CONTAINS_BLINK    character       2 distinct: false, true
+  PREVIOUS_SAC_DIRECTION         character       4 distinct: UP, LEFT, RIGHT, DOWN
+  PREVIOUS_SAC_DURATION          integer       374 distinct: 18, 101, 23, 38, 102, 46
+  PREVIOUS_SAC_END_INTEREST_AREAS character       5 distinct: [ 1], [ 2], [ ], [ 3], [ 4]
+  PREVIOUS_SAC_END_INTEREST_AREA_ID integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_END_INTEREST_AREA_INDEX integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_END_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Distractor, Path
+  PREVIOUS_SAC_END_TIME          integer      3692 distinct: 1175, 1878, 2423, 2810, 3910, 1267
+  PREVIOUS_SAC_END_X             character    8325 distinct: 1519,90, 444,50, 402,80, 524,00, 482,50, 1515,60
+  PREVIOUS_SAC_END_X_RESOLUTION  character      47 distinct: 57,50, 57,20, 56,80, 57,00, 56,60, 57,70
+  PREVIOUS_SAC_END_Y             character    6601 distinct: 383,60, 495,10, 452,30, 454,70, 423,60, 462,20
+  PREVIOUS_SAC_END_Y_RESOLUTION  character      47 distinct: 56,80, 56,50, 56,70, 56,30, 56,20, 57,00
+  PREVIOUS_SAC_INDEX             integer        17 distinct: 1, 2, 3, 4, 5, 6
+  PREVIOUS_SAC_INPUT_EVENTS      character       1 distinct: []
+  PREVIOUS_SAC_IS_RT_END         character       1 distinct: false
+  PREVIOUS_SAC_LABEL             character    3793 distinct: Saccade: 1158 ms, Saccade: 1778 ms, Saccade: 2401 ms, Saccade: 2788 ms, Saccade:
+  PREVIOUS_SAC_MSG_COUNT         integer         4 distinct: 0, 2, 3, 1
+  PREVIOUS_SAC_MSG_LIST_TEXT     character      10 distinct: [], [TIMER_START_AUDIO, PLAY_SOUND], [TRACKER_TIME 5 1435007.587, TIMER_START_AU
+  PREVIOUS_SAC_MSG_LIST_TIME     character      78 distinct: [], [1069, 1070], [1063, 1064], [1077, 1078], [1072, 1074], [1073, 1074]
+  PREVIOUS_SAC_MSG_TEXT_1        character       8 distinct: TIMER_START_AUDIO, TRACKER_TIME 5 1435007.587, PLAY_SOUND, TRACKER_TIME 11 14088
+  PREVIOUS_SAC_MSG_TIME_1        integer        37 distinct: 1069, 1063, 1077, 1072, 1073, 1070
+  PREVIOUS_SAC_NEAREST_END_INTEREST_AREA integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_NEAREST_END_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Path, Distractor
+  PREVIOUS_SAC_NEAREST_START_INTEREST_AREA integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_NEAREST_START_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Path, Distractor
+  PREVIOUS_SAC_PEAK_VELOCITY     character   15424 distinct: 48,79, 377,96, 93,23, 120,04, 102,45, 441,26
+  PREVIOUS_SAC_START_INTEREST_AREAS character       5 distinct: [ 1], [ 2], [ ], [ 3], [ 4]
+  PREVIOUS_SAC_START_INTEREST_AREA_ID integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_START_INTEREST_AREA_INDEX integer         4 distinct: 1, 2, 3, 4
+  PREVIOUS_SAC_START_INTEREST_AREA_LABEL character       4 distinct: Subject, Goal, Distractor, Path
+  PREVIOUS_SAC_START_TIME        integer      3793 distinct: 1158, 1778, 2401, 2788, 3873, 1166
+  PREVIOUS_SAC_START_X           character    8212 distinct: 1535,10, 1521,00, 465,60, 430,80, 497,70, 311,10
+  PREVIOUS_SAC_START_X_RESOLUTION character      48 distinct: 57,60, 57,50, 57,10, 57,30, 56,90, 58,10
+  PREVIOUS_SAC_START_Y           character    6652 distinct: 410,30, 390,10, 499,20, 460,80, 466,90, 460,40
+  PREVIOUS_SAC_START_Y_RESOLUTION character      43 distinct: 56,80, 56,50, 56,60, 56,40, 57,00, 56,10
+  TIME_SCALE                     character       1 distinct: Trial Relative
+  TRIAL_FIXATION_TOTAL           integer        14 distinct: 5, 8, 6, 9, 10, 7
+  TRIAL_LABEL                    character      64 distinct: Trial: 7, Trial: 8, Trial: 9, Trial: 10, Trial: 11, Trial: 12
+  TRIAL_START_TIME               integer      2547 distinct: 1600312, 1609182, 1617438, 1625135, 1633102, 1641713
+  VIDEO_FRAME_INDEX_END          logical         0 distinct: 
+  VIDEO_FRAME_INDEX_START        logical         0 distinct: 
+  VIDEO_NAME_END                 logical         0 distinct: 
+  VIDEO_NAME_START               logical         0 distinct: 
+  BLOCK_INDEX                    integer         2 distinct: 1, 2
+  BUTTON_ACCURACY                integer         2 distinct: 1, 0
+  BUTTON_PRESS_                  integer         2 distinct: 3, 1
+  BUTTON_RT                      numeric      2547 distinct: 2001.44289943, 2383.69589943, 1749.71189943, 1866.09189943, 2455.92589943, 1714.
+  Session_Name_                  character      40 distinct: KI_20_v3, KI_21_v4, KI_24_v7, KI_25_v8, KI_27_v2, KI_28_v3
+  Trial_Index_                   integer        64 distinct: 7, 8, 9, 10, 11, 12
+  Trial_Recycled_                character       1 distinct: False
+  X__TRIAL_INDEX__1              integer        64 distinct: 1, 2, 3, 4, 5, 6
+  X__duration__1                 integer        56 distinct: 677, 577, 470, 471, 645, 520
+  block                          integer         2 distinct: 1, 2
+  compq                          character      97 distinct: Kas kass tuiskas lossi juurde?, Kas poiss vilksas auto poole?, Kas karu lÃ¤ks mÃ
+  correctanswer                  integer         2 distinct: 3, 1
+  end                            integer        60 distinct: 3795, 3558, 3645, 3525, 3732, 3927
+  frequency                      numeric        29 distinct: 0.1, 999, 0.4, 0.22, 0.18, 0.03
+  ia                             character      65 distinct: 14LS.ias, filler.ias, 16RS.ias, 13LD.ias, 12RS.ias, 7RD.ias
+  image                          character      96 distinct: 14leftS.bmp, f9S.bmp, f1S.bmp, 16rightS.bmp, 13leftD.bmp, 12rightS.bmp
+  itemno                         character      48 distinct: 14, f9, f1, 16, 13, 12
+  nounoffset                     integer        60 distinct: 2295, 2058, 2145, 2025, 2232, 2427
+  practise_compq                 character       6 distinct: Kas koer haukus telgi peale?, Kas kana siblis puu juurde?, Kas poiss tuli mÃ¤e j
+  practise_correctanswer         integer         2 distinct: 1, 3
+  practise_end                   integer         6 distinct: 3312, 3918, 3727, 3386, 3596, 3716
+  practise_ia                    character       6 distinct: practise3.ias, practise6.ias, practise1.ias, practise5.ias, practise4.ias, pract
+  practise_image                 character       6 distinct: practise3.bmp, practise6.bmp, practise1.bmp, practise5.bmp, practise4.bmp, pract
+  practise_sentence              character       6 distinct: Koer haukus telgi peale, Kana siblis prÃ¼gikasti juurde, Poiss tuli mÃ¤e juurde,
+  practise_sound                 character       6 distinct: practise3.wav, practise6.wav, practise1.wav, practise5.wav, practise4.wav, pract
+  practise_trial                 integer         6 distinct: 3, 6, 1, 5, 4, 2
+  scene                          character       2 distinct: S, D
+  sentence                       character      64 distinct: Kass tuiskas telgi juurde, Poiss vilksas auto poole, Karu lÃ¤ks mÃ¤e juurde, TÃ¼
+  side                           character       3 distinct: left, x, right
+  sound                          character      64 distinct: 14f.wav, filler9.wav, filler1.wav, 16f.wav, 13s.wav, 12f.wav
+  speed                          character       3 distinct: fast, FILLER, slow
+  trial                          integer        64 distinct: 14, 41, 33, 16, 13, 12
+  verb                           character      64 distinct: tuiskas, vilksas, lÃ¤ks, lippas, kÃµmpis, sibas
+  verboffset                     integer        59 distinct: 1089, 1081, 1103, 929, 1077, 982
+  verbonset                      integer        47 distinct: 412, 505, 632, 458, 432, 462
+  version                        character       8 distinct: v3, v4, v7, v8, v2, v6
+First rows:
+  RECORDING_SESSION_LABEL TRIAL_INDEX CURRENT_FIX_ADJUSTED
+1                KI_20_v3           7                false
+2                KI_20_v3           7                false
+3                KI_20_v3           7                false
+4                KI_20_v3           7                false
+5                KI_20_v3           7                false
+6                KI_20_v3           8                false
+  CURRENT_FIX_BLINK_AROUND CURRENT_FIX_BUTTON_0_PRESS
+1                     NONE                         NA
+2                     NONE                         NA
+3                     NONE                         NA
+4                     NONE                         NA
+5                     NONE                         NA
+6                     NONE                         NA
+  CURRENT_FIX_BUTTON_1_PRESS CURRENT_FIX_BUTTON_2_PRESS
+1                         NA                         NA
+2                         NA                         NA
+3                         NA                         NA
+4                         NA                         NA
+5                         NA                         NA
+6                         NA                         NA
+  CURRENT_FIX_BUTTON_3_PRESS CURRENT_FIX_BUTTON_4_PRESS
+1                         NA                         NA
+2                         NA                         NA
+3                         NA                         NA
+4                         NA                         NA
+5                         NA                         NA
+6                         NA                         NA
+  CURRENT_FIX_BUTTON_5_PRESS CURRENT_FIX_BUTTON_6_PRESS
+1                         NA                         NA
+2                         NA                         NA
+3                         NA                         NA
+4                         NA                         NA
+5                         NA                         NA
+6                         NA                         NA
+  CURRENT_FIX_BUTTON_7_PRESS CURRENT_FIX_BUTTON_8_PRESS CURRENT_FIX_DURATION
+1                         NA                         NA                  602
+2                         NA                         NA                  522
+3                         NA                         NA                  364
+4                         NA                         NA                 1062
+5                         NA                         NA                  841
+6                         NA                         NA                  164
+  CURRENT_FIX_END CURRENT_FIX_END_OTHER CURRENT_FIX_INDEX
+1            1777                    NA                 1
+2            2400                    NA                 2
+3            2787                    NA                 3
+4            3872                    NA                 4
+5            4751                    NA                 5
+6            1431                    NA                 1
+  CURRENT_FIX_INPUT_EVENTS CURRENT_FIX_INTEREST_AREAS
+1                       []                       [ 1]
+2                       []                       [ 2]
+3                       []                       [ 2]
+4                       []                       [ 2]
+5                       []                       [ 2]
+6                       []                        [ ]
+                     CURRENT_FIX_INTEREST_AREA_DATA
+1 [STATIC, RECTANGLE, 1473.0, 369.0, 1676.0, 620.0]
+2   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+3   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+4   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+5   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+6                                              <NA>
+  CURRENT_FIX_INTEREST_AREA_DWELL_TIME CURRENT_FIX_INTEREST_AREA_FIX_COUNT
+1                                  602                                   1
+2                                 2789                                   4
+3                                 2789                                   4
+4                                 2789                                   4
+5                                 2789                                   4
+6                                   NA                                  NA
+  CURRENT_FIX_INTEREST_AREA_GROUP CURRENT_FIX_INTEREST_AREA_ID
+1                              NA                            1
+2                              NA                            2
+3                              NA                            2
+4                              NA                            2
+5                              NA                            2
+6                              NA                           NA
+  CURRENT_FIX_INTEREST_AREA_INDEX CURRENT_FIX_INTEREST_AREA_LABEL
+1                               1                         Subject
+2                               2                            Goal
+3                               2                            Goal
+4                               2                            Goal
+5                               2                            Goal
+6                              NA                            <NA>
+  CURRENT_FIX_INTEREST_AREA_PIXEL_AREA CURRENT_FIX_INTEREST_AREA_RUN_ID
+1                             50953,00                                1
+2                             75888,00                                1
+3                             75888,00                                1
+4                             75888,00                                1
+5                             75888,00                                1
+6                                 <NA>                               NA
+  CURRENT_FIX_INTEREST_AREA_X_OFFSET CURRENT_FIX_INTEREST_AREA_Y_OFFSET
+1                             -56,40                            -101,40
+2                              60,90                             -34,40
+3                              33,00                             -71,80
+4                             112,10                             -70,50
+5                              77,30                            -108,90
+6                               <NA>                               <NA>
+  CURRENT_FIX_IS_RT_END CURRENT_FIX_LABEL CURRENT_FIX_MSG_COUNT
+1                 false Fixation: 1176 ms                     0
+2                 false Fixation: 1879 ms                     0
+3                 false Fixation: 2424 ms                     0
+4                 false Fixation: 2811 ms                     0
+5                 false Fixation: 3911 ms                     0
+6                 false Fixation: 1268 ms                     0
+  CURRENT_FIX_MSG_LIST_TEXT CURRENT_FIX_MSG_LIST_TIME CURRENT_FIX_MSG_TEXT_1
+1                        []                        []                   <NA>
+2                        []                        []                   <NA>
+3                        []                        []                   <NA>
+4                        []                        []                   <NA>
+5                        []                        []                   <NA>
+6                        []                        []                   <NA>
+  CURRENT_FIX_MSG_TIME_1 CURRENT_FIX_NEAREST_INTEREST_AREA
+1                     NA                                 1
+2                     NA                                 2
+3                     NA                                 2
+4                     NA                                 2
+5                     NA                                 2
+6                     NA                                NA
+  CURRENT_FIX_NEAREST_INTEREST_AREA_DISTANCE
+1                                       2,06
+2                                       1,24
+3                                       1,40
+4                                       2,34
+5                                       2,37
+6                                       <NA>
+  CURRENT_FIX_NEAREST_INTEREST_AREA_LABEL CURRENT_FIX_PUPIL
+1                                 Subject           1552,00
+2                                    Goal           1984,00
+3                                    Goal           2217,00
+4                                    Goal           2356,00
+5                                    Goal           2335,00
+6                                    <NA>           1518,00
+  CURRENT_FIX_REFIX_INTEREST_AREA CURRENT_FIX_REFIX_PREV_INTEREST_AREA
+1                               0                                    0
+2                               0                                    0
+3                               0                                    0
+4                               0                                    0
+5                               0                                    0
+6                              NA                                   NA
+  CURRENT_FIX_RUN_DWELL_TIME CURRENT_FIX_RUN_INDEX CURRENT_FIX_RUN_SIZE
+1                        602                     1                    1
+2                       2789                     1                    4
+3                       2789                     2                    4
+4                       2789                     3                    4
+5                       2789                     4                    4
+6                         NA                    NA                   NA
+  CURRENT_FIX_START CURRENT_FIX_START_OTHER CURRENT_FIX_TRIAL_SPAN
+1              1176                      NA              SPAN_NONE
+2              1879                      NA              SPAN_NONE
+3              2424                      NA              SPAN_NONE
+4              2811                      NA              SPAN_NONE
+5              3911                      NA              SPAN_NONE
+6              1268                      NA              SPAN_NONE
+  CURRENT_FIX_X CURRENT_FIX_X_OTHER CURRENT_FIX_X_RESOLUTION CURRENT_FIX_Y
+1       1518,10                  NA                    57,55        393,10
+2        456,90                  NA                    57,15        499,60
+3        429,00                  NA                    57,35        462,20
+4        508,10                  NA                    56,85        463,50
+5        473,30                  NA                    57,05        425,10
+6       1490,30                  NA                    57,40        467,70
+  CURRENT_FIX_Y_OTHER CURRENT_FIX_Y_RESOLUTION    DATA_FILE GROUPING_VARIABLES
+1                  NA                    56,80 KI_20_v3.edf              speed
+2                  NA                    56,50 KI_20_v3.edf              speed
+3                  NA                    56,65 KI_20_v3.edf              speed
+4                  NA                    56,40 KI_20_v3.edf              speed
+5                  NA                    56,50 KI_20_v3.edf              speed
+6                  NA                    56,65 KI_20_v3.edf              speed
+  IP_END_EVENT_MATCHED IP_END_TIME IP_INDEX       IP_LABEL
+1                 true     1605186        1 FromAudioOnset
+2                 true     1605186        1 FromAudioOnset
+3                 true     1605186        1 FromAudioOnset
+4                 true     1605186        1 FromAudioOnset
+5                 true     1605186        1 FromAudioOnset
+6                 true     1613819        1 FromAudioOnset
+  IP_START_EVENT_MATCHED IP_START_TIME LAST_BUTTON_PRESSED
+1                   true       1601389                  NA
+2                   true       1601389                  NA
+3                   true       1601389                  NA
+4                   true       1601389                  NA
+5                   true       1601389                  NA
+6                   true       1610255                  NA
+  LAST_BUTTON_PRESSED_TIME LAST_BUTTON_RELEASED LAST_BUTTON_RELEASED_TIME
+1                       NA                   NA                        NA
+2                       NA                   NA                        NA
+3                       NA                   NA                        NA
+4                       NA                   NA                        NA
+5                       NA                   NA                        NA
+6                       NA                   NA                        NA
+  LAST_BUTTON_TIME NEXT_FIX_ANGLE NEXT_FIX_BLINK_AROUND NEXT_FIX_DIRECTION
+1               NA        -174,20                  NONE               LEFT
+2               NA         126,40                  NONE                 UP
+3               NA          -0,95                  NONE              RIGHT
+4               NA         131,93                  NONE                 UP
+5               NA           <NA>                  <NA>               <NA>
+6               NA        -172,59                  NONE               LEFT
+  NEXT_FIX_DISTANCE NEXT_FIX_DURATION NEXT_FIX_END NEXT_FIX_END_OTHER
+1             18,60               522         2400                 NA
+2              0,82               364         2787                 NA
+3              1,39              1062         3872                 NA
+4              0,91               841         4751                 NA
+5              <NA>                NA           NA                 NA
+6              3,11               177         1654                 NA
+  NEXT_FIX_INPUT_EVENTS NEXT_FIX_INTEREST_AREAS
+1                    []                    [ 2]
+2                    []                    [ 2]
+3                    []                    [ 2]
+4                    []                    [ 2]
+5                  <NA>                    <NA>
+6                    []                     [ ]
+                      NEXT_FIX_INTEREST_AREA_DATA
+1 [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+2 [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+3 [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+4 [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+5                                            <NA>
+6                                            <NA>
+  NEXT_FIX_INTEREST_AREA_DWELL_TIME NEXT_FIX_INTEREST_AREA_FIX_COUNT
+1                              2789                                4
+2                              2789                                4
+3                              2789                                4
+4                              2789                                4
+5                                NA                               NA
+6                                NA                               NA
+  NEXT_FIX_INTEREST_AREA_GROUP NEXT_FIX_INTEREST_AREA_ID
+1                           NA                         2
+2                           NA                         2
+3                           NA                         2
+4                           NA                         2
+5                           NA                        NA
+6                           NA                        NA
+  NEXT_FIX_INTEREST_AREA_INDEX NEXT_FIX_INTEREST_AREA_LABEL
+1                            2                         Goal
+2                            2                         Goal
+3                            2                         Goal
+4                            2                         Goal
+5                           NA                         <NA>
+6                           NA                         <NA>
+  NEXT_FIX_INTEREST_AREA_PIXEL_AREA NEXT_FIX_INTEREST_AREA_RUN_ID
+1                          75888,00                             1
+2                          75888,00                             1
+3                          75888,00                             1
+4                          75888,00                             1
+5                              <NA>                            NA
+6                              <NA>                            NA
+  NEXT_FIX_IS_RT_END    NEXT_FIX_LABEL NEXT_FIX_MSG_COUNT
+1              false Fixation: 1879 ms                  0
+2              false Fixation: 2424 ms                  0
+3              false Fixation: 2811 ms                  0
+4              false Fixation: 3911 ms                  0
+5               <NA>              <NA>                 NA
+6              false Fixation: 1478 ms                  0
+  NEXT_FIX_MSG_LIST_TEXT NEXT_FIX_MSG_LIST_TIME NEXT_FIX_MSG_TEXT_1
+1                     []                     []                <NA>
+2                     []                     []                <NA>
+3                     []                     []                <NA>
+4                     []                     []                <NA>
+5                   <NA>                   <NA>                <NA>
+6                     []                     []                <NA>
+  NEXT_FIX_MSG_TIME_1 NEXT_FIX_NEAREST_INTEREST_AREA
+1                  NA                              2
+2                  NA                              2
+3                  NA                              2
+4                  NA                              2
+5                  NA                             NA
+6                  NA                             NA
+  NEXT_FIX_NEAREST_INTEREST_AREA_DISTANCE NEXT_FIX_NEAREST_INTEREST_AREA_LABEL
+1                                    1,24                                 Goal
+2                                    1,40                                 Goal
+3                                    2,34                                 Goal
+4                                    2,37                                 Goal
+5                                    <NA>                                 <NA>
+6                                    <NA>                                 <NA>
+  NEXT_FIX_PUPIL NEXT_FIX_RUN_DWELL_TIME NEXT_FIX_RUN_INDEX NEXT_FIX_RUN_SIZE
+1        1984,00                    2789                  1                 4
+2        2217,00                    2789                  2                 4
+3        2356,00                    2789                  3                 4
+4        2335,00                    2789                  4                 4
+5           <NA>                      NA                 NA                NA
+6        1574,00                      NA                 NA                NA
+  NEXT_FIX_START NEXT_FIX_START_OTHER NEXT_FIX_TRIAL_SPAN NEXT_FIX_X
+1           1879                   NA           SPAN_NONE     456,90
+2           2424                   NA           SPAN_NONE     429,00
+3           2811                   NA           SPAN_NONE     508,10
+4           3911                   NA           SPAN_NONE     473,30
+5             NA                   NA                <NA>       <NA>
+6           1478                   NA           SPAN_NONE    1314,70
+  NEXT_FIX_X_OTHER NEXT_FIX_X_RESOLUTION NEXT_FIX_Y NEXT_FIX_Y_OTHER
+1               NA                 57,15     499,60               NA
+2               NA                 57,35     462,20               NA
+3               NA                 56,85     463,50               NA
+4               NA                 57,05     425,10               NA
+5               NA                  <NA>       <NA>               NA
+6               NA                 56,55     490,30               NA
+  NEXT_FIX_Y_RESOLUTION NEXT_SAC_AMPLITUDE NEXT_SAC_ANGLE NEXT_SAC_AVG_VELOCITY
+1                 56,50              18,86        -174,36                204,80
+2                 56,65               1,37         142,91                 59,53
+3                 56,40               1,64           3,78                 67,95
+4                 56,50               0,81         109,19                 57,03
+5                  <NA>              17,34           1,71                227,65
+6                 56,15               2,46        -172,56                 95,39
+  NEXT_SAC_BLINK_DURATION NEXT_SAC_BLINK_END NEXT_SAC_BLINK_START
+1                      NA                 NA                   NA
+2                      NA                 NA                   NA
+3                      NA                 NA                   NA
+4                      NA                 NA                   NA
+5                      NA                 NA                   NA
+6                      NA                 NA                   NA
+  NEXT_SAC_CONTAINS_BLINK NEXT_SAC_DIRECTION NEXT_SAC_DURATION
+1                   false               LEFT               101
+2                   false               LEFT                23
+3                   false              RIGHT                23
+4                   false                 UP                38
+5                   false              RIGHT                82
+6                   false               LEFT                46
+  NEXT_SAC_END_INTEREST_AREAS NEXT_SAC_END_INTEREST_AREA_ID
+1                        [ 2]                             2
+2                        [ 2]                             2
+3                        [ 2]                             2
+4                        [ 2]                             2
+5                         [ ]                            NA
+6                         [ ]                            NA
+  NEXT_SAC_END_INTEREST_AREA_INDEX NEXT_SAC_END_INTEREST_AREA_LABEL
+1                                2                             Goal
+2                                2                             Goal
+3                                2                             Goal
+4                                2                             Goal
+5                               NA                             <NA>
+6                               NA                             <NA>
+  NEXT_SAC_END_TIME NEXT_SAC_END_X NEXT_SAC_END_X_RESOLUTION NEXT_SAC_END_Y
+1              1878         444,50                     57,20         495,10
+2              2423         402,80                     57,50         452,30
+3              2810         524,00                     56,80         454,70
+4              3910         482,50                     57,00         423,60
+5              4833        1459,90                     57,20         407,80
+6              1477        1350,30                     56,60         482,90
+  NEXT_SAC_END_Y_RESOLUTION NEXT_SAC_INDEX NEXT_SAC_INPUT_EVENTS
+1                     56,50              2                    []
+2                     56,70              3                    []
+3                     56,30              4                    []
+4                     56,50              5                    []
+5                     56,60              6                    []
+6                     56,20              2                    []
+  NEXT_SAC_IS_RT_END   NEXT_SAC_LABEL NEXT_SAC_MSG_COUNT
+1              false Saccade: 1778 ms                  0
+2              false Saccade: 2401 ms                  0
+3              false Saccade: 2788 ms                  0
+4              false Saccade: 3873 ms                  0
+5              false Saccade: 4752 ms                  2
+6              false Saccade: 1432 ms                  0
+                                   NEXT_SAC_MSG_LIST_TEXT
+1                                                      []
+2                                                      []
+3                                                      []
+4                                                      []
+5 [TRACKER_TIME 4 1605122.343, TIMER_IMAGE_WITHOUT_SOUND]
+6                                                      []
+  NEXT_SAC_MSG_LIST_TIME        NEXT_SAC_MSG_TEXT_1 NEXT_SAC_MSG_TIME_1
+1                     []                       <NA>                  NA
+2                     []                       <NA>                  NA
+3                     []                       <NA>                  NA
+4                     []                       <NA>                  NA
+5           [4810, 4810] TRACKER_TIME 4 1605122.343                4810
+6                     []                       <NA>                  NA
+  NEXT_SAC_NEAREST_END_INTEREST_AREA NEXT_SAC_NEAREST_END_INTEREST_AREA_LABEL
+1                                  2                                     Goal
+2                                  2                                     Goal
+3                                  2                                     Goal
+4                                  2                                     Goal
+5                                  1                                  Subject
+6                                 NA                                     <NA>
+  NEXT_SAC_NEAREST_START_INTEREST_AREA
+1                                    1
+2                                    2
+3                                    2
+4                                    2
+5                                    2
+6                                   NA
+  NEXT_SAC_NEAREST_START_INTEREST_AREA_LABEL NEXT_SAC_PEAK_VELOCITY
+1                                    Subject                 377,96
+2                                       Goal                  93,23
+3                                       Goal                 120,04
+4                                       Goal                 102,45
+5                                       Goal                 503,66
+6                                       <NA>                 229,16
+  NEXT_SAC_START_INTEREST_AREAS NEXT_SAC_START_INTEREST_AREA_ID
+1                          [ 1]                               1
+2                          [ 2]                               2
+3                          [ 2]                               2
+4                          [ 2]                               2
+5                          [ 2]                               2
+6                           [ ]                              NA
+  NEXT_SAC_START_INTEREST_AREA_INDEX NEXT_SAC_START_INTEREST_AREA_LABEL
+1                                  1                            Subject
+2                                  2                               Goal
+3                                  2                               Goal
+4                                  2                               Goal
+5                                  2                               Goal
+6                                 NA                               <NA>
+  NEXT_SAC_START_TIME NEXT_SAC_START_X NEXT_SAC_START_X_RESOLUTION
+1                1778          1521,00                       57,50
+2                2401           465,60                       57,10
+3                2788           430,80                       57,30
+4                3873           497,70                       56,90
+5                4752           469,20                       57,10
+6                1432          1489,50                       57,30
+  NEXT_SAC_START_Y NEXT_SAC_START_Y_RESOLUTION PREVIOUS_FIX_ANGLE
+1           390,10                       56,80               <NA>
+2           499,20                       56,50               5,80
+3           460,80                       56,60             -53,60
+4           466,90                       56,40             179,05
+5           437,00                       56,50             -48,07
+6           464,90                       56,60               <NA>
+  PREVIOUS_FIX_BLINK_AROUND PREVIOUS_FIX_DIRECTION PREVIOUS_FIX_DISTANCE
+1                      <NA>                   <NA>                  <NA>
+2                      NONE                  RIGHT                 18,60
+3                      NONE                   DOWN                  0,82
+4                      NONE                   LEFT                  1,39
+5                      NONE                   DOWN                  0,91
+6                      <NA>                   <NA>                  <NA>
+  PREVIOUS_FIX_DURATION PREVIOUS_FIX_END PREVIOUS_FIX_END_OTHER
+1                    NA               NA                     NA
+2                   602             1777                     NA
+3                   522             2400                     NA
+4                   364             2787                     NA
+5                  1062             3872                     NA
+6                    NA               NA                     NA
+  PREVIOUS_FIX_INPUT_EVENTS PREVIOUS_FIX_INTEREST_AREAS
+1                      <NA>                        <NA>
+2                        []                        [ 1]
+3                        []                        [ 2]
+4                        []                        [ 2]
+5                        []                        [ 2]
+6                      <NA>                        <NA>
+                    PREVIOUS_FIX_INTEREST_AREA_DATA
+1                                              <NA>
+2 [STATIC, RECTANGLE, 1473.0, 369.0, 1676.0, 620.0]
+3   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+4   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+5   [STATIC, RECTANGLE, 243.0, 410.0, 549.0, 658.0]
+6                                              <NA>
+  PREVIOUS_FIX_INTEREST_AREA_DWELL_TIME PREVIOUS_FIX_INTEREST_AREA_FIX_COUNT
+1                                    NA                                   NA
+2                                   602                                    1
+3                                  2789                                    4
+4                                  2789                                    4
+5                                  2789                                    4
+6                                    NA                                   NA
+  PREVIOUS_FIX_INTEREST_AREA_GROUP PREVIOUS_FIX_INTEREST_AREA_ID
+1                               NA                            NA
+2                               NA                             1
+3                               NA                             2
+4                               NA                             2
+5                               NA                             2
+6                               NA                            NA
+  PREVIOUS_FIX_INTEREST_AREA_INDEX PREVIOUS_FIX_INTEREST_AREA_LABEL
+1                               NA                             <NA>
+2                                1                          Subject
+3                                2                             Goal
+4                                2                             Goal
+5                                2                             Goal
+6                               NA                             <NA>
+  PREVIOUS_FIX_INTEREST_AREA_PIXEL_AREA PREVIOUS_FIX_INTEREST_AREA_RUN_ID
+1                                  <NA>                                NA
+2                              50953,00                                 1
+3                              75888,00                                 1
+4                              75888,00                                 1
+5                              75888,00                                 1
+6                                  <NA>                                NA
+  PREVIOUS_FIX_IS_RT_END PREVIOUS_FIX_LABEL PREVIOUS_FIX_MSG_COUNT
+1                   <NA>               <NA>                     NA
+2                  false  Fixation: 1176 ms                      0
+3                  false  Fixation: 1879 ms                      0
+4                  false  Fixation: 2424 ms                      0
+5                  false  Fixation: 2811 ms                      0
+6                   <NA>               <NA>                     NA
+  PREVIOUS_FIX_MSG_LIST_TEXT PREVIOUS_FIX_MSG_LIST_TIME PREVIOUS_FIX_MSG_TEXT_1
+1                       <NA>                       <NA>                    <NA>
+2                         []                         []                    <NA>
+3                         []                         []                    <NA>
+4                         []                         []                    <NA>
+5                         []                         []                    <NA>
+6                       <NA>                       <NA>                    <NA>
+  PREVIOUS_FIX_MSG_TIME_1 PREVIOUS_FIX_NEAREST_INTEREST_AREA
+1                      NA                                 NA
+2                      NA                                  1
+3                      NA                                  2
+4                      NA                                  2
+5                      NA                                  2
+6                      NA                                 NA
+  PREVIOUS_FIX_NEAREST_INTEREST_AREA_DISTANCE
+1                                        <NA>
+2                                        2,06
+3                                        1,24
+4                                        1,40
+5                                        2,34
+6                                        <NA>
+  PREVIOUS_FIX_NEAREST_INTEREST_AREA_LABEL PREVIOUS_FIX_PUPIL
+1                                     <NA>               <NA>
+2                                  Subject            1552,00
+3                                     Goal            1984,00
+4                                     Goal     
