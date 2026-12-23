@@ -1,9 +1,9 @@
 {
   "id": "joc182_e2b",
-  "cache_key": "44a53b98eb74c5851d2fa617cd20b3a92445489c2b69daeb309dd1fee8017b6d",
+  "cache_key": "50b3277fb6e9d1915a501f72a87348cd817547005210853914ca1e2b1bb76bbd",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:05",
+  "date": "2026-12-23 08:19",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,20 +15,23 @@
   "exclusions": {
     "rows_in": 13613,
     "participants_in": 22,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9212,
-    "error_trials": 1073,
-    "rt_median_correct": 854.8,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9203,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.9237,
+    "error_trials": 1000,
+    "rt_median_correct": 848.3,
     "rt_max_used": 3000,
-    "rt_outside_range": 59,
-    "rows_out": 12481,
-    "participants_out": 22
+    "rt_min_used": 200,
+    "rt_below_min": 58,
+    "rt_outside_range": 58,
+    "rows_out": 12055,
+    "participants_out": 21
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Distractor * Shape + (1 + re_Distractor_1 + re_Shape_1 + re_Distractor_x_Shape_1 || participant)",
-      "fallback_step": 2,
+      "formula": "dv ~ Distractor * Shape + (1 + re_Distractor_1 || participant)",
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     },
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Distractor", "Shape"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
