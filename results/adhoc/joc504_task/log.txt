@@ -1,0 +1,17 @@
+part 1 block 1 | ins True env sta | n 80 iti 1.64 isi 0.5 sound-stim 0.799 stim-resp 0.35 resp window 1 | correct 0.963 rt 0.584 rt sd 0.202 | resp matches target NaN | unexpected per section 9 6 9 | exp column agrees NaN 
+part 1 block 2 | ins False env sta | n 80 iti 1.64 isi 0.5 sound-stim 0.799 stim-resp 0.35 resp window 1 | correct 0.975 rt 0.555 rt sd 0.17 | resp matches target NaN | unexpected per section 6 10 8 | exp column agrees NaN 
+part 1 block 3 | ins True env vol | n 80 iti 1.64 isi 0.5 sound-stim 0.8 stim-resp 0.35 resp window 1 | correct 1 rt 0.518 rt sd 0.102 | resp matches target NaN | unexpected per section 8 13 19 | exp column agrees NaN 
+part 1 block 4 | ins False env vol | n 80 iti 1.64 isi 0.5 sound-stim 0.799 stim-resp 0.35 resp window 1 | correct 0.975 rt 0.585 rt sd 0.181 | resp matches target NaN | unexpected per section 8 13 19 | exp column agrees NaN 
+part 2 block 1 | ins True env sta | n 80 iti 1.64 isi 0.5 sound-stim 1.799 stim-resp -1.5 resp window 1.5 | correct 0.9 rt 0.373 rt sd 0.254 | resp matches target NaN | unexpected per section 9 6 9 | exp column agrees NaN 
+part 2 block 2 | ins False env sta | n 80 iti 1.64 isi 0.5 sound-stim 1.799 stim-resp -1.5 resp window 1.5 | correct 0.475 rt 0.354 rt sd 0.259 | resp matches target NaN | unexpected per section 6 10 8 | exp column agrees NaN 
+part 2 block 3 | ins True env vol | n 80 iti 1.64 isi 0.5 sound-stim 1.799 stim-resp -1.5 resp window 1.5 | correct 0.9 rt 0.306 rt sd 0.188 | resp matches target NaN | unexpected per section 7 13 19 | exp column agrees NaN 
+part 2 block 4 | ins False env vol | n 80 iti 1.64 isi 0.5 sound-stim 1.8 stim-resp -1.5 resp window 1.5 | correct 0.825 rt 0.427 rt sd 0.184 | resp matches target NaN | unexpected per section 8 13 19 | exp column agrees NaN 
+    part block   ins env trial trial_resp correct
+81     1     3  True vol     0      right       1
+162    1     2 False sta     0       left       1
+243    1     1  True sta     0      right       1
+324    1     4 False vol     0       left       0
+405    2     3  True vol     0      right       0
+486    2     2 False sta     0       left       1
+567    2     1  True sta     0      right       1
+648    2     4 False vol     0       left       1
