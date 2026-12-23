@@ -1,0 +1,593 @@
+==== raw text
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PsychArchives is a disciplinary repository for psychological science and neighboring disciplines.">
+                        <title>Project folder for &quot;Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching&quot; manuscript | PsychArchives</title>
+    <link rel="apple-touch-icon" sizes="180x180"
+      href="https://www.lifp.de/assets/images/favicon/public/apple-touch-icon.png?v=KmzOLrkgP7">
+<link rel="icon" type="image/png" sizes="32x32"
+      href="https://www.lifp.de/assets/images/favicon/public/favicon-32x32.png?v=KmzOLrkgP7">
+<link rel="icon" type="image/png" sizes="192x192"
+      href="https://www.lifp.de/assets/images/favicon/public/android-chrome-192x192.png?v=KmzOLrkgP7">
+<link rel="icon" type="image/png" sizes="16x16"
+      href="https://www.lifp.de/assets/images/favicon/public/favicon-16x16.png?v=KmzOLrkgP7">
+<link rel="manifest" href="https://www.lifp.de/assets/images/favicon/public/site.webmanifest?v=KmzOLrkgP7">
+<link rel="mask-icon" href="https://www.lifp.de/assets/images/favicon/public/safari-pinned-tab.svg?v=KmzOLrkgP7"
+      color="#362071">
+<link rel="stylesheet" href="https://www.lifp.de/assets/fonts/montserrat/v14/montserrat.css"
+      integrity="sha384-huIeh0g8CSRBF0g1U054I7XB6WHivNbm71z2CX2YwdHieViUaaXJa6sYG64qaLrj" crossorigin="anonymous">
+<link rel="stylesheet" href="https://www.lifp.de/assets/fonts/zillaslab/v5/zillaslab.css"
+      integrity="sha384-7ef9jneSa7xv8ZK5QCf0jvN5ZNDb34dSJDeibxgGOwAbwbIPdcCABsJvysw145U9" crossorigin="anonymous">
+<meta name="msapplication-TileColor" content="#362071">
+<meta name="msapplication-TileImage"
+      content="https://www.lifp.de/assets/images/favicon/public/mstile-144x144.png?v=KmzOLrkgP7">
+            <link rel="stylesheet" href="/build/839.621ae518.css"><link rel="stylesheet" href="/build/app.f7d3f5aa.css">
+                <script src="/build/runtime.10578219.js" defer></script><script src="/build/839.976503a8.js" defer></script><script src="/build/app.8e03e94a.js" defer></script>
+                    <link rel="schema.DC" href="https://purl.org/dc/elements/1.1/"/>
+    <link rel="schema.DCTERMS" href="https://purl.org/dc/terms/"/>
+                            <meta name="DC.description" content="unknown" />
+                    <meta name="DC.creator" content="Benini, Elena" />
+                    <meta name="DCTERMS.dateAccepted" content="2026-01-25T13:07:07Z" scheme="DCTERMS.W3CDTF" />
+                    <meta name="DCTERMS.available" content="2026-01-25T13:07:07Z" scheme="DCTERMS.W3CDTF" />
+                    <meta name="DCTERMS.issued" content="2026-01-25" scheme="DCTERMS.W3CDTF" />
+                    <meta name="DCTERMS.abstract" content="Goal-directed behaviour requires both efficient task execution as well as adequate task choice. Task choice can be influenced by both top-down and bottom-up factors, as shown in studies using the voluntary task-switching (VTS) paradigms. In the present study, we examined the binding of task with the context in VTS. Based on a binding and retrieval framework (Frings et al., 2020, Trends in Cognitive Sciences), we hypothesised that the context&mdash;albeit task irrelevant&mdash;could become bound with the task in a trial and retrieve it in the next trial when the context repeated. Therefore, we predicted that context repetitions would increase task-repetition rates and task-repetition benefits. We used an adaptive VTS procedure (Mittelst&auml;dt, V., Miller, J., &amp; Kiesel, A., 2018, Memory &amp; Cognition), wherein the stimulus affording a task repetition appears after the stimulus affording a task switch. The delay between the stimuli increases for every consecutive task repetition. We included a task-irrelevant context (a coloured box in Exp. 1 and 2, or a picture in Exp. 3) that could switch or repeat unpredictably in each trial. Contrary to the predictions, we found no evidence that repeating a task-irrelevant context affected either task choice or performance in three VTS experiments, even when context saliency was enhanced in Experiment 3. We discuss these findings in light of the interplay of performance optimization and task-set availability in VTS." xml:lang="en" />
+                    <meta name="DCTERMS.abstract" content="Project folder for: Benini, E., Dignath, D., Schiltenwolf, M., Koch, I., Philipp, A. M., &amp; Kiesel, A. (2026). Repeating Task-Irrelevant Contexts Does Not Bias Task Choice and Performance in Voluntary Task Switching. Journal of Cognition, 9(1). https://doi.org/10.5334/joc.512" xml:lang="en" />
+                    <meta name="DCTERMS.tableOfContents" content="Project Folder containing experimental raw and preprocessed data, analyses scripts and some images used as stimuli. The main folder contains analyses and plots R scripts. The &quot;data/ready/&quot; folder contains preprocessed data (e.g., VTS_Pro.csv) and cleaned data identified by the _de suffix (e.g., VTS_Pro_de.csv). The &quot;data/raw/&quot; contains .zip files with the raw data as downloaded by Gorilla Experiment Builder. &quot;Exp3_Context_Pics/&quot; contains the context pictures of Experiment 3." />
+                    <meta name="DC.identifier" content="https://hdl.handle.net/20.500.12034/16978" scheme="DCTERMS.URI" />
+                    <meta name="DC.identifier" content="https://doi.org/10.23668/psycharchives.21595" scheme="DCTERMS.URI" />
+                    <meta name="DC.language" content="eng" scheme="DCTERMS.RFC1766" />
+                    <meta name="DC.publisher" content="PsychArchives" />
+                    <meta name="DCTERMS.isReferencedBy" content="https://doi.org/10.5334/joc.512" scheme="DCTERMS.URI" />
+                    <meta name="DC.relation" content="https://doi.org/10.23668/psycharchives.12857" scheme="DCTERMS.URI" />
+                    <meta name="DC.relation" content="https://www.psycharchives.org/handle/20.500.12034/17003" scheme="DCTERMS.URI" />
+                    <meta name="DC.relation" content="https://doi.org/10.23668/psycharchives.13063" scheme="DCTERMS.URI" />
+                    <meta name="DC.relation" content="https://doi.org/10.23668/psycharchives.14413" scheme="DCTERMS.URI" />
+                    <meta name="DC.rights" content="restrictedAccess" />
+                    <meta name="DC.rights" content="Scientific Use License v1" />
+                    <meta name="DC.rights" content="https://doi.org/10.23668/psycharchives.4988" scheme="DCTERMS.URI" />
+                    <meta name="DC.subject" content="Voluntary task switching" />
+                    <meta name="DC.subject" content="feature binding" />
+                    <meta name="DC.subject" content="episodic retrieval" />
+                    <meta name="DC.subject" content="context" />
+                    <meta name="DC.subject" content="adaptive procedure" />
+                    <meta name="DC.subject" content="150" scheme="DCTERMS.DDC" />
+                    <meta name="DC.title" content="Project folder for &quot;Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching&quot; manuscript" xml:lang="en" />
+                    <meta name="DC.type" content="researchData" />
+                    <meta name="DC.type" content="code" />
+                    <meta name="DC.description" content="The research reported in this article was supported by the Deutsche Forschungsgemeinschaft (DFG, Project Number: 393269228, Research Unit: FOR 2790, grant PH156/4-1 and DI2126/3-1)." />
+            
+                        <meta name="citation_author" content="Benini, Elena" />
+                    <meta name="citation_online_date" content="2026/01/25" />
+                    <meta name="citation_publication_date" content="2026/01/25" />
+                    <meta name="citation_title" content="Project folder for &quot;Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching&quot; manuscript" />
+                                <script type="application/ld+json">{"@context":"https:\/\/schema.org","@id":"https:\/\/www.psycharchives.org#item_47521147-eae5-40ba-b939-ce4a7f5e65fb","@type":["DataCatalog","Article","ArchiveComponent"],"headline":"Project folder for \"Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching\" manuscript","abstract":["Goal-directed behaviour requires both efficient task execution as well as adequate task choice. Task choice can be influenced by both top-down and bottom-up factors, as shown in studies using the voluntary task-switching (VTS) paradigms. In the present study, we examined the binding of task with the context in VTS. Based on a binding and retrieval framework (Frings et al., 2020, Trends in Cognitive Sciences), we hypothesised that the context&mdash;albeit task irrelevant&mdash;could become bound with the task in a trial and retrieve it in the next trial when the context repeated. Therefore, we predicted that context repetitions would increase task-repetition rates and task-repetition benefits. We used an adaptive VTS procedure (Mittelst&auml;dt, V., Miller, J., &amp; Kiesel, A., 2018, Memory &amp; Cognition), wherein the stimulus affording a task repetition appears after the stimulus affording a task switch. The delay between the stimuli increases for every consecutive task repetition. We included a task-irrelevant context (a coloured box in Exp. 1 and 2, or a picture in Exp. 3) that could switch or repeat unpredictably in each trial. Contrary to the predictions, we found no evidence that repeating a task-irrelevant context affected either task choice or performance in three VTS experiments, even when context saliency was enhanced in Experiment 3. We discuss these findings in light of the interplay of performance optimization and task-set availability in VTS.","Project folder for: Benini, E., Dignath, D., Schiltenwolf, M., Koch, I., Philipp, A. M., &amp; Kiesel, A. (2026). Repeating Task-Irrelevant Contexts Does Not Bias Task Choice and Performance in Voluntary Task Switching. Journal of Cognition, 9(1). https:\/\/doi.org\/10.5334\/joc.512"],"author":[{"@type":["Person"],"familyName":"Benini","givenName":"Elena","name":"Benini, Elena"}],"license":["https:\/\/doi.org\/10.23668\/psycharchives.4988"],"keywords":"Voluntary task switching,feature binding,episodic retrieval,context,adaptive procedure","datePublished":"2026-01-25T13:07:07Z","dateCreated":"2026-01-25T13:07:07Z","inLanguage":["eng"],"publisher":[{"@type":["Organization"],"name":"PsychArchives"}],"hasPart":[{"@context":"https:\/\/schema.org","@id":"https:\/\/www.psycharchives.org#bitstream_16018e83-4324-4595-8bbd-7be938da3083","@type":["DigitalDocument"],"license":["https:\/\/doi.org\/10.23668\/psycharchives.4988"],"encodingFormat":"application\/pdf","isAccessibleForFree":true,"acquireLicensePage":"https:\/\/www.psycharchives.org\/en\/about#terms","description":"readme","name":"README.pdf","url":"https:\/\/pada.psycharchives.org\/bitstream\/16018e83-4324-4595-8bbd-7be938da3083"},{"@context":"https:\/\/schema.org","@id":"https:\/\/www.psycharchives.org#bitstream_39661c5c-2db4-428f-a569-901e7f71a03d","@type":["CreativeWork"],"license":["https:\/\/doi.org\/10.23668\/psycharchives.4988"],"encodingFormat":"application\/octet-stream","isAccessibleForFree":true,"acquireLicensePage":"https:\/\/www.psycharchives.org\/en\/about#terms","description":"project folder with readme","name":"VoluntaryTaskSwitching_Context.zip","url":"https:\/\/pada.psycharchives.org\/bitstream\/39661c5c-2db4-428f-a569-901e7f71a03d"}],"isAccessibleForFree":true,"identifier":["https:\/\/hdl.handle.net\/20.500.12034\/16978","https:\/\/doi.org\/10.23668\/psycharchives.21595"],"image":"https:\/\/www.lifp.de\/assets\/images\/zpid\/psycharchives.svg","mainEntityOfPage":{"@id":"https:\/\/www.psycharchives.org\/en\/item\/47521147-eae5-40ba-b939-ce4a7f5e65fb","@type":["WebPage"],"url":"https:\/\/www.psycharchives.org\/en\/item\/47521147-eae5-40ba-b939-ce4a7f5e65fb"},"name":"Project folder for \"Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching\" manuscript","url":"https:\/\/www.psycharchives.org\/en\/item\/47521147-eae5-40ba-b939-ce4a7f5e65fb"}</script>
+            </head>
+<body>
+<div class="container-content" id="header-col-lp">
+    <div class="row">
+        <div class="col" id="zpid-logo">
+            <a href="https://leibniz-psychology.org/" rel="noreferrer" target="_blank">
+                <img src="/images/zpid-logo-2023.svg" class="img-fluid"
+                     alt="Logo Leibniz Institute for Psychology. Links to leibniz-psychology.org">
+            </a>
+        </div>
+        <div class="col-auto">
+            <ul>
+                <li><a href="mailto:psycharchives-submission@leibniz-psychology.org">Contact the PsychArchives team</a></li>            </ul>
+        </div>
+    </div>
+</div>
+<header class="bg-violet">
+    <div class="container-logo">
+        <div id="header-col-logo">
+            <a href="/" aria-label="Links to home"><span
+                    id="logo_bold">Psych</span><span id="logo_thin">Archives</span></a>
+        </div>
+    </div>
+</header>
+<nav class="bg-violet">
+    <div class="container-logo">
+        <div class="navbar navbar-expand-lg navbar-light bg-white">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pa-navbar" aria-controls="pa-navbar"
+                aria-expanded="false" aria-label="messages">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="pa-navbar">
+            <ol class="breadcrumb me-auto mx-2 mb-2 mb-lg-0 text-nowrap" id="breadcrumbs-navbar">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item" aria-current="page"><a href="/en/browse/">Browse</a></li>
+                    <li class="breadcrumb-item active text-truncate" aria-current="page">Project folder for &quot;Repeating a ta…</li>
+                        </ol>
+            <ul class="navbar-nav text-nowrap">
+                                <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+        </li>
+                        <li class="nav-item">
+            <a class="nav-link" href="/en/contribute">Contribute</a>
+        </li>
+                        <li class="nav-item">
+            <a class="nav-link" href="/en/browse/">Browse</a>
+        </li>
+                        <li class="nav-item">
+            <a class="nav-link" href="/en/object_types">DRO Types</a>
+        </li>
+                        <li class="nav-item">
+            <a class="nav-link" href="/en/about">Info</a>
+        </li>
+        
+            </ul>
+        </div>
+    </div>
+</div>
+
+    </div>
+</nav>
+<main class="container-content shadow">
+    <div class="container-padding pb-4">
+                            <ol class="breadcrumb pt-2" id="breadcrumbs-body">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item" aria-current="page"><a href="/en/browse/">Browse</a></li>
+                    <li class="breadcrumb-item active text-truncate" aria-current="page">Project folder for &quot;Repeating a ta…</li>
+                        </ol>
+                    <div class="system-announcement py-2">
+                                            <div class="alert alert-secondary" role="alert">
+            <h1><strong>Important Note:</strong></h1>
+<div><br>Please note that due to Christmas break, <strong>submissions</strong> to PsychArchives <strong>will not be possible from December 19, 2026 to January 10, 2027</strong>. The PsychArchives Team will make every effort to process all submissions received on or before December 18, 2026, but there is no guarantee they will be accepted this year.<br><br></div>
+<div>During the Christmas break, there will also be no processing of support requests. Therefore, we would like to ask you to resend your requests after January 10th, 2027. <strong>We wish you all happy holidays and look forward to seeing you next year.</strong></div>
+<div>&nbsp;</div>
+<p>At present, PsychArchives is experiencing heavy automated traffic from bots and AI crawlers, which recurrently leads to our service being overloaded. If you encounter any disruptions or issues in reaching the PsychArchives website, please try again after a few minutes. We are aware of the problem, and our team is focused on stabilizing the service. Thank you for your patience.</p>
+        </div>
+    </div>
+
+
+                                <article id="item-details" class="pb-5">
+    
+                    <header>
+                                                                                                        <a href="/en/browse/?fq=dcType_keyword:%22researchData%22">
+                            <span class="badge rounded-pill bg-secondary">Research Data</span>
+                        </a>
+                                                                                                        <a href="/en/browse/?fq=dcType_keyword:%22code%22">
+                            <span class="badge rounded-pill bg-secondary">Code</span>
+                        </a>
+                                                                                                                <h1 class="mt-1">
+                Project folder for &quot;Repeating a task-irrelevant context does not bias task choice and performance in voluntary task switching&quot; manuscript
+            </h1>
+                        </header>
+    <div class="row mt-4">
+        <div class="col me-lg-2">
+                            <section class="mb-4 text-break">
+            <h3>Author(s) / Creator(s)</h3>
+                                                                                                                            <div>Benini, Elena</div>
+                                                        </section>
+                            <section class="mb-4 text-break">
+            <h3>Abstract / Description</h3>
+                                                                                                                            <div class="mb-3 text-justify">Goal-directed behaviour requires both efficient task execution as well as adequate task choice. Task choice can be influenced by both top-down and bottom-up factors, as shown in studies using the voluntary task-switching (VTS) paradigms. In the present study, we examined the binding of task with the context in VTS. Based on a binding and retrieval framework (Frings et al., 2020, Trends in Cognitive Sciences), we hypothesised that the context—albeit task irrelevant—could become bound with the task in a trial and retrieve it in the next trial when the context repeated. Therefore, we predicted that context repetitions would increase task-repetition rates and task-repetition benefits. We used an adaptive VTS procedure (Mittelstädt, V., Miller, J., & Kiesel, A., 2018, Memory & Cognition), wherein the stimulus affording a task repetition appears after the stimulus affording a task switch. The delay between the stimuli increases for every consecutive task repetition. We included a task-irrelevant context (a coloured box in Exp. 1 and 2, or a picture in Exp. 3) that could switch or repeat unpredictably in each trial. Contrary to the predictions, we found no evidence that repeating a task-irrelevant context affected either task choice or performance in three VTS experiments, even when context saliency was enhanced in Experiment 3. We discuss these findings in light of the interplay of performance optimization and task-set availability in VTS.</div>
+                                                                                                                                                                <div class="mb-3 text-justify">Project folder for: Benini, E., Dignath, D., Schiltenwolf, M., Koch, I., Philipp, A. M., & Kiesel, A. (2026). Repeating Task-Irrelevant Contexts Does Not Bias Task Choice and Performance in Voluntary Task Switching. Journal of Cognition, 9(1). https://doi.org/10.5334/joc.512</div>
+                                                        </section>
+                    <section class="mb-5 text-break">
+            <h3>Keyword(s)</h3>
+                                                                                                                            <span class='badge rounded-pill bg-secondary'>Voluntary task switching</span>
+                                                                                                                                                                <span class='badge rounded-pill bg-secondary'>feature binding</span>
+                                                                                                                                                                <span class='badge rounded-pill bg-secondary'>episodic retrieval</span>
+                                                                                                                                                                <span class='badge rounded-pill bg-secondary'>context</span>
+                                                                                                                                                                <span class='badge rounded-pill bg-secondary'>adaptive procedure</span>
+                                                        </section>
+            </div>
+        <div class="col-12 col-lg-5 col-xxl-4" id="item-sidebar">
+                    <section class="mb-3">
+        <h3>Persistent Identifier</h3>
+                                                                                                                                                                    <div><a href="https://doi.org/10.23668/psycharchives.21595" target="_blank" rel="noreferrer">https://doi.org/10.23668/psycharchives.21595</a></div>
+                        </section>
+
+                <section class="mb-3 text-break">
+            <h3>Date of first publication</h3>
+                                                                                                                            <div>2026-01-25</div>
+                                                        </section>
+                            <section class="mb-3 text-break">
+            <h3>Publisher</h3>
+                                                                                                                            <div>PsychArchives</div>
+                                                        </section>
+                    <section class="mb-3 text-break">
+            <h3>Is referenced by</h3>
+                                                                                                                                                                        <div><a href='https://doi.org/10.5334/joc.512' target="_blank" rel="noreferrer">https://doi.org/10.5334/joc.512</a></div>
+                                                        </section>
+                                <section id="item-citation" class="mb-3 mt-3" data-url="/en/item/47521147-eae5-40ba-b939-ce4a7f5e65fb/citation">
+            <h3>Citation</h3>
+                        <div id="citation"></div>
+                                                                                                            <div class="form-group mt-3 mb-3">
+                    <label for="cite-select">Select Style</label>
+                    <select class="form-select" id="cite-select">
+                        <option value="american-medical-association">American Medical Association</option>
+                        <option value="american-political-science-association">American Political Science Association</option>
+                        <option value="apa" selected>American Psychological Association (APA)</option>
+                        <option value="american-sociological-association">American Sociological Association</option>
+                        <option value="chicago-author-date">Chicago Manual of Style (author-date)</option>
+                        <option value="chicago-note-bibliography">Chicago Manual of Style (note)</option>
+                        <option value="elsevier-harvard">Elsevier - Harvard (with titles)</option>
+                        <option value="elsevier-with-titles">Elsevier (numeric, with titles)</option>
+                        <option value="ieee">IEEE</option>
+                        <option value="modern-humanities-research-association">Modern Humanities Research Association</option>
+                        <option value="modern-language-association">Modern Language Association</option>
+                        <option value="nature">Nature</option>
+                        <option value="science">Science</option>
+                        <option value="vancouver">Vancouver</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col"></div>
+                    <div class="col-auto">
+                        <a href="/en/item/47521147-eae5-40ba-b939-ce4a7f5e65fb/citation/bibtex/apa" class="btn btn-outline-primary btn-sm">
+                            Download BibTex
+                        </a>
+                    </div>
+                    <div class="col-auto">
+                        <a id="citation-txt-download" href="/en/item/47521147-eae5-40ba-b939-ce4a7f5e65fb/citation/text/apa"
+                           class="btn btn-outline-primary btn-sm">
+                            Download as Text
+                        </a>
+                    </div>
+                </div>
+                    </section>
+            </div>
+    </div>
+        <ul class="nav nav-tabs mt-3" id="item-tab-data-bottom" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="files-tab" data-bs-toggle="tab" data-bs-target="#files" type="button" role="tab" aria-controls="files"
+                aria-selected="true" onclick="_paq.push(['trackEvent', 'Navigation', 'Item', 'Files']);">
+            Files
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="related-tab" data-bs-toggle="tab" data-bs-target="#related" type="button" role="tab" aria-controls="related"
+                aria-selected="true" onclick="_paq.push(['trackEvent', 'Navigation', 'Item', 'Related PsychArchives Objects']);">
+            Related PsychArchives Objects
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="version-tab" data-bs-toggle="tab" data-bs-target="#version" type="button" role="tab" aria-controls="version"
+                aria-selected="true" onclick="_paq.push(['trackEvent', 'Navigation', 'Item', 'Version History']);">
+            Version History
+        </button>
+    </li>
+            <li class="nav-item" role="presentation">
+            <button class="nav-link" id="metadata-tab" data-bs-toggle="tab" data-bs-target="#metadata" type="button" role="tab" aria-controls="metadata"
+                    aria-selected="false" onclick="_paq.push(['trackEvent', 'Navigation', 'Item', 'Complete Metadata']);">
+                Complete Metadata
+            </button>
+        </li>
+            </ul>
+<div class="tab-content mb-5" id="item-data-bottom">
+    <div class="tab-pane fade show active" id="files" role="tabpanel" aria-labelledby="files-tab">
+                    <ul class="list-group list-group-flush">
+                                                                                                                                                                        <li class="list-group-item">
+                            <div class="row">
+                                <div class="col-12 text-truncate order-first">
+                                    <strong>
+                                        README.pdf
+                                    </strong>
+                                </div>
+                                <div class="col col-xxl-4 order-1">
+                                    <div class="row">
+                                        <div class="col-12 text-muted">
+                                                                                            <small>Adobe PDF
+                                                    &nbsp;-</small>
+                                                                                                                                                                                            <small>261.94KB</small>
+                                                                                                                                    </div>
+                                        <div class="col-12 text-muted">
+                                                                                            <small>MD5
+                                                    :&nbsp;b0cd56774790005198c9351da1945a1a</small>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-xxl-4 align-self-center order-3 my-1">
+                                                                            <a href="/en/about#sharing_levels" target="_blank"
+                                           rel="noreferrer">
+                                                                                            <span class="badge bg-warning text-decoration-underline">Sharing Level 1 (Scientific Use)</span>
+                                                                                    </a>
+                                                                                                                <a href="https://doi.org/10.23668/psycharchives.4988" target="_blank"
+                                           rel="noreferrer"
+                                           class="badge bg-info text-white text-decoration-underline">
+                                            Scientific Use License v1
+                                        </a>
+                                                                    </div>
+                                <div class="col-12 col-sm-auto col-xxl-4 align-self-center order-last order-sm-2 order-xxl-4 mt-3 mt-sm-0 text-center text-sm-end">
+                                                                                                                                                                <a class="btn btn-primary bitstream-download"
+                                               href="https://pada.psycharchives.org/bitstream/16018e83-4324-4595-8bbd-7be938da3083" target="_blank">
+                                                <i class="bi bi-download"></i>&nbsp;Download
+                                            </a>
+                                                                                                            </div>
+                                                                    <div class="col-12 order-2 order-xxl-5 my-1">
+                                        <strong>Description:</strong>
+                                                                                    readme
+                                                                            </div>
+                                                                                                                            </div>
+                        </li>
+                                                                                                                                                        <li class="list-group-item">
+                            <div class="row">
+                                <div class="col-12 text-truncate order-first">
+                                    <strong>
+                                        VoluntaryTaskSwitching_Context.zip
+                                    </strong>
+                                </div>
+                                <div class="col col-xxl-4 order-1">
+                                    <div class="row">
+                                        <div class="col-12 text-muted">
+                                                                                            <small>Unknown
+                                                    &nbsp;-</small>
+                                                                                                                                                                                            <small>23.07MB</small>
+                                                                                                                                    </div>
+                                        <div class="col-12 text-muted">
+                                                                                            <small>MD5
+                                                    :&nbsp;6e3f38684843bc9f6740c46cbd7c0d5c</small>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-xxl-4 align-self-center order-3 my-1">
+                                                                            <a href="/en/about#sharing_levels" target="_blank"
+                                           rel="noreferrer">
+                                                                                            <span class="badge bg-warning text-decoration-underline">Sharing Level 1 (Scientific Use)</span>
+                                                                                    </a>
+                                                                                                                <a href="https://doi.org/10.23668/psycharchives.4988" target="_blank"
+                                           rel="noreferrer"
+                                           class="badge bg-info text-white text-decoration-underline">
+                                            Scientific Use License v1
+                                        </a>
+                                                                    </div>
+                                <div class="col-12 col-sm-auto col-xxl-4 align-self-center order-last order-sm-2 order-xxl-4 mt-3 mt-sm-0 text-center text-sm-end">
+                                                                                                                                                                <a class="btn btn-primary bitstream-download"
+                                               href="https://pada.psycharchives.org/bitstream/39661c5c-2db4-428f-a569-901e7f71a03d" target="_blank">
+                                                <i class="bi bi-download"></i>&nbsp;Download
+                                            </a>
+                                                                                                            </div>
+                                                                    <div class="col-12 order-2 order-xxl-5 my-1">
+                                        <strong>Description:</strong>
+                                                                                    project folder with readme
+                                                                            </div>
+                                                                                                                            </div>
+                        </li>
+                                                        </ul>
+        </div>
+    <div class="tab-pane fade" id="related" role="tabpanel" aria-labelledby="related-tab">
+                    <div class="card mt-3">
+            <div class="card-header bg-primary text-white">
+                Is related to
+            </div>
+                                                <div class="card-body">
+                                                <ul class="list-group list-group-flush">
+                                                                                                    <li class="list-group-item">
+        <article class="item-list-article">
+            <header>
+                                                                                    <a href="/en/browse/?fq=dcType_keyword:%22preregistration%22">
+                            <span class="badge rounded-pill bg-secondary">Preregistration</span>
+                        </a>
+                                                                                                                        <h2><a href="/en/item/77830816-1e37-4f1a-a980-f296a09337b1">
+                        A (not so Free) Choice: Binding of an Task-Irrelevant Context in Voluntary Task Switching
+                    </a>
+                </h2>
+                <div class="item-list-article-contributor">
+                                                                                                                                Benini, Elena,                                                                <time datetime="2023-05-15 00:00">
+                            2023-05-15,
+                        </time>
+                                                                PsychArchives
+                                    </div>
+            </header>
+                            <p class="truncate_multiline text-justify item-list-article-content">
+                                            Previous research provided evidence for feature binding and episodic retrieval processes in task switching, also involving task-irrelevant features (the context henceforth). This latter evidence consisted in performance benefits when all the features of the previous trial (the task, the response and the context) repeated in the current trial (i.e., a full repetition), compared to when some switched (i.e., a partial repetition). In the present study, we examine whether the task becomes bound with the context in each trial, and whether repeating the context retrieves the previous task by using a different approach. We employed a voluntary task-switching paradigm, wherein participants are free to pick the task to perform in each trial among two possible tasks. In order to ensure a sufficient number of task switches, we employed a procedure devised by Mittelstädt et al. (2018). Specifically, in each trial, we delay the onset of the task-repetition stimulus, with a delay that increases the more consecutive task repetitions are performed. Since the more active a task set is, the more likely it is selected, we predict that repeating the context will increase n-1 voluntary task repetitions.
+                                    </p>
+                    </article>
+    </li>
+                                                                                                                                                                        <li class="list-group-item">
+        <article class="item-list-article">
+            <header>
+                                                                                    <a href="/en/browse/?fq=dcType_keyword:%22preprint%22">
+                            <span class="badge rounded-pill bg-secondary">Preprint</span>
+                        </a>
+                                                                                                                        <h2><a href="/en/item/ec8feaf6-6cb5-4ac2-baea-0eb15a3e2bdb">
+                        Repeating Task-Irrelevant Contexts Does Not Bias Task Choice and Performance in Voluntary Task Switching
+                    </a>
+                </h2>
+                <div class="item-list-article-contributor">
+                                                                                                                                Benini, Elena &                                            Dignath, David &                                            Schiltenwolf, Moritz &                                            Koch, Iring &                                            Philipp, Andrea M. &                                            Kiesel, Andrea,                                                                <time datetime="2026-02-02 00:00">
+                            2026-02-02,
+                        </time>
+                                                                PsychArchives
+                                    </div>
+            </header>
+                            <p class="truncate_multiline text-justify item-list-article-content">
+                                            Goal-directed behaviour requires both efficient task execution as well as adequate task choice. Task choice may reflect deliberate evaluation of costs and benefits, but it may also be biased by bottom-up memory retrieval. Specifically, re-encountering a previously experienced context could retrieve a prior task choice, thereby influencing subsequent decisions. In the present study, using the voluntary task-switching (VTS) paradigm, we examined whether repeating a context would retrieve a task by manipulating whether a task-irrelevant context stimulus repeated or changed across consecutive trials. Based on a feature binding and episodic retrieval framework, we hypothesized that the context—albeit task irrelevant—could become bound with the task in each trial. Consequently, repeating the context would retrieve or reactivate the previous-trial task. Therefore, we predicted that context repetitions would increase task-repetition rates and task-repetition benefits. We used an adaptive VTS procedure (Mittelstädt, Miller, &amp; Kiesel, 2018), wherein the onset of the stimulus affording a task repetition is delayed compared to the stimulus affording a task switch. The delay between the stimuli increases for every consecutive task repetition. We included a task-irrelevant context (a coloured box in Experiment 1 and 2, or a picture in Experiment 3) that could switch or repeat unpredictably in each trial. Contrary to the predictions, we found no evidence that repeating a task-irrelevant context affected either task choice or performance, even when context saliency was enhanced in Experiment 3. We discuss these findings in light of the interplay of performance optimization and task-set availability in VTS.
+                                    </p>
+                    </article>
+    </li>
+                                                                                                                                                                        <li class="list-group-item">
+        <article class="item-list-article">
+            <header>
+                                                                                    <a href="/en/browse/?fq=dcType_keyword:%22preregistration%22">
+                            <span class="badge rounded-pill bg-secondary">Preregistration</span>
+                        </a>
+                                                                                                                        <h2><a href="/en/item/87bf7f4b-45d2-4ffa-b507-c202d91661ae">
+                        A Free Choice? Binding of a Task-Irrelevant Context in Voluntary Task Switching
+                    </a>
+                </h2>
+                <div class="item-list-article-contributor">
+                                                                                                                                Benini, Elena,                                                                <time datetime="2023-08-14 00:00">
+                            2023-08-14,
+                        </time>
+                                                                PsychArchives
+                                    </div>
+            </header>
+                            <p class="truncate_multiline text-justify item-list-article-content">
+                                            Previous research provided evidence for feature binding and episodic retrieval processes in task switching, also involving task-irrelevant features (the context henceforth). This latter evidence consisted in performance benefits when all the features of the previous trial (the task, the response and the context) repeated in the current trial (i.e., a full repetition), compared to when some switched (i.e., a partial repetition). In the present study, we examine whether the task becomes bound with the context in each trial, and whether repeating the context retrieves the previous task by using a different approach. We employed a voluntary task-switching paradigm, wherein participants are free to pick the task to perform in each trial among two possible tasks. In order to ensure a sufficient number of task switches, we employed a procedure devised by Mittelstädt et al. (2018). Specifically, in each trial, we delay the onset of the task-repetition stimulus, with a delay that increases the more consecutive task repetitions are performed. Since the more active a task set is, the more likely it is selected, we predict that repeating the context will increase n-1 voluntary task repetitions.
+                                    </p>
+                    </article>
+    </li>
+                                                                                                                                                                        <li class="list-group-item">
+        <article class="item-list-article">
+            <header>
+                                                                                    <a href="/en/browse/?fq=dcType_keyword:%22preregistration%22">
+                            <span class="badge rounded-pill bg-secondary">Preregistration</span>
+                        </a>
+                                                                                                                        <h2><a href="/en/item/65644856-f47d-4ef3-9fbd-f30f819caea3">
+                        Binding of a Task-Irrelevant Context in Voluntary Task Switching: Increasing Context Variability
+                    </a>
+                </h2>
+                <div class="item-list-article-contributor">
+                                                                                                                                Benini, Elena,                                                                <time datetime="2024-04-17 00:00">
+                            2024-04-17,
+                        </time>
+                                                                PsychArchives
+                                    </div>
+            </header>
+                            <p class="truncate_multiline text-justify item-list-article-content">
+                                            Previous research provided evidence for feature binding and episodic retrieval processes in task switching, also involving task-irrelevant features (the context henceforth). A binding and retrieval account postulates that repeating the context retrieves the bound features, for example the task and/or the response. In the present study, we examine whether repeating the context retrieves the previous task (suggesting that the two are bound) by measuring the probability that the same task is executed when the context repeats. We employed a voluntary task-switching paradigm, wherein participants are free to pick the task to perform in each trial among two possible tasks. To ensure a sufficient number of task switches, we employed a procedure devised by Mittelstädt et al. (2018). Specifically, in each trial, we delay the onset of the task-repetition stimulus, with a delay that increases the more consecutive task repetitions are performed. Since the more active a task set is, the more likely it is selected, we predict that repeating the context will increase n-1 voluntary task repetitions. In this experiment, we used eight different colorful and complex pictures as context. Compared to previous experiments where we used only two contexts and simpler (i.e., red or blue boxes), in this experiment we expect a larger effect of repeating the context due to fewer bindings being formed with each context instance and to a greater saliency when repeating a picture out of eight possible pictures.
+                                    </p>
+                    </article>
+    </li>
+                                                                                                                        </ul>
+                    </div>
+                                    </div>
+    
+    </div>
+    <div class="tab-pane fade" id="version" role="tabpanel" aria-labelledby="version-tab">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+            <div class="alert alert-info" role="alert">
+                There are no other versions of this object.
+            </div>
+        </li>
+    </ul>    </div>
+            <div class="tab-pane fade" id="metadata" role="tabpanel" aria-labelledby="metadata-tab">
+            <ul class="list-group list-group-flush">
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Author(s) / Creator(s)</div>
+                            <div class="col">Benini, Elena</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">PsychArchives acquisition timestamp</div>
+                            <div class="col">2026-01-25T13:07:07Z</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Made available on</div>
+                            <div class="col">2026-01-25T13:07:07Z</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Date of first publication</div>
+                            <div class="col">2026-01-25</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Abstract / Description</div>
+                            <div class="col">Goal-directed behaviour requires both efficient task execution as well as adequate task choice. Task choice can be influenced by both top-down and bottom-up factors, as shown in studies using the voluntary task-switching (VTS) paradigms. In the present study, we examined the binding of task with the context in VTS. Based on a binding and retrieval framework (Frings et al., 2020, Trends in Cognitive Sciences), we hypothesised that the context—albeit task irrelevant—could become bound with the task in a trial and retrieve it in the next trial when the context repeated. Therefore, we predicted that context repetitions would increase task-repetition rates and task-repetition benefits. We used an adaptive VTS procedure (Mittelstädt, V., Miller, J., & Kiesel, A., 2018, Memory & Cognition), wherein the stimulus affording a task repetition appears after the stimulus affording a task switch. The delay between the stimuli increases for every consecutive task repetition. We included a task-irrelevant context (a coloured box in Exp. 1 and 2, or a picture in Exp. 3) that could switch or repeat unpredictably in each trial. Contrary to the predictions, we found no evidence that repeating a task-irrelevant context affected either task choice or performance in three VTS experiments, even when context saliency was enhanced in Experiment 3. We discuss these findings in light of the interplay of performance optimization and task-set availability in VTS.</div>
+                            <div class="col-auto">en</div>
+                        </div>
+                    </li>
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Abstract / Description</div>
+                            <div class="col">Project folder for: Benini, E., Dignath, D., Schiltenwolf, M., Koch, I., Philipp, A. M., & Kiesel, A. (2026). Repeating Task-Irrelevant Contexts Does Not Bias Task Choice and Performance in Voluntary Task Switching. Journal of Cognition, 9(1). https://doi.org/10.5334/joc.512</div>
+                            <div class="col-auto">en</div>
+                        </div>
+                    </li>
+                                                                                                                                                                                        <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Review status</div>
+                            <div class="col">unknown</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Sponsorship</div>
+                            <div class="col">The research reported in this article was supported by the Deutsche Forschungsgemeinschaft (DFG, Project Number: 393269228, Research Unit: FOR 2790, grant PH156/4-1 and DI2126/3-1).</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Table of contents</div>
+                            <div class="col">Project Folder containing experimental raw and preprocessed data, analyses scripts and some images used as stimuli. The main folder contains analyses and plots R scripts. The "data/ready/" folder contains preprocessed data (e.g., VTS_Pro.csv) and cleaned data identified by the _de suffix (e.g., VTS_Pro_de.csv). The "data/raw/" contains .zip files with the raw data as downloaded by Gorilla Experiment Builder. "Exp3_Context_Pics/" contains the context pictures of Experiment 3.</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Persistent Identifier</div>
+                            <div class="col">https://hdl.handle.net/20.500.12034/16978</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Persistent Identifier</div>
+                            <div class="col">https://doi.org/10.23668/psycharchives.21595</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Language of content</div>
+                            <div class="col">eng</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Publisher</div>
+                            <div class="col">PsychArchives</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Is referenced by</div>
+                            <div class="col">https://doi.org/10.5334/joc.512</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Is related to</div>
+                            <div class="col">https://doi.org/10.23668/psycharchives.12857</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Is related to</div>
+                            <div class="col">https://www.psycharchives.org/handle/20.500.12034/17003</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Is related to</div>
+                            <div class="col">https://doi.org/10.23668/psycharchives.13063</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Is related to</div>
+                            <div class="col">https://doi.org/10.23668/psycharchives.14413</div>
+                            <div class="col-auto"></div>
+                        </div>
+                    </li>
+                                                                                                                                                                                                                                                                                    <li class="list-group-item">
+                        <div class="row">
+                            <div class="col-3">Keyword(s)</div>
+                            <div class="col">Voluntary task switching</div>

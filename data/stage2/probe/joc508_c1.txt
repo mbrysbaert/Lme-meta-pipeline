@@ -1,0 +1,79 @@
+==== raw text
+---
+output:
+  pdf_document: default
+  html_document: default
+---
+
+## Experiment 1 variable codes
+
+`participant` = unique participant identifier
+
+`procedure` = phase of the experiment (*asterisk_practice*: asterisk task 
+              practice, *control_practice*: asterisk task + short-term memory 
+              task practice, *experimental_practice*: asterisk task + short-term 
+              memory task + PM task practice, *test*: actual test trials)
+              
+`stm_block` = short-term memory task block. Only relevant for blocks where 
+              participants are performing the short-term memory task (i.e., not 
+              asterisk task practice trials)
+              
+`stm_trial` = short-term memory task trial. Only relevant for trials where 
+              participants are performing the short-term memory task (i.e., not 
+              asterisk task practice trials)
+              
+`trial_presentation` =  current trial presentation (*blocked*: consecutive trials 
+                        of the same type, *alternating*: alternate between control
+                        and experimental trials)
+                        
+`trial_type` =  current trial type (*control*: participants perform asterisk and 
+                short-term memory tasks together, *experimental*: participants 
+                perform asterisk and short-term memory and PM tasks together)
+                
+`asterisk_trial` = asterisk task trial number
+
+`word1` = short-term memory task stimuli presented in leftmost position 
+          (correct button = "Z")
+
+`word2` = short-term memory task stimuli presented in left center position 
+          (correct button = "X")
+          
+`word3` = short-term memory task stimuli presented in right center position 
+          (correct button = "N")
+
+`word4` = short-term memory task stimuli presented in rightmost position 
+          (correct button = "N")
+          
+`pm_target` = whether a PM target (i.e., fruit) was shown on the trial
+
+`asterisk_response` = participant key press to the asterisk task
+
+`asterisk_rt` = participant reaction time to respond to the asterisk task, 
+                in milliseconds
+
+`asterisk_corr` = whether participants response was correct (1) or not (0)
+
+`asterisk_rt_study` = asterisk task response latency only for trials when
+                      participants responded while the short-term memory words
+                      were on the screen (i.e., study)
+
+`asterisk_corr_study` = asterisk task response correctness only for trials when
+                        participants responded while the short-term memory words
+                        were on the screen (i.e., study)
+                        
+`asterisk_rt_recall` =  asterisk task response latency only for trials when
+                        participants responded while the short-term memory words
+                        were not on the screen (i.e., recall)
+
+`asterisk_corr_study` = asterisk task response correctness only for trials when
+                        participants responded while the short-term memory words
+                        were not on the screen (i.e., recall)
+                        
+`pm_response` = whether the participant gave a PM response (i.e., press Enter)
+
+`stm_nCorrect` = the total number of correctly recalled short-term memory words
+                 on a given trial (maximum = 5)
+                 
+`stm_nCorrect_order` = the number of short-term memory words correctly recalled 
+                       in order (maximum = 5)
+

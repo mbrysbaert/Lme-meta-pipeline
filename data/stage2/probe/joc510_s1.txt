@@ -1,0 +1,493 @@
+==== raw text
+# =============================================================================
+#  Script:        totalDwellTime_analysis_lmer.r
+#  Description:   Linear mixed-effects modeling of the total dwell time
+#                 for Agent, Path, and Goal areas in Experiment 1 and 2.
+#
+#  Usage:         This script loads cleaned fixation-level data exported from
+#                 EyeLink DataViewer along with verb frequency and word boundary
+#                 files. The experiment is selected via `experiment_id`.
+#
+#  Output:        Fitted LMER models, effect summaries, and
+#                 formatted statistical result tables for both wide and narrow
+#                 time windows.
+#  Dependencies:  lme4, afex, emmeans, ggplot2, sjPlot, kableExtra, dplyr
+#  Authors:       Piia Taremaa, Nele Ots
+#  Last updated:  08.04.2026
+# =============================================================================
+
+##################################
+# --- Load required packages --- #
+##################################
+library(dplyr)
+library(ggplot2)
+library(lme4)
+library(lmerTest)
+library(afex)
+library(emmeans)
+library(sjPlot)
+library(knitr)
+library(kableExtra)
+library(purrr)
+library(Hmisc)
+library(effects)
+library(e1071)
+
+###################################
+# --- Set experiment (1 or 2) --- #
+###################################
+
+experiment_id <- 1  # Change this to 2 to switch to Experiment 2
+
+#########################################
+# --- Load data based on experiment --- #
+######################################### 
+
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+if (experiment_id == 1) {
+  fix <- read.delim("exp1_cleaned_fixrep_fromaudioonset.txt", header = TRUE, na.strings='.', stringsAsFactors = TRUE, encoding = "UTF-8")
+  boundaries <- read.delim("EXP1_piirid.txt", header = TRUE, encoding = "UTF-8", na.strings='.')
+} else {
+  fix <- read.delim("exp2_cleaned_fixrep_fromaudioonset.txt", header = TRUE, na.strings='.', stringsAsFactors = TRUE, encoding = "UTF-8")
+  boundaries <- read.delim("EXP2_piirid.txt", header = TRUE, encoding = "UTF-8", na.strings='.')
+}
+
+verbfreq <- read.delim("verblogfreq.txt", header = TRUE, encoding = "UTF-8", na.strings='.')
+
+###################################
+# --- Filter and prepare data --- #
+###################################
+
+fix_filtered <- fix %>% 
+  filter(speed %in% c("slow", "fast")) %>% 
+  select(RECORDING_SESSION_LABEL, TRIAL_INDEX, itemno, sentence, verb, sound, 
+         CURRENT_FIX_INTEREST_AREA_LABEL, speed, scene, 
+         CURRENT_FIX_RUN_SIZE, CURRENT_FIX_RUN_INDEX, 
+         CURRENT_FIX_START, CURRENT_FIX_END, CURRENT_FIX_DURATION, TRIAL_FIXATION_TOTAL, CURRENT_FIX_BLINK_AROUND, CURRENT_FIX_X, CURRENT_FIX_Y)
+
+# Add verb frequency and word boundary information
+fix_expanded <- fix_filtered %>% 
+  left_join(verbfreq, by = "verb") %>% 
+  left_join(boundaries, by = "sound") %>% 
+  rename(participant = RECORDING_SESSION_LABEL,
+         item = sentence,
+         verb_speed = speed,
+         verb_LogFreq = LogFreq) %>% 
+  mutate(verb_speed = factor(verb_speed, levels = c("fast", "slow"), labels = c("Fast", "Slow")),
+         scene = factor(scene, levels = c("S", "D"), labels = c("Single", "Double"))) %>% 
+  arrange(participant, TRIAL_INDEX, CURRENT_FIX_START)
+
+# Consolidate interest areas
+fix_consolidated <- fix_expanded %>% 
+  filter(CURRENT_FIX_INTEREST_AREA_LABEL %in% c("Subject", "Goal", "Path")) %>% 
+  rename(IA_LABEL = CURRENT_FIX_INTEREST_AREA_LABEL,
+         IA_DWELL_TIME = CURRENT_FIX_DURATION) %>% 
+  mutate(IA_LABEL = factor(IA_LABEL, levels = c("Subject", "Path", "Goal"), labels = c("Agent", "Path", "Goal")))
+
+# Compute total dwell time (wide, from audio onset)
+dwell_wide <- fix_consolidated %>%
+  group_by(participant, item, IA_LABEL, verb_speed, scene, verb_LogFreq, verb_duration) %>%
+  summarise(TOTAL_DWELL_TIME = sum(IA_DWELL_TIME, na.rm = TRUE), .groups = 'drop')
+
+# Compute total dwell time (narrow, from verb onset)
+dwell_narrow <- fix_consolidated %>% 
+  filter(CURRENT_FIX_START >= verbonset + 1000) %>% 
+  group_by(participant, item, IA_LABEL, verb_speed, scene, verb_LogFreq, verb_duration) %>%
+  summarise(TOTAL_DWELL_TIME = sum(IA_DWELL_TIME, na.rm = TRUE), .groups = 'drop')
+
+#write.csv(dwell_wide, file = "dwell_wide_EXP2.csv", row.names = FALSE)
+#write.csv(dwell_narrow, file = "dwell_narrow_EXP2.csv", row.names = FALSE)
+
+###################################################
+# --- Calculate missing data and IA coverage  --- #
+###################################################
+
+# Show total number of fixations
+nrow(fix_expanded)
+
+# Count fixations surrounded by blinks
+# .. per participant
+(blinks <- fix_expanded %>%
+    arrange(participant, TRIAL_INDEX, CURRENT_FIX_START) %>%  # ensure proper order
+    group_by(participant, TRIAL_INDEX) %>%
+    mutate(
+      next_value = lead(CURRENT_FIX_BLINK_AROUND),
+      cond_both = CURRENT_FIX_BLINK_AROUND == "BOTH",
+      cond_pair = CURRENT_FIX_BLINK_AROUND == "AFTER" & next_value == "BEFORE"
+    ) %>%
+    summarise(
+      n_instances = sum(cond_both | cond_pair, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    group_by(participant) %>%
+    summarise(
+      total_instances = sum(n_instances),
+      .groups = "drop"
+    ))
+# .. in total
+(total_sum <- blinks %>%
+    summarise(grand_total = sum(total_instances, na.rm = TRUE)))
+
+# Calculate IA coverage (fixation-based)
+(dist_total_prop <- fix_expanded %>%
+    count(CURRENT_FIX_INTEREST_AREA_LABEL, .drop = FALSE) %>%
+    mutate(prop = n / sum(n)))
+
+# Calculate IA coverage (trial-based)
+(dwell_total_prop <- dwell_wide %>%
+    count(IA_LABEL, .drop = FALSE) %>%
+    mutate(prop = n / sum(n))%>%
+    mutate(proptrial = n / 1280))
+
+# Calculate IA coverage (trial- and participant-based)
+(dwell_total_part <- dwell_wide %>%
+  group_by(participant, IA_LABEL) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  mutate(prop = n / 32) %>%   # proportion relative to max trials
+  group_by(IA_LABEL) %>%
+  summarise(
+    mean_n    = mean(n),
+    sd_n      = sd(n),
+    min_n     = min(n),
+    max_n     = max(n),
+    mean_prop = mean(prop),
+    .groups = "drop"
+  ))
+
+(dwell_total_condition_prop <- dwell_wide %>%
+  group_by(scene, verb_speed) %>%                  
+  count(IA_LABEL, .drop = FALSE) %>%          
+  mutate(
+    prop = n / sum(n),                        
+    proptrial = n / 320                      
+  ) %>%
+  ungroup())
+
+###############################################
+# --- Run models for wide analysis window --- #
+###############################################
+
+# Check skewness before and after log-transform for each IA
+for (ia in c("Agent", "Path", "Goal")) {
+  cat("\n---", ia, "---\n")
+  
+  x <- dwell_wide$TOTAL_DWELL_TIME[dwell_wide$IA_LABEL == ia]
+  
+  cat("Raw skewness: ", skewness(x), "\n")
+  cat("Log skewness: ", skewness(log(x)), "\n")
+}
+
+# Plot mean total dwell times
+ggplot(dwell_wide, aes(x = verb_speed, y = TOTAL_DWELL_TIME)) +
+  geom_violin(alpha = 0.4) +
+  facet_grid(scene ~ IA_LABEL) +
+  geom_boxplot(width=0.1) +
+  stat_summary(fun=mean, geom="point", size=2, color="red") +
+  labs(x="Verb Speed", y = "Total dwell time (ms)")
+
+# Run models
+agent_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_wide[dwell_wide$IA_LABEL =="Agent",], REML = F)
+agentLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_wide[dwell_wide$IA_LABEL =="Agent",], method="LRT", control = lmerControl(optCtrl = list(maxfun = 1e6)))
+
+path_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_wide[dwell_wide$IA_LABEL=="Path",], REML = F)
+pathLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_wide[dwell_wide$IA_LABEL =="Path",], method="LRT")
+
+goal_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_wide[dwell_wide$IA_LABEL=="Goal",], REML = F)
+goalLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_wide[dwell_wide$IA_LABEL =="Goal",], method="LRT")
+
+
+### Effect Plots
+plot(allEffects(agent_lmer))
+plot(allEffects(path_lmer))
+plot(allEffects(goal_lmer))
+
+# --- Report model parameters ---
+tab_model(agent_lmer, path_lmer, goal_lmer, show.se = TRUE, show.ci = FALSE, show.stat = TRUE, string.est = "Est.", 
+          string.se = "SE", string.stat = "t", minus.sign = "–", 
+          title = "Model output for the total dwell time in Experiment 1 (wide time window)", 
+          pred.labels = c("(Intercept)", "Verb Speed [Slow]", "Scene [Double]", "Verb Frequency", "Verb Duration", "Verb Speed [Slow] × Scene [Double]"), 
+          dv.labels = c("Agent", "Path", "Goal"))
+
+# --- Report significances of effects ---
+agentMixed_nice <- nice(agentLmer_mixed, 
+                        show_intercept = FALSE,  # Hide intercept
+                        es = "pes",  # Partial eta-squared as effect size
+                        correction = "none",  # No sphericity correction needed
+                        sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+pathMixed_nice <- nice(pathLmer_mixed, 
+                       show_intercept = FALSE,  # Hide intercept
+                       es = "pes",  # Partial eta-squared as effect size
+                       correction = "none",  # No sphericity correction needed
+                       sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+goalMixed_nice <- nice(goalLmer_mixed, 
+                       show_intercept = FALSE,  # Hide intercept
+                       es = "pes",  # Partial eta-squared as effect size
+                       correction = "none",  # No sphericity correction needed
+                       sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+# Rename columns to include DV names (Agent, Path, Goal)
+agentMixed_nice <- agentMixed_nice %>% rename_with(~paste0("Agent_", .x), -Effect)
+pathMixed_nice <- pathMixed_nice %>% rename_with(~paste0("Path_", .x), -Effect)
+goalMixed_nice <- goalMixed_nice %>% rename_with(~paste0("Goal_", .x), -Effect)
+
+# Merge all models side-by-side
+combined_table <- reduce(list(agentMixed_nice, pathMixed_nice, goalMixed_nice), full_join, by = "Effect")
+
+# Create an HTML table
+kable(combined_table, format = "html", caption = "Effect significances of the LMER model in Experiment 1 (wide time window)") %>%
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+
+#  Compute the fast vs. slow contrast and CIs
+emm_ag <- emmeans(agent_lmer, ~ verb_speed | scene)
+fast_slow_contrast_ag <- contrast(emm_ag, method = "pairwise", adjust = "none")
+confint(fast_slow_contrast_ag)
+emm_p <- emmeans(path_lmer, ~ verb_speed | scene)
+fast_slow_contrast_p <- contrast(emm_p, method = "pairwise", adjust = "none")
+confint(fast_slow_contrast_p)
+emm_go <- emmeans(goal_lmer, ~ verb_speed | scene)
+fast_slow_contrast_go <- contrast(emm_go, method = "pairwise", adjust = "none")
+confint(fast_slow_contrast_go)
+
+# Calculate follow-up comparisons for Exp. 2
+emmip(goal_lmer, verb_speed ~ scene)
+(mm_s.t <- emmeans(goal_lmer, pairwise ~ verb_speed | scene))
+
+# Get estimated marginal means with CIs and plot
+emm <- emmeans(goal_lmer, ~ verb_speed | scene)
+emm_df <- as.data.frame(emm)
+ggplot(emm_df, aes(x = scene, y = emmean, color = verb_speed, group = verb_speed)) +
+  geom_point(position = position_dodge(0.2), size = 3) +
+  geom_line(position = position_dodge(0.2)) +
+  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL),
+                width = 0.1, position = position_dodge(0.2)) +
+  labs(x = "Scene", y = "Predicted Looking Time", color = "Verb Speed") +
+  theme_minimal()
+
+### Check residuals
+# Residuals vs fitted
+plot(agent_lmer)
+plot(path_lmer)
+plot(goal_lmer)
+
+# Normal Q-Q plot
+qqnorm(resid(agent_lmer))
+qqline(resid(agent_lmer))
+qqnorm(resid(path_lmer))
+qqline(resid(path_lmer))
+qqnorm(resid(goal_lmer))
+qqline(resid(goal_lmer))
+
+# Histogram of residuals
+hist(resid(agent_lmer))
+hist(resid(path_lmer))
+hist(resid(goal_lmer))
+
+#################################################
+# --- Run Models for narrow analysis window --- #
+#################################################
+
+agent_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_narrow[dwell_narrow$IA_LABEL =="Agent",], REML = F)
+agentLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_narrow[dwell_narrow$IA_LABEL =="Agent",], method="LRT", control = lmerControl(optCtrl = list(maxfun = 1e6)))
+
+path_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_narrow[dwell_narrow$IA_LABEL=="Path",], REML = F)
+pathLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_narrow[dwell_narrow$IA_LABEL =="Path",], method="LRT")
+
+goal_lmer <- lmer(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), data = dwell_narrow[dwell_narrow$IA_LABEL=="Goal",], REML = F)
+goalLmer_mixed <- mixed(log(TOTAL_DWELL_TIME) ~ verb_speed * scene + verb_LogFreq + verb_duration + (1|participant) + (1|item), check_contrasts=F, data = dwell_narrow[dwell_narrow$IA_LABEL =="Goal",], method="LRT")
+
+
+### Effect Plots
+plot(allEffects(agent_lmer))
+plot(allEffects(path_lmer))
+plot(allEffects(goal_lmer))
+
+# --- Report model parameters ---
+tab_model(agent_lmer, path_lmer, goal_lmer, 
+          show.se = TRUE, show.ci = FALSE, show.stat = TRUE, string.est = "Est.", string.se = "SE", string.stat = "t", minus.sign = "–", 
+          title = "Model output for the total dwell time in Experiment 1 (narrow time window)", 
+          pred.labels = c("(Intercept)", "Verb Speed [Slow]", "Scene [Double]", "Verb Frequency", "Verb Duration", "Verb Speed [Slow] × Scene [Double]"),
+          dv.labels = c("Agent", "Path", "Goal"))
+
+# --- Report significances of effects ---
+agentMixed_nice <- nice(agentLmer_mixed, 
+                        show_intercept = FALSE,  # Hide intercept
+                        es = "pes",  # Partial eta-squared as effect size
+                        correction = "none",  # No sphericity correction needed
+                        sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+pathMixed_nice <- nice(pathLmer_mixed, 
+                       show_intercept = FALSE,  # Hide intercept
+                       es = "pes",  # Partial eta-squared as effect size
+                       correction = "none",  # No sphericity correction needed
+                       sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+goalMixed_nice <- nice(goalLmer_mixed, 
+                       show_intercept = FALSE,  # Hide intercept
+                       es = "pes",  # Partial eta-squared as effect size
+                       correction = "none",  # No sphericity correction needed
+                       sig_symbols = c(" ", "*", "**", "***"))  # Use common significance symbols
+
+# Rename columns to include DV names (Agent, Path, Goal)
+agentMixed_nice <- agentMixed_nice %>% rename_with(~paste0("Agent_", .x), -Effect)
+pathMixed_nice <- pathMixed_nice %>% rename_with(~paste0("Path_", .x), -Effect)
+goalMixed_nice <- goalMixed_nice %>% rename_with(~paste0("Goal_", .x), -Effect)
+
+# Merge all models side-by-side
+combined_table <- reduce(list(agentMixed_nice, pathMixed_nice, goalMixed_nice), full_join, by = "Effect")
+
+# Create an HTML table
+kable(combined_table, format = "html", caption = "Effect significances of the LMER model in Experiment 1 (narrow time window)") %>%
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+
+
+############################################################
+# --- Bayes Factors analysis: all IAs and time windows --- #
+############################################################
+
+# -------------------------------
+# 1. CSV files to load (create from the fixation reports)
+# -------------------------------
+csv_files <- list(
+  "dwell_wide_EXP1.csv",
+  "dwell_narrow_EXP1.csv",
+  "dwell_wide_EXP2.csv",
+  "dwell_narrow_EXP2.csv"
+)
+
+# -------------------------------
+# 2. Define prior scales for sensitivity check
+# -------------------------------
+prior_scales <- c(0.3, 0.4, 0.5)  # conservative to slightly wider
+set.seed(50)
+
+# -------------------------------
+# 3. Helper function to compute BFs for one dataset
+# -------------------------------
+compute_BFs_region <- function(df, region_label, rscaleFixed_val, rscaleCont_val) {
+  
+  d <- df %>% filter(IA_LABEL == region_label)
+  d$participant <- factor(d$participant)
+  d$item <- factor(d$item)
+  d$log_TDT <- log(d$TOTAL_DWELL_TIME)
+  
+  # Null model: no verb_speed, no interaction
+  null_BF <- lmBF(
+    log_TDT ~ scene + verb_LogFreq + verb_duration +
+      participant + item,
+    data = d,
+    whichRandom = c("participant", "item"),
+    rscaleFixed = rscaleFixed_val,
+    rscaleCont = rscaleCont_val,
+    rscaleRandom = "nuisance"
+  )
+  
+  # Main effect model: includes verb_speed
+  speed_BF <- lmBF(
+    log_TDT ~ verb_speed + scene + verb_LogFreq + verb_duration +
+      participant + item,
+    data = d,
+    whichRandom = c("participant", "item"),
+    rscaleFixed = rscaleFixed_val,
+    rscaleCont = rscaleCont_val,
+    rscaleRandom = "nuisance"
+  )
+  
+  # Full model: includes interaction
+  interaction_BF <- lmBF(
+    log_TDT ~ verb_speed * scene + verb_LogFreq + verb_duration +
+      participant + item,
+    data = d,
+    whichRandom = c("participant", "item"),
+    rscaleFixed = rscaleFixed_val,
+    rscaleCont = rscaleCont_val,
+    rscaleRandom = "nuisance"
+  )
+  
+  # Compute Bayes factors
+  BF_speed <- speed_BF / null_BF
+  BF_interaction <- interaction_BF / speed_BF
+  
+  # Extract numeric BFs
+  BF_speed_num <- extractBF(BF_speed)$bf
+  BF_interaction_num <- extractBF(BF_interaction)$bf
+  
+  # Interpretation
+  interpret <- function(bf) {
+    if(bf > 3) {
+      return("Moderate-to-strong evidence for effect")
+    } else if(bf < 1/3) {
+      return("Moderate-to-strong evidence against effect")
+    } else {
+      return("Inconclusive evidence")
+    }
+  }
+  
+  data.frame(
+    region = region_label,
+    rscaleFixed = rscaleFixed_val,
+    rscaleCont = rscaleCont_val,
+    BF_verb_speed = BF_speed_num,
+    interpretation_speed = interpret(BF_speed_num),
+    BF_interaction = BF_interaction_num,
+    interpretation_interaction = interpret(BF_interaction_num)
+  )
+}
+
+# -------------------------------
+# 4. Run for all datasets and all regions
+# -------------------------------
+regions <- c("Agent", "Path", "Goal")
+
+all_results <- lapply(csv_files, function(file) {
+  
+  df <- read.csv(file)
+  basename(file)
+  dataset_name <- gsub(".csv$", "", basename(file))
+  
+  res_list <- lapply(regions, function(region) {
+    do.call(rbind, lapply(prior_scales, function(p) compute_BFs_region(df, region, p, p)))
+  })
+  
+  df_results <- do.call(rbind, res_list)
+  df_results$dataset <- dataset_name
+  df_results
+})
+
+# -------------------------------
+# 5. Create a table
+# -------------------------------
+results_table <- do.call(rbind, all_results) %>%
+  mutate(
+    dataset = factor(dataset),
+    region = factor(region, levels = c("Agent", "Path", "Goal")),
+    BF_verb_speed = round(BF_verb_speed, 3),
+    BF_interaction = round(BF_interaction, 3)
+  ) %>%
+  select(
+    dataset,
+    region,
+    rscaleFixed,
+    rscaleCont,
+    BF_verb_speed,
+    interpretation_speed,
+    BF_interaction,
+    interpretation_interaction
+  )
+
+results_table %>%
+  kable(
+    caption = "Bayes Factors for verb speed and interaction across regions and datasets",
+    format = "html",
+    digits = 2,
+    col.names = c(
+      "Dataset", "Region", "Prior (Fixed)", "Prior (Continuous)",
+      "BF Verb Speed", "Interpretation Verb Speed (main effect)",
+      "BF Interaction", "Interpretation Interaction"
+    )
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = FALSE
+  )

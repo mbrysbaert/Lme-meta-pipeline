@@ -1,0 +1,43 @@
+==== raw text
+---
+output:
+  pdf_document: default
+  html_document: default
+---
+
+## Experiment 2 Variable Codes
+
+`participant` = unique participant identifier
+
+`procedure` = phase of the experiment
+              
+`block` = Lexical decision task block
+              
+`trial` = exical decision task trial
+              
+`trial_presentation` =  current trial presentation (*blocked*: consecutive trials 
+                        of the same type, *alternating*: alternate between control
+                        and experimental trials)
+                        
+`trial_type` =  current trial type (*control*: participants perform asterisk and 
+                short-term memory tasks together, *experimental*: participants 
+                perform asterisk and short-term memory and PM tasks together)
+                
+`word` = lexical decision task word
+
+`word_type`: lexical decision task word type (*w*: real word, *nw*: nonword)
+
+`role` = lexical decision task item tole (*w*: filler word, *nw*: filler nonword, 
+         *target*: PM target, *aftertar1*: first item after PM target, 
+         *aftertar2*: second item after PM target, *aftertar3*: first item after 
+         PM target)
+                        
+`target_trial` = whether the trial was PM target trial (i.e., fruit word)
+
+`response` = participant key press to the lexical decision task (*f*: word key,
+             *j*: nonword key)
+
+`response_time` = participant response latency to the lexical decision task, 
+                  in milliseconds
+  
+`correct` = whether the participant response was correct (1) or not (0)
