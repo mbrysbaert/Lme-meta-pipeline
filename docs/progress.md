@@ -1154,3 +1154,10 @@ minority of careless people in an easy task (joc.325 Exp 3: 22% below 70%, media
 Participants need chance + 40% of the distance to perfect; no RT analysis where the median participant is at or
 below the 50% point. Removed: joc271_rt, joc464_e1_rt (their accuracy analyses stay). Rerun: the 57 analyses that
 lose people (exclusions$acc_rule only forces the rerun); the others are unaffected.
+
+Reruns under the new accuracy limit (23 Dec): 56 of 57 checked (joc494_e1_rt still running: check it at the next check-in).
+Participants 5110 -> 4907; 104 focal effects, median |r| (C3) .046 -> .048 for RT, .048 -> .050 for -1000/RT.
+Crossing .05, RT: only joc.197 Exp 1 Overlap (.0504 -> 2e-7): one of 61 people was dropped; the raw RT model also lost its
+participant slopes (fallback step 5), but -1000/RT keeps them and gives 8e-7. -1000/RT: joc.153 Exp 1 three-way
+.046 -> .057; joc.197 Overlap x FeatureType .084 -> .022; joc.257 E3 lag Updating x Lag .098 -> .016.
+Registration draft: methods paragraph and decision log updated (rev 18). Word copy of the protocol sent again.
