@@ -1,9 +1,9 @@
 {
   "id": "joc197_e2_rt",
-  "cache_key": "4c92192b94a5eb2cd52c2358a1e4d0a21f83eee3d2750ab7d482bcf67d2ce6ae",
+  "cache_key": "e0dedea7b2d17f75661c0816a9688a698cada65471c8de74c33a3d17329321b0",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:07",
+  "date": "2026-12-23 08:15",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 20992,
     "participants_in": 82,
-    "accuracy_cutoff": 0.35,
-    "participants_low_accuracy": 1,
-    "accuracy_retained": 0.8645,
-    "error_trials": 2809,
-    "rt_median_correct": 644.1,
+    "accuracy_cutoff": 0.55,
+    "accuracy_median": 0.8867,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.8694,
+    "error_trials": 2674,
+    "rt_median_correct": 645,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 1,
     "rt_outside_range": 119,
-    "rows_out": 17808,
-    "participants_out": 81
+    "rows_out": 17687,
+    "participants_out": 80
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Overlap", "FeatureType"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
