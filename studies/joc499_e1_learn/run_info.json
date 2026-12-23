@@ -1,9 +1,9 @@
 {
   "id": "joc499_e1_learn",
-  "cache_key": "d4ff3ddc6bb171b1763580b72d175ee61084b2a53b7c72e4e724b704f82f94e4",
+  "cache_key": "5059a8bdd3fbe3b741f0c4f6abf9875ec4b8ce390773d1d36c5aa4f464c60e89",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-23 17:16",
+  "date": "2026-12-23 20:10",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "c2b89586e1d5d10a91f98e71c33d263a5c884a6458cea59c386315ebbd0672ed",
-  "status": "error",
-  "error": "optimizer nlminb failed to converge [stage: gaussian lme_eff_sizes; in: tryCatchList < tryCatchOne < value[[3L]] < ordinal::clmm < clmm.fit.env < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 5040,
-    "columns": ["", "X.x", "ID", "Task.Name", "List", "Type", "Pair", "Word", "Correct", "Confidence", "Tiredness", "Enjoyment", "X.y", "CorrectDay2", "ConfidenceDay2"],
-    "rows_after_filter": 5040,
-    "dv_values": ["5", "3", "6", "4", "2", "1"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 5040,
-    "slopes_unidentified": ""
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5040,
+    "participants_in": 126,
+    "rows_out": 5040,
+    "participants_out": 126
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Accuracy * Modality + (1 + re_Congruency_1 + re_Accuracy_1 + re_Congruency_x_Accuracy_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_ord ~ Congruency * Accuracy * Modality + (1 | participant) + (1 | item)",
+      "optimizer": "none converged (nlminb, ucminf, nlminb with rel.tol 1e-8)",
+      "converged": false,
+      "note": "clmm did not converge: Gaussian analysis only"
+    }
+  },
+  "within_participants": ["Congruency", "Accuracy"],
+  "within_items": ["Congruency", "Accuracy", "Modality"],
+  "slopes_unidentified": "",
+  "n_rows": 15
 }
