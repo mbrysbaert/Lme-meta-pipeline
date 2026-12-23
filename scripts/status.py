@@ -18,7 +18,8 @@ print("NOW", sh("date -u '+%Y-%m-%d %H:%M'"), "UTC | last check-in", s["last_che
 runs = sh("gh run list -R mbrysbaert/lme-meta-pipeline -L 12 --json workflowName,status,conclusion "
           "-q '.[]|[.workflowName,.status,.conclusion]|join(\" \")'").splitlines()
 bad = [r for r in runs if "completed" not in r or "failure" in r]
-print("FRESH CHATS:", s["fresh_chats"], "(handover.md, section 6a)")
+print("FRESH CHATS:", {True: "on", False: "off"}.get(s["fresh_chats"], s["fresh_chats"]),  # YAML reads a bare on/off as true/false
+      "(handover.md, section 6a)")
 print("GITHUB:", "; ".join(bad) if bad else "nothing running, no recent failure" if runs else "could not be asked (gh)")
 new, fail, none = collections.Counter(), [], []
 dirs = sorted(glob.glob("studies/*"))

@@ -1,7 +1,7 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
 last_checkin: "2026-12-23 11:35"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
 checkins_in_this_chat: 0              # new chat after 3-4 (then set to 0)
-fresh_chats: on                       # locked | on | off. "on" = every check-in is a new chat started by the repeating task
+fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: [477, 500, 503, 504, 507, 508, 509, 510, 511, 512]   # to be coded now; probes pushed 23 Dec. First check the results of 490, 495, 496, 499, 501
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
