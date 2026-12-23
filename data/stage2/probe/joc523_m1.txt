@@ -1,0 +1,35 @@
+==== raw text
+
+subdata = data;
+result1=[];result2=[];result3=[];result4=[];result5=[];result0=[];
+for i =1:size(subdata)
+    if subdata(i,2)==1 && subdata(i,1)==1 && subdata(i,4)==15 
+        result1=[result1,subdata(i,5)];result0=[result0,subdata(i,5)];
+    end
+    if subdata(i,2)==2 && subdata(i,1)==1 && subdata(i,4)==15 
+        result2=[result2,subdata(i,5)];result0=[result0,subdata(i,5)];
+    end
+    if subdata(i,2)==3 && subdata(i,1)==1 && subdata(i,4)==15 
+        result3=[result3,subdata(i,5)];result0=[result0,subdata(i,5)];
+    end
+    if subdata(i,2)==4 && subdata(i,1)==1 && subdata(i,4)==15 
+        result4=[result4,subdata(i,5)];result0=[result0,subdata(i,5)];
+    end
+    if subdata(i,2)==5 && subdata(i,1)==1 && subdata(i,4)==15
+        result5=[result5,subdata(i,5)];result0=[result0,subdata(i,5)];
+    end
+end
+
+resultmatrix=[];
+reslut01=removeoutlier(result1,2.5);resultmatrix(1)=mean(reslut01)*1000;count1= size(result1,2);
+reslut02=removeoutlier(result2,2.5);resultmatrix(2)=mean(reslut02)*1000;count2= size(result2,2);
+reslut03=removeoutlier(result3,2.5);resultmatrix(3)=mean(reslut03)*1000;count3= size(result3,2);
+reslut04=removeoutlier(result4,2.5);resultmatrix(4)=mean(reslut04)*1000;count4= size(result4,2);
+reslut05=removeoutlier(result5,2.5);resultmatrix(5)=mean(reslut05)*1000;count5= size(result5,2);
+RTresult=removeoutlier(result0,2.5);meanRT=mean(RTresult)*1000;
+
+accmatrix=[count1/40,count2/60,count3/40,count4/60,count5/40];
+totalacc= (count1+count2+count3+count4+count5)/240;
+
+rtplusacc=[resultmatrix,accmatrix,totalacc];
+

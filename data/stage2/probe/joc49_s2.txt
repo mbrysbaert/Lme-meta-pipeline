@@ -1,0 +1,267 @@
+==== raw text
+---
+title: "Incidental Counting"
+author: "Elena Sixtus"
+date: "2018"
+output: 
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+#Incidental Counting - Analyses
+
+##Libraries
+```{r libraries, message=FALSE, warning=FALSE}
+library(plyr)
+library(afex)
+library(lme4)
+library(ggplot2)
+library(exact2x2)
+```
+
+##Functions and shortcuts
+```{r functions etc}
+#error bar correction for plots
+adjust <- function(dataset, column="rt", subject_row_name="subject_id"){
+  grandmean <- mean(dataset[,column], na.rm=T)
+  dataset$value <- dataset[,column]
+  dataset2 <- ddply(dataset, subject_row_name, summarise, pMean = mean(value, na.rm=T))
+  dataset3 <- merge(x=dataset,y=dataset2,by=subject_row_name)
+  dataset3$adjusted <- dataset3[,column] + grandmean - dataset3$pMean
+  return(dataset3[,c(1:(length(dataset3)-3),length(dataset3))])
+}
+
+bars <- stat_summary(fun.y=mean, geom="bar")
+errorbars <- stat_summary(fun.data = mean_se, geom = "errorbar", position = position_dodge(width = 0.90), width = 0.2)
+layout1 <- theme_bw() + theme(axis.text = element_text(size = 22), 
+                              axis.title=element_text(size=22, face = "bold"),
+                              legend.background = element_blank(),
+                              legend.text = element_blank(),
+                              legend.position = "none",
+                              strip.text = element_text(size=18, face = "bold"), 
+                              strip.background = element_rect(fill="white"))
+```
+
+##Read data
+```{r read data}
+ic_data <- read.csv2("IncidentalCounting_raw_data.csv")
+additional_data <- read.csv2("IncidentalCounting_additional_data.csv")
+```
+
+##Preprocessing
+```{r preprocessing and descriptive statistics}
+#eliminate Training
+ic_data <- ic_data[ic_data$experiment == 1,]
+
+#participants counted differently
+ic_data <- ic_data[!ic_data$subject_id %in% c(12,15,24),]
+
+#trials with wrong or late (>1500ms) button presses were immediately repeated
+fingerError <- length(ic_data[ic_data$error == "wrong_finger",]$rt)
+fingerErrorPercent <- (fingerError / length(ic_data$rt))*100
+fingerErrorData <- ic_data[ic_data$error == "wrong_finger",]
+slowerror <- length(ic_data[ic_data$error == "too_slow",]$rt)
+slowerrorPercent <- (slowerror / length(ic_data$rt))*100
+ic_data <- ic_data[!ic_data$error %in% c("wrong_finger","too_slow"),]
+fingerErrorPercent
+slowerrorPercent
+
+micerror <- length(ic_data[ic_data$error == "mic_error",]$rt) / length(ic_data$rt)
+
+presserror <- length(ic_data[ic_data$error == "no_verbal_response",]$rt) / length(ic_data$rt)
+
+numbererror <- length(ic_data[ic_data$error == "wrong_number",]$rt) / length(ic_data$rt)
+languageerror <- length(ic_data[ic_data$error == "wrong_language",]$rt) / length(ic_data$rt)
+noerror <- length(ic_data[ic_data$error == "None",]$rt) / length(ic_data$rt)
+errors_percent <- data.frame(micFailure = round(micerror*100,digits=4), 
+                             buttonInsteadResponse = round(presserror*100,digits=4),
+                             wrongNumber = round(numbererror*100,digits=4),
+                             wrongLanguage = round(languageerror*100,digits=4),
+                             noError = round(noerror*100,digits=4))
+errors_percent
+
+#eliminate errors and training
+ic_data <- ic_data[ic_data$error == "None",]
+
+ic_data$hand <- factor(ic_data$hand, labels=c("Left Hand","Right Hand"))
+ic_data$pressed_button <- as.numeric(as.character(ic_data$pressed_button))
+
+
+#same buttons for the two hands mean different fingers
+#32: space, [102,103,104,106]: [f,g,h,j]
+ic_data$finger <-  factor(ifelse(test = ic_data$pressed_button == 32, 
+                                      yes = 1, 
+                                      no = ifelse(test = ic_data$hand == "Right Hand",
+                                             yes = ifelse(ic_data$pressed_button == 106, 
+                                             yes = 5,
+                                             no = (ic_data$pressed_button%%100)),
+                                                    no = ifelse(test = ic_data$pressed_button == 106, 
+                                                           yes = 2,
+                                                           no = ifelse(test = ic_data$pressed_button == 104, 
+                                                                  yes = 3,
+                                                                  no = ifelse(test = ic_data$pressed_button == 103, 
+                                                                         yes = 4, 
+                                                                         no = 5))))),
+                               labels=c("thumb","index","middle","ring","pinkie"))
+
+
+#outliers
+ggplot(ic_data, aes(rt)) + 
+  geom_histogram(binwidth=50) + 
+  geom_vline(xintercept = c(250, 1500))
+cutoffs_percent <- (length(ic_data[ic_data$rt < 250 | ic_data$rt > 1500,]$rt) / length(ic_data$rt))*100
+cutoffs_percent
+ic_data <- ic_data[ic_data$rt >= 250 & ic_data$rt <= 1500,]
+
+#adjust RTs for different voice onsets of the different number words
+baseline <- ddply(ic_data[,c("subject_id", "target_number", "rt")], .(subject_id, target_number), summarize, mRT = mean(rt))
+ddply(baseline, .(target_number), summarize, sdRT = round(sd(mRT)), mRT = round(mean(mRT)))
+baseline_allnumbers <- ddply(baseline, .(subject_id), summarize, mRT_allnumbers = mean(mRT))
+ic_data_adj <- merge(ic_data, baseline, by=c("subject_id", "target_number"))
+ic_data_adj <- merge(ic_data_adj, baseline_allnumbers, by="subject_id")
+ic_data_adj$rt_adj <- ic_data_adj$rt - ic_data_adj$mRT + ic_data_adj$mRT_allnumbers
+```
+
+##Finger counting questionnaires
+```{r}
+ddply(additional_data, .(starthand_numbers, starthand_syllables), summarize, n = length(subject_id))
+mcnemar.exact(x = additional_data$starthand_numbers, y = additional_data$starthand_syllables)
+```
+
+##ANOVAs: congruency effect
+```{r}
+#aggregate
+agg_dat <- aggregate(data=ic_data_adj, 
+                     rt_adj ~ subject_id +
+                       hand +
+                       finger +
+                       target_number,
+                     FUN=mean)
+#congruency
+agg_dat$congruency <- factor(ifelse(agg_dat$target_number == as.numeric(agg_dat$finger), 1, 2), labels=c("con","incon"))
+
+alldata <- merge(agg_dat, additional_data, by="subject_id") 
+
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata, 
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata, 
+       between =  "starthand_numbers",
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata, 
+       between =  "starthand_syllables",
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+
+ddply(alldata, .(congruency), summarize, mRT = round(mean(rt_adj)), sdRT = round(sd(rt_adj)))
+
+
+#Germans only (just for comparison)
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata[alldata$mothertongue=="german",], 
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata[alldata$mothertongue=="german",], 
+       between =  "starthand_numbers",
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+aov_ez(id = "subject_id", 
+       dv = "rt_adj", 
+       data=alldata[alldata$mothertongue=="german",], 
+       between =  "starthand_syllables",
+       within = c("hand", "congruency"), 
+       fun_aggregate = mean, 
+       anova_table = list(es="pes"))
+
+ggplot(adjust(aggregate(data=agg_dat, rt_adj~subject_id+hand+congruency,FUN=mean), column = "rt_adj"), aes(congruency, adjusted)) + stat_summary(fun.y=mean, geom="bar", size=1, colour= "gray30", fill="white") + errorbars + facet_wrap(~hand) + layout1 + labs(x="Congruency",y="RT in ms") + coord_cartesian(ylim=c(650,700))
+
+con_plot <- ggplot(adjust(aggregate(data=agg_dat, rt_adj~subject_id+congruency,FUN=mean), column = "rt_adj"), aes(congruency, adjusted)) + stat_summary(fun.y=mean, geom="bar", size=1, colour= "gray30", fill="white") + errorbars + layout1 + labs(x="Congruency",y="RT in ms") + coord_cartesian(ylim=c(650,700))
+con_plot
+
+# ggsave("congruency_effect.eps", width = 5.5, height = 5.5, units='in')
+# ggsave("congruency_effect.jpg", width = 5.5, height = 5.5, units='in')
+```
+
+##LMM: Distance Effect
+```{r}
+ic_data_adj$distance_abs <- abs(ic_data_adj$target_number - as.integer(ic_data_adj$finger))
+ic_data_adj$distance <- ic_data_adj$target_number - as.integer(ic_data_adj$finger)
+ic_data_adj$side <- factor(ifelse(ic_data_adj$distance <= 0, 1, 2), labels = c("left", "right"))
+contrasts(ic_data_adj$side) <- contr.sum(2)
+
+lm0 <- lmer(rt_adj ~ distance_abs * side + (1|subject_id), ic_data_adj, REML=F)
+lm1 <- lmer(rt_adj ~ distance_abs * side + (1+distance_abs|subject_id), ic_data_adj, REML=F)
+anova(lm0, lm1)
+lm2 <- lmer(rt_adj ~ distance_abs * side + (1+side|subject_id), ic_data_adj, REML=F)
+anova(lm0, lm2)
+
+lm.final <- lmer(rt_adj ~ distance_abs * side + (1|subject_id), data=ic_data_adj)
+summary(lm.final)
+
+
+lm0b <- lmer(rt_adj ~ distance_abs * side + (1|subject_id), ic_data_adj[ic_data_adj$finger != "pinkie",], REML=F)
+lm1b <- lmer(rt_adj ~ distance_abs * side + (1+distance_abs|subject_id), ic_data_adj[ic_data_adj$finger != "pinkie",], REML=F)
+anova(lm0b, lm1b)
+lm2b <- lmer(rt_adj ~ distance_abs * side + (1+side|subject_id), ic_data_adj[ic_data_adj$finger != "pinkie",], REML=F)
+anova(lm0b, lm2b)
+
+lm.finalb <- lmer(rt_adj ~ distance_abs * side + (1|subject_id), data=ic_data_adj[ic_data_adj$finger != "pinkie",])
+summary(lm.finalb)
+```
+
+```{r}
+agg_dat$distance <- agg_dat$target_number - as.integer(agg_dat$finger)
+agg_dat$side <- factor(ifelse(agg_dat$distance <= 0, 1, 2), labels = c("left", "right"))
+
+dist_plot <- ggplot(adjust(aggregate(data=agg_dat, rt_adj~subject_id+distance+side,FUN=mean), column = "rt_adj"), 
+       aes(distance, adjusted, colour=side)) + 
+  stat_summary(fun.y=mean, geom="point") + 
+  stat_summary(fun.y=mean, geom="line") + 
+  errorbars + 
+  geom_smooth(method = lm, se=F) + 
+  layout1 + 
+  labs(x="Distance",y="(Adjusted) RT in ms") + 
+  coord_cartesian(ylim=c(670,700)) + 
+  scale_x_continuous(breaks=c(-4:4))
+dist_plot
+# ggsave("distance_effect.eps", width = 4, height = 5.5, units='in')
+# ggsave("distance_effect.jpg", width = 4, height = 5.5, units='in')
+
+dist_plot_woPrime5 <- ggplot(adjust(aggregate(data=agg_dat[agg_dat$finger != "pinkie",], rt_adj~subject_id+distance+side,FUN=mean), column = "rt_adj"), 
+       aes(distance, adjusted, colour=side)) + 
+  stat_summary(fun.y=mean, geom="point") + 
+  stat_summary(fun.y=mean, geom="line") + 
+  errorbars + 
+  geom_smooth(method = lm, se=F) + 
+  layout1 + 
+  labs(x="Distance",y="(Adjusted) RT in ms") + 
+  coord_cartesian(ylim=c(670,700)) + 
+  scale_x_continuous(breaks=c(-4:4))
+dist_plot_woPrime5
+# ggsave("distance_effect_no5.eps", width = 4, height = 5.5, units='in')
+# ggsave("distance_effect_no5.jpg", width = 4, height = 5.5, units='in')
+```
+
+
+
+
+
+

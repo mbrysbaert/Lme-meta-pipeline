@@ -1,0 +1,14 @@
+==== raw text
+
+d=dir(['*.mat']);
+
+totalresultmatrix = zeros(size(d,1),5);
+for j=1:size(d,1)
+    
+    load(d(j).name);
+    mixturedataanalysisV1;
+    
+
+    totalresultmatrix(j,1:5)= resultmatrix;
+    
+end

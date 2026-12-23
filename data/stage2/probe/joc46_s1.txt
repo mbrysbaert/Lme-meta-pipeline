@@ -1,0 +1,180 @@
+==== raw text
+############################################################################
+## This script runs the exploratory AICc-based model selection analysis 
+## on the data from the Deceptive Cues dialogue experiment. 
+## The script assumes that the allcues_data.RDS data file is in your
+## current working directory.
+## The script runs the individual models for the effect of speech and gesture
+## variables on Speaker utterances and Guesser responses, calculates
+## a. AICc scores, b. delta AICcs, c. model weights, and d. evidence ratios
+## for each model, then tabulates results and sorts according to
+## ascending delta AICc.
+############################################################################
+
+# set working directory
+setwd('path/to/directory/')
+
+# read in data
+data.dial = readRDS(file='data_allcues.RDS')
+
+# load required packages
+library(lme4)
+
+# run function
+tab_results = function(model_list, model_names) {
+  # function to calculate AICc scores, delta AICcs, model weights and
+  # evidence ratios of each model in candidate set
+  # returns dataframe of results ordered by ascending AICc
+  # prints summary of best supported model in the candidate set to console
+  require(piecewiseSEM)
+  require(qpcR)
+  
+  results = sem.model.fits(model_list, aicc=TRUE)
+  results$AICc_weights = akaike.weights(results$AICc)$weights
+  weight_best = max(results$AICc_weights)
+  results$ER = weight_best / results$AICc_weights
+  results$name = model_names
+  results = results[order(results$dAICc),]
+  best_supported_model = results[1, 'name']
+  
+  print(summary(eval(parse(text=best_supported_model))))
+  return (results)
+}
+
+#####------------------------------------------------
+##### speech variable analysis ######################
+#####--------------------------------------------####
+
+# build individual speaker speech cue models
+null.s = with(data.dial, glmer(utterance~1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.mdl.s = with(data.dial, glmer(utterance~pause.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.mdl.s = with(data.dial, glmer(utterance~repe.cod+(1|subject_nr)+(1|targ), family='binomial'))
+prog.mdl.s = with(data.dial, glmer(utterance~prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+rep.mdl.s = with(data.dial, glmer(utterance~rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+csr.mdl.s = with(data.dial, glmer(utterance~pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.mdl.s = with(data.dial, glmer(utterance~pause.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.rep.mdl.s = with(data.dial, glmer(utterance~pause.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.mdl.s = with(data.dial, glmer(utterance~repe.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.rep.mdl.s = with(data.dial, glmer(utterance~repe.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.csr.mdl.s = with(data.dial, glmer(utterance~repe.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+prog.rep.mdl.s = with(data.dial, glmer(utterance~prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+prog.csr.mdl.s = with(data.dial, glmer(utterance~prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+rep.csr.mdl.s = with(data.dial, glmer(utterance~rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.rep.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.rep.mdl.s = with(data.dial, glmer(utterance~pause.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.rep.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.rep.mdl.s = with(data.dial, glmer(utterance~repe.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.csr.mdl.s = with(data.dial, glmer(utterance~repe.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.rep.csr.mdl.s = with(data.dial, glmer(utterance~repe.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+prog.rep.csr.mdl.s = with(data.dial, glmer(utterance~prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.rep.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.rep.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.rep.csr.mdl.s = with(data.dial, glmer(utterance~pause.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.rep.csr.mdl.s = with(data.dial, glmer(utterance~repe.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+allcues.mdl.s = with(data.dial, glmer(utterance~pause.cod+repe.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+
+speaker_speech_list = list(null.s, pause.mdl.s, repe.mdl.s, prog.mdl.s, rep.mdl.s, csr.mdl.s, pause.repe.mdl.s, pause.prog.mdl.s, pause.rep.mdl.s, pause.csr.mdl.s, repe.prog.mdl.s, repe.rep.mdl.s, repe.csr.mdl.s, prog.rep.mdl.s, prog.csr.mdl.s, rep.csr.mdl.s, pause.repe.prog.mdl.s, pause.repe.rep.mdl.s, pause.repe.csr.mdl.s, pause.prog.rep.mdl.s, pause.prog.csr.mdl.s, pause.rep.csr.mdl.s, repe.prog.rep.mdl.s, repe.prog.csr.mdl.s, repe.rep.csr.mdl.s, prog.rep.csr.mdl.s, pause.repe.prog.rep.mdl.s, pause.repe.prog.csr.mdl.s, pause.repe.rep.csr.mdl.s, pause.prog.rep.csr.mdl.s, repe.prog.rep.csr.mdl.s, allcues.mdl.s)
+speaker_speech_names = c('null.s', 'pause.mdl.s', 'repe.mdl.s', 'prog.mdl.s', 'rep.mdl.s', 'csr.mdl.s', 'pause.repe.mdl.s', 'pause.prog.mdl.s', 'pause.rep.mdl.s', 'pause.csr.mdl.s', 'repe.prog.mdl.s', 'repe.rep.mdl.s', 'repe.csr.mdl.s', 'prog.rep.mdl.s', 'prog.csr.mdl.s', ' rep.csr.mdl.s', 'pause.repe.prog.mdl.s', 'pause.repe.rep.mdl.s', 'pause.repe.csr.mdl.s', 'pause.prog.rep.mdl.s', 'pause.prog.csr.mdl.s', 'pause.rep.csr.mdl.s', 'repe.prog.rep.mdl.s', 'repe.prog.csr.mdl.s', 'repe.rep.csr.mdl.s', 'prog.rep.csr.mdl.s', 'pause.repe.prog.rep.mdl.s', 'pause.repe.prog.csr.mdl.s', 'pause.repe.rep.csr.mdl.s', 'pause.prog.rep.csr.mdl.s', 'repe.prog.rep.csr.mdl.s', 'allcues.mdl.s')
+
+speaker_speech_mdls = tab_results(speaker_speech_list, speaker_speech_names)
+
+
+# build individual guesser speech cue models
+null.g = with(data.dial, glmer(response~1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.mdl.g = with(data.dial, glmer(response~pause.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.mdl.g = with(data.dial, glmer(response~repe.cod+(1|subject_nr)+(1|targ), family='binomial'))
+prog.mdl.g = with(data.dial, glmer(response~prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+rep.mdl.g = with(data.dial, glmer(response~rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+csr.mdl.g = with(data.dial, glmer(response~pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.mdl.g = with(data.dial, glmer(response~pause.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.rep.mdl.g = with(data.dial, glmer(response~pause.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.csr.mdl.g = with(data.dial, glmer(response~pause.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.mdl.g = with(data.dial, glmer(response~repe.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.rep.mdl.g = with(data.dial, glmer(response~repe.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.csr.mdl.g = with(data.dial, glmer(response~repe.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+prog.rep.mdl.g = with(data.dial, glmer(response~prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+prog.csr.mdl.g = with(data.dial, glmer(response~prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+rep.csr.mdl.g = with(data.dial, glmer(response~rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+prog.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.rep.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.csr.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.rep.mdl.g = with(data.dial, glmer(response~pause.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.csr.mdl.g = with(data.dial, glmer(response~pause.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.rep.csr.mdl.g = with(data.dial, glmer(response~pause.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.rep.mdl.g = with(data.dial, glmer(response~repe.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.csr.mdl.g = with(data.dial, glmer(response~repe.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.rep.csr.mdl.g = with(data.dial, glmer(response~repe.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+prog.rep.csr.mdl.g = with(data.dial, glmer(response~prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.rep.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+prog.cod+rep.cod+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.prog.csr.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+prog.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.repe.rep.csr.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+pause.prog.rep.csr.mdl.g = with(data.dial, glmer(response~pause.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+repe.prog.rep.csr.mdl.g = with(data.dial, glmer(response~repe.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+allcues.mdl.g = with(data.dial, glmer(response~pause.cod+repe.cod+prog.cod+rep.cod+pca_speech_dim1+(1|subject_nr)+(1|targ), family='binomial'))
+
+guesser_speech_list = list(null.g, pause.mdl.g, repe.mdl.g, prog.mdl.g, rep.mdl.g, csr.mdl.g, pause.repe.mdl.g, pause.prog.mdl.g, pause.rep.mdl.g, pause.csr.mdl.g, repe.prog.mdl.g, repe.rep.mdl.g, repe.csr.mdl.g, prog.rep.mdl.g, prog.csr.mdl.g, rep.csr.mdl.g, pause.repe.prog.mdl.g, pause.repe.rep.mdl.g, pause.repe.csr.mdl.g, pause.prog.rep.mdl.g, pause.prog.csr.mdl.g, pause.rep.csr.mdl.g, repe.prog.rep.mdl.g, repe.prog.csr.mdl.g, repe.rep.csr.mdl.g, prog.rep.csr.mdl.g, pause.repe.prog.rep.mdl.g, pause.repe.prog.csr.mdl.g, pause.repe.rep.csr.mdl.g, pause.prog.rep.csr.mdl.g, repe.prog.rep.csr.mdl.g, allcues.mdl.g)
+guesser_speech_names = c('null.g', 'pause.mdl.g', 'repe.mdl.g', 'prog.mdl.g', 'rep.mdl.g', 'csr.mdl.g', 'pause.repe.mdl.g', 'pause.prog.mdl.g', 'pause.rep.mdl.g', 'pause.csr.mdl.g', 'repe.prog.mdl.g', 'repe.rep.mdl.g', 'repe.csr.mdl.g', 'prog.rep.mdl.g', 'prog.csr.mdl.g', ' rep.csr.mdl.g', 'pause.repe.prog.mdl.g', 'pause.repe.rep.mdl.g', 'pause.repe.csr.mdl.g', 'pause.prog.rep.mdl.g', 'pause.prog.csr.mdl.g', 'repe.prog.rep.mdl.g', 'repe.prog.csr.mdl.g', 'repe.rep.csr.mdl.g', 'prog.rep.csr.mdl.g', 'pause.repe.prog.rep.mdl.g', 'pause.repe.prog.csr.mdl.g', 'pause.repe.rep.csr.mdl.g', 'pause.prog.rep.csr.mdl.g', 'pause.rep.csr.mdl.g', 'repe.prog.rep.csr.mdl.g', 'allcues.mdl.g')
+
+guesser_speech_mdls = tab_results(guesser_speech_list, guesser_speech_names)
+
+
+#####------------------------------------------------
+##### gesture variable analysis #####################
+#####--------------------------------------------####
+
+# build individual speaker gesture cue models
+null.mdl.s = with(data.dial[!data.dial$subject_nr==18,], glmer(utterance~1+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.mdl.s = with(data.dial, glmer(utterance~adapt.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.mdl.s = with(data.dial, glmer(utterance~affect.cod+(1|subject_nr)+(1|targ), family='binomial'))
+gaze.mdl.s = with(data.dial, glmer(utterance~gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+illus.mdl.s = with(data.dial, glmer(utterance~illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.mdl.s = with(data.dial, glmer(utterance~adapt.cod+affect.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.gaze.mdl.s = with(data.dial, glmer(utterance~adapt.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))                                 
+adapt.illus.mdl.s = with(data.dial, glmer(utterance~adapt.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))                                 
+affect.gaze.mdl.s = with(data.dial, glmer(utterance~affect.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.illus.mdl.s = with(data.dial, glmer(utterance~affect.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+gaze.illus.mdl.s = with(data.dial, glmer(utterance~gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.gaze.mdl.s = with(data.dial, glmer(utterance~adapt.cod+affect.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.illus.mdl.s = with(data.dial, glmer(utterance~adapt.cod+affect.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.gaze.illus.mdl.s = with(data.dial, glmer(utterance~adapt.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.gaze.illus.mdl.s = with(data.dial, glmer(utterance~affect.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+allcues.mdl.s = with(data.dial, glmer(utterance~adapt.cod+affect.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+
+speaker_gest_list = list(null.mdl.s, adapt.mdl.s, affect.mdl.s, gaze.mdl.s, illus.mdl.s, adapt.affect.mdl.s, adapt.gaze.mdl.s, adapt.illus.mdl.s, affect.gaze.mdl.s, affect.illus.mdl.s, gaze.illus.mdl.s, adapt.affect.gaze.mdl.s, adapt.affect.illus.mdl.s, adapt.gaze.illus.mdl.s, affect.gaze.illus.mdl.s, allcues.mdl.s)
+speaker_gest_names = c('null.mdl.s', 'adapt.mdl.s', 'affect.mdl.s', 'gaze.mdl.s', 'illus.mdl.s', 'adapt.affect.mdl.s', 'adapt.gaze.mdl.s', 'adapt.illus.mdl.s', 'affect.gaze.mdl.s', 'affect.illus.mdl.s', 'gaze.illus.mdl.s', 'adapt.affect.gaze.mdl.s', 'adapt.affect.illus.mdl.s', 'adapt.gaze.illus.mdl.s', 'affect.gaze.illus.mdl.s', 'allcues.mdl.s')
+
+speaker_gest_mdls = tab_results(speaker_gest_list, speaker_gest_names)
+
+
+# build individual guesser gesture cue models
+null.mdl.g = with(data.dial[!(data.dial$subject_nr==18),], glmer(response~1+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.mdl.g = with(data.dial, glmer(response~adapt.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.mdl.g = with(data.dial, glmer(response~affect.cod+(1|subject_nr)+(1|targ), family='binomial'))
+gaze.mdl.g = with(data.dial, glmer(response~gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+illus.mdl.g = with(data.dial, glmer(response~illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.mdl.g = with(data.dial, glmer(response~adapt.cod+affect.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.gaze.mdl.g = with(data.dial, glmer(response~adapt.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))                                 
+adapt.illus.mdl.g = with(data.dial, glmer(response~adapt.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))                                 
+affect.gaze.mdl.g = with(data.dial, glmer(response~affect.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.illus.mdl.g = with(data.dial, glmer(response~affect.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+gaze.illus.mdl.g = with(data.dial, glmer(response~gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.gaze.mdl.g = with(data.dial, glmer(response~adapt.cod+affect.cod+gaze.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.affect.illus.mdl.g = with(data.dial, glmer(response~adapt.cod+affect.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+adapt.gaze.illus.mdl.g = with(data.dial, glmer(response~adapt.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+affect.gaze.illus.mdl.g = with(data.dial, glmer(response~affect.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+allcues.mdl.g = with(data.dial, glmer(response~adapt.cod+affect.cod+gaze.cod+illus.cod+(1|subject_nr)+(1|targ), family='binomial'))
+
+# tabulate results
+guesser_gest_list = list(null.mdl.g, adapt.mdl.g, affect.mdl.g, gaze.mdl.g, illus.mdl.g, adapt.affect.mdl.g, adapt.gaze.mdl.g, adapt.illus.mdl.g, affect.gaze.mdl.g, affect.illus.mdl.g, gaze.illus.mdl.g, adapt.affect.gaze.mdl.g, adapt.affect.illus.mdl.g, adapt.gaze.illus.mdl.g, affect.gaze.illus.mdl.g, allcues.mdl.g)
+guesser_gest_names = c('null.mdl.g', 'adapt.mdl.g', 'affect.mdl.g', 'gaze.mdl.g', 'illus.mdl.g', 'adapt.affect.mdl.g', 'adapt.gaze.mdl.g', 'adapt.illus.mdl.g', 'affect.gaze.mdl.g', 'affect.illus.mdl.g', 'gaze.illus.mdl.g', 'adapt.affect.gaze.mdl.g', 'adapt.affect.illus.mdl.g', 'adapt.gaze.illus.mdl.g', 'affect.gaze.illus.mdl.g', 'allcues.mdl.g')
+
+guesser_gest_mdls = tab_results(guesser_gest_list, guesser_gest_names)
+
+

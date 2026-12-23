@@ -1,0 +1,339 @@
+==== raw text
+############################################################################
+## This script runs the mousetracking analysis on the mouse movement data
+## from the Deceptive Cues dialogue experiment. 
+## The script assumes that the mousetracking_data.RDS data file is in your
+## current working directory.
+## Script contains functions to plot (buildPlotMT) and model (buildModelMT)
+## the data.
+############################################################################
+
+
+### run the functions that we will use
+
+calculateProbs = function(data, x1, x2, Y, obj, x3=NULL) {
+  # calculates fixation/mouse movement toward object probabilities
+  # called in ET and MT plotting functions
+  x1 = eval(substitute(x1), data, parent.frame())
+  x2 = eval(substitute(x2), data, parent.frame())
+  Y = eval(substitute(Y), data, parent.frame())
+  
+  if (!(missing(x3))) {
+    x3 = eval(substitute(x3), data, parent.frame())
+    aggdf = with(data, aggregate(Y~x1*x2*x3, FUN = function(x) mean(x), na.action = 'na.pass'))
+    aggdf$SE = with(data, aggregate(Y~x1*x2*x3, FUN = function(x) sqrt(var(x, na.rm=TRUE)/length(na.omit(x)))))[,4]
+  } else {
+    aggdf = with(data, aggregate(Y~x1*x2, FUN = function(x) mean(x), na.action = 'na.pass'))
+    aggdf$SE = with(data, aggregate(Y~x1*x2, FUN = function(x) sqrt(var(x, na.rm=TRUE)/length(na.omit(x)))))[,3]
+  }
+  
+  names(aggdf)[which(names(aggdf) == 'Y')] = 'prob'
+  aggdf$object = factor(rep(obj, nrow(aggdf)))
+  
+  return(aggdf)
+  
+}
+
+buildPlotMT = function(data, x1, x2, x3=NULL) {
+  # plots mousetracking data
+  # data = dataframe
+  # x1 = time (x axis; use time_pod for dialogue data, time.n for others)
+  # x2 = variable1 (this should normally be manner of delivery)
+  # x3 (optional) = variable2 (plot facets by this variable if present)
+  datastr = as.character(substitute(data))
+  if (!(grepl('dial', datastr))) {
+    data = data[data$trial_type=='exp',]
+  }
+  x1str = as.character(substitute(x1))
+  x2str = as.character(substitute(x2))
+  x1 = eval(substitute(x1), data, parent.frame())
+  x2 = eval(substitute(x2), data, parent.frame())
+  if (!(missing(x3))) {
+    x3str = as.character(substitute(x3))
+    x3 = eval(substitute(x3), data, parent.frame())
+    if (grepl('scl', datastr)) {
+      pRef.agg = calculateProbs(data, x1, x2, ptr, '3/4/5 eaten', x3)
+      pDist.agg = calculateProbs(data, x1, x2, ptd, 'competitor', x3)
+    } else {
+      pRef.agg = calculateProbs(data, x1, x2, ptr, 'referent', x3)
+      pDist.agg = calculateProbs(data, x1, x2, ptd, 'distractor', x3)
+    }
+  } else {
+    if (grepl('scl', datastr)) {
+      pRef.agg = calculateProbs(data, x1, x2, ptr, '3/4/5 eaten')
+      pDist.agg = calculateProbs(data, x1, x2, ptd, 'competitor')
+    } else {
+      pRef.agg = calculateProbs(data, x1, x2, ptr, 'referent')
+      pDist.agg = calculateProbs(data, x1, x2, ptd, 'distractor')
+    }
+  }
+  
+  if (grepl('ver', datastr)) {
+    rt = 1824
+    offset = 532
+    xlabel = "Time from noun onset (ms)"
+    objects = c("referent", "distractor")
+    xlim = 2000
+  } else if (grepl('acc', datastr)) {
+    rt = 1950
+    offset = 590
+    xlabel = "Time from noun onset (ms)"
+    objects = c("referent", "distractor")
+    xlim = 2000
+  } else if (grepl('scl', datastr)) {
+    rt = 1917
+    offset = 1071
+    some_offset = 315
+    xlabel = "Time from 'some' onset (ms)"
+    objects = c("3/4/5 eaten", "competitor")
+    xlim = 2000
+  } else if (grepl('base', datastr)) {
+    if (grepl('1', datastr)) {
+      rt = 1500
+    } else if (grepl('2', datastr)) {
+      rt = 1433
+    }
+    offset = 560
+    xlabel = "Time from noun onset (ms)"
+    objects = c("referent", "distractor")
+    xlim = 2000
+  } else if (grepl('dial', datastr)) {
+    rt = 3967
+    offset = 867
+    xlabel = "Time from point of disambiguation (ms)"
+    objects = c("referent", "distractor")
+    xlim = 4000
+  } else {
+    rt = 3000
+    offset = -1
+    xlabel = "Time"
+    objects = c("referent", "distractor")
+    xlim = 2000
+  }
+  data.prob = rbind(pRef.agg, pDist.agg)
+  print(str(data.prob))
+  
+  require(ggplot2)
+  require(grid)
+  
+  if (x2str == 'condition' | x2str == 'manner') {
+    col1 = 'limegreen'
+    col2 = 'dodgerblue1'
+    col1Key = 'fluent'
+    col2Key = 'disfluent'
+  } else if (x2str == 'pause' | x2str == 'affect') {
+    col1 = 'gray10'
+    col2 = 'gray70'
+    col1Key = 'absent'
+    col2Key = 'present'
+  } else if (grepl('disf', x2str)) {
+    col1 = 'gray10'
+    col2 = 'gray70'
+    col1Key = 'disfluency absent'
+    col2Key = 'disfluency present'
+  } else if (x2str == 'adapt') {
+    col1 = 'gray10'
+    col2 = 'gray70'
+    col1Key = '0'
+    col2Key = '1'
+  } else if (x2str == 'accent') {
+    col1 = 'brown3'
+    col2 = 'gray30'
+    col1Key = 'FA'
+    col2Key = 'NA'
+  } else if (x2str == 'speaker_veracity') {
+    col1 = 'brown3'
+    col2 = 'gray30'
+    col1Key = 'dishonest'
+    col2Key = 'truthful'
+  } else if (x2str == 'display') {
+    col1 = 'brown3'
+    col2 = 'gray30'
+    col1Key = 'control'
+    col2Key = 'ambiguous'
+  }
+  ylabel = "Proportion of mouse movements toward object"
+  
+  thePlot = ggplot(data.prob, aes(x1, prob, colour = x2, linetype = object)) +
+    scale_colour_manual(name = x2str, values = c(col1, col2), breaks = c(col2Key, col1Key)) +
+    scale_linetype_manual(name = 'object', values = c('solid', 'dashed'), breaks = objects) +
+    geom_line(size = 1.05) + xlim(0, xlim) + xlab(xlabel) + ylab(ylabel) +
+    theme_bw() + theme(axis.title = element_text(size=rel(1.15))) + theme(axis.text=element_text(size=rel(0.75))) +
+    theme(legend.text=element_text(size = rel(0.75))) + theme(legend.title=element_text(size = rel(0.85))) +
+    geom_ribbon(data = data.prob[data.prob$x2 == col1Key & data.prob$object == objects[1],],
+                aes(ymin = prob - SE, ymax = prob + SE), linetype = 'blank', fill = 'gray50', alpha = 0.15) +
+    geom_ribbon(data = data.prob[data.prob$x2 == col1Key & data.prob$object == objects[2],],
+                aes(ymin = prob - SE, ymax = prob + SE), linetype = 'blank', fill = 'gray50', alpha = 0.15) +
+    geom_ribbon(data = data.prob[data.prob$x2 == col2Key & data.prob$object == objects[1],],
+                aes(ymin = prob - SE, ymax = prob + SE), linetype = 'blank', fill = 'gray50', alpha = 0.15) +
+    geom_ribbon(data = data.prob[data.prob$x2 == col2Key & data.prob$object == objects[2],],
+                aes(ymin = prob - SE, ymax = prob + SE), linetype = 'blank', fill = 'gray50', alpha = 0.15) +
+    geom_vline(xintercept = rt, alpha = .5, linetype = 'longdash') +
+    annotate('text', colour = 'gray50', x = rt-10, y = .98, label = sprintf('mean response time (%d ms)', rt), 
+             size = 4.5, hjust = 1, vjust = 0, angle = 90) +
+    geom_vline(xintercept = offset, alpha = .7, linetype='longdash') +
+    annotate('text', colour = 'gray50', x = offset-10, y = .95, label = sprintf('mean utterance offset (%d ms)', offset), 
+             size = 4.5, hjust = 1, vjust = 0, angle = 90) +
+    theme(legend.key.size = unit(0.95, "cm"), legend.text=element_text(size=13)) +
+    theme(legend.box.just = "left") +
+    theme(axis.title=element_text(size=14), axis.text=element_text(size=13)) +
+    guides(color=guide_legend(override.aes=list(fill=NA)))
+  
+  if (grepl('scl', datastr)) {
+    thePlot = thePlot + geom_vline(xintercept = some_offset, alpha = .7, linetype = 'longdash') +
+      annotate('text', colour = 'gray50', x = some_offset-10, y = .98, label = sprintf('mean "some" offset (%d ms)', some_offset), size = 4.5, hjust = 1, vjust = 0, angle = 90)
+  }
+  
+  if (!(missing(x3))){
+    thePlot = thePlot + facet_wrap(~x3, ncol=1) + theme(strip.text.x=element_text(size=13))
+    colnames(data.prob)[which(names(data.prob)=='x3')] = x3str
+  }
+  colnames(data.prob)[which(names(data.prob) %in% c('x1', 'x2'))] = c(x1str, x2str)
+  return(thePlot)
+}
+
+
+buildModelMT = function(data, timestart, timeend, x1, x2, sub, ref, x3=NULL) {
+  # subsets data by time window specified with timestart and timeend,
+  # aggregates data (across both subjects and items), calculates elogits, builds model
+  # DV is difference between elog of mouse movements to ref and dist
+  # data = dataframe 
+  # x1 = pred1 (time)
+  # x2 = pred2 (sum coded)
+  # x3 (optional) = pred3 (sum coded)
+  # sub = subject var (RE)
+  # ref = item var (RE)
+  ## function returns aggregated data in a dataframe
+  ## and prints model to console window
+  datastr = as.character(substitute(data))
+  if (grepl('dial', datastr)) {
+    data = data[data$time_pod >= timestart & data$time_pod <= timeend,]
+  } else if (grepl('gcd', datastr)) {
+    data = data[data$trial_type=='c' & data$time.n2 >= timestart & data$time.n2 <= timeend,]
+  } else {
+    data = data[data$trial_type=='exp' & data$time.n >= timestart & data$time.n <= timeend,]
+  }
+  x1str = as.character(substitute(x1))
+  x2str = as.character(substitute(x2))
+  bystr = as.character(substitute(by))
+  x1 = eval(substitute(x1), data, parent.frame())
+  x2 = eval(substitute(x2), data, parent.frame())
+  by = eval(substitute(by), data, parent.frame())
+  sub = eval(substitute(sub), data, parent.frame())
+  ref = eval(substitute(ref), data, parent.frame())
+  if (!(missing(x3))) {
+    x3str = as.character(substitute(x3))
+    x3 = eval(substitute(x3), data, parent.frame())
+    aggdat = with(data, aggregate(dtr~x1*x2*x3*sub*ref, FUN = sum, na.rm = T))
+    aggdat$dtd = with(data, aggregate(dtd~x1*x2*x3*sub*ref, FUN=sum, na.rm=T))[,6]
+    aggdat$N = with(data, aggregate(total_d~x1*x2*x3*sub*ref, FUN=sum, na.rm=T, na.action='na.pass'))[,6]
+  } else {
+    aggdat = with(data, aggregate(dtr~x1*x2*sub*ref, FUN=sum, na.rm=T))
+    aggdat$dtd = with(data, aggregate(dtd~x1*x2*sub*ref, FUN=sum, na.rm=T))[,5]
+    aggdat$N = with(data, aggregate(total_d~x1*x2*sub*ref, FUN=sum, na.rm=T, na.action='na.pass'))[,5]
+  }
+  # centre time and convert to seconds
+  aggdat$x1 = (aggdat$x1 - (timeend+timestart)/2 ) / 1000
+  aggdat$elogRef = log((aggdat$dtr + 0.5) / (aggdat$N - aggdat$dtr + 0.5))
+  aggdat$elogDist = log((aggdat$dtd + 0.5) / (aggdat$N - aggdat$dtd + 0.5))
+  aggdat$elogDiff = aggdat$elogRef - aggdat$elogDist
+  
+  require(lme4)
+  if (!(missing(x3))) {
+    tryCatch( {model = with(aggdat, lmer(elogDiff~x1*x2*x3+(1+x1+x2+x3|sub)+(1+x1+x2+x3|ref)))
+    print(summary(model))},
+    warning = function(war) {
+      require(lme4)
+      model = with(aggdat, lmer(elogDiff~x1*x2*x3+(1+x1+x2+x3||sub)+(1+x1+x2+x3|ref)))
+      print(summary(model))
+      return(model)}
+    )
+  } else {
+    model = with(aggdat, lmer(elogDiff~x1*x2+(1+x1+x2||sub)+(1+x1+x2||ref)))
+    print(summary(model))
+  }
+  print(sprintf('x1: %s', x1str))
+  print(sprintf('x2: %s', x2str))
+  if (!(missing(x3))) print(sprintf('x3: %s', x3str))
+  return(aggdat)
+}
+
+
+
+## run the analysis
+
+# set working directory
+setwd('path/to/directory/')
+
+# read in data
+# change plotting function accordingly if data is renamed when reading in
+data.mt.dial = readRDS(file='mousetracking_data.RDS')
+
+# plot data
+buildPlotMT(data.mt.dial, time_pod, pause)
+buildPlotMT(data.mt.dial, time_pod, affect)
+
+# model data
+aggdat.mt.pause = buildModelMT(data.mt.dial, 0, 800, time_pod, pause.cod, subject, ref)
+aggdat.mt.affect = buildModelMT(data.mt.dial, 0, 800, time_pod, affect.cod, subject, ref)
+
+
+# analysis based on subset of data where cues began prior to onset of POD
+
+subs = unique(data.mt.dial$subject)
+
+# subset dataframes to remove trials on which cues begain post-POD
+pause_trials_to_exclude = list(c(7, 14, 31, 47), 
+                               c(4, 11, 46), c(),
+                               c(36), c(),
+                               c(21), c(),
+                               c(3, 20, 26), c(),
+                               c(15, 18, 44), c(), c(), c(),
+                               c(8, 10, 30, 35, 43), c(), c(), c(),
+                               c(8, 35, 46),
+                               c(38), c(),
+                               c(16), c(),
+                               c(35, 44),
+                               c(13)) 
+
+affect_trials_to_exclude = list(c(), c(8, 23, 28, 45, 46),
+                                c(12),
+                                c(43), c(), c(), c(),
+                                c(5, 15, 26, 27, 28, 44, 47), c(),
+                                c(15, 17),
+                                c(5, 39), c(), c(),
+                                c(48), c(), c(), c(),
+                                c(6, 11, 15, 36),
+                                c(20, 36, 38),
+                                c(6, 28, 32, 39),
+                                c(19, 25, 48),
+                                c(8, 9, 37, 47),
+                                c(34),
+                                c(8))
+
+data.mt.dial.pause.subset <- as.data.frame(matrix(,0,length(names(data.mt.dial))))
+names(data.mt.dial.pause.subset) <- names(data.mt.dial)
+
+data.mt.dial.affect.subset = as.data.frame(matrix(, 0, length(names(data.mt.dial))))
+names(data.mt.dial.affect.subset) = names(data.mt.dial)
+
+for (i in seq(1, length(subs))) {
+  sub = subs[i]
+  trials = unlist(pause_trials_to_exclude[i])
+  newdat = data.mt.dial[data.mt.dial$subject==sub & 
+                                 !(data.mt.dial$trial %in% trials),]
+  data.mt.dial.pause.subset = rbind(data.mt.dial.pause.subset, newdat)
+}
+
+for (i in seq(1, length(subs))) {
+  sub = subs[i]
+  trials = unlist(affect_trials_to_exclude[i])
+  newdat = data.mt.dial[data.mt.dial$subject==sub &
+                          !(data.mt.dial$trial %in% trials),]
+  data.mt.dial.affect.subset = rbind(data.mt.dial.affect.subset, newdat)
+}
+
+#model data
+aggdat.mt.pause = buildModelMT(data.mt.dial.pause.subset, 0, 800, time_pod, pause.cod, subject, ref)
+aggdat.mt.affect = buildModelMT(data.mt.dial.affect.subset, 0, 800, time_pod, affect.cod, subject, ref)
+
