@@ -1,9 +1,9 @@
 {
   "id": "joc494_e1_acc",
-  "cache_key": "fb518090d4045a3e647dfaacdc8fcfd20661f2263c5c548107144cf24607051e",
+  "cache_key": "2dcc79f2ded9382588f8a891877a4b774bf7072aead105bf1c12f5221a32d1f2",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-23 02:19",
+  "date": "2026-12-23 02:54",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "3045ea536e203824533e75ef2cc3e1c2062c1d64949a0b6a537fdc0931fa45ef",
-  "status": "error",
-  "error": "no Gaussian model could be fitted: contrasts can be applied only to factors with 2 or more levels [stage: gaussian fit; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 11840,
-    "columns": ["Subject", "vp_probe", "ExperimentName", "Session", "RandomSeed", "RuntimeCapabilities", "RuntimeVersion", "RuntimeVersionExpected", "SessionDate", "SessionStartDateTimeUtc", "SessionTime", "sexA", "sexB", "slow_percentage_part_a", "slow_percentage_part_b", "studienfachA", "studienfachB", "StudioVersion", "trainmain.Session.", "vpnrb", "Block", "bedingung", "catch", "catch.ACC", "catch.RESP", "lstBloecke", "lstBloecke.Cycle", "lstBloecke.Sample", "lstMain", "lstUebung.Block.", "prime", "prime.ACC", "prime.RESP", "prime_farbe", "prime_feedback", "prime_quartil", "PrimeHitRt", "PrimeReleaseRt", "priming", "probe", "probe.ACC", "probe.RESP", "probe_farbe", "probe_feedback", "probe_quartil", "probeHitRt", "probeReleaseRt", "Procedure", "reaktionsrelation", "Running", "tdPrimeA.Onset", "tdPrimeB.Onset", "tdprobeA.Onset", "tdprobeB.Onset", "trainmain.Block.", "vp_prime", "Wdh", "age", "percent.err", "slow.RT"],
-    "rows_after_filter": 5254,
-    "dv_values": ["1", "0"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 5254,
-    "slopes_unidentified": ""
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 11457,
+    "participants_in": 74,
+    "rows_out": 11457,
+    "participants_out": 74
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ StimRel * RespRel * Feedback + (1 + re_StimRel_x_RespRel_1 + re_StimRel_x_RespRel_x_Feedback_1 || participant) + (1 | item)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ StimRel * RespRel * Feedback + (1 + re_StimRel_x_RespRel_1 + re_StimRel_x_RespRel_x_Feedback_1 || participant) + (1 | item)",
+      "fallback_step": 7,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["StimRel", "RespRel", "Feedback"],
+  "within_items": ["StimRel", "RespRel", "Feedback"],
+  "slopes_unidentified": "",
+  "n_rows": 20
 }
