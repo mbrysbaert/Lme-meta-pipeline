@@ -6,7 +6,7 @@ batch_size: 8-10                      # papers per check-in; the author says whe
 batch: [514, 517, 518, 520, 523, 16, 20, 46, 49]   # to be coded now; probes pushed 23 Dec, evening. First check the results of 477, 500, 503, 504, 508 (Exp 2), 510, 511 and 499_e1_learn
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  499: "joc499_e1_learn: no clmm optimizer converges; since 23 Dec, evening, the runner keeps the Gaussian analysis alone: check that it now finishes"
+  499: "joc499_e1_learn: Gaussian analysis only (author, 23 Dec); check that it now finishes"
   523: "one .mat file per participant and experiment (5 or 6 experiments, folders per experiment on osf:e4hrk); the authors' .m scripts are probed (joc523_m1-m3) to learn the columns; needs a folder download and probably a mat reader for a matrix"
   344: "ResearchBox 1539, public files, download endpoint unknown"
   256: "only H1a/b open (liking ratings pre/post; match images to the post-training trial codes)"
@@ -14,7 +14,7 @@ paper_notes:                          # what the next session must know about an
   215: "PsychArchives Level 0, direct link"
   259: "low priority; trial-by-trial re-operationalisation, flagged"
 questions_open:                        # waiting for the author
-  - "joc.499, enjoyment by learning success: the ordinal model converges with none of three optimizer settings. May the Gaussian result enter the meta-analysis without its ordinal counterpart (provisional setting of the runner since 23 Dec, evening), or must the analysis be left out? Blocks only joc499_e1_learn; a yes needs a row in protocol.md and in the registration log."
+  - "joc.511: three of the eight analyses (cued RT, free-choice accuracy and RT; about 100,000 trials, 681 people, 320 words) exceeded the 100-minute cap. May they start without by-item slopes, the exception made for joc.284? Blocks only these three."
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

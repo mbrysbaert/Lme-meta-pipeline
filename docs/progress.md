@@ -1237,3 +1237,9 @@ The negative sign of TrialType x Presentation (508) IS the predicted direction: 
 alternation cost on control trials gives a negative product.
 Dry-run rounds: 504 needed five (address, text in time columns, task coding), 510 two, 507 Exp 3 two.
 Technical: xlsx reader with `sheets:`; section 4 of the handover. Probes for the next batch are queued.
+
+## 23 Dec, evening: joc.499 settled (author)
+
+The Gaussian analysis of enjoyment by learning success is reported without its ordinal counterpart (no optimizer converges). Logged in
+protocol.md, handover.md section 3, the spec's notes and the registration's decision log. The fit itself is still to come.
+joc.511: cued RT, free accuracy and free RT hit the 100-minute cap; question to the author (questions_open).
