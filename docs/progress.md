@@ -1213,14 +1213,15 @@ Results of the previous batch:
 - 499 memory: congruency x memory .005 (significant in the paper), three-way .56 (ns): match.
 - 501: Group x Knowledge p 6e-26 (Exp 1) and 6e-41 (Exp 2) with everybody, 8e-19 and 7e-29 in the authors' samples: match.
 - 499 learning: a third optimizer setting does not converge either. The runner now keeps the Gaussian analysis when no optimizer
-  converges and reports the ordinal one as missing (run_info: models$route). Technical choice, only this analysis is affected so far.
+  converges and reports the ordinal one as missing (run_info: models$route). Provisional: the author
+  is asked (questions_open); protocol.md and the registration are not changed until he answers.
 Dry runs, cell means against the papers:
 - 477 Study 1: 70 people = the paper's number before exclusions; confidence 44.2 / 48.0 (paper 44.6 / 48.7), accuracy .622 / .586 (.63 / .59).
   Both workbooks (2020, 2021) are Study 1. Study 2 crosses two continuous measures (E9).
 - 503: matching .74-.84 per cell (paper .75 / .77 per stimulus type). Focus and on-task thought are measured, not manipulated.
 - 504: the tasks are told apart by the time from tone to gratings; `ins` = True means true information, checked with the counts of
-  unexpected trials per section in the paper (9, 6, 9). In one of the two files checked for this one block has 7 instead of 8 unexpected
-  trials; not followed up. Choices .94 (stable, true) to .12-.20 after the reversal, as in the figure.
+  unexpected trials per section in the paper (9, 6, 9). Checked in one file only (person 01), where one block has 7 instead of 8
+  unexpected trials in its first section; not followed up. Choices .94 (stable, true) to .12-.20 after the reversal, as in the figure.
 - 507: Exp 1 has 5280 trials per region, where 216 x 24 = 5184: some people have more than one row per item (cause unknown).
 - 508: Exp 1 RT 655 / 690 / 680 / 700 (paper, means of participants, 694 / 744 / 731 / 756): same pattern, slow people give fewer
   responses in a fixed time and weigh less here. Exp 2 638 / 695 / 704 / 712 (paper, trimmed, 625 / 678 / 692 / 696); the file holds 132 of

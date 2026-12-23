@@ -1,6 +1,6 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-23 11:35"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
-checkins_in_this_chat: 0              # new chat after 3-4 (then set to 0)
+last_checkin: "2026-12-23 17:42"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+checkins_in_this_chat: 1              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: [514, 517, 518, 520, 523, 16, 20, 46, 49]   # to be coded now; probes pushed 23 Dec, evening. First check the results of 477, 500, 503, 504, 508 (Exp 2), 510, 511 and 499_e1_learn
@@ -13,7 +13,8 @@ paper_notes:                          # what the next session must know about an
   317: "12 Gorilla files, lists A/B; condition from the sentence file names (Amb / Unamb / SemUnamb)"
   215: "PsychArchives Level 0, direct link"
   259: "low priority; trial-by-trial re-operationalisation, flagged"
-questions_open: []                    # waiting for the author
+questions_open:                        # waiting for the author
+  - "joc.499, enjoyment by learning success: the ordinal model converges with none of three optimizer settings. May the Gaussian result enter the meta-analysis without its ordinal counterpart (provisional setting of the runner since 23 Dec, evening), or must the analysis be left out? Blocks only joc499_e1_learn; a yes needs a row in protocol.md and in the registration log."
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"
