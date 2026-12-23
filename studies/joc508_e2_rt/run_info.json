@@ -1,0 +1,49 @@
+{
+  "id": "joc508_e2_rt",
+  "cache_key": "effead47f883d1984ce6cbdd6faaf8563243682645f06c9e390216e1dfa37938",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 17:22",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2e8982847b7e21fec83991e1182e1ece072b48b1f1816cd1edc9db27611b9f4e",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 62304,
+    "participants_in": 132,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9513,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.937,
+    "error_trials": 3924,
+    "rt_median_correct": 631.5,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 2,
+    "rt_outside_range": 142,
+    "rows_out": 58238,
+    "participants_out": 132
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ TrialType * Presentation + (1 + re_TrialType_1 + re_Presentation_1 + re_TrialType_x_Presentation_1 || item) + (1 + re_TrialType_1 + re_Presentation_1 + re_TrialType_x_Presentation_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ TrialType * Presentation + (1 + re_TrialType_1 + re_Presentation_1 + re_TrialType_x_Presentation_1 || item) + (1 + re_TrialType_1 + re_Presentation_1 + re_TrialType_x_Presentation_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["TrialType", "Presentation"],
+  "within_items": ["TrialType", "Presentation"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
