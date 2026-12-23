@@ -9,7 +9,7 @@ experiment: '2'
 data:
   file: data/exp2.zip
   url: "osf:t4cm2:/Data"
-  reader: {type: zip, member_type: txt, skip: 2, sep: '\t', member: '(^|/)vp_[0-9]+[.]txt$'}
+  reader: {type: zip, member_type: txt, skip: 2, sep: "\t", member: '(^|/)vp_[0-9]+[.]txt$'}
   derive:
     - {name: Congruency, expr: "ifelse(targetstim == primestim, 'congruent', 'incongruent')"}
     - {name: rtms, expr: "suppressWarnings(as.numeric(rt)) * 1000"}

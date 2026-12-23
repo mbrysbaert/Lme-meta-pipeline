@@ -9,7 +9,7 @@ experiment: '1'
 data:
   file: data/exp1.zip
   url: "osf:xh8z3:/Data"
-  reader: {type: zip, member_type: txt, skip: 2, sep: '\t', member: '(^|/)vp_[0-9]+[.]txt$'}
+  reader: {type: zip, member_type: txt, skip: 2, sep: "\t", member: '(^|/)vp_[0-9]+[.]txt$'}
   derive:
     - {name: Congruency, expr: "ifelse(targetstim == flankerstim, 'congruent', 'incongruent')"}
     - {name: rtms, expr: "suppressWarnings(as.numeric(rt)) * 1000"}
