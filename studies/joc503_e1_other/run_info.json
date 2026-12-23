@@ -1,0 +1,39 @@
+{
+  "id": "joc503_e1_other",
+  "cache_key": "e869411619e5a16a19249f5a9ed42a4f8b946308540953cd5e1a6006242cb8fd",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 20:10",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ffd07e579db0a64a2099709eb1aac802a165f0d556d6b75148219303770a6349",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1495,
+    "participants_in": 58,
+    "rows_out": 1495,
+    "participants_out": 58
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Focus * Block + (1 + re_Focus_1 + re_Block_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Focus * Block + (1 + re_Focus_1 + re_Block_1 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Focus", "Block"],
+  "within_items": ["Focus", "Block"],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
