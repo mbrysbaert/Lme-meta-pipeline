@@ -18,6 +18,12 @@ one <- function(s) {
     return(FALSE)
   }
   d <- r$data; np <- nlevels(d$participant); warn <- character(0)
+  one_level <- Filter(function(f) length(unique(d[[f]])) < 2, r$factors)
+  if (length(one_level)) {
+    cat("\n## ", id, ": ERROR\nonly one level left in the data: ", paste(vapply(one_level, function(f) paste0(f, " = ", d[[f]][1]), ""), collapse = "; "),
+        " (label of the other level wrong, or removed by the filter)\n", sep = "")
+    return(FALSE)
+  }
   rep <- r$spec$reported; pn <- suppressWarnings(as.numeric(rep$n %||% NA))
   if (!is.na(pn) && abs(np - pn) / pn > .05) warn <- c(warn, sprintf("n %d vs paper %g", np, pn))
   cells <- stats::aggregate(list(mean = d$dv), d[r$factors], mean)

@@ -13,7 +13,8 @@ data:
   derive:
     - {name: RespRel, expr: "ifelse(prime.RESP == probe_farbe, 'RR', 'RC')"}
     - {name: acc, expr: "as.numeric(probe.ACC)"}
-  filter: "prime_feedback %in% c('positiv', 'negativ') & probe.RESP != 'falsche Person' & prime.RESP != 'falsche Person'"
+    - {name: Feedback, expr: "ifelse(prime_feedback == 'positiv', 'positive', ifelse(prime_feedback == 'reagiere schneller' | (grepl('^negativ', prime_feedback) & !grepl('Person', prime_feedback)), 'negative', NA))"}
+  filter: "!is.na(Feedback) & probe.RESP != 'falsche Person' & prime.RESP != 'falsche Person'"
 columns:
   participant: Subject
   item: probe
@@ -23,7 +24,7 @@ factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: StimRel, column: priming, levels: ['baseline', 'ID']}
   - {name: RespRel, column: RespRel, levels: ['RC', 'RR']}
-  - {name: Feedback, column: prime_feedback, levels: ['negativ', 'positiv']}
+  - {name: Feedback, column: Feedback, levels: ['negative', 'positive']}
 covariates: []
 focal:
   - {term: 'StimRel:RespRel', type: interaction, predicted: "response repetition helps more when the word is repeated", family: Stimulus-response binding}
