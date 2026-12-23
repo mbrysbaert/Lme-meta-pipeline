@@ -1,1 +1,229 @@
-PROBE FAILED: cannot resolve osf:a8mj4?view_only=0fe94de6d5ce4000975ca304945a6b91:/Experiment 4/Analysis code/Exp4.R: RuntimeError: https://api.osf.io/v2/guids/a8mj4/?view_only=0fe94de6d5ce4000975ca304945a6b91: HTTP Error 500: Internal Server Error
+==== raw text
+###############################
+#### EXPERIMENT 4 ANALYSES ####
+###############################
+
+library(tidyverse)
+library(dplyr)
+library(emmeans)
+library(ggplot2)
+library('Rmisc')
+library(lme4)
+library('buildmer')
+library('MASS')
+library("hypr")
+
+
+setwd("X/X/X/XXXXX") # Set working directory
+
+
+## Old/New Recognition Memory:
+
+recognition_data <- read.csv("Recognition_filtered_Exp4.csv") # Read in recognition data
+
+recognition_data_oldonly <- recognition_data %>%
+  filter(Condition == "Neutral" | Condition == "Unexpected" | Condition == "Expected" | Condition == "Incongruent")
+
+recognition_summary <- recognition_data_oldonly %>% dplyr::group_by(Condition) %>%  # Group by mean of multiple columns
+  dplyr::summarise(mean_accuracy=mean(Correct)) %>%
+  as.data.frame()
+recognition_summary
+
+
+# Mixed-effects model:
+recognition_data_oldonly$Condition <- as.factor(recognition_data_oldonly$Condition)
+is.factor(recognition_data_oldonly$Condition)
+
+recognition_data_oldonly$Condition = factor(recognition_data_oldonly$Condition, labels=c("Neutral", "Expected", "Unexpected", "Incongruent"), 
+                                            levels = c("Neutral", "Expected", "Unexpected", "Incongruent"))
+
+contrasts(recognition_data_oldonly$Condition) <- contr.treatment(4) # Set up the contrasts
+contrasts(recognition_data_oldonly$Condition)                       # Show contrasts
+
+
+recognition_model_max <- Correct ~ Condition + (1 | ID) + (1 | Item)
+
+recognition_model <- buildmer(recognition_model_max, data=recognition_data_oldonly, 
+                     family = binomial(link = "logit"),
+                     buildmerControl=buildmerControl(direction='order',
+                                                     args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(recognition_model)
+
+
+
+
+## Fill-in-the-blank Recall:
+
+recall_data <- read.csv("Recall_filtered_Exp4.csv")  # Read in recall data
+
+recall_summary <- recall_data %>% dplyr::group_by(Condition) %>%  # Group by mean of multiple columns
+  dplyr::summarise(mean_accuracy=mean(Correct)) %>%
+  as.data.frame()
+recall_summary
+
+
+# Mixed-effects model:
+recall_data$Condition <- as.factor(recall_data$Condition)
+is.factor(recall_data$Condition)
+
+# Construct hypothesis matrix:
+t(contrasts <- rbind(
+  ExpNeutrvsUnexp = c(Expected = -1, Neutral = -1, Unexpected = 2, Incongruent = 0),
+  ExpNeutrvsIncong = c(Expected = -1, Neutral = -1, Unexpected = 0, Incongruent = 2),
+  UnexpvsIncong = c(Expected = 0, Neutral = 0, Unexpected = -1, Unprimed = 1)
+))
+
+# Obtain contrasts via generalised inverse (ginv2):
+(contrastMatrix <- ginv2(contrasts))
+
+contrasts(recall_data$Condition) <- contrastMatrix  # Apply contrasts
+
+
+recall_model_max <- Correct ~ Condition + (1 | ID) + (1 | Item)
+
+recall_model <- buildmer(recall_model_max, data=recall_data, 
+                              family = binomial(link = "logit"),
+                              buildmerControl=buildmerControl(direction='order',
+                                                              args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(recall_model)
+
+
+######
+
+## Visualisation - Recognition:
+
+recognition_data_exp <- recognition_data_oldonly[recognition_data_oldonly$Condition == "Expected", ]
+recognition_ppt_summary_exp <- aggregate(recognition_data_exp$Correct, list(recognition_data_exp$ID), FUN=mean)
+mean(recognition_ppt_summary_exp$x) # mean = 0.8185221
+sd(recognition_ppt_summary_exp$x) # SD = 0.140955
+
+recognition_data_neutr <- recognition_data_oldonly[recognition_data_oldonly$Condition == "Neutral", ]
+recognition_ppt_summary_neutr <- aggregate(recognition_data_neutr$Correct, list(recognition_data_neutr$ID), FUN=mean)
+mean(recognition_ppt_summary_neutr$x) # mean = 0.8387662
+sd(recognition_ppt_summary_neutr$x) # SD = 0.1393897
+
+recognition_data_unexp <- recognition_data_oldonly[recognition_data_oldonly$Condition == "Unexpected", ]
+recognition_ppt_summary_unexp <- aggregate(recognition_data_unexp$Correct, list(recognition_data_unexp$ID), FUN=mean)
+mean(recognition_ppt_summary_unexp$x) # mean = 0.8197603
+sd(recognition_ppt_summary_unexp$x) # SD = 0.1366834
+
+recognition_data_incong <- recognition_data_oldonly[recognition_data_oldonly$Condition == "Incongruent", ]
+recognition_ppt_summary_incong <- aggregate(recognition_data_incong$Correct, list(recognition_data_incong$ID), FUN=mean)
+mean(recognition_ppt_summary_incong$x) # mean = 0.7100787
+sd(recognition_ppt_summary_incong$x) # SD = 0.1718678
+
+recognition_summary_exp <- recognition_ppt_summary_exp
+names(recognition_summary_exp)[names(recognition_summary_exp) == "x"] <- "Accuracy"
+names(recognition_summary_exp)[names(recognition_summary_exp) == "Group.1"] <- "ID"
+recognition_summary_exp$Condition <- 'Expected'
+
+recognition_summary_neutr <- recognition_ppt_summary_neutr
+names(recognition_summary_neutr)[names(recognition_summary_neutr) == "x"] <- "Accuracy"
+names(recognition_summary_neutr)[names(recognition_summary_neutr) == "Group.1"] <- "ID"
+recognition_summary_neutr$Condition <- 'Neutral'
+
+recognition_summary_unexp <- recognition_ppt_summary_unexp
+names(recognition_summary_unexp)[names(recognition_summary_unexp) == "x"] <- "Accuracy"
+names(recognition_summary_unexp)[names(recognition_summary_unexp) == "Group.1"] <- "ID"
+recognition_summary_unexp$Condition <- 'Unexpected'
+
+recognition_summary_incong <- recognition_ppt_summary_incong
+names(recognition_summary_incong)[names(recognition_summary_incong) == "x"] <- "Accuracy"
+names(recognition_summary_incong)[names(recognition_summary_incong) == "Group.1"] <- "ID"
+recognition_summary_incong$Condition <- 'Incongruent'
+
+recognition_vis <- rbind(recognition_summary_exp, recognition_summary_neutr, recognition_summary_unexp, recognition_summary_incong)
+
+recognition_vis$Condition <- factor(recognition_vis$Condition, levels=c("Expected", "Neutral", "Unexpected", "Incongruent"))
+
+recognition_vis <- recognition_vis %>%
+  mutate(recognition_vis=factor(Condition,levels=c("Expected", "Neutral", "Unexpected", "Incongruent")))
+
+recognition_vis %>%
+  ggplot(aes(x=Condition, y=Accuracy, fill=Condition)) +
+  geom_violin(width=1) +
+  geom_boxplot(width=0.4, color="black", alpha=0.6) +
+  stat_summary(fun.y=mean, geom="point", shape=21, size=3, color="black", fill="white") +
+  geom_jitter(position = position_jitter(seed = 1, width = 0.2), alpha = 0.2) +
+  theme(
+    legend.position="none",
+    plot.title = element_text(size=11)
+  ) +
+  scale_x_discrete(limits = c("Expected", "Neutral", "Unexpected", "Incongruent")) +
+  scale_fill_manual(values=c("skyblue", "azure", 'darkolivegreen3', "darkslategray4")) +
+  ggtitle("Old/new recognition") +
+  theme(plot.title = element_text(size = 17, face = "bold")) +
+  xlab("Condition") +
+  ylab("Accuracy")
+
+ggsave("recognition_new.tiff", units="in", width=5, height=4, dpi=300, compression = 'lzw')
+
+
+
+## Visualisation - Recall:
+
+recall_data_exp <- recall_data[recall_data$Condition == "Expected", ]
+recall_ppt_summary_exp <- aggregate(recall_data_exp$Correct, list(recall_data_exp$ID), FUN=mean)
+mean(recall_ppt_summary_exp$x) # mean = 0.3151253
+sd(recall_ppt_summary_exp$x) # SD = 0.1445646
+
+recall_data_neutr <- recall_data[recall_data$Condition == "Neutral", ]
+recall_ppt_summary_neutr <- aggregate(recall_data_neutr$Correct, list(recall_data_neutr$ID), FUN=mean)
+mean(recall_ppt_summary_neutr$x) # mean = 0.3427731
+sd(recall_ppt_summary_neutr$x) # SD = 0.1684986
+
+recall_data_unexp <- recall_data[recall_data$Condition == "Unexpected", ]
+recall_ppt_summary_unexp <- aggregate(recall_data_unexp$Correct, list(recall_data_unexp$ID), FUN=mean)
+mean(recall_ppt_summary_unexp$x) # mean = 0.3095444
+sd(recall_ppt_summary_unexp$x) # SD = 0.1518519
+
+recall_data_incong <- recall_data[recall_data$Condition == "Incongruent", ]
+recall_ppt_summary_incong <- aggregate(recall_data_incong$Correct, list(recall_data_incong$ID), FUN=mean)
+mean(recall_ppt_summary_incong$x) # mean = 0.2007292
+sd(recall_ppt_summary_incong$x) # SD = 0.1387677
+
+recall_summary_exp <- recall_ppt_summary_exp
+names(recall_summary_exp)[names(recall_summary_exp) == "x"] <- "Accuracy"
+names(recall_summary_exp)[names(recall_summary_exp) == "Group.1"] <- "ID"
+recall_summary_exp$Condition <- 'Expected'
+
+recall_summary_neutr <- recall_ppt_summary_neutr
+names(recall_summary_neutr)[names(recall_summary_neutr) == "x"] <- "Accuracy"
+names(recall_summary_neutr)[names(recall_summary_neutr) == "Group.1"] <- "ID"
+recall_summary_neutr$Condition <- 'Neutral'
+
+recall_summary_unexp <- recall_ppt_summary_unexp
+names(recall_summary_unexp)[names(recall_summary_unexp) == "x"] <- "Accuracy"
+names(recall_summary_unexp)[names(recall_summary_unexp) == "Group.1"] <- "ID"
+recall_summary_unexp$Condition <- 'Unexpected'
+
+recall_summary_incong <- recall_ppt_summary_incong
+names(recall_summary_incong)[names(recall_summary_incong) == "x"] <- "Accuracy"
+names(recall_summary_incong)[names(recall_summary_incong) == "Group.1"] <- "ID"
+recall_summary_incong$Condition <- 'Incongruent'
+
+recall_vis <- rbind(recall_summary_exp, recall_summary_neutr, recall_summary_unexp, recall_summary_incong)
+
+recall_vis$Condition <- factor(recall_vis$Condition, levels=c("Expected", "Neutral", "Unexpected", "Incongruent"))
+
+recall_vis <- recall_vis %>%
+  mutate(recall_vis=factor(Condition,levels=c("Expected", "Neutral", "Unexpected", "Incongruent")))
+
+recall_vis %>%
+  ggplot(aes(x=Condition, y=Accuracy, fill=Condition)) +
+  geom_violin(width=1) +
+  geom_boxplot(width=0.4, color="black", alpha=0.6) +
+  stat_summary(fun.y=mean, geom="point", shape=21, size=3, color="black", fill="white") +
+  geom_jitter(position = position_jitter(seed = 1, width = 0.2), alpha = 0.2) +
+  theme(
+    legend.position="none",
+    plot.title = element_text(size=11)
+  ) +
+  scale_x_discrete(limits = c("Expected", "Neutral", "Unexpected", "Incongruent")) +
+  scale_fill_manual(values=c("skyblue", "azure", 'darkolivegreen3', "darkslategray4")) +
+  ggtitle("Fill-in-the-blank recall") +
+  theme(plot.title = element_text(size = 17, face = "bold")) +
+  xlab("Condition") +
+  ylab("Accuracy")
+
+ggsave("recall_new.tiff", units="in", width=5, height=4, dpi=300, compression = 'lzw')

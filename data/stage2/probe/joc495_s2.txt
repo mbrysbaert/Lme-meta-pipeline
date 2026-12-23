@@ -1,1 +1,401 @@
-PROBE FAILED: cannot resolve osf:a8mj4?view_only=0fe94de6d5ce4000975ca304945a6b91:/Experiment 3/Analysis code/Exp3.R: RuntimeError: https://api.osf.io/v2/guids/a8mj4/?view_only=0fe94de6d5ce4000975ca304945a6b91: HTTP Error 502: Bad Gateway
+==== raw text
+################################
+##### EXPERIMENT 3 ANALYSES ####
+################################
+
+library(tidyverse)
+library(lme4)
+library(data.table)
+library(readr)
+library(dplyr)
+library(emmeans)
+library(ggplot2)
+library('Rmisc')
+library('buildmer')
+library('MASS')
+library("multcomp")
+
+
+setwd("X/X/X/XXXX") # Set working directory
+
+
+## RELATEDNESS JUDGMENTS:
+
+RJ_data_Exp3 <- read.csv("RelatednessJudgements_Exp3_FinalSample.csv")  # Read in relatedness judgement data
+
+RJ_summary <- RJ_data_Exp3 %>% dplyr::group_by(Group,Condition) %>%   # Group by mean of multiple columns
+  dplyr::summarise(mean_accuracy=mean(Correct),
+            mean_RT= mean(RT)) %>%
+  as.data.frame()
+RJ_summary
+
+
+RJ_data_RT_Exp3 <- RJ_data_Exp3 %>%  # Filter for correct responses (for RT analyses)
+  filter(Correct == 1)
+
+RJ_summary_RT <- RJ_data_RT_Exp3 %>% dplyr::group_by(Group,Condition) %>%   # Group by mean of multiple columns
+  dplyr::summarise(mean_accuracy=mean(Correct),
+                   mean_RT= mean(RT)) %>%
+  as.data.frame()
+RJ_summary_RT
+
+
+
+## Preparing data for rate of correct response (RCR) analyses:
+
+# Accuracy:
+RJ_data_Exp3_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_unexp_sleep <- RJ_data_Exp3[RJ_data_Exp3_sleep$Condition == "Unexpected", ]
+RJ_ppt_summary_unexp_sleep <- aggregate(RJ_data_Exp3_unexp_sleep$Correct, list(RJ_data_Exp3_unexp_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_unexp_sleep$x) # mean = 0.8655107
+sd(RJ_ppt_summary_unexp_sleep$x) # SD = 0.09679312
+
+RJ_data_Exp3_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_neutr_sleep <- RJ_data_Exp3[RJ_data_Exp3_sleep$Condition == "Neutral", ]
+RJ_ppt_summary_neutr_sleep <- aggregate(RJ_data_Exp3_neutr_sleep$Correct, list(RJ_data_Exp3_neutr_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_neutr_sleep$x) # mean = 0.8553697
+sd(RJ_ppt_summary_neutr_sleep$x) # SD = 0.08846491
+
+RJ_data_Exp3_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_unprim_sleep <- RJ_data_Exp3[RJ_data_Exp3_sleep$Condition == "Unprimed", ]
+RJ_ppt_summary_unprim_sleep <- aggregate(RJ_data_Exp3_unprim_sleep$Correct, list(RJ_data_Exp3_unprim_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_unprim_sleep$x) # mean = 0.8291861
+sd(RJ_ppt_summary_unprim_sleep$x) # SD = 0.09649556
+
+RJ_data_Exp3_wake <- RJ_data_Exp3[RJ_data_Exp3$Group == "Wake", ]
+RJ_data_Exp3_unexp_wake <- RJ_data[RJ_data_Exp3_wake$Condition == "Unexpected", ]
+RJ_ppt_summary_unexp_wake <- aggregate(RJ_data_Exp3_unexp_wake$Correct, list(RJ_data_Exp3_unexp_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_unexp_wake$x) # mean = 0.8462141
+sd(RJ_ppt_summary_unexp_wake$x) # SD = 0.08476351
+
+RJ_data_Exp3_wake <- RJ_data_Exp3[RJ_data_Exp3$Group == "Wake", ]
+RJ_data_Exp3_neutr_wake <- RJ_data_Exp3[RJ_data_Exp3_wake$Condition == "Neutral", ]
+RJ_ppt_summary_neutr_wake <- aggregate(RJ_data_Exp3_neutr_wake$Correct, list(RJ_data_Exp3_neutr_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_neutr_wake$x) # mean = 0.855025
+sd(RJ_ppt_summary_neutr_wake$x) # SD = 0.1016869
+
+RJ_data_Exp3_wake <- RJ_data_Exp3[RJ_data_Exp3$Group == "Wake", ]
+RJ_data_Exp3_unprim_wake <- RJ_data_Exp3[RJ_data_Exp3_wake$Condition == "Unprimed", ]
+RJ_ppt_summary_unprim_wake <- aggregate(RJ_data_Exp3_unprim_wake$Correct, list(RJ_data_Exp3_unprim_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_unprim_wake$x) # mean = 0.847992
+sd(RJ_ppt_summary_unprim_wake$x) # SD = 0.1047853
+
+
+# Reaction times:
+RJ_data_Exp3_RT_all_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_RT_all_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_RT_all_unexp_sleep <- RJ_data_Exp3[RJ_data_Exp3_RT_all_sleep$Condition == "Unexpected", ]
+RJ_ppt_summary_RT_all_unexp_sleep <- aggregate(RJ_data_Exp3_RT_all_unexp_sleep$RT, list(RJ_data_Exp3_RT_all_unexp_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unexp_sleep$x) # mean = 727.9856 (all)
+sd(RJ_ppt_summary_RT_all_unexp_sleep$x) # SD = 98.23059 (all)
+
+RJ_data_Exp3_RT_all_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_RT_all_neutr_sleep <- RJ_data_Exp3[RJ_data_Exp3_RT_all_sleep$Condition == "Neutral", ]
+RJ_ppt_summary_RT_all_neutr_sleep <- aggregate(RJ_data_Exp3_RT_all_neutr_sleep$RT, list(RJ_data_Exp3_RT_all_neutr_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_neutr_sleep$x) # mean = 712.4003 (all)
+sd(RJ_ppt_summary_RT_all_neutr_sleep$x) # SD = 99.40722 (all)
+
+RJ_data_Exp3_RT_all_sleep <- RJ_data_Exp3[RJ_data_Exp3$Group == "Sleep", ]
+RJ_data_Exp3_RT_all_unprim_sleep <- RJ_data_Exp3[RJ_data_Exp3_RT_all_sleep$Condition == "Unprimed", ]
+RJ_ppt_summary_RT_all_unprim_sleep <- aggregate(RJ_data_Exp3_RT_all_unprim_sleep$RT, list(RJ_data_Exp3_RT_all_unprim_sleep$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unprim_sleep$x) # mean = 718.8396 (all)
+sd(RJ_ppt_summary_RT_all_unprim_sleep$x) # SD = 90.45083 (all)
+
+RJ_data_Exp3_RT_all_wake <- RJ_data_Exp3[RJ_data_Exp3$Group == "Wake", ]
+RJ_data_Exp3_RT_all_unexp_wake <- RJ_data[RJ_data_Exp3_RT_all_wake$Condition == "Unexpected", ]
+RJ_ppt_summary_RT_all_unexp_wake <- aggregate(RJ_data_Exp3_RT_all_unexp_wake$RT, list(RJ_data_Exp3_RT_all_unexp_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unexp_wake$x) # mean = 722.1271 (all)
+sd(RJ_ppt_summary_RT_all_unexp_wake$x) # SD = 98.84843 (all)
+
+RJ_data_Exp3_RT_all_wake <- RJ_data_Exp3[RJ_data_Exp3$Group == "Wake", ]
+RJ_data_Exp3_RT_all_neutr_wake <- RJ_data_Exp3[RJ_data_Exp3_RT_all_wake$Condition == "Neutral", ]
+RJ_ppt_summary_RT_all_neutr_wake <- aggregate(RJ_data_Exp3_RT_all_neutr_wake$RT, list(RJ_data_Exp3_RT_all_neutr_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_neutr_wake$x) # mean = 719.7515 (all)
+sd(RJ_ppt_summary_RT_all_neutr_wake$x) # SD = 100.9203 (all)
+
+RJ_data_Exp3_RT_all_wake <- RJ_data_Exp3[RJ_data$Group == "Wake", ]
+RJ_data_Exp3_RT_all_unprim_wake <- RJ_data_Exp3[RJ_data_Exp3_RT_all_wake$Condition == "Unprimed", ]
+RJ_ppt_summary_RT_all_unprim_wake <- aggregate(RJ_data_Exp3_RT_all_unprim_wake$RT, list(RJ_data_Exp3_RT_all_unprim_wake$ID), FUN=mean)
+mean(RJ_ppt_summary_RT_all_unprim_wake$x) # mean = 716.5407 (all)
+sd(RJ_ppt_summary_RT_all_unprim_wake$x) # SD = 91.55532 (all)
+
+
+## Calculating rate of correct responses (RCR):
+
+# Unexpected-Sleep:
+RJ_acc_unexp_sleep <- RJ_ppt_summary_unexp_sleep
+names(RJ_acc_unexp_sleep)[names(RJ_acc_unexp_sleep) == "x"] <- "Accuracy"
+names(RJ_acc_unexp_sleep)[names(RJ_acc_unexp_sleep) == "Group.1"] <- "ID"
+RJ_acc_unexp_sleep$Acc2 <- RJ_acc_unexp_sleep$Accuracy*100
+mean(RJ_acc_unexp_sleep$Accuracy) # 0.8655107
+
+RJ_RT_unexp_sleep <- RJ_ppt_summary_RT_all_unexp_sleep
+names(RJ_RT_unexp_sleep)[names(RJ_RT_unexp_sleep) == "x"] <- "RT"
+names(RJ_RT_unexp_sleep)[names(RJ_RT_unexp_sleep) == "Group.1"] <- "ID"
+RJ_RT_unexp_sleep$RT2 <- RJ_RT_unexp_sleep$RT/60000
+
+RJ_unexp_sleep <- merge(RJ_acc_unexp_sleep, RJ_RT_unexp_sleep, by = "ID")
+
+RJ_unexp_sleep$AccByRT <- RJ_unexp_sleep$Accuracy/RJ_unexp_sleep$RT2
+RJ_unexp_sleep$Condition <- 'Unexpected-Sleep'
+
+mean(RJ_unexp_sleep$AccByRT) # mean = 72.64327
+sd(RJ_unexp_sleep$AccByRT) #SD = 12.77387
+
+write.csv(RJ_unexp_sleep,"RJ_RCR_unexp_sleep_Exp3_final.csv",row.names=FALSE)
+
+
+# Neutral-Sleep:
+RJ_acc_neutr_sleep <- RJ_ppt_summary_neutr_sleep
+names(RJ_acc_neutr_sleep)[names(RJ_acc_neutr_sleep) == "x"] <- "Accuracy"
+names(RJ_acc_neutr_sleep)[names(RJ_acc_neutr_sleep) == "Group.1"] <- "ID"
+RJ_acc_neutr_sleep$Acc2 <- RJ_acc_neutr_sleep$Accuracy*100
+
+RJ_RT_neutr_sleep <- RJ_ppt_summary_RT_all_neutr_sleep
+names(RJ_RT_neutr_sleep)[names(RJ_RT_neutr_sleep) == "x"] <- "RT"
+names(RJ_RT_neutr_sleep)[names(RJ_RT_neutr_sleep) == "Group.1"] <- "ID"
+RJ_RT_neutr_sleep$RT2 <- RJ_RT_neutr_sleep$RT/60000
+
+RJ_neutr_sleep <- merge(RJ_acc_neutr_sleep, RJ_RT_neutr_sleep, by = "ID")
+
+RJ_neutr_sleep$AccByRT <- RJ_neutr_sleep$Accuracy/RJ_neutr_sleep$RT2
+RJ_neutr_sleep$Condition <- 'Neutral-Sleep'
+
+mean(RJ_neutr_sleep$AccByRT) # mean = 73.59997
+sd(RJ_neutr_sleep$AccByRT) #SD = 13.95709
+
+write.csv(RJ_neutr_sleep,"RJ_RCR_neutr_sleep_Exp3.csv",row.names=FALSE)
+
+
+# Unprimed-Sleep:
+RJ_acc_unprim_sleep <- RJ_ppt_summary_unprim_sleep
+names(RJ_acc_unprim_sleep)[names(RJ_acc_unprim_sleep) == "x"] <- "Accuracy"
+names(RJ_acc_unprim_sleep)[names(RJ_acc_unprim_sleep) == "Group.1"] <- "ID"
+RJ_acc_unprim_sleep$Acc2 <- RJ_acc_unprim_sleep$Accuracy*100
+
+RJ_RT_unprim_sleep <- RJ_ppt_summary_RT_all_unprim_sleep
+names(RJ_RT_unprim_sleep)[names(RJ_RT_unprim_sleep) == "x"] <- "RT"
+names(RJ_RT_unprim_sleep)[names(RJ_RT_unprim_sleep) == "Group.1"] <- "ID"
+RJ_RT_unprim_sleep$RT2 <- RJ_RT_unprim_sleep$RT/60000
+
+RJ_unprim_sleep <- merge(RJ_acc_unprim_sleep, RJ_RT_unprim_sleep, by = "ID")
+
+RJ_unprim_sleep$AccByRT <- RJ_unprim_sleep$Accuracy/RJ_unprim_sleep$RT2
+RJ_unprim_sleep$Condition <- 'Unprimed-Sleep'
+
+mean(RJ_unprim_sleep$AccByRT) # mean = 70.38783
+sd(RJ_unprim_sleep$AccByRT) #SD = 12.17182
+
+write.csv(RJ_unprim_sleep,"RJ_RCR_unprim_sleep_Exp3.csv",row.names=FALSE)
+
+
+# Unexpected-Wake:
+RJ_acc_unexp_wake <- RJ_ppt_summary_unexp_wake
+names(RJ_acc_unexp_wake)[names(RJ_acc_unexp_wake) == "x"] <- "Accuracy"
+names(RJ_acc_unexp_wake)[names(RJ_acc_unexp_wake) == "Group.1"] <- "ID"
+RJ_acc_unexp_wake$Acc2 <- RJ_acc_unexp_wake$Accuracy*100
+
+RJ_RT_unexp_wake <- RJ_ppt_summary_RT_all_unexp_wake
+names(RJ_RT_unexp_wake)[names(RJ_RT_unexp_wake) == "x"] <- "RT"
+names(RJ_RT_unexp_wake)[names(RJ_RT_unexp_wake) == "Group.1"] <- "ID"
+RJ_RT_unexp_wake$RT2 <- RJ_RT_unexp_wake$RT/60000
+
+RJ_unexp_wake <- merge(RJ_acc_unexp_wake, RJ_RT_unexp_wake, by = "ID")
+
+RJ_unexp_wake$AccByRT <- RJ_unexp_wake$Accuracy/RJ_unexp_wake$RT2
+RJ_unexp_wake$Condition <- 'Unexpected-Wake'
+
+mean(RJ_unexp_wake$AccByRT) # mean = 71.7878
+sd(RJ_unexp_wake$AccByRT) #SD = 13.28823
+
+write.csv(RJ_unexp_wake,"RJ_RCR_unexp_wake_Exp3.csv",row.names=FALSE)
+
+
+# Neutral-Wake:
+RJ_acc_neutr_wake <- RJ_ppt_summary_neutr_wake
+names(RJ_acc_neutr_wake)[names(RJ_acc_neutr_wake) == "x"] <- "Accuracy"
+names(RJ_acc_neutr_wake)[names(RJ_acc_neutr_wake) == "Group.1"] <- "ID"
+RJ_acc_neutr_wake$Acc2 <- RJ_acc_neutr_wake$Accuracy*100
+
+RJ_RT_neutr_wake <- RJ_ppt_summary_RT_all_neutr_wake
+names(RJ_RT_neutr_wake)[names(RJ_RT_neutr_wake) == "x"] <- "RT"
+names(RJ_RT_neutr_wake)[names(RJ_RT_neutr_wake) == "Group.1"] <- "ID"
+RJ_RT_neutr_wake$RT2 <- RJ_RT_neutr_wake$RT/60000
+
+RJ_neutr_wake <- merge(RJ_acc_neutr_wake, RJ_RT_neutr_wake, by = "ID")
+
+RJ_neutr_wake$AccByRT <- RJ_neutr_wake$Accuracy/RJ_neutr_wake$RT2
+RJ_neutr_wake$Condition <- 'Neutral-Wake'
+
+mean(RJ_neutr_wake$AccByRT) # mean = 72.74845
+sd(RJ_neutr_wake$AccByRT) #SD = 13.70845
+
+write.csv(RJ_neutr_wake,"RJ_RCR_neutr_wake_Exp3.csv",row.names=FALSE)
+
+
+# Unprimed-Wake:
+RJ_acc_unprim_wake <- RJ_ppt_summary_unprim_wake
+names(RJ_acc_unprim_wake)[names(RJ_acc_unprim_wake) == "x"] <- "Accuracy"
+names(RJ_acc_unprim_wake)[names(RJ_acc_unprim_wake) == "Group.1"] <- "ID"
+RJ_acc_unprim_wake$Acc2 <- RJ_acc_unprim_wake$Accuracy*100
+
+RJ_RT_unprim_wake <- RJ_ppt_summary_RT_all_unprim_wake
+names(RJ_RT_unprim_wake)[names(RJ_RT_unprim_wake) == "x"] <- "RT"
+names(RJ_RT_unprim_wake)[names(RJ_RT_unprim_wake) == "Group.1"] <- "ID"
+RJ_RT_unprim_wake$RT2 <- RJ_RT_unprim_wake$RT/60000
+
+RJ_unprim_wake <- merge(RJ_acc_unprim_wake, RJ_RT_unprim_wake, by = "ID")
+
+RJ_unprim_wake$AccByRT <- RJ_unprim_wake$Accuracy/RJ_unprim_wake$RT2
+RJ_unprim_wake$Condition <- 'Unprimed-Wake'
+
+mean(RJ_unprim_wake$AccByRT) # mean = 72.30494
+sd(RJ_unprim_wake$AccByRT) #SD = 13.36618
+
+write.csv(RJ_unprim_wake,"RJ_RCR_unprim_wake_Exp3.csv",row.names=FALSE)
+
+
+# Manually combine individually saved files, which results in data read in below:
+RCR_combined_Exp3 <- read.csv("RCR_All_Final_Exp3.csv")
+
+aggregate(AccByRT ~ Condition * Group,    # Get summary statistics
+          data = RCR_combined_Exp3,
+          function(x) round(c(mean = mean(x), sd = sd(x)), 2)
+)
+
+# Conduct ANOVA:
+RCR_combined_Exp3$Condition <- as.factor(RCR_combined_Exp3$Condition)
+RCR_combined_Exp3$Condition <- relevel(RCR_combined_Exp3$Condition, ref = "Unprimed")
+levels(RCR_combined_Exp3$Condition)
+
+res.aov_RCR <- aov(AccByRT ~ Condition * Group, data = RCR_combined_Exp3)  # Run ANOVA
+summary(res.aov_RCR)
+
+
+
+## Mixed-effects models:
+# Accuracy:
+RJ_data_Exp3$Condition <- as.factor(RJ_data_Exp3$Condition)
+is.factor(RJ_data_Exp3$Condition)
+
+contrasts(RJ_data_Exp3$Condition) <- contr.helmert(3) # Set up the contrasts
+contrasts(RJ_data_Exp3$Condition)                     # Show contrasts
+
+
+RJ_model_max <- Correct ~ Group * Condition + (1 | ID) + (1 | Item)
+
+
+RJ_model_acc_Exp3 <- buildmer(RJ_model_max, data=RJ_data_Exp3, 
+                     family = binomial(link = "logit"),
+                     buildmerControl=buildmerControl(direction='order',
+                                                     args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(RJ_model_acc_Exp3)
+
+
+# Reaction times:
+RJ_data_React <- RJ_data_Exp3 %>% 
+  filter(Correct == 1)
+
+ggqqplot(RJ_data_React$RT)  # Log-transform required
+
+RJ_data_React$logRT=log(RJ_data_React$RT)
+
+RJ_data_React$Condition <- factor(RJ_data_React$Condition)
+
+contrasts(RJ_data_React$Condition) = contr.helmert(3) # Set contrast
+contrasts(RJ_data_React$Condition)                    # Check contrast
+
+
+RJ_model_max_RT <- logRT ~ Condition * Group + (1 | ID) + (1 | Item)
+
+RJ_model_RT_Exp3 <- buildmer(RJ_model_max_RT, data=RJ_data_React,
+                        buildmerControl=buildmerControl(direction='order',
+                                                        args=list(control=lmerControl(optimizer='bobyqa'))))
+summary(RJ_model_RT_Exp3)
+
+
+
+
+## ASSOCIATE PRODUCTION:
+
+AP_rated_Exp3 <- read.csv("AP_FinalSampleRated_Exp3.csv")  # Read in associate production data
+
+AP_rated_Exp3$condition.f = factor(AP_rated_Exp3$Condition, labels=c("Neutral", "Unexpected", "Unprimed"), 
+                             levels = c("Neutral", "Unexpected", "Unprimed"))
+
+contrasts(AP_rated_Exp3$condition.f) <- contr.helmert(3) # Set up the contrasts
+contrasts(AP_rated_Exp3$condition.f)                     # Show contrasts
+
+
+AP_model_max <- RatingCombined ~ Group * condition.f + (1 | ID) + (1 | Item)
+
+AP_model_Exp3 <- buildmer(AP_model_max, data=AP_rated_Exp3, 
+                     family = binomial(link = "logit"),
+                     buildmerControl=buildmerControl(direction='order',
+                                                     args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(AP_model_Exp3)
+
+emmip(AP_model_emmeans_2, condition.f ~ Group)
+
+AP_model__Exp3_emmeans <- glmer(RatingCombined ~ 1 + condition.f + Group + condition.f:Group + (1 | ID) + (1 | Item),
+                            data = AP_rated_Exp3,
+                            family = binomial(link = "logit"),
+                            glmerControl(optimizer = "bobyqa"))
+
+summary(AP_model__Exp3_emmeans)  # Run same model outside buildmer to be able to run follow-up tests
+
+emmeans(AP_model__Exp3_emmeans, pairwise ~ condition.f : Group)
+emmip(AP_model__Exp3_emmeans, condition.f ~ Group)
+
+
+
+
+## INCIDENTAL MEMORY TEST (2AFC):
+
+AFC_data_Exp3 <- read.csv("2AFC_FinalSample_Exp3.csv")  # Read in 2AFC data
+
+
+# Mixed-effects model:
+AFC_data_Exp3$Condition <- factor(AFC_data_Exp3$Condition)
+AFC_data_Exp3 <- data.frame(AFC_data_Exp3)
+
+AFC_model_max <- Correct ~ Group * Condition + (1 | ID) + (1 | Item)
+
+AFC_model_Exp3 <- buildmer(AFC_model_max, data=AFC_data_Exp3, 
+                           family = binomial(link = "logit"),
+                           buildmerControl=buildmerControl(direction='order',
+                                                           args=list(control=glmerControl(optimizer='bobyqa'))))
+summary(AFC_model_Exp3)
+
+
+# Means and SDs:
+AFC_data_sleep <- AFC_data_Exp3[AFC_data_Exp3$Group == "Sleep", ]
+AFC_data_unexp_sleep <- AFC_data_sleep[AFC_data_sleep$Condition == "Unexpected", ]
+AFC_ppt_summary_unexp_sleep <- aggregate(AFC_data_unexp_sleep$Correct, list(AFC_data_unexp_sleep$ID), FUN=mean)
+mean(AFC_ppt_summary_unexp_sleep$x) # mean = 0.5144878
+sd(AFC_ppt_summary_unexp_sleep$x) # SD = 0.1310834
+
+AFC_data_wake <- AFC_data_Exp3[AFC_data_Exp3$Group == "Wake", ]
+AFC_data_unexp_wake <- AFC_data_wake[AFC_data_wake$Condition == "Unexpected", ]
+AFC_ppt_summary_unexp_wake <- aggregate(AFC_data_unexp_wake$Correct, list(AFC_data_unexp_wake$ID), FUN=mean)
+mean(AFC_ppt_summary_unexp_wake$x) # mean = 0.5519156
+sd(AFC_ppt_summary_unexp_wake$x) # SD = 0.1424184
+
+AFC_data_sleep <- AFC_data_Exp3[AFC_data_Exp3$Group == "Sleep", ]
+AFC_data_neutr_sleep <- AFC_data_sleep[AFC_data_sleep$Condition == "Neutral", ]
+AFC_ppt_summary_neutr_sleep <- aggregate(AFC_data_neutr_sleep$Correct, list(AFC_data_neutr_sleep$ID), FUN=mean)
+mean(AFC_ppt_summary_neutr_sleep$x) # mean = 0.517253
+sd(AFC_ppt_summary_neutr_sleep$x) # SD = 0.1263025
+
+AFC_data_wake <- AFC_data_Exp3[AFC_data_Exp3$Group == "Wake", ]
+AFC_data_neutr_wake <- AFC_data_wake[AFC_data_wake$Condition == "Neutral", ]
+AFC_ppt_summary_neutr_wake <- aggregate(AFC_data_neutr_wake$Correct, list(AFC_data_neutr_wake$ID), FUN=mean)
+mean(AFC_ppt_summary_neutr_wake$x) # mean = 0.5434404
+sd(AFC_ppt_summary_neutr_wake$x) # SD = 0.1164316
+
+
+# t-tests against chance:
+t.test(x ~ 1, data = AFC_ppt_summary_unexp_sleep, mu = 0.5) # t = 0.89789, df = 65, p-value = 0.3726
+t.test(x ~ 1, data = AFC_ppt_summary_unexp_wake, mu = 0.5) # t = 0.83822, df = 53, p-value = 0.3368
+t.test(x ~ 1, data = AFC_ppt_summary_neutr_sleep, mu = 0.5) # t = 1.1098, df = 65, p-value = 0.2712
+t.test(x ~ 1, data = AFC_ppt_summary_neutr_wake, mu = 0.5) # t = 0.090462, df = 53, p-value = 0.3264
