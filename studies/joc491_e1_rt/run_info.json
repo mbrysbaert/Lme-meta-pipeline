@@ -1,0 +1,25 @@
+{
+  "id": "joc491_e1_rt",
+  "cache_key": "d2f2942cfc7469556ef1ecf280e455114895a10187d50db981c90480d9ff6523",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 02:19",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ce9bacf56c12afba89398142217a5dcbb3dbd95238f8e60a8408fcf8e9ca1d4e",
+  "status": "error",
+  "error": "factor CL: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 36000,
+    "rows_prepared": 36000,
+    "columns": ["INDEX", "POSITION", "DECISION", "RT", "CORRECT", "FROM_A_LO", "FROM_A_HI", "FROM_B_LO", "FROM_B_HI", "FROM_C_LO", "FROM_C_HI", "ID", "block", "pos", "prev", "ok", "CL", "PCL", "pair_ok", "ER", "acc"],
+    "rows_after_filter": 36000,
+    "dv_values": ["467", "374", "449", "409", "476", "575"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 34533
+  }
+}
