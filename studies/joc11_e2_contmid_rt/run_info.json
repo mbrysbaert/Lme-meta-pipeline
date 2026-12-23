@@ -1,9 +1,9 @@
 {
   "id": "joc11_e2_contmid_rt",
-  "cache_key": "9f0500a11efde814e9d1da84cee0a844e758d9f673ad0840a8ac3b10e234784d",
+  "cache_key": "9ec13cc5958feafcf773300c3a270d6ed314c4a0cffa360c62872b7160ac1c08",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 01:45",
+  "date": "2026-12-23 08:13",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,31 +15,35 @@
   "exclusions": {
     "rows_in": 1248,
     "participants_in": 47,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 2,
-    "accuracy_retained": 0.9365,
-    "error_trials": 76,
-    "rt_median_correct": 543.8,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9327,
+    "participants_low_accuracy": 3,
+    "accuracy_retained": 0.9432,
+    "error_trials": 65,
+    "rt_median_correct": 544.2,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 0,
-    "rows_out": 1120,
-    "participants_out": 45
+    "rows_out": 1079,
+    "participants_out": 44
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Prime + (1 | participant) + (1 | item)",
-      "fallback_step": 3,
+      "formula": "dv ~ Prime + (1 + re_Prime_1 | participant) + (1 | item)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Prime + (1 | participant) + (1 | item)",
-      "fallback_step": 3,
+      "formula": "dv_inv ~ Prime + (1 + re_Prime_1 | participant) + (1 | item)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": "Prime",
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 10
 }
