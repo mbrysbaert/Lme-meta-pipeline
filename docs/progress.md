@@ -1189,3 +1189,8 @@ Pending: joc490 (all), 495_e3_afc (rerun), 496 e1_acc, e2_acc, e2_prime_rt, 499 
 Technical: stack_tables drops nameless columns; clmm is refitted with ucminf when nlminb does not converge (same model; the optimizer
 is in run_info; found with joc499_e1_learn, not yet confirmed to work); failed probes are repeated.
 New-chat test: not all criteria held (section 6a); question to the author.
+
+## 23 Dec, 17:30: every check-in is a new chat from now on (author's yes)
+
+fresh_chats: on; the old chat's reminder is deleted. All pending fits have arrived and are unchecked: joc490 (4), joc495_e3_afc,
+496 (one), 499_e1_memory, 501 (two). joc499_e1_learn still fails: ucminf does not converge either.

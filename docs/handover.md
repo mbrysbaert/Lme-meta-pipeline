@@ -239,7 +239,7 @@ Token rules (reading is the main cost, not writing):
 
 The repeating scheduled task "lme-meta-pipeline check-in (new chat)" (trig_013anx56nPzFy1a1HajGX86i,
 02:07, 10:07, 18:07 Berlin, runs without asking for approval, created 22 Dec) starts a new chat for each check-in. It is
-LOCKED until `fresh_chats: on` stands in docs/state.yaml: a run that finds "locked" or "off", or a
+unlocked since 23 Dec by `fresh_chats: on` in docs/state.yaml: a run that finds "locked" or "off", or a
 last check-in less than 5 hours ago, stops at once and changes nothing.
 
 Decision at the check-in of 22 Dec, 18:06 (old chat; the author may be away, so decide without him).
@@ -271,6 +271,10 @@ with; test again at the next check-in.
 dry-run rounds and joc.490 four (escape in `sep`, folder of a component, nameless last column). Criterion 4: OSF outage again (joc.500).
 All were ordinary repairs that a new chat can make the same way. The two-round criterion is not a good test of new
 chats, so the author is asked for a plain yes (questions_open); do not unlock without it.
+
+**SWITCHED ON, 23 Dec 17:30: the author said yes.** The old chat is closed: its reminder is deleted and it does no more
+check-ins, so that two chats never work at the same time. First new chat: 23 Dec, 18:07 Berlin. The chat of a
+check-in never schedules another one. The planned verification from the old chat is dropped.
 
 ## 7. Lessons learned (avoid repeating)
 
