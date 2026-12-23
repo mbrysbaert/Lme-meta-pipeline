@@ -1,9 +1,9 @@
 {
   "id": "joc257_e3lag_rt",
-  "cache_key": "91f268ffbd033068d27a03a1e3dde5795e79919be7b1df9fd0fc95a699ff30b9",
+  "cache_key": "48dd2619fb88f3d6574a3a1adade89c622a6763509ec8c96a09feddd7480c78c",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-17 22:50",
+  "date": "2026-12-23 08:16",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,15 +15,18 @@
   "exclusions": {
     "rows_in": 5185,
     "participants_in": 32,
-    "accuracy_cutoff": 0.433,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 0.8575,
-    "error_trials": 739,
-    "rt_median_correct": 696,
+    "accuracy_cutoff": 0.5998,
+    "accuracy_median": 0.9587,
+    "participants_low_accuracy": 1,
+    "accuracy_retained": 0.8713,
+    "error_trials": 646,
+    "rt_median_correct": 698,
     "rt_max_used": 3000,
-    "rt_outside_range": 80,
-    "rows_out": 4366,
-    "participants_out": 32
+    "rt_min_used": 200,
+    "rt_below_min": 17,
+    "rt_outside_range": 62,
+    "rows_out": 4313,
+    "participants_out": 31
   },
   "models": {
     "gaussian": {
@@ -33,13 +36,14 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Updating * Lag2 + (1 + re_Updating_x_Lag2_1 || participant)",
-      "fallback_step": 3,
+      "formula": "dv_inv ~ Updating * Lag2 + (1 + re_Updating_1 + re_Lag2_1 + re_Updating_x_Lag2_1 || participant)",
+      "fallback_step": 2,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Updating", "Lag2"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 10
 }
