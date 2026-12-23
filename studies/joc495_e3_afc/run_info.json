@@ -1,9 +1,9 @@
 {
   "id": "joc495_e3_afc",
-  "cache_key": "fea2e6b560b6a47521652e19d965f6d9bdfca3ce5b24b44cc774cc5d14a8a7a0",
+  "cache_key": "f30324617a41c59bc4e984df1ac21cacffa140cf46b04b6881bb8959facc0ce0",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-23 11:14",
+  "date": "2026-12-23 12:16",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,14 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "bcd226531f96f55f4ce435a0b9277044425c97258bff45e1518fe7af24a0b813",
-  "status": "error",
-  "error": "factor Group: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 4756,
-    "columns": ["ID", "RT", "Response", "Correct", "Condition", "Item", "Answer", "Group"],
-    "rows_after_filter": 4756,
-    "dv_values": ["1", "0"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 4756
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4720,
+    "participants_in": 124,
+    "rows_out": 4720,
+    "participants_out": 124
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Predictability * Group + (1 + re_Predictability_1 || participant) + (1 | item)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Predictability * Group + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Predictability",
+  "within_items": ["Predictability", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 20
 }
