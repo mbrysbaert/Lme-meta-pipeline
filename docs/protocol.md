@@ -202,7 +202,7 @@ These choices were settled on 13 December 2026.
 | Date | Change | Reason |
 | --- | --- | --- |
 | 13 Dec 2026 | Draft choices settled: all hypothesised focal effects, interactions included; authors not contacted; one standard exclusion rule instead of the authors' own rules | Differences between effect sizes should reflect the data, not analysis choices; interactions are the main interest |
-| 13 Dec 2026 | Exclusion rule: no participant cut-off for accuracy; chance + 10 points for RT (first version: 70% accuracy for all). RT limits 200–3000 ms. Accuracy kept as a flag | Reason not recorded at the time; the author recalls (23 Dec) that it was probably a study with accuracy as the only outcome and low accuracy levels |
+| 13 Dec 2026 | Exclusion rule: no participant cut-off for accuracy; chance + 10 points for RT (first version: 70% accuracy for all). RT limits 200–3000 ms. Accuracy kept as a flag | One rule for all experiments. Why chance + 10 points and not 70% was not recorded; the author recalls (23 Dec) that it was probably because of a study with accuracy as the only outcome and low accuracy levels |
 | 14 Dec 2026 | Upper RT limit relative for slow tasks: 3000 ms or 2.5 × the median, whichever is larger. RT analyses rerun | 3000 ms is too strict for tasks with long RTs |
 | 14 Dec 2026 | Journal of Cognition analysed in full, 2018–2026, instead of 2025 only | It serves as the reference journal |
 | 14 Dec 2026 | Data behind a request form counted separately (E5-request-form). Authors' code that allocates conditions may be reused. Zenodo deposit at the end | Request forms are not automated; some conditions can only be rebuilt with the authors' code; the analysis itself stays the same for all |
