@@ -1,0 +1,40 @@
+# Participants rated how justifiable a generic statement about a fictitious group was, given the prevalence of a feature in two groups.
+# Within participants: absolute prevalence (3) x relative prevalence (3) x dangerousness of the feature (2); one trial per cell.
+id: joc493_e1_authors
+sample: authors
+variant_of: joc493_e1
+paper:
+  doi: 10.5334/joc.493
+  journal: Journal of Cognition
+  title: "When Do Generics Feel Justifiable? A Registered Report Bridging Key Theories"
+experiment: '1'
+data:
+  file: data/generics.csv
+  url: https://osf.io/download/472fc/
+  prepare: prepare.R
+  filter: "!is.na(response) & !is.na(absolute_condition)"
+columns:
+  participant: sub
+  item: feature
+  dv: response
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: AbsPrev, column: absolute_condition, levels: ['low', 'intermediate', 'high']}
+  - {name: RelPrev, column: relative_condition, levels: ['negative', 'equal', 'positive']}
+  - {name: Danger, column: dangerous, levels: ['non-dangerous feature', 'dangerous feature']}
+covariates: []
+focal:
+  - {term: 'AbsPrev', type: main, predicted: "higher ratings with higher absolute prevalence"}
+  - {term: 'RelPrev', type: main, predicted: "higher ratings with higher relative prevalence"}
+  - {term: 'Danger', type: main, predicted: "higher ratings for dangerous features", family: Striking property}
+  - {term: 'AbsPrev:RelPrev', type: interaction, predicted: "relative prevalence matters more at low absolute prevalence"}
+  - {term: 'AbsPrev:Danger', type: interaction, predicted: "dangerousness matters more at low absolute prevalence"}
+exclusions: {standard: true}
+authors_exclusions: "practice response below 3.5; mean response time beyond 3 SD; not at all serious; >= 12 extreme answers"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "Absolute F(1.73, 300.17) = 1057.16, p < .001; relative F(1.90, 329.74) = 22.54, p < .001; absolute x relative F(3.79, 658.82) = 1.42, p = .229; dangerousness F(1, 174) = 3.25, p = .073; absolute x dangerousness F(1.78, 310.52) = 3.31, p = .043"
+  p: null
+  n: 175
+notes: "Sensitivity analysis on the authors' sample. Paper: relative prevalence positive 0.11, equal -0.03, negative -0.15 (N = 175). The authors dropped 69 of 244 participants (28%, preregistered checks), so their sample is analysed separately."

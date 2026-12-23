@@ -1,0 +1,38 @@
+# Two participants took turns: one observed the other's response to a word (prime) and then categorised the colour of a word (probe).
+# Within participants: stimulus relation (word repeated / changed), response relation (repeated / changed), feedback the co-actor got on the prime.
+id: joc494_e1_acc
+paper:
+  doi: 10.5334/joc.494
+  journal: Journal of Cognition
+  title: "Negative Feedback Does Not Reverse Observationally Acquired Binding and Retrieval Effects: A Failed Replication"
+experiment: '1'
+data:
+  file: data/analysis.zip
+  url: https://osf.io/download/tsg87/
+  reader: {type: zip, member_type: csv, sep: ';', dec: ',', member: '(^|/)Experiment 2/input/raw_data_all[.]csv$'}
+  derive:
+    - {name: RespRel, expr: "ifelse(prime.RESP == probe_farbe, 'RR', 'RC')"}
+    - {name: acc, expr: "as.numeric(probe.ACC)"}
+  filter: "prime_feedback %in% c('positiv', 'negativ') & probe.RESP != 'falsche Person' & prime.RESP != 'falsche Person'"
+columns:
+  participant: Subject
+  item: probe
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: StimRel, column: priming, levels: ['baseline', 'ID']}
+  - {name: RespRel, column: RespRel, levels: ['RC', 'RR']}
+  - {name: Feedback, column: prime_feedback, levels: ['negativ', 'positiv']}
+covariates: []
+focal:
+  - {term: 'StimRel:RespRel', type: interaction, predicted: "response repetition helps more when the word is repeated", family: Stimulus-response binding}
+  - {term: 'StimRel:RespRel:Feedback', type: interaction, predicted: "binding effect larger after positive feedback"}
+exclusions: {standard: true}
+authors_exclusions: "error rate > 25% (3 participants); 3 non-native speakers; memory-test errors; RT < 300 ms or > Q3 + 3 IQR"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "S x R F(1, 67) < 1; S x R x Feedback F(1, 67) = 3.32, p = .072 (RT); errors: S x R x Feedback F(1, 67) = 0.77, p = .382"
+  p: null
+  n: 68
+notes: "The data folder calls this experiment 'Experiment 2' (74 participants, words in red / green); 'Experiment 1' there is an earlier study used only in the paper's meta-analysis. Paper, positive feedback RR/RC: repeated 426 / 438, changed 434 / 437 ms; negative: 442 / 440, 443 / 442 ms."

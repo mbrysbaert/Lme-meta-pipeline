@@ -1,0 +1,34 @@
+# Serial reaction time task with three positions; first-order transitions between responses had a high or low probability.
+# Within participants: contingency of the current (CL) and preceding (PCL) pair, and whether the last pair with the same start had the same response (ER).
+id: joc491_e1_acc
+paper:
+  doi: 10.5334/joc.491
+  journal: Journal of Cognition
+  title: "Underlying Sources of Response-Response Contingency Learning"
+experiment: '1'
+data:
+  file: data/rrtasks.csv
+  url: https://osf.io/download/67e275e313aef84135c7d046/?view_only=3de01cc02eb9427fba05738268d756ee
+  prepare: prepare.R
+columns:
+  participant: ID
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CL, column: CL, levels: ['low', 'high']}
+  - {name: PCL, column: PCL, levels: ['low', 'high']}
+  - {name: ER, column: ER, levels: ['different', 'same']}
+covariates: []
+focal:
+  - {term: 'CL', type: main, predicted: "better for high-probability pairs", family: Contingency learning}
+  - {term: 'PCL', type: main, predicted: "better after a high-probability pair", family: Contingency learning}
+  - {term: 'ER', type: main, predicted: "better when the last occurrence had the same response", family: Episodic retrieval}
+  - {term: 'CL:PCL', type: interaction, predicted: "contingency effect depends on the preceding pair"}
+exclusions: {standard: true}
+reported:
+  model: "multilevel regression with random intercepts"
+  statistic: "Table A2 of the paper"
+  p: null
+  n: 40
+notes: "Contingency effects confounded with recency are separated by ER in the same model, as in the paper's model 2. The paper's model has only the CL x PCL interaction; here the full design is fitted."
