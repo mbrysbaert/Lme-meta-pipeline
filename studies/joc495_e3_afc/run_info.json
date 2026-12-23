@@ -1,0 +1,24 @@
+{
+  "id": "joc495_e3_afc",
+  "cache_key": "fea2e6b560b6a47521652e19d965f6d9bdfca3ce5b24b44cc774cc5d14a8a7a0",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-23 11:14",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "bcd226531f96f55f4ce435a0b9277044425c97258bff45e1518fe7af24a0b813",
+  "status": "error",
+  "error": "factor Group: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 4756,
+    "columns": ["ID", "RT", "Response", "Correct", "Condition", "Item", "Answer", "Group"],
+    "rows_after_filter": 4756,
+    "dv_values": ["1", "0"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 4756
+  }
+}
