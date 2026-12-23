@@ -25,7 +25,7 @@ covariates: []
 focal:
   - {term: Updating, type: main, predicted: "update trials faster than no-update trials when only items (no bindings) are updated (SS1)", family: WM updating benefit, variant: material}
   - {term: UpdateSwitch, type: main, predicted: "switch cost between update and no-update trials (WM gate switching)", family: update-switch cost (WM gating), variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333, acc_rule: '23 Dec 2026'}
 authors_exclusions: "participants below 80% accuracy in the choice task or in recall"
 reported:
   model: rmANOVA

@@ -28,7 +28,7 @@ focal:
   - {term: Probe, type: main, predicted: intrusion cost, family: intrusion cost in recognition, variant: method}
   - {term: 'Probe:SOA', type: interaction, predicted: intrusion cost larger at short SOA}
   - {term: 'Probe:Context', type: interaction, predicted: intrusion cost depends on whether new probes occur}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: participants who did not do task 1 removed by the author (documentation)
 reported:
   model: Bayesian ANOVA-type models (see paper)

@@ -27,7 +27,7 @@ factors:
 covariates: []
 focal:
   - {term: Frequency, type: main, predicted: "go RTs slower when stop signals are frequent (proactive slowing)", family: proactive inhibitory control}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: "incomplete data, p(respond|signal) outside .3-.7, go accuracy < .90, context-independence violations, go-RT slowing, unfocused/non-fullscreen, missing SSDs (9 participants in Exp 1); practice block removed"
 reported:
   model: paired t-test on participant means

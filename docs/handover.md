@@ -75,7 +75,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
 - All hypothesised focal effects, interactions included, each with family /
   variant labels ('disguised' where the effect is a known effect in new
   clothing). Continuous focal predictors -> E9-not-categorical.
-- Exclusions: RT outcomes drop participants with accuracy <= chance + .10,
+- Exclusions: RT outcomes drop participants with accuracy <= chance + 40% of the distance to
+  perfect (70 / 60 / 55% for 2 / 3 / 4 options; author, 23 Dec); no RT analysis where the median
+  participant is at or below the 50% point (75% for 2 options): the runner stops, code accuracy only;
   remove errors, RT < max(200, median / 6) and > max(3000, 2.5 x median correct RT)
   (author, 22 Dec); `rt_min: 100` only where the response is known before the stimulus
   (valid response cue, learned sequence: joc.471 Exp 3, joc.439 mixed);

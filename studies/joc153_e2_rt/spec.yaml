@@ -29,7 +29,7 @@ focal:
   - {term: Affix, type: main, predicted: "faster detection of letters in suffixes than in non-suffix endings", family: morpheme (suffix) effect in letter search, variant: method}
   - {term: 'Affix:Position', type: interaction, predicted: "suffix advantage only at word endings (position-specific)"}
   - {term: 'Affix:Position:Grade', type: interaction, predicted: "position-specific suffix coding develops with reading experience"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: see the authors' R scripts
 reported:
   model: (g)lmer

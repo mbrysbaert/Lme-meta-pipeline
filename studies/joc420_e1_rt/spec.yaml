@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Type, type: main, predicted: novel derivations hardest to reject}
   - {term: "Group:Type", type: interaction, predicted: morphological effects change with proficiency (F(6, 16177.8) = 7.31 for RTs)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: see the paper; length entered as a covariate and string endings as a random factor
 reported:
   model: logit / linear mixed models with random intercepts for participants, items and string endings

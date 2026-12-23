@@ -1148,3 +1148,9 @@ Participants excluded: now (chance + 10) 2.7%, in 54 analyses; at chance + 40% o
 change; at 50% 7.0%, 83 change; at 60% 11.2%. Losing more than 20% of the people: 2 / 8 / 14 / 25 analyses.
 Median participant at or below the 50% point: only joc.464 Exp 1 (.704) and joc.271 (.727). Low accuracy can also be a
 minority of careless people in an easy task (joc.325 Exp 3: 22% below 70%, median .98). No rule changed yet.
+
+## 23 Dec, 09:15: accuracy limit for RT analyses settled (author)
+
+Participants need chance + 40% of the distance to perfect; no RT analysis where the median participant is at or
+below the 50% point. Removed: joc271_rt, joc464_e1_rt (their accuracy analyses stay). Rerun: the 57 analyses that
+lose people (exclusions$acc_rule only forces the rerun); the others are unaffected.

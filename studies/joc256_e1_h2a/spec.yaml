@@ -29,7 +29,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Congruence:PrimeType', type: interaction, predicted: "the congruency priming effect is smaller for no-go than for go food primes (H2a)", family: go/no-go food devaluation}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: "preregistered exclusions (accuracy, attention checks; see S1); median RTs per condition"
 reported:
   model: paired t-tests / Bayes factors on median-RT priming effects

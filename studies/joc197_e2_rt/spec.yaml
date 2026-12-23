@@ -29,7 +29,7 @@ covariates: []
 focal:
   - {term: Overlap, type: main, predicted: "partial-overlap costs for Action B", family: partial-overlap cost in action planning, variant: method}
   - {term: 'Overlap:FeatureType', type: interaction, predicted: "overlap costs differ between vertical (spatial) and temporal features"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, acc_rule: '23 Dec 2026'}
 authors_exclusions: see the preregistration (osf.io/7qyh4)
 reported:
   model: rmANOVA on balanced integration scores

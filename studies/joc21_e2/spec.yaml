@@ -26,7 +26,7 @@ covariates: []
 focal:
   - {term: SetSize, type: main, predicted: slower recognition of larger memory sets, family: set-size effect in recognition, variant: method}
   - {term: 'SetSize:SOA', type: interaction, predicted: additive with SOA (retrieval requires central capacity)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: participants who did not do task 1 removed by the author (documentation)
 reported:
   model: Bayesian ANOVA-type models (see paper)

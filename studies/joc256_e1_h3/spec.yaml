@@ -28,7 +28,7 @@ factors:
 covariates: []
 focal:
   - {term: Congruence, type: main, predicted: "faster correct RTs on congruent than incongruent non-food prime trials (H3, manipulation check)", family: affective priming, variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: "preregistered exclusions (accuracy, attention checks; see S1); median RTs per condition"
 reported:
   model: paired t-tests / Bayes factors on median-RT priming effects

@@ -122,7 +122,7 @@ stack_tables <- function(tabs) {
 apply_exclusions <- function(d, spec, acc_all = NULL) {
   ## Protocol rule (13 Dec 2026):
   ## - accuracy as the outcome: no participant cut-off;
-  ## - RT as the outcome: participants at or below chance + 10 points are
+  ## - RT as the outcome: participants at or below the accuracy limit are
   ##   removed (only people not doing the task), errors and RTs outside
   ##   200-3000 ms are removed trial by trial, and the accuracy of the
   ##   retained participants is recorded as a flag for the meta-analysis.
@@ -134,10 +134,14 @@ apply_exclusions <- function(d, spec, acc_all = NULL) {
   if (!isFALSE(rule$standard) && identical(spec$dv_type, "rt")) {
     if ("accuracy" %in% names(d)) {
       acc <- if (!is.null(acc_all)) acc_all else tapply(d$accuracy, d$participant, mean, na.rm = TRUE)
-      cut <- (rule$chance %||% 0.5) + 0.10
+      ## 23 Dec 2026: participants need chance + 40% of the distance to perfect (70 / 60 / 55% for 2 / 3 / 4
+      ## options); no RT analysis at all where the median participant is at or below chance + 50% of it
+      ch <- rule$chance %||% 0.5; cut <- ch + 0.4 * (1 - ch) + 1e-9
+      if (stats::median(acc, na.rm = TRUE) <= ch + 0.5 * (1 - ch) + 1e-9)
+        stop(sprintf("task too difficult for an RT analysis (median accuracy %.3f, chance %.2f): analyse accuracy only and remove this spec", stats::median(acc, na.rm = TRUE), ch))
       if (isTRUE(getOption("acc_survey"))) options(acc_last = list(acc = as.numeric(acc), chance = rule$chance %||% 0.5))
       low <- names(acc)[!is.na(acc) & acc <= cut]
-      log$accuracy_cutoff <- cut
+      log$accuracy_cutoff <- round(cut, 4); log$accuracy_median <- round(stats::median(acc, na.rm = TRUE), 4)
       log$participants_low_accuracy <- length(low)
       d <- d[!(as.character(d$participant) %in% low), , drop = FALSE]
       log$accuracy_retained <- round(mean(d$accuracy, na.rm = TRUE), 4)

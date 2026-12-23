@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Relatedness, type: main, predicted: "masked priming: faster responses after related primes", family: masked morphological priming}
   - {term: 'Relatedness:PrimeType', type: interaction, predicted: "L2 priming pattern differs by prime type (three competing hypotheses)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 reported:
   model: lmer on -1000/RT (car Type III), testing modality as a factor
   statistic: "relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s."

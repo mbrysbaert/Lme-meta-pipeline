@@ -30,7 +30,7 @@ focal:
   - {term: 'MovementGoal', type: main, predicted: "better when the movement goal is the same", family: Imitative congruency}
   - {term: 'ActionGoal:TaskGoal', type: interaction, predicted: "congruency effect smaller with a joint task goal"}
   - {term: 'ActionGoal:MovementGoal', type: interaction, predicted: "movement congruency effect only (or larger) when action goals are congruent"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, acc_rule: '23 Dec 2026'}
 authors_exclusions: "8 of 200 participants (preregistered criteria)"
 reported:
   model: "mixed ANOVA"
