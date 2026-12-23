@@ -1,0 +1,1914 @@
+==== zip listing
+Archive:  /tmp/tmp.yX7y216DuG/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2025-03-19 16:31   script/
+        0  2025-03-19 16:34   script/.Rhistory
+        0  2025-03-19 16:07   script/for_eye_tracking/
+     1709  2024-09-18 20:30   script/for_eye_tracking/glow_curve.R
+     5068  2024-09-26 13:27   script/for_eye_tracking/step1.R
+     5737  2024-09-24 20:26   script/for_eye_tracking/step2.R
+     2670  2024-09-24 20:02   script/for_eye_tracking/step3.R
+     5976  2024-10-01 19:53   script/for_eye_tracking/step4.R
+    14262  2024-09-26 19:18   script/for_eye_tracking/step5.R
+     7042  2024-09-29 18:26   script/for_eye_tracking/step6.R
+    21248  2024-10-02 07:25   script/for_eye_tracking/step7.R
+     6114  2025-03-15 21:46   script/for_eye_tracking/step8_11.R
+     6779  2025-03-15 21:46   script/for_eye_tracking/step8_12.R
+     6801  2025-03-15 21:46   script/for_eye_tracking/step8_21.R
+     6780  2025-03-15 21:47   script/for_eye_tracking/step8_22.R
+     6114  2025-03-15 21:33   script/for_eye_tracking/step8_32.R
+     8791  2025-03-19 16:31   script/RT_exp2_linear.R
+---------                     -------
+   105091                     17 files
+
+==== raw text: script/for_eye_tracking/glow_curve.R
+#preparing information: 
+##information 1.TRIAL INDEX;
+##information 2.congruence information;
+##information 3.target_information (target pic is a congruent pic or a incongruent pic)
+##information 4.interest period duration for each trials per subject(duration.Rdata)
+#do not use meassage report
+
+
+
+
+
+#step 1:
+##loading data one by one; 
+##adding extra information(information 1,2,3,4)
+##adding columns(LEFT_INTEREST_AREA_LABLE; LEFT_INTEREST_AREA_ID; RIGHT_INTEREST_AREA_LABLE; RIGHT_INTEREST_AREA_ID)
+##renaming the the onset: colnames;classifier_play;target_play;blank_start
+
+
+#step 2: defining gaze in which interest area
+##transferring empty value and "." as NA
+##x_psycho_pic=w_screen/3.4 #x coordination in psychpy
+##y_psycho_pic=h_screen/3.4 #y coordination in psychpy
+
+
+#step 3:
+##aligning the time according to the onset of classifier,target and blank
+##bin data into 20ms each
+##creating sub+trial condition
+
+
+#step 4:
+#saving data set that including the data before classifier
+##calculating the track loss within the period(classifier to blank)
+##deleting the trial with 25% track loss;saving the information about which trial is excluded
+##deleting the wrong response trials(acc==0)
+##diving data into different condition and saving data with the similar data name(trial_remain_...)
+##assigning the looking proportion to different period(condition+targetType_interest period name)
+
+#step 5:
+#PREPARE DATA FOR GROWTH CURVE ANALYSIS
+
+
+#step 6:
+#classifier to target: including all the condition
+##generating ot using poly()
+
+#step 7
+##comparing each two levels 
+##using buildmer()to generate a fitting model 
+
+
+
+#step8
+##drawing figures
+
+
+
+
+
+==== raw text: script/for_eye_tracking/step1.R
+
+
+
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+
+rm(list = ls())
+getwd()
+
+
+
+
+#step 1: loading and merging data###############################################################
+
+
+
+all_allPar=""
+interest_area1_left_pic_congruence=""
+interest_area2_right_pic_congruence=""
+interest_area3_TopBo_picongruence=""
+rt_name_sAll=""
+rt_name_sAll_congrunce=""
+ve_ParID=as.integer(c(1,2,3,4,5,6,7,8,9,
+                      10,11,12,13,14,15,16,17,18,19,
+                      20,21,22,23,24,25,26,27,28,29,
+                      30,31,32,33,34,35,36,37,38,39,
+                      40))
+
+
+# ve_ParID=as.integer(c(10))
+
+nouns_duration=read.table("nouns_durations.txt",header=T,sep="",na.strings="na",encoding="UTF-8")
+nouns_duration$Duration=lapply(nouns_duration$Duration,function(x) round(as.numeric(x)*1000,digits = 0) )
+
+nouns_sort = nouns_duration[order(as.numeric(as.character( nouns_duration$Duration))), ]
+split_index = ceiling(nrow(nouns_sort) / 2)
+
+nouns_sort$Group = ifelse(seq_len(nrow(nouns_sort)) <= split_index, "Smaller", "Larger")
+
+nouns_sort$MeanD=round(mean(as.numeric(as.character( nouns_duration$Duration))),digits = 0)  
+
+
+
+small=subset(nouns_sort,Group=="Smaller")
+larger=subset(nouns_sort,Group=="Larger")
+
+
+
+
+for (a in ve_ParID) {
+  trial_id=read.table("TRIAL_INDEX.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  Sti_congruence=read.table("congruence.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  Sti_congruence=cbind(trial_id,Sti_congruence)
+  target_information=read.table("target_information.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  print(a)
+  #reading file of sample report
+  data_Sam_name=paste(as.character(a),"_sampleReport.txt",sep = "")
+  data_Sam=read.table(data_Sam_name,header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  
+  #reading RT data & and duration
+  data_rt_name=paste(as.character(a),".txt",sep = "")
+  data_rt=read.table(data_rt_name,header=T,sep=",",na.strings="na",encoding="UTF-8")
+  data_rt=cbind(trial_id,data_rt)
+  
+  
+  
+  data_rt=merge(data_rt,Sti_congruence,by="TRIAL_INDEX",all =T)
+  data_rt=merge(data_rt,target_information,by="TRIAL_INDEX",all =T)
+  
+  
+  data_rt["RT"]=lapply(data_rt["RT"],function(x) round(as.numeric(x)*1000,digits = 0) )
+  
+  data_rt<-merge(data_rt,nouns_sort,by="target",all =T)
+  
+  # data_rt$TB <- ifelse(data_rt$RT> data_rt$Duration, data_rt$RT,data_rt$Duration)
+  
+  
+  # data_rt$early<-lapply(data_rt$TB,function(x) round(x/3,digits = 0) ) 
+  
+  # data_rt$middle<-lapply(data_rt$TB,function(x) round((x/3)*2,digits = 0)) 
+  
+  
+  
+  
+  
+  
+  data_rt$classifier=str_sub(data_rt$classifier, end = -5)
+  data_rt$stimulus1=str_sub(data_rt$stimulus1, end = -5)
+  data_rt$stimulus2=str_sub(data_rt$stimulus2, end = -5)
+  data_rt$stimulus3=str_sub(data_rt$stimulus3, end = -5)
+  data_rt$phrase=paste(data_rt$classifier,data_rt$target)
+  
+  
+  data_rt=cbind(data_rt[,1:9],data_rt[,21:23],
+                data_rt[,10:13],
+                interest_area1_left_pic_congruence,interest_area2_right_pic_congruence,interest_area3_TopBo_picongruence,
+                data_rt[,14:20],data_rt[,24:30])
+  
+  
+  #adding information(congruncy) for the picture in each interest area_RT
+  rt_ve=1:length(data_rt[,1])
+  for (c in rt_ve) {
+    rt_name_left=data_rt[c,14]
+    rt_name_right=data_rt[c,15]
+    rt_name_TOBO=data_rt[c,16]
+    
+    rt_name_S1=data_rt[c,7]
+    rt_name_S2=data_rt[c,8]
+    rt_name_S3=data_rt[c,9]
+    rt_name_sAll=c(rt_name_S1,rt_name_S2,rt_name_S3)
+    
+    rt_name_S1_congruence=data_rt[c,10]
+    rt_name_S2_congruence=data_rt[c,11]
+    rt_name_S3_congruence=data_rt[c,12]
+    rt_name_sAll_congrunce=c(rt_name_S1_congruence,rt_name_S2_congruence, rt_name_S3_congruence)
+    
+    rt_loc_name_left=which(rt_name_sAll==rt_name_left)
+    data_rt[c,17]=rt_name_sAll_congrunce[rt_loc_name_left]#left_congruence
+    
+    rt_loc_name_right=which(rt_name_sAll==rt_name_right)
+    data_rt[c,18]=rt_name_sAll_congrunce[rt_loc_name_right]#right_congruence
+    
+    rt_loc_name_TOBO=which(rt_name_sAll==rt_name_TOBO)
+    data_rt[c,19]=rt_name_sAll_congrunce[rt_loc_name_TOBO]#TOBO_congruence
+  }
+  
+  
+ 
+  
+  
+  #merging data:sample report,message report and RT
+  data_SaMeRT=merge(data_Sam, data_rt,by="TRIAL_INDEX",all =F)
+
+  
+  
+  
+  LEFT_INTEREST_AREA_LABEL=""
+  LEFT_INTEREST_AREA_ID="" 
+  RIGHT_INTEREST_AREA_LABEL=""
+  RIGHT_INTEREST_AREA_ID=""
+  
+  data_SaMeRT=cbind(  data_SaMeRT[,1:3],LEFT_INTEREST_AREA_LABEL,LEFT_INTEREST_AREA_ID,
+                      data_SaMeRT[,4:7],RIGHT_INTEREST_AREA_LABEL,RIGHT_INTEREST_AREA_ID,
+                      data_SaMeRT[,8:41])
+  
+  data_SaMeRT[data_SaMeRT==""]=NA
+  data_SaMeRT[data_SaMeRT=="."]=NA
+  
+  filename=paste(as.character(a),"_step1.RData",sep = "")
+  save(data_SaMeRT,file =  filename)
+  
+  
+}
+
+
+
+
+
+
+
+
+
+
+
+
+==== raw text: script/for_eye_tracking/step2.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+
+
+rm(list = ls())
+getwd()
+
+
+
+
+
+IA_size=400
+
+w_screen=1920
+h_screen=1080
+
+x_psycho_pic=w_screen/3.4#x coordination in psychpy
+y_psycho_pic=h_screen/3.4#y coordination in psychpy
+
+y_psycho_pic_ToPo=y_psycho_pic
+
+x_min_leftPic=(w_screen/2)-x_psycho_pic-(IA_size/2)
+x_max_leftPic=(w_screen/2)-x_psycho_pic+(IA_size/2)
+
+x_min_rightPic=(w_screen/2)+x_psycho_pic-(IA_size/2)
+x_max_rightPic=(w_screen/2)+x_psycho_pic+(IA_size/2)
+
+x_min_ToBoPic=(w_screen/2)-(IA_size/2)
+x_max_ToBoPic=(w_screen/2)+(IA_size/2)
+
+
+y_min_leftRightPic_top=(h_screen/2)+y_psycho_pic-(IA_size/2)# one pic on the top left and right pic have the same y coordination 
+y_max_leftRightPic_top=(h_screen/2)+y_psycho_pic+(IA_size/2)# one pic on the top left and right pic have the same y coordination 
+
+y_min_ToBoPic_top=(h_screen/2)-y_psycho_pic_ToPo-(IA_size/2) # one pic on the top
+y_max_ToBoPic_top=(h_screen/2)-y_psycho_pic_ToPo+(IA_size/2)# one pic on the top
+
+y_min_leftRightPic_bottom=(h_screen/2)-y_psycho_pic-(IA_size/2)# one pic on the bottom left and right pic have the same y coordination 
+y_max_leftRightPic_bottom=(h_screen/2)-y_psycho_pic+(IA_size/2)# one pic on the bottom left and right pic have the same y coordination                                         #one pic in the bottom
+
+y_min_ToBoPic_bottom=(h_screen/2)+y_psycho_pic_ToPo-(IA_size/2)
+y_max_ToBoPic_bottom=(h_screen/2)+y_psycho_pic_ToPo+(IA_size/2)
+
+
+
+
+ve_ParID=as.integer(c(1,2,3,4,5,6,7,8,9,
+                      10,11,12,13,14,15,16,17,18,19,
+                      20,21,22,23,24,25,26,27,28,29,
+                      30,31,32,33,34,35,36,37,38,39,
+                      40))
+
+
+
+
+
+
+
+for (a in ve_ParID) {
+  print(a)
+  filename=paste(as.character(a),"_step1.RData",sep = "")
+  load(filename)
+  
+  order=data.frame(order=1:length(data_SaMeRT[,1]))
+  data_SaMeRT<-cbind(order,data_SaMeRT)
+  
+  
+  data_SaMeRT$RIGHT_GAZE_X=as.numeric(gsub(',','.', data_SaMeRT$RIGHT_GAZE_X))
+  data_SaMeRT$RIGHT_GAZE_Y=as.numeric(gsub(',','.', data_SaMeRT$RIGHT_GAZE_Y))
+  
+  
+  
+  blink<-data_SaMeRT %>%
+    subset(RIGHT_IN_BLINK==1)
+  blink["RIGHT_INTEREST_AREA_LABEL"]<-"blink"
+  
+  
+  
+  
+  
+  
+  NONE<-data_SaMeRT %>%
+    subset(RIGHT_IN_BLINK=="0")%>% 
+    subset(is.na(RIGHT_GAZE_X)==T)
+  
+  if (length(NONE[,1])> 0) {
+    NONE["RIGHT_INTEREST_AREA_LABEL"]<-"none"
+  }
+  
+  
+  
+  
+  
+  gaze_PICtop<-data_SaMeRT %>%
+    subset(RIGHT_IN_BLINK=="0")%>% 
+    subset(is.na(RIGHT_GAZE_X)==F)%>% 
+    subset(type_choice_Text=="one pic on the top")
+  
+  
+  
+  
+  
+  gaze_PICbom<-data_SaMeRT %>%
+    subset(RIGHT_IN_BLINK=="0")%>% 
+    subset(is.na(RIGHT_GAZE_X)==F)%>% 
+    subset(type_choice_Text=="one pic in the bottom")
+  
+  
+  
+  
+  
+  
+  # top
+  gaze_PICtop_IA3<-gaze_PICtop%>%
+    subset(RIGHT_GAZE_Y > y_min_ToBoPic_top)%>%
+    subset(RIGHT_GAZE_Y < y_max_ToBoPic_top)%>%
+    subset(RIGHT_GAZE_X > x_min_ToBoPic)%>%
+    subset(RIGHT_GAZE_X <  x_max_ToBoPic)
+  
+  gaze_PICtop_IA3["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area3_topBOm"
+  gaze_PICtop_IA3["RIGHT_INTEREST_AREA_ID"]<-3
+  
+  
+  gaze_PICtop_IA1<-gaze_PICtop%>%
+    subset(RIGHT_GAZE_Y > y_min_leftRightPic_top)%>%
+    subset(RIGHT_GAZE_Y < y_max_leftRightPic_top)%>%
+    subset(RIGHT_GAZE_X > x_min_leftPic)%>%
+    subset(RIGHT_GAZE_X < x_max_leftPic)
+  
+  gaze_PICtop_IA1["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area1_left"
+  gaze_PICtop_IA1["RIGHT_INTEREST_AREA_ID"]<-1
+  
+  
+  gaze_PICtop_IA2<-gaze_PICtop%>%
+    subset(RIGHT_GAZE_Y > y_min_leftRightPic_top)%>%
+    subset(RIGHT_GAZE_Y < y_max_leftRightPic_top)%>%
+    subset(RIGHT_GAZE_X > x_min_rightPic)%>%
+    subset(RIGHT_GAZE_X < x_max_rightPic)
+  
+  gaze_PICtop_IA2["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area2_right"
+  gaze_PICtop_IA2["RIGHT_INTEREST_AREA_ID"]<-2
+  
+  
+  
+  
+  
+  #BOM
+  gaze_PICbom_IA3<-gaze_PICbom%>%
+    subset(RIGHT_GAZE_Y > y_min_ToBoPic_bottom)%>%
+    subset(RIGHT_GAZE_Y <  y_max_ToBoPic_bottom)%>%
+    subset(RIGHT_GAZE_X > x_min_ToBoPic)%>%
+    subset(RIGHT_GAZE_X <  x_max_ToBoPic)
+  
+  gaze_PICbom_IA3["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area3_topBOm"
+  gaze_PICbom_IA3["RIGHT_INTEREST_AREA_ID"]<-3
+  
+  
+  gaze_PICbom_IA1<-gaze_PICbom%>%
+    subset(RIGHT_GAZE_Y > y_min_leftRightPic_bottom)%>%
+    subset(RIGHT_GAZE_Y < y_max_leftRightPic_bottom)%>%
+    subset(RIGHT_GAZE_X > x_min_leftPic)%>%
+    subset(RIGHT_GAZE_X < x_max_leftPic)
+  gaze_PICbom_IA1["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area1_left"
+  gaze_PICbom_IA1["RIGHT_INTEREST_AREA_ID"]<-1
+  
+  
+  gaze_PICbom_IA2<-gaze_PICbom%>%
+    subset(RIGHT_GAZE_Y > y_min_leftRightPic_bottom)%>%
+    subset(RIGHT_GAZE_Y < y_max_leftRightPic_bottom)%>%
+    subset(RIGHT_GAZE_X > x_min_rightPic)%>%
+    subset(RIGHT_GAZE_X < x_max_rightPic)
+  
+  gaze_PICbom_IA2["RIGHT_INTEREST_AREA_LABEL"]<-"interest_area2_right"
+  gaze_PICbom_IA2["RIGHT_INTEREST_AREA_ID"]<-2
+  
+  
+  
+  data_SaMeRT2a<-rbind(blink,NONE,gaze_PICtop_IA3,gaze_PICtop_IA2,gaze_PICtop_IA1,
+                       gaze_PICbom_IA3, gaze_PICbom_IA2, gaze_PICbom_IA1)  
+  
+  
+  
+  
+  
+  not_in2a<-data_SaMeRT[!(data_SaMeRT$order %in% data_SaMeRT2a$order),]
+  not_in2a["RIGHT_INTEREST_AREA_LABEL"]<-"outer"
+  not_in2a["RIGHT_INTEREST_AREA_ID"]<-0
+  
+  
+  data_SaMeRT2<-rbind(data_SaMeRT2a, not_in2a)
+  data_SaMeRT2<-data_SaMeRT2[order(data_SaMeRT2$order),]
+  
+  
+  filename=paste(as.character(a),"_step2.RData",sep = "")
+  save(data_SaMeRT2,file =  filename)
+  
+  
+}
+
+
+==== raw text: script/for_eye_tracking/step3.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+library(dplyr)
+
+rm(list = ls())
+getwd()
+
+ve_ParID=as.integer(c(1,2,3,4,5,6,7,8,9,
+                      10,11,12,13,14,15,16,17,18,19,
+                      20,21,22,23,24,25,26,27,28,29,
+                      30,31,32,33,34,35,36,37,38,39,
+                      40))
+
+
+
+for (a in ve_ParID) {
+  print(a)
+  filename=paste(as.character(a),"_step2.RData",sep = "")
+  load(filename)
+  colnames(data_SaMeRT2)[3]="RECORDING_SESSION_LABEL"
+  colnames(data_SaMeRT2)[5]="LEFT_INTEREST_AREA_LABEL"
+  # data_SaMeRT2= data_SaMeRT2[,-11]
+  # colnames(data_SaMeRT2)[47]="RIGHT_INTEREST_AREA_LABEL"
+  
+  # data_SaMeRT2 <- data_SaMeRT2 %>% 
+  #   select(1:10, RIGHT_INTEREST_AREA_LABEL, everything())
+  
+  
+  data_SaMeRT2$trial <- data_SaMeRT2$TRIAL_INDEX
+  
+  data1 <- prep_data(
+    data =data_SaMeRT2,
+    Subject = "RECORDING_SESSION_LABEL",
+    Item = "trial",
+    EventColumns = c("Subject", "Item")
+  )
+  
+  # Convert missing values for IAs to 0
+  data2 <- relabel_na(data1,NoIA = 3) %>% 
+    # Create time series for each event, aligning to stimulus onset
+    align_msg(Msg = 'helloclassifier') %>% 
+    create_time_series(Adjust = 0) %>%
+    # Create variables (IA_ID and IA_LABEL) for recorded eye
+    select_recorded_eye(Recording = "R",
+                        WhenLandR = "R") %>%
+    # Check the sampling rate and adds a column with this information
+    check_samplingrate(ReturnData = TRUE)
+  
+  colnames(data2)[49]="Align_c"
+  colnames(data2)[50]="Time_c" 
+  
+  data2<-align_msg(data2,Msg = 'hellotarget') %>% 
+    create_time_series(Adjust = 0)
+  
+  colnames(data2)[57]="Align_target"
+  colnames(data2)[58]="Time_target" 
+  
+  data2 <-align_msg(data2,Msg = 'blank_screen') %>% 
+    create_time_series(Adjust = 0)
+  
+  colnames(data2)[59]="Align_blank"
+  colnames(data2)[60]="Time_blank" 
+  
+  colnames(data2)[49]="Align"
+  colnames(data2)[50]="Time" 
+  
+  
+  
+  samplerate <-lapply(unique(data2["SamplingRate"]),as.numeric)
+  samplerate<-samplerate[[1]]
+  data2binned <-bin_prop(
+    data = data2,
+    NoIA = 3,
+    BinSize = 20,
+    SamplingRate = samplerate
+  )
+  
+  # Replace the default IA names with more meaningful names
+  data2binned <- rename_columns(data2binned, Labels = c(
+    IA1 = "interest_area1_left",
+    IA2 = "interest_area2_right",
+    IA3 = "interest_area3_topbottom"
+  )
+  )
+  
+  filename=paste(as.character(a),"_step3.RData",sep = "")
+  save(data2binned ,file =  filename)
+  
+  
+}
+
+==== raw text: script/for_eye_tracking/step4.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+
+
+rm(list = ls())
+getwd()
+
+ve_ParID=as.integer(c(1,2,3,4,5,6,7,8,9,
+                      10,11,12,13,14,15,16,17,18,19,
+                      20,21,22,23,24,25,26,27,28,29,
+                      30,31,32,33,34,35,36,37,38,39,
+                      40))
+
+
+for (a in ve_ParID) {
+  print(a)
+  filename=paste(as.character(a),"_step3.RData",sep = "")
+  load(filename)
+  
+  
+  data2correctR<- subset(data2binned,acc == 1) #FALSE RESPONSES
+  
+  #selecting period before the classifier
+  before_classifier=data2correctR%>%
+    subset(Time <0)
+  filename=paste(as.character(a),"_BeforeClassifier_step4.RData",sep = "")
+  save(before_classifier,file =  filename)
+  
+  #selecting all time points in interest period and calculate trial loss
+  samplerate <-lapply(unique( data2correctR["SamplingRate"]),as.numeric)
+  samplerate<-samplerate[[1]]
+  trial=unique(data2correctR[,2])
+  ve_trial=1:nrow(trial)
+  
+  # Initialize trial_all as an empty data frame
+  trial_all <- data.frame()
+  
+  for (h in ve_trial) {
+    po_trial <- which(data2correctR[, 2] == h)
+    All_trial <- data2correctR[po_trial, ]
+    
+    period_CT <-1500
+    period_CN <-2280
+    period_N<- period_CN-period_CT
+    
+    All_trial$timePointsAll <- (period_CN)* samplerate
+    
+    All_trial_period <- subset(All_trial, Time >= 0 & Time <= period_CN ) # selecting interest period
+    
+    # Calculate trackLoss
+    All_trial_period$trackLoss <- length(which(All_trial_period$RIGHT_IN_BLINK == 1)) / All_trial_period$timePointsAll * 100
+    
+    
+    
+    period_middleV=round(1500+(period_N/2),digits = 0) 
+    
+    
+    period_CT_data <- subset(All_trial_period, Time <= period_CT)
+    period_CT_data$IP_type <- "classifierTOtarget"
+    period_CT_data$noun_p=NA
+    
+    period_TB_data <- subset(All_trial_period, Time > period_CT & Time <= period_CN )
+    period_TB_data$IP_type <- "targetTOblank"
+    
+    period_TB_data$noun_p=ifelse(period_TB_data$Time <= period_middleV, "early", "late")
+    
+    All_trial_period2 <- rbind(period_CT_data, period_TB_data)
+    
+    # Ensure column names are consistent
+    if (nrow(trial_all) == 0) {
+      # Initialize trial_all with the same columns as All_trial_period2
+      trial_all <- All_trial_period2[FALSE, ]
+    }
+    
+    common_columns <- intersect(names(trial_all), names(All_trial_period2))
+    
+    # Subset both data frames to have the same columns
+    All_trial_period2 <- All_trial_period2[, common_columns, drop = FALSE]
+    trial_all <- trial_all[, common_columns, drop = FALSE]
+    
+    # Reset row names
+    rownames(All_trial_period2) <- NULL
+    
+    # Bind rows without considering row names
+    trial_all <- rbind(trial_all, All_trial_period2)
+  }
+  
+  sub_IP=trial_all
+  
+  trackloss<-sub_IP %>%
+    subset(!duplicated(Event)) %>%
+    subset(trackLoss >= 25)%>%
+    group_by(Subject)%>%
+    summarise(trial_loss_num=length(TRIAL_INDEX))
+  
+  name1<-paste("trackloss_",a,".txt",sep="")
+  
+  write.table(trackloss,file = name1,sep = ",",row.names = F)
+  
+  trial_remain<-sub_IP%>%
+    subset(trackLoss < 25)
+  
+  #adding condition to each trial(congruency of three pics)
+  position_w <- which(names(trial_remain) == "interest_area3_TopBo_picongruence")
+  colnames(trial_remain)[position_w]="interest_are3_TopBo_pic_congruence"
+  
+  
+  IA_congruence_all=cbind(trial_remain["interest_area1_left_pic_congruence"],
+                          trial_remain["interest_area2_right_pic_congruence"],
+                          trial_remain["interest_are3_TopBo_pic_congruence"]) 
+  IA_congruence_all[IA_congruence_all=="congruent"]<-1
+  IA_congruence_all[IA_congruence_all=="incongruent"]<-2
+  IA_congruence=paste(IA_congruence_all[,1],IA_congruence_all[,2],IA_congruence_all[,3],sep = "")
+  IA_congruence=as.data.frame(IA_congruence)
+  trial_remain=cbind(trial_remain,IA_congruence)
+  
+  ##### dividing data by condition and target congruence:11,12,21,22,32#############################
+  ###condition 11: 1 congruent picture;target was congruent picture;meaning two incongruent pic could be averaged
+  ###condition 12: 1 congruent picture;target was incongruent picture;
+  ###condition 21: 2 congruent picture;target was congruent picture
+  ###condition 22: 2 congruent picture;target was incongruent picture;meaning two incongruent pic could be averaged
+  ###condition 32: 3incongruent picture;target was incongruent picture
+  
+  #classifier to target:CT; target to blank:TB
+  print(a)
+  
+  
+  IP_name=c("classifierTOtarget","targetTOblank")
+  for (i in  IP_name) {
+    trial_remain_11= trial_remain%>% 
+      subset(IP_type==i)%>% 
+      subset(condition_target_congNum==11)
+    filename_11=paste(a,"_trial_remain_11_",i,"_step4.RData",sep = "")
+    save(trial_remain_11,file=filename_11)
+    
+    trial_remain_12= trial_remain%>% 
+      subset(IP_type==i)%>% 
+      subset(condition_target_congNum==12)
+    filename_12=paste(a,"_trial_remain_12_",i,"_step4.RData",sep = "")
+    save(trial_remain_12,file=filename_12)
+    
+    trial_remain_21= trial_remain%>% 
+      subset(IP_type==i)%>% 
+      subset(condition_target_congNum==21)
+    filename_21=paste(a,"_trial_remain_21_",i,"_step4.RData",sep = "")
+    save(trial_remain_21,file=filename_21)
+    
+    trial_remain_22= trial_remain%>% 
+      subset(IP_type==i)%>% 
+      subset(condition_target_congNum==22)
+    filename_22=paste(a,"_trial_remain_22_",i,"_step4.RData",sep = "")
+    save(trial_remain_22,file=filename_22)
+    
+    
+    trial_remain_32= trial_remain%>% 
+      subset(IP_type==i)%>% 
+      subset(condition_target_congNum==32)
+    filename_32=paste(a,"_trial_remain_32_",i,"_step4.RData",sep = "")
+    save(trial_remain_32,file=filename_32)
+    
+  }
+}
+
+
+==== raw text: script/for_eye_tracking/step5.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+
+
+rm(list = ls())
+getwd()
+
+
+
+
+fileName=c("_trial_remain_11_classifierTOtarget_step4",
+           "_trial_remain_11_targetTOblank_step4",
+           "_trial_remain_12_classifierTOtarget_step4",
+           "_trial_remain_12_targetTOblank_step4",
+           "_trial_remain_21_classifierTOtarget_step4",
+           "_trial_remain_21_targetTOblank_step4",
+           "_trial_remain_22_classifierTOtarget_step4",
+           "_trial_remain_22_targetTOblank_step4",
+           "_trial_remain_32_classifierTOtarget_step4",
+           "_trial_remain_32_targetTOblank_step4"
+)
+
+for (a in fileName) {
+
+  #remove list in case of conflit
+  keep_list=c("fileName","a")
+  all_objects = ls()
+  lists_to_remove <- setdiff(all_objects, keep_list)
+  rm(list = lists_to_remove)
+  rm(lists_to_remove)
+  rm(all_objects)
+
+  patternName=paste(a,"\\.RData$",sep = "")
+  rdata_files = list.files(pattern =  patternName)
+  # Initialize an empty list to store the data frames
+  data_list = list()
+
+  # Loop over each file and load the data frame into the list
+  for (file in rdata_files) {
+    print(file)
+    all_objects <- ls()
+    is_data_frame <- sapply(all_objects, function(x) is.data.frame(get(x)))
+    data_frames <- all_objects[is_data_frame]
+    rm(list = data_frames)
+
+    load(file)  # This will load the data frame into the global environment
+
+    # Retrieve the data frame
+    data_objects <- ls()
+    for (obj in data_objects) {
+      if (is.data.frame(get(obj))) {
+        data_frame <- get(obj)
+        data_list[[file]] <- data_frame  # Store the data frame in the list
+        break
+      }
+    }
+
+    # Remove the loaded objects from the global environment to prevent conflicts
+
+    filename1=paste("trial_remain_",gsub(".*_(\\d+)_.*", "\\1", file),sep = "")
+    rm(list = filename1)
+  }
+
+  # Combine all data frames into one
+  combined_data = do.call(rbind, data_list)
+  b = gsub("_step4", "", a)
+  filename2=paste("all",b,"_step5",sep = "")
+  assign(filename2,combined_data)
+
+  lapply(filename2, function(name) {
+    save(list = name, file = paste0(name, ".RData"))
+  })
+}
+
+
+rm(list = ls())
+#PREPARE DATA FOR GROWTH CURVE ANALYSIS
+
+
+#target picture was only one pics out of three;11;22
+#11: 122;212;221;
+#22: 211;121;112;
+fileName=c("all_trial_remain_11_classifierTOtarget_step5.RData",
+           "all_trial_remain_11_targetTOblank_step5.RData",
+           "all_trial_remain_22_classifierTOtarget_step5.RData",
+           "all_trial_remain_22_targetTOblank_step5.RData")
+
+
+for (file in fileName) {
+  print(file)
+  #remove list in case of conflit
+  keep_list=c("fileName","file")
+  all_objects = ls()
+  lists_to_remove <- setdiff(all_objects, keep_list)
+  rm(list = lists_to_remove)
+  rm(lists_to_remove)
+  rm(all_objects)
+
+  a=gsub(".*_(\\d+)_.*", "\\1", file)
+  if (a=="11") {
+    target_IA1="122"
+    target_IA2="212"
+    target_IA3="221"
+  }else if (a=="22") {
+    target_IA1="211"
+    target_IA2="121"
+    target_IA3="112"
+  }
+
+  load(file)
+  all_trial_ls=ls()
+  all_trial=get(all_trial_ls[2])
+  colnames(all_trial)[which(colnames(all_trial)=="interest_area2_TopBo_pic")]="interest_area3_TopBo_pic"
+  all_trial["IA_interest_area1_left_P"]=lapply(all_trial["IA_interest_area1_left_P"],function(x) as.numeric(x))
+  all_trial["IA_interest_area2_right_P"]=lapply(all_trial["IA_interest_area2_right_P"],function(x) as.numeric(x))
+  all_trial["IA_interest_area3_topbottom_P"]=lapply(all_trial["IA_interest_area3_topbottom_P"],function(x) as.numeric(x))
+
+  #IA1 target pic in IA1
+  IA1<-all_trial%>%
+    subset(IA_congruence==target_IA1)
+
+  IA1$IA_congruent_P= IA1$IA_interest_area1_left_P
+  IA1$IA_incongruent_P=(IA1$IA_interest_area2_right_P+IA1$IA_interest_area3_topbottom_P)/2
+
+  if (a=="22") {
+    colnames(IA1)[76]="IA_incongruent_P"
+    colnames(IA1)[77]="IA_congruent_P"
+  }
+
+
+
+  #IA2
+  IA2<-all_trial%>%
+    subset(IA_congruence==target_IA2)
+
+  IA2$IA_congruent_P= IA2$IA_interest_area2_right_P
+  IA2$IA_incongruent_P=(IA2$IA_interest_area1_left_P+IA2$IA_interest_area3_topbottom_P)/2
+
+  if (a=="22") {#"121"
+    colnames(IA2)[76]="IA_incongruent_P"
+    colnames(IA2)[77]="IA_congruent_P"
+  }
+
+  #IA3
+  IA3<-all_trial%>%
+    subset(IA_congruence==target_IA3)
+
+  IA3$IA_congruent_P= IA3$IA_interest_area3_topbottom_P
+  IA3$IA_incongruent_P=(IA3$IA_interest_area1_left_P+IA3$IA_interest_area2_right_P)/2
+
+  if (a=="22") {
+    colnames(IA3)[76]="IA_incongruent_P"
+    colnames(IA3)[77]="IA_congruent_P"
+  }
+
+  trial_remain=rbind(IA1,IA2,IA3)
+
+  filename=paste(gsub(".RData","",file),"b",sep = "")
+  assign(filename,trial_remain)
+
+  lapply(filename, function(name) {
+    save(list = name, file = paste0(name, ".RData"))
+  })
+}
+
+rm(list = ls())
+#
+# #target picture was one of the two pics;12;21
+#12: 122;212;221;
+#21: 211;121;112;
+fileName=c("all_trial_remain_12_classifierTOtarget_step5.RData",
+           "all_trial_remain_12_targetTOblank_step5.RData",
+           "all_trial_remain_21_classifierTOtarget_step5.RData",
+           "all_trial_remain_21_targetTOblank_step5.RData")
+
+
+for (file in fileName) {
+    print(file)
+    #remove list in case of conflit
+    keep_list=c("fileName","file")
+    all_objects = ls()
+    lists_to_remove <- setdiff(all_objects, keep_list)
+    rm(list = lists_to_remove)
+    rm(lists_to_remove)
+    rm(all_objects)
+
+    a=gsub(".*_(\\d+)_.*", "\\1", file)
+    if (a=="12") {
+      target_IA1="122"# congruence pic in IA1
+      target_IA2="212"
+      target_IA3="221"
+    }else if (a=="21") {
+      target_IA1="211"
+      target_IA2="121"
+      target_IA3="112"
+    }
+
+    load(file)
+    all_trial_ls=ls()
+    all_trial=get(all_trial_ls[2])
+
+    colnames(all_trial)[which(colnames(all_trial)=="interest_area2_TopBo_pic")]="interest_area3_TopBo_pic"
+    IA_name=cbind(all_trial["interest_area1_left_pic"],all_trial["interest_area2_right_pic"],
+                  all_trial["interest_area3_TopBo_pic"])
+    Target_name<-as.data.frame(lapply(all_trial["target"],as.character))
+    any_match<-function(D1,x,D2){
+      x=1:nrow(D2)
+      po_tarIA1<-which(D2[x,1]==D1[x,1])
+      po_tarIA2<-which(D2[x,2]==D1[x,1])
+      po_tarIA3<-which(D2[x,3]==D1[x,1])
+      po_tar_all<-as.data.frame(cbind(po_tarIA1,po_tarIA2,po_tarIA3))
+    }
+
+    result_tar_IA<-any_match(Target_name,x,IA_name)
+
+    all_trial$target_IA=""
+    all_trial[result_tar_IA[,1],76]<-1#### all_trial$target_IA
+    all_trial[result_tar_IA[,2],76]<-2#### all_trial$target_IA
+    all_trial[result_tar_IA[,3],76]<-3#### all_trial$target_IA
+
+    all_trial["IA_interest_area1_left_P"]=lapply(all_trial["IA_interest_area1_left_P"],function(x) as.numeric(x))
+    all_trial["IA_interest_area2_right_P"]=lapply(all_trial["IA_interest_area2_right_P"],function(x) as.numeric(x))
+    all_trial["IA_interest_area3_topbottom_P"]=lapply(all_trial["IA_interest_area3_topbottom_P"],function(x) as.numeric(x))
+
+    #1###################################################################################
+    #IA1_2 congruence pic in IA1,target pic in IA2#"122"#"211"
+    IA1_2<-all_trial%>%
+        subset(IA_congruence==target_IA1)%>%
+        subset(target_IA=="2")
+
+    IA1_2$IA_congruent_nontar_P= IA1_2$IA_interest_area1_left_P
+    IA1_2$IA_incongruent_tar_P= IA1_2$IA_interest_area2_right_P
+    IA1_2$IA_incongruent_nontar_P= IA1_2$IA_interest_area3_topbottom_P
+
+
+    if (a=="21") {
+      colnames(IA1_2)[77]="IA_incongruent_nontar_P"
+      colnames(IA1_2)[78]="IA_congruent_tar_P"
+      colnames(IA1_2)[79]="IA_congruent_nontar_P"
+
+      IA1_2 <- IA1_2 %>%
+        select(1:76,78, 79, 77)
+     }
+
+    #IA1_3 congruence pic in IA1,target pic in IA3#"122"#"211"
+    IA1_3<-all_trial%>%
+      subset(IA_congruence==target_IA1)%>%
+      subset(target_IA=="3")
+
+    IA1_3$IA_congruent_nontar_P= IA1_3$IA_interest_area1_left_P
+    IA1_3$IA_incongruent_nontar_P= IA1_3$IA_interest_area2_right_P
+    IA1_3$IA_incongruent_tar_P= IA1_3$IA_interest_area3_topbottom_P
+
+
+    if (a=="21") {
+      colnames(IA1_3)[77]="IA_incongruent_nontar_P"
+      colnames(IA1_3)[78]="IA_congruent_nontar_P"
+      colnames(IA1_3)[79]="IA_congruent_tar_P"
+
+      IA1_3 <- IA1_3 %>%
+        select(1:76,79, 78, 77)
+    }
+
+    #2###################################################################################
+    #IA2_1 congruence pic in IA2,target pic in IA1#"212"#"121"
+    IA2_1 <-all_trial%>%
+      subset(IA_congruence==target_IA2)%>%
+      subset(target_IA=="1")
+
+
+    IA2_1$IA_incongruent_tar_P= IA2_1$IA_interest_area1_left_P
+    IA2_1$IA_congruent_nontar_P= IA2_1$IA_interest_area2_right_P
+    IA2_1$IA_incongruent_nontar_P= IA2_1$IA_interest_area3_topbottom_P
+
+
+
+    if (a=="21") {
+      colnames(IA2_1)[77]="IA_congruent_tar_P"
+      colnames(IA2_1)[78]="IA_incongruent_nontar_P"
+      colnames(IA2_1)[79]="IA_congruent_nontar_P"
+
+      IA2_1<- IA2_1 %>%
+        select(1:76,77, 79, 78)
+    }
+
+    #IA2_3 congruence pic in IA2,target pic in IA3#"212"#"121"
+    IA2_3 <-all_trial%>%
+      subset(IA_congruence==target_IA2)%>%
+      subset(target_IA=="3")
+
+
+    IA2_3$IA_incongruent_nontar_P= IA2_3$IA_interest_area1_left_P
+    IA2_3$IA_congruent_nontar_P= IA2_3$IA_interest_area2_right_P
+    IA2_3$IA_incongruent_tar_P= IA2_3$IA_interest_area3_topbottom_P
+
+
+    if (a=="21") {
+      colnames( IA2_3)[77]="IA_congruent_nontar_P"
+      colnames( IA2_3)[78]="IA_incongruent_nontar_P"
+      colnames( IA2_3)[79]="IA_congruent_tar_P"
+
+      IA2_3<- IA2_3 %>%
+        select(1:76,79, 77, 78)
+    }
+
+    #3###################################################################################
+    #IA3_1 congruence pic in IA3,target pic in IA1#"221"#"112
+    IA3_1 <-all_trial%>%
+      subset(IA_congruence==target_IA3)%>%
+      subset(target_IA=="1")
+
+
+    IA3_1$IA_incongruent_tar_P= IA3_1$IA_interest_area1_left_P
+    IA3_1$IA_incongruent_nontar_P= IA3_1$IA_interest_area2_right_P
+    IA3_1$IA_congruent_nontar_P= IA3_1$IA_interest_area3_topbottom_P
+
+
+    if (a=="21") {
+      colnames(IA3_1)[77]="IA_congruent_tar_P"
+      colnames(IA3_1)[78]="IA_congruent_nontar_P"
+      colnames(IA3_1)[79]="IA_incongruent_nontar_P"
+
+      IA3_1<- IA3_1 %>%
+        select(1:76,77, 78, 79)
+    }
+
+    #IA3_2 congruence pic in IA3,target pic in IA2#"221"#"112
+    IA3_2 <-all_trial%>%
+      subset(IA_congruence==target_IA3)%>%
+      subset(target_IA=="2")
+
+    IA3_2$IA_incongruent_nontar_P=IA3_2$IA_interest_area1_left_P
+    IA3_2$IA_incongruent_tar_P=IA3_2$IA_interest_area2_right_P
+    IA3_2$IA_congruent_nontar_P=IA3_2$IA_interest_area3_topbottom_P
+
+    if (a=="21") {
+      colnames(IA3_2)[77]="IA_congruent_nontar_P"
+      colnames(IA3_2)[78]="IA_congruent_tar_P"
+      colnames(IA3_2)[79]="IA_incongruent_nontar_P"
+
+      IA3_2<- IA3_2 %>%
+        select(1:76,78, 77, 79)
+
+
+    }
+
+    trial_remain=rbind(IA1_2,IA1_3,
+                       IA2_1,IA2_3,
+                       IA3_1,IA3_2)
+
+    filename=paste(gsub(".RData","",file),"b",sep = "")
+    assign(filename,trial_remain)
+
+    lapply(filename, function(name) {
+      save(list = name, file = paste0(name, ".RData"))
+    })
+
+}
+
+
+
+
+rm(list = ls())
+# #three pictures was incongruent pics
+fileName=c("all_trial_remain_32_classifierTOtarget_step5.RData",
+            "all_trial_remain_32_targetTOblank_step5.RData")
+
+
+for (file in fileName) {
+      print(file )
+      #remove list in case of conflit
+      keep_list=c("fileName","file")
+      all_objects = ls()
+      lists_to_remove <- setdiff(all_objects, keep_list)
+      rm(list = lists_to_remove)
+      rm(lists_to_remove)
+      rm(all_objects)
+
+
+      load(file)
+      all_trial_ls=ls()
+      all_trial=get(all_trial_ls[1])
+
+      colnames(all_trial)[which(colnames(all_trial)=="interest_area2_TopBo_pic")]="interest_area3_TopBo_pic"
+      IA_name=cbind(all_trial["interest_area1_left_pic"],all_trial["interest_area2_right_pic"],
+                    all_trial["interest_area3_TopBo_pic"])
+      Target_name<-as.data.frame(lapply(all_trial["target"],as.character))
+      any_match<-function(D1,x,D2){
+        x=1:nrow(D2)
+        po_tarIA1<-which(D2[x,1]==D1[x,1])
+        po_tarIA2<-which(D2[x,2]==D1[x,1])
+        po_tarIA3<-which(D2[x,3]==D1[x,1])
+        po_tar_all<-as.data.frame(cbind(po_tarIA1,po_tarIA2,po_tarIA3))
+      }
+
+      result_tar_IA<-any_match(Target_name,x,IA_name)
+
+      all_trial$target_IA=""
+      all_trial[result_tar_IA[,1],76]<-1
+      all_trial[result_tar_IA[,2],76]<-2
+      all_trial[result_tar_IA[,3],76]<-3
+
+      all_trial["IA_interest_area1_left_P"]=lapply(all_trial["IA_interest_area1_left_P"],function(x) as.numeric(x))
+      all_trial["IA_interest_area2_right_P"]=lapply(all_trial["IA_interest_area2_right_P"],function(x) as.numeric(x))
+      all_trial["IA_interest_area3_topbottom_P"]=lapply(all_trial["IA_interest_area3_topbottom_P"],function(x) as.numeric(x))
+
+      IA1<- all_trial%>%
+        subset(target_IA=="1")
+
+      IA1["IA_Incongruent_target_P"]<-IA1["IA_interest_area1_left_P"]
+      IA1["IA_Incongruent_nontarget_P"]<-(IA1["IA_interest_area2_right_P"]+IA1["IA_interest_area3_topbottom_P"])/2
+
+
+      IA2<- all_trial%>%
+        subset(target_IA=="2")
+
+      IA2["IA_Incongruent_target_P"]<-IA2["IA_interest_area2_right_P"]
+      IA2["IA_Incongruent_nontarget_P"]<-(IA2["IA_interest_area1_left_P"]+IA2["IA_interest_area3_topbottom_P"])/2
+
+
+      IA3<- all_trial%>%
+        subset(target_IA=="3")
+
+      IA3["IA_Incongruent_target_P"]<-IA3["IA_interest_area3_topbottom_P"]
+      IA3["IA_Incongruent_nontarget_P"]<-(IA3["IA_interest_area1_left_P"]+IA3["IA_interest_area2_right_P"])/2
+
+      trial_remain=rbind(IA1,IA2,IA3)
+
+
+      filename=paste(gsub(".RData","",file),"b",sep = "")
+      assign(filename,trial_remain)
+
+      lapply(filename, function(name) {
+        save(list = name, file = paste0(name, ".RData"))
+      })
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+==== raw text: script/for_eye_tracking/step6.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+library(dplyr)
+
+
+rm(list = ls())
+getwd()
+
+
+######CTincluding all the condition that is in the period of classifier to target
+
+#1)21,12 average
+
+cT_filename=c("all_trial_remain_12_classifierTOtarget_step5b.RData",
+              "all_trial_remain_21_classifierTOtarget_step5b.RData"
+)
+
+
+for (file in cT_filename) {
+  print(file)
+  a=gsub(".*_(\\d+)_.*", "\\1", file)
+  #remove list in case of conflit
+  keep_list=c("fileName","file","a")
+  all_objects = ls()
+  lists_to_remove <- setdiff(all_objects, keep_list)
+  rm(list = lists_to_remove)
+  rm(lists_to_remove)
+  rm(all_objects)
+  
+  load(file)
+  all_trial_ls=ls()
+  all_trial=get(all_trial_ls[2])
+  
+  if (a=="12") {
+    names(all_trial)[names(all_trial) == "IA_congruent_nontar_P"] = "B"="IA_congruent_P"
+    all_trial$IA_incongruent_P=(all_trial$IA_incongruent_nontar_P+all_trial$IA_incongruent_tar_P)/2
+    all_trial = all_trial%>% select(-IA_incongruent_nontar_P)
+    all_trial = all_trial%>% select(-IA_incongruent_tar_P)
+  }else{
+    names(all_trial)[names(all_trial) == "IA_incongruent_nontar_P"]="IA_incongruent_P"
+    all_trial$IA_congruent_P=(all_trial$IA_congruent_nontar_P+all_trial$IA_congruent_tar_P)/2
+    all_trial = all_trial%>% select(-IA_congruent_nontar_P)
+    all_trial = all_trial%>% select(-IA_congruent_tar_P)
+  }
+  all_trial = all_trial%>% select(-target_IA)
+  
+  b = gsub("_step5b.RData", "", file)
+  filename=paste(b,"_step6a",sep = "")
+  assign(filename,all_trial)
+  
+  lapply(filename, function(name) {
+    save(list = name, file = paste0(name, ".RData"))
+  })
+  
+}
+
+
+#merging all the data
+rm(list = ls())
+getwd()
+
+load("all_trial_remain_11_classifierTOtarget_step5b.RData")
+load("all_trial_remain_12_classifierTOtarget_step6a.RData")
+load("all_trial_remain_21_classifierTOtarget_step6a.RData")
+load("all_trial_remain_22_classifierTOtarget_step5b.RData")
+
+
+
+# Step 1: Use one data frame (all_trial_remain_11_classifierTOtarget_step5b) as reference
+reference_col_order =colnames(all_trial_remain_11_classifierTOtarget_step5b)
+
+# Step 2: Reorder the other data frames to match the reference
+all_trial_remain_12_classifierTOtarget_step6a =all_trial_remain_12_classifierTOtarget_step6a[, reference_col_order]
+all_trial_remain_21_classifierTOtarget_step6a =all_trial_remain_21_classifierTOtarget_step6a[, reference_col_order]
+all_trial_remain_22_classifierTOtarget_step5b =all_trial_remain_22_classifierTOtarget_step5b[, reference_col_order]
+
+# Step 3: Now you can safely use rbind() to combine them
+data_CT_all_step6 =rbind(
+  all_trial_remain_11_classifierTOtarget_step5b,
+  all_trial_remain_12_classifierTOtarget_step6a,
+  all_trial_remain_21_classifierTOtarget_step6a,
+  all_trial_remain_22_classifierTOtarget_step5b
+)
+
+save(data_CT_all_step6,file="data_CT_all_step6.RData")
+
+
+
+
+
+
+
+###ot
+rm(list = ls())
+getwd()
+
+fileName=c("data_CT_all_step6.RData",
+           "all_trial_remain_11_targetTOblank_step5b.RData",
+           "all_trial_remain_12_targetTOblank_step5b.RData",
+           "all_trial_remain_21_targetTOblank_step5b.RData",
+           "all_trial_remain_22_targetTOblank_step5b.RData",
+           "all_trial_remain_32_classifierTOtarget_step5b.RData",
+           "all_trial_remain_32_targetTOblank_step5b.RData"
+)
+
+
+
+
+for (file in fileName) {
+  print(file)
+  a=gsub(".*_(\\d+)_.*", "\\1", file)
+  #remove list in case of conflit
+  keep_list=c("fileName","file","a")
+  all_objects = ls()
+  lists_to_remove <- setdiff(all_objects, keep_list)
+  rm(list = lists_to_remove)
+  rm(lists_to_remove)
+  rm(all_objects)
+
+  load(file)
+  all_trial_ls=ls()
+  all_trial=get(all_trial_ls[2])
+
+
+  if (a==11 | a==22) {
+    data<- select(all_trial,
+                  Subject,
+                  Time_target,
+                  Item,
+                  IA_congruent_P,
+                  IA_incongruent_P)
+  }else if (a==12) {
+    data<- select(all_trial,
+                  Subject,
+                  Time_target,
+                  Item,
+                  noun_p,
+                  IA_congruent_nontar_P,
+                  IA_incongruent_tar_P,
+                  IA_incongruent_nontar_P
+                  )
+  } else if (a==21) {
+    data<- select(all_trial,
+                  Subject,
+                  Time_target,
+                  Item,
+                  noun_p,
+                  IA_congruent_tar_P,
+                  IA_congruent_nontar_P,
+                  IA_incongruent_nontar_P)
+  } else if ( file=="all_trial_remain_32_classifierTOtarget_step5b.RData") {
+    data<- select(all_trial,
+                  Subject,
+                  Time,
+                  Item,
+                  IA_Incongruent_target_P,
+                  IA_Incongruent_nontarget_P)
+  }else if (file=="all_trial_remain_32_targetTOblank_step5b.RData") {
+    data<- select(all_trial,
+                  Subject,
+                  Time_target,
+                  Item,
+                  IA_Incongruent_target_P,
+                  IA_Incongruent_nontarget_P)
+  }else if (a=="data_CT_all_step6.RData") {
+    data<- select(all_trial,
+                  Subject,
+                  Time,
+                  Item,
+                  IA_congruent_P,
+                  IA_incongruent_P)}
+
+  
+  
+  if (a==12 | a==21) {
+  data1.bybin<- data %>%
+    pivot_longer(starts_with("IA"),
+                 names_to = "Condition",
+                 values_to = "Looks") %>%
+    mutate(
+      Condition = as.factor(Condition),
+      Time = as.factor(Time_target),
+      Looks=as.numeric(Looks),
+      noun_p=as.factor(noun_p))
+  } else if (a==11| a==22| file== "all_trial_remain_32_targetTOblank_step5b.RData") {
+    data1.bybin<- data %>%
+      pivot_longer(starts_with("IA"),
+                   names_to = "Condition",
+                   values_to = "Looks") %>%
+      mutate(
+        Condition = as.factor(Condition),
+        Time = as.factor(Time_target),
+        Looks=as.numeric(Looks))
+  } else if (a=="data_CT_all_step6.RData"| file=="all_trial_remain_32_classifierTOtarget_step5b.RData") {
+    data1.bybin<- data %>%
+      pivot_longer(starts_with("IA"),
+                   names_to = "Condition",
+                   values_to = "Looks") %>%
+      mutate(
+        Condition = as.factor(Condition),
+        Time = as.factor(Time),
+        Looks=as.numeric(Looks))
+  }
+
+  
+  tt <- poly(unique(data1.bybin$Time), 2)
+
+ 
+
+  data1.bybin[, paste("ot", 1:2, sep = "")] <-
+    tt[data1.bybin$Time, 1:2]
+
+  if (file=="data_CT_all_step6.RData") {
+  b = gsub("_step6.RData", "", file)
+  } else{
+    b = gsub("_step5b.RData", "", file)
+  }
+  
+  filename=paste(b,"_step6b",sep = "")
+  assign(filename,data1.bybin)
+  
+  lapply(filename, function(name) {
+    save(list = name, file = paste0(name, ".RData"))
+  })
+ 
+  
+
+
+}
+
+
+
+
+
+
+
+==== raw text: script/for_eye_tracking/step7.R
+rm(list = ls())
+
+
+if (!("lme4" %in% installed.packages())) install.packages("lme4")
+if (!("lmerTest" %in% installed.packages())) install.packages("lmerTest")
+if (!("LMERConvenienceFunctions" %in% installed.packages())) install.packages("LMERConvenienceFunctions")
+if (!("sutidyverse" %in% installed.packages())) install.packages("tidyverse")
+if (!("emmeans" %in% installed.packages())) install.packages("emmeans")
+if (!("afex" %in% installed.packages())) install.packages("afex")
+if (!("buildmer" %in% installed.packages())) install.packages("buildmer")
+if (!("plotrix" %in% installed.packages())) install.packages("plotrix")
+if (!("emmeans" %in% installed.packages())) install.packages("emmeans")
+
+
+library(buildmer)
+library(lme4) 
+library(lmerTest) 
+library(LMERConvenienceFunctions) 
+library(tidyverse) 
+library(emmeans) 
+library(plotrix) 
+library(emmeans)
+
+
+fileName=c("data_CT_all_step6b.RData",
+           "all_trial_remain_11_targetTOblank_step6b.RData",
+           "all_trial_remain_22_targetTOblank_step6b.RData",
+           "all_trial_remain_12_targetTOblank_step6b.RData",
+           "all_trial_remain_21_targetTOblank_step6b.RData",
+           "all_trial_remain_32_classifierTOtarget_step6b.RData",
+           "all_trial_remain_32_targetTOblank_step6b.RData")
+
+##1: data_CT_all_step6.RData_step6b#############################################################
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove =setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+file=fileName[1]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+all_trial["Looks"]=lapply(all_trial["Looks"],function(x) as.numeric(x))
+
+all_trial$Condition <- relevel(all_trial$Condition,
+                               "IA_incongruent_P")
+    
+buildmer_CT_all =
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = all_trial)
+
+save(buildmer_CT_all,file = "buildmer_CT_all_step7.RData")
+summary(buildmer_CT_all)
+
+model_CT_all= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +  
+    (1 | Subject) + (1 | Subject:Condition),
+  data = all_trial,
+  REML = F
+)
+save(model_CT_all,file = "model_CT_all.RData")
+summary(model_CT_all)
+
+emm_CT_all = emmeans(model_CT_all, ~ Condition)
+emm_summar_CT_all <- as.data.frame(summary(emm_CT_all))
+save(emm_summar_CT_all,file = "emm_summar_CT_all.RData")
+
+
+##2:"all_trial_remain_11_targetTOblank_step6#############################################################
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove = setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+
+
+file=fileName[2]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+
+all_trial$Condition =relevel(all_trial$Condition,
+                             "IA_incongruent_P")
+buildmer_11_TB =
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = all_trial)
+
+save(buildmer_11_TB,file = "buildmer_11_TB_step7.RData")
+summary(buildmer_11_TB)
+
+
+model_11_TB= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject),
+  data = all_trial,
+  REML = F
+)
+save(model_11_TB,file = "model_11_TB.RData")
+summary(model_11_TB)
+
+emm_11_TB = emmeans(model_11_TB, ~ Condition)
+emm_summary_11_TB <-as.data.frame(summary(emm_11_TB))
+save(emm_summary_11_TB ,file = "emm_summary_11_TB.RData")
+
+
+##3:"all_trial_remain_22_targetTOblank_step6#############################################################
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove <- setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+
+
+file=fileName[3]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+
+all_trial$Condition <- relevel(all_trial$Condition,
+                               "IA_incongruent_P")
+buildmer_22_TB <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = all_trial)
+
+save(buildmer_22_TB,file = "buildmer_22_TB_step7.RData")
+summary(buildmer_22_TB)
+
+
+#fitting model
+
+model_22_TB= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject),
+  data = all_trial,
+  REML = F
+)
+save(model_22_TB,file = "model_22_TB.RData")
+summary(model_22_TB)
+
+emm_22_TB = emmeans(model_22_TB, ~ Condition)
+emm_summary_22_TB<- as.data.frame(summary(emm_22_TB))
+
+save(emm_summary_22_TB,file = "emm_summary_22_TB.RData")
+
+
+           
+          
+          
+
+
+##4:"all_trial_remain_12_targetTOblank_step6b.RData"#############################################################
+#"IA_congruent_nontar_P", "IA_incongruent_tar_P", "IA_incongruent_nontar_P"
+
+
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove =setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+file=fileName[4]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+all_trial["Looks"]=lapply(all_trial["Looks"],function(x) as.numeric(x))
+
+#3 levels
+all_trial$Condition <- relevel(all_trial$Condition, ref = "IA_incongruent_tar_P")
+
+buildmer_12_TB <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = all_trial)
+
+save(buildmer_12_TB,file = "buildmer_12_TB_step7.RData")
+summary(buildmer_12_TB)
+
+
+model_12_TB= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject:Condition),
+  data = all_trial,
+  REML = F
+)
+save(model_12_TB,file = "model_12_TB.RData")
+summary(model_12_TB)
+
+emm_12_TB = emmeans(model_12_TB, ~ Condition)
+emm_summary_12_TB<- as.data.frame(summary(emm_12_TB))
+
+save(emm_summary_12_TB,file = "emm_summary_12_TB.RData")
+
+#2levels comparision
+subset_conNT_incNT<-subset(all_trial,Condition == "IA_congruent_nontar_P"|
+                             Condition == "IA_incongruent_nontar_P")
+subset_conNT_incNT$Condition <- relevel(subset_conNT_incNT$Condition, "IA_incongruent_nontar_P")
+
+buildmer_12_TB_conNT_incNT <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT)
+
+save(buildmer_12_TB_conNT_incNT,file = "buildmer_12_TB_conNT_incNT_step7.RData")
+summary(buildmer_12_TB_conNT_incNT)
+
+
+model_12_TB_conNT_incNT= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject:Condition),
+  data = subset_conNT_incNT,
+  REML = F
+)
+save(model_12_TB_conNT_incNT,file = "model_12_TB_conNT_incNT.RData")
+summary(model_12_TB_conNT_incNT)
+
+emm_12_TB_conNT_incNT = emmeans(model_12_TB_conNT_incNT, ~ Condition)
+emm_summary_12_TB_conNT_incNT<- as.data.frame(summary(emm_12_TB_conNT_incNT))
+
+save(emm_summary_12_TB_conNT_incNT,file = "emm_summary_12_TB_conNT_incNT.RData")
+
+#2levels comparision; early
+subset_conNT_incNT_early<-all_trial%>%
+  subset(Condition == "IA_congruent_nontar_P"|Condition == "IA_incongruent_nontar_P")%>%
+  subset( noun_p=="early")
+ 
+
+subset_conNT_incNT_early$Condition <- relevel(subset_conNT_incNT_early$Condition, "IA_incongruent_nontar_P")
+
+buildmer_12_TB_conNT_incNT_early <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT_early)
+
+save(buildmer_12_TB_conNT_incNT_early,file = "buildmer_12_TB_conNT_incNT_early_step7.RData")
+summary(buildmer_12_TB_conNT_incNT_early)
+
+
+model_12_TB_conNT_incNT_early= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject),
+  data = subset_conNT_incNT_early,
+  REML = F
+)
+save(model_12_TB_conNT_incNT_early,file = "model_12_TB_conNT_incNT_early.RData")
+summary(model_12_TB_conNT_incNT_early)
+
+emm_12_TB_conNT_incNT_early = emmeans(model_12_TB_conNT_incNT_early, ~ Condition)
+emm_summary_12_TB_conNT_incNT_early<- as.data.frame(summary(emm_12_TB_conNT_incNT_early))
+
+save(emm_summary_12_TB_conNT_incNT_early,file = "emm_summary_12_TB_conNT_incNT_early.RData")
+
+#2levels comparision; late
+subset_conNT_incNT_late<-all_trial%>%
+  subset(Condition == "IA_congruent_nontar_P"|Condition == "IA_incongruent_nontar_P")%>%
+  subset( noun_p=="late")
+
+
+subset_conNT_incNT_late$Condition <- relevel(subset_conNT_incNT_late$Condition, "IA_incongruent_nontar_P")
+
+buildmer_12_TB_conNT_incNT_late <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT_late)
+
+save(buildmer_12_TB_conNT_incNT_late,file = "buildmer_12_TB_conNT_incNT_late_step7.RData")
+summary(buildmer_12_TB_conNT_incNT_late)
+
+
+model_12_TB_conNT_incNT_late= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +  
+    (1 + ot1 | Subject:Condition),
+  data = subset_conNT_incNT_late,
+  REML = F
+)
+save(model_12_TB_conNT_incNT_late,file = "model_12_TB_conNT_incNT_late.RData")
+summary(model_12_TB_conNT_incNT_late)
+
+emm_12_TB_conNT_incNT_late = emmeans(model_12_TB_conNT_incNT_late, ~ Condition)
+emm_summary_12_TB_conNT_incNT_late<- as.data.frame(summary(emm_12_TB_conNT_incNT_late))
+
+save(emm_summary_12_TB_conNT_incNT_late,file = "emm_summary_12_TB_conNT_incNT_late.RData")
+
+
+
+
+
+
+##5:"all_trial_remain_21_targetTOblank_step6b.RData"#############################################################
+#"IA_congruent_nontar_P", "IA_incongruent_tar_P", "IA_incongruent_nontar_P"
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove =setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+file=fileName[5]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+all_trial["Looks"]=lapply(all_trial["Looks"],function(x) as.numeric(x))
+
+#3 levels
+all_trial$Condition <- relevel(all_trial$Condition, ref = "IA_congruent_tar_P")
+
+buildmer_21_TB <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = all_trial)
+
+save(buildmer_21_TB,file = "buildmer_21_TB_step7.RData")
+summary(buildmer_21_TB)
+
+
+model_21_TB= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +  
+    (1 | Subject) + (1 | Subject:Condition),
+  data = all_trial,
+  REML = F
+)
+save(model_21_TB,file = "model_21_TB.RData")
+summary(model_21_TB)
+
+emm_21_TB = emmeans(model_21_TB, ~ Condition)
+emm_summary_21_TB<- as.data.frame(summary(emm_21_TB))
+
+save(emm_summary_21_TB,file = "emm_summary_21_TB.RData")
+
+#2levels comparision
+subset_conNT_incNT<-subset(all_trial,Condition == "IA_congruent_nontar_P"|
+                             Condition == "IA_incongruent_nontar_P")
+subset_conNT_incNT$Condition <- relevel(subset_conNT_incNT$Condition, "IA_incongruent_nontar_P")
+
+buildmer_21_TB_conNT_incNT <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT)
+
+save(buildmer_21_TB_conNT_incNT,file = "buildmer_21_TB_conNT_incNT_step7.RData")
+summary(buildmer_21_TB_conNT_incNT)
+
+
+model_21_TB_conNT_incNT= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject:Condition),
+  data = subset_conNT_incNT,
+  REML = F
+)
+save(model_21_TB_conNT_incNT,file = "model_21_TB_conNT_incNT.RData")
+summary(model_21_TB_conNT_incNT)
+
+emm_21_TB_conNT_incNT = emmeans(model_21_TB_conNT_incNT, ~ Condition)
+emm_summary_21_TB_conNT_incNT<- as.data.frame(summary(emm_21_TB_conNT_incNT))
+
+save(emm_summary_21_TB_conNT_incNT,file = "emm_summary_21_TB_conNT_incNT.RData")
+
+
+#2levels comparision; early
+subset_conNT_incNT_early<-all_trial%>%
+  subset(Condition == "IA_congruent_nontar_P"|Condition == "IA_incongruent_nontar_P")%>%
+  subset( noun_p=="early")
+
+
+subset_conNT_incNT_early$Condition <- relevel(subset_conNT_incNT_early$Condition, "IA_incongruent_nontar_P")
+
+buildmer_21_TB_conNT_incNT_early <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT_early)
+
+save(buildmer_21_TB_conNT_incNT_early,file = "buildmer_21_TB_conNT_incNT_early_step7.RData")
+summary(buildmer_21_TB_conNT_incNT_early)
+
+
+model_21_TB_conNT_incNT_early= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +      (1 | Subject:Condition),
+  data = subset_conNT_incNT_early,
+  REML = F
+)
+save(model_21_TB_conNT_incNT_early,file = "model_21_TB_conNT_incNT_early.RData")
+summary(model_21_TB_conNT_incNT_early)
+
+emm_21_TB_conNT_incNT_early = emmeans(model_21_TB_conNT_incNT_early, ~ Condition)
+emm_summary_21_TB_conNT_incNT_early<- as.data.frame(summary(emm_21_TB_conNT_incNT_early))
+
+save(emm_summary_21_TB_conNT_incNT_early,file = "emm_summary_21_TB_conNT_incNT_early.RData")
+
+#2levels comparision; late
+subset_conNT_incNT_late<-all_trial%>%
+  subset(Condition == "IA_congruent_nontar_P"|Condition == "IA_incongruent_nontar_P")%>%
+  subset( noun_p=="late")
+
+
+subset_conNT_incNT_late$Condition <- relevel(subset_conNT_incNT_late$Condition, "IA_incongruent_nontar_P")
+
+buildmer_21_TB_conNT_incNT_late <-
+  buildmer(
+    Looks ~ (ot1 + ot2) * Condition +
+      (ot1 + ot2 | Subject)+
+      (ot1 + ot2 | Subject:Condition),
+    buildmerControl = buildmerControl(include = ~(ot1 + ot2) * Condition, calc.anova = TRUE),
+    data = subset_conNT_incNT_late)
+
+save(buildmer_21_TB_conNT_incNT_late,file = "buildmer_21_TB_conNT_incNT_late_step7.RData")
+summary(buildmer_21_TB_conNT_incNT_late)
+
+
+model_21_TB_conNT_incNT_late= lmer(
+  Looks ~ 1 + ot1 + ot2 + Condition + ot1:Condition + ot2:Condition +  
+    (1 + ot1 | Subject:Condition) + (1 | Subject),
+  data = subset_conNT_incNT_late,
+  REML = F
+)
+save(model_21_TB_conNT_incNT_late,file = "model_21_TB_conNT_incNT_late.RData")
+summary(model_21_TB_conNT_incNT_late)
+
+emm_21_TB_conNT_incNT_late = emmeans(modelr_21_TB_conNT_incNT_late, ~ Condition)
+emm_summary_21_TB_conNT_incNT_late<- as.data.frame(summary(emm_21_TB_conNT_incNT_late))
+
+save(emm_summary_21_TB_conNT_incNT_late,file = "emm_summary_21_TB_conNT_incNT_late.RData")
+
+
+
+##6:"all_trial_remain_32_classifierTOtarget_step6b.RData"#############################################################
+
+keep_list=c("fileName")
+all_objects = ls()
+lists_to_remove =setdiff(all_objects, keep_list)
+rm(list = lists_to_remove)
+rm(lists_to_remove)
+rm(all_objects)
+
+file=fileName[6]
+load(file)
+all_trial_ls=ls()
+all_trial=get(all_trial_ls[1])
+all_trial["Looks"]=lapply(all_trial["Looks"],function(x) as.numeric(x))
+
+
+all_trial$Condition <- relevel(all_trial$Condition,

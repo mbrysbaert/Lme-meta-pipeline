@@ -1,0 +1,470 @@
+==== raw text
+# ============================================================================
+#  Script:        timecourse_analysis_gamm.r
+#  Description:   Universal GAMM analysis for Experiment 1 and 2
+#                 Includes visualisation and statistical modeling of gaze data
+#
+#  Usage:         This script loads time-binned eye-tracking data from a
+#                 cleaned dataset (see separate preprocessing script).
+#                 The experiment is selected via `experiment_id`.
+#
+#  Output:        Plots and fitted GAMMs for proportion and ELogit data
+#  Dependencies:  VWPre, mgcv, itsadug, sjPlot, ggpubr
+#  Authors:       Piia Taremaa, Nele Ots
+#  Last updated:  08.04.2026
+# ============================================================================
+
+##################################
+# --- Load required packages --- #
+##################################
+
+library(VWPre)
+library(tidyverse)
+library(sjPlot)
+library(car)
+library(mgcv)
+library(itsadug)
+library(ggpubr)
+
+###################################
+# --- Set experiment (1 or 2) --- #
+###################################
+
+experiment_id <- 1 # Change this to 2 to switch to Experiment 2
+
+#########################################
+# --- Load data based on experiment --- #
+######################################### 
+
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+
+# Load prepared data file for selected experiment
+dat <- read.delim(paste0("timecourse", experiment_id, ".txt"), header = TRUE, stringsAsFactors = TRUE, encoding = "UTF-8")
+
+# Load time markers (e.g., verb onset, goal onset) and define global variables
+piirid <- read.delim(paste0("EXP", experiment_id, "_piirid.txt"), header = T, encoding = "UTF-8", na.strings='.', stringsAsFactors = T)
+
+# Load time markers (e.g., verb onset, goal onset) and define global time variables
+if (experiment_id == 1) {
+  piirid <- read.delim("EXP1_piirid.txt", header = TRUE, encoding = "UTF-8", na.strings = ".", stringsAsFactors = TRUE)
+  mean_verbonset     <- mean(piirid$verbonset)
+  goal_onset         <- mean(piirid$verboffset)
+  mean_sentenceoffset<- mean(piirid$sentenceoffset)
+  mean_trialend      <- mean(piirid$End)
+  min_trialend       <- min(piirid$End)
+  means <- c(mean_verbonset, goal_onset, mean_sentenceoffset)
+  
+} else if (experiment_id == 2) {
+  piirid <- read.delim("EXP2_piirid.txt", header = TRUE, encoding = "UTF-8", na.strings = ".", stringsAsFactors = TRUE)
+  mean_verbonset     <- mean(piirid$verbonset)
+  path_onset         <- mean(piirid$verboffset) # specific to exp2
+  goal_onset         <- mean(piirid$goalonset)
+  mean_sentenceoffset<- mean(piirid$sentenceoffset)
+  mean_trialend      <- 1500 + mean_sentenceoffset  
+  means <- c(mean_verbonset, path_onset, goal_onset, mean_sentenceoffset)
+}
+means
+
+# Create verb-locked data
+dat <- dat %>%
+  left_join(
+    piirid %>% select(sound, verbonset),  # make sure 'sound' matches the key in dat
+    by = "sound"
+  )
+datverb <- dat %>%
+  mutate(TimeVerbLocked = Time - verbonset)
+
+
+# =============================================================================
+#  Section:       GAMM Modeling – GoalAgentDiff
+#  Description:   Fit and compare GAMMs for the difference in visual attention
+#                 between goal and agent regions (GoalAgentDiff), based on
+#                 empirical logit-transformed fixation proportions.
+#
+#                 The dependent variable is GoalAgentDiff, computed as the
+#                 difference between IA_Goal_ELogit and IA_Agent_ELogit.
+#                 Positive values indicate more attention to Goal than Agent.
+#
+#                 Random smooths for Subject and Item are included, as well as
+#                 control smooths for LogFreq and verb_duration.
+#
+#                 An AR(1) autocorrelation structure is estimated and applied
+#                 to account for temporal dependencies in the time series.
+# =============================================================================
+
+## --- Prepare modeling variable: Condition ---
+# Combine verb speed and scene structure into a single condition factor
+dat$Condition = interaction(dat$speed, dat$scene)
+
+# Set reference level for condition (needed for interpretation of parametric effects)
+dat$Condition <- relevel(dat$Condition, ref = "fast.S")
+dat$Condition <- dplyr::recode(dat$Condition,
+                        "fast.S" = "Fast Single",
+                        "slow.S" = "Slow Single",
+                        "fast.D" = "Fast Double",
+                        "slow.D" = "Slow Double"
+)
+dat$Condition <- factor(dat$Condition,
+                        levels = c("Fast Single", "Slow Single",
+                                   "Fast Double", "Slow Double")
+)
+# Define plotting color scheme for conditions
+myColors = c("red", "cyan2", "gray30", "gray")
+
+# Visualization: Inspect DV distribution
+densityPlot(dat$GoalAgentDiff, xlab = "GoalAgentDiff")
+
+# Baseline model without autocorrelation correction
+base.gamDIFF <- bam(GoalAgentDiff ~ Condition +
+  s(Time, by = Condition) +
+  s(Time, Subject, bs = "fs", m = 1) +
+  s(Time, Item, bs = "fs", m = 1) +
+  s(LogFreq, k = 4) +
+  s(verb_duration, k = 4),
+  data = dat)
+summary(base.gamDIFF)
+
+# Estimate autocorrelation parameter from residuals
+(ARval <- start_value_rho(base.gamDIFF))
+
+# Final model with AR(1) correction
+main.gamDIFF <- bam(GoalAgentDiff ~ Condition +
+  s(Time, by = Condition) +
+  s(Time, Subject, bs = "fs", m = 1) +
+  s(Time, Item, bs = "fs", m = 1) +
+  s(LogFreq, k = 4) +
+  s(verb_duration, k = 4),
+  data = dat, rho = ARval, AR.start = is_start)
+summary(main.gamDIFF)
+
+# Compare autocorrelation structure
+acf_resid(base.gamDIFF, split_pred = c('Subject', 'Item'))
+acf_resid(main.gamDIFF, split_pred = c('Subject', 'Item'))
+compareML(base.gamDIFF, main.gamDIFF)
+
+# Define functions for plotting
+plot_timecourse <- function(model, dat, piirid, experiment_id,
+                            view_var = "Time",
+                            ylim = c(-5, 3),
+                            main = "Condition",
+                            colors = myColors) {
+  
+  # --- Legend position depends on experiment ---
+  legend_pos <- if (experiment_id == 1) {
+    list(x = 1000, y = -2.5)
+  } else {
+    list(x = 2000, y = -2.5)
+  }
+  
+  # --- Core plot ---
+  plot_smooth(model, view = view_var, plot_all = "Condition",
+              main = main,
+              rug = FALSE, rm.ranef = TRUE, se = TRUE,
+              xlim = c(0, mean_trialend),
+              ylim = ylim,
+              legend_plot_all = legend_pos,
+              xlab = "Time (ms)",
+              ylab = "Fixation difference (Goal – Agent)",
+              col = colors)
+  
+  # --- Base time markers ---
+  abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+  abline(v = mean(piirid$verboffset), lty = 4, col = "grey50", lwd = 1)
+  abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+  
+  # --- Label positions ---
+  usr <- par("usr")
+  y_top <- usr[4]
+  y_pos <- y_top - 0.01 * (usr[4] - usr[3])
+  
+  # --- Labels ---
+  text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  # --- Extra annotation for Experiment 2 ---
+  if (experiment_id == 2) {
+    abline(v = path_onset, lty = 2, col = "grey50", lwd = 1)
+    
+    text(path_onset, y_pos, "Path onset", srt = 90, pos = 2, cex = 0.9,
+         col = "grey40", xpd = TRUE)
+  }
+}
+
+plot_diff_timecourse <- function(model, comp, ylim = c(-5, 3)) {
+  
+  plot_diff(model, view = "Time",
+            comp = list(Condition = comp),
+            xlim = c(0, mean_trialend),
+            xlab = "Time (ms)",
+            ylim = ylim)
+  
+  abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+  abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+  abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+  
+  usr <- par("usr")
+  y_top <- usr[4]
+  y_pos <- y_top - 0.01 * (usr[4] - usr[3])
+  
+  text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+       col = "grey40", xpd = TRUE)
+  
+  if (experiment_id == 2) {
+    abline(v = path_onset, lty = 2, col = "grey50", lwd = 1)
+    
+    text(path_onset, y_pos, "Path onset", srt = 90, pos = 2, cex = 0.9,
+         col = "grey40", xpd = TRUE)
+  }
+}
+
+
+# Time-course plots by Condition
+par(mfrow = c(1, 3))
+
+# Main smooth plot
+plot_timecourse(main.gamDIFF, dat, piirid, experiment_id)
+
+# Difference plots
+plot_diff_timecourse(main.gamDIFF, c("Fast Single", "Slow Single"))
+plot_diff_timecourse(main.gamDIFF, c("Fast Double", "Slow Double"))
+
+# --- Additional planned contrasts (condition pairs) ---
+par(mfrow = c(2, 2))
+plot_diff(main.gamDIFF, view = "Time", comp = list(Condition = c("fast.S", "slow.S")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "Time", comp = list(Condition = c("fast.D", "slow.D")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "Time", comp = list(Condition = c("fast.S", "fast.D")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "Time", comp = list(Condition = c("slow.S", "slow.D")), xlim = c(0, mean_trialend))
+
+
+#######################
+### Model Goal only ###
+#######################
+
+# Visualization: Inspect DV distribution
+densityPlot(dat$IA_Goal_ELogit, xlab = "IA_Goal_ELogit")
+
+# Baseline model without autocorrelation correction
+base.gamGOAL <- bam(IA_Goal_ELogit ~ Condition +
+                      s(Time, by = Condition) +
+                      s(Time, Subject, bs = "fs", m = 1) +
+                      s(Time, Item, bs = "fs", m = 1) +
+                      s(LogFreq, k = 4) +
+                      s(verb_duration, k = 4),
+                    data = dat)
+summary(base.gamGOAL)
+
+# Estimate autocorrelation parameter from residuals
+(ARval <- start_value_rho(base.gamGOAL))
+
+# Final model with AR(1) correction
+main.gamGOAL <- bam(IA_Goal_ELogit ~ Condition +
+                      s(Time, by = Condition) +
+                      s(Time, Subject, bs = "fs", m = 1) +
+                      s(Time, Item, bs = "fs", m = 1) +
+                      s(LogFreq, k = 4) +
+                      s(verb_duration, k = 4),
+                    data = dat, rho = ARval, AR.start = is_start)
+summary(main.gamGOAL)
+
+# Compare autocorrelation structure
+acf_resid(base.gamGOAL, split_pred = c('Subject', 'Item'))
+acf_resid(main.gamGOAL, split_pred = c('Subject', 'Item'))
+compareML(base.gamGOAL, main.gamGOAL)
+
+# Time-course plots by Condition
+par(mfrow = c(1, 3))
+plot_smooth(main.gamGOAL, view = "Time", plot_all = "Condition", main = "Condition", 
+            rug = FALSE, rm.ranef = TRUE, se = TRUE,
+            xlim = c(0, mean_trialend), 
+            ylim = c(-5,1), 
+            legend_plot_all = list(x=2000,y=2), # Exp 2: list(x=2000,y=-2.5)
+            xlab = "Time (ms)", ylab = "Fixation difference (Goal – Agent)", col = myColors)
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 4, col = "grey50", lwd = 1)
+#abline(v = mean(piirid$goalonset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+
+usr <- par("usr")
+y_top <- usr[4]
+y_pos <- y_top - 0.01 * (usr[4] - usr[3])
+text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+#text(path_onset, y_pos, "Path onset", srt = 90, pos = 2, cex = 0.9,
+#     col = "grey40", xpd = TRUE)
+text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+
+plot_diff(main.gamGOAL, view = "Time", comp = list(Condition = c("Fast Single", "Slow Single")), 
+          xlim = c(0, mean_trialend), xlab = "Time (ms)",  ylim = c(-5,1))
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+
+text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+plot_diff(main.gamGOAL, view = "Time", comp = list(Condition = c("Fast Double", "Slow Double")), 
+          xlim = c(0, mean_trialend), xlab = "Time (ms)", ylim = c(-5,1))
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+##############################
+### Verb-locked data gamms ###
+##############################
+
+## --- Prepare modeling variable: Condition ---
+# Combine verb speed and scene structure into a single condition factor
+datverb$Condition = interaction(datverb$speed, datverb$scene)
+
+# Set reference level for condition (needed for interpretation of parametric effects)
+datverb$Condition <- relevel(datverb$Condition, ref = "fast.S")
+
+# Define plotting color scheme for conditions
+myColors = c("red", "gray30", "gray", "cyan2")
+
+# Visualization: Inspect DV distribution
+densityPlot(datverb$GoalAgentDiff, xlab = "GoalAgentDiff")
+
+# Baseline model without autocorrelation correction
+verbbase.gamDIFF <- bam(GoalAgentDiff ~ Condition +
+                      s(TimeVerbLocked, by = Condition) +
+                      s(TimeVerbLocked, Subject, bs = "fs", m = 1) +
+                      s(TimeVerbLocked, Item, bs = "fs", m = 1) +
+                      s(LogFreq, k = 4) +
+                      s(verb_duration, k = 4),
+                    data = datverb)
+summary(verbbase.gamDIFF)
+
+# Estimate autocorrelation parameter from residuals
+(ARval <- start_value_rho(verbbase.gamDIFF))
+
+# Final model with AR(1) correction
+verbmain.gamDIFF <- bam(GoalAgentDiff ~ Condition +
+                      s(TimeVerbLocked, by = Condition) +
+                      s(TimeVerbLocked, Subject, bs = "fs", m = 1) +
+                      s(TimeVerbLocked, Item, bs = "fs", m = 1) +
+                      s(LogFreq, k = 4) +
+                      s(verb_duration, k = 4),
+                    data = datverb, rho = ARval, AR.start = is_start)
+summary(main.gamDIFF)
+
+# Compare autocorrelation structure
+acf_resid(verbbase.gamDIFF, split_pred = c('Subject', 'Item'))
+acf_resid(verbmain.gamDIFF, split_pred = c('Subject', 'Item'))
+compareML(verbbase.gamDIFF, main.gamDIFF)
+
+# Time-course plots by Condition
+par(mfrow = c(1, 3))
+plot_smooth(verbmain.gamDIFF, view = "TimeVerbLocked", plot_all = "Condition", main = "Verb-locked",
+            rug = FALSE, rm.ranef = TRUE, se = TRUE,
+            xlim = range(datverb$TimeVerbLocked),
+            xlab = "Time from verb onset (ms)", 
+            ylab = "Fixation difference (Goal – Agent)", 
+            col = myColors,
+            xaxt = "n")   # suppress default axis
+xvals <- seq(floor(min(datverb$TimeVerbLocked)/500)*500,
+             ceiling(max(datverb$TimeVerbLocked)/500)*500,
+             by = 500)
+axis(1, at = xvals)
+#abline(v = 0, lty = 2)
+
+verb_onset_vl      <- 0
+verboffset_vl      <- mean(piirid$verboffset) - mean_verbonset
+sentenceoffset_vl  <- mean(piirid$sentenceoffset) - mean_verbonset
+# Vertical lines (now verb-locked)
+abline(v = 0, lty = 3, col = "grey50", lwd = 1)  # Verb onset
+abline(v = verboffset_vl, lty = 2, col = "grey50", lwd = 1)
+abline(v = sentenceoffset_vl, lty = 5, col = "grey50", lwd = 1)
+
+# Position text at top of plot
+usr <- par("usr")
+y_top <- usr[4]
+y_pos <- y_top - 0.01 * (usr[4] - usr[3])
+
+# Labels (shifted!)
+text(0, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+text(verboffset_vl, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+text(sentenceoffset_vl, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+
+
+plot_diff(verbmain.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.S", "slow.S")), xlim = range(datverb$TimeVerbLocked), xlab = "TimeVerbLocked (ms)")
+axis(1, at = xvals)
+abline(v = 0, lty = 2)
+plot_diff(verbmain.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.D", "slow.D")), xlim = range(datverb$TimeVerbLocked), xlab = "TimeVerbLocked (ms)")
+axis(1, at = xvals)
+abline(v = 0, lty = 2)
+
+###
+plot_smooth(main.gamDIFF, view = "TimeVerbLocked", plot_all = "Condition", main = "Condition",
+            rug = FALSE, rm.ranef = TRUE, se = TRUE,
+            xlim = range(datverb$TimeVerbLocked), ylim = c(-5,5), legend_plot_all = list(x=3800,y=2.5),
+            xlab = "TimeVerbLocked (ms)", ylab = "Fixation difference (Goal – Agent)", col = myColors)
+
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+
+usr <- par("usr")
+y_top <- usr[4]
+y_pos <- y_top - 0.01 * (usr[4] - usr[3])
+text(mean_verbonset, y_pos, "Verb onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(goal_onset, y_pos, "Goal onset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+text(mean_sentenceoffset, y_pos, "Sentence offset", srt = 90, pos = 2, cex = 0.9,
+     col = "grey40", xpd = TRUE)
+
+
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.S", "slow.S")), xlim = c(0, mean_trialend), xlab = "TimeVerbLocked (ms)")
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+
+
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.D", "slow.D")), xlim = c(0, mean_trialend), xlab = "TimeVerbLocked (ms)")
+abline(v = mean(piirid$verbonset), lty = 3, col = "grey50", lwd = 1)
+abline(v = mean(piirid$verboffset), lty = 2, col = "grey50", lwd = 1)
+abline(v = mean(piirid$sentenceoffset), lty = 5, col = "grey50", lwd = 1)
+###
+
+# --- Additional planned contrasts (condition pairs) ---
+par(mfrow = c(2, 2))
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.S", "slow.S")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.D", "slow.D")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("fast.S", "fast.D")), xlim = c(0, mean_trialend))
+plot_diff(main.gamDIFF, view = "TimeVerbLocked", comp = list(Condition = c("slow.S", "slow.D")), xlim = c(0, mean_trialend))
+
+
+

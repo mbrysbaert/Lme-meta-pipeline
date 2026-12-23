@@ -1,0 +1,130 @@
+==== raw text
+# ============================================================================
+#  Script:        timecourse_cleaning_eye-movements.r
+#  Description:   Final data preparation for time-course analysis
+#                 (starting from EyeLink DataViewer pre-processed exports)
+#
+#  Usage:         This script assumes that the raw gaze data has already been
+#                 pre-processed and segmented using SR Research's EyeLink
+#                 Data Viewer (e.g., IA assignment, time alignment).
+#
+#                 Set `experiment_id` to 1 or 2 (below). All other paths and files
+#                 will be handled automatically based on that value.
+#
+#  Output:        Cleaned, time-binned dataset ready for modeling and visualisation
+#  Dependencies:  VWPre, tidyverse
+#  Authors:       Piia Taremaa, Nele Ots
+#  Last updated:  2025-10-17
+# ============================================================================
+
+##################################
+# --- Load required packages --- #
+##################################
+
+library(VWPre)     # For time-course eye-tracking binning and ELogit
+library(tidyverse) # For filtering, merging, wrangling
+
+###################################
+# --- Set experiment (1 or 2) --- #
+###################################
+
+experiment_id <- 1  # Change this to 2 to switch to Experiment 2
+
+#########################################
+# --- Load data based on experiment --- #
+######################################### 
+
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+if (experiment_id == 1) {
+  input_file     <- "exp1_samplerep_fromaudioonset.txt"
+  boundary_file  <- "EXP1_piirid.txt"
+  output_file    <- "timecourse1.txt"
+} else if (experiment_id == 2) {
+  input_file     <- "exp2_samplerep_fromaudioonset.txt"
+  boundary_file  <- "EXP2_piirid.txt"
+  output_file    <- "timecourse2.txt"
+} else {
+  stop("Invalid experiment_id. Please set to 1 or 2.")
+}
+
+# Load main EyeLink-exported data
+sample_raw <- read.delim(input_file, header = T, na.strings = c(".", "NA"), stringsAsFactors = T, encoding = "UTF-8", dec = ",")
+
+# Load data for audio stimulus timing
+boundaries <- read.delim(boundary_file, header = TRUE, encoding = "UTF-8", na.strings = ".")
+
+###################################
+# --- Filter and prepare data --- #
+###################################
+
+sample_filtered <- sample_raw %>%
+  filter(speed %in% c("fast", "slow"))
+
+# Remove raw data and free memory 
+rm(sample_raw)
+gc()
+
+# Change variable names
+sample_filtered$RIGHT_INTEREST_AREA_ID[
+  sample_filtered$RIGHT_INTEREST_AREA_ID == 3 &
+  sample_filtered$RIGHT_INTEREST_AREA_LABEL == "Path"
+] <- 4
+
+# Load verb frequency table 
+verbfreq <- read.delim("verblogfreq.txt", header = TRUE, encoding = "UTF-8", na.strings = ".")
+
+# Merge stimulus-level information 
+merged <- merge(sample_filtered, verbfreq, by = "verb",  all.x = TRUE)
+merged <- merge(merged, boundaries, by = "sound", all.x = TRUE)
+
+# --- Prepare data for time-course analysis with VWPre ---
+
+# Convert the merged data into a time-binned format, calculating empirical logits for each interest area.
+dat0 <- fasttrack(
+  data           = merged,
+  Subject        = "RECORDING_SESSION_LABEL",
+  Item           = "sentence",
+  EventColumns   = c("Subject", "TRIAL_INDEX"),
+  NoIA           = 4,
+  Adjust         = 0,
+  Recording      = "LandR",
+  WhenLandR      = "Right",
+  BinSize        = 50,
+  SamplingRate   = 1000,
+  ObsPerBin      = 50,
+  Constant       = 0.5,
+  Output         = "ELogit"
+)
+
+# Rename interest area columns
+dat0 <- rename_columns(dat0, Labels = c(
+  IA1 = "Agent",
+  IA2 = "Goal",
+  IA3 = "Distractor",
+  IA4 = "Path"
+))
+
+# Add trial start marker
+dat0 <- dat0 %>%
+  mutate(is_start = (Time == 0))
+
+# Select and arrange final columns
+dat <- dat0 %>%
+  select(
+    Subject, Item, Time,
+    starts_with("IA"),
+    Event, TRIAL_INDEX, speed, scene, verb,
+    is_start, LogFreq, verb_duration, 
+  ) %>%
+  arrange(Subject, TRIAL_INDEX, Time)
+
+# Compute the difference in empirical logits between Goal and Agent interest areas (used in time-course analysis)
+dat <- dat %>%
+  mutate(GoalAgentDiff = IA_Goal_ELogit - IA_Agent_ELogit)
+
+# Save cleaned time-course data 
+write.table(dat, file = output_file, row.names = TRUE, sep = "\t", quote = FALSE)
+
+rm(sample_filtered, dat0, merged)
+gc()
+

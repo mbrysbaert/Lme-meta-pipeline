@@ -1,0 +1,858 @@
+==== raw text
+---
+title: "Age and physical activity modulate the spatial mapping of time-related words"
+  html: 
+    self-contained: true
+    toc: TRUE
+    toc-depth: 5
+    html-table-processing: none
+  pdf: default
+editor: visual
+---
+
+# 1. Preparation
+
+## 1.1. Load libraries
+
+```{r 1.1.load_libraries}
+
+library(readxl) 
+library(dplyr) 
+library(lme4) 
+library(lmerTest) 
+library(sjPlot) 
+library(plyr) 
+library(ggplot2) 
+library(ggeffects) 
+library(effects) 
+library(ggcorrplot)
+library(reshape2)
+library(data.table)
+library(rms)
+library(VIM)
+library(mice)
+library(simr)
+
+```
+
+## 1.2. Data preparation & filtering
+
+```{r 1.2.data_preparation_filtering}
+
+data_raw = read_excel("DATA.xlsx")
+
+data_prepared <- data_raw %>% 
+  filter(Accuracy_trial != 0) %>% # accuracy by trial
+  mutate(Part = as.factor(Part)) %>% 
+  mutate(Stim = as.factor(Stim)) %>% 
+  mutate(Trial_real = as.numeric(Trial_real))
+
+```
+
+# 2. Main analysis
+
+Word type (past/neutral/future) Response key (left/right) Age (continuous) Physical activity (continuous)
+
+## 2.1. Dataset design
+
+```{r 2.1.dataset_design}
+
+data_full_design <- data_prepared
+
+```
+
+## 2.2. Factors coding
+
+```{r 2.2.factors_coding}
+
+# 1) Response_key (left / right)
+# convert to a factor
+data_full_design$Response_Key <- factor(data_full_design$Response_key, levels=c("left", "right"))
+# setting up sum contrasts:
+contrasts(data_full_design$Response_Key) <- matrix(dimnames=list(levels
+                                                (data_full_design$Response_Key), 
+                                                c(".sum.Response_Key")), 
+                                  c(-0.5, 0.5), nrow=2)
+
+# 2) Word_type (past / neutral future) (continuous -1 0 1)
+data_full_design <- data_full_design %>% 
+  mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0, 
+                          Word_type == "future" ~ 1))
+
+# 3) Age (continuous)
+# mean-centering
+c.  <- function(x) {scale(as.numeric(x), scale=F)}
+data_full_design$age <- c.(data_full_design$Age)
+
+# 4) Physical_activity (continuous)
+# mean-centering
+c.  <- function(x) {scale(as.numeric(x), scale=F)}
+data_full_design$Physical_Activity <- c.(data_full_design$Physical_activity)
+
+```
+
+## 2.3. Analysis
+
+```{r 2.3.analysis}
+
+# Final model:
+Model_main = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_full_design,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+# Drop1 function (final model)
+drop.df = drop1(Model_main, test="Chisq")
+drop.df[order (drop.df$`Pr(>F)`),]
+
+tab_model(Model_main,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+## 2.4. Visualization
+
+### 2.4.1. RT_log10
+
+```{r 2.4.1.visualization_rt_log10}
+
+# Interaction between Word_type and Age 
+Model_main_fig_Word_Age_rt_log10 = ggemmeans(Model_main, terms = c("age", "Word_Type"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Age",
+       y = "Reaction time (log10)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Word_Age_rt_log10
+
+# Interaction between Word_type and Age along Physical_activity
+Model_main_fig_Word_Age_Activity_rt_log10 = ggemmeans(Model_main, terms = c("age", "Word_Type", "Physical_Activity"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Age",
+       y = "Reaction time (log10)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Word_Age_Activity_rt_log10
+
+# Interaction between Word_type and Physical_activity along Age
+Model_main_fig_Activity_Word_Age_rt_log10 = ggemmeans(Model_main, terms = c("Physical_Activity", "Word_Type", "age"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Physical_activity",
+       y = "Reaction time (log10)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Activity_Word_Age_rt_log10
+
+```
+
+### 2.4.2. RT_raw (for graphs)
+
+```{r 2.4.2.visualization_rt_raw}
+
+Model_visualization_rt_raw = lmer(RT_raw ~ 1 +
+                     Word_Type * Response_Key * Age * Physical_activity +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_full_design,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+# Interaction between Word_type and Age 
+Model_main_fig_Word_Age_rt_raw = ggemmeans(Model_visualization_rt_raw, terms = c("Age", "Word_Type"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Age (years)",
+       y = "Reaction time (ms)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Word_Age_rt_raw
+
+# Interaction between Word_type and Age along Physical_activity
+Model_main_fig_Word_Age_Activity_rt_raw = ggemmeans(Model_visualization_rt_raw, terms = c("Age", "Word_Type", "Physical_activity"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Age (years)",
+       y = "Reaction time (ms)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Word_Age_Activity_rt_raw
+
+# Interaction between Word_type and Physical_activity along Age
+Model_main_fig_Activity_Word_Age_rt_raw = ggemmeans(Model_visualization_rt_raw, terms = c("Physical_activity", "Word_Type", "Age[19:80, by=12.2]"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Physical_activity (scores)",
+       y = "Reaction time (ms)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_main_fig_Activity_Word_Age_rt_raw
+
+```
+
+### 2.4.3. RT_raw (for review)
+
+```{r 2.4.3.visualization_rt_raw_review}
+
+# Step 1: per-participant mean RT per word type
+data_fig2_raw <- data_full_design %>%
+  group_by(Part, Age, Word_type) %>%
+  dplyr::summarise(mean_RT = mean(RT_raw, na.rm = TRUE), .groups = "drop") %>%
+  mutate(Word_type = factor(Word_type, 
+                            levels = c("past", "neutral", "future"),
+                            labels = c("Past", "Neutral", "Future")))
+
+# Step 2: plot observed points + loess smoother per word type
+fig2_observed <- ggplot(data_fig2_raw, aes(x = Age, y = mean_RT, 
+                                            color = Word_type)) +
+  geom_point(alpha = 0.4, size = 1.8) +
+  geom_smooth(method = "lm", se = TRUE, linewidth = 1.2) +
+  scale_color_manual(values = c("Past" = "black", 
+                                "Neutral" = "orange", 
+                                "Future" = "gray50")) +
+  labs(x = "Age (years)",
+       y = "Mean RT per participant (ms)",
+       color = "Word type",
+       title = "Supplementary Figure: Observed data for Age × Word type interaction") +
+  theme_bw() +
+  theme(plot.title = element_text(size = 11))
+
+fig2_observed
+
+```
+
+# 3. Follow-up analysis 1
+
+Word type (past/neutral/future) Age (continuous) Physical activity (lower/higher)
+
+## 3.1. Dataset design
+
+```{r 3.1.dataset_design}
+
+data_physical_activity_binary <- data_prepared %>%
+  filter(Physical_activity_group != "middle")
+
+```
+
+## 3.2. Factors coding
+
+```{r 3.2.factors_coding}
+
+# 1) Response_key (left / right)
+# convert to a factor
+data_physical_activity_binary$Response_Key <- factor(data_physical_activity_binary$Response_key, levels=c("left", "right"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_binary$Response_Key) <- matrix(dimnames=list(levels
+                                                (data_physical_activity_binary$Response_Key), 
+                                                c(".sum.Response_Key")), 
+                                  c(-0.5, 0.5), nrow=2)
+
+# 2) Word_type (past / neutral future) (continuous -1 0 1)
+data_physical_activity_binary <- data_physical_activity_binary %>% 
+  mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0, 
+                          Word_type == "future" ~ 1))
+
+# 3) Age (continuous)
+# mean-centering
+c.  <- function(x) {scale(as.numeric(x), scale=F)}
+data_physical_activity_binary$age <- c.(data_physical_activity_binary$Age)
+
+# 4) Physical_activity (lower / higher)
+# convert to a factor
+data_physical_activity_binary$Physical_Activity_Binary <- factor(data_physical_activity_binary$Physical_activity_group, levels=c("low", "high"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_binary$Physical_Activity_Binary) <- matrix(dimnames=list(levels
+                                                                (data_physical_activity_binary$Physical_Activity_Binary), 
+                                                                c(".sum.Physical_Activity_Binary")), 
+                                                  c(-0.5, 0.5), nrow=2)
+
+```
+
+## 3.3. Analysis
+
+### 3.3.1. Releveling Physical_activity = lower
+
+```{r 3.3.1.analysis}
+
+# releveling Physical_activity = lower
+data_physical_activity_binary$Physical_Activity_Binary <- relevel(data_physical_activity_binary$Physical_Activity_Binary, ref = "low")
+
+# Final model:
+Model_physical_activity_binary_low = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity_Binary +
+                     (1 + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_binary_low,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+### 3.3.2. Releveling Physical_activity = higher
+
+```{r 3.3.2.analysis}
+
+# releveling Physical_activity = higher
+data_physical_activity_binary$Physical_Activity_Binary <- relevel(data_physical_activity_binary$Physical_Activity_Binary, ref = "high")
+
+# Final model:
+Model_physical_activity_binary_high = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity_Binary +
+                     (1 + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_binary_high,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+# 4. Follow-up analysis 2
+
+Word type (past/neutral/future) Physical activity (continuous) Age (younger/older)
+
+## 4.1. Dataset design
+
+```{r 4.1.dataset_design}
+
+data_age_binary <- data_prepared %>%
+  filter(Age_group != "middle")
+
+```
+
+## 4.2. Factors coding
+
+```{r 4.2.factors_coding}
+
+# 1) Response_key (left / right)
+# convert to a factor
+data_age_binary$Response_Key <- factor(data_age_binary$Response_key, levels=c("left", "right"))
+# setting up sum contrasts:
+contrasts(data_age_binary$Response_Key) <- matrix(dimnames=list(levels
+                                                (data_age_binary$Response_Key), 
+                                                c(".sum.Response_Key")), 
+                                  c(-0.5, 0.5), nrow=2)
+
+# 2) Word_type (past / neutral future) (continuous -1 0 1)
+data_age_binary <- data_age_binary %>% 
+  mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0, 
+                          Word_type == "future" ~ 1))
+
+# 3) Age (younger / older)
+# convert to a factor
+data_age_binary$age_Binary <- factor(data_age_binary$Age_group, levels=c("young", "senior"))
+# setting up sum contrasts:
+contrasts(data_age_binary$age_Binary) <- matrix(dimnames=list(levels
+                                                      (data_age_binary$age_Binary), 
+                                                      c(".sum.age_Binary")), 
+                                        c(-0.5, 0.5), nrow=2)
+
+# 4) Physical_activity (continuous)
+# mean-centering
+c.  <- function(x) {scale(as.numeric(x), scale=F)}
+data_age_binary$Physical_Activity <- c.(data_age_binary$Physical_activity)
+
+```
+
+## 4.3. Analysis
+
+### 4.3.1. Releveling Age = younger
+
+```{r 4.3.1.analysis}
+
+# releveling Age = younger
+data_age_binary$age_Binary <- relevel(data_age_binary$age_Binary, ref = "young")
+
+# Final model:
+Model_age_binary_young = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age_Binary * Physical_Activity +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_age_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_age_binary_young,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+### 4.3.2. Releveling Age = older
+
+```{r 4.3.2.analysis}
+
+# releveling Age = older
+data_age_binary$age_Binary <- relevel(data_age_binary$age_Binary, ref = "senior")
+
+# Final model:
+Model_age_binary_senior = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age_Binary * Physical_Activity +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_age_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_age_binary_senior,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+# 5. Follow-up analysis 3
+
+## 5.1. Step 1
+
+Word type (past/neutral/future) Response key (left/right) Physical activity (lower/higher) Age (continuous)
+
+## 5.1.1. Dataset design
+
+```{r 5.1.1.dataset_design}
+
+data_physical_activity_binary <- data_prepared %>%
+  filter(Physical_activity_group != "middle")
+
+```
+
+## 5.1.2. Factors coding
+
+```{r 5.1.2.factors_coding}
+
+# 1) Response_key (left / right)
+# convert to a factor
+data_physical_activity_binary$Response_Key <- factor(data_physical_activity_binary$Response_key, levels=c("left", "right"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_binary$Response_Key) <- matrix(dimnames=list(levels
+                                                (data_physical_activity_binary$Response_Key), 
+                                                c(".sum.Response_Key")), 
+                                  c(-0.5, 0.5), nrow=2)
+
+# 2) Word_type (past / neutral future) (continuous -1 0 1)
+data_physical_activity_binary <- data_physical_activity_binary %>% 
+  mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0, 
+                          Word_type == "future" ~ 1))
+
+# 3) Age (continuous)
+# mean-centering
+c.  <- function(x) {scale(as.numeric(x), scale=F)}
+data_physical_activity_binary$age <- c.(data_physical_activity_binary$Age)
+
+# 4) Physical_activity (lower / higher)
+# convert to a factor
+data_physical_activity_binary$Physical_Activity_Binary <- factor(data_physical_activity_binary$Physical_activity_group, levels=c("low", "high"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_binary$Physical_Activity_Binary) <- matrix(dimnames=list(levels
+                                                                (data_physical_activity_binary$Physical_Activity_Binary), 
+                                                                c(".sum.Physical_Activity_Binary")), 
+                                                  c(-0.5, 0.5), nrow=2)
+
+```
+
+## 5.1.3. Analysis
+
+### 5.1.3.1. Releveling Physical_activity = lower
+
+```{r 5.1.3.1.analysis}
+
+# releveling Physical_activity = lower
+data_physical_activity_binary$Physical_Activity_Binary <- relevel(data_physical_activity_binary$Physical_Activity_Binary, ref = "low")
+
+# Final model:
+Model_physical_activity_binary_low = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity_Binary +
+                     (1 + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_binary_low,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+### 5.1.3.2. Releveling Physical_activity = higher
+
+```{r 5.1.3.2.analysis}
+
+# releveling Physical_activity = higher
+data_physical_activity_binary$Physical_Activity_Binary <- relevel(data_physical_activity_binary$Physical_Activity_Binary, ref = "high")
+
+# Final model:
+Model_physical_activity_binary_high = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity_Binary +
+                     (1 + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_binary_high,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+## 5.2. Step 2
+
+Word type (past/neutral/future) Response key (left/right) Age (younger/older) Physical activity (lower)
+
+## 5.2.1. Dataset design
+
+```{r 5.2.1.dataset_design}
+
+data_physical_activity_age_binary <- data_prepared %>%
+  filter(Physical_activity_group != "middle") %>%
+  filter(Age_group != "middle")
+
+```
+
+## 5.2.2. Factors coding
+
+```{r 5.2.2.factors_coding}
+
+# 1) Response_key (left / right)
+# convert to a factor
+data_physical_activity_age_binary$Response_Key <- factor(data_physical_activity_age_binary$Response_key, levels=c("left", "right"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_age_binary$Response_Key) <- matrix(dimnames=list(levels
+                                                (data_physical_activity_age_binary$Response_Key), 
+                                                c(".sum.Response_Key")), 
+                                  c(-0.5, 0.5), nrow=2)
+
+# 2) Word_type (past / neutral future) (continuous -1 0 1)
+data_physical_activity_age_binary <- data_physical_activity_age_binary %>% 
+  mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0, 
+                          Word_type == "future" ~ 1))
+
+# 3) Age (younger / older)
+# convert to a factor
+data_physical_activity_age_binary$age_Binary <- factor(data_physical_activity_age_binary$Age_group, levels=c("young", "senior"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_age_binary$age_Binary) <- matrix(dimnames=list(levels
+                                                      (data_physical_activity_age_binary$age_Binary), 
+                                                      c(".sum.age_Binary")), 
+                                        c(-0.5, 0.5), nrow=2)
+
+# 4) Physical_activity (lower / higher)
+# convert to a factor
+data_physical_activity_age_binary$Physical_Activity_Binary <- factor(data_physical_activity_age_binary$Physical_activity_group, levels=c("low", "high"))
+# setting up sum contrasts:
+contrasts(data_physical_activity_age_binary$Physical_Activity_Binary) <- matrix(dimnames=list(levels
+                                                                (data_physical_activity_age_binary$Physical_Activity_Binary), 
+                                                                c(".sum.Physical_Activity_Binary")), 
+                                                  c(-0.5, 0.5), nrow=2)
+# releveling Physical_activity = lower
+data_physical_activity_age_binary$Physical_Activity_Binary <- relevel(data_physical_activity_age_binary$Physical_Activity_Binary, ref = "low")
+
+```
+
+## 5.2.3. Analysis
+
+### 5.2.3.1. Releveling Age = younger
+
+```{r 5.2.3.1.analysis}
+
+# releveling Age = younger
+data_physical_activity_age_binary$age_Binary <- relevel(data_physical_activity_age_binary$age_Binary, ref = "young")
+
+# Final model:
+Model_physical_activity_age_binary_young = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age_Binary * Physical_Activity_Binary +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_age_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_age_binary_young,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+### 5.2.3.2. Releveling Age = older
+
+```{r 5.2.3.2.analysis}
+
+# releveling Age = older
+data_physical_activity_age_binary$age_Binary <- relevel(data_physical_activity_age_binary$age_Binary, ref = "senior")
+
+# Final model:
+Model_physical_activity_age_binary_senior = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age_Binary * Physical_Activity_Binary +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_age_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+tab_model(Model_physical_activity_age_binary_senior,
+          p.style = 'numeric_stars',
+          p.threshold = c(0.1, 0.05, 0.01),
+          digits = 4,
+          digits.re = 4,
+          show.fstat = TRUE,
+          show.stat = TRUE,
+          # show.std = TRUE,
+          show.se = TRUE,
+          string.df = TRUE,
+          show.df = TRUE)
+
+```
+
+## 5.2.4. Visualization
+
+### 5.2.4.1. RT_log10
+
+```{r 5.2.4.1.visualization_rt_log10}
+
+# Interaction between Word_type and Age 
+# releveling Age = younger
+data_physical_activity_age_binary$age_Binary <- relevel(data_physical_activity_age_binary$age_Binary, ref = "young")
+
+Model_physical_activity_age_binary_young_fig_Word_Key_rt_log10 = ggemmeans(Model_physical_activity_age_binary_young, terms = c("Response_Key", "Word_Type", "age_Binary", "Physical_Activity_Binary"))%>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = "circus",
+    dodge = 0.1) +
+  labs(x = "Age",
+       y = "Reaction time (log10)",
+       color = "Word_type") +
+  scale_color_discrete(labels = c("-1" = "Past", 
+                                  "0" = "Neutral", 
+                                  "1" = "Future")) +
+  theme(plot.title = element_blank())
+Model_physical_activity_age_binary_young_fig_Word_Key_rt_log10
+
+```
+
+### 5.2.4.2. RT_raw (for graphs)
+
+```{r 5.2.4.2.visualization_rt_raw}
+
+Model_physical_activity_age_binary_young_visualization_rt_raw = lmer(RT_raw ~ 1 +
+                     Word_Type * Response_Key * age_Binary * Physical_Activity_Binary +
+                     (1 + Word_Type + Response_Key | Part) +
+                     (1 + Response_Key | Stim),
+                   data = data_physical_activity_age_binary,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+# Interaction between Word_type and Age 
+# releveling Age = younger
+Model_physical_activity_age_binary_young_fig_Word_Key_rt_raw = ggemmeans(
+    Model_physical_activity_age_binary_young_visualization_rt_raw, 
+    terms = c("Response_Key", "Word_Type", "age_Binary", "Physical_Activity_Binary")) %>%
+  plot(
+    connect_lines = TRUE,
+    one_plot = TRUE,
+    show_ci = TRUE,
+    show_data = FALSE,
+    colors = c("black", "orange", "gray50"),
+    dodge = 0.1) +
+  labs(x = "Response_key",
+       y = "Reaction time (ms)",
+       color = "Word_type") +
+  scale_color_manual(
+    values = c("black", "orange", "gray50"),
+    labels = c("-1" = "Past", "0" = "Neutral", "1" = "Future")
+  ) +
+  coord_cartesian(ylim = c(550, 1250)) +  # <-- force same y-axis on both panels
+  theme(plot.title = element_blank())
+
+Model_physical_activity_age_binary_young_fig_Word_Key_rt_raw
+
+```
+
+# 6. Post-hoc estimation of power
+
+## 6.1. Current power estimation
+
+```{r 6.1.power_estimation}
+
+# Final model:
+Model_main_power = lmer(RT_log10 ~ 1 +
+                     Word_Type * Response_Key * age * Physical_Activity +
+                     (1 | Part) +
+                     (1 | Stim),
+                   data = data_full_design,
+                   control=lmerControl(optimizer="bobyqa",
+                                       optCtrl=list(maxfun=2e5)),
+                   REML = FALSE)
+
+
+# Set up the power simulation:
+power_model <- powerSim(Model_main_power, 
+                        fixed("Word_Type:Response_Key.sum.Response_Key:age:Physical_Activity", "t"),
+                        nsim = 200) 
+
+# See the estimated power:
+summary(power_model)
+print(power_model)
+
+```
+
+## 6.2. Sample size sensitivity analysis
+
+```{r 6.2.sample_size_sensitivity}
+
+# Define the range of sample sizes:
+sample_size <- c(100, 105, 110, 115, 120)
+
+# Extend the model to allow simulations with different sample sizes:
+Model_extended <- extend(Model_main_power, along = "Part", n = max(sample_size))
+
+# Calculate power for the range of sample sizes:
+power_curve <- powerCurve(Model_extended,
+                          test = fixed("Word_Type:Response_Key.sum.Response_Key:age:Physical_Activity", "t"),
+                          along = "Part",
+                          nsim = 200,
+                          breaks = sample_size)
+
+# See results:
+print(power_curve)
+plot(power_curve)
+
+```

@@ -1,0 +1,213 @@
+==== raw text
+library(dplyr)
+analysis <- readRDS("comb_analysis_rt_wpilot_free.rds")
+
+##################################################################### DEMOGRAPHICS ####################################################################################
+analysis <- subset(analysis, diagnosisconfirm==1)
+analysis <- subset(analysis, cutoffinclude==1)
+analysis$gender2 <- as.factor(ifelse(analysis$gender=="Female"|analysis$gender=="Male", analysis$gender, "Other"))
+analysis <- analysis %>% dplyr::select(rt,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender,gender2,age,sample,ICAR_total)#,PC_aut)
+analysis <- na.omit(analysis)
+
+autism <- subset(analysis,sample=="autism")
+length(unique(autism$subjectID))
+length(unique(autism$subjectID[autism$gender=="Female"]))
+length(unique(autism$subjectID[autism$gender=="Male"]))
+length(unique(autism$subjectID[autism$gender=="Other"]))
+
+aut <- unique(autism %>% select(subjectID,PC_aut)) # adjust selection above
+cati <- unique(autism %>% select(subjectID,cati_tot))
+aq <- unique(autism %>% select(subjectID,aq_tot))
+iq <- unique(autism %>% select(subjectID,ICAR_total))
+
+control <- subset(analysis,sample=="control")
+length(unique(control$subjectID))
+length(unique(control$subjectID[control$gender=="Female"])) #without cutoff criterion: 199, with cutoff-criterion: 179, difference 18
+length(unique(control$subjectID[control$gender=="Male"])) #without cutoff criterion: 185, with cutoff_criterion: 169, difference 16
+length(unique(control$subjectID[control$gender2=="Other"])) #wo: 4, wi: 3
+control_age <- unique(control %>% select(subjectID,age))
+mean(control_age$age)
+sd(control_age$age)
+
+aut <- unique(control %>% select(subjectID,PC_aut))
+cati <- unique(control %>% select(subjectID,cati_tot))
+aq <- unique(control %>% select(subjectID,aq_tot))
+iq <- unique(control %>% select(subjectID,ICAR_total))
+
+both <- unique(analysis %>% select(subjectID,PC_aut,sample))
+var.test(both$PC_aut[both$sample=="autism"],both$PC_aut[both$sample=="control"])
+t.test(both$PC_aut[both$sample=="autism"],both$PC_aut[both$sample=="control"],var.equal=T)
+
+both <- unique(analysis %>% select(subjectID,cati_tot,sample))
+var.test(both$cati_tot[both$sample=="autism"],both$cati_tot[both$sample=="control"])
+t.test(both$cati_tot[both$sample=="autism"],both$cati_tot[both$sample=="control"],var.equal=T)
+
+both <- unique(analysis %>% select(subjectID,aq_tot,sample))
+var.test(both$aq_tot[both$sample=="autism"],both$aq_tot[both$sample=="control"])
+t.test(both$aq_tot[both$sample=="autism"],both$aq_tot[both$sample=="control"],var.equal=T)
+
+both <- unique(analysis %>% select(subjectID,cati_tot,aq_tot,sample))
+cor.test(both$aq_tot, both$cati_tot)
+
+
+###################################################################### CRONBACH's ALPHA ####################################################################################
+item_scores <- read.csv("Questionnaire_raw_item_data_cleaned.csv")
+item_scores <- item_scores %>% filter(questionnaire %in% c('AQ','CATI')) %>% filter(subjectID %in% analysis$subjectID)
+
+items_cati <- item_scores %>% filter(questionnaire == "CATI")
+items_cati <- items_cati[23:64]
+library(ltm)
+cronbach.alpha(items_cati, CI=T)
+
+items_aq <- item_scores %>% filter(questionnaire == "AQ")
+items_aq <- items_aq[23:72]
+cronbach.alpha(items_aq, CI=T)
+
+
+########################################################## MEANS AND SD ETC. (prefilter based on analysis)######################################################################
+#Accuracy
+congruency <- analysis %>% group_by(subjectID,congruency) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(congruency) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+task <- analysis %>% group_by(subjectID,task) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(task) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+transition <- analysis %>% group_by(subjectID,transition) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(transition) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+order <- analysis %>% group_by(subjectID,order) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(order) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+blocktype <- analysis %>% group_by(subjectID,blocktype) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(blocktype) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+gender2 <- analysis %>% group_by(subjectID,gender2) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(gender2) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+sample <- analysis %>% group_by(subjectID,sample) %>% summarise(accuracy = mean(correct)) %>% 
+  group_by(sample) %>% summarise(pop_mean= mean(accuracy), pop_sd = sd(accuracy))
+
+
+subject_summary <- analysis %>%
+  group_by(subjectID) %>%
+  summarise(
+    accuracy = mean(correct),
+    avg_score = mean(ICAR_total_sc) 
+  )
+
+final_summary <- subject_summary %>%
+  mutate(level = ntile(avg_score, 3),
+         level = factor(level, labels = c("Low", "Medium", "High"))) %>%
+  group_by(level) %>%
+  summarise(
+    pop_mean = mean(accuracy),
+    pop_sd = sd(accuracy),
+    n = n()
+  )
+
+
+subject_summary <- analysis %>%
+  group_by(subjectID) %>%
+  summarise(
+    accuracy = mean(correct),
+    avg_score = mean(age_sc) 
+  )
+
+final_summary <- subject_summary %>%
+  mutate(level = ntile(avg_score, 3),
+         level = factor(level, labels = c("Low", "Medium", "High"))) %>%
+  group_by(level) %>%
+  summarise(
+    pop_mean = mean(accuracy),
+    pop_sd = sd(accuracy),
+    n = n()
+  )
+
+# RT
+congruency <- analysis %>% group_by(subjectID,congruency) %>% summarise(RT = mean(rt)) %>% 
+  group_by(congruency) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+task <- analysis %>% group_by(subjectID,task) %>% summarise(RT = mean(rt)) %>% 
+  group_by(task) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+transition <- analysis %>% group_by(subjectID,transition) %>% summarise(RT = mean(rt)) %>% 
+  group_by(transition) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+order <- analysis %>% group_by(subjectID,order) %>% summarise(RT = mean(rt)) %>% 
+  group_by(order) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+blocktype <- analysis %>% group_by(subjectID,blocktype) %>% summarise(RT = mean(rt)) %>% 
+  group_by(blocktype) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+gender2 <- analysis %>% group_by(subjectID,gender2) %>% summarise(RT = mean(rt)) %>% 
+  group_by(gender2) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+sample <- analysis %>% group_by(subjectID,sample) %>% summarise(RT = mean(rt)) %>% 
+  group_by(sample) %>% summarise(pop_mean= mean(RT), pop_sd = sd(RT))
+
+subject_summary <- analysis %>%
+  group_by(subjectID) %>%
+  summarise(
+    RT = mean(rt),
+    avg_score = mean(ICAR_total_sc) 
+  )
+
+final_summary <- subject_summary %>%
+  mutate(level = ntile(avg_score, 3),
+         level = factor(level, labels = c("Low", "Medium", "High"))) %>%
+  group_by(level) %>%
+  summarise(
+    pop_mean = mean(RT),
+    pop_sd = sd(RT),
+    n = n()
+  )
+
+subject_summary <- analysis %>%
+  group_by(subjectID) %>%
+  summarise(
+    RT = mean(rt),
+    avg_score = mean(age_sc) # Your continuous predictor
+  )
+
+final_summary <- subject_summary %>%
+  mutate(level = ntile(avg_score, 3),
+         level = factor(level, labels = c("Low", "Medium", "High"))) %>%
+  group_by(level) %>%
+  summarise(
+    pop_mean = mean(RT),
+    pop_sd = sd(RT),
+    n = n()
+  )
+
+
+#VSR
+sample <- analysis %>% group_by(subjectID,sample) %>% summarise(transition = mean(transition)) %>% 
+  group_by(sample) %>% summarise(pop_mean= mean(transition), pop_sd = sd(transition))
+
+order <- analysis %>% group_by(subjectID,order) %>% summarise(transition = mean(transition)) %>% 
+  group_by(order) %>% summarise(pop_mean= mean(transition), pop_sd = sd(transition))
+
+blocktype <- analysis %>% group_by(subjectID,blocktype) %>% summarise(transition = mean(transition)) %>% 
+  group_by(blocktype) %>% summarise(pop_mean= mean(transition), pop_sd = sd(transition))
+
+gender2 <- analysis %>% group_by(subjectID,gender2) %>% summarise(transition = mean(transition)) %>% 
+  group_by(gender2) %>% summarise(pop_mean= mean(transition), pop_sd = sd(transition))
+
+
+subject_summary <- analysis %>%
+  group_by(subjectID) %>%
+  summarise(
+    transition = mean(transition),
+    avg_score = mean(age_sc) 
+  )
+
+final_summary <- subject_summary %>%
+  mutate(level = ntile(avg_score, 3),
+         level = factor(level, labels = c("Low", "Medium", "High"))) %>%
+  group_by(level) %>%
+  summarise(
+    pop_mean = mean(transition),
+    pop_sd = sd(transition),
+    n = n()
+  )
+

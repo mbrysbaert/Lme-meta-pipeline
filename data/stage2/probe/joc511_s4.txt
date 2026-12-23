@@ -1,0 +1,187 @@
+==== raw text
+library(brms)
+library(DHARMa)
+library(dplyr)
+library(bayesplot)
+
+RTfree <- readRDS('mb.RT.free.sample.rds')
+RTcued <- readRDS('mb.RT.cued.rds')
+Acccued <- readRDS('mb.Acc.cued.rds')
+Accfree <- readRDS('mb.Acc.free.sample.rds')
+VSR <- readRDS('mb.VSR.prior.rds')
+
+# Get the posterior draws
+posterior <- as.matrix(RTcued)
+
+x <- colnames(posterior)[1:56]
+
+# Plot correlations between predictors
+mcmc_pairs(posterior, pars = c("b_Intercept","b_blocktype1","b_transition1","b_congruency1",
+                               "b_sample1","b_order1","b_task1","b_age_sc","b_ICAR_total_sc","b_gender21",
+                               "b_gender22","b_blocktype1:transition1","b_blocktype1:congruency1","b_transition1:congruency1",
+                               "b_blocktype1:sample1","b_blocktype1:order1","b_blocktype1:task1","b_blocktype1:age_sc",
+                               "b_blocktype1:ICAR_total_sc","b_blocktype1:gender21","b_blocktype1:gender22","b_transition1:sample1",
+                               "b_transition1:order1","b_transition1:task1","b_transition1:age_sc","b_transition1:ICAR_total_sc",
+                               "b_transition1:gender21","b_transition1:gender22","b_congruency1:sample1","b_congruency1:order1",
+                               "b_congruency1:task1","b_congruency1:age_sc","b_congruency1:ICAR_total_sc","b_congruency1:gender21",
+                               "b_congruency1:gender22","b_blocktype1:transition1:sample1","b_blocktype1:transition1:order1",
+                               "b_blocktype1:transition1:task1","b_blocktype1:transition1:age_sc","b_blocktype1:transition1:ICAR_total_sc", 
+                               "b_blocktype1:transition1:gender21","b_blocktype1:transition1:gender22","b_blocktype1:congruency1:sample1",
+                               "b_blocktype1:congruency1:task1","b_blocktype1:congruency1:age_sc","b_blocktype1:congruency1:ICAR_total_sc",
+                               "b_blocktype1:congruency1:gender21","b_blocktype1:congruency1:gender22","b_transition1:congruency1:sample1",
+                               "b_transition1:congruency1:order1","b_transition1:congruency1:task1","b_transition1:congruency1:age_sc",
+                               "b_transition1:congruency1:ICAR_total_sc","b_transition1:congruency1:gender21","b_transition1:congruency1:gender22"))
+
+# Extract draws
+draws <- as.matrix(RTcued, variable = "^b_", regex = TRUE)
+# Calculate correlation matrix
+cor_matrix <- cor(draws)
+# Look for high values
+cor_matrix <- round(cor_matrix, 2)
+write.table(cor_matrix, file = "RTcued.txt", sep = ",", quote = FALSE, row.names = T)
+
+#######RT free
+
+# Get the posterior draws
+posterior <- as.matrix(RTfree)
+
+x <- colnames(posterior)[1:56]
+
+# Plot correlations between predictors
+mcmc_pairs(posterior, pars = c("b_Intercept","b_blocktype1","b_transition1","b_congruency1",
+                               "b_sample1","b_order1","b_task1","b_age_sc","b_ICAR_total_sc","b_gender21",
+                               "b_gender22","b_blocktype1:transition1","b_blocktype1:congruency1","b_transition1:congruency1",
+                               "b_blocktype1:sample1","b_blocktype1:order1","b_blocktype1:task1","b_blocktype1:age_sc",
+                               "b_blocktype1:ICAR_total_sc","b_blocktype1:gender21","b_blocktype1:gender22","b_transition1:sample1",
+                               "b_transition1:order1","b_transition1:task1","b_transition1:age_sc","b_transition1:ICAR_total_sc",
+                               "b_transition1:gender21","b_transition1:gender22","b_congruency1:sample1","b_congruency1:order1",
+                               "b_congruency1:task1","b_congruency1:age_sc","b_congruency1:ICAR_total_sc","b_congruency1:gender21",
+                               "b_congruency1:gender22","b_blocktype1:transition1:sample1","b_blocktype1:transition1:order1",
+                               "b_blocktype1:transition1:task1","b_blocktype1:transition1:age_sc","b_blocktype1:transition1:ICAR_total_sc", 
+                               "b_blocktype1:transition1:gender21","b_blocktype1:transition1:gender22","b_blocktype1:congruency1:sample1",
+                               "b_blocktype1:congruency1:task1","b_blocktype1:congruency1:age_sc","b_blocktype1:congruency1:ICAR_total_sc",
+                               "b_blocktype1:congruency1:gender21","b_blocktype1:congruency1:gender22","b_transition1:congruency1:sample1",
+                               "b_transition1:congruency1:order1","b_transition1:congruency1:task1","b_transition1:congruency1:age_sc",
+                               "b_transition1:congruency1:ICAR_total_sc","b_transition1:congruency1:gender21","b_transition1:congruency1:gender22"))
+# Extract draws
+draws <- as.matrix(RTfree, variable = "^b_", regex = TRUE)
+# Calculate correlation matrix
+cor_matrix <- cor(draws)
+# Look for high values
+cor_matrix <- round(cor_matrix, 2)
+write.table(cor_matrix, file = "RTfree.txt", sep = ",", quote = FALSE, row.names = T)
+
+
+### Acc cued
+# Get the posterior draws
+posterior <- as.matrix(Accfree)
+
+x <- colnames(posterior)[1:56]
+
+# Plot correlations between predictors
+mcmc_pairs(posterior, pars = c("b_Intercept","b_blocktype1","b_transition1","b_congruency1",
+                               "b_sample1","b_order1","b_task1","b_age_sc","b_ICAR_total_sc","b_gender21",
+                               "b_gender22","b_blocktype1:transition1","b_blocktype1:congruency1","b_transition1:congruency1",
+                               "b_blocktype1:sample1","b_blocktype1:order1","b_blocktype1:task1","b_blocktype1:age_sc",
+                               "b_blocktype1:ICAR_total_sc","b_blocktype1:gender21","b_blocktype1:gender22","b_transition1:sample1",
+                               "b_transition1:order1","b_transition1:task1","b_transition1:age_sc","b_transition1:ICAR_total_sc",
+                               "b_transition1:gender21","b_transition1:gender22","b_congruency1:sample1","b_congruency1:order1",
+                               "b_congruency1:task1","b_congruency1:age_sc","b_congruency1:ICAR_total_sc","b_congruency1:gender21",
+                               "b_congruency1:gender22","b_blocktype1:transition1:sample1","b_blocktype1:transition1:order1",
+                               "b_blocktype1:transition1:task1","b_blocktype1:transition1:age_sc","b_blocktype1:transition1:ICAR_total_sc", 
+                               "b_blocktype1:transition1:gender21","b_blocktype1:transition1:gender22","b_blocktype1:congruency1:sample1",
+                               "b_blocktype1:congruency1:task1","b_blocktype1:congruency1:age_sc","b_blocktype1:congruency1:ICAR_total_sc",
+                               "b_blocktype1:congruency1:gender21","b_blocktype1:congruency1:gender22","b_transition1:congruency1:sample1",
+                               "b_transition1:congruency1:order1","b_transition1:congruency1:task1","b_transition1:congruency1:age_sc",
+                               "b_transition1:congruency1:ICAR_total_sc","b_transition1:congruency1:gender21","b_transition1:congruency1:gender22"))
+
+# Extract draws
+draws <- as.matrix(Accfree, variable = "^b_", regex = TRUE)
+
+# Calculate correlation matrix
+cor_matrix <- cor(draws)
+
+# Look for high values
+cor_matrix <- round(cor_matrix, 2)
+
+write.table(cor_matrix, file = "Accfree.txt", sep = ",", quote = FALSE, row.names = T)
+
+
+### Acc free
+
+# Get the posterior draws
+#posterior <- as.matrix(Accfree)
+
+#x <- colnames(posterior)[1:56]
+
+# Plot correlations between predictors
+#mcmc_pairs(posterior, pars = c("b_Intercept","b_blocktype1","b_transition1","b_congruency1",
+#                               "b_sample1","b_order1","b_task1","b_age_sc","b_ICAR_total_sc","b_gender21",
+#                               "b_gender22","b_blocktype1:transition1","b_blocktype1:congruency1","b_transition1:congruency1",
+#                               "b_blocktype1:sample1","b_blocktype1:order1","b_blocktype1:task1","b_blocktype1:age_sc",
+#                               "b_blocktype1:ICAR_total_sc","b_blocktype1:gender21","b_blocktype1:gender22","b_transition1:sample1",
+#                               "b_transition1:order1","b_transition1:task1","b_transition1:age_sc","b_transition1:ICAR_total_sc",
+#                               "b_transition1:gender21","b_transition1:gender22","b_congruency1:sample1","b_congruency1:order1",
+#                               "b_congruency1:task1","b_congruency1:age_sc","b_congruency1:ICAR_total_sc","b_congruency1:gender21",
+#                               "b_congruency1:gender22","b_blocktype1:transition1:sample1","b_blocktype1:transition1:order1",
+#                               "b_blocktype1:transition1:task1","b_blocktype1:transition1:age_sc","b_blocktype1:transition1:ICAR_total_sc", 
+#                               "b_blocktype1:transition1:gender21","b_blocktype1:transition1:gender22","b_blocktype1:congruency1:sample1",
+#                               "b_blocktype1:congruency1:task1","b_blocktype1:congruency1:age_sc","b_blocktype1:congruency1:ICAR_total_sc",
+#                               "b_blocktype1:congruency1:gender21","b_blocktype1:congruency1:gender22","b_transition1:congruency1:sample1",
+#                               "b_transition1:congruency1:order1","b_transition1:congruency1:task1","b_transition1:congruency1:age_sc",
+#                               "b_transition1:congruency1:ICAR_total_sc","b_transition1:congruency1:gender21","b_transition1:congruency1:gender22"))
+
+# Extract draws
+#draws <- as.matrix(Accfree, variable = "^b_", regex = TRUE)
+
+# Calculate correlation matrix
+#cor_matrix <- cor(draws)
+
+# Look for high values
+#cor_matrix <- round(cor_matrix, 2)
+
+#write.table(cor_matrix, file = "Accfree.txt", sep = ",", quote = FALSE, row.names = T)
+
+
+#print(c('x', cor_matrix))
+
+#loo_model <- loo_subsample(Acccued, cores = 4)
+#print(loo_model)
+#saveRDS(loo_model,'loo_model_Acccued.rds')
+#summary(loo_model)
+
+#loo_model <- loo_subsample(Accfree, cores = 4)
+#print(loo_model)
+#saveRDS(loo_model,'loo_model_Accfree.rds')
+#summary(loo_model)
+
+#pp_check(RTfree, type = "dens_overlay")
+#pp_check(RTfree, type = "ecdf_overlay")
+#options(repr.plot.ask = FALSE)  # Disable plot prompting
+#plot(conditional_effects(RTfree), points = TRUE)
+#plot(RTfree)
+
+#pp_check(RTcued, type = "dens_overlay")
+#pp_check(RTcued, type = "ecdf_overlay")
+#options(repr.plot.ask = FALSE)  # Disable plot prompting
+#plot(conditional_effects(RTcued), points = TRUE)
+#plot(RTcued)
+
+#pp_check(Acccued, type = "dens_overlay")
+#pp_check(Acccued, type = "ecdf_overlay")
+#options(repr.plot.ask = FALSE)  # Disable plot prompting
+#plot(conditional_effects(Acccued), points = TRUE)
+#plot(Acccued)
+
+#pp_check(Accfree, type = "dens_overlay")
+#pp_check(Accfree, type = "ecdf_overlay")
+#options(repr.plot.ask = FALSE)  # Disable plot prompting
+#plot(conditional_effects(Accfree), points = TRUE)
+#plot(Accfree)
+
+#pp_check(VSR, type = "dens_overlay")
+#pp_check(VSR, type = "ecdf_overlay")
+#options(repr.plot.ask = FALSE)  # Disable plot prompting
+#plot(conditional_effects(VSR), points = TRUE)
+#plot(VSR)
+

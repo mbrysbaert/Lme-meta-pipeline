@@ -1,0 +1,185 @@
+==== raw text
+library(ggplot2)
+library(emmeans)
+library(dplyr)
+
+#######################   FIGURE 2: Voluntary switch rate ###############################################################
+
+VSR <- emmeans(mb.VSR.group.half2, ~ order | sample, epred = T) %>%
+  as.data.frame() 
+VSR <- VSR %>% mutate(order = factor(order, levels= c("switch_first", "repeat_first")))
+
+VSR_whole <- emmeans(mb.VSR.group.half2, ~ order, epred = T) %>%
+  as.data.frame() 
+VSR_whole <- VSR_whole %>% mutate(sample = "all", order = factor(order, levels= c("switch_first", "repeat_first")))
+
+group_colors <- c("autism" = "#2A9D8F", "control" = "#F94C66")
+pd <- position_dodge(width = 0.2)
+
+tiff("VSR2.jpg", units="cm", width=15, height=12, res=200)
+
+ggplot(VSR, aes(x = order, y = emmean, color = sample)) +
+  geom_errorbar(aes(ymin = lower.HPD, ymax = upper.HPD), 
+                width = 0.2, size = 0.8, position = pd, alpha=0.4) +
+  geom_line(aes(group = sample), size = 1, position = pd,alpha=0.4)+
+  geom_point(alpha=0.4,size = 4, position = pd) +
+  geom_point(aes(x = order, y = emmean), 
+             color = "black", size = 5,# shape = 18,
+             #position = position_nudge(x = 0.2), 
+             inherit.aes = FALSE,
+             data = VSR_whole) +
+  geom_errorbar(aes(x = order, ymin = lower.HPD, ymax = upper.HPD),
+                color = "black", width = 0.1, size = 0.8,
+                #position = position_nudge(x = 0.2), 
+                inherit.aes = FALSE,
+                data = VSR_whole)+
+  scale_color_manual(values = group_colors) +
+  ylim(0.4, 0.7) +
+  labs(title= "Second experiment half", x = "Order Condition", y = "Voluntary Switch Rate") +
+  theme_jen()# + theme(legend.position = "none")
+dev.off()
+
+
+############################### FIGURE 3: Interference effects and switch costs in error rates and reaction times ###########################
+
+
+plot_data <- emmeans(mb.Acc.free, ~ congruency | transition, epred = T) %>% #, type = "response"
+  as.data.frame() 
+plot_data$error <- 1-plot_data$response
+plot_data$lower.HPD <- 1-plot_data$lower.HPD
+plot_data$upper.HPD <- 1-plot_data$upper.HPD
+
+
+tiff("freeAccuracySCCE.jpg", units="cm", width=15, height=15, res=200)
+ggplot(plot_data, aes(x = congruency, y = error, color = transition)) +
+  geom_errorbar(aes(ymin = lower.HPD, ymax = upper.HPD), 
+                width = 0.1, size = 1, 
+                position = position_dodge(0.3)) +
+  geom_point(size = 5, position = position_dodge(0.3)) +
+  scale_color_manual(values = c("switch" = "#90C2E7", "repeat"= "#427AA1")) +
+  labs(
+    x = "Congruency",
+    y = "Error porbability",
+    color = "Congruency"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", size = 14)
+  ) + theme(legend.position = "none")+
+  theme_jen()+ylim(0,0.1)
+dev.off()
+
+plot_data <- emmeans(mb.RT.free, ~ congruency | transition, epred = T) %>% #, type = "response"
+  as.data.frame() 
+
+
+tiff("freeRTSCCE.jpg", units="cm", width=15, height=15, res=200)
+ggplot(plot_data, aes(x = congruency, y = emmean, color = transition)) +
+  geom_errorbar(aes(ymin = lower.HPD, ymax = upper.HPD), 
+                width = 0.1, size = 1, 
+                position = position_dodge(0.3)) +
+  geom_point(size = 5, position = position_dodge(0.3)) +
+  #geom_line(aes(group = transition), position = position_dodge(0.3)) +
+  scale_color_manual(values = c("switch" = "#90C2E7", "repetition"= "#427AA1")) +
+  labs(
+    x = "Congruency",
+    y = "Reaction time (ms)",
+    color = "Congruency"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", size = 14)
+  ) + theme(legend.position = "none")+
+  theme_jen()+ylim(850, 1200)#+ylim(0,0.1)
+dev.off()
+
+
+############################ FIGURE 4: Switch cost and interference effects in autism (traits) ######################################
+
+#Group level
+
+# 1. Calculate Transition differences per group
+trans_diff <- emmeans(mb.Acc.cued, ~ transition | sample, epred=T) %>% #, type='response'
+  pairs() %>%
+  as.data.frame() %>%
+  mutate(Effect = "Transition (Repeat - Switch)")
+trans_diff <- trans_diff %>% mutate(Effect = "Switch cost")
+
+# 2. Calculate Congruency differences per group
+cong_diff <- emmeans(mb.Acc.cued, ~ congruency | sample, epred=T) %>% #, type='response'
+  pairs() %>%
+  as.data.frame() %>%
+  mutate(Effect = "Congruency (Congruent - Incongruent)")
+cong_diff <- cong_diff %>% mutate(Effect = "Interference cost")
+
+# Combine them
+plot_data <- bind_rows(trans_diff, cong_diff)
+plot_data$sample <- factor(plot_data$sample, levels=c('control', 'autism'))
+
+
+tiff("SwitchCostInterferenceAutism.png", units="cm", width=12, height=12, res=200)
+
+ggplot(plot_data, aes(x = sample, y = estimate, color = Effect, alpha=Effect)) +
+  #geom_bar(stat = "identity", position = position_dodge(width = 0.8), alpha=0.4,width = 0.5) +
+  geom_point(size=5,position = position_dodge(width = 0.2))+#
+  geom_errorbar(aes(ymin = lower.HPD, ymax = upper.HPD),
+                position = position_dodge(width = 0.2), width = 0.1) +#
+  labs(x = "Sample", y = "Accuracy probability difference") +#+"#AE3B8B"
+  theme_jen()+scale_color_manual(values = c("#AE3B8B","#1C5789"))+
+  scale_alpha_manual(values = c(1,0.3))+ylim(-0.02,0.06)+#+ylim(-0.2,0.7)+
+  geom_line(aes(x = sample, y = estimate,group=Effect), position = position_dodge(width = 0.2))+theme(legend.position="none")
+
+dev.off()
+
+### Traits level
+
+# Calculate mean and SD of your trait (read in datafile first)
+trait_mean <- mean(analysis$PC_aut, na.rm = TRUE)
+trait_sd   <- sd(analysis$PC_aut, na.rm = TRUE)
+
+# Create a list for the 'at' argument
+spec_levels <- list(PC_aut = c(trait_mean + trait_sd, 
+                               trait_mean, 
+                               trait_mean - trait_sd)) #minus and plus reversed because component loads negatively on autism (lower PC means higher autism traits)
+
+# 1. Switch cost at Low, Med, High trait levels
+trans_trait <- emmeans(mb.Acc.cued.control, ~ transition | PC_aut, at = spec_levels, epred=T)
+trans_trait <- trans_trait %>%
+  pairs() %>%
+  as.data.frame() %>%
+  mutate(Effect = "Switch Cost",
+         Trait_Level = rep(c("Low (-1SD)", "Mean", "High (+1SD)"), each = 1))
+
+
+# 2. Congruency differences at Low, Med, High trait levels
+cong_trait <- emmeans(mb.Acc.cued.control, ~ congruency | PC_aut, at = spec_levels, epred=T)
+cong_trait <- cong_trait %>%
+  pairs() %>%
+  as.data.frame() %>%
+  mutate(Effect = "Congruency Cost",
+         Trait_Level = rep(c("Low (-1SD)", "Mean", "High (+1SD)"), each = 1))
+
+# Combine
+plot_data_cont <- bind_rows(trans_trait, cong_trait)
+plot_data_cont$Trait_Level <- factor(plot_data_cont$Trait_Level, levels=c('Low (-1SD)', 'Mean', 'High (+1SD)'))
+
+tiff("SwitchCostInterferenceAutismTraits.jpg", units="cm", width=12, height=12, res=200)
+
+ggplot(plot_data_cont, aes(x = Trait_Level, y = estimate, color = Effect, alpha=Effect)) +
+  geom_point(size=5,position = position_dodge(width = 0.2))+#
+  geom_errorbar(aes(ymin = lower.HPD, ymax = upper.HPD),
+                position = position_dodge(width = 0.2), width = 0.1) +#
+  labs(x = "Trait level", y = "Accuracy probability difference") +#+"#AE3B8B"
+  theme_jen()+scale_color_manual(values = c("#AE3B8B","#1C5789"))+
+  scale_alpha_manual(values = c(0.3,1))+ylim(-0.02,0.06)+
+  geom_line(aes(x = Trait_Level, y = estimate,group=Effect), position = position_dodge(width = 0.2))+theme(legend.position="none")
+dev.off()
+
+
+
+
+
+
+

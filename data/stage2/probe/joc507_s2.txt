@@ -1,0 +1,205 @@
+==== raw text
+library(tidyverse)
+library(rstudioapi)
+library(lme4)
+
+path_to_files<-getActiveDocumentContext()$path
+setwd(dirname(path_to_files))
+
+ex1 <- read.csv("Ex1CleanData.csv")
+ex2 <- read.csv("Ex2CleanData.csv")
+ex3 <- read.csv("Ex3CleanData.csv")
+ex1$RT <- as.numeric(as.character(ex1$RT))
+ex2$RT <- as.numeric(as.character(ex2$RT))
+ex3$RT <- as.numeric(as.character(ex3$RT))
+ex1$RT <- ifelse(ex1$RT < 200, NA, ifelse(ex1$RT > 6000, NA, ex1$RT))
+ex2$RT <- ifelse(ex2$RT < 200, NA, ifelse(ex2$RT > 6000, NA, ex2$RT))
+ex3$RT <- ifelse(ex3$RT < 200, NA, ifelse(ex3$RT > 6000, NA, ex3$RT))
+
+# Experiment 1
+# Reflexive
+t1 <- lmer(log(RT) ~ ambiguity * gender +
+             (1 +
+                ambiguity +
+                gender +
+                ambiguity : gender
+              || subject) + 
+             (1 +
+                ambiguity +
+                gender
+                #ambiguity:gender
+              || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex1[ex1$region_g == "Reflexive region",])
+
+round(summary(t1)$coefficients, 2)
+
+# Ambiguity:Gender interaction
+ex1$AmbiMatch <- ifelse(ex1$condition == "ca1", -1, ifelse(ex1$condition == "ca2", 1, 0))
+ex1$UnambiMismatch <- ifelse(ex1$condition == "ca3", -1, ifelse(ex1$condition == "ca4", 1, 0))
+
+t1_1 <- lmer(log(RT) ~ ambiguity + AmbiMatch + UnambiMismatch +
+               (1 +
+                  ambiguity +
+                  AmbiMatch +
+                  UnambiMismatch
+                || subject) +
+               (1 +
+                  ambiguity +
+                  #AmbiMatch +
+                  UnambiMismatch
+                || item),
+             control = lmerControl(optimizer = "bobyqa"),
+             data = ex1[ex1$region_g == "Reflexive region",])
+
+round(summary(t1_1)$coefficients, 2)
+
+# Post-reflexive
+t2 <- lmer(log(RT) ~ ambiguity * gender +
+             (1 +
+                ambiguity +
+                gender
+                #ambiguity : gender
+              || subject) +
+             (1 +
+                ambiguity +
+                gender +
+                ambiguity : gender
+              || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex1[ex1$region_g == "Post-reflexive region",])
+
+round(summary(t2)$coefficients, 2)
+
+# Verb 
+t3 <- lmer(log(RT) ~ ambiguity * gender +
+             (1 +
+                ambiguity +
+                #gender +
+                ambiguity : gender
+              || subject) +
+             (1 +
+                #ambiguity +
+                gender
+                #ambiguity : gender
+              || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex1[ex1$region_g == "Disambiguating region",])
+
+round(summary(t3)$coefficients, 2)
+
+# Post-verb 
+t4 <- lmer(log(RT) ~ ambiguity * gender +
+             (1 +
+                ambiguity +
+                gender +
+                ambiguity : gender
+              || subject) +
+             (1 +
+                ambiguity +
+                gender
+                #ambiguity : gender
+              || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex1[ex1$region_g == "Post-disambiguating region",])
+
+round(summary(t4)$coefficients, 2)
+
+# Experiment 2
+# Verb 
+t5 <- lmer(log(RT) ~ ambiguity +
+             (1 +
+                ambiguity
+              |subject) +
+             (1 +
+                ambiguity
+              |item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex2[ex2$region_g == "Disambiguating region",])
+
+round(summary(t5)$coefficients, 2)
+
+# Post-verb 
+t6 <- lmer(log(RT) ~ ambiguity +
+             (1 +
+                ambiguity
+              || subject) +
+             (1 
+                #ambiguity
+              | item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex2[ex2$region_g == "Post-disambiguating region",])
+
+round(summary(t6)$coefficients, 2)
+
+# Experiment 3
+# Verb 
+
+t7 <- lmer(log(RT) ~ ambiguity * ajunct +
+             (1 +
+                ambiguity +
+                ajunct +
+                ambiguity : ajunct
+              || subject) +
+           (1 +
+               #ambiguity +
+               ajunct
+               #ambiguity : ajunct
+            || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex3[ex3$region_g == "Disambiguating region",])
+
+round(summary(t7)$coefficients, 2)
+
+# Ambiguity:Adjunct interaction 
+ex3$WithPPAmbi <- ifelse(ex3$condition == "ca1", 1, ifelse(ex3$condition == "ca2", -1, 0))
+ex3$WithoutPPAmbi <- ifelse(ex3$condition == "ca3", 1, ifelse(ex3$condition == "ca4", -1, 0))
+
+t7_1 <- lmer(log(RT) ~ WithPPAmbi + WithoutPPAmbi + ajunct +
+               (1 +
+                  WithPPAmbi +
+                  WithoutPPAmbi +
+                  ajunct
+                || subject) +
+               (1 +
+                  #WithPPAmbi +
+                  #WithoutPPAmbi +
+                  ajunct
+                || item),
+             control = lmerControl(optimizer = "bobyqa"),
+             data = ex3[ex3$region_g == "Disambiguating region",])
+
+round(summary(t7_1)$coefficients, 2)
+
+# post-verb region
+t8 <- lmer(log(RT) ~ ambiguity * ajunct +
+             (1 +
+                ambiguity +
+                #ajunct +
+                ambiguity : ajunct
+              || subject) +
+             (1 +
+                ambiguity
+                #ajunct +
+                #ambiguity : ajunct
+              || item),
+           control = lmerControl(optimizer = "bobyqa"),
+           data = ex3[ex3$region_g == "Post-disambiguating region",])
+
+round(summary(t8)$coefficients, 2)
+
+t8_1 <- lmer(log(RT) ~ WithPPAmbi + WithoutPPAmbi + ajunct +
+               (1 +
+                  WithPPAmbi +
+                  WithoutPPAmbi
+                  #ajunct
+                || subject) +
+               (1 +
+                  #WithPPAmbi +
+                  WithoutPPAmbi
+                  #ajunct
+                || item),
+             control = lmerControl(optimizer = "bobyqa"),
+             data = ex3[ex3$region_g == "Post-disambiguating region",])
+
+round(summary(t8_1)$coefficients, 2)

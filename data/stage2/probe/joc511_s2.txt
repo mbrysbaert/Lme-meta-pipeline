@@ -1,0 +1,435 @@
+==== raw text
+library(dplyr)
+library(tidyr)
+
+# ---------------------------------- RT CONGRUENCY-----------------------------------##########
+
+data <- comb_analysis_rt_wipilot_free
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(rt,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, congruency) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate congruency cost per subject
+congruency_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = congruency, values_from = mean_RT) %>%
+  mutate(congruency_cost_odd = incongruent - congruent) %>%
+  select(subjectID, congruency_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_odd = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+congruency_cost_odd <- left_join(congruency_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, congruency) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate congruency cost per subject
+congruency_cost_even <- aggregated_data_even %>%
+  #filter(congruency %in% c("congruent", "incongruent")) %>%
+  pivot_wider(names_from = congruency, values_from = mean_RT) %>%
+  mutate(congruency_cost_even = incongruent - congruent) %>%
+  select(subjectID, congruency_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_even = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+congruency_cost_even <- left_join(congruency_cost_even, aggregated_data_even_mean, by="subjectID")
+
+congruency_cost <- left_join(congruency_cost_even, congruency_cost_odd, by = "subjectID")
+
+congruency_cost$congruency_cost_even_corr <- congruency_cost$congruency_cost_even/congruency_cost$mean_RT_even
+congruency_cost$congruency_cost_odd_corr <- congruency_cost$congruency_cost_odd/congruency_cost$mean_RT_odd
+
+cor.test(congruency_cost$congruency_cost_even_corr, congruency_cost$congruency_cost_odd_corr)
+
+2 * (0.1187087  / (1 + 0.1187087 ))
+
+
+########------------------------------switch cost CUED-------------------------##############
+
+data <- comb_analysis_rt_wipilot_cued
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(rt,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate switch cost per subject
+switch_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = transition, values_from = mean_RT) %>%
+  mutate(switch_cost_odd = switch - `repeat`) %>%
+  select(subjectID, switch_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_odd = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_odd <- left_join(switch_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- aggregated_data_even %>%
+  pivot_wider(names_from = transition, values_from = mean_RT) %>%
+  mutate(switch_cost_even = switch - `repeat`) %>%
+  select(subjectID, switch_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_even = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- left_join(switch_cost_even, aggregated_data_even_mean, by="subjectID")
+
+switch_cost <- left_join(switch_cost_even, switch_cost_odd, by = "subjectID")
+
+switch_cost$switch_cost_even_corr <- switch_cost$switch_cost_even/switch_cost$mean_RT_even
+switch_cost$switch_cost_odd_corr <- switch_cost$switch_cost_odd/switch_cost$mean_RT_odd
+
+cor.test(switch_cost$switch_cost_even_corr, switch_cost$switch_cost_odd_corr)
+
+2 * (0.2154229   / (1 + 0.2154229 ))
+
+
+##----------------------------------switch cost Free----------------------------#########
+
+data <- comb_analysis_rt_wipilot_free
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(rt,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate switch cost per subject
+switch_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = transition, values_from = mean_RT) %>%
+  mutate(switch_cost_odd = switch - `repetition`) %>%
+  select(subjectID, switch_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_odd = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_odd <- left_join(switch_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_RT = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- aggregated_data_even %>%
+  pivot_wider(names_from = transition, values_from = mean_RT) %>%
+  mutate(switch_cost_even = switch - `repetition`) %>%
+  select(subjectID, switch_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_RT_even = mean(rt, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- left_join(switch_cost_even, aggregated_data_even_mean, by="subjectID")
+
+switch_cost <- left_join(switch_cost_even, switch_cost_odd, by = "subjectID")
+
+switch_cost$switch_cost_even_corr <- switch_cost$switch_cost_even/switch_cost$mean_RT_even
+switch_cost$switch_cost_odd_corr <- switch_cost$switch_cost_odd/switch_cost$mean_RT_odd
+
+cor.test(switch_cost$switch_cost_even_corr, switch_cost$switch_cost_odd_corr)
+
+2 * (0.4142993   / (1 + 0.4142993 ))
+
+
+############################################# ACCURACY #########################################
+
+# ---------------------------------- CONGRUENCY-----------------------------------##########
+
+data <- comb_analysis_er_wipilot_free
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(correct,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, congruency) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate congruency cost per subject
+congruency_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = congruency, values_from = mean_corr) %>%
+  mutate(congruency_cost_odd = congruent-incongruent) %>%
+  select(subjectID, congruency_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_odd = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+congruency_cost_odd <- left_join(congruency_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, congruency) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate congruency cost per subject
+congruency_cost_even <- aggregated_data_even %>%
+  #filter(congruency %in% c("congruent", "incongruent")) %>%
+  pivot_wider(names_from = congruency, values_from = mean_corr) %>%
+  mutate(congruency_cost_even = congruent-incongruent) %>%
+  select(subjectID, congruency_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_even = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+congruency_cost_even <- left_join(congruency_cost_even, aggregated_data_even_mean, by="subjectID")
+
+congruency_cost <- left_join(congruency_cost_even, congruency_cost_odd, by = "subjectID")
+
+congruency_cost$congruency_cost_even_corr <- congruency_cost$congruency_cost_even/congruency_cost$mean_corr_even
+congruency_cost$congruency_cost_odd_corr <- congruency_cost$congruency_cost_odd/congruency_cost$mean_corr_odd
+
+cor.test(congruency_cost$congruency_cost_even_corr, congruency_cost$congruency_cost_odd_corr)
+
+2 * (0.3015878  / (1 + 0.3015878))
+
+
+########------------------------------switch cost CUED-------------------------##############
+
+data <- comb_analysis_er_wipilot_cued
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(correct,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate switch cost per subject
+switch_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = transition, values_from = mean_corr) %>%
+  mutate(switch_cost_odd = `repeat`-switch) %>%
+  select(subjectID, switch_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_odd = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_odd <- left_join(switch_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- aggregated_data_even %>%
+  pivot_wider(names_from = transition, values_from = mean_corr) %>%
+  mutate(switch_cost_even = `repeat`-switch) %>%
+  select(subjectID, switch_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_even = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- left_join(switch_cost_even, aggregated_data_even_mean, by="subjectID")
+
+switch_cost <- left_join(switch_cost_even, switch_cost_odd, by = "subjectID")
+
+switch_cost$switch_cost_even_corr <- switch_cost$switch_cost_even/switch_cost$mean_corr_even
+switch_cost$switch_cost_odd_corr <- switch_cost$switch_cost_odd/switch_cost$mean_corr_odd
+
+cor.test(switch_cost$switch_cost_even_corr, switch_cost$switch_cost_odd_corr)
+
+2 * (0.08323581  / (1 + 0.08323581))
+
+
+##----------------------------------switch cost Free----------------------------#########
+
+data <- comb_analysis_er_wipilot_free
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(correct,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+# Calculate switch cost per subject
+switch_cost_odd <- aggregated_data_odd %>%
+  pivot_wider(names_from = transition, values_from = mean_corr) %>%
+  mutate(switch_cost_odd = `repetition`-switch) %>%
+  select(subjectID, switch_cost_odd)
+
+aggregated_data_odd_mean <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_odd = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_odd <- left_join(switch_cost_odd, aggregated_data_odd_mean, by="subjectID")
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID, transition) %>%
+  summarise(mean_corr = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- aggregated_data_even %>%
+  pivot_wider(names_from = transition, values_from = mean_corr) %>%
+  mutate(switch_cost_even = `repetition`-switch) %>%
+  select(subjectID, switch_cost_even)
+
+aggregated_data_even_mean <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(mean_corr_even = mean(correct, na.rm = TRUE)) %>%
+  ungroup()
+
+switch_cost_even <- left_join(switch_cost_even, aggregated_data_even_mean, by="subjectID")
+
+switch_cost <- left_join(switch_cost_even, switch_cost_odd, by = "subjectID")
+
+switch_cost$switch_cost_even_corr <- switch_cost$switch_cost_even/switch_cost$mean_corr_even
+switch_cost$switch_cost_odd_corr <- switch_cost$switch_cost_odd/switch_cost$mean_corr_odd
+
+cor.test(switch_cost$switch_cost_even_corr, switch_cost$switch_cost_odd_corr)
+
+2 * (0.05855731  / (1 + 0.05855731))
+
+################## VSR ##############################################
+
+data <- comb_analysis_rt_wipilot_free
+
+data <- data %>%
+  arrange(subjectID, block, trialnr)
+
+data <- subset(data, diagnosisconfirm==1)
+data <- subset(data, cutoffinclude==1)
+data$gender2 <- as.factor(ifelse(data$gender=="Female"| data$gender=="Male", data$gender, "Other"))
+#data <- subset(data, block==2)
+data <- data %>% select(correct,blocktype,transition,congruency,order,task,subjectID,target_word,sample,gender2,age,ICAR_total,trialnr)#sample,gender,age,ICAR_total
+data <- na.omit(data)
+data$ICAR_total_sc <- scale(data$ICAR_total)
+data$age_sc <- scale(data$age)
+data$transition_num <- as.numeric(data$transition)-1
+
+data <- data %>% mutate(odd_even = ifelse(trialnr %% 2 ==0, "even", "odd"))
+data_odd <- data %>% filter(odd_even == "odd")
+data_even <- data %>% filter(odd_even == "even")
+
+aggregated_data_odd <- data_odd %>%
+  group_by(subjectID) %>%
+  summarise(VSR_odd = mean(transition_num, na.rm = TRUE)) %>%
+  ungroup()
+
+aggregated_data_even <- data_even %>%
+  group_by(subjectID) %>%
+  summarise(VSR_even = mean(transition_num, na.rm = TRUE)) %>%
+  ungroup()
+
+VSR_data <- left_join(aggregated_data_even,aggregated_data_odd, by = "subjectID")
+
+cor.test(VSR_data$VSR_even, VSR_data$VSR_odd)
+
+2 * (0.792167  / (1 + 0.792167))

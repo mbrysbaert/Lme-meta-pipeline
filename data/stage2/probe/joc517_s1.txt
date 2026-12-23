@@ -1,0 +1,1348 @@
+==== raw text
+---
+title: "Corsi Project Analysis (from raw data)"
+date: "`r Sys.Date()`"
+author: "Zechun Zhao"
+output: 
+  pdf_document: 
+    toc: true
+    toc_depth: 3
+    fig_caption: true
+  html_document: 
+    toc: true
+    toc_depth: 3
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+#knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, message = TRUE, warning = TRUE)
+options(brms.backend = "cmdstanr")
+Sys.setenv(CMDSTANR_VERBOSE = "1")     # show compile logs
+Sys.setenv(MAKEFLAGS = "")             # avoid silent make flags
+print(cmdstanr::cmdstan_version())   # should print 2.36.0
+
+library(tidyverse)
+library(ggplot2)
+library(knitr)
+library(lme4)
+library(broom.mixed)
+library(emmeans)
+library(kableExtra)
+library(ggridges)
+library(googlesheets4)
+library(brms)
+library(ROCR)
+library(ResourceSelection)
+library(patchwork)
+library(performance)
+library(dplyr)
+library(afex)
+library(rstatix)
+
+
+#set up directory and read in the data
+if (Sys.info()[["nodename"]] == "MacBook-Pro-3.local"){
+  top_dir <- "/Users/zechunzhao/Library/CloudStorage/GoogleDrive-candyzechun@gmail.com/My Drive/Corsi Project/Corsi_Project/Corsi Paper/data & script for OSF"
+} else{
+  print("Wrong directory, please enter your own!")
+}
+
+
+```
+
+
+
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+############## Import & Read raw data files ##############👇
+############## Import & Read raw data files ##############👇
+############## Import & Read raw data files ##############👇
+
+#Read the response and stimuli files for each participant
+resp_folder <- file.path(top_dir, "Corsi Raw Data") #Specify the file path
+resp_files <- list.files(resp_folder, pattern = "\\.csv", full.names = TRUE) #list all csv files
+resp_files <- resp_files[!str_detect(resp_files, "prac")] #filter out practice trial files
+
+#Extract participant id
+get_id <- function(filename) {
+  str_extract(basename(filename), "(?<=corsi)\\d{3}")
+}
+
+# Identify file types and participant IDs
+resp_file_info <- tibble(
+  file = resp_files,
+  id = get_id(resp_files),
+  type = case_when(
+    str_detect(file, "response") ~ "response",
+    str_detect(file, "stimuli_order") ~ "stimuli"
+  )
+) 
+
+############## Import & Read raw data files ##############👆
+############## Import & Read raw data files ##############👆
+############## Import & Read raw data files ##############👆
+
+############## Combine each participant's data ##############👇
+############## Combine each participant's data ##############👇
+############## Combine each participant's data ##############👇
+
+#Combine data of merged responses from all participants
+combined_resp <- bind_rows(lapply(unique(resp_file_info$id), function(pid) {
+  # Get this participant's file paths
+  resp_file <- resp_file_info %>% filter(id == pid, type == "response") %>% pull(file)
+  stim_file <- resp_file_info %>% filter(id == pid, type == "stimuli") %>% pull(file)
+
+  # Read and merge
+  resp <- read_csv(resp_file, show_col_types = FALSE)
+  stim <- read_csv(stim_file, show_col_types = FALSE)
+
+  # Combine safely (full_join aligns columns and handles mismatches)
+  merged <- bind_cols(resp, stim)
+
+  # Add participant ID to each row
+  merged$ParticipantID <- pid
+  return(merged)
+}))
+
+############## Combine each participant's data ##############👆
+############## Combine each participant's data ##############👆
+############## Combine each participant's data ##############👆
+
+
+############## Select variables for analysis ##############👇
+############## Select variables for analysis ##############👇
+############## Select variables for analysis ##############👇
+
+#Select the columns that useful for analysis
+combined_resp <- combined_resp %>% 
+  dplyr::select(ParticipantID, Session, Trial, SequenceName, Concept, Sequence, Orientation, Level, PresentedSequence, ParticipantResponse, IsCorrect, ResponseTime, InterClickRTs)
+
+#Record the number of subjects
+sub_n <- length(unique(combined_resp$ParticipantID))
+
+############## Select variables for analysis ##############👆
+############## Select variables for analysis ##############👆
+############## Select variables for analysis ##############👆
+
+
+############## Read & Process other data files ##############👇
+############## Read & Process other data files ##############👇
+############## Read $ Process other data files ##############👇
+
+#Read the concept condition file (to check the relation between Click RT and conditions)
+condition_ClickRT <- read.csv(file.path(top_dir, "Condition files & Demographics/ClickRT_item_analysis.csv")) %>% 
+  #Add the SequenceName column that indicates both the sequence and the condition
+  dplyr::mutate(SequenceName = paste(Sequence, as.character(Label), sep = "_")) %>% 
+  dplyr::relocate(SequenceName, .before = Sequence) %>% 
+  dplyr::select(SequenceName, contains("Item"))
+
+#Combine condition_ClickRT with combined_resp
+ClickRT_resp <- left_join(combined_resp, condition_ClickRT, by = "SequenceName") %>% 
+  filter((!is.na(InterClickRTs)) & (IsCorrect == TRUE))
+
+#Read the concept condition file with distractor types
+condition_Error <- read.csv(file.path(top_dir, "Condition files & Demographics/ClickError_item_analysis.csv")) %>% 
+  dplyr::mutate(SequenceName = paste(Sequence, as.character(Label), sep = "_")) %>% 
+  dplyr::relocate(SequenceName, .before = Sequence) %>% 
+  dplyr::select(SequenceName, contains("Item"))
+
+#Read the Participant order file (use for getting BFs)
+sub_order <- read.csv(file.path(top_dir, "Condition files & Demographics/Participant_order.csv")) %>% 
+  mutate(Subject_ID = str_remove(Subject_ID, "^corsi"))
+
+#Add participant order to the response dataset
+combined_resp <- combined_resp %>% 
+  left_join(sub_order, by = c("ParticipantID" = "Subject_ID"))
+
+#Read the demographic survey
+demo <- read.csv(file.path(top_dir, "Condition files & Demographics/Corsi_Study_Demographics.csv")) %>% 
+  dplyr::select(Subject.ID, Gender, Birth.Date.3_1, Ethnicity...Race, Vision.Problems, Physical.Handicap )
+
+#Get the ID of subjects to exclude because of demographic responses
+demo_use <- demo[3:63, ] %>%  #exclude labeling rows 
+  filter(! Subject.ID %in%  c("test", "demo")) %>%  #filter out responses used for testing
+  mutate(Subject.ID = ifelse(Subject.ID == "em357", "corsi357", Subject.ID)) #rename typo subject ID
+
+demo_ID_exld <- demo_use %>%  #Find the subject (with demo responses) qualified for analysis 
+  filter((Vision.Problems == "Yes" | Physical.Handicap == "Yes")) %>% 
+  mutate(`Subject ID` = sub("^corsi", "", Subject.ID))
+
+############## Read & Process other data files ##############👆
+############## Read & Process other data files ##############👆
+############## Read & Process other data files ##############👆
+
+```
+
+
+# 1) Performance General Visualization & Selection (n = `r sub_n`)
+## a-1. Clutterness concept (sequences & subjects). Any outliers?
+```{r, warning = FALSE, echo = FALSE, message = FALSE, fig.width = 7, fig.align = "center"}
+
+#Get the responses belong to the clutterness concept
+clutterness_resp <- combined_resp %>% 
+  filter(Concept == "Clutterness")
+
+#Add a column to show whether the response is partially correct
+clutterness_resp <- clutterness_resp %>% 
+  mutate(PartialCorrect = mapply(function(a, b){
+      paste0(sort(strsplit(a, "")[[1]]), collapse = "") == paste0(sort(strsplit(b, "")[[1]]), collapse = "")
+    },
+    PresentedSequence, ParticipantResponse)) %>% 
+  relocate("PartialCorrect", .before = ResponseTime)
+
+
+#Visualize the correct rate for each unique sequence under different conditions (e.g. flipped horizontal, multiple)
+clutterness_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Sequence, Orientation, Level) %>% 
+  summarize(
+    mean = mean(IsCorrect),
+    RT = mean(ResponseTime),
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(x = Sequence, y = mean, color = Level, size = RT)) +
+  geom_point(
+    #size = 4,
+    position = position_jitter(width = 0.2, height = 0)  #prevent point overlap
+  ) +
+  facet_wrap(~ Orientation) +
+  scale_color_manual(
+    values = c("low" = "#ADD8E6", "single" = "#4682B4", "multiple" = "#00008B")) +
+  labs(
+    title = "Figure.1: Clutterness: Perfect Hit Rate for Sequences",
+    subtitle = "RT (response time) in seconds",
+    x = "Sequence",
+    y = "Mean Correct Rate",
+    color = "Level"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+  strip.text = element_text(size = 8, face = "bold", color = "#696969"),  #facet titles
+  axis.title.x = element_text(size = 10),
+  axis.title.y = element_text(size = 10),
+  plot.title = element_text(size = 12, hjust = 0.5),
+  plot.subtitle = element_text(size = 8, hjust = 0.5))
+
+
+
+#Visualize the correct rate for each subject
+clutterness_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(ParticipantID, Level) %>%    #removed Orientation
+  summarize(
+    mean = mean(IsCorrect),
+    RT = mean(ResponseTime),
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(x = ParticipantID, y = mean, color = Level, size = RT)) +
+  geom_point(
+    #size = 6,
+    position = position_jitter(width = 0.2, height = 0)  #prevent point overlap
+  ) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "red", size = 1) +
+  #facet_wrap(~ Orientation) +
+  scale_color_manual(
+    values = c("low" = "#90EE90", "single" = "#3CB371", "multiple" = "#006400")) +
+  labs(
+    title = "Figure.2: Clutterness: Perfect Hit Rate for Subjects",
+    subtitle = "RT (response time) in seconds",
+    x = "Subject",
+    y = "Mean Correct Rate",
+    color = "Level"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+  #strip.text = element_text(size = 8, face = "bold", color = "#696969"),  #facet titles
+  axis.title.x = element_text(size = 10),
+  axis.title.y = element_text(size = 10),
+  plot.title = element_text(size = 12, hjust = 0.5),
+  plot.subtitle = element_text(size = 8, hjust = 0.5))
+
+```
+
+## a-2. Crowding concept (sequences & subjects). Any outliers?
+```{r, warning = FALSE, echo = FALSE, message = FALSE, fig.width = 7, fig.align = "center"}
+
+#Get the responses belong to the crowding concept
+crowding_resp <- combined_resp %>% 
+  filter(Concept == "Crowding")
+
+#Add a column to show whether the response is partially correct
+crowding_resp <- crowding_resp %>% 
+  mutate(PartialCorrect = mapply(function(a, b){
+      paste0(sort(strsplit(a, "")[[1]]), collapse = "") == paste0(sort(strsplit(b, "")[[1]]), collapse = "")
+    },
+    PresentedSequence, ParticipantResponse)) %>% 
+  relocate("PartialCorrect", .before = ResponseTime)
+
+
+crowdRT_summary_stats <- crowding_resp %>%
+  group_by(Level) %>%
+  summarize(
+    mean_RT = mean(ResponseTime, na.rm = TRUE),
+    median_RT = median(ResponseTime, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+
+#Visualize the correct rate for each unique sequence under different conditions (e.g. flipped horizontal, multiple)
+crowding_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Sequence, Orientation, Level) %>% 
+  summarize(
+    mean = mean(IsCorrect),
+     RT = mean(ResponseTime),
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(x = Sequence, y = mean, color = Level, size = RT)) +
+  geom_point(
+    #size = 4,
+    position = position_jitter(width = 0.2, height = 0)  #prevent point overlap
+  ) +
+  facet_wrap(~ Orientation) +
+  scale_color_manual(
+    values = c("low" = "#ADD8E6", "single" = "#4682B4", "multiple" = "#00008B")) +
+  labs(
+    title = "Figure.5: Crowding: Perfect Hit Rate for Sequences",
+    subtitle = "RT (response time) in seconds",
+    x = "Sequence",
+    y = "Mean Correct Rate",
+    color = "Level"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+  strip.text = element_text(size = 8, face = "bold", color = "#696969"),  #facet titles
+  axis.title.x = element_text(size = 10),
+  axis.title.y = element_text(size = 10),
+  plot.title = element_text(size = 12, hjust = 0.5),
+  plot.subtitle = element_text(size = 8, hjust = 0.5))
+
+
+
+#Visualize the correct rate for each subject 
+crowding_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(ParticipantID, Level) %>%   #removed Orientation
+  summarize(
+    mean = mean(IsCorrect),
+     RT = mean(ResponseTime),
+    .groups = "drop"
+  ) %>%
+  ggplot(aes(x = ParticipantID, y = mean, color = Level, size = RT)) +
+  geom_point(
+    #size = 6,
+    position = position_jitter(width = 0.2, height = 0)  #prevent point overlap
+  ) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "red", size = 1) +
+  #facet_wrap(~ Orientation) +
+  scale_color_manual(
+    values = c("low" = "#90EE90", "single" = "#3CB371", "multiple" = "#006400")) +
+  labs(
+    title = "Figure.6: Crowding: Perfect Hit Rate for Subjects",
+    subtitle = "RT (response time) in seconds",
+    x = "Subject",
+    y = "Mean Correct Rate",
+    color = "Level"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+  #strip.text = element_text(size = 8, face = "bold", color = "#696969"),  #facet titles
+  axis.title.x = element_text(size = 10),
+  axis.title.y = element_text(size = 10),
+  plot.title = element_text(size = 12, hjust = 0.5),
+  plot.subtitle = element_text(size = 8, hjust = 0.5))
+
+```
+
+## b. Remove the outliers (subjects with accuracy <= 0.5 under all Level conditions for at least one variable)
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Exclude from Clutterness
+clutterness_ID_drop <- clutterness_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(ParticipantID, Level) %>% 
+  summarize(total_trials = n(), total_correct = sum(IsCorrect), avg_correct = sum(IsCorrect)/n(), .groups = "drop") %>% 
+  filter(avg_correct < 0.5) %>% 
+  group_by(ParticipantID) %>% 
+  filter(n() == 3) %>% 
+  distinct(ParticipantID)
+
+#Exclude from Crowding
+crowding_ID_drop <- crowding_resp %>% 
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(ParticipantID, Level) %>% 
+  summarize(total_trials = n(), total_correct = sum(IsCorrect), avg_correct = sum(IsCorrect)/n(), .groups = "drop") %>% 
+  filter(avg_correct < 0.5) %>% 
+  group_by(ParticipantID) %>% 
+  filter(n() == 3) %>% 
+  distinct(ParticipantID)
+
+#Get the effective response by removing outliers and demo_nonqualified
+clutterness_resp_efc <- clutterness_resp %>% 
+  filter((!ParticipantID %in% clutterness_ID_drop$ParticipantID) & (!ParticipantID %in% crowding_ID_drop$ParticipantID) & (!ParticipantID %in% demo_ID_exld$`Subject ID`))
+
+crowding_resp_efc <- crowding_resp %>% 
+  filter((!ParticipantID %in% clutterness_ID_drop$ParticipantID) & (!ParticipantID %in% crowding_ID_drop$ParticipantID) & (!ParticipantID %in% demo_ID_exld$`Subject ID`))
+
+#Useful subject count (should be the same across the two concepts)
+efc_sub_n <- length(unique(clutterness_resp_efc$ParticipantID))
+```
+
+
+## c. Select subject number for each checkpoint: 30, 33, 36, ..., 60
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Change the n for each checkpoint
+checkpoint = 60
+
+#Get the checkpoint response for each concept
+clutterness_resp_efc <- clutterness_resp_efc %>% 
+  filter(Order %in% head(unique(clutterness_resp_efc$Order), checkpoint))
+
+crowding_resp_efc <- crowding_resp_efc %>% 
+  filter(Order %in% head(unique(crowding_resp_efc$Order), checkpoint))
+
+
+```
+
+
+# 2). Line Clutterness Analysis; n = `r checkpoint`. 
+#### Model: glmer(IsCorrect ~ Level + (1 | ParticipantID), data = clutterness_resp_efc); Random intercept: each subject have their own baseline performance. Here we assume that the effect of Level does not vary across the grouping variable (subject).
+## a. Compare Performance (between clutterness levels)
+### a-1. Frequentist
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Overall mean performance visualization using bar graph
+#Summary statistics (by perfect & partial correct)
+clutterness_summary <- clutterness_resp_efc %>%
+  pivot_longer(cols = c(IsCorrect, PartialCorrect), names_to = "Correctness", values_to = "HitRate") %>% 
+  mutate(Correctness = recode(Correctness, "IsCorrect" = "PerfectCorrect"),
+         Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Level, Correctness) %>%
+  summarise(
+    mean = mean(HitRate),
+    se = sd(HitRate) / sqrt(n()),
+    .groups = "drop"
+  )
+
+#Display the clutterness summary data
+print("Clutterness Summary Data")
+kable(clutterness_summary, caption = "Perfect & Partial Hit Rate Each Level")
+
+#Statistical Analysis
+print("Repeated Measures Logistic Regression: Perfect Hit as Outcome")
+clutterness_mod <- glmer(IsCorrect ~ Level + (1 | ParticipantID), 
+               data = clutterness_resp_efc,
+               family = binomial)
+
+knitr::kable(summary(clutterness_mod)$coefficients, caption = "Fixed Effects: low clutterness as reference level")
+
+#Pairwise comparisons of conditions
+clutterness_contrast <- emmeans(clutterness_mod, pairwise ~ Level, type = "response")$contrasts #type = "response" shows probability ratio instead of log odds
+knitr::kable(clutterness_contrast, format = "latex", booktabs = TRUE, caption = "Post-Hoc Pairwise Comparisons", longtable = TRUE) %>% 
+  kable_styling(latex_options = "hold_position") %>% 
+  footnote(
+    general = "odds.ratio indicates hit rate ratio of two contrasting levels",
+    threeparttable = TRUE
+  )
+
+```
+
+
+```{r, warning = FALSE, echo = FALSE, message = FALSE, include = FALSE}
+#set seed for replication
+set.seed(2025)
+
+#Bayesian framework (brm default uses weakly informative default priors)
+b_clutterness_mod <- brm(
+  IsCorrect ~ Level + (1 | ParticipantID),
+  data = clutterness_resp_efc,
+  family = bernoulli(link = "logit"),
+  save_pars = save_pars(all = TRUE),
+  chains = 4, iter = 4000, warmup = 1000, cores = 4,
+  backend = "cmdstanr"
+)
+
+knitr::kable(fixef(b_clutterness_mod), caption = "Fixed Effects: Bayesian framework estimation")
+plot(b_clutterness_mod)
+
+
+#Null hypothesis under the same model to compute bayes factor
+b_clutterness_null <- brm(
+  IsCorrect ~ 1 + (1 | ParticipantID),
+  data = clutterness_resp_efc,
+  family = bernoulli(link = "logit"),
+  save_pars = save_pars(all = TRUE),
+  chains = 4, iter = 4000, warmup = 1000, cores = 4,
+  backend = "cmdstanr"
+)
+#Bayes factor to decide evidence sufficiency.
+clutterness_BF <- bayes_factor(b_clutterness_mod, b_clutterness_null)
+
+```
+
+
+### a-2. Bayesian
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+
+knitr::kable(fixef(b_clutterness_mod), caption = "Clutterness-Fixed Effects: Bayesian framework estimation")
+cat("Figure.3: Bayesian Logistic Regression Posterior Parameter Estimation (left) \n& Model Convergence (right) for Clutterness")
+plot(b_clutterness_mod)
+
+```
+
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+#Bayes factor
+print(clutterness_BF)
+```
+
+
+## b. Compare Response Times (between sequence items); n = `r checkpoint`; All efc responses
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+#Use responses only from subjects included in the main analysis (effective) AND who have the interclick response time
+ClickRT_resp <- ClickRT_resp %>% 
+  filter(ParticipantID %in% clutterness_resp_efc$ParticipantID) #clutterness and crowding have the same subjects with effective data
+
+#Select subjects' data with Inter Click RTs; Select correct response trials; single clutter trials
+clutterness_RT <- ClickRT_resp %>% 
+  filter((Concept == "Clutterness"), (Level == "single")) %>% 
+  dplyr::select(-Item_6_T, -Item_6_NT) %>% 
+  separate(col = InterClickRTs, #split the InterClickRT column
+           into = c("Item_1", "Item_2", "Item_3", "Item_4", "Item_5", "Item_6", "Space"),
+           sep = ",\\s*") %>%  #split on comma + optional space 
+  pivot_longer(cols = c("Item_1", "Item_2", "Item_3", "Item_4", "Item_5", "Item_6", "Space"), names_to = "ClickItem", values_to = "ClickRT")
+
+
+#Overall visualization: Cluttered segment's RT slower across sequences? Does clutter condition matter?
+#Main summary: all clutter conditions (no target, one target, two targets)
+main_clutterness_RT <- clutterness_RT %>% 
+  group_by(ClickItem) %>% 
+  summarize(avg_ClickRT = mean(as.numeric(ClickRT)),
+            sd_ClickRT = sd(ClickRT),
+            sample_size = n(),
+            se_ClickRT = sd(ClickRT)/sqrt(n())) %>% 
+  mutate(fill_color = ifelse(ClickItem %in% c("Item_4", "Item_5"), "highlight", "normal"))
+#Sub summary: group by each condition
+sub_clutterness_RT <- clutterness_RT %>% 
+  mutate(distractor_type = case_when(Item_4_T == 2 ~ "two_targets",
+                                  Item_4_T == 1 ~ "one_target",
+                                  Item_4_T == 0 ~ "no_target")) %>% 
+  group_by(distractor_type, ClickItem) %>% 
+  summarize(avg_ClickRT = mean(as.numeric(ClickRT)),
+            sd_ClickRT = sd(ClickRT),
+            sample_size = n(),
+            se_ClickRT = sd(ClickRT)/sqrt(n()),
+            .groups = "drop") 
+
+ggplot(data = main_clutterness_RT, aes(x = ClickItem, y = avg_ClickRT, fill = fill_color)) +
+  geom_col(position = position_dodge(0.8), width = 0.7) + geom_errorbar(aes(ymin = avg_ClickRT - se_ClickRT, ymax = avg_ClickRT + se_ClickRT), width = 0.2) + 
+  #geom_point(data = sub_clutterness_RT, aes(x = ClickItem, y = avg_ClickRT, shape = distractor_type), size = 2, inherit.aes = FALSE, alpha = 0.5) + 
+  geom_line(data = sub_clutterness_RT, aes(x = ClickItem, y = avg_ClickRT, group = distractor_type, linetype = distractor_type), inherit.aes = FALSE, alpha = 0.5) + 
+  scale_fill_manual(name = "Being Cluttered?", values = c("highlight" = "darkgrey", "normal" = "lightgrey"), labels = c("highlight" = "Yes", "normal" = "No")) + 
+  scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1.1, by = 0.1)) +
+  #theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
+  labs(x = "Clicked Item", y = "Average Inter Click RT (s)", title = "Figure.4: Inter Click Reaction Time (s) for Each Item", subtitle = "Single Segment Cluttered: average RT across sequences & participants") + 
+  theme_classic()
+
+```
+
+
+# 3). Endpoint Crowding Analysis; n = `r checkpoint`.
+#### Model: glmer(IsCorrect ~ Level + (1 | ParticipantID), data = crowding_resp_efc); Random intercept: each subject have their own baseline performance. Here we assume that the effect of Level does not vary across the grouping variable (subject).
+## a. Compare Performance (between crowding levels)
+### a-1. Frequentist 
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Overall mean performance visualization using bar graph
+#Summary statistics
+crowding_summary <- crowding_resp_efc %>%
+  pivot_longer(cols = c(IsCorrect, PartialCorrect), names_to = "Correctness", values_to = "HitRate") %>% 
+  mutate(Correctness = recode(Correctness, "IsCorrect" = "PerfectCorrect"),
+         Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Level, Correctness) %>%
+  summarise(
+    mean = mean(HitRate),
+    se = sd(HitRate) / sqrt(n()),
+    .groups = "drop"
+  )
+
+#Display the crowding summary data
+print("Crowding Summary Data")
+kable(crowding_summary)
+
+#Statistical Analysis
+print("Repeated Measures Logistic Regression: Perfect Hit as Outcome")
+crowding_mod <- glmer(IsCorrect ~ Level + (1 | ParticipantID), #random intercept by subject
+               data = crowding_resp_efc,
+               family = binomial)
+print("Fixed Effects: low crowding as reference level")
+
+knitr::kable(summary(crowding_mod)$coefficients, caption = "Fixed Effects: low crowding as reference level") 
+
+#Pairwise comparisons of conditions
+crowding_contrast <- emmeans(crowding_mod, pairwise ~ Level, type = "response")$contrasts #type = "response" shows probability ratio instead of log odds
+knitr::kable(crowding_contrast, format = "latex", booktabs = TRUE, caption = "Post-Hoc Pairwise Comparisons", longtable = TRUE) %>% 
+  kable_styling(latex_options = "hold_position") %>% 
+  footnote(
+    general = "odds.ratio indicates hit rate ratio of two contrasting levels",
+    threeparttable = TRUE
+  )
+
+```
+
+
+
+```{r, warning = FALSE, echo = FALSE, message = FALSE, include = FALSE}
+#set seed for replication
+set.seed(2025)
+
+#Bayesian framework (brm default uses weakly informative default priors)
+b_crowding_mod <- brm(
+  IsCorrect ~ Level + (1 | ParticipantID),
+  data = crowding_resp_efc,
+  family = bernoulli(link = "logit"),
+  save_pars = save_pars(all = TRUE),
+  chains = 4, iter = 4000, warmup = 1000, cores = 4,
+  backend = "cmdstanr"
+)
+
+knitr::kable(fixef(b_crowding_mod), caption = "Fixed Effects: Bayesian framework estimation")
+
+print("Bayesian Logistic Regression Posterior Parameter Estimation (left) & Model Convergence (right)")
+plot(b_crowding_mod)
+
+
+#Null hypothesis under the same model to compute bayes factor
+b_crowding_null <- brm(
+  IsCorrect ~ 1 + (1 | ParticipantID),
+  data = crowding_resp_efc,
+  family = bernoulli(link = "logit"),
+  save_pars = save_pars(all = TRUE),
+  chains = 4, iter = 4000, warmup = 1000, cores = 4,
+  backend = "cmdstanr"
+)
+#Bayes factor to decide evidence sufficiency
+crowding_BF <- bayes_factor(b_crowding_mod, b_crowding_null)
+```
+
+### a-2. Bayesian
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+knitr::kable(fixef(b_crowding_mod), caption = "Crowding-Fixed Effects: Bayesian framework estimation")
+cat("Figure.7: Bayesian Logistic Regression Posterior Parameter Estimation (left) \n& Model Convergence (right) for Crowding")
+plot(b_crowding_mod)
+
+```
+
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+#Bayes factor
+print(crowding_BF)
+
+```
+
+
+## b. Compare Response Times (between sequence items)
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+#Select subjects' data with Inter Click RTs; Select correct response trials; single crowding trials
+crowding_RT <- ClickRT_resp %>% 
+  filter((Concept == "Crowding"), (Level == "single")) %>% 
+  separate(col = InterClickRTs, #split the InterClickRT column
+           into = c("Item_1", "Item_2", "Item_3", "Item_4", "Item_5", "Item_6", "Space"),
+           sep = ",\\s*") %>%  #split on comma + optional space 
+  pivot_longer(cols = c("Item_1", "Item_2", "Item_3", "Item_4", "Item_5", "Item_6", "Space"),
+               names_to = "ClickItem",
+               values_to = "ClickRT")
+
+
+#Overall visualization: Crowded endpoint's RT slower across sequences? Does crowding condition matter?
+#Main summary: all crowding conditions (no target, one target, two targets)
+main_crowding_RT <- crowding_RT %>% 
+  group_by(ClickItem) %>% 
+  summarize(avg_ClickRT = mean(as.numeric(ClickRT)),
+            sd_ClickRT = sd(ClickRT),
+            sample_size = n(),
+            se_ClickRT = sd(ClickRT)/sqrt(n())) %>% 
+  mutate(fill_color = ifelse(ClickItem == "Item_5", "highlight", "normal"))
+#Sub summary: group by each condition
+sub_crowding_RT <- crowding_RT %>% 
+  mutate(distractor_type = case_when(Item_5_T == 2 ~ "two_targets",
+                                  Item_5_T == 1 ~ "one_target",
+                                  Item_5_T == 0 ~ "no_target")) %>% 
+  group_by(distractor_type, ClickItem) %>% 
+  summarize(avg_ClickRT = mean(as.numeric(ClickRT)),
+            sd_ClickRT = sd(ClickRT),
+            sample_size = n(),
+            se_ClickRT = sd(ClickRT)/sqrt(n()),
+            .groups = "drop") 
+
+ggplot(data = main_crowding_RT, aes(x = ClickItem, y = avg_ClickRT, fill = fill_color)) +
+  geom_col(position = position_dodge(0.8), width = 0.7) +
+  geom_errorbar(aes(ymin = avg_ClickRT - se_ClickRT, ymax = avg_ClickRT + se_ClickRT), width = 0.2) +
+  #geom_point(data = sub_crowding_RT, aes(x = ClickItem, y = avg_ClickRT, shape = distractor_type), size = 2, inherit.aes = FALSE, alpha = 0.5) +
+  geom_line(data = sub_crowding_RT, aes(x = ClickItem, y = avg_ClickRT, group = distractor_type, linetype = distractor_type), inherit.aes = FALSE, alpha = 0.5) +
+  scale_fill_manual(name = "Being Crowded?",
+                    values = c("highlight" = "darkgrey", "normal" = "lightgrey"),
+                    labels = c("highlight" = "Yes", "normal" = "No")) +
+  scale_y_continuous(limits = c(0, 1.1), breaks = seq(0, 1.1, by = 0.1)) +
+  #theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(x = "Clicked Item",
+       y = "Average Inter Click RT (s)",
+       title = "Figure.8: Inter Click Reaction Time (s) for Each Item",
+       subtitle = "Single Endpoint Crowded: average RT across sequences & participants") +
+  theme_classic()
+
+```
+
+
+
+# 3) Practice effects? n = `r efc_sub_n`
+## a. Overall
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+#Participant ID that were included in both analysis (crowding & clutterness)
+ID_efc <- unique(c(unique(crowding_resp_efc$ParticipantID), unique(clutterness_resp_efc$ParticipantID)))
+
+#Overall practice effects (all conditions)
+combined_resp %>% 
+  filter(ParticipantID %in% ID_efc) %>% 
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(IsCorrect = as.integer(IsCorrect),
+         Level = factor(Level, levels = c("baseline", "single", "multiple")),
+         Experiment_TimePoint = case_when(Session %in% c(1, 2, 3) ~ "T1",
+                                          Session %in% c(4, 5, 6) ~ "T2",
+                                          Session %in% c(7, 8, 9) ~ "T3",
+                                          Session %in% c(10, 11, 12) ~ "T4")) %>% 
+  group_by(Concept, Level, Experiment_TimePoint) %>% 
+  summarize(Hit_Rate = mean(IsCorrect),
+            sd_IsCorrect = sd(IsCorrect),
+            sample_size = n(),
+            se_IsCorrect = sd(IsCorrect)/sqrt(n()),
+            .groups = "drop") %>% 
+  ggplot(aes(x = Experiment_TimePoint, y = Hit_Rate, color = Level, group = 1)) +
+  geom_line(linewdith = 0.8) +
+  geom_errorbar(aes(ymin = Hit_Rate - se_IsCorrect, ymax = Hit_Rate + se_IsCorrect), width = 0.2) +
+  facet_wrap(Concept ~ Level, nrow = 2) +
+  labs(
+    title = "Figure.9: Hit rate throughout the experiment",
+    y = "Hit Rate",
+    x = "Experiment Time Point"
+  ) +
+  #scale_x_continuous(breaks = 1:12, labels = 1:12) +
+  scale_y_continuous(limits = c(0.5, 1), breaks = seq(0.5, 1, by = 0.1)) +
+  scale_color_manual(values = c(
+    "baseline" = "#C2C2C2",    # light grey
+    "single" = "#7A7A7A", # medium grey
+    "multiple" = "#1F1F1F" # dark grey
+  )) +
+  theme_classic()
+
+# Spearman correlation
+combined_resp %>% 
+  filter(ParticipantID %in% ID_efc) %>% 
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(IsCorrect = as.integer(IsCorrect),
+         Level = factor(Level, levels = c("baseline", "single", "multiple")),
+         Experiment_TimePoint = case_when(Session %in% c(1, 2, 3) ~ "T1",
+                                          Session %in% c(4, 5, 6) ~ "T2",
+                                          Session %in% c(7, 8, 9) ~ "T3",
+                                          Session %in% c(10, 11, 12) ~ "T4")) %>% 
+  group_by(Concept, Level, Experiment_TimePoint) %>% 
+  summarize(Hit_Rate = mean(IsCorrect),
+            sd_IsCorrect = sd(IsCorrect),
+            sample_size = n(),
+            se_IsCorrect = sd(IsCorrect)/sqrt(n()),
+            .groups = "drop") %>% 
+  mutate(
+    TimeRank = as.numeric(factor(
+      Experiment_TimePoint,
+      levels = c("T1", "T2", "T3", "T4"),
+      ordered = TRUE))
+  ) %>% 
+  group_by(Concept, Level) %>% 
+  summarize(
+    rho = cor(TimeRank, Hit_Rate, method = "spearman"),
+    p_value = cor.test(TimeRank, Hit_Rate, method = "spearman")$p.value,
+    .groups = "drop"
+  )
+
+# Repeated measures ANOVA
+aov_model_summary <- combined_resp %>% 
+  filter(ParticipantID %in% ID_efc) %>% 
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(IsCorrect = as.integer(IsCorrect),
+         Level = factor(Level, levels = c("baseline", "single", "multiple")),
+         Experiment_TimePoint = case_when(Session %in% c(1, 2, 3) ~ "T1",
+                                          Session %in% c(4, 5, 6) ~ "T2",
+                                          Session %in% c(7, 8, 9) ~ "T3",
+                                          Session %in% c(10, 11, 12) ~ "T4")) %>% 
+  group_by(Concept, Level, Experiment_TimePoint, ParticipantID) %>% 
+  summarize(Hit_Rate = mean(IsCorrect),
+            sd_IsCorrect = sd(IsCorrect),
+            sample_size = n(),
+            se_IsCorrect = sd(IsCorrect)/sqrt(n()),
+            .groups = "drop") %>% 
+  mutate(
+    TimeRank = as.numeric(factor(
+      Experiment_TimePoint,
+      levels = c("T1", "T2", "T3", "T4"),
+      ordered = TRUE))
+  ) %>% 
+  group_by(Concept, Level) %>% 
+  nest() %>%
+  mutate(
+    aov_model = map(data, ~ 
+      aov(Hit_Rate ~ Experiment_TimePoint + 
+            Error(ParticipantID/Experiment_TimePoint),
+          data = .x)
+    ),
+    aov_summary = map(aov_model, summary)
+  )
+
+# Pair-wise comparisons
+posthoc_pairs <- aov_model_summary %>%
+  select(Concept, Level, data) %>%
+  unnest(data) %>%
+  group_by(Concept, Level) %>%
+  rstatix::pairwise_t_test(
+    Hit_Rate ~ Experiment_TimePoint,
+    paired = TRUE,
+    p.adjust.method = "bonferroni"   # or "holm", "fdr"
+  )
+
+```
+
+
+# 4) Barplot Summary (n = `r efc_sub_n`)
+## a. Correct Rate & Response Time
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Beginning summary (Show hit rate and RT data for both clutterness and crowding, where the bars are grouped so that low, single and multiple bars each have a different color and are immediately next to each other)
+
+#Summary statistics (correct rate & response time)-Clutterness
+clutterness_summary_B <- clutterness_resp_efc %>%
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Level) %>%
+  summarise(
+    mean = mean(IsCorrect),
+    se = sd(IsCorrect) / sqrt(n()),
+    mean_RT = mean(ResponseTime),
+    se_RT = sd(ResponseTime) / sqrt(n()),
+    .groups = "drop"
+  ) %>% 
+  mutate(concept = "clutterness")
+
+
+#Summary statistics (correct rate & response time)-Crowding
+crowding_summary_B <- crowding_resp_efc %>%
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Level) %>%
+  summarise(
+    mean = mean(IsCorrect),
+    se = sd(IsCorrect) / sqrt(n()),
+    mean_RT = mean(ResponseTime),
+    se_RT = sd(ResponseTime) / sqrt(n()),
+    .groups = "drop"
+  ) %>% 
+  mutate(concept = "crowding")
+
+#Combine two concepts:
+summary_B <- rbind(clutterness_summary_B, crowding_summary_B) %>% 
+  mutate(Level = case_when(Level == "low" ~ "baseline",
+                           Level == "single" ~ "single",
+                           Level == "multiple" ~ "multiple")) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple")))
+
+#Individual summary
+## clutterness
+clutterness_subject <- clutterness_resp_efc %>% 
+  mutate(Level = case_when(Level == "low" ~ "baseline",
+                           Level == "single" ~ "single",
+                           Level == "multiple" ~ "multiple")) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple"))) %>% 
+  group_by(Level, ParticipantID) %>%   #removed Orientation
+  summarize(
+    mean_clutterness = mean(IsCorrect),
+     RT_clutterness = mean(ResponseTime),
+    .groups = "drop"
+  )
+
+## crowding
+crowding_subject <- crowding_resp_efc %>% 
+  mutate(Level = case_when(Level == "low" ~ "baseline",
+                           Level == "single" ~ "single",
+                           Level == "multiple" ~ "multiple")) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple"))) %>% 
+  group_by(Level, ParticipantID) %>%   #removed Orientation
+  summarize(
+    mean_crowding = mean(IsCorrect),
+     RT_crowding = mean(ResponseTime),
+    .groups = "drop"
+  )
+
+## combine both
+summary_individual <- cbind(clutterness_subject, crowding_subject) 
+summary_individual <- summary_individual[!duplicated(names(summary_individual))] %>%  #drop duplicated columns (e.g., ParticipantID, Level)
+  pivot_longer(cols = c("mean_clutterness", "mean_crowding"), names_to = "Concept", values_to = "Accuracy") %>%  #change the data structure: one column documents the Concepts, one column is accuracy
+  mutate(RT = ifelse(Concept == "mean_clutterness", RT_clutterness, RT_crowding)) %>% #one column is mean RT
+  dplyr::select(-c(RT_clutterness, RT_crowding)) %>% 
+  mutate(Concept = ifelse(Concept == "mean_clutterness", "clutterness", "crowding"))
+
+#Create barplot (correct rate)
+ggplot(data = summary_B, aes(x = concept, y = mean, fill = Level)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.8) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se),
+                position = position_dodge(width = 0.8), width = 0.2) +
+  #geom_text(aes(label = round(mean, 3)), 
+            #position = position_dodge(width = 0.8),  #dodge_w is 0.8
+            #vjust = -1.2, size = 3.0) +
+  geom_jitter(
+    data = summary_individual,
+    aes(x = Concept, y = Accuracy),
+    position = position_jitterdodge(jitter.width = 0.12, jitter.height = 0,
+                                    dodge.width = 0.8), #dodge_w should be consistent between bars and points
+    size = 1, alpha = 0.3, color = "black", show.legend = FALSE
+  ) +
+  scale_fill_manual(values = c(
+    "baseline" = "#d9d9d9",    # light grey
+    "single" = "#969696", # medium grey
+    "multiple" = "#525252" # dark grey
+  )) +
+  scale_y_continuous(limits = c(0, 1)) +
+  theme_classic() +
+  theme(panel.background = element_rect(fill = "transparent", color = NA),
+        plot.background  = element_rect(fill = "transparent", color = NA)) +
+  labs(x = "Perceptual Concept",
+       y = "Hit Rate", 
+       title = "Figure.13: Hit Rate (out of 1) in Comparsion",
+       subtitle = "color shade represents sequence level")
+
+
+#Create barplot (response time)
+ggplot(data = summary_B, aes(x = concept, y = mean_RT, fill = Level)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.8) +
+  geom_errorbar(aes(ymin = mean_RT - se_RT, ymax = mean_RT + se_RT),
+                position = position_dodge(width = 0.8), width = 0.2) +
+   #geom_text(aes(label = round(mean_RT, 3)), 
+            #position = position_dodge(width = 0.8), 
+            #vjust = -1.2, size = 3.0) +
+   geom_jitter(
+    data = summary_individual,
+    aes(x = Concept, y = RT),
+    position = position_jitterdodge(jitter.width = 0.12, jitter.height = 0,
+                                    dodge.width = 0.8), #dodge_w should be consistent between bars and points
+    size = 1, alpha = 0.3, color = "black", show.legend = FALSE
+  ) +
+  scale_fill_manual(values = c(
+    "baseline" = "#d9d9d9",    # light grey
+    "single" = "#969696", # medium grey
+    "multiple" = "#525252" # dark grey
+  )) +
+   scale_y_continuous(breaks = seq(3, 6, by = 0.5)) +
+  coord_cartesian(ylim = c(3, 6)) +
+  theme_classic() +
+  theme(panel.background = element_rect(fill = "transparent", color = NA),
+        plot.background  = element_rect(fill = "transparent", color = NA)) +
+  labs(x = "Perceptual Concept",
+       y = "Response Time (s)", 
+       title = "Figure.14: Response Time (in sec) in Comparsion",
+       subtitle = "color shade represents sequence level")
+
+```
+
+
+# 5) Bayes Factor plot
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Read the BF tracking file (use for getting BFs)
+BF_track <- read_sheet("https://docs.google.com/spreadsheets/d/1xOgYqskgAcyPENfMyoAEn60UBMkC32PUFfbH4kyYS2o/edit?usp=sharing", sheet = "BF tracking_Nov")
+
+#Plot "Evolution of the value of BF10 along the sequential sampling"
+##Clutterness
+BF_track %>% 
+  filter(Concept == "Clutterness") %>% 
+  dplyr::select(contains("BF10")) %>% 
+  pivot_longer(cols = starts_with("BF10"),
+               names_to = "N_subjects",
+               values_to = "BF_value") %>% 
+  ggplot(aes(x = seq(from = 30, to = 60, by = 3), y = BF_value, label = round(BF_value, 3))) +
+  scale_x_continuous(breaks = seq(30, 60, by = 3)) +
+  geom_point() +
+  geom_text(vjust = -0.5) +
+  geom_line(linetype = "dashed") +
+  geom_hline(yintercept = 0.1, color = "red") +
+  annotate("text", x = 55, y = 0.1, label = "H0 boundary (BF = 0.1)",
+           vjust = -0.5, color = "red") +
+  labs(x = "Sample Size Checkpoint", y = "Bayes Factor", title = "Clutterness: BF10 along the sequential sampling checkpoints") +
+  theme_classic()
+
+```
+
+# 6) Other additional analysis
+## a-1) Clutter effect early in the session?
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Create barplots of the three clutter conditions (low, single, multiple) for each session
+#Summary statistics (correct rate & response time)-Clutterness
+clutterness_summary_C <- clutterness_resp_efc %>%
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple"))) %>% 
+  group_by(Level, Session) %>%
+  summarise(
+    total_trials = n(),
+    correct_trials = sum(IsCorrect),
+    mean = mean(IsCorrect),
+    se = sd(IsCorrect) / sqrt(n()),
+    #mean_RT = mean(ResponseTime),
+    #se_RT = sd(ResponseTime) / sqrt(n()),
+    .groups = "drop"
+  )
+
+#Create barplot (response time)
+ggplot(data = clutterness_summary_C, aes(x = Session, y = mean, fill = Level)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.8) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se),
+                position = position_dodge(width = 0.8), width = 0.1) +
+   geom_text(aes(label = round(mean, 3)), 
+            position = position_dodge(width = 0.8), 
+            vjust = -4.6, size = 1.2) +
+  scale_fill_manual(values = c(
+    "baseline" = "#d9d9d9",    # light grey
+    "single" = "#969696", # medium grey
+    "multiple" = "#525252" # dark grey
+  )) +
+   scale_x_continuous(
+    breaks = 1:12        # integer ticks from 1 to 12
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 1, by = 0.05),   # breaks every 0.05
+    limits = c(0, 1)                 # optional if your data is a proportion
+  ) +
+  theme_minimal() +
+  labs(x = "Block in the experiment",
+       y = "Hit Rate", 
+       title = "Were there clutter effect early in the session?",
+       subtitle = "color shade represents sequence level") +
+  theme_classic()
+
+
+
+```
+
+## a-2) Crowding effect early in the session?
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Create barplots of the three crowding conditions (low, single, multiple) for each session
+#Summary statistics (correct rate & response time)-Crowding
+crowding_summary_C <- crowding_resp_efc %>%
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple"))) %>%  
+  group_by(Level, Session) %>%
+  summarise(
+    total_trials = n(),
+    correct_trials = sum(IsCorrect),
+    mean = mean(IsCorrect),
+    se = sd(IsCorrect) / sqrt(n()),
+    #mean_RT = mean(ResponseTime),
+    #se_RT = sd(ResponseTime) / sqrt(n()),
+    .groups = "drop"
+  )
+
+#Create barplot (response time)
+ggplot(data = crowding_summary_C, aes(x = Session, y = mean, fill = Level)) +
+  geom_bar(stat = "identity", position = position_dodge(width = 0.8), width = 0.8) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se),
+                position = position_dodge(width = 0.8), width = 0.1) +
+   geom_text(aes(label = round(mean, 3)), 
+            position = position_dodge(width = 0.8), 
+            vjust = -4.6, size = 1.2) +
+  scale_fill_manual(values = c(
+    "baseline" = "#d9d9d9",    # light grey
+    "single" = "#969696", # medium grey
+    "multiple" = "#525252" # dark grey
+  )) +
+   scale_x_continuous(
+    breaks = 1:12        # integer ticks from 1 to 12
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 1, by = 0.05),   # breaks every 0.05
+    limits = c(0, 1)                 # optional if your data is a proportion
+  ) +
+  theme_minimal() +
+  labs(x = "Block in the experiment",
+       y = "Hit Rate", 
+       title = "Were there crowd effect early in the session?",
+       subtitle = "color shade represents sequence level") +
+  theme_classic()
+
+```
+
+
+## b) Why BF changes in the way we observed?
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#Because the BF for clutterness changes, for each checkpoint, especially (51-54; 54-57; 57-60), plot the accuracy bars below the x-axis of the BF value sequential sampling plot.
+checkpoint_list <- seq(from = 30, to = 60, by = 3)
+clutterness_summary_D <- data.frame(Level = factor(), mean = numeric(), se = numeric(), checkpoint = numeric())
+for (checkpoint in checkpoint_list){
+  chosen_data <- clutterness_resp_efc %>% 
+    filter(Order <= checkpoint) %>%
+  mutate(Level = factor(Level, levels = c("low", "single", "multiple"))) %>% 
+  group_by(Level) %>%
+  summarise(
+    mean = mean(IsCorrect),
+    se = sd(IsCorrect) / sqrt(n()),
+    .groups = "drop"
+  ) %>% 
+    mutate(checkpoint = checkpoint)
+  clutterness_summary_D <- rbind(clutterness_summary_D, chosen_data)
+}
+
+
+BF_track_data <- BF_track %>% 
+  filter(Concept == "Clutterness") %>% 
+  select(contains("BF10")) %>% 
+  pivot_longer(cols = starts_with("BF10"),
+               names_to = "N_subjects",
+               values_to = "BF_value") %>% 
+  mutate(checkpoint = checkpoint_list)
+
+# BF is 0–1.2; Correct Rate is 0–100
+scale_factor <- (max(clutterness_summary_D$mean) + max(clutterness_summary_D$se)) / max(BF_track_data$BF_value)   # maps BF to bar scale
+
+ggplot() +
+  geom_bar(data = clutterness_summary_D, aes(x = checkpoint, y = mean, fill = Level), stat = "identity", position =
+             position_dodge(width = 2.0), width = 2.0) +
+  geom_errorbar(data = clutterness_summary_D, aes(x = checkpoint, y = mean, ymin = mean - se, ymax = mean + se, group = Level), position = position_dodge(width = 2.0), width = 0.15) +
+  geom_point(data = BF_track_data, aes(x = checkpoint, y = BF_value * scale_factor), size = 2) +
+  geom_line(data = BF_track_data, aes(x = checkpoint, y = BF_value * scale_factor, group = 1), linetype = "dashed") +
+  geom_text(
+    data = BF_track_data,
+    aes(x = checkpoint, y = BF_value * scale_factor, label = round(BF_value, 3)),
+    vjust = -0.6, size = 3
+  ) + 
+  scale_y_continuous(
+      name = "Correct Rate (%)",
+      limits = c(0, (max(clutterness_summary_D$mean) + max(clutterness_summary_D$se))),
+      breaks = seq(0, (max(clutterness_summary_D$mean) + max(clutterness_summary_D$se)), by = 0.05),
+      sec.axis = sec_axis(~. / scale_factor, name = "Bayes Factor (BF10)")) +
+  scale_x_continuous(breaks = unique(clutterness_summary_D$checkpoint)) +
+  # (Optional) colors & theme
+  scale_fill_manual(values = c(low="#d9d9d9", single="#969696", multiple="#525252")) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.title.y.right = element_text(color = "black"),
+    legend.position = "top",
+    panel.grid.minor = element_blank()
+  ) +
+  labs(
+    x = "Checkpoint",
+    title = "Correct Rate (bars) with BF factor (points/line)",
+    fill = "Level"
+  )
+
+```
+
+
+## c) Check individually added data (and how they made BF swings)
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+#At each checkpoint, check the three additional subjects' data (performance patterns differ from others?)
+#Existing data show in average, additional data show individually in a different color (with various shapes)
+checkpoint_list <- seq(from = 30, to = 60, by = 3)
+
+#Dataframe used:
+##clutterness_subject - individual's accuracy at each level of Clutterness
+##clutterness_resp_efc - has a column that documents the order of the subjects
+##BF_track_data - BF values for Clutterness at each checkpoint
+
+#Add subject order to clutterness individual data
+clutterness_subject_BFcheck <- clutterness_subject %>% 
+  left_join(clutterness_resp_efc %>% select(ParticipantID, Order) %>% unique(), by = "ParticipantID") %>% 
+  select(Level, ParticipantID, mean_clutterness, RT_clutterness, Order) %>% 
+  mutate(check_order = dense_rank(Order),
+         exist_before_checkpoint = NA)
+
+#Get the average performance accuracy of subjects included before the current checkpoint
+for (checkpoint in checkpoint_list){
+  for (i in 1:dim(clutterness_subject_BFcheck)[1]){
+    if ((clutterness_subject_BFcheck$check_order[i] <= (checkpoint - 3)) & (is.na(clutterness_subject_BFcheck$exist_before_checkpoint[i]) == TRUE)){
+      clutterness_subject_BFcheck$exist_before_checkpoint[i] = checkpoint
+    }
+  }
+}
+
+#Copy a version of clutterness_summary_D to be used
+clutterness_summary_D_BFcheck <- clutterness_summary_D %>% 
+  mutate(exist_mean = NA) %>% 
+  mutate(Level = if_else(Level == "low", "baseline", Level)) %>% 
+  mutate(Level = factor(Level, levels = c("baseline", "single", "multiple")))
+
+#For each check point, get the existing data's average
+for (checkpoint in checkpoint_list){
+  for (level in c("baseline", "single", "multiple")){
+    exist_data <-  clutterness_subject_BFcheck %>% filter(Level == level, exist_before_checkpoint <= checkpoint)
+    mean_accuracy = mean(exist_data$mean_clutterness)
+    #print(mean_accuracy)
+    clutterness_summary_D_BFcheck[(clutterness_summary_D_BFcheck$Level == level) & (clutterness_summary_D_BFcheck$checkpoint == checkpoint), ]$exist_mean = mean_accuracy
+  }
+}
+
+
+#Add additional subjects' data (mean) to each checkpoint, 3 subjects each have a different shape in the graph
+clutterness_summary_D_BFcheck <- clutterness_summary_D_BFcheck %>% 
+  mutate(subjectA_mean = NA,
+         subjectB_mean = NA,
+         subjectC_mean = NA)
+
+for (checkpoint in checkpoint_list[2:11]) {
+  for (level in c("baseline","single","multiple")) {
+    vals <- clutterness_subject_BFcheck %>%
+      filter(exist_before_checkpoint > checkpoint - 3,
+             exist_before_checkpoint <= checkpoint,
+             Level == level) %>%
+      arrange(exist_before_checkpoint) %>%
+      pull(mean_clutterness) %>%
+      head(3)
+
+    # pad to length 3 if needed
+    vals <- c(vals, rep(NA_real_, 3 - length(vals)))
+
+    # row to update
+    row_idx <- which(clutterness_summary_D_BFcheck$Level == level &
+                     clutterness_summary_D_BFcheck$checkpoint == checkpoint)
+
+    # assign into the three columns
+    clutterness_summary_D_BFcheck[row_idx,
+      c("subjectA_mean","subjectB_mean","subjectC_mean")] <- matrix(vals, nrow = 1)
+  }
+}
+
+
+#Create the plot
+dodge_width <- 2.0
+# BF is 0–1.2; Correct Rate is 0–100
+scale_factor <- (1 / max(BF_track_data$BF_value))   # maps BF to bar scale
+
+ggplot() +
+  geom_bar(data = clutterness_summary_D_BFcheck, aes(x = checkpoint, y = exist_mean, fill = Level), 
+           stat = "identity", 
+           position = position_dodge(width = dodge_width), 
+           width = dodge_width) +
+  # Layer subject points on each Level group (using same dodge)
+  geom_point(data = clutterness_summary_D_BFcheck, aes(x = checkpoint, y = subjectA_mean, group = Level), 
+             position = position_dodge(width = dodge_width), 
+             size = 1, shape = 1, color = "black") +
+  geom_point(data = clutterness_summary_D_BFcheck, aes(x = checkpoint, y = subjectB_mean, group = Level), 
+             position = position_dodge(width = dodge_width), 
+             size = 1, shape = 2, color = "black") +
+  geom_point(data = clutterness_summary_D_BFcheck, aes(x = checkpoint, y = subjectC_mean, group = Level), 
+             position = position_dodge(width = dodge_width), 
+             size = 1, shape = 3, color = "black") +
+  #geom_point(data = BF_track_data, aes(x = checkpoint, y = BF_value * scale_factor), size = 2, color = "blue") +
+  geom_line(data = BF_track_data, aes(x = checkpoint, y = BF_value * scale_factor, group = 1), linetype = "dashed", color = "blue") +
+  geom_text(
+    data = BF_track_data,
+    aes(x = checkpoint, y = BF_value * scale_factor, label = round(BF_value, 3)),
+    vjust = -0.6, size = 3, color = "blue"
+  ) + 
+  scale_y_continuous(
+      name = "Hit Rate",
+      limits = c(0, 1),
+      breaks = seq(0, 1, by = 0.05),
+      sec.axis = sec_axis(~. / scale_factor, name = "Bayes Factor (BF10)")) +
+  scale_x_continuous(breaks = unique(clutterness_summary_D_BFcheck$checkpoint)) +
+  scale_fill_manual(values = c(baseline="#d9d9d9", single="#969696", multiple="#525252")) +
+  labs(
+    x = "Sample Size Checkpoint",
+    y = "Hit Rate",
+    title = "Link BF change with new subjects' data at each chekpoint",
+    subtitle = "Bars represent existing subjects; Points represent new subjects (individuals identified by shape)"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(hjust = 1),
+    # Color the right y-axis (accuracy)
+    axis.title.y.right = element_text(color = "blue", size = 12, face = "bold"),
+    axis.text.y.right  = element_text(color = "blue")) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(hjust = 1),
+
+    # make sure the right axis is actually drawn and styled
+    axis.line.y.right  = element_line(color = "blue"),
+    axis.ticks.y.right = element_line(color = "blue"),
+    axis.title.y.right = element_text(color = "blue", size = 12, face = "bold"),
+    axis.text.y.right  = element_text(color = "blue")
+  )
+
+
+```
+
+
+
+# 7) Demographic data summary
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+# Create a list of subject ids that were included in the final analysis
+efc_sub_list <- paste0("corsi", unique(clutterness_resp_efc$ParticipantID))
+
+# Get summary of the demographic info of these subjects
+demo_summary <- demo %>% 
+  filter(Subject.ID %in% efc_sub_list) %>% 
+  mutate(Age = 2025 - as.numeric(Birth.Date.3_1)) %>%
+  summarize(
+    N = n(),
+    Gender_Counts = list(table(Gender)),
+    Ethnicity_Counts = list(table(Ethnicity...Race)),
+    Mean_Age = mean(Age, na.rm = TRUE),
+    SD_Age = sd(Age, na.rm = TRUE),
+    Range_Age = list(range(Age, na.rm = TRUE))
+  )
+
+```
+
+
+# b) Response Time Analysis
+```{r, warning = FALSE, echo = FALSE, message = FALSE}
+
+# We do this because in addition to the correctness in sequence replication, we also want to look at the corresponding pattern in RT and see if these two behavioral indicators converge.
+# Response Time (interval between the start of the response phase when participants press the SPACE) is right skewed 
+
+## First, we will exclude the RT outliers (RTs belong to the top 2% of all RTs) for each condition and each concept (aka. 24 out of 1200 RTs for each condition each concept); And log-transformed the RTs
+
+RT_select <- function(data_efc){
+  RT_list <- data_efc %>% 
+    select(ParticipantID, Level, IsCorrect, ResponseTime) %>% 
+    group_by(Level) %>% 
+    filter(ResponseTime <= quantile(ResponseTime, 0.98, na.rm = TRUE)) %>% 
+    ungroup() %>% 
+    mutate(RT_LogTrans = log(ResponseTime))
+  
+  return(RT_list)
+}
+
+
+## Second, we do repeated measures ANOVA on log-transformed RTs
+aov_clutterness <- aov_ez( # function handles the within-subjects structure; Tests sphericity
+  id = "ParticipantID",
+  dv = "RT_LogTrans",
+  within = "Level",
+  data = RT_select(clutterness_resp_efc)
+)
+
+aov_crowding <- aov_ez( # function handles the within-subjects structure; Tests sphericity
+  id = "ParticipantID",
+  dv = "RT_LogTrans",
+  within = "Level",
+  data = RT_select(crowding_resp_efc)
+)
+
+nice(aov_clutterness, es = "pes") #explicitly get the partial eta squared (proportion of variance explained relative to error) used in RM-ANOVAs
+nice(aov_crowding, es = "pes")
+
+## Third, post-hoc pairwise comparisons
+emmeans(aov_clutterness, pairwise ~ Level)
+emmeans(aov_crowding, pairwise ~ Level)
+
+```
+

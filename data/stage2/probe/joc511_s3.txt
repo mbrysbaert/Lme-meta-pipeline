@@ -1,0 +1,402 @@
+==== raw text
+---
+title: "Preprocessing script"
+author: "Leslie Held"
+date: "4/20/2022"
+output: html_document
+---
+Load libraries
+```{r setup, include=FALSE}
+library(plyr)
+library(dplyr)
+library(emmeans)
+library(RMySQL)
+library(ggplot2)
+library(car)
+library(lattice)
+library(readxl)
+library(afex)
+library(tidyr)
+library(Hmisc)
+library(RColorBrewer)
+library(stringr)
+```
+
+```{r}
+setwd("C:/Users/lheld/OneDrive - UGent/Desktop/temp/OSF_Autism scripts")
+getwd()
+
+```
+
+Read data
+```{r}
+df <- read.csv("Experiment_data_cleaned.csv")
+analysis <- subset(df, block != "practice") 
+
+NULL2NA <- function(df) {
+  df[, 1:length(df)][df[, 1:length(df)] == 'NULL'] <- NA
+  return(df)
+}
+
+analysis <- NULL2NA(analysis)
+
+#add subjectID for person missing it
+for (r in 1:nrow(analysis)){
+  if (grepl("undefined",analysis$subjectID[r])==T){
+    analysis$subjectID[r] <- "h9t56l94s3cqc649r3tz39ch"
+  }
+}
+
+rm(df)
+```
+
+```{r}
+ques <- read.csv("Questionnaire_total_score_data_cleaned.csv")
+info <- read.csv("participant_info.csv")
+
+```
+
+exclude test participants
+```{r}
+#see README file
+exclude_pp <- c("49r64m9sqmlc9t5wq69tq463","45rq4z5wqh4vsl5cl6zqs45c","44rh44tmsm4r53rz6mhq6434","4qrw45m36s6h9mq6v6lqh4rt",
+                "4cr54hh64vw6rm6whsmqc4lt","44rt4l33lq5vqvwrvshq94qw","49r64w5r69rlhvc5l3wq346l","4rrw4vlw3mrs9v533ztqt4tq",
+                "4mr6q4wzhltzrch3tr5w64h4","4zr54q9v5t3ctc5hrtlql4sl","4vrlqrs33966tcv49s3ss4v5","45rhq5zv3s4qschs6vh3r4mh",
+                "4rr5qw4tvmmt3cqww3ltm4lq","45r4w4w94slzz5qscc6v4wms","4rrm4tcchtl49z3w3z63h4v6","96rh6lv4h464rz9t469mzs63",
+                "6vrm99wzvh35rzsrvwwtrczt","h5rsvsrhs9hr3zhtwvv6vqsl","qrrzt3mq4ztmmztzszmqsm4s","3wtvh9lqqz4v4qw4hq9s5vq6",
+                "6ztt3vwh555rqqwt9vstqsmz","54tzz44zm4q5hqwcvtqrttvt","69thlzq3366qhql653rwrzqs","lltv564rqmcvzqq9c3s5lmr9",
+                "46r34h9tqw9vrshhw96qc4zr","4wr34mvl3qr69l9zsl9qc4sz","49r5qzlq695ssvhzz639l4zl","hzrrmr5wvqtzh55cl3swl43m",
+                "45r4w4w94slzz5qscc6v4wms","hwtm4zl36ctw34rll3zq6wr4","66tmzww45vw9c4h39c4r6rq6","6ztt3vwh555rqqwt9vstqsmz",
+                "zctt4r36mszzrq93954sr996")
+
+analysis <- analysis %>% filter(!subjectID %in% exclude_pp)
+
+rm(exclude_pp)
+
+```
+
+
+Exclude the second time pp did experiment in case they did
+```{r}
+analysis <- analysis %>%group_by(subjectID)%>%slice(1:320)
+```
+
+
+```{r}
+
+which.na <- analysis %>%  
+  dplyr::group_by(subjectID) %>%  
+  dplyr::summarise(Missing=sum((is.na(task))), .groups="drop")
+which.na <-which.na[order(which.na$Missing), ]
+missingID <- unique(which.na$subjectID[which.na$Missing > 20])#10
+analysis <- analysis %>% filter(!subjectID %in% missingID)
+
+rm(missingID)
+
+```
+
+Preprocessing step 1: remove participants with too low accuracies
+```{r}
+analysis$correct <- as.numeric(analysis$correct)
+subsetOutliers <- analysis
+
+accuracyOutliers.task.aggr <- aggregate(subsetOutliers$correct, by = list(subsetOutliers$subjectID,subsetOutliers$task), FUN = mean, na.rm=T)
+colnames(accuracyOutliers.task.aggr) <- c('subjectID','Task','Accuracy')
+
+
+accuracyOutliers.task.aggr <- subset(accuracyOutliers.task.aggr, Accuracy <0.65)#65)
+accuracyOutliers <- unique(accuracyOutliers.task.aggr$subjectID)
+
+analysis <- analysis %>%
+  filter(!subjectID %in% accuracyOutliers)
+
+rm(subsetOutliers)
+rm(accuracyOutliers.task.aggr)
+rm(accuracyOutliers)
+
+```
+
+
+create subset of free choice trials and compute transition
+```{r}
+free <- subset(analysis,phase=="voluntary")
+free$subjectID <- as.factor(free$subjectID)
+
+free <- free %>%
+  group_by(subjectID) %>%
+  mutate(previoustask = lag(task,1))%>%
+  ungroup()
+  
+free$transition <- ifelse((free$previoustask==free$task), "repetition", "switch")
+free<- subset(free, !(trialnr %in% c(52, 132, 212, 292)))
+```
+
+exclude pp with too low VSR
+```{r}
+
+free$transition <- as.factor(free$transition)
+free$transition_num <- as.numeric(free$transition)-1
+VSR.aggr <- aggregate(free$transition_num, by = list(free$subjectID), FUN = mean, na.rm=T)
+colnames(VSR.aggr) <- c('subjectID','VSR')
+
+VSR.aggr2 <- subset(VSR.aggr, VSR <0.2)
+
+VSR.outliers <- unique(VSR.aggr2$subjectID)
+
+
+free <- free %>%
+  filter(!subjectID %in% VSR.outliers)
+
+
+dplyr::count(free, "subjectID")
+
+rm(VSR.aggr)
+rm(VSR.aggr2)
+
+```
+
+
+create cued subset
+```{r}
+cued <- subset(analysis,phase=="cued")
+cued<- subset(cued, !(trialnr %in% c(12, 92, 172, 252)))
+cued <- cued %>%
+  filter(!subjectID %in% VSR.outliers)
+cued$transition <- cued$alternation
+rm(VSR.outliers)
+
+```
+
+For ER analysis: Remove trials following error across cued and free (while keeping errors)
+```{r}
+
+free <- free %>%
+  mutate(trialID = str_c(subjectID, block, trialnr, sep = "_"))
+
+free$trial_num <- as.numeric(free$trialnr)
+error_trials <- free %>%
+  filter(correct == 0) %>%
+  mutate(next_trial_num = trial_num + 1,
+         next_trial_id = str_c(subjectID, block, next_trial_num, sep = "_"))
+error_trialID <- unique(error_trials$trial_num)
+post_error_trialID <- unique(error_trials$next_trial_id)
+
+free_er <- free %>%
+  filter(!trialID %in% post_error_trialID)
+
+rm(error_trials)
+rm(error_trialID)
+rm(post_error_trialID)
+
+```
+
+for cued
+```{r}
+library(stringr)
+
+cued <- cued %>%
+  mutate(trialID = str_c(subjectID, block, trialnr, sep = "_"))
+
+cued$trial_num <- as.numeric(cued$trialnr)
+error_trials <- cued %>%
+  filter(correct == 0) %>%
+  mutate(next_trial_num = trial_num + 1,
+         next_trial_id = str_c(subjectID, block, next_trial_num, sep = "_"))
+error_trialID <- unique(error_trials$trial_num)
+post_error_trialID <- unique(error_trials$next_trial_id)
+
+cued_er <- cued %>%
+  filter(!trialID %in% post_error_trialID)
+
+rm(error_trials)
+rm(error_trialID)
+rm(post_error_trialID)
+
+```
+
+FOR RT and VSR ANALYSIS remove all error trials and trials following an error
+```{r}
+free_rt <- subset(free_er, correct == 1)
+cued_rt <- subset(cued_er, correct == 1)
+```
+
+exclude too fast and too slow trials for rt and VSR analyses only
+```{r}
+IQR(free_rt$rt, na.rm=T)
+
+free_rt$rt <- as.numeric(free_rt$rt)
+free_rt <- free_rt %>%
+  group_by(subjectID) %>%
+  mutate(iqr = 1.5*IQR(rt, na.rm=T), qup = quantile(rt, 0.75, na.rm=T),qd = quantile(rt, 0.25, na.rm=T))%>%
+  ungroup() %>%
+  mutate(exclude = as.integer(rt < qd-iqr | rt > qup+iqr | rt < 200))%>%
+  filter(exclude == 0)
+
+```
+
+exclude too fast and too slow trials for rt and VSR analyses only
+```{r}
+IQR(cued_rt$rt, na.rm=T)
+
+cued_rt$rt <- as.numeric(cued_rt$rt)
+cued_rt <- cued_rt %>%
+  group_by(subjectID) %>%
+  mutate(iqr = 1.5*IQR(rt, na.rm=T), qup = quantile(rt, 0.75, na.rm=T),qd = quantile(rt, 0.25, na.rm=T))%>%
+  ungroup() %>%
+  mutate(exclude = as.integer(rt < qd-iqr | rt > qup+iqr | rt < 200))%>%
+  filter(exclude == 0)
+
+```
+
+
+If we combine the data with the people who already participated in the pilot study (those are already preprocessed for simplicity)
+```{r}
+
+free_rt <- free_rt %>% select(subjectID, group, blocktype,rt, task, congruency,transition,trialnr,block,target_word,correct,reward)
+free_er <- free_er %>% select(subjectID, group, blocktype,rt, task, congruency,transition,trialnr,block,target_word,correct,reward)
+
+free_rt_pilot <- readRDS("pilot_pp_preprocessed/free_rt_pilot.rds")
+free_er_pilot <- readRDS("pilot_pp_preprocessed/free_er_pilot.rds")
+
+free_rt <- rbind(free_rt, free_rt_pilot)
+free_er <- rbind(free_er, free_er_pilot)
+
+```
+
+cued
+```{r}
+cued_rt <- cued_rt %>% select(subjectID, group, blocktype,rt, task, congruency,transition,trialnr,block,target_word,correct,reward)
+cued_er <- cued_er %>% select(subjectID, group, blocktype,rt, task, congruency,transition,trialnr,block,target_word,correct,reward)
+
+cued_rt_pilot <- readRDS("pilot_pp_preprocessed/cued_rt_pilot.rds")
+cued_er_pilot <- readRDS("pilot_pp_preprocessed/cued_er_pilot.rds")
+
+cued_rt <- rbind(cued_rt, cued_rt_pilot)
+cued_er <- rbind(cued_er, cued_er_pilot)
+
+```
+
+
+***CLEAN*** ALL QUES TOGETHER
+```{r}
+
+#load questionnaires I need
+questionnaires <- ques %>% select(subjectID,cati_tot,cati_rt,aq_tot,aq_rt,aq_att_check,cati_att_check,bisbas_rew,bisbas_drive,bisbas_rt,bisbas_att_check,asi_tot,asi_rt,asi_att_check,dass_anx,dass_rt,dass_stress,dass_tot,dass_att_check,dass_depr,cscf_rt,cscf_tot,cscf_att_check,sds_rt,sds_tot,sds_att_check,attention_fails,ncs_tot,ncs_att_check,ncs_rt,aq_tot_bin)
+attention_fails <- unique(questionnaires$subjectID[questionnaires$attention_fails>=3])
+questionnaires <- questionnaires[!questionnaires$subjectID %in% attention_fails,]
+
+info_icar <- info %>% dplyr::select(subjectID,ICAR_total,gender,age)
+
+scale2 <- function(x, na.rm = T) (x - mean(x, na.rm = na.rm)) / sd(x, na.rm)
+questionnaires <- questionnaires %>% mutate_at(vars(contains('rt')), scale2)
+questionnaires$cati_tot <- ifelse(questionnaires$cati_rt < -3, NA, questionnaires$cati_tot)
+questionnaires$aq_tot <- ifelse(questionnaires$aq_rt < -3, NA, questionnaires$aq_tot)
+questionnaires$bisbas_rew <- ifelse(questionnaires$bisbas_rt < -3, NA, questionnaires$bisbas_rew)
+questionnaires$bisbas_drive <- ifelse(questionnaires$bisbas_rt< -3, NA, questionnaires$bisbas_drive)
+questionnaires$asi_tot <- ifelse(questionnaires$asi_rt< -3, NA, questionnaires$asi_tot)
+questionnaires$dass_anx <- ifelse(questionnaires$dass_rt< -3, NA, questionnaires$dass_anx)
+questionnaires$dass_depr <- ifelse(questionnaires$dass_rt< -3, NA, questionnaires$dass_depr)
+questionnaires$dass_tot <- ifelse(questionnaires$dass_rt< -3, NA, questionnaires$dass_tot)
+questionnaires$cscf_tot <- ifelse(questionnaires$cscf_rt< -3, NA, questionnaires$cscf_tot)
+questionnaires$sds_tot <- ifelse(questionnaires$sds_rt< -3, NA, questionnaires$sds_tot)
+questionnaires$ncs_tot <- ifelse(questionnaires$ncs_rt< -3, NA, questionnaires$ncs_tot)
+
+#make total scores NA if attention check failed
+questionnaires$cati_tot <- ifelse(questionnaires$cati_att_check==0, NA, questionnaires$cati_tot)
+questionnaires$aq_tot <- ifelse(questionnaires$aq_att_check==0, NA, questionnaires$aq_tot)
+questionnaires$bisbas_rew <- ifelse(questionnaires$bisbas_att_check==0, NA, questionnaires$bisbas_rew)
+questionnaires$bisbas_drive <- ifelse(questionnaires$bisbas_att_check==0, NA, questionnaires$bisbas_drive)
+questionnaires$asi_tot <- ifelse(questionnaires$asi_att_check==0, NA, questionnaires$asi_tot)
+questionnaires$dass_anx <- ifelse(questionnaires$dass_att_check==0, NA, questionnaires$dass_anx)
+questionnaires$dass_depr <- ifelse(questionnaires$dass_att_check==0, NA, questionnaires$dass_depr)
+questionnaires$dass_tot <- ifelse(questionnaires$dass_att_check==0, NA, questionnaires$dass_tot)
+questionnaires$cscf_tot <- ifelse(questionnaires$cscf_att_check==0, NA, questionnaires$cscf_tot)
+questionnaires$sds_tot <- ifelse(questionnaires$sds_att_check==0, NA, questionnaires$sds_tot)
+questionnaires$ncs_tot <- ifelse(questionnaires$ncs_att_check==0, NA, questionnaires$ncs_tot)
+
+#group alone
+group_subset <- info %>% select(subjectID,group,diagnosis1,diagnosis2,diagnosis3,diagnosis4,diagnosis5,diagnosis6,diagnosis7,diagnosis8,diagnosis9,diagnosis10,diagnosis11,diagnosis12,comments)
+for (r in 1:nrow(group_subset)){
+  if (grepl("Autism Spectrum",group_subset$diagnosis1[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis2[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis3[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis4[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis5[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis6[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis7[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis8[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis9[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis10[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis11[r])==T||
+      grepl("Autism Spectrum",group_subset$diagnosis12[r])==T ||
+      grepl("confirmed in",group_subset$comments[r])==T){
+    group_subset$diagnosis[r] <- 1
+  }else{
+    group_subset$diagnosis[r] <- 0
+  }
+}
+group_subset <- group_subset %>% select(-c(diagnosis1,diagnosis2,diagnosis3,diagnosis4,diagnosis5,diagnosis6,diagnosis7,diagnosis8,diagnosis9,diagnosis10,diagnosis11,diagnosis12))
+group_subset <- merge(group_subset, questionnaires[ , c("subjectID", "aq_tot_bin")], by = "subjectID", all.x=TRUE)
+group_subset$diagnosisconfirm <- ifelse((group_subset$group=="autism" & group_subset$diagnosis==1)|(group_subset$group=="control" & group_subset$diagnosis==0), 1, 0)
+group_subset$cutoffinclude <- ifelse((group_subset$group=="autism" & group_subset$aq_tot_bin<26)|(group_subset$group=="control" & group_subset$aq_tot_bin> 32), 0, 1)
+group_subset <- group_subset %>% 
+       rename("sample" = "group")
+autismgroup_analysis <- merge(group_subset,info_icar,by="subjectID")
+
+questionnaires <- merge(autismgroup_analysis, questionnaires,by="subjectID", all.x=T,all.y=T)
+
+free_rt <- free_rt %>% 
+  rename("order" = "group")
+free_er <- free_er %>% 
+  rename("order" = "group")
+comb_analysis_rt <- merge(free_rt,questionnaires, by = "subjectID")#,all.x=T
+comb_analysis_er <- merge(free_er, questionnaires,by = "subjectID")#,all.y=T
+
+
+cued_rt <- cued_rt %>% 
+  rename("order" = "group")
+cued_er <- cued_er %>% 
+  rename("order" = "group")
+comb_analysis_rt <- merge(cued_rt,questionnaires, by = "subjectID")#,all.x=T
+comb_analysis_er <- merge(cued_er, questionnaires,by = "subjectID")#,all.y=T
+
+comb_analysis_rt$age <- as.numeric(comb_analysis_rt$age)
+comb_analysis_rt[sapply(comb_analysis_rt, is.character)] <- lapply(comb_analysis_rt[sapply(comb_analysis_rt, is.character)], as.factor)
+comb_analysis_er$age <- as.numeric(comb_analysis_er$age)
+comb_analysis_er[sapply(comb_analysis_er, is.character)] <- lapply(comb_analysis_er[sapply(comb_analysis_er, is.character)], as.factor)
+
+
+pca_df <- data.frame(questionnaires$aq_tot,questionnaires$cati_tot)
+names(pca_df) <- c("aq_total","cati_total")
+pca_df <- na.omit(pca_df)
+pc <- prcomp(pca_df, center = TRUE,scale. = TRUE)
+print(pc)
+pcs <- pc$x
+pca_df <- data.frame(questionnaires$subjectID,questionnaires$aq_tot,questionnaires$cati_tot)
+names(pca_df) <- c('subjectID',"aq_total","cati_total")
+pca_df <- na.omit(pca_df)
+df_pc1 <- data.frame(pca_df$subjectID,pc$x[,1])
+names(df_pc1) <- c("subjectID","PC_aut")
+
+#this preserves order!! BETTER
+comb_analysis_er <- left_join(comb_analysis_er, df_pc1, by = "subjectID")
+comb_analysis_rt <- left_join(comb_analysis_rt, df_pc1, by = "subjectID")
+
+
+saveRDS(comb_analysis_er, "comb_analysis_er_wpilot_free.rds",compress=FALSE)
+saveRDS(comb_analysis_rt, "comb_analysis_rt_wpilot_free.rds",compress=FALSE)
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+

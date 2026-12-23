@@ -1,0 +1,259 @@
+==== raw text
+# "John hoped"
+# Int1 = subject analysis, Int2 = object analysis
+FreqInt1 <- ((.71 + .64 + .93) / 3) # selectional frequency for Int1
+FreqInt2 <- ((.07 + 0 + .07) / 3) # selectional frequency for Int2
+WFreq <- 1 # weight
+Ssize <- 1 # step size
+SsizeN <- 1 # step size
+Dconst <- 0.005 # constant for dynamic criterion
+Dcrit <- 1 - Dconst * Ssize 
+
+FreqInt1N <- FreqInt1 / (FreqInt1+FreqInt2)
+FreqInt2N <- FreqInt2 / (FreqInt1+FreqInt2)
+
+Int1 <- FreqInt1N * WFreq
+Int2 <- FreqInt2N * WFreq
+
+iteration_matrix <- matrix(c(1, Int1, Int2, Dcrit, FreqInt1, FreqInt2), ncol = 6)
+iteration_number <- 2  
+
+while (Int1 < Dcrit & Int2 < Dcrit & Dcrit > .5) {
+  FreqInt1N <- FreqInt1N + Int1 * WFreq * FreqInt1N
+  FreqInt2N <- FreqInt2N + Int2 * WFreq * FreqInt2N
+  
+  SsizeN <- SsizeN + Ssize
+  
+  FreqInt1 <- FreqInt1N / (FreqInt1N + FreqInt2N)
+  FreqInt2 <- FreqInt2N / (FreqInt1N + FreqInt2N)
+  
+  Int1 <- FreqInt1 * WFreq
+  Int2 <- FreqInt2 * WFreq
+  
+  Dcrit <- 1 - Dconst * SsizeN
+  
+  iteration_matrix <- rbind(iteration_matrix, c(iteration_number, Int1, Int2, Dcrit, FreqInt1, FreqInt2))
+  iteration_number <- iteration_number + 1
+}
+
+DatV <- as.data.frame(iteration_matrix)
+colnames(DatV) <- c("Iteration", "Int1", "Int2", "Dcrit", "FreqInt1", "FreqInt2")
+
+print(tail(DatV, n = 1))
+
+# "John hoped the boy"
+PlausInt1 <- 6 # selectional constraint for Int1
+PlausInt2 <- 1.9 # selectional constraint for Int2
+WFreq <- .5 # weight for selectional frequency
+WPlaus <- 1 - WFreq # weight for selectional constraint
+
+Ssize <- 1
+SsizeN <- 1 
+Dconst <- 0.005 
+Dcrit <- 1 - Dconst * Ssize 
+
+FreqInt1N <- FreqInt1 / (FreqInt1 + FreqInt2)
+FreqInt2N <- FreqInt2 / (FreqInt1 + FreqInt2)
+PlausInt1N <- PlausInt1 / (PlausInt1 + PlausInt2)
+PlausInt2N <- PlausInt2 / (PlausInt1 + PlausInt2)
+
+Int1 <- (PlausInt1N * WPlaus) + (FreqInt1N * WFreq)
+Int2 <- (PlausInt2N * WPlaus) + (FreqInt2N * WFreq)
+
+iteration_matrix2 <- matrix(c(1, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2), ncol = 8)
+iteration_number <- 2  
+
+while (Int1 < Dcrit & Int2 < Dcrit & Dcrit > .5) {
+  FreqInt1N <- FreqInt1N + Int1 * WFreq * FreqInt1N
+  FreqInt2N <- FreqInt2N + Int2 * WFreq * FreqInt2N
+  PlausInt1N <- PlausInt1N + Int1 * WPlaus * PlausInt1N
+  PlausInt2N <- PlausInt2N + Int2 * WPlaus * PlausInt2N
+  
+  SsizeN <- SsizeN + Ssize
+  
+  FreqInt1 <- FreqInt1N / (FreqInt1N + FreqInt2N)
+  FreqInt2 <- FreqInt2N / (FreqInt1N + FreqInt2N)
+  PlausInt1 <- PlausInt1N / (PlausInt1N + PlausInt2N)
+  PlausInt2 <- PlausInt2N / (PlausInt1N + PlausInt2N)
+  
+  Int1 <- (PlausInt1 * WPlaus) + (FreqInt1 * WFreq)
+  Int2 <- (PlausInt2 * WPlaus) + (FreqInt2 * WFreq)
+  
+  Dcrit <- 1 - Dconst * SsizeN
+  
+  iteration_matrix2 <- rbind(iteration_matrix2, c(iteration_number, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2))
+  iteration_number <- iteration_number + 1
+}
+
+DatDP <- as.data.frame(iteration_matrix2)
+colnames(DatDP) <- c("Iteration", "Int1", "Int2", "Dcrit", "FreqInt1", "FreqInt2", "PlausInt1", "PlausInt2")
+
+print(tail(DatDP, n = 1))
+
+# "John hoped the boy after"
+AdjInt1 <- 0.05 # adjunct bias for Int1
+AdjInt2 <- 0.95 # adjunct bias for Int2
+WFreq <- 1/3
+WPlaus <- 1/3
+WAdj <- 1/3
+
+Ssize <- 1
+SsizeN <- 1 
+Dconst <- 0.005 
+Dcrit <- 1 - Dconst * Ssize 
+
+FreqInt1N <- FreqInt1 / (FreqInt1 + FreqInt2)
+FreqInt2N <- FreqInt2 / (FreqInt1 + FreqInt2)
+PlausInt1N <- PlausInt1 / (PlausInt1 + PlausInt2)
+PlausInt2N <- PlausInt2 / (PlausInt1 + PlausInt2)
+AdjInt1N <- AdjInt1 / (AdjInt1 + AdjInt2)
+AdjInt2N <- AdjInt2 / (AdjInt1 + AdjInt2)
+
+Int1 <- (PlausInt1N * WPlaus) + (FreqInt1N * WFreq) + (AdjInt1N * WAdj)
+Int2 <- (PlausInt2N * WPlaus) + (FreqInt2N * WFreq) + (AdjInt2N * WAdj)
+
+iteration_matrix2 <- matrix(c(1, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2), ncol = 10)
+iteration_number <- 2  
+
+while (Int1 < Dcrit & Int2 < Dcrit & Dcrit > .5) {
+  FreqInt1N <- FreqInt1N + Int1 * WFreq * FreqInt1N
+  FreqInt2N <- FreqInt2N + Int2 * WFreq * FreqInt2N
+  PlausInt1N <- PlausInt1N + Int1 * WPlaus * PlausInt1N
+  PlausInt2N <- PlausInt2N + Int2 * WPlaus * PlausInt2N
+  AdjInt1N <- AdjInt1N + Int1 * WAdj * AdjInt1N
+  AdjInt2N <- AdjInt2N + Int2 * WAdj * AdjInt2N
+  
+  SsizeN <- SsizeN + Ssize
+  
+  FreqInt1 <- FreqInt1N / (FreqInt1N + FreqInt2N)
+  FreqInt2 <- FreqInt2N / (FreqInt1N + FreqInt2N)
+  PlausInt1 <- PlausInt1N / (PlausInt1N + PlausInt2N)
+  PlausInt2 <- PlausInt2N / (PlausInt1N + PlausInt2N)
+  AdjInt1 <- AdjInt1N / (AdjInt1N + AdjInt2N)
+  AdjInt2 <- AdjInt2N / (AdjInt1N + AdjInt2N)
+  
+  Int1 <- (PlausInt1 * WPlaus) + (FreqInt1 * WFreq) + (AdjInt1 * WAdj)
+  Int2 <- (PlausInt2 * WPlaus) + (FreqInt2 * WFreq) + (AdjInt2 * WAdj)
+  
+  Dcrit <- 1 - Dconst * SsizeN
+  
+  iteration_matrix2 <- rbind(iteration_matrix2, c(iteration_number, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2))
+  iteration_number <- iteration_number + 1
+}
+
+DatPP <- as.data.frame(iteration_matrix2)
+colnames(DatPP) <- c("Iteration", "Int1", "Int2", "Dcrit", "FreqInt1", "FreqInt2", "PlausInt1", "PlausInt2", "AdjInt1", "AdjInt2")
+
+print(tail(DatPP, n = 1))
+
+# "John hoped the boy after washing himself in"
+AdjInt1 <- 0.05
+AdjInt2 <- 0.95
+WFreq <- 3/10
+WPlaus <- 3/10
+WAdj <- 4/10
+
+Ssize <- 1
+SsizeN <- 1 
+Dconst <- 0.005 
+Dcrit <- 1 - Dconst * Ssize 
+
+FreqInt1N <- FreqInt1 / (FreqInt1 + FreqInt2)
+FreqInt2N <- FreqInt2 / (FreqInt1 + FreqInt2)
+PlausInt1N <- PlausInt1 / (PlausInt1 + PlausInt2)
+PlausInt2N <- PlausInt2 / (PlausInt1 + PlausInt2)
+AdjInt1N <- AdjInt1 / (AdjInt1 + AdjInt2)
+AdjInt2N <- AdjInt2 / (AdjInt1 + AdjInt2)
+
+Int1 <- (PlausInt1N * WPlaus) + (FreqInt1N * WFreq) + (AdjInt1N * WAdj)
+Int2 <- (PlausInt2N * WPlaus) + (FreqInt2N * WFreq) + (AdjInt2N * WAdj)
+
+iteration_matrix2 <- matrix(c(1, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2), ncol = 10)
+iteration_number <- 2  
+
+while (Int1 < Dcrit & Int2 < Dcrit & Dcrit > .5) {
+  FreqInt1N <- FreqInt1N + Int1 * WFreq * FreqInt1N
+  FreqInt2N <- FreqInt2N + Int2 * WFreq * FreqInt2N
+  PlausInt1N <- PlausInt1N + Int1 * WPlaus * PlausInt1N
+  PlausInt2N <- PlausInt2N + Int2 * WPlaus * PlausInt2N
+  AdjInt1N <- AdjInt1N + Int1 * WAdj * AdjInt1N
+  AdjInt2N <- AdjInt2N + Int2 * WAdj * AdjInt2N
+  
+  SsizeN <- SsizeN + Ssize
+  
+  FreqInt1 <- FreqInt1N / (FreqInt1N + FreqInt2N)
+  FreqInt2 <- FreqInt2N / (FreqInt1N + FreqInt2N)
+  PlausInt1 <- PlausInt1N / (PlausInt1N + PlausInt2N)
+  PlausInt2 <- PlausInt2N / (PlausInt1N + PlausInt2N)
+  AdjInt1 <- AdjInt1N / (AdjInt1N + AdjInt2N)
+  AdjInt2 <- AdjInt2N / (AdjInt1N + AdjInt2N)
+  
+  Int1 <- (PlausInt1 * WPlaus) + (FreqInt1 * WFreq) + (AdjInt1 * WAdj)
+  Int2 <- (PlausInt2 * WPlaus) + (FreqInt2 * WFreq) + (AdjInt2 * WAdj)
+  
+  Dcrit <- 1 - Dconst * SsizeN
+  
+  iteration_matrix2 <- rbind(iteration_matrix2, c(iteration_number, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2))
+  iteration_number <- iteration_number + 1
+}
+
+DatRef <- as.data.frame(iteration_matrix2)
+colnames(DatRef) <- c("Iteration", "Int1", "Int2", "Dcrit", "FreqInt1", "FreqInt2", "PlausInt1", "PlausInt2", "AdjInt1", "AdjInt2")
+
+print(tail(DatRef, n = 1))
+
+# "John hoped the boy after washing himself in the bathroom"
+AdjInt1 <- 0.05
+AdjInt2 <- 0.95
+WFreq <- 2/10
+WPlaus <- 2/10
+WAdj <- 6/10
+
+Ssize <- 1
+SsizeN <- 1 
+Dconst <- 0.005 
+Dcrit <- 1 - Dconst * Ssize 
+
+FreqInt1N <- FreqInt1 / (FreqInt1 + FreqInt2)
+FreqInt2N <- FreqInt2 / (FreqInt1 + FreqInt2)
+PlausInt1N <- PlausInt1 / (PlausInt1 + PlausInt2)
+PlausInt2N <- PlausInt2 / (PlausInt1 + PlausInt2)
+AdjInt1N <- AdjInt1 / (AdjInt1 + AdjInt2)
+AdjInt2N <- AdjInt2 / (AdjInt1 + AdjInt2)
+
+Int1 <- (PlausInt1N * WPlaus) + (FreqInt1N * WFreq) + (AdjInt1N * WAdj)
+Int2 <- (PlausInt2N * WPlaus) + (FreqInt2N * WFreq) + (AdjInt2N * WAdj)
+
+iteration_matrix2 <- matrix(c(1, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2), ncol = 10)
+iteration_number <- 2  
+
+while (Int1 < Dcrit & Int2 < Dcrit & Dcrit > .5) {
+  FreqInt1N <- FreqInt1N + Int1 * WFreq * FreqInt1N
+  FreqInt2N <- FreqInt2N + Int2 * WFreq * FreqInt2N
+  PlausInt1N <- PlausInt1N + Int1 * WPlaus * PlausInt1N
+  PlausInt2N <- PlausInt2N + Int2 * WPlaus * PlausInt2N
+  AdjInt1N <- AdjInt1N + Int1 * WAdj * AdjInt1N
+  AdjInt2N <- AdjInt2N + Int2 * WAdj * AdjInt2N
+  
+  SsizeN <- SsizeN + Ssize
+  
+  FreqInt1 <- FreqInt1N / (FreqInt1N + FreqInt2N)
+  FreqInt2 <- FreqInt2N / (FreqInt1N + FreqInt2N)
+  PlausInt1 <- PlausInt1N / (PlausInt1N + PlausInt2N)
+  PlausInt2 <- PlausInt2N / (PlausInt1N + PlausInt2N)
+  AdjInt1 <- AdjInt1N / (AdjInt1N + AdjInt2N)
+  AdjInt2 <- AdjInt2N / (AdjInt1N + AdjInt2N)
+  
+  Int1 <- (PlausInt1 * WPlaus) + (FreqInt1 * WFreq) + (AdjInt1 * WAdj)
+  Int2 <- (PlausInt2 * WPlaus) + (FreqInt2 * WFreq) + (AdjInt2 * WAdj)
+  
+  Dcrit <- 1 - Dconst * SsizeN
+  
+  iteration_matrix2 <- rbind(iteration_matrix2, c(iteration_number, Int1, Int2, Dcrit, FreqInt1, FreqInt2, PlausInt1, PlausInt2, AdjInt1, AdjInt2))
+  iteration_number <- iteration_number + 1
+}
+
+DatPP2 <- as.data.frame(iteration_matrix2)
+colnames(DatPP2) <- c("Iteration", "Int1", "Int2", "Dcrit", "FreqInt1", "FreqInt2", "PlausInt1", "PlausInt2", "AdjInt1", "AdjInt2")
+
+print(tail(DatPP2, n = 1))
