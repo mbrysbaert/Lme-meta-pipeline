@@ -1141,3 +1141,10 @@ Coded 4 papers (8 specs, incl. 1 sensitivity analysis); excluded 476, 486, 489, 
 Repaired: the dry run now covers every spec changed since the last completed one (waiting runs were replaced by
 newer pushes) and names a factor with one level instead of crashing.
 New-chat test: criteria 1-3 held, 4 not strictly (section 6a). fresh_chats stays locked.
+
+## 23 Dec, 09:10: accuracy limit for RT analyses, evidence (results/accuracy_survey.csv, 172 primary RT analyses)
+
+Participants excluded: now (chance + 10) 2.7%, in 54 analyses; at chance + 40% of the distance to perfect 4.7%, 59 analyses
+change; at 50% 7.0%, 83 change; at 60% 11.2%. Losing more than 20% of the people: 2 / 8 / 14 / 25 analyses.
+Median participant at or below the 50% point: only joc.464 Exp 1 (.704) and joc.271 (.727). Low accuracy can also be a
+minority of careless people in an easy task (joc.325 Exp 3: 22% below 70%, median .98). No rule changed yet.
