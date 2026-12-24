@@ -1,0 +1,39 @@
+{
+  "id": "joc56_e1_acc",
+  "cache_key": "0ddf4d9969455cf3568d9ebbab61b22078c844957f79c9542b2394c1a89b01a5",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:24",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "45835489a26354d8e9df198bf411d35344a7ccb12809ddbdc14314a4dc91c8c5",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3660,
+    "participants_in": 60,
+    "rows_out": 3660,
+    "participants_out": 60
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Relation * Strength + (1 | item) + (1 + re_Relation_1 + re_Strength_1 + re_Relation_x_Strength_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Relation * Strength + (1 | item) + (1 + re_Relation_1 + re_Strength_1 + re_Relation_x_Strength_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Relation", "Strength"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
