@@ -1,0 +1,49 @@
+{
+  "id": "joc76_e1_two",
+  "cache_key": "0171a47beeb405a30ea0466af9126affbcc345d67eb91087bbe34e23d4d4297b",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "37abca217a931e9c19d85c8f481425612f0bd4bd203ef091057e239276e6f325",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 12096,
+    "participants_in": 28,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9838,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9795,
+    "error_trials": 248,
+    "rt_median_correct": 657,
+    "rt_max_used": 3000,
+    "rt_min_used": 164.2,
+    "rt_below_min": 0,
+    "rt_outside_range": 35,
+    "rows_out": 11813,
+    "participants_out": 28
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ BlockType * SOA + (1 + re_BlockType_1 + re_BlockType_2 + re_SOA_1 + re_BlockType_x_SOA_1 + re_BlockType_x_SOA_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ BlockType * SOA + (1 + re_BlockType_1 + re_BlockType_2 + re_SOA_1 + re_BlockType_x_SOA_1 + re_BlockType_x_SOA_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["BlockType", "SOA"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
