@@ -1,0 +1,39 @@
+{
+  "id": "joc86_e1_acc",
+  "cache_key": "c6257bcc22ef9a8f4e7b0c553b16d9eeeb859388614cd8731774724786aea11a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:29",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "ec0f12e7c3f1a201dbd59324e0ae6e765fbb9444eb708bee56ea271dfd8ff2d9",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5520,
+    "participants_in": 20,
+    "rows_out": 5520,
+    "participants_out": 20
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SetSize * ListOptions * NewOptions + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ SetSize * ListOptions * NewOptions + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["SetSize", "ListOptions", "NewOptions"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
