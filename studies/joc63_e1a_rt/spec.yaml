@@ -68,7 +68,7 @@ covariates: []
 focal:
   - {term: Compatibility, type: main, predicted: "slower NEXT responses on incompatible trials (AEI)", family: automatic effects of instructions, variant: method}
   - {term: 'Compatibility:Condition', type: interaction, predicted: "AEI differs between presentation conditions (SP vs AB)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see paper
 reported:
   model: repeated-measures ANOVA with BFs

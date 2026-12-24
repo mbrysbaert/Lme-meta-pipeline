@@ -25,7 +25,7 @@ focal:
   - {term: 'TrialType', type: main, predicted: "slower on experimental trials (monitoring cost)", family: Prospective-memory monitoring cost}
   - {term: 'Presentation', type: main, predicted: "slower when trial types alternate", family: Prospective-memory monitoring cost}
   - {term: 'TrialType:Presentation', type: interaction, predicted: "alternation cost larger on control trials", family: Prospective-memory monitoring cost}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: "RT < 100 ms; RT > 2.5 SD per condition"
 reported:
   model: "repeated-measures ANOVA"

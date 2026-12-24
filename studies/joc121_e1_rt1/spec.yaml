@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Compatibility, type: main, predicted: "slower RT1 on incompatible trials (backward crosstalk effect)", family: backward crosstalk effect, variant: none}
   - {term: 'Compatibility:BlockType', type: interaction, predicted: "the effect differs between the S1-R2 and R1-R2 conditions"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see paper
 reported:
   model: repeated-measures ANOVA

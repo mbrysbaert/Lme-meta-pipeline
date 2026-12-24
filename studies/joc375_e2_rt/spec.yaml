@@ -35,7 +35,7 @@ focal:
   - {term: Distractor, type: main, predicted: "slower responses with a high-reward distractor (VMAC)", family: value-modulated attentional capture}
   - {term: 'Distractor:Instruction', type: interaction, predicted: "the VMAC effect is reduced after informative instructions"}
   - {term: 'Distractor:Instruction:Group', type: interaction, predicted: "the reduction differs between colour and value instructions (information-seeking account)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: "online-sample exclusions (attention, accuracy; about 25-30% expected)"
 reported:
   model: mixed ANOVA on participant mean RTs (instructed phase)

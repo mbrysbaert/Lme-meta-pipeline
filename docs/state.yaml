@@ -5,7 +5,6 @@ fresh_chats: "on"                     # locked | on | off. "on" = every check-in
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: [93, 101, 135, 147, 167, 177, 208, 213]   # to be coded now; probes ready since 24 Dec, morning. Results that arrived before 24 Dec, 09:45 UTC are checked, except those listed in paper_notes 59.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
-rerun_check: "24 Dec: 117 RT analyses with the lower limit max(100, median / 4). When all are in: grep -l with rt_rule 24 Dec 2026 in studies/*/spec.yaml gives the ids; python3 scripts/compare_results.py 82b1426 <file with ids>; log what crosses .05; add one sentence with the outcome to the row in protocol.md and in the registration; then delete this line"
 paper_notes:                          # what the next session must know about an open paper
   511: "cued accuracy and the 4 slow analyses of the authors' sample started 24 Dec without by-item slopes (author agreed): check them"
   59: "both Exp 2 analyses ran first with wrong CS+/CS- coding of the later ratings: check that the rerun (after 24 Dec, 09:21 UTC) is in; Exp 1 expectancy: see whether the clmm converged"
@@ -22,6 +21,7 @@ paper_notes:                          # what the next session must know about an
   259: "low priority; trial-by-trial re-operationalisation, flagged"
 questions_open: []                       # waiting for the author
 later:
+  - "RT outliers, when ALL data are collected (author, 24 Dec; no calculations before): choose one final rule and rerun the RT analyses once. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"
   - "Final audit: random structure of the clmm of joc.353"

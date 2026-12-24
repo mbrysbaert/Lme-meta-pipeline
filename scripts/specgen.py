@@ -19,7 +19,7 @@ The data lines may hold reader / aux / prepare / derive / filter as in handover.
 For accuracy, reverse the levels where the predicted-higher level is the slower one."""
 import os
 
-RT = "standard: true, rt_max: 3000, chance: 0.5"
+RT = "standard: true, rt_min: 200, rt_max: 3000, chance: 0.5"
 AC = "standard: true"
 
 

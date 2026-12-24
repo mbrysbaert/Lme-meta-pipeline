@@ -32,7 +32,7 @@ focal:
   - {term: 'Interference', type: main, predicted: "worse when the two tasks require different responses", family: Task-rule congruency effect}
   - {term: 'Reward:Interference', type: interaction, predicted: "larger interference when switches are rewarded", family: Reward of flexibility}
   - {term: 'Reward:Interference:Group', type: interaction, predicted: "smaller reward effect in autism", family: Reward of flexibility}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: "overall accuracy < 65% per task; switch rate < 20%; trials after errors; AQ cut-offs; people of the pilot study; RT outliers"
 reported:
   model: "Bayesian mixed model"

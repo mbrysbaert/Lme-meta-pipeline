@@ -27,7 +27,7 @@ covariates: []
 focal:
   - {term: Congruency, type: main, predicted: "Stroop interference", family: Stroop effect, variant: method}
   - {term: 'Congruency:List', type: interaction, predicted: "larger Stroop effect in the mostly-congruent list (proportion-congruency effect)", family: proportion-congruency effect, variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333}
 authors_exclusions: see the preregistration
 reported:
   model: rmANOVA / multilevel

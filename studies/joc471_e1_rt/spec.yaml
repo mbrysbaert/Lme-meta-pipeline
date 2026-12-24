@@ -29,7 +29,7 @@ focal:
   - {term: 'Congruency', type: main, predicted: "better when congruent", family: Simon effect}
   - {term: 'Frequency', type: main, predicted: "better for the frequent response"}
   - {term: 'Frequency:Congruency', type: interaction, predicted: "Simon effect larger for the frequent response"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: "RT < 100 ms or > mean + 3 SD per condition"
 reported:
   model: "repeated-measures ANOVA"

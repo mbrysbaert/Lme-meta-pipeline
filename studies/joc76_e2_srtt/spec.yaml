@@ -32,7 +32,7 @@ focal:
   - {term: 'TimeSequence', type: main, predicted: "faster with the timing sequence", family: Temporal sequence learning}
   - {term: 'StimSequence:TimeSequence', type: interaction, predicted: "both kinds of knowledge integrated or independent", family: Sequence learning}
   - {term: 'SOA', type: main, predicted: "slower at the short SOA", family: Psychological refractory period}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed, rt_rule: '22 Dec 2026'}
 authors_exclusions: "first four trials of a block; trials with both RTs above 2 s"
 reported:
   model: "repeated-measures ANOVA"

@@ -1345,3 +1345,8 @@ of the median found. In testing, rapid guessing = below 10% of the mean item tim
 
 Effect on the trials (results/lower_limit_effect.csv, 237 RT analyses): 117 change; 19,207 trials return, 340 drop out, of 4.23 million; 80 of the 117 by less than 0.1%.
 Largest: joc62_e1_it +17.6%, joc62_e2_it +12.1%, joc250_rt +6.1%, joc472_e1_dt -2.1%, joc472_e2_dt -1.1%, joc325_e3_rt +1.0%. Reruns started; comparison of the fits: state.yaml, rerun_check.
+
+## 24 Dec, lower RT limit on hold (author)
+
+No reruns now: outlier detection is decided once, when all data are collected; candidate added: adjusted boxplot (Hubert & Vandervieren, 2008). The queued reruns are cancelled, the runner
+and the specs are back at the rule of 22 Dec, so existing results stay valid. joc76_e1_srtt, joc76_e2_srtt and joc511_e1_free_rt_authors are fitted (again) under that rule.

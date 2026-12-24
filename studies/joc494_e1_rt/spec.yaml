@@ -30,7 +30,7 @@ covariates: []
 focal:
   - {term: 'StimRel:RespRel', type: interaction, predicted: "response repetition helps more when the word is repeated", family: Stimulus-response binding}
   - {term: 'StimRel:RespRel:Feedback', type: interaction, predicted: "binding effect larger after positive feedback"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: "error rate > 25% (3 participants); 3 non-native speakers; memory-test errors; RT < 300 ms or > Q3 + 3 IQR"
 reported:
   model: "repeated-measures ANOVA"

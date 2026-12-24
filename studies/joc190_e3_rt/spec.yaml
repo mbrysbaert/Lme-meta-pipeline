@@ -117,7 +117,7 @@ covariates: []
 focal:
   - {term: Overlap, type: main, predicted: "worse performance when the tapped fingers overlap with the instructed responses", family: motor (response-set) overlap interference, variant: method}
   - {term: 'Overlap:Experience', type: interaction, predicted: "larger overlap effect for new than practiced mappings"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: trials with failed finger-tapping (motor_filter, reset_filter) also removed by the authors; not applied here
 reported:
   model: repeated-measures ANOVA

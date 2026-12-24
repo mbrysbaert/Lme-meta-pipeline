@@ -154,7 +154,7 @@ covariates: []
 focal:
   - {term: Regularity, type: main, predicted: faster and more accurate responses on regular trials (sequence learning)}
   - {term: 'Regularity:Instructions', type: interaction, predicted: larger regularity effect when the sequence is revealed (expression of explicit knowledge)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.1667, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.1667}
 authors_exclusions: "the authors' rules (exclude-data.R) - participants 1-5 (RTs rounded), too slow (>30% deadline misses) or too many errors (>50%) in any block pair after the first, incomplete data, lab-log exclusions"
 reported:
   model: hierarchical drift-diffusion model (Bayesian)

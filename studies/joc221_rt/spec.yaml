@@ -28,7 +28,7 @@ focal:
   - {term: Relatedness, type: main, predicted: "masked priming (related faster than control)", family: masked morphological priming, variant: L2 speakers}
   - {term: 'Relatedness:PrimeType', type: interaction, predicted: "priming larger for transparent and opaque than orthographic primes"}
   - {term: 'Relatedness:PrimeType:Language', type: interaction, predicted: "the morphological priming profile differs between L1 and L2"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: the authors' preprocessed file (their trimming) is the input
 reported:
   model: glmer (inverse-Gaussian RT)

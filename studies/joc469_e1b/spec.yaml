@@ -24,7 +24,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Blur', type: main, predicted: slower responses to blurred words, most for high blur}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: accuracy below 80% and repeat participants removed; 36 participants randomly kept per list (the shared file is that sample)
 reported:
   model: ex-Gaussian Bayesian mixed models (mu, sigma, tau) and drift diffusion

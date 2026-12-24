@@ -24,7 +24,7 @@ factors:
 covariates: []
 focal:
   - {term: 'StimulusType', type: main, predicted: "slower for harder stimuli"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed}
 authors_exclusions: "5 of 29 participants below 50% correct; RT > 2.5 SD"
 reported:
   model: "repeated-measures ANOVA"

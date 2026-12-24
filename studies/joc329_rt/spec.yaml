@@ -27,7 +27,7 @@ focal:
   - {term: Mapping, type: main, predicted: "slower verification for double (homograph / synonym) than single mappings", family: lexical ambiguity cost}
   - {term: 'Mapping:Type', type: interaction, predicted: "the double-mapping cost is larger for homographs (one form, two meanings) than for synonyms"}
   - {term: 'Mapping:Group', type: interaction, predicted: "bilinguals, used to many-to-one mappings, show a smaller cost (synonyms in particular)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 reported:
   model: lmer on RT and Bayesian comparisons of per-participant costs
   statistic: "homograph cost larger than synonym cost; no reliable group difference (see paper)"

@@ -25,7 +25,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Transition', type: main, predicted: "worse after a task switch", family: Task-switch cost}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: "overall accuracy < 65% per task; switch rate < 20%; trials after errors; AQ cut-offs; people of the pilot study; RT outliers"
 reported:
   model: "Bayesian mixed model"

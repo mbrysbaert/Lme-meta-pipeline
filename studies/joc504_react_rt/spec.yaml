@@ -57,7 +57,7 @@ covariates: []
 focal:
   - {term: 'Expectancy:Phase:Environment', type: interaction, predicted: "cueing effect reverses in the last section of reversal blocks", family: Contingency learning}
   - {term: 'Expectancy:Phase:Environment:Prior', type: interaction, predicted: "updating modulated by the prior belief", family: Prior beliefs about volatility}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: "RT > 2 SD from the participant's mean"
 reported:
   model: "repeated-measures ANOVA"
