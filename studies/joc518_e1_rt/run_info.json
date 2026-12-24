@@ -1,0 +1,49 @@
+{
+  "id": "joc518_e1_rt",
+  "cache_key": "a5b31893d86cce73b7a4c7e8eaf01d38a6fec4e66459c19f98f5de0b4406ff09",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f13686ce33298a3a425d7e4391605f33585648b5e967fa4f28ebc17436044e09",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4160,
+    "participants_in": 40,
+    "accuracy_cutoff": 0.5998,
+    "accuracy_median": 1,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9947,
+    "error_trials": 8,
+    "rt_median_correct": 1099.4,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 29,
+    "rows_out": 4116,
+    "participants_out": 40
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency + (1 + re_Congruency_1 | item) + (1 + re_Congruency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency + (1 + re_Congruency_1 | item) + (1 + re_Congruency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": "Congruency",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
