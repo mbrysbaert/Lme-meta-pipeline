@@ -1,13 +1,13 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-23 17:42"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+last_checkin: "2026-12-24 01:36"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
 checkins_in_this_chat: 1              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [56, 59, 62, 73, 76, 85, 86, 89, 91]   # to be coded now; probes pushed 24 Dec, night. First check the results listed by status.py: joc.20 Exp 1 (rerun), 517 (rerun, new items), 511 authors' sample (4)
+batch: [56, 59, 62, 73, 76, 85, 86, 89, 91]   # to be coded now; probes pushed 24 Dec, night. All results up to 24 Dec, 02:45 Berlin are checked.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  511: "authors' sample (417 people) added for the 4 analyses that need no exception: check them against the everybody versions; cued accuracy waits for the author's answer (questions_open)"
-  89: "inventory shows no file names of osf:86zdp (2159 files) and osf:8rejp (rate limit): see probes joc89_l1, joc89_l2"
+  511: "4 authors' sample analyses done and checked; cued accuracy and 4 more wait for the author's answer (questions_open)"
+  89: "osf:86zdp holds the folders Experiment 1 and Experiments 2 & 3; contents in probes joc89_l3, joc89_l4"
   91: "figshare private link 818c1a38da814b0bdf20: the page opens (probe joc91_d1); the file address is still to be found"
   56: "pupil samples of about 140,000 rows per person in .xls files that are text; behavioural RT and accuracy may have to be reduced from them (R scripts probed: joc56_s1-s3)"
   344: "ResearchBox 1539, public files, download endpoint unknown"

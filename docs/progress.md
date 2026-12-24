@@ -1282,3 +1282,9 @@ First fits: 20 Exp 2 lag 2e-10, lag x task .011; 46 .003 to .058 (paper < .01 to
 523 all < 1e-7: match.
 Technical: reader `mat` without `vars` takes the one trial matrix (columns V1, V2, ...); probe.R prints the structure of Matlab files.
 Dry-run rounds: 20 Exp 1 two; 517 two (item definition); 511 authors' sample two; all others one.
+
+Reruns, same check-in: 20 Exp 1 (0 = correct): lag 1e-5, lag x task .013: match (paper < .001, .032). 517 with crossed items: crowding 2e-9: match;
+path .072 (paper single .031, multiple .076): partial. 511 authors' sample (417 people; 412 in the paper, the 5 too many because the unconfirmed
+diagnoses cannot be identified): switch cost RT 5e-39, accuracy .031; reward on voluntary switching .59, x group .50: match (null in the paper).
+First half: .57, everybody .58, paper b = -0.192, 95% CI [-.343, -.041]: mismatch in both samples, so the choice of people does not explain it. The paper's
+model also has age, gender and ability as covariates and leaves out errors, trials after errors and RT outliers; not followed up.
