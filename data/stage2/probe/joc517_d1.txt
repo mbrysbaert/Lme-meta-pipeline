@@ -1,0 +1,109 @@
+Zip with 283 members
+
+==== data & script for OSF/Corsi Raw Data/corsi395_responses.csv
+Encoding: UTF-8 
+First lines (raw):
+ParticipantID,Session,Trial,SequenceName,PresentedSequence,ParticipantResponse,IsCorrect,ResponseTime,InterClickRTs
+corsi395,1,1,97B825_12,97B825,97B825,True,8.892082199919969,"1.609,1.116,2.050,0.883,1.150,0.850,1.235"
+corsi395,1,2,19C5B3_12,19C5B3,19C5B3,True,6.412635700078681,"1.196,0.834,0.982,0.633,0.700,0.566,1.500"
+corsi395,1,3,15CB23_12,15CB23,15CB32,False,15.813314999919385,"1.480,0.967,1.102,4.316,1.533,3.700,2.717"
+corsi395,1,4,143B58_12,143B58,143B58,True,4.581738900160417,"0.832,0.433,0.450,0.583,0.467,0.517,1.300"
+corsi395,1,5,32817B_12,32817B,32817B,True,6.157656100112945,"1.508,0.434,0.717,0.583,0.817,0.900,1.199"
+
+Header on line 1 ; separator comma 
+120 rows x 9 columns
+  ParticipantID                  character       1 distinct: corsi395
+  Session                        integer        12 distinct: 1, 2, 3, 4, 5, 6
+  Trial                          integer        10 distinct: 1, 2, 3, 4, 5, 6
+  SequenceName                   character     120 distinct: 97B825_12, 19C5B3_12, 15CB23_12, 143B58_12, 32817B_12, 849B32_12
+  PresentedSequence              character      10 distinct: 97B825, 19C5B3, 15CB23, 143B58, 32817B, 849B32
+  ParticipantResponse            character      45 distinct: 97B825, 19C5B3, 15CB32, 143B58, 32817B, 849B36
+  IsCorrect                      character       2 distinct: True, False
+  ResponseTime                   numeric       120 distinct: 8.89208219991997, 6.41263570007868, 15.8133149999194, 4.58173890016042, 6.157656
+  InterClickRTs                  character     120 distinct: 1.609,1.116,2.050,0.883,1.150,0.850,1.235, 1.196,0.834,0.982,0.633,0.700,0.566,1
+First rows:
+  ParticipantID Session Trial SequenceName PresentedSequence
+1      corsi395       1     1    97B825_12            97B825
+2      corsi395       1     2    19C5B3_12            19C5B3
+3      corsi395       1     3    15CB23_12            15CB23
+4      corsi395       1     4    143B58_12            143B58
+5      corsi395       1     5    32817B_12            32817B
+6      corsi395       1     6    849B32_12            849B32
+  ParticipantResponse IsCorrect ResponseTime
+1              97B825      True     8.892082
+2              19C5B3      True     6.412636
+3              15CB32     False    15.813315
+4              143B58      True     4.581739
+5              32817B      True     6.157656
+6              849B36     False    15.251372
+                              InterClickRTs
+1 1.609,1.116,2.050,0.883,1.150,0.850,1.235
+2 1.196,0.834,0.982,0.633,0.700,0.566,1.500
+3 1.480,0.967,1.102,4.316,1.533,3.700,2.717
+4 0.832,0.433,0.450,0.583,0.467,0.517,1.300
+5 1.508,0.434,0.717,0.583,0.817,0.900,1.199
+6 0.936,0.617,0.650,0.917,1.100,5.800,5.233
+
+==== data & script for OSF/Corsi Raw Data/corsi395_stimuli_order.csv
+Encoding: UTF-8 
+First lines (raw):
+Concept,Sequence,Orientation,Level,Label,1x,1y,2x,2y,3x,3y,4x,4y,5x,5y,6x,6y,7x,7y,8x,8y,9x,9y,Ax,Ay,Bx,By,Cx,Cy
+Clutterness,97B825,Flipped vertical,single,12,-244,-132,-155,-218,79,-227,246,-215,146,-94,292,-94,314,46,-292,75,-201,-16,-184,174,9,105,225,154
+Crowding,19C5B3,Flipped vertical,low,12,-303,-143,-180,-222,18,-209,-171,-101,-22,-78,186,-220,296,-143,-326,48,-204,147,-69,48,256,3,162,127
+Clutterness,15CB23,Flipped horizontal + vertical,low,12,317,-111,155,-218,-79,-227,-246,-215,-146,-94,-292,-94,-314,46,292,75,149,34,184,174,-9,105,-225,154
+Crowding,143B58,Flipped horizontal,multiple,12,303,143,170,184,4,156,171,101,22,78,-186,220,-299,70,326,-48,299,-119,20,-1,-256,-3,-226,-79
+Clutterness,32817B,Flipped horizontal + vertical,multiple,12,317,-111,155,-218,-79,-227,-246,-215,-97,-54,-292,-94,-314,46,292,75,118,-19,184,174,-9,105,-177,119
+
+Header on line 1 ; separator comma 
+120 rows x 29 columns
+  Concept                        character       2 distinct: Clutterness, Crowding
+  Sequence                       character      10 distinct: 97B825, 19C5B3, 15CB23, 143B58, 32817B, 849B32
+  Orientation                    character       4 distinct: Flipped vertical, Flipped horizontal + vertical, Flipped horizontal, Original
+  Level                          character       3 distinct: single, low, multiple
+  Label                          integer        12 distinct: 12, 8, 3, 2, 4, 6
+  1x                             integer        12 distinct: -244, -303, 317, 303, -343, -317
+  1y                             integer        12 distinct: -132, -143, -111, 143, 38, 142
+  2x                             integer        12 distinct: -155, -180, 155, 170, 180, -80
+  2y                             integer        12 distinct: -218, -222, 184, 222, -147, 182
+  3x                             integer        12 distinct: 79, 18, -79, 4, -18, -4
+  3y                             integer        12 distinct: -227, -209, 156, 209, 227, -156
+  4x                             integer         6 distinct: 246, -171, -246, 171, -221, 221
+  4y                             integer         6 distinct: -215, -101, 101, 215, 149, -149
+  5x                             integer        14 distinct: 146, -22, -146, 22, -97, -153
+  5y                             integer        14 distinct: -94, -78, 78, -54, -3, 114
+  6x                             integer        10 distinct: 292, 186, -292, -186, 235, -88
+  6y                             integer        10 distinct: -94, -220, 220, -132, -264, 94
+  7x                             integer        16 distinct: 314, 296, -314, -299, -296, 266
+  7y                             integer        16 distinct: 46, -143, 70, 143, 216, -80
+  8x                             integer        10 distinct: -292, -326, 292, 326, -306, 306
+  8y                             integer        10 distinct: 75, 48, -48, 6, -75, -6
+  9x                             integer        18 distinct: -201, -204, 149, 299, 118, 204
+  9y                             integer        18 distinct: -16, 147, 34, -119, -19, -147
+  Ax                             integer        14 distinct: -184, -69, 184, 20, 71, 69
+  Ay                             integer        14 distinct: 174, 48, -1, -3, -48, -76
+  Bx                             integer        10 distinct: 9, 256, -9, -256, 239, -14
+  By                             integer        16 distinct: 105, 3, -3, 81, -112, 119
+  Cx                             integer        14 distinct: 225, 162, -225, -226, -177, -162
+  Cy                             integer        14 distinct: 154, 127, -79, 119, -127, 86
+First rows:
+      Concept Sequence                   Orientation    Level Label   1x   1y
+1 Clutterness   97B825              Flipped vertical   single    12 -244 -132
+2    Crowding   19C5B3              Flipped vertical      low    12 -303 -143
+3 Clutterness   15CB23 Flipped horizontal + vertical      low    12  317 -111
+4    Crowding   143B58            Flipped horizontal multiple    12  303  143
+5 Clutterness   32817B Flipped horizontal + vertical multiple    12  317 -111
+6    Crowding   849B32            Flipped horizontal      low    12  303  143
+    2x   2y  3x   3y   4x   4y   5x  5y   6x   6y   7x   7y   8x  8y   9x   9y
+1 -155 -218  79 -227  246 -215  146 -94  292  -94  314   46 -292  75 -201  -16
+2 -180 -222  18 -209 -171 -101  -22 -78  186 -220  296 -143 -326  48 -204  147
+3  155 -218 -79 -227 -246 -215 -146 -94 -292  -94 -314   46  292  75  149   34
+4  170  184   4  156  171  101   22  78 -186  220 -299   70  326 -48  299 -119
+5  155 -218 -79 -227 -246 -215  -97 -54 -292  -94 -314   46  292  75  118  -19
+6  180  222 -18  209  171  101   22  78 -186  220 -296  143  326 -48  204 -147
+    Ax  Ay   Bx  By   Cx   Cy
+1 -184 174    9 105  225  154
+2  -69  48  256   3  162  127
+3  184 174   -9 105 -225  154
+4   20  -1 -256  -3 -226  -79
+5  184 174   -9 105 -177  119
+6   71  -3 -256  -3 -162 -127

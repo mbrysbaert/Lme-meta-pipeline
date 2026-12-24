@@ -1,0 +1,83 @@
+
+==== file
+1149 rows x 44 columns
+  subject_nr                     factor         24 distinct: 1, 2, 3, 4, 5, 6
+  trial                          numeric        48 distinct: 1, 2, 3, 4, 5, 6
+  targ                           factor         96 distinct: t22, t15, t34, t35, t26, t28
+  utterance                      factor          2 distinct: lie, truth
+  response                       factor          2 distinct: truth, lie
+  treasure                       factor          2 distinct: G, S
+  fp                             factor          2 distinct: 0, 1
+  sp                             factor          2 distinct: 0, 1
+  rep                            factor          2 distinct: 0, 1
+  FS                             factor          2 distinct: 1, 0
+  sub                            factor          2 distinct: 0, 1
+  ins                            factor          2 distinct: 0, 1
+  prog                           factor          2 distinct: 0, 1
+  rate                           numeric      1148 distinct: 3.6899660965915, 5.50740746303779, 3.4584205623853, 5.34044443178561, 6.38026371
+  spdur                          numeric       590 distinct: 0, 284.636, 3455.388, 793.073, 389.332, 431.778
+  uttdur                         numeric      1146 distinct: 2710.052, 1997.31, 2602.344, 1685.253, 1410.6, 2429.911
+  latency_speech                 numeric       986 distinct: 1.919, 0.613, 0.817, 0.95, 0.824, 0.657
+  head_o                         factor          2 distinct: 1, 0
+  head_ns                        factor          2 distinct: 0, 1
+  hand_i                         factor          2 distinct: 0, 1
+  hand_n                         factor          2 distinct: 0, 1
+  body                           factor          2 distinct: 0, 1
+  shoulder                       factor          2 distinct: 0, 1
+  mouth                          factor          2 distinct: 0, 1
+  eyebrows                       factor          2 distinct: 0, 1
+  smile                          factor          2 distinct: 0, 1
+  gaze                           factor          2 distinct: 0, 1
+  pauses                         numeric         2 distinct: 0, 1
+  repairs                        numeric         2 distinct: 1, 0
+  repetitions                    factor          2 distinct: 0, 1
+  prolongations                  factor          2 distinct: 0, 1
+  pause.cod                      matrix          2 distinct: -0.591818973020017, 0.408181026979983
+  rep.cod                        matrix          2 distinct: 0.857267188859878, -0.142732811140122
+  repe.cod                       matrix          2 distinct: -0.0478677110530896, 0.95213228894691
+  prog.cod                       matrix          2 distinct: -0.290687554395126, 0.709312445604874
+  pca_speech_dim1                numeric      1149 distinct: -0.416618706960485, -1.48493974626331, -0.366863184164704, -1.55101918691684, -2
+  adapt                          matrix          2 distinct: 0, 1
+  illus                          matrix          2 distinct: 0, 1
+  affect                         numeric         2 distinct: 0, 1
+  gaze.1                         factor          2 distinct: 0, 1
+  adapt.cod                      matrix          2 distinct: -0.463215258855586, 0.536784741144414
+  illus.cod                      matrix          2 distinct: -0.203451407811081, 0.796548592188919
+  affect.cod                     matrix          2 distinct: -0.317892824704814, 0.682107175295186
+  gaze.cod                       matrix          2 distinct: -0.118074477747502, 0.881925522252498
+First rows:
+  subject_nr trial targ utterance response treasure fp sp rep FS sub ins prog
+1          1     1  t22       lie    truth        G  0  0   0  1   0   0    0
+2          1     2  t15       lie    truth        S  0  0   0  0   0   0    0
+3          1     3  t34       lie      lie        G  0  0   0  0   0   0    0
+4          1     4  t35     truth    truth        S  0  0   0  0   0   0    0
+5          1     5  t26     truth    truth        G  0  0   0  0   0   0    0
+6          1     6  t28     truth    truth        S  0  0   0  0   0   0    0
+      rate spdur   uttdur latency_speech head_o head_ns hand_i hand_n body
+1 3.689966     0 2710.052          1.919      1       0      0      0    0
+2 5.507407     0 1997.310          0.613      0       0      0      0    0
+3 3.458421     0 2602.344          0.817      0       0      0      0    0
+4 5.340444     0 1685.253          0.950      1       0      0      0    0
+5 6.380264     0 1410.600          0.824      0       0      0      0    0
+6 3.292302     0 2429.911          0.657      0       0      0      0    0
+  shoulder mouth eyebrows smile gaze pauses repairs repetitions prolongations
+1        0     0        0     0    0      0       1           0             0
+2        0     0        0     0    0      0       0           0             0
+3        0     0        0     0    0      0       0           0             0
+4        0     0        0     0    0      0       0           0             0
+5        0     0        0     0    0      0       0           0             0
+6        0     0        1     0    0      0       0           0             0
+  pause.cod    rep.cod    repe.cod   prog.cod pca_speech_dim1 adapt illus
+1 -0.591819  0.8572672 -0.04786771 -0.2906876      -0.4166187     0     0
+2 -0.591819 -0.1427328 -0.04786771 -0.2906876      -1.4849397     0     0
+3 -0.591819 -0.1427328 -0.04786771 -0.2906876      -0.3668632     0     0
+4 -0.591819 -0.1427328 -0.04786771 -0.2906876      -1.5510192     0     0
+5 -0.591819 -0.1427328 -0.04786771 -0.2906876      -2.1043313     0     0
+6 -0.591819 -0.1427328 -0.04786771 -0.2906876      -0.3725601     0     0
+  affect gaze.1  adapt.cod  illus.cod affect.cod   gaze.cod
+1      0      0 -0.4632153 -0.2034514 -0.3178928 -0.1180745
+2      0      0 -0.4632153 -0.2034514 -0.3178928 -0.1180745
+3      0      0 -0.4632153 -0.2034514 -0.3178928 -0.1180745
+4      0      0 -0.4632153 -0.2034514 -0.3178928 -0.1180745
+5      0      0 -0.4632153 -0.2034514 -0.3178928 -0.1180745
+6      1      0 -0.4632153 -0.2034514  0.6821072 -0.1180745

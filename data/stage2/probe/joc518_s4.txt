@@ -1,0 +1,285 @@
+Zip with 17 members
+
+==== script/RT_exp2_linear.R
+library("stringr") 
+library(tidyverse)
+library('here')
+library("VWPre")
+library("Matrix")
+library("lme4")
+library("RColorBrewer")
+library('sjPlot')
+library("tidyverse")
+
+install.packages("officer")
+install.packages("flextable")
+
+library(officer)
+library(flextable)
+
+
+if (!("lme4" %in% installed.packages())) install.packages("lme4")
+if (!("lmerTest" %in% installed.packages())) install.packages("lmerTest")
+if (!("LMERConvenienceFunctions" %in% installed.packages())) install.packages("LMERConvenienceFunctions")
+if (!("tidyverse" %in% installed.packages())) install.packages("tidyverse")
+if (!("emmeans" %in% installed.packages())) install.packages("emmeans")
+if (!("afex" %in% installed.packages())) install.packages("afex")
+if (!("buildmer" %in% installed.packages())) install.packages("buildmer")
+if (!("plotrix" %in% installed.packages())) install.packages("plotrix")
+if (!("emmeans" %in% installed.packages())) install.packages("emmeans")
+
+
+library(buildmer)
+library(lme4) 
+library(lmerTest) 
+library(LMERConvenienceFunctions) 
+library(tidyverse) 
+library(emmeans) 
+library(plotrix) 
+library(emmeans)
+
+rm(list = ls())
+getwd()
+
+ve_ParID=as.integer(c(1,2,3,4,5,6,7,8,9,
+                      10,11,12,13,14,15,16,17,18,19,
+                      20,21,22,23,24,25,26,27,28,29,
+                      30,31,32,33,34,35,36,37,38,39,
+                      40))
+
+
+
+rt_all=""
+remain_trial_correct_z_all=""
+ACC=0
+z_trial=0
+
+
+for (a in ve_ParID) {
+  
+  trial_id=read.table("TRIAL_INDEX.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  Sti_congruence=read.table("congruence.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  target_information=read.table("target_information.txt",header=T,sep="\t",na.strings="na",encoding="UTF-8")
+  
+  data_rt_name=paste(as.character(a),".txt",sep = "")
+  data_rt1=read.table(data_rt_name,header=T,sep=",",na.strings="na",encoding="UTF-8")
+  
+ 
+  
+  stimulus1=str_sub(data_rt1$stimulus1, end = -5)
+  stimulus2=str_sub(data_rt1$stimulus2, end = -5)
+  stimulus3=str_sub(data_rt1$stimulus3, end = -5)
+  
+  data_rt=cbind(data_rt1[,1:2],trial_id,data_rt1[,3:4], stimulus1,stimulus2,stimulus3,Sti_congruence,data_rt1[,8:11],data_rt1[,12:15],target_information)
+  data_rt[,2]=NULL
+  
+  
+  remain_trial=which(data_rt["acc"]==1)
+  
+  ACC=ACC+length(remain_trial)
+  
+  data_rt_correct= data_rt[remain_trial,]
+  
+  data_rt_correct["RT"]=lapply(data_rt_correct["RT"],function(x) round(as.numeric(x)*1000,digits = 0) )
+  
+  mean_rt = mean(data_rt_correct$RT)
+  sd_rt = sd(data_rt_correct$RT)
+  
+  data_rt_correct$ZScore <- (data_rt_correct$RT - mean_rt) / sd_rt
+  
+  remain_trial_correct_z= data_rt_correct%>%
+   subset(ZScore>=-3)%>%
+   subset(ZScore<=3)
+  
+  z_trial=z_trial+length(remain_trial_correct_z$acc)
+  
+  remain_trial_correct_z_all=rbind(remain_trial_correct_z_all,remain_trial_correct_z)
+  
+  
+}
+
+data= remain_trial_correct_z_all[-1,]
+data$classifier <- gsub("\\.wav$", "", data$classifier)
+data$phrase <- paste(data$classifier, data$target)
+
+write.table(data, file = "data_all.txt", sep = "\t", row.names = FALSE, quote = FALSE)
+
+ACC_all=(round(ACC/9360,digits = 4))*100#accuracy
+
+z_trial_all=(1-round(z_trial/9360,digits = 4))*100#trial number excluded for RT analysis
+
+
+data$logRT <- log(as.numeric(data$RT))
+
+
+
+data$condition[data$condition == "1"] <- "one-congruent-picture"
+data$condition[data$condition == "2"] <- "two-congruent-picture"
+data$condition[data$condition == "3"] <- "non-congruent-picture"
+
+data$condition <-as.factor(data$condition)
+data$target_cong<-as.factor(data$target_cong)
+
+
+########################without non-congruent-picture"#####################################
+data_condition_1_2<- subset(data, condition =="one-congruent-picture" | 
+                              condition =="two-congruent-picture")
+
+
+
+
+data_condition_1_2$condition=ifelse(data_condition_1_2$condition=="one-congruent-picture",-0.5,
+                                    ifelse(data_condition_1_2$condition== "two-congruent-picture",0.5,NA))
+data_condition_1_2$target_cong=ifelse(data_condition_1_2$target_cong=="target_congruent",-0.5,
+                                      ifelse(data_condition_1_2$target_cong== "target_incongruent",0.5,NA))
+
+
+buildmer_condition_1_2 =
+  buildmer(
+    logRT ~ condition * target_cong +
+      (condition * target_cong | ID)+
+      (condition * target_cong | phrase),
+    buildmerControl = buildmerControl(include = ~condition * target_cong, calc.anova = TRUE),
+    data = data_condition_1_2)
+
+save(buildmer_condition_1_2,file = "buildmer_condition_1_2.RData")
+summary(buildmer_condition_1_2)
+
+
+
+
+lm_exp2<- lmer(logRT ~ 1 + condition + target_cong + condition:target_cong +      (1 + target_cong + condition | ID) + (1 | phrase),
+               REML = TRUE,data = data_condition_1_2)
+save(lm_exp2,file = "lm_exp2.RData")
+summary(lm_exp2)
+
+
+
+
+
+# Compute estimated marginal means (EMMs) and pairwise contrasts
+emm_tar <- emmeans(lm_exp2, ~ target_cong)
+emm_summary_tar<- summary(emm_tar)
+emm_summary_tar<- as.data.frame(emm_summary_tar)
+save(emm_summary_tar,file = "emm_summary_tar.RData")
+
+
+
+
+# Compute estimated marginal means (EMMs) and pairwise contrasts
+emm_tar_con <- emmeans(lm_exp2, ~ target_cong | condition)
+emm_summary_tar_con<- summary(emm_tar_con)
+emm_summary_tar_con<- as.data.frame(emm_summary_tar_con)
+save(emm_summary_tar_con,file = "emm_summary_tar_con.RData")
+
+
+# Pairwise comparisons of target_cong within each condition
+contrast_target_cong <- contrast(emm_tar_con, "pairwise")
+summary(contrast_target_cong)
+emm_contrast_tar_con <- contrast(emm_tar_con, "pairwise")
+save(emm_contrast_tar_con ,file = "emm_contrast_tar_con.RData")
+summary(emmcontrast_tar_con)
+
+
+
+#average
+data_condition_1_2$RT <- as.numeric(data_condition_1_2$RT)
+
+average_RT_con <- data_condition_1_2 %>%
+  filter(target_cong == -0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_incon <- data_condition_1_2 %>%
+  filter(target_cong == 0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+
+average_RT_one_con <- data_condition_1_2 %>%
+  filter(condition == -0.5, target_cong == -0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_one_incon <- data_condition_1_2 %>%
+  filter(condition == -0.5, target_cong == 0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_two_con <- data_condition_1_2 %>%
+  filter(condition == 0.5, target_cong == -0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_two_incon <- data_condition_1_2 %>%
+  filter(condition == 0.5, target_cong == 0.5) %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+
+######################## comparing target_incongruent with 3 picture conditions#####################################
+data_condition_3<- subset(data, target_cong =="target_incongruent")
+
+
+
+
+data_condition_3$condition=relevel(data_condition_3$condition,"non-congruent-picture")
+
+
+
+buildmer_condition_3 =
+  buildmer(
+    logRT ~ condition +
+      (condition | ID)+
+      (condition | phrase),
+    buildmerControl = buildmerControl(include = ~condition, calc.anova = TRUE),
+    data = data_condition_3)
+
+save(buildmer_condition_3,file = "buildmer_condition_3.RData")
+summary(buildmer_condition_3)
+
+
+
+
+lm_exp2_condition_3<- lmer(logRT ~ 1 + condition + (1 | ID) + (1 | phrase),
+                           REML = TRUE,data = data_condition_3)
+
+save(lm_exp2_condition_3,file = "lm_exp2_condition_3.RData")
+summary(lm_exp1_condition_3)
+
+
+data_condition_3$condition=relevel(data_condition_3$condition,"one-congruent-picture")
+
+
+
+buildmer_condition_3b =
+  buildmer(
+    logRT ~ condition +
+      (condition | ID)+
+      (condition | phrase),
+    buildmerControl = buildmerControl(include = ~condition, calc.anova = TRUE),
+    data = data_condition_3)
+
+save(buildmer_condition_3b,file = "buildmer_condition_3b.RData")
+summary(buildmer_condition_3b)
+
+
+
+
+lm_exp1_condition_3b<- lmer( logRT ~ 1 + condition + (1 | ID) + (1 | phrase),
+                            REML = TRUE,data = data_condition_3)
+
+save(lm_exp1_condition_3b,file = "lm_exp1_condition_3b.RData")
+summary(lm_exp1_condition_3b)
+
+
+#average
+data_condition_3$RT <- as.numeric(data_condition_3$RT)
+
+average_RT_1 <- data_condition_3 %>%
+  filter(condition == "one-congruent-picture") %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_2 <- data_condition_3 %>%
+  filter(condition == "two-congruent-picture") %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+average_RT_0 <- data_condition_3 %>%
+  filter(condition == "non-congruent-picture") %>%
+  summarise(mean_RT = mean(RT, na.rm = TRUE))
+
+
