@@ -1,0 +1,49 @@
+{
+  "id": "joc62_e2_it",
+  "cache_key": "09e0c32ade5d7387de88addb3a67e6292879dd31d640e3e0d618f620c9cb41b2",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:24",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "dc710e603490516e9fd0695111e1ef6cba4fb3d0f5c259e99d6ce331c83d7aad",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 59712,
+    "participants_in": 77,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9469,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 1,
+    "error_trials": 0,
+    "rt_median_correct": 424,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 9627,
+    "rt_outside_range": 9645,
+    "rows_out": 50067,
+    "participants_out": 77
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Current * Previous * Proportion * Order + (1 + re_Current_1 + re_Previous_1 + re_Proportion_1 + re_Current_x_Previous_1 + re_Current_x_Proportion_1 + re_Previous_x_Proportion_1 + re_Current_x_Previous_x_Proportion_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Current * Previous * Proportion * Order + (1 + re_Current_1 + re_Previous_1 + re_Proportion_1 + re_Current_x_Previous_1 + re_Current_x_Proportion_1 + re_Previous_x_Proportion_1 + re_Current_x_Previous_x_Proportion_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Current", "Previous", "Proportion"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 50
+}
