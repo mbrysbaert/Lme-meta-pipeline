@@ -142,6 +142,8 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   by the newest one (the dry run catches up by itself since 23 Dec).
 - Tab-separated: `sep: "\t"` with DOUBLE quotes (single quotes keep the backslash). Failed probes are repeated by the
   next push of probes/queue.tsv. Commit the queue before pulling.
+- To see the names in a folder: probe `osf:<guid>:/folder/nosuchfile` (answers at once since 24 Dec; before, it listed the whole project for minutes
+  and held up the other probes). Script `figshare_ids` (adhoc.yml) finds the file address on a figshare page, private links included.
 - `.rar` files are repacked as zip by fetch_data.py: use the zip reader.
 - Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
   `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.

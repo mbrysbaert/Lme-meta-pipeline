@@ -48,6 +48,8 @@ def resolve(url):
             return u
     except Exception as e:  # noqa: BLE001
         print(f"direct lookup failed: {e}", file=sys.stderr)
+    if path.endswith("/nosuchfile"):   # only a look at the names in a folder: no full listing
+        raise SystemExit(f"{path} not found in {guid}; {HINT[-1] if HINT else ''}")
     for f in osf_list(guid, tok):
         if f["path"] == path:
             return f.get("wb") or f["url"]
