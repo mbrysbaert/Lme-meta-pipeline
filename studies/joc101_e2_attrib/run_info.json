@@ -1,0 +1,22 @@
+{
+  "id": "joc101_e2_attrib",
+  "cache_key": "8a90c8dffcf62382d6046b1771b562948bf0151f97e8b8c181c6e17fddb8a460",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:19",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "7538c0c9ea38b1aee4165f094feed7a6796520eb63bebec60dbc27a603704460",
+  "status": "error",
+  "error": "column not found in the data: TRUE [stage: prepare script; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 104,
+    "rows_prepared": 208,
+    "columns": ["intend", "decide", "sex", "age", "lang", "comp", "id", "judgment", "y"],
+    "rows_after_filter": 208
+  }
+}
