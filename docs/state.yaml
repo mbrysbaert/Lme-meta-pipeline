@@ -1,12 +1,12 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-24 09:42"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
-checkins_in_this_chat: 2              # new chat after 3-4 (then set to 0)
+last_checkin: "2026-12-24 17:48"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+checkins_in_this_chat: 3              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [215, 218, 225, 255, 259, 317, 344]   # the last papers of JoC (plus the rest of 256); probes queued 24 Dec, evening. Results that arrived before 24 Dec, 17:45 UTC are checked, except joc.177 Exp 3 and 4.
+batch: [215, 218, 225, 255, 259, 317, 344]   # the last papers of JoC (plus the rest of 256); probes queued 24 Dec, evening. All results of 24 Dec are checked except the two named under 177.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  177: "Exp 3 (main data, component 2ftrc) and Exp 4: compare with Tables 2 and 3 of the paper; results of Exp 3 with n = 10 are of the pilot data and wrong"
+  177: "only joc177_e3_bad and joc177_e4_bad were still running at the close (expected: result x group p < .001, with type of player ns)"
   218: "one csv per person (Subj101_tstask.csv) in RawData of both experiments on osf:fc3pd; scripts probed"
   225: "FB2019.txt and FB2021.txt have no header line; column names are in the authors' scripts (joc225_s1-s3)"
   255: "Exp 2 and 3: zips with one csv per person (joc255_d2, d3); the two pilot files are the published pilot experiment (joc255_s2 explains the columns)"

@@ -1390,7 +1390,9 @@ Dry run and first fits of this batch against the papers:
 - 167: DV better colour chosen; 33,039 trials as in the paper; group differences .21 (paper < .01 for one contrast): mismatch, recipient and interaction ns: match. The paper's learning
   rates are interactions with log trial number (continuous): not analysed (E9). Its text says 60 people recruited, 51 analysed; the file has 52.
 - 177: Exp 2 good: outgroup lose .66 / win .30 (paper .68 / .30); authors dropped 5 of the 42 shared files (12%), so no authors' version. Result x group 2e-10 and 4e-9: match.
-  Exp 4 cells equal to Table 3 within .03. Exp 3 first ran on the PILOT component (ftz4k, 10 people): replaced by the main data (2ftrc); ignore results with n = 10.
+  Exp 4 cells equal to Table 3 within .03. Exp 3 first ran on the PILOT component (ftz4k, 10 people): replaced by the main data (2ftrc): 114 people as recruited in the paper,
+  authors' selection rebuilt with 92 (paper 87), cells within .04 of Table 2. Result x group < 1e-14 in Exp 3 and 4: match; with type of player: good, Exp 3 .31, authors' sample .19 (paper .044,
+  same size .04): partial; bad, Exp 3 authors' sample .27 (.123) and good, Exp 4 .83 (.462): match. Still running at the close: bad, Exp 3 (everybody) and Exp 4.
 - 213: three datasets with trial sequences rebuilt from the authors' scripts. Rebuilt authors' samples have exactly the paper's numbers (32, 53, 47; 37 in Reanalysis 3); the RT analyses then lose
   1-6 people by our accuracy limit. Target repetition effect everywhere: match. Interaction with the error two trials back: Reanalysis 1 .96 (F < 1): match;
   Reanalysis 2 .022, authors' sample .044 (paper .004): match; confirmatory .11, authors' sample .058 / .031 for -1000/RT (paper .037): partial.
