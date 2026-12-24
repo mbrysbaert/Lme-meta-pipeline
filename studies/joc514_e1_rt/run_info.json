@@ -1,0 +1,49 @@
+{
+  "id": "joc514_e1_rt",
+  "cache_key": "eb56727f684e226dc80bed20daa22bfc0d9cddf7012f2b7122eb03b42549c99f",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "40c7d4d0b7138e1fc0ae9e82fe16e1f897d3066059061f2ef3bcd8a92ab745f1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4512,
+    "participants_in": 94,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9688,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9468,
+    "error_trials": 235,
+    "rt_median_correct": 729.8,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 1,
+    "rt_outside_range": 1,
+    "rows_out": 4180,
+    "participants_out": 92
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ WordType * Key + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ WordType * Key + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["WordType", "Key"],
+  "within_items": "Key",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
