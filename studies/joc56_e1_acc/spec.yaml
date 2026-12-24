@@ -1,0 +1,32 @@
+# Are two words related in meaning? Related pairs are taxonomic or thematic and strongly or weakly related; 16 pairs per cell.
+# Relation type and strength within participants, between items.
+id: joc56_e1_acc
+paper:
+  doi: 10.5334/joc.56
+  journal: Journal of Cognition
+  title: "A Pupillometric Examination of Cognitive Control in Taxonomic and Thematic Semantic Memory"
+experiment: '1'
+data:
+  file: data/acc_pup.csv
+  url: "osf:f6axd:/Aggregate_Data/acc_pup.csv"
+columns:
+  participant: subject
+  item: ref_word_cap
+  dv: accuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Relation, column: txthm, levels: ['Tx', 'Thm']}
+  - {name: Strength, column: hilo, levels: ['Lo', 'Hi']}
+covariates: []
+focal:
+  - {term: 'Relation', type: main, predicted: "fewer correct for taxonomic pairs", family: Taxonomic vs thematic relations}
+  - {term: 'Strength', type: main, predicted: "fewer correct for weakly related pairs", family: Semantic relatedness}
+  - {term: 'Relation:Strength', type: interaction, predicted: "no interaction under the CSC framework"}
+exclusions: {standard: true}
+reported:
+  model: "generalized linear mixed model"
+  statistic: "relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44"
+  p: null
+  n: 60
+notes: "Trial-level behavioural file of the authors (fillers and practice left out; 61 of the 64 words, 3 with accuracy below 60% are missing from the file). Pupil dilation is a time course from growth curve analysis and is left out."

@@ -1,0 +1,40 @@
+# Two-choice task (random) followed after 200 or 500 ms by a four-choice serial reaction time task; position and SOA followed sequences of length 4.
+# Test blocks in which position, timing, both or (Experiment 2) neither were randomised, within participants.
+id: joc76_e1_two
+paper:
+  doi: 10.5334/joc.76
+  journal: Journal of Cognition
+  title: "Sequence Knowledge on When and What Supports Dual-Tasking"
+experiment: '1'
+data:
+  file: data/raw1.zip
+  url: "osf:8g6j5:/RawData_Exp1.zip"
+  reader: {type: zip, member_type: txt, member: 'SOA[.]txt$', sep: '|', header: false}
+  prepare: prepare.R
+  derive:
+    - {name: SOA, expr: "ifelse(soa == 2, '200', '500')"}
+    - {name: Stim, expr: "ifelse(grepl('seqStim', BlockType), 'sequence', 'random')"}
+    - {name: Timing, expr: "ifelse(grepl('seqSOA', BlockType), 'sequence', 'random')"}
+  filter: "!is.na(BlockType)"
+columns:
+  participant: id
+  dv: RTb
+  accuracy: accB
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: BlockType, column: BlockType, levels: ['ranSOA_seqStim', 'seqSOA_ranStim', 'ranSOA_ranStim']}
+  - {name: SOA, column: SOA, levels: ['200', '500']}
+covariates: []
+focal:
+  - {term: 'BlockType', type: main, predicted: "faster when the second task is predictable", family: Sequence learning}
+  - {term: 'BlockType:SOA', type: interaction, predicted: "sequence knowledge depends on the interval"}
+  - {term: 'SOA', type: main, predicted: "slower at the long SOA"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "first four trials of a block; trials with both RTs above 2 s"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06"
+  p: null
+  n: 28
+notes: "Two-choice task (first task). Paper: SOA 200: 664, SOA 500: 815 ms. SOA codes identified from the two-choice RTs and the sequence in the file."
