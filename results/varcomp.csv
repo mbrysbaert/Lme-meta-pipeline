@@ -1,4 +1,12 @@
 "study","analysis","family","n_obs","n_participants","n_items","var_item_int","var_item_slopes","var_participant_int","var_participant_slopes","var_residual","marginal_R2","fallback_step","formula","share_item_int","share_item_slopes","share_participant_int","share_participant_slopes","share_residual"
+"joc101_e1_agree","gaussian","gaussian",418,209,NA,0,0,0.656149889964942,0,2.41036564400654,0.2016520106809,1,"dv ~ Judgment * Order + (1 | participant)",0,0,0.214,0,0.786
+"joc101_e1_agree","route","clmm",418,209,NA,0,0,0.817093545544538,0,3.28986813369645,0.194509602109208,NA,"dv_ord ~ Judgment * Order + (1 | participant)",0,0,0.199,0,0.801
+"joc101_e2_attrib","gaussian","gaussian",208,104,NA,0,0,0.0504107559133205,0,0.0328136662772423,0.00689536971196312,1,"dv ~ Judgment + (1 | participant)",0,0,0.6057,0,0.3943
+"joc101_e2_attrib","route","binomial",208,104,NA,0,0,603.719908027723,0,3.28986813369645,0.0145045347993565,1,"dv ~ Judgment + (1 | participant)",0,0,0.9946,0,0.0054
+"joc101_e3_attrib","gaussian","gaussian",212,106,NA,0,0,0.037556154806891,0,0.143620844350522,0.21339244719237,1,"dv ~ Judgment + (1 | participant)",0,0,0.2073,0,0.7927
+"joc101_e3_attrib","route","binomial",212,106,NA,0,0,1.69600255091124,0,3.28986813369645,0.198407498650184,1,"dv ~ Judgment + (1 | participant)",0,0,0.3402,0,0.6598
+"joc101_e4_attrib","gaussian","gaussian",420,105,NA,0,0,0.00306776552698956,0,0.132554945093074,0.425237012811779,4,"dv ~ Judgment * Focus + (1 | participant)",0,0,0.0226,0,0.9774
+"joc101_e4_attrib","route","binomial",420,105,NA,0,0,0.187206502326543,0,3.28986813369645,0.296315582471472,4,"dv ~ Judgment * Focus + (1 | participant)",0,0,0.0538,0,0.9462
 "joc101_e5_attrib","gaussian","gaussian",522,261,5,0.0398057832014038,0.00600348097855768,0.051055165849866,0,0.139515079228737,0.0663572536961271,2,"dv ~ Judgment + (1 | participant) + (1 + re_Judgment_1 || item)",0.1684,0.0254,0.216,0,0.5902
 "joc101_e5_attrib","route","binomial",522,261,5,1.15835578099438,0,1.48795594733591,0,3.28986813369645,0.0765621777809929,3,"dv ~ Judgment + (1 | participant) + (1 | item)",0.1951,0,0.2507,0,0.5542
 "joc108_e1a","gaussian","gaussian",6717,52,NA,0,0,108.938388131984,0,454.034138470506,0.00134865077826602,3,"dv ~ Load + (1 | participant)",0,0,0.1935,0,0.8065

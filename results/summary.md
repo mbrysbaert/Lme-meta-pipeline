@@ -6,6 +6,18 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 
 | Experiment | Analysis | Focal term | C3 | C4 | p | N | Accuracy | Paper | Flags |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| joc101_e1_agree | gaussian | Judgment | 0.43 | 0.60 | 7e-23 | 209/209 |  | judgment F(1, 207) = 124.09, p < .001; order x judgment F(1, 207) = 12.93, p < .001 |  |
+| joc101_e1_agree | gaussian | Judgment:Order | 0.15 | 0.24 | 4e-04 | 209/209 |  | judgment F(1, 207) = 124.09, p < .001; order x judgment F(1, 207) = 12.93, p < .001 |  |
+| joc101_e1_agree | clmm logit | Judgment | 0.42 | NA | 6e-19 | 209/209 |  | judgment F(1, 207) = 124.09, p < .001; order x judgment F(1, 207) = 12.93, p < .001 |  |
+| joc101_e1_agree | clmm logit | Judgment:Order | 0.16 | NA | 5e-04 | 209/209 |  | judgment F(1, 207) = 124.09, p < .001; order x judgment F(1, 207) = 12.93, p < .001 |  |
+| joc101_e2_attrib | gaussian | Judgment | 0.08 | 0.18 | 0.058 | 104/104 |  | b = 7.577, z = 3.08, p = .002 (quasi-complete separation); McNemar chi2(1) = 2.29, p = .13 |  |
+| joc101_e2_attrib | glmer binomial | Judgment | 0.11 | 0.31 | 0.003 | 104/104 |  | b = 7.577, z = 3.08, p = .002 (quasi-complete separation); McNemar chi2(1) = 2.29, p = .13 |  |
+| joc101_e3_attrib | gaussian | Judgment | 0.46 | 0.64 | 1e-13 | 106/106 |  | b = 2.895, z = 4.60, p < .001; McNemar chi2(1) = 41.49, p < .001 |  |
+| joc101_e3_attrib | glmer binomial | Judgment | 0.47 | 0.63 | 4e-06 | 106/106 |  | b = 2.895, z = 4.60, p < .001; McNemar chi2(1) = 41.49, p < .001 |  |
+| joc101_e4_attrib | gaussian | Judgment | 0.18 | 0.25 | 0.008 | 105/105 |  | judgment and judgment x focus not significant; McNemar for emissions chi2(1) = 12.89, p <  |  |
+| joc101_e4_attrib | gaussian | Judgment:Focus | 0.13 | 0.25 | 0.008 | 105/105 |  | judgment and judgment x focus not significant; McNemar for emissions chi2(1) = 12.89, p <  |  |
+| joc101_e4_attrib | glmer binomial | Judgment | 0.18 | 0.25 | 0.143 | 105/105 |  | judgment and judgment x focus not significant; McNemar for emissions chi2(1) = 12.89, p <  |  |
+| joc101_e4_attrib | glmer binomial | Judgment:Focus | 0.13 | 0.25 | 0.143 | 105/105 |  | judgment and judgment x focus not significant; McNemar for emissions chi2(1) = 12.89, p <  |  |
 | joc101_e5_attrib | gaussian | Judgment | 0.28 | 0.43 | 0.006 | 261/261 |  | b = 1.683, z = 5.99, p < .001 |  |
 | joc101_e5_attrib | glmer binomial | Judgment | 0.31 | NA | 2e-09 | 261/261 |  | b = 1.683, z = 5.99, p < .001 |  |
 | joc108_e1a | gaussian | Load | R2 0.006 | R2 0.055 | 0.004 | 52/52 |  | evidence for no load effect |  |
