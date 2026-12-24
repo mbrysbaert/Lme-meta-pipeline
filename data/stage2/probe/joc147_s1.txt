@@ -1,0 +1,919 @@
+==== raw text
+
+library(gdata)
+library(dplyr)
+library(tidyr)
+library(reshape2)
+library(lme4)
+library(afex)
+library(lmerTest)
+library(MuMIn)
+library(ggplot2)
+
+
+AllPointingData <- read.csv('alldata3_cleanNoRepeats.csv') 
+GenderData <- read.csv('gender.csv') 
+
+dim(AllPointingData)
+# starting with 5825 trials 
+
+str(AllPointingData)
+
+# How many unique participants
+length(unique(AllPointingData$subject_nr))
+# 64
+
+# Gender distribution
+table(GenderData$Gender)
+# 49 f, 15 m
+
+###########################
+#### Data Processing #####
+##########################
+
+# Let's make sure orienting and target object positions are treated as factors (not as numeric variables)
+AllPointingData$orient_object_position <- as.factor(as.matrix(AllPointingData$orient_object_position))
+AllPointingData$target_object_position <- as.factor(as.matrix(AllPointingData$target_object_position))
+
+# Let's make sure the starting and preferred orientation variables are treated as factors (not as integers variables)
+AllPointingData$Start_Or <- as.factor(as.matrix(AllPointingData$Start_Or))
+AllPointingData$Pref_Or <- as.factor(as.matrix(AllPointingData$Pref_Or))
+
+# Add gender to the long dataframe 
+AllPointingData <- AllPointingData %>% 
+  full_join(GenderData, by = c("subject_nr")) %>%
+  select(subject_nr, everything())
+
+# Make sure Gender is a factor
+AllPointingData$Gender <- as.factor(as.matrix(AllPointingData$Gender))
+
+
+#### Filter out trials that are outliers ######
+
+# Filter out those trials where pointing latency is over 3SD for that participant
+AllPointingData <- AllPointingData %>%
+  group_by(subject_nr) %>% 
+  filter(!(abs(pointRT - mean(pointRT)) > 3*sd(pointRT)))
+
+dim(AllPointingData)
+# down to 5726 trials
+
+# Filter out those trials where error over 90 degrees
+AllPointingData <- AllPointingData %>%
+  group_by(subject_nr) %>% 
+  filter(!((pointERROR > 90)|abs(pointERROR - mean(pointERROR)) > 3*sd(pointERROR)))
+
+dim(AllPointingData)
+# down to 5427 trials
+
+table(AllPointingData$orient_object_position)
+
+###############################
+#### Create new variables #####
+
+## Preferred: 0 vs. Other ##
+# Create new variable for whether the Preferred orientation so that it's either preferred = 0 or preferred = other
+AllPointingData$Pref_0vOther <- "0"
+AllPointingData$Pref_0vOther[AllPointingData$Pref_Or!="0"] <- "Other"
+table(AllPointingData$Pref_Or)
+table(AllPointingData$Pref_0vOther)
+# Treat as factor
+AllPointingData$Pref_0vOther <- as.factor(as.matrix(AllPointingData$Pref_0vOther))
+
+## Matched (Starting-Prefered): Yes vs. No ##
+# Create new variable for whether participants' starting orientation is the same as their preferred orientation vs. not
+AllPointingData$Match_PrefStart <- "No"
+AllPointingData$Match_PrefStart[AllPointingData$Start_Or==0 & AllPointingData$Pref_Or==0] <- "Yes"
+AllPointingData$Match_PrefStart[AllPointingData$Start_Or==90 & AllPointingData$Pref_Or==90] <- "Yes"
+AllPointingData$Match_PrefStart[AllPointingData$Start_Or==180 & AllPointingData$Pref_Or==180] <- "Yes"
+AllPointingData$Match_PrefStart[AllPointingData$Start_Or==270 & AllPointingData$Pref_Or==270] <- "Yes"
+table(AllPointingData$Match_PrefStart)
+# Treat as factor
+AllPointingData$Match_PrefStart <- as.factor(as.matrix(AllPointingData$Match_PrefStart))
+
+# Create variable that captures whether the trial's orientation heading is the same as starting, or else other
+AllPointingData["Heading_StartingvOther"] <- NA
+AllPointingData$Heading_StartingvOther[as.character(AllPointingData$orient_object_position)==as.character(AllPointingData$Start_Or)] <- "Head_Starting"
+AllPointingData$Heading_StartingvOther[as.character(AllPointingData$orient_object_position)!=as.character(AllPointingData$Start_Or)] <- "Head_Other"
+AllPointingData$Heading_StartingvOther <- as.factor(as.matrix(AllPointingData$Heading_StartingvOther))
+
+# Create variable that captures whether the trial's orientation heading is the same as starting, or else other
+AllPointingData["Heading_StartingvPrefvOther"] <- NA
+AllPointingData$Heading_StartingvPrefvOther[as.character(AllPointingData$orient_object_position)==as.character(AllPointingData$Start_Or)] <- "Head_Starting"
+AllPointingData$Heading_StartingvPrefvOther[as.character(AllPointingData$orient_object_position)==as.character(AllPointingData$Pref_Or)] <- "Head_Pref"
+AllPointingData$Heading_StartingvPrefvOther[(as.character(AllPointingData$orient_object_position)!=as.character(AllPointingData$Pref_Or))
+                                            &(as.character(AllPointingData$orient_object_position)!=as.character(AllPointingData$Start_Or))] <- "Head_Other"
+table(AllPointingData$Heading_StartingvPrefvOther)
+AllPointingData$Heading_StartingvPrefvOther <- as.factor(as.matrix(AllPointingData$Heading_StartingvPrefvOther))
+
+## New: June 2020 exploratory analysis: distinguish other-orthogonal from other-diagonal
+# Create variable that captures whether the trial's orientation heading is the same as starting, another orthogonal heading, or another diagonal heading
+AllPointingData["Heading_StartingvOtherOrthovOtherDiag"] <- NA
+AllPointingData$Heading_StartingvOtherOrthovOtherDiag[as.character(AllPointingData$orient_object_position)==as.character(AllPointingData$Start_Or)] <- "Head_Starting"
+AllPointingData$Heading_StartingvOtherOrthovOtherDiag[((as.character(AllPointingData$orient_object_position)!=as.character(AllPointingData$Start_Or)))&(as.character(AllPointingData$orient_object_position) %in% c(0,90,180,270))] <- "Head_OtherOrtho"
+AllPointingData$Heading_StartingvOtherOrthovOtherDiag[((as.character(AllPointingData$orient_object_position)!=as.character(AllPointingData$Start_Or)))&(as.character(AllPointingData$orient_object_position) %in% c(45,135,225,315))] <- "Head_OtherDiag"
+table(AllPointingData$Heading_StartingvOtherOrthovOtherDiag)
+
+## New: June 2020 exploratory analysis: distinguish other-orthogonal from other-diagonal for those who also have different preferred from starting
+# Create variable that captures whether the trial's orientation heading is starting, preferred, another orthogonal heading, or another diagonal heading
+# Let's get the same values as Heading_StartingvOtherOrthovOtherDiag
+AllPointingData$Heading_StartvPrefvOtherOrthovOtherDiag <- AllPointingData$Heading_StartingvOtherOrthovOtherDiag
+# Now change "Head_Starting" values to "Head_Pref" if the value is "Head_Pref" for the variable "Heading_StartingvPrefvOther"
+AllPointingData[AllPointingData$Heading_StartingvPrefvOther == "Head_Pref", "Heading_StartvPrefvOtherOrthovOtherDiag"] <- "Head_Pref"
+table(AllPointingData$Heading_StartvPrefvOtherOrthovOtherDiag)
+
+# Now turn these two variables into factors
+AllPointingData$Heading_StartingvOtherOrthovOtherDiag <- as.factor(as.matrix(AllPointingData$Heading_StartingvOtherOrthovOtherDiag))
+AllPointingData$Heading_StartvPrefvOtherOrthovOtherDiag <- as.factor(as.matrix(AllPointingData$Heading_StartvPrefvOtherOrthovOtherDiag))
+
+################################
+#### Create new dataframes #####
+
+### Create subset of data that includes only those participants with their Starting orientation as their Preferred orientation
+PointingDataStartPref <- subset(AllPointingData, AllPointingData$Match_PrefStart=="Yes")
+
+### Create further subset of the data for the familiar and unfamiliar conditions WITHOUT Other Diagonal headings
+PointingDataStartPrefFamil <- subset(PointingDataStartPref, (PointingDataStartPref$environment=="familiar")&(PointingDataStartPref$Heading_StartingvOtherOrthovOtherDiag!="Head_OtherDiag"))
+PointingDataStartPrefUnFamil <- subset(PointingDataStartPref, (PointingDataStartPref$environment!="familiar")&(PointingDataStartPref$Heading_StartingvOtherOrthovOtherDiag!="Head_OtherDiag"))
+
+### Create subset of data that includes only those participants whose Starting orientation is NOT their Preferred orientation
+PointingDataStartNOTPref <- subset(AllPointingData, AllPointingData$Match_PrefStart=="No")
+
+### Create further subset of the data for the familiar and unfamiliar conditions WITHOUT Other Diagonal headings
+PointingDataStartNOTPrefFamil <- subset(PointingDataStartNOTPref, (PointingDataStartNOTPref$environment=="familiar")&(PointingDataStartNOTPref$Heading_StartingvOtherOrthovOtherDiag!="Head_OtherDiag"))
+PointingDataStartNOTPrefUnFamil <- subset(PointingDataStartNOTPref, (PointingDataStartNOTPref$environment!="familiar")&(PointingDataStartNOTPref$Heading_StartingvOtherOrthovOtherDiag!="Head_OtherDiag"))
+
+######################
+### Descriptives ####
+######################
+
+mean(AllPointingData$pointERROR)
+sd(AllPointingData$pointERROR)
+
+mean(AllPointingData$pointRT)
+sd(AllPointingData$pointRT)
+
+#############
+### ERROR ###
+#############
+
+# by environment
+summtERROR_env <- dplyr::summarize(group_by(AllPointingData, environment),
+                                      mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_env)
+
+# by orienting position & environment
+summtERROR_env_orient <- dplyr::summarize(group_by(AllPointingData, environment, orient_object_position),
+                                 mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_env_orient)
+
+# by target position & environment
+summtERROR_env_target <- dplyr::summarize(group_by(AllPointingData, environment, target_object_position),
+                               mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_env_target)
+
+############
+###  RT  ###
+############
+
+# by environment
+summtRT_env <- dplyr::summarize(group_by(AllPointingData, environment),
+                                   mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_env)
+
+# RT by orienting position & environment
+summtRT_env_orient <- dplyr::summarize(group_by(AllPointingData, environment, orient_object_position),
+                                      mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_env_orient)
+
+# RT by target position
+summtRT_env_target <- dplyr::summarize(group_by(AllPointingData, environment, target_object_position),
+                                   mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_env_target)
+
+
+### Get descriptives for the subset of participants reporting Starting orientation as Preferred ###
+
+
+
+### Get descriptives for the subset of participants reporting Starting orientation NOT the same as Preferred ###
+
+summtERROR_startVprefVotherOrthoVotherDiag <- dplyr::summarize(group_by(PointingDataStartNOTPref, environment, Heading_StartvPrefvOtherOrthovOtherDiag),
+                                           mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_startVprefVotherOrthoVotherDiag)
+
+
+summtRT_startVprefVotherOrthoVortherDiag <- dplyr::summarize(group_by(PointingDataStartNOTPref, environment, Heading_StartvPrefvOtherOrthovOtherDiag),
+                                            mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_startVprefVotherOrthoVortherDiag)
+
+###########################################
+######### Data Visualization ##############
+###########################################
+
+### Error Figure: Sawtooth pattern across 8 headings ####
+
+Figure2a <- ggplot(data=summtERROR_env_orient, aes(x=orient_object_position, y=mean, group=environment))+ 
+  geom_line(aes(linetype=environment)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width=0.1) +
+  labs(y = "Mean Pointing Error in degrees") +
+  labs(x = "Imagined Perspective") +
+  scale_linetype_discrete(name = "Environment") + # title for legend
+  theme_classic()
+Figure2a
+
+
+### RT Figure: Sawtooth pattern across 8 headings ####
+
+Figure2b <- ggplot(data=summtRT_env_orient, aes(x=orient_object_position, y=mean, group=environment))+ 
+  geom_line(aes(linetype=environment)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width=0.1) +
+  labs(y = "Mean Pointing Latency in ms") +
+  labs(x = "Imagined Perspective") +
+  scale_linetype_discrete(name = "Environment") + # title for legend
+  theme_classic()
+Figure2b
+
+
+### Error and Latency by preference for participants whose Preferred == Starting ###
+# Comparison between Starting/Preferred vs. Other Ortho vs. Other Diagonal headings
+
+# Let's reorder the conditions for plotting purposes
+level_order <- factor(PointingDataStartPref$Heading_StartingvOtherOrthovOtherDiag, level = c('Head_Starting', 'Head_OtherOrtho', 'Head_OtherDiag'))
+level_orderfam1 <- factor(PointingDataStartPrefFamil$Heading_StartingvOtherOrthovOtherDiag, level = c('Head_Starting', 'Head_OtherOrtho'))
+level_orderunfam1 <- factor(PointingDataStartPrefUnFamil$Heading_StartingvOtherOrthovOtherDiag, level = c('Head_Starting', 'Head_OtherOrtho'))
+
+# Error 
+Figure5a <- ggplot(PointingDataStartPref, aes(x=level_order, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho","Head_OtherDiag"),
+                   labels=c("Preferred/Starting", "Other Orthogonal", "Other Diagonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure5a
+
+Figure5a_Fam <- ggplot(PointingDataStartPrefFamil, aes(x=level_orderfam1, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred/Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure5a_Fam
+
+Figure5a_UnFam <- ggplot(PointingDataStartPrefUnFamil, aes(x=level_orderunfam1, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred/Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure5a_UnFam
+
+
+
+# RT 
+Figure6a <- ggplot(PointingDataStartPref, aes(x=level_order, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho","Head_OtherDiag"),
+                   labels=c("Preferred/Starting", "Other Orthogonal", "Other Diagonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure6a
+
+Figure6a_Fam <- ggplot(PointingDataStartPrefFamil, aes(x=level_orderfam1, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred/Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure6a_Fam
+
+Figure6a_UnFam <- ggplot(PointingDataStartPrefUnFamil, aes(x=level_orderunfam1, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred/Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure6a_UnFam
+
+
+### Error and Latency by preference for participants whose Preferred != Starting ###
+# Comparison between Starting vs. Preferred vs. Other Ortho vs. Other Diagonal headings
+
+level_order2 <- factor(PointingDataStartNOTPref$Heading_StartvPrefvOtherOrthovOtherDiag, 
+                      level = c('Head_Pref','Head_Starting', 'Head_OtherOrtho', 'Head_OtherDiag'))
+
+level_orderfam2 <- factor(PointingDataStartNOTPrefFamil$Heading_StartvPrefvOtherOrthovOtherDiag, 
+                       level = c('Head_Pref','Head_Starting', 'Head_OtherOrtho'))
+
+level_orderunfam2 <- factor(PointingDataStartNOTPrefUnFamil$Heading_StartvPrefvOtherOrthovOtherDiag, 
+                          level = c('Head_Pref','Head_Starting', 'Head_OtherOrtho'))
+# Error 
+Figure6b <- ggplot(PointingDataStartNOTPref, aes(x=level_order2, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho","Head_OtherDiag"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal", "Other Diagonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure6b
+
+Figure6b_Fam <- ggplot(PointingDataStartNOTPrefFamil, aes(x=level_orderfam2, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure6b_Fam
+
+Figure6b_UnFam <- ggplot(PointingDataStartNOTPrefUnFamil, aes(x=level_orderunfam2, y=pointERROR)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Error in degrees") 
+Figure6b_UnFam
+
+
+# RT 
+Figure7b <- ggplot(PointingDataStartNOTPref, aes(x=level_order2, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho","Head_OtherDiag"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal", "Other Diagonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure7b
+
+Figure7b_Fam <- ggplot(PointingDataStartNOTPrefFamil, aes(x=level_orderfam2, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure7b_Fam
+
+Figure7b_UnFam <- ggplot(PointingDataStartNOTPrefUnFamil, aes(x=level_orderunfam2, y=pointRT)) + 
+  geom_violin() + 
+  scale_x_discrete(breaks=c("Head_Pref", "Head_Starting","Head_OtherOrtho"),
+                   labels=c("Preferred", "Starting", "Other Orthogonal"))+
+  theme_classic() +
+  geom_boxplot(width=0.05) + # adding median and quartile
+  stat_summary(fun.y=mean, geom="point", size=2, color="red") + #adding mean point
+  labs(x="Perspective type", y = "Pointing Latency in ms") 
+Figure7b_UnFam
+
+
+##############################
+######### LMEMs ##############
+##############################
+
+# Look for holes in the design
+with(AllPointingData, table(environment, orient_object_position)) 
+# fewer observations for 135
+
+# Let's look at it by participant
+#with(AllPointingData, table(environment, orient_object_position, subject_nr)) 
+# Twenty (out of 32 participants per condition) had no object on the 135º orientation 
+# and two more had no object on the 225º orientation.
+
+# Let's create a new variable called heading
+# that takes orient_object_position and combines the 135 and 225 orientations
+# by recoding 225 as 135
+AllPointingData$heading <- gsub("225", "135", AllPointingData$orient_object_position)
+AllPointingData$heading <- as.factor(as.matrix(AllPointingData$heading))
+
+contrasts(AllPointingData$environment) <- c(-0.5, 0.5) # familiar vs. unfamiliar
+contrasts(AllPointingData$Gender) <- c(0.5, -0.5) # female vs. male
+
+# contrast code the 7 heading levels
+levels(AllPointingData$heading)
+# Note the order of these headings when interpreting output: "0"   "135" "180" "270" "315" "45"  "90" 
+# heading 2 = 135
+# heading 3 = 180
+# heading 4 = 270
+# heading 5 = 315
+# heading 6 = 45
+# heading 7 = 90
+
+c<-contr.treatment(7)
+my.coding<-matrix(rep(1/7, 42), ncol=6)
+my.simple<-c-my.coding
+my.simple
+contrasts(AllPointingData$heading)<-my.simple
+
+########################
+#### Error models ######
+########################
+
+
+Error.model <- lmer(pointERROR~ environment*heading
+                  + (1 + heading | subject_nr),
+                  data = AllPointingData,
+                  control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                  REML=FALSE)
+#coef(Error.model)
+summary(Error.model)
+
+# check distribution of residuals
+plot(density(resid(Error.model))) # does this look approximately normal
+qqnorm(resid(Error.model)) # check if they fall on a straight line
+qqline(resid(Error.model)) #Add line
+
+r.squaredGLMM(Error.model)[1]
+r.squaredGLMM(Error.model)[2] #we report this
+
+## Examine post-hoc comparisons
+library(emmeans)
+emm-error <- emmeans(Error.model, "heading", "environment")
+emm-error 
+
+posthoccomps <- contrast(emm-error, 'tukey')
+posthoccomps
+
+# Define model without heading
+Error.model_no_heading <-  lmer(pointERROR~ environment
+                                + (1 | subject_nr),
+                                #+ (0 + heading | subject_nr),
+                                data = AllPointingData,
+                                control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                REML=FALSE)
+# Compare models to get effect of heading 
+anova(Error.model, Error.model_no_heading)
+
+# Define model without interaction of environment*heading
+Error.model_no_interaction <-  lmer(pointERROR~ environment+heading
+                                + (1 | subject_nr)
+                                + (0 + heading | subject_nr),
+                                data = AllPointingData,
+                                control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                REML=FALSE)
+# Compare models to get effect of heading 
+anova(Error.model, Error.model_no_interaction)
+
+#####################
+#### RT models ######
+#####################
+
+RT.model <- lmer(log(pointRT)~ environment*heading
+                    + (1 | subject_nr)
+                    + (0 + heading | subject_nr),
+                    data = AllPointingData,
+                    control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                    REML=FALSE)
+#coef(RT.model)
+summary(RT.model)
+
+# check distribution of residuals
+plot(density(resid(RT.model))) # does this look approximately normal
+qqnorm(resid(RT.model)) # check if they fall on a straight line
+qqline(resid(RT.model)) # Add line
+
+r.squaredGLMM(RT.model)[1]
+r.squaredGLMM(RT.model)[2] #we report this
+
+emm.RT <- emmeans(RT.model, "heading", "environment")
+emm.RT 
+
+posthoccomps.RT <- contrast(emm.RT, 'tukey')
+posthoccomps.RT
+
+# Define model without heading
+RT.model_no_heading <-  lmer(log(pointRT)~ environment
+                                + (1 | subject_nr)
+                                + (0 + heading | subject_nr),
+                                data = AllPointingData,
+                                control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                REML=FALSE)
+# Compare models to get effect of heading 
+anova(RT.model, RT.model_no_heading)
+
+# Define model without interaction of environment*heading
+RT.model_no_interaction <-  lmer(log(pointRT)~ environment+heading
+                                    + (1 | subject_nr),
+                                    #+ (0 + heading | subject_nr),
+                                    data = AllPointingData,
+                                    control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                    REML=FALSE)
+# Compare models to get effect of heading 
+anova(RT.model, RT.model_no_interaction)
+
+
+#########################################################
+##### LMEMs exploring Starting/Preferred orientation ####
+#########################################################
+
+###############################################
+### Participants with Preferred == Starting ###
+
+## We focus on the data of participants 
+# who reported having their starting orientation as their preferred (subset of the data in dataframe PointingDataStartPref)
+# (N = 11 for familiar and N=21 for unfamiliar), 
+# with environment (: familiar vs. unfamiliar) and perspective (preferred/starting vs. other) as fixed effects
+
+
+#############################################################
+#### Comparing Starting/Preferred vs. Other Orthogonal #####
+
+### Analyses suggested by Marios on June 25th ###
+
+#######################
+### Familiar: Error ###
+
+# Setting as factor gets rid of "Head_OtherDiag" as a level 
+PointingDataStartPrefFamil$Heading_StartingvOtherOrthovOtherDiag <- as.factor(as.matrix(PointingDataStartPrefFamil$Heading_StartingvOtherOrthovOtherDiag))
+
+# set up contrasts 
+levels(PointingDataStartPrefFamil$Heading_StartingvOtherOrthovOtherDiag)
+# Order of levels: "Head_OtherOrtho" "Head_Starting"  
+contrasts(PointingDataStartPrefFamil$Heading_StartingvOtherOrthovOtherDiag) <- c(0.5, -0.5) # Head_OtherOrtho vs. Head_Starting
+
+
+Error.Familiar.model.HeadStartvOtherOrtho<- lmer(pointERROR~ Heading_StartingvOtherOrthovOtherDiag
+                                                   + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                   data = PointingDataStartPrefFamil,
+                                                   control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                   REML=FALSE)
+#coef(Error.Familiar.model.HeadStartvOtherOrtho)
+summary(Error.Familiar.model.HeadStartvOtherOrtho)
+
+
+# check distribution of residuals
+plot(density(resid(Error.Familiar.model.HeadStartvOtherOrtho))) # does this look approximately normal
+qqnorm(resid(Error.Familiar.model.HeadStartvOtherOrtho)) # check if they fall on a straight line
+qqline(resid(Error.Familiar.model.HeadStartvOtherOrtho)) # Add line
+
+r.squaredGLMM(Error.Familiar.model.HeadStartvOtherOrtho)[1]
+r.squaredGLMM(Error.Familiar.model.HeadStartvOtherOrtho)[2] #we report this
+
+# Null model 
+Error.Familiar.model.HeadStartvOtherOrtho.Null <- lmer(pointERROR~ (1 | subject_nr),
+                                                            data = PointingDataStartPrefFamil,
+                                                            control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                            REML=FALSE)
+# There is a main effect of perspective
+anova(Error.Familiar.model.HeadStartvOtherOrtho, Error.Familiar.model.HeadStartvOtherOrtho.Null)
+
+## Descriptives ##
+summtERROR_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartPrefFamil, Heading_StartingvOtherOrthovOtherDiag),
+                                                mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_startVotherOrtho)
+
+
+
+#####################
+### Familiar: RT ###
+RT.Familiar.model.HeadStartvOtherOrtho <- lmer(log(pointRT)~ Heading_StartingvOtherOrthovOtherDiag
+                                                            + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                            data = PointingDataStartPrefFamil,
+                                                            control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                            REML=FALSE)
+#coef(RT.Familiar.model.HeadStartvOtherOrtho)
+summary(RT.Familiar.model.HeadStartvOtherOrtho)
+# Heading_StartingvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherDiag 
+# Heading_StartingvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+
+
+# check distribution of residuals
+plot(density(resid(RT.Familiar.model.HeadStartvOtherOrtho))) # does this look approximately normal
+qqnorm(resid(RT.Familiar.model.HeadStartvOtherOrtho)) # check if they fall on a straight line
+qqline(resid(RT.Familiar.model.HeadStartvOtherOrtho)) # Add line
+
+r.squaredGLMM(RT.Familiar.model.HeadStartvOtherOrtho)[1]
+r.squaredGLMM(RT.Familiar.model.HeadStartvOtherOrtho)[2] #we report this
+
+# Null model 
+RT.Familiar.model.HeadStartvOtherOrtho.Null <- lmer(log(pointRT)~ (1 | subject_nr),
+                                                                 data = PointingDataStartPrefFamil,
+                                                                 control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                 REML=FALSE)
+# There is a main effect of perspective
+anova(RT.Familiar.model.HeadStartvOtherOrtho, RT.Familiar.model.HeadStartvOtherOrtho.Null)
+
+## Descriptives ##
+summtRT_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartPrefFamil, Heading_StartingvOtherOrthovOtherDiag),
+                                             mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_startVotherOrtho)
+
+
+##########################
+### Unfamiliar: Error ###
+
+# Setting as factor gets rid of "Head_OtherDiag" as a level 
+PointingDataStartPrefUnFamil$Heading_StartingvOtherOrthovOtherDiag <- as.factor(as.matrix(PointingDataStartPrefUnFamil$Heading_StartingvOtherOrthovOtherDiag))
+
+# set up contrasts 
+levels(PointingDataStartPrefUnFamil$Heading_StartingvOtherOrthovOtherDiag)
+# Order of levels: "Head_OtherOrtho" "Head_Starting"  
+contrasts(PointingDataStartPrefUnFamil$Heading_StartingvOtherOrthovOtherDiag) <- c(0.5, -0.5) # Head_OtherOrtho vs. Head_Starting
+
+
+Error.Unfamiliar.model.HeadStartvOtherOrtho <- lmer(pointERROR~ Heading_StartingvOtherOrthovOtherDiag
+                                                            + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                            data = PointingDataStartPrefUnFamil,
+                                                            control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                            REML=FALSE)
+#coef(Error.Unfamiliar.model.HeadStartvOtherOrtho)
+summary(Error.Unfamiliar.model.HeadStartvOtherOrtho)
+
+# Heading_StartingvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherDiag 
+# Heading_StartingvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+
+# check distribution of residuals
+plot(density(resid(Error.Unfamiliar.model.HeadStartvOtherOrtho))) # does this look approximately normal
+qqnorm(resid(Error.Unfamiliar.model.HeadStartvOtherOrtho)) # check if they fall on a straight line
+qqline(resid(Error.Unfamiliar.model.HeadStartvOtherOrtho)) # Add line
+
+r.squaredGLMM(Error.Unfamiliar.model.HeadStartvOtherOrtho)[1]
+r.squaredGLMM(Error.Unfamiliar.model.HeadStartvOtherOrtho)[2] #we report this
+
+# Null model 
+Error.Unfamiliar.model.HeadStartvOtherOrtho.Null <- lmer(pointERROR~ (1 | subject_nr),
+                                                                 data = PointingDataStartPrefUnFamil,
+                                                                 control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                 REML=FALSE)
+# There is a main effect of perspective
+anova(Error.Unfamiliar.model.HeadStartvOtherOrtho, Error.Unfamiliar.model.HeadStartvOtherOrtho.Null)
+
+## Descriptives ##
+summtERROR_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartPrefUnFamil, Heading_StartingvOtherOrthovOtherDiag),
+                                                mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_startVotherOrtho)
+
+
+######################
+### Unfamiliar: RT ###
+
+RT.Unfamiliar.model.HeadStartvOtherOrthov <- lmer(log(pointRT)~ Heading_StartingvOtherOrthovOtherDiag
+                                                              + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                              data = PointingDataStartPrefUnFamil,
+                                                              control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                              REML=FALSE)
+#coef(RT.Unfamiliar.model.HeadStartvOtherOrthov)
+summary(RT.Unfamiliar.model.HeadStartvOtherOrthov)
+
+# check distribution of residuals
+plot(density(resid(RT.Unfamiliar.model.HeadStartvOtherOrthov))) # does this look approximately normal
+qqnorm(resid(RT.Unfamiliar.model.HeadStartvOtherOrthov)) # check if they fall on a straight line
+qqline(resid(RT.Unfamiliar.model.HeadStartvOtherOrthov)) # Add line
+
+r.squaredGLMM(RT.Unfamiliar.model.HeadStartvOtherOrthov)[1]
+r.squaredGLMM(RT.Unfamiliar.model.HeadStartvOtherOrthov)[2] #we report this
+
+# Null model 
+RT.Unfamiliar.model.HeadStartvOtherOrtho.Null <- lmer(log(pointRT)~ (1 | subject_nr),
+                                                                   data = PointingDataStartPrefUnFamil,
+                                                                   control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                   REML=FALSE)
+# There is a main effect of perspective
+anova(RT.Unfamiliar.model.HeadStartvOtherOrthov,RT.Unfamiliar.model.HeadStartvOtherOrtho.Null)
+
+## Descriptives ##
+summtRT_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartPrefUnFamil, Heading_StartingvOtherOrthovOtherDiag),
+                                             mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_startVotherOrtho)
+
+
+###############################################
+### Participants with Preferred != Starting ###
+
+#### Comparing Starting vs. Preferred vs. Other Orthogonal #####
+
+
+#######################
+### Familiar: Error ###
+
+# Setting as factor gets rid of "Head_OtherDiag" as a level 
+PointingDataStartNOTPrefFamil$Heading_StartvPrefvOtherOrthovOtherDiag <- as.factor(as.matrix(PointingDataStartNOTPrefFamil$Heading_StartvPrefvOtherOrthovOtherDiag))
+
+
+levels(PointingDataStartNOTPrefFamil$Heading_StartvPrefvOtherOrthovOtherDiag)
+# Order of levels: "Head_OtherOrtho" "Head_Pref"  "Head_Starting"  
+# Let's compare Starting (3rd) to OtherOrtho and to Pref
+
+c3<-contr.treatment(3, base = 3)
+my.coding3<-t(matrix(rep(1/3, 6), ncol=3))
+my.simple3<-c3-my.coding3
+my.simple3
+contrasts(PointingDataStartNOTPrefFamil$Heading_StartvPrefvOtherOrthovOtherDiag)<-my.simple3
+
+
+Error.Familiar.model.StartvPrefvOtherOrthov <- lmer(pointERROR~ Heading_StartvPrefvOtherOrthovOtherDiag
+                                                            + (1  | subject_nr),
+                                                            data = PointingDataStartNOTPrefFamil,
+                                                            control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                            REML=FALSE)
+#coef(Error.Familiar.model.StartvPrefvOtherOrthov)
+summary(Error.Familiar.model.StartvPrefvOtherOrthov)
+
+# Heading_StartvPrefvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+# Heading_StartvPrefvOtherOrthovOtherDiag2 contrast should be: Head_Starting vs. Head_Pref
+
+# check distribution of residuals
+plot(density(resid(Error.Familiar.model.StartvPrefvOtherOrthov))) # does this look approximately normal
+qqnorm(resid(Error.Familiar.model.StartvPrefvOtherOrthov)) # check if they fall on a straight line
+qqline(resid(Error.Familiar.model.StartvPrefvOtherOrthov)) # Add line
+
+r.squaredGLMM(Error.Familiar.model.StartvPrefvOtherOrthov)[1]
+r.squaredGLMM(Error.Familiar.model.StartvPrefvOtherOrthov)[2] #we report this
+
+# Null model 
+Error.Familiar.model.StartvPrefvOtherOrtho.Null <- lmer(pointERROR~  (1 | subject_nr),
+                                                             data = PointingDataStartNOTPrefFamil,
+                                                             control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                             REML=FALSE)
+
+anova(Error.Familiar.model.StartvPrefvOtherOrtho.Null, Error.Familiar.model.StartvPrefvOtherOrthov)
+
+## Descriptives ##
+
+summtERROR_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartNOTPrefFamil, Heading_StartvPrefvOtherOrthovOtherDiag),
+                                                mean=mean(pointERROR, na.rm = TRUE), sd= sd(pointERROR, na.rm = TRUE), se=sd(pointERROR, na.rm = TRUE)/sqrt(length(pointERROR)))
+print.data.frame(summtERROR_startVotherOrtho)
+
+####################
+### Familiar: RT ###
+
+RT.Familiar.model.StartvPrefvOtherOrtho <- lmer(log(pointRT)~ Heading_StartvPrefvOtherOrthovOtherDiag
+                                                             + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                             data = PointingDataStartNOTPrefFamil,
+                                                             control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                             REML=FALSE)
+#coef(RT.Familiar.model.StartvPrefvOtherOrtho)
+summary(RT.Familiar.model.StartvPrefvOtherOrtho)
+
+# Heading_StartvPrefvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+# Heading_StartvPrefvOtherOrthovOtherDiag2 contrast should be: Head_Starting vs. Head_Pref
+
+# check distribution of residuals
+plot(density(resid(RT.Familiar.model.StartvPrefvOtherOrtho))) # does this look approximately normal
+qqnorm(resid(RT.Familiar.model.StartvPrefvOtherOrtho)) # check if they fall on a straight line
+qqline(resid(RT.Familiar.model.StartvPrefvOtherOrtho)) # Add line
+
+r.squaredGLMM(RT.Familiar.model.StartvPrefvOtherOrtho)[1]
+r.squaredGLMM(RT.Familiar.model.StartvPrefvOtherOrtho)[2] #we report this
+
+# Null model 
+RT.Familiar.model.StartvPrefvOtherOrtho.Null <- lmer(log(pointRT)~  (1 | subject_nr),
+                                                                  data = PointingDataStartNOTPrefFamil,
+                                                                  control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                  REML=FALSE)
+
+anova(RT.Familiar.model.StartvPrefvOtherOrtho.Null, RT.Familiar.model.StartvPrefvOtherOrtho)
+
+## Descriptives ##
+summtRT_startVotherOrtho <- dplyr::summarize(group_by(PointingDataStartNOTPrefFamil, Heading_StartvPrefvOtherOrthovOtherDiag),
+                                             mean=mean(pointRT, na.rm = TRUE), sd= sd(pointRT, na.rm = TRUE), se=sd(pointRT, na.rm = TRUE)/sqrt(length(pointRT)))
+print.data.frame(summtRT_startVotherOrtho)
+
+##########################
+### Unfamiliar: Error ###
+
+
+# Setting as factor gets rid of "Head_OtherDiag" as a level 
+PointingDataStartNOTPrefUnFamil$Heading_StartvPrefvOtherOrthovOtherDiag <- as.factor(as.matrix(PointingDataStartNOTPrefUnFamil$Heading_StartvPrefvOtherOrthovOtherDiag))
+
+
+levels(PointingDataStartNOTPrefUnFamil$Heading_StartvPrefvOtherOrthovOtherDiag)
+# Order of levels: "Head_OtherOrtho" "Head_Pref"  "Head_Starting"  
+# Let's compare Starting (3rd) to OtherOrtho and to Pref
+
+c4<-contr.treatment(3, base = 3)
+my.coding4<-t(matrix(rep(1/3, 6), ncol=3))
+my.simple4<-c4-my.coding4
+my.simple4
+contrasts(PointingDataStartNOTPrefUnFamil$Heading_StartvPrefvOtherOrthovOtherDiag)<-my.simple4
+
+
+Error.Unfamiliar.model.StartvPrefvOtherOrthov <- lmer(pointERROR~ Heading_StartvPrefvOtherOrthovOtherDiag
+                                                             + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                             data = PointingDataStartNOTPrefUnFamil,
+                                                             control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                             REML=FALSE)
+#coef(Error.Unfamiliar.model.StartvPrefvOtherOrthov)
+summary(Error.Unfamiliar.model.StartvPrefvOtherOrthov)
+
+# Heading_StartvPrefvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+# Heading_StartvPrefvOtherOrthovOtherDiag2 contrast should be: Head_Starting vs. Head_Pref
+
+# check distribution of residuals
+plot(density(resid(Error.Unfamiliar.model.StartvPrefvOtherOrthov))) # does this look approximately normal
+qqnorm(resid(Error.Unfamiliar.model.StartvPrefvOtherOrthov)) # check if they fall on a straight line
+qqline(resid(Error.Unfamiliar.model.StartvPrefvOtherOrthov)) # Add line
+
+r.squaredGLMM(Error.Unfamiliar.model.StartvPrefvOtherOrthov)[1]
+r.squaredGLMM(Error.Unfamiliar.model.StartvPrefvOtherOrthov)[2] #we report this
+
+# Null model 
+Error.Unfamiliar.model.StartvPrefvOtherOrtho.Null <- lmer(pointERROR~  (1 | subject_nr),
+                                                                  data = PointingDataStartNOTPrefUnFamil,
+                                                                  control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                  REML=FALSE)
+
+anova(Error.Unfamiliar.model.StartvPrefvOtherOrthov, Error.Unfamiliar.model.StartvPrefvOtherOrtho.Null)
+
+#######################
+### Unfamiliar: RT ###
+
+RT.Unfamiliar.model.StartvPrefvOtherOrtho <- lmer(log(pointRT)~ Heading_StartvPrefvOtherOrthovOtherDiag
+                                                               + (1 + Heading_StartingvOtherOrthovOtherDiag | subject_nr),
+                                                               data = PointingDataStartNOTPrefUnFamil,
+                                                               control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                               REML=FALSE)
+#coef(RT.Unfamiliar.model.StartvPrefvOtherOrtho)
+summary(RT.Unfamiliar.model.StartvPrefvOtherOrtho)
+
+# Heading_StartvPrefvOtherOrthovOtherDiag1 contrast should be: Head_Starting vs. Head_OtherOrtho
+# Heading_StartvPrefvOtherOrthovOtherDiag2 contrast should be: Head_Starting vs. Head_Pref
+
+# check distribution of residuals
+plot(density(resid(RT.Unfamiliar.model.StartvPrefvOtherOrtho))) # does this look approximately normal
+qqnorm(resid(RT.Unfamiliar.model.StartvPrefvOtherOrtho)) # check if they fall on a straight line
+qqline(resid(RT.Unfamiliar.model.StartvPrefvOtherOrtho)) # Add line
+
+r.squaredGLMM(RT.Unfamiliar.model.StartvPrefvOtherOrtho)[1]
+r.squaredGLMM(RT.Unfamiliar.model.StartvPrefvOtherOrtho)[2] #we report this
+
+# Null model 
+RT.Unfamiliar.model.StartvPrefvOtherOrtho.Null <- lmer(log(pointRT)~  (1 | subject_nr),
+                                                                    data = PointingDataStartNOTPrefUnFamil,
+                                                                    control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                                                                    REML=FALSE)
+
+anova(RT.Unfamiliar.model.StartvPrefvOtherOrtho, RT.Unfamiliar.model.StartvPrefvOtherOrtho.Null)
+
+##################################################################################################
+#### Exploratory analyses of the effect of gender following a reviewer's request [Nov 2020] #####
+
+library(reshape2)
+# From the source:
+# "subject_nr" and "environment" etc. are columns we want to keep the same
+# "heading" is the column that contains the names of the new column to put things in
+# "pointERROR" holds the measurements
+
+# Let's reshape to a wide data frame
+PointingData_wide <- dcast(AllPointingData, subject_nr + dm_source_file + environment + Pref_0vOther + Match_PrefStart ~ heading, value.var="pointERROR", 
+                           fun.aggregate = mean, 
+                           na.rm = TRUE)
+
+# Let's aggregate by participants to get means for pointing error and latency
+PointingData_bySubs <- aggregate(AllPointingData,
+                                by = list(AllPointingData$subject_nr),
+                                FUN = mean)
+
+# Let's add these variables to the wide frame, and let's add gender too
+PointingData_wide <- cbind(PointingData_wide, PointingData_bySubs$pointERROR, PointingData_bySubs$pointRT, GenderData$Gender)
+
+# Clean-up names
+names(PointingData_wide)[names(PointingData_wide)=="PointingData_bySubs$pointERROR"] <- "pointERROR"
+names(PointingData_wide)[names(PointingData_wide)=="PointingData_bySubs$pointRT"] <- "pointRT"
+names(PointingData_wide)[names(PointingData_wide)=="GenderData$Gender"] <- "Gender"
+
+str(PointingData_wide)
+PointingData_wide$Gender <- as.factor(as.matrix(PointingData_wide$Gender))
+
+#### Do the distributions of perspective preference differ by gender ? ####
+Pref0vOtherbyGender <- with(PointingData_wide,  table(Gender,Pref_0vOther))
+Pref0vOtherbyGender
+chisq.test(Pref0vOtherbyGender)
+
+PrefStartbyGender <- with(PointingData_wide, table(Gender, Match_PrefStart)) 
+PrefStartbyGender
+chisq.test(PrefStartbyGender)
+
+#### Does accuracy and pointing error differ by gender? ####
+
+Error.Gender.model <- lmer(pointERROR~ environment*heading*Gender
+                    + (1  | subject_nr),
+                    data = AllPointingData,
+                    control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                    REML=FALSE)
+summary(Error.Gender.model)
+
+RT.Gender.model <- lmer(log(pointRT)~ environment*heading*Gender
+                 + (1 | subject_nr),
+                 data = AllPointingData,
+                 control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE),
+                 REML=FALSE)
+summary(RT.Gender.model)

@@ -1,0 +1,1295 @@
+==== raw text
+---
+title: "Analysis_Empateam_Exp3"
+author: "Dorina de Jong (main developer), Te-Yi Hsieh and Ruud Hortensius (contributors)"
+date: "21/09/2020"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options("scipen"=10, "digits"=5) 
+```
+
+# 1. Details of Experiment 3 {.tabset}
+
+## 1.1 Description
+The goal of this experiment is to see if an empathy and schadenfreude ingroup bias exists in human-robot teams
+
+## 1.2 Load in libraries
+```{r get  libraries, echo = TRUE, message = FALSE}
+library(car)
+library(plyr)
+library(yarrr)
+library(patchwork) #devtools::install_github("thomasp85/patchwork")
+library(anonymizer) #devtools::install_github("paulhendricks/anonymizer")
+library(tidytext)
+library(ggwordcloud)
+library(ordinal)
+library(lme4)
+library(effects)
+library(sjPlot)
+library(emmeans)
+library(afex)        
+library(broom.mixed)  
+library(faux) #devtools::install_github("debruine/faux")
+library(tidyverse)
+theme_set(theme_classic(base_size = 10)) 
+```
+
+## 1.3 Get data from OSF
+Download the data from the OSF (https://osf.io/cbszy/) and copy it into a /Experiment3 folder
+
+*Game data 
+```{r get game data, echo = TRUE, message = FALSE}
+myfiles = list.files("Empateam_Exp3_pilot",pattern="\\PARTICIPANT*", full.names=TRUE) #change this for the main exp
+data_Exp3 = ldply(myfiles, read_csv)
+head(data_Exp3) 
+```
+
+*Demographics
+```{r get demographic data, echo = TRUE, message = FALSE}
+demo_Exp3 = read.csv("empateam_exp3_pilot/Demo_Exp3.csv") #change this for the main exp
+head(demo_Exp3) 
+```
+
+## 1.4 Explanation of data
+These are the relevant columns across the data files. 
+
+| Column        | Explanation   |
+|---------------|---------------|
+| participant_id      | ID of subjects |
+| age | Age of the participants|
+| Current.Country.of.Residence| Country of residence of the participants|
+| Sex | Gender of the participants|
+| result     | result of game ("Win/Lose")     |
+| question |  question asked to participant (ratingGood = How good do you feel?, ratingBad = How bad do you feel?,  ratingGoodEnd = How good do you feel at the end of the game?, ratingBadEnd = How bad do you feel at the end of the game?)      |
+| focus | focus of the rating (ingroup/outgroup) |
+| agent | agent type (human/robot) |
+| rating | how extreme participants rated their feelings (0 = not good/bad at all, 1 = extremely good/bad) |
+| ratingsc | rating minus the mean rating of the self within the block and scaled around 0|
+| penaltySelf | amount of penalties of participant in certain trial |
+| penaltyOther | amount of penalties of other player in certain trial |
+| scoreSelf | score of participants' team in certain trial |
+| scoreOther | score of the opponents' team in certain trial |
+| difscore | difference of scores between scoreSelf and scoreOther |
+| Ntrail | Trial number (1-10) every GameRound |
+| trial | trial number (1-30) across the whole experiment|
+| GameRound | Block |
+| RTmeanp | mean reaction time in certain trial |
+| fastest| Who was the fastest team member in the winning team? |
+| fastestyn | Is the member the fastest team member who won? - yes/no|
+| blame| Who was the slowest team member in the losing team and deserves to lose? |
+| blameyn | Is member to blame for losing? - yes/no
+| no_blame| Who was the faster team member in the losing team and does not deserve to lose? |
+| mean_team_id | How much participants identified with their and the other team (0 = No identifiction with team, 1 = extreme identification with team)|
+| time_id | When participants were asked about their team identification (before/after the reaction time game) |
+| group_id | Regarding which team participants had to rate their team identification (ingroup = own team, outgroup = opponents' team)|
+| difid | The difference in team identification between the ingroup and the outgroup team before the block/game starts|
+| word_play_against | Description of who participants thought they play against|
+| who_play_against | Was description describing teammate, opponent 1 or opponent 2|
+| who | Agent type of who participants thought they played against (human/robot) |
+
+# 2. Wrangle data {.tabset}
+
+## 2.1 Game data
+```{r tidy data}
+data_Exp3t <- data_Exp3 %>% 
+  #select the relevant columns
+  select("participant_id","result","scoreSelf","scoreOther","ratingGood","ratingBad","penaltySelf","penaltyTeam","Ntrial","RTmeanP","ratingGoodEnd","ratingBadEnd", "fastest", "blame", "RTmeanP", "penaltyOpp1", "penaltyOpp2", "ratingBadTeam", "ratingGoodTeam", "result",  "ratingBadOpp1", "ratingGoodOpp1", "ratingBadOpp2", "ratingGoodOpp2", "ratingBadEnd", "ratingGoodEnd", "ratingBadTeamEnd", "ratingGoodTeamEnd", "ratingBadOpp1End", "ratingGoodOpp1End", "ratingBadOpp2End", "ratingGoodOpp2End","team_agent","GameRound", "opp1_agent","opp2_agent") %>%
+  
+  # get specific data rows with information in it
+  filter(!is.na(scoreSelf)) 
+```
+
+## 2.2 Demographics
+Get the relevant demographic columns 
+```{r tidy Demo}
+demo_Exp3 <- demo_Exp3 %>%
+  #select columns to keep
+  select("participant_id","age","Current.Country.of.Residence","Sex") 
+```
+
+# 3. Calculate game data {.tabset}
+
+## 3.1 Focus and question column
+Order data using a focus column (self,teammate,outgroup) which represents to whom the question was asked. Also order data in question column (ratingGood,ratingBad,ratingGoodEnd,ratingGoodEnd) to see which question was being asked. Moreover, the columns blameyn and fastestyn are created to indicate whether someone was to blame for losing (yes/no) or if someone was the fastest winning player of the round(yes/no)
+```{r focus question}
+data_Exp3t <- data_Exp3t %>%
+  # order rating per question
+  gather("question", "rating", c("ratingGood","ratingBad","ratingGoodEnd","ratingBadEnd","ratingBadTeam", "ratingGoodTeam","ratingBadOpp1", "ratingGoodOpp1", "ratingBadOpp2", "ratingGoodOpp2","ratingBadTeamEnd", "ratingGoodTeamEnd", "ratingBadOpp1End", "ratingGoodOpp1End", "ratingBadOpp2End", "ratingGoodOpp2End")) %>%
+  
+  # delete rows with NA
+  filter(!is.na(rating)) %>%
+  
+  # include group membership (self,ingroup and outgroup (both the opponents))
+  mutate(focus = case_when(question == "ratingGood"| question == "ratingBad"|question == "ratingGoodEnd"| question == "ratingBadEnd" ~ "self", question == "ratingGoodTeam"| question == "ratingBadTeam"| question == "ratingGoodTeamEnd"| question == "ratingBadTeamEnd" ~ "ingroup", question == "ratingGoodOpp1"| question == "ratingBadOpp1"| question == "ratingGoodOpp1End"| question == "ratingBadOpp1End"|question == "ratingGoodOpp2"| question == "ratingBadOpp2"| question == "ratingGoodOpp2End"| question == "ratingBadOpp2End" ~ "outgroup")) %>%
+  
+  # reverse winning and losing for the outgroup
+  mutate(result = case_when(focus == "outgroup" & result == "Win" ~ "Lose",focus == "outgroup" & result == "Lose" ~ "Win", focus == "self" & result == "Win" ~ "Win",focus == "self" & result == "Lose" ~ "Lose",focus == "ingroup" & result == "Win" ~ "Win",focus == "ingroup" & result == "Lose" ~ "Lose")) %>%
+  
+  # agent type
+  mutate(agent = case_when(focus == "self" ~ "human", focus == "ingroup" ~ team_agent, question == "ratingGoodOpp1"| question == "ratingBadOpp1"| question == "ratingGoodOpp1End"| question == "ratingBadOpp1End" ~ opp1_agent, question == "ratingGoodOpp2"| question == "ratingBadOpp2"| question == "ratingGoodOpp2End"| question == "ratingBadOpp2End" ~ opp2_agent)) %>%
+
+  # define if player is to blame for losing
+  mutate(blameyn = if_else(blame == "self" & question == "ratingGood" | blame == "self" & question == "ratingBad"|blame == "Team" & question == "ratingGoodTeam" | blame == "Team" & question == "ratingBadTeam"|blame == "Opp1" & question == "ratingGoodOpp1" | blame == "Opp1" & question == "ratingBadOpp1"| blame == "Opp2" & question == "ratingGoodOpp2" | blame == "Opp2" & question == "ratingBadOpp2","yes","no")) %>%
+  
+  # define if player is to blame for winning
+  mutate(fastestyn = if_else(fastest == "self" & question == "ratingGood" | fastest == "self" & question == "ratingBad" | fastest == "Team" & question == "ratingGoodTeam" | fastest == "Team" & question == "ratingBadTeam" | fastest == "Opp1" & question == "ratingGoodOpp1" | fastest == "Opp1" & question == "ratingBadOpp1"| fastest == "Opp2" & question == "ratingGoodOpp2" | fastest == "Opp2" & question == "ratingBadOpp2","yes","no")) %>%
+ 
+  # change variable names for the ratings
+   mutate(question = case_when(question == "ratingGood"| question == "ratingGoodTeam"| question == "ratingGoodOpp1" | question == "ratingGoodOpp2" ~ "ratingGood", question == "ratingBad"| question == "ratingBadTeam"| question == "ratingBadOpp1" | question == "ratingBadOpp2" ~ "ratingBad", question == "ratingGoodEnd"| question == "ratingGoodTeamEnd"| question == "ratingGoodOpp1End" | question == "ratingGoodOpp2End" ~ "ratingGoodEnd", question == "ratingBadEnd"| question == "ratingBadTeamEnd"| question == "ratingBadOpp1End" | question == "ratingBadOpp2End" ~ "ratingBadEnd")) 
+
+# add trial 
+data_Exp3t <- data_Exp3t %>%
+  mutate(trial = case_when(GameRound == 1 ~ Ntrial, GameRound == 2 ~ Ntrial+10, GameRound == 3 ~ Ntrial+20)) 
+
+```
+
+## 3.2 Subtract rating self from other ratings
+```{r minus self from ratings}
+data_Exp3t <- data_Exp3t %>%
+  group_by(participant_id,GameRound,question,result) %>%
+  mutate(rating.s=rating-mean(rating[focus=="self"])) %>%
+  ungroup() %>%
+  filter(focus!="self")
+```
+
+## 3.3 Calculate difference scores
+```{r difscore}
+data_Exp3t <- data_Exp3t %>%
+  # Calculate difference scores
+  mutate(difscore =  scoreSelf - scoreOther)
+```
+
+## 3.4 Team identification
+```{r team identification}
+data_Exp3t_id <- data_Exp3 %>% 
+  # select columns
+  select("participant_id","id_in_value_begin", "id_in_like_begin", "id_in_connected_begin", "id_out_value_begin", "id_out_like_begin", "id_out_connected_begin", "id_in_value_end", "id_in_like_end", "id_in_connected_end", "id_out_value_end", "id_out_like_end", "id_out_connected_end","GameRound") %>%
+  
+  # filter out unnecessary rows
+  filter(!is.na(id_in_like_end)|!is.na(id_in_like_begin)) %>%
+  
+  # take mean of results team identification
+  mutate(id_in_begin= rowMeans(select(.,id_in_value_begin, id_in_like_begin, id_in_connected_begin), na.rm=TRUE)) %>% 
+  mutate(id_out_begin= rowMeans(select(.,id_out_value_begin, id_out_like_begin, id_out_connected_begin), na.rm=TRUE)) %>% 
+  mutate(id_in_end= rowMeans(select(.,id_in_value_end, id_in_like_end, id_in_connected_end), na.rm=TRUE)) %>% 
+  mutate(id_out_end= rowMeans(select(.,id_out_value_end, id_out_like_end, id_out_connected_end), na.rm=TRUE)) %>%
+  
+  # delete irrelevant columns
+  select(-c(id_in_value_begin, id_in_like_begin, id_in_connected_begin,id_out_value_begin, id_out_like_begin, id_out_connected_begin, id_in_value_end, id_in_like_end, id_in_connected_end,id_out_value_end, id_out_like_end, id_out_connected_end)) %>%
+  # add difference scores
+  mutate(difidbegin = id_in_begin - id_out_begin,
+         difidend = id_in_end - id_out_end) %>%
+  # order team identification
+  gather("team_id", "mean_team_id", c("id_in_begin","id_out_begin","id_in_end","id_out_end")) %>%
+  #filter out NaN
+  #filter(!is.na(mean_team_id)) %>%
+  # add time_id as a column (before/after)
+  mutate(time_id = if_else(team_id == "id_in_begin"| team_id == "id_out_begin","before","after")) %>%
+  # add group_id as a column (ingroup/outgroup)
+  mutate(group_id = if_else(team_id == "id_in_begin"| team_id == "id_in_end","ingroup","outgroup")) %>%
+  select(-team_id) %>%
+  rowwise() %>%
+  mutate(difid = if_else(time_id == "before",difidbegin,difidend)) %>%
+  select(-difidbegin,-difidend) %>%
+  #filter out NaN
+  filter(!is.na(difid))
+
+```
+
+## 3.5 Who did participants thought they played against?
+
+Merge who participants thought they played against in tidy dataframe. People could answer this differently for their own team member and both their opponents. 
+
+```{r play against}
+data_Exp3t_pa <- data_Exp3 %>% 
+  # select columns
+  select("participant_id","play_against_human", "play_against_robot1", "play_against_robot2") %>%
+  # order play against
+  gather("who_play_against","word_play_against",c("play_against_human", "play_against_robot1", "play_against_robot2")) %>%
+  #filter out NaN
+  filter(!is.na(word_play_against))
+
+# change to lowercase
+data_Exp3t_pa$word_play_against <- tolower(data_Exp3t_pa$word_play_against) 
+```
+
+See which participants thought they were playing against a human or a bot
+```{r human/bot}
+# define words that indicate humans and bots
+words_human <- c("female","male","adult","boy","girl","man","woman","person","senior","women","teen","teenager","guy","kind")
+words_human_match <- str_c(words_human, collapse = "|")
+words_bots <- c("computer","generated","artificial","computerised","automated","robot","bot")
+words_bots_match <- str_c(words_bots, collapse = "|")
+
+# see how many people they thought they played against human/bot
+data_Exp3t_pa <- data_Exp3t_pa %>% 
+  mutate(who = case_when(str_detect(word_play_against,words_bots_match)~"bot",str_detect(word_play_against,words_human_match)~"human")) 
+data_Exp3t_pa$who.f = factor(data_Exp3t_pa$who)
+```
+
+## 3.6 Center and scale ratings
+Center ratings on grand mean to facilitate calculations in linear mixed effects models. 
+
+```{r scale rating}
+data_Exp3t <- data_Exp3t%>%
+  mutate(ratingsc = rating.s-mean(rating.s, na.rm=TRUE))
+
+data_Exp3t %>%
+  filter(question == "ratingGood" | question == "ratingBad") %>%
+  ggplot(aes(x = ratingsc, fill = question)) +
+  geom_density(alpha = .1)
+
+# scale difscore down
+data_Exp3t$difscore.s = data_Exp3t$difscore/100
+data_Exp3t %>%
+  ggplot(aes(x = difscore.s)) +
+  geom_density(alpha = .1)
+
+```
+
+## 3.7 Factorize variables
+```{r factor}
+# order data
+data_Exp3t$focus.f<- factor(data_Exp3t$focus, levels = c("ingroup","outgroup"))
+data_Exp3t$result.f<- factor(data_Exp3t$result, levels = c("Win","Lose"))
+data_Exp3t$question.f<- factor(data_Exp3t$question, levels = c("ratingGood","ratingBad","ratingGoodEnd","ratingBadEnd"))
+data_Exp3t$agent.f<- factor(data_Exp3t$agent, levels = c("human","robot"))
+
+data_Exp3t$fastest.f<- factor(data_Exp3t$fastest, levels = c("self","Team","Opp1","Opp2"))
+data_Exp3t$fastestyn.f<- factor(data_Exp3t$fastestyn, levels = c("yes","no"))
+data_Exp3t$blame.f<- factor(data_Exp3t$blame, levels = c("self","Team","Opp1","Opp2"))
+data_Exp3t$blameyn.f<- factor(data_Exp3t$blameyn, levels = c("yes","no"))
+
+data_Exp3t$Ntrial.f <- factor(data_Exp3t$Ntrial,ordered=TRUE)
+data_Exp3t$trial.f <- factor(data_Exp3t$trial,ordered=TRUE)
+data_Exp3t$GameRound.f <- factor(data_Exp3t$GameRound,ordered=TRUE)
+data_Exp3t$difscore.f <- factor(data_Exp3t$difscore,ordered=TRUE)
+
+data_Exp3t_id$time_id.f <- factor(data_Exp3t_id$time_id, levels = c("before","after"))
+data_Exp3t_id$group_id.f <- factor(data_Exp3t_id$group_id, levels = c("ingroup","outgroup"))
+
+```
+
+## 3.8 Effect coding 
+```{r effect code}
+data_Exp3t <- data_Exp3t %>%
+  mutate(result.e = ifelse(result=="Lose", -0.5, +0.5)) %>%
+  mutate(focus.e = ifelse(focus=="outgroup", -0.5, +0.5)) %>%
+  mutate(agent.e = ifelse(agent=="robot", -0.5, +0.5)) %>%
+  mutate(blameyn.e = ifelse(blameyn=="yes", +0.5, -0.5))
+```
+
+## 3.9 Merge team identification with main dataset
+```{r}
+teamid <-data_Exp3t_id %>% 
+  filter(time_id == "before" & group_id.f == "ingroup")  
+data_Exp3t <- data_Exp3t %>%
+  left_join(teamid,by = c("participant_id","GameRound"))
+```
+
+## 3.10 Exclusion of participants
+Remove participants with more than 15 Penalties
+```{r exclude penalty}
+## Sum amount of penalties participant occur during the game and see if participants have to be excluded based on their penalties
+excluded_pp_pen <- data_Exp3t %>%
+  group_by(participant_id) %>%
+  filter(focus == "self", question =="ratingGood") %>%
+  summarise(penaltySelf = sum(penaltySelf,na.rm=T)) %>%
+  filter(penaltySelf>15) %>%
+  mutate(reason = "n_penalties")
+
+## remove participants if they have too many penalties
+if(nrow(excluded_pp_pen)!=0) {
+data_Exp2t <- data_Exp2t %>%
+  filter(!participant_id %in% excluded_pp_pen$participant_id)
+}
+```
+
+remove participants who did not see white square 
+```{r no white square, eval = F}
+
+```
+
+Remove participants whos sd lies lower than double the sd of the rating of all the participants
+```{r exclude sd rating, fig.width=6, fig.asp = 0.618}
+# visualize spread of sd of participants 
+data_Exp3t %>%
+  filter(question == "ratingGood" | question == "ratingBad") %>%
+  # get sd of all the ratings
+  mutate(sdrating = sd(rating)) %>%
+  # get sd of ratings per participant
+  group_by(participant_id) %>%
+  mutate(sdpprating = sd(rating)) %>%
+  ungroup() %>%
+  # get bounds of sd of rating
+  mutate(sdsdrat = sd(sdpprating)) %>%
+  ggplot(aes(x=0,y = sdrating)) +
+  geom_point(size = 3) +
+  geom_point(aes(x = -0.005, y=sdpprating, colour = participant_id)) +
+  geom_errorbar(aes(ymin=sdrating-2*sdsdrat, ymax=sdrating+2*sdsdrat),width=.05) +
+  theme(axis.title.x=element_blank(),
+        axis.text.x=element_blank(),
+        axis.ticks.x=element_blank())
+
+# See which/if participants have to be excluded from analysis based on exclusion criteria
+excluded_pp_rating <-data_Exp3t %>%
+  filter(question == "ratingGood" | question == "ratingBad") %>%
+  # get sd of all the ratings
+  mutate(sdrating = sd(rating)) %>%
+  # get sd of ratings per participant
+  group_by(participant_id) %>%
+  mutate(sdpprating = sd(rating)) %>%
+  ungroup() %>%
+  # get bounds of sd of rating
+  mutate(sdsdrat = sd(sdpprating)) %>%
+  filter(focus == "self",Ntrial==1,question == "ratingGood") %>%
+  select(participant_id,sdrating,sdpprating,sdsdrat) %>%
+  filter(sdpprating<sdrating-2*sdsdrat) %>%
+  mutate(reason = "sd_rating")
+
+# remove participants
+if(nrow(excluded_pp_rating)!=0) {
+data_Exp3t <- data_Exp3t %>%
+  filter(!participant_id %in% excluded_pp_rating$participant_id)
+}
+```
+
+Show how many participants got removed
+```{r }
+excluded_pp = merge(excluded_pp_pen, excluded_pp_rating,all.y=T,all.x=T)
+
+excluded_pp %>%
+  group_by(reason) %>%
+  tally() %>%
+  knitr::kable(., "html", caption = "Excluded participants") %>%
+  kableExtra::kable_styling("striped")
+```
+
+## 3.11 Split datasets based on kind of rating
+```{r data sim prep}
+# separate data in two dataframes, one for feeling good and one for feeling bad
+data_Exp3Bad <- data_Exp3t %>%
+  filter(question == "ratingBad")
+data_Exp3BadEnd <- data_Exp3t %>%
+  filter(question == "ratingBadEnd")
+
+data_Exp3Good <- data_Exp3t %>%
+  filter(question == "ratingGood")
+data_Exp3GoodEnd <- data_Exp3t %>%
+  filter(question == "ratingGoodEnd")
+```
+
+# 4. Descriptives {.tabset}
+
+## 4.1 Basic demographics!
+Number of participants = 
+mean age =
+sd age = 
+max age = 
+min age = 
+Gender participants: male (), female (), unknown/other ()
+```{r demographics}
+# Age (mean, SD, min, max), Gender participants
+demogr3 <- data_Exp3t %>%
+  left_join(demo_Exp3, by = "participant_id") %>%
+  filter(Ntrial == 1, question == "ratingGood", focus=="ingroup") %>%
+  summarise(
+      num_pp = n(),
+      mean_age = mean(age, na.rm = TRUE),
+      sd_age =   sd(age, na.rm = TRUE),
+      max_age = max(age, na.rm = TRUE),
+      min_age = min(age, na.rm = TRUE),
+      sex_male = sum(Sex == "Male",na.rm = TRUE),
+      sex_female = sum(Sex == "Female",na.rm = TRUE)) %>% 
+  mutate_all(round, 2)
+
+demogr3
+```
+
+## 4.2 Get the top 10% for the price and select the winner for the £20 bonus
+
+```{r winner}
+set.seed(2020)
+data_Exp3t %>% 
+  group_by(participant_id) %>%
+  summarise(RTmeanP = mean(RTmeanP,na.rm=TRUE)) %>%
+  arrange(RTmeanP) %>%
+  ungroup() %>%
+  top_n(-5) %>%
+  sample_n(1) %>%
+  print()
+```
+
+## 4.3 How many participants did win/lose the 3 rounds
+
+```{r win ratio}
+data_Exp3t %>% 
+  filter(question == "ratingGoodEnd" & scoreOther < scoreSelf & focus == "ingroup") %>%
+  group_by(result) %>%
+  summarise(win_ratio = n())
+```
+
+
+
+# 5. Visualize data {.tabset}
+## 5.1 Pirate plot for feeling bad and good
+```{r pirate good}
+data_Exp3t %>%
+  filter(question == "ratingGood") %>%
+  group_by(participant_id,result.f,focus.f,agent.f) %>%
+  summarise(rating = mean(ratingsc)) %>%
+  pirateplot(formula = rating ~ agent.f + focus.f + result.f, inf.method="ci", sortx = "sequential",cex.lab = 1.3, cex.axis= 1.3, cex.names = 1.3)
+```
+
+```{r pirate bad}
+data_Exp3t %>%
+  filter(question == "ratingBad") %>%
+  group_by(participant_id,result.f,focus.f,agent.f) %>%
+  summarise(rating = mean(ratingsc)) %>%
+  pirateplot(formula = rating ~ agent.f + focus.f + result.f, inf.method="ci", sortx = "sequential",cex.lab = 1.3, cex.axis= 1.3, cex.names = 1.3)
+```
+
+## 5.2 Visualize team identification
+This plot shows how much participants identified with a certain team (group_id) before and after the game per block
+```{r pirate team}
+data_Exp3t_id %>%
+  group_by(participant_id, group_id.f, time_id.f, GameRound) %>%
+  summarise(mean_team_id = mean(mean_team_id)) %>%
+  pirateplot(formula = mean_team_id ~ group_id.f + time_id.f + GameRound, inf.method="ci", sortx = "sequential", decreasing = F, cex.lab = 0.7, cex.axis= 1.5, cex.names = 0.7)
+```
+
+This plot shows the scaled ratings based on the difference in team identification (ingroup - outgroup) with a higher difid means that people identified more with their own team than the other team.
+```{r }
+theme_set(theme_classic(base_size = 20))
+data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd") %>%
+  ggplot(aes(x = difid, y = ratingsc, colour = focus, linetype = agent)) + 
+  geom_point(alpha = 0.04) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(method = 'lm', se=TRUE, show.legend = TRUE)
+
+```
+
+## 5.3 Visualize relation between scores and trial number
+Change of scores over the trials for the participants' team
+```{r scores of own team over trials}
+#trends of scoreSelf across 30 trials
+meanscoretrial <- data_Exp3t %>% group_by(Ntrial,GameRound) %>% summarise(scoreSelf = mean(scoreSelf)) %>% ungroup()
+meanscoretrial
+
+#trends of scoreOther across 30 trials
+meanscoretrial2 <- data_Exp3t %>% group_by(Ntrial,GameRound) %>% summarise(scoreOther = mean(scoreOther)) %>% ungroup()
+meanscoretrial2
+
+ggplot(data_Exp3t, aes(x = Ntrial, y = scoreSelf)) +
+  facet_wrap(~GameRound) +
+  geom_line(aes(group = participant_id), alpha = .1, color = 'blue') +
+  geom_line(data = meanscoretrial, size = 3, color = 'blue') +
+  geom_line(data = meanscoretrial2, aes(y = scoreOther), size = 3, color = 'red') +
+  geom_line(data = data_Exp3t, aes(y = scoreOther, group = participant_id), alpha = .1, color = 'red') +
+  scale_y_continuous(limits=c(-75, 75)) +
+  ylab('Points') +
+theme(axis.text=element_text(size=18),
+        axis.title=element_text(size=24,face="bold"))
+#ggsave('Ntrialscores2.png')
+```
+
+## 5.4 Visualize relation between rating and trial number
+
+```{r trails}
+B1<- data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd" & GameRound == 1) %>%
+  ggplot(aes(x = Ntrial, y = ratingsc, colour = focus, linetype = agent)) +
+  geom_point(alpha = .05) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(se=TRUE, show.legend = TRUE)
+
+B2<- data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd" & GameRound == 2) %>%
+  ggplot(aes(x = Ntrial, y = ratingsc, colour = focus, linetype = agent)) +
+  geom_point(alpha = .05) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(se=TRUE, show.legend = TRUE)
+
+B3<- data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd" & GameRound == 3) %>%
+  ggplot(aes(x = Ntrial, y = ratingsc, colour = focus, linetype = agent)) +
+  geom_point(alpha = .05) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(se=TRUE, show.legend = TRUE)
+
+B1
+B2 
+B3
+
+``` 
+
+## 5.5 Visualize relation between rating and scores
+Relationship between the score of the own team and rating
+```{r scores and rating self}
+#relationship between scoreSelf and rating
+theme_set(theme_classic(base_size = 20)) 
+data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd") %>%
+  ggplot(aes(x = scoreSelf, y = ratingsc, colour = focus, linetype = agent)) + 
+  geom_point(alpha = 0.05) +
+  facet_grid(cols = vars(result.f), rows = vars(question)) +
+  geom_smooth(se=TRUE, show.legend = TRUE)
+```
+
+Relationship between the score of the other team and rating
+```{r scores and rating other}
+data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd") %>%
+  ggplot(aes(x = scoreOther, y = ratingsc, colour = focus)) + 
+  geom_point(alpha = 0.04) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(se=TRUE, show.legend = TRUE)
+```
+
+Relationship between score difference (between self and other) and rating
+```{r difscores and rating}
+theme_set(theme_classic(base_size = 20))
+data_Exp3t %>%
+  filter(question != "ratingGoodEnd" & question != "ratingBadEnd") %>%
+  ggplot(aes(x = difscore, y = ratingsc, colour = focus)) + 
+  geom_point(alpha = 0.04) +
+  facet_grid(cols = vars(result), rows = vars(question)) +
+  geom_smooth(method = 'lm', se=TRUE, show.legend = TRUE)
+```
+
+## 5.6 Visualize who participants thought they played against
+Count occurrences of who people thought they played against. Filter out stop words and numbers and visualize the top 10 occurrences for the team member and the opponents.
+```{r who did people play against}
+# human
+tokenshuman <- data_Exp3t_pa %>%
+  filter(who_play_against == "play_against_human") %>%
+  unnest_tokens(word, word_play_against) %>%
+  dplyr::count(word,sort=T)
+# robots
+tokensrobot <- data_Exp3t_pa %>%
+  filter(who_play_against != "play_against_human") %>%
+  unnest_tokens(word, word_play_against) %>%
+  dplyr::count(word,sort=T)
+  
+tokenshuman <- na.omit(tokenshuman)
+tokensrobot <- na.omit(tokensrobot)
+
+tokenshuman <- tokenshuman %>% 
+  mutate(who = case_when(str_detect(word,words_bots_match)~"bot",str_detect(word,words_human_match)~"human")) 
+tokensrobot <- tokensrobot %>% 
+  mutate(who = case_when(str_detect(word,words_bots_match)~"bot",str_detect(word,words_human_match)~"human")) 
+
+# remove stop words and numbers
+data("stop_words")
+tokenshuman <- tokenshuman %>%
+  anti_join(stop_words, by = "word")
+tokensrobot <- tokensrobot %>%
+  anti_join(stop_words, by = "word")
+
+nums <- tokenshuman %>% filter(str_detect(word, "^[0-9]")) %>% select(word) %>% unique()
+tokenshuman <- tokenshuman %>% 
+  anti_join(nums, by = "word")
+nums <- tokensrobot %>% filter(str_detect(word, "^[0-9]")) %>% select(word) %>% unique()
+tokensrobot <- tokensrobot %>% 
+  anti_join(nums, by = "word")
+```
+
+Bar chart of the top 10 words to describe team member 
+```{r plot words to teammate}
+# words to describe team member
+tokenshuman$word <- factor(tokenshuman$word, levels = tokenshuman$word[order(tokenshuman$n)])
+head(tokenshuman, 10) %>%
+    ggplot(aes(x = word,y = n, fill = who)) +
+    geom_bar(stat="identity") +
+    geom_text(aes(label=n),vjust=0.5,hjust=-0.6) +
+    coord_flip() +
+    xlab("word") +
+    ylim(0, 15) +
+    theme_classic() +
+    theme(axis.text=element_text(size=12),
+        axis.title=element_text(size=14,face="bold"))
+```
+
+Bar chart of the top 10 words to describe opponents
+```{r plot words to opponent}
+# words to describe opponents
+tokensrobot$word <- factor(tokensrobot$word, levels = tokensrobot$word[order(tokensrobot$n)])
+head(tokensrobot, 10) %>%
+    ggplot(aes(x = word,y = n, fill = who)) +
+    geom_bar(stat="identity") +
+    geom_text(aes(label=n),vjust=0.5,hjust=-0.6) +
+    coord_flip() +
+    xlab("word") +
+    ylim(0, 22) +
+    theme_classic() +
+    theme(axis.text=element_text(size=12),
+        axis.title=element_text(size=14,face="bold"))
+```
+
+## 5.7 Rating when someone is to blame
+Visualize rating when someone is to blame or not in losing/winning trials
+
+rating for the fastest player - feeling good
+```{r data viz fastest}
+data_Exp3t %>%
+  filter(question == "ratingGood" & result == "Win") %>%
+  group_by(participant_id,fastestyn.f,focus.f,agent.f) %>%
+  summarise(rating = mean(ratingsc)) %>%
+  pirateplot(formula = rating ~ fastestyn.f+agent.f+focus.f, inf.method="ci")
+```
+
+rating for the fastest player - feeling bad
+```{r data viz fastest bad}
+data_Exp3t %>%
+  filter(question == "ratingBad" & result == "Win") %>%
+  group_by(participant_id,fastestyn.f,focus.f,agent.f) %>%
+  summarise(rating = mean(ratingsc)) %>%
+  pirateplot(formula = rating ~ fastestyn.f+agent.f+focus.f, inf.method="ci")
+```
+
+rating for the slower player (subject to blame) in losing trials - feeling good
+```{r data viz blame good}
+data_Exp3t %>%
+  filter(question == "ratingGood" & result != 'Win') %>%
+  group_by(participant_id,blameyn.f,agent.f,focus.f) %>%
+  summarise(rating = mean(rating)) %>%
+  pirateplot(formula = rating ~ blameyn.f+agent.f+focus.f, cex.lab = 1.5, cex.axis= 1.5, cex.names = 1.1)
+```
+
+rating for the slower player (subject to blame) in losing trials - feeling bad
+```{r data viz blame bad}
+data_Exp3t %>%
+  filter(question == "ratingBad" & result != 'Win') %>%
+  group_by(participant_id,blameyn.f,agent.f,focus.f) %>%
+  summarise(rating = mean(ratingsc)) %>%
+  pirateplot(formula = rating ~ blameyn.f+agent.f+focus.f, cex.lab = 1.5, cex.axis= 1.5, cex.names = 1.1)
+```
+
+# 6. Linear mixed-effects model {.tabset}
+## 6.1 LMEM ratingBad
+Dependent variable = ratingsc (centered rating of feeling bad)
+Fixed effects = result(Win,Lose), focus (ingroup,outgroup) and agent (human,robot)
+Random effects = participant_id (participant number), Ntrial (Number of the trial, 1-30) and GameRound (Blocks, 1-3)
+
+The model is specified based on our validation experiment and pilot data. 
+
+Predictions:
+1. We predict that people feel worse when ingroup members lose a round than when outgroup members lose (intergroup empathy bias). We therefore expect to find a significant result:focus interaction. We will use post-hoc tests to look whether there is a difference in feeling bad when the outgroup loses as opposed to when the ingroup loses.
+2. We also expect that the strength of the intergroup bias is dependent on the agent type. More specifically, we expect to find a significant agent:focus interaction when participants rate how bad they feel. We will use posthoc tests to determine whether the difference in rating between ingroup and outgroup humans is larger than between ingroup and outgroup robots.
+
+```{r LMEM ratingBad fixed}
+## fixed-effects -----
+# compare self-teammate and self+teammate-outgroup
+lmodel.ratingBad.fixed <- lm((ratingsc ~ result.e*focus.e*agent.e), data = data_Exp3Bad)
+summary(lmodel.ratingBad.fixed)
+```
+
+```{r LMEM ratingBad random effects}
+## maximal models ----------
+lmodel.ratingBad.random <- lme4::lmer(ratingsc ~ result.e*focus.e*agent.e + (1+result.e*focus.e*agent.e|participant_id) + (1+result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Bad)
+summary(lmodel.ratingBad.random)
+```
+
+Visualize fixed and random effects of LMEM
+```{r LMEM ratingBad table and plots}
+# Get table with results model
+sjPlot:: tab_model(lmodel.ratingBad.random, show.stat = T)
+# plot results
+theme_set(theme_classic(base_size = 20)) 
+sjPlot::plot_model(lmodel.ratingBad.random,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 6,
+                   value.offset = .3,
+                   wrap.labels = 100)
+# Plot coefficients of random effects 
+sjPlot::plot_model(lmodel.ratingBad.random,type="re")
+# plot Predicted values (marginal effects) for result and focus
+sjPlot::plot_model(lmodel.ratingBad.random,type="pred",terms = c("result.e","focus.e"))
+
+# test assumptions (only for fixed-effects)
+sjPlot::plot_model(lmodel.ratingBad.random,type="diag")
+```
+
+Post-hoc tests
+```{r posthoc lmem first contrast}
+# visualize nature of interactions
+emmip(lmodel.ratingBad.fixed,agent.e~focus.e|result.e)
+
+## Post-hoc test
+bad.emm1 = emmeans(lmodel.ratingBad.fixed,~ result.e*focus.e*agent.e, pbkrtest.limit = 4440)
+bad.emm1
+pairs(bad.emm1, simple = list("result.e", c("focus.e", "agent.e")))
+pairs(bad.emm1, simple = list("focus.e", c("result.e", "agent.e")))
+pairs(bad.emm1, simple = list("agent.e", c("result.e", "focus.e")))
+
+contrast(bad.emm1, "consec", simple = "each", combine = TRUE, adjust = "mvt")
+
+plot(bad.emm1, comparisons = TRUE)
+pwpp(bad.emm1, type = "response") # pairwise p-value plot
+```
+
+## 6.2 LMEM ratingGood
+Dependent variable = rating.sc (centered rating of feeling good)
+Fixed effects = result(Win,Lose), focus (ingroup,outgroup) and agent (human,robot)
+Random effects = participant_id (participant number), Ntrial (Number of the trial, 1-30) and GameRound (Blocks, 1-3)
+
+The model is specified based on our validation experiment and pilot data. 
+
+Predictions:
+1. We hypothesize that people feel better when ingroup members win a round than when outgroup members win (intergroup empathy bias). We therefore expect to find a significant result:focus interaction. We will use post-hoc tests to look whether there is a difference in feeling good when the outgroup wins as opposed to when the ingroup wins. 
+2. We hypothesize that people feel better when outgroup members lose a round than when ingroup members lose (intergroup schadenfreude bias). Again, we expect to find a significant result:focus interaction. We will use post-hoc tests to look whether there is a difference in feeling good when the outgroup loses as opposed to when the ingroup loses. 
+3. We expect that the strength of the intergroup empathy and schadenfreude bias to be dependent on the agent type. More specifically, we expect to find a significant focus:agent interaction when participants rate how good they feel.
+- Ingroup empathy bias: We will utilize post-hoc tests to determine whether the difference in rating when winning between ingroup and outgroup humans is larger than between ingroup and outgroup robots. 
+- Ingroup schadenfreude bias: We will utilize post-hoc tests to determine whether the difference in rating when losing between ingroup and outgroup humans is larger than between ingroup and outgroup robots. 
+
+```{r LMEM ratingGood fixed}
+## fixed-effects -----
+# compare self-teammate and self+teammate-outgroup
+lmodel.ratingGood.fixed <- lm((ratingsc ~ result.e*focus.e*agent.e), data = data_Exp3Good)
+summary(lmodel.ratingGood.fixed)
+```
+
+```{r LMEM ratingGood random effects}
+## maximal models ----------
+lmodel.ratingGood.random <- lme4::lmer(ratingsc ~ result.e*focus.e*agent.e + (1+result.e*focus.e*agent.e|participant_id) + (1+result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Good)
+summary(lmodel.ratingGood.random)
+```
+
+Visualize fixed and random effects of LMEM
+```{r LMEM ratingGood table and plots}
+# Get table with results model
+sjPlot:: tab_model(lmodel.ratingGood.random, show.stat = T)
+# plot results
+theme_set(theme_classic(base_size = 20)) 
+sjPlot::plot_model(lmodel.ratingGood.random,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 6,
+                   value.offset = .3,
+                   wrap.labels = 100)
+# Plot coefficients of random effects 
+sjPlot::plot_model(lmodel.ratingGood.random,type="re")
+# plot Predicted values (marginal effects) for result and focus
+sjPlot::plot_model(lmodel.ratingGood.random,type="pred",terms = c("result.e","focus.e"))
+
+# test assumptions (only for fixed-effects)
+sjPlot::plot_model(lmodel.ratingGood.random,type="diag")
+```
+
+Post-hoc tests
+```{r posthoc lmem ratingGood}
+# visualize nature of interactions
+emmip(lmodel.ratingGood.fixed,agent.e~focus.e|result.e)
+
+## Post-hoc test
+good.emm1 = emmeans(lmodel.ratingGood.random,~ result.e:focus.e, pbkrtest.limit = 4440)
+good.emm1
+pairs(good.emm1)
+plot(good.emm1, comparisons = TRUE)
+pwpp(good.emm1, type = "response") # pairwise p-value plot
+emmip(good.emm1,~focus.e|result.e) # interaction plot
+```
+
+## 6.3 Linear model for ratingBad at the end
+Dependent variable = ratingsc (centered rating of feeling bad at the end)
+Fixed effects = result(Win,Lose), focus (ingroup,outgroup) and agent (human,robot)
+Random effects = participant_id (participant number) and GameRound (Blocks, 1-3)
+
+```{r LMEM ratingBadEnd}
+# maximal model
+lmodel.ratingBadEnd <- lmer(ratingsc ~ focus.e*agent.e + 
+                              (1 + focus.e*agent.e|participant_id) +
+                              (1 + focus.e*agent.e|GameRound.f), data = data_Exp3BadEnd)
+summary(lmodel.ratingBadEnd)
+
+# only fixed effects
+lmodel.ratingBadEnd <- lm(ratingsc ~ focus.e*agent.e, data = data_Exp3BadEnd)
+summary(lmodel.ratingBadEnd)
+```
+
+```{r LMEM ratingBadEnd table and plots}
+# Get table with results model
+sjPlot:: tab_model(lmodel.ratingBadEnd)
+
+# plot results
+sjPlot::plot_model(lmodel.ratingBadEnd,
+                   show.values = TRUE,
+                   show.p = TRUE)
+# Plot coefficients of random effects 
+sjPlot::plot_model(lmodel.ratingBadEnd, type="re")
+# plot Predicted values (marginal effects) for result and focus
+sjPlot::plot_model(lmodel.ratingBadEnd, type="pred",terms = c("agent.e","focus.e"))
+
+# test assumptions (onlt for fixed-effects)
+sjPlot::plot_model(lmodel.ratingBadEnd, type="diag")
+``` 
+
+Post-hoc tests
+```{r posthoc lmem ratingBadEnd, eval = F}
+## Post-hoc test
+badend.emm1 = emmeans(lmodel.ratingBadEnd,~ result.e:focus.e, pbkrtest.limit = 4050)
+badend.emm1
+pairs(badend.emm1)
+plot(badend.emm1, comparisons = TRUE)
+pwpp(badend.emm1, type = "response") # pairwise p-value plot
+emmip(badend.emm1,~focus.e|result.e) # interaction plot
+```
+
+## 6.4 Linear model for ratingGood at the end
+
+Dependent variable = ratingsc (centered rating of feeling good at the end)
+Fixed effects = result(Win,Lose), focus (ingroup,outgroup) and agent (human,robot)
+Random effects = participant_id (participant number) and GameRound (Blocks, 1-3)
+
+```{r LMEM ratingGoodEnd}
+# maximal model
+lmodel.ratingGoodEnd <- lme4::lmer(rating.s ~ focus.e*agent.e + 
+                              (1 + focus.e*agent.e |participant_id) +
+                              (1 + focus.e*agent.e |GameRound.f), data = data_Exp3GoodEnd)
+summary(lmodel.ratingGoodEnd)
+# fixed effects
+lmodel.ratingGoodEnd <- lm(rating.s ~ focus.e*agent.e, data = data_Exp3GoodEnd)
+summary(lmodel.ratingGoodEnd)
+```
+
+```{r LMEM ratingGoodEnd table and plots}
+# Get table with results model
+sjPlot:: tab_model(lmodel.ratingGoodEnd)
+
+# plot results
+sjPlot::plot_model(lmodel.ratingGoodEnd,
+                   show.values = TRUE,
+                   show.p = TRUE)
+# Plot coefficients of random effects 
+sjPlot::plot_model(lmodel.ratingGoodEnd, type="re")
+# plot Predicted values (marginal effects) for result and focus
+sjPlot::plot_model(lmodel.ratingGoodEnd, type="pred",terms = c("agent.e","focus.e"))
+
+# test assumptions (onlt for fixed-effects)
+sjPlot::plot_model(lmodel.ratingGoodEnd, type="diag")
+``` 
+
+Post-hoc tests
+```{r posthoc lmem ratingBadEnd, eval = F}
+## Post-hoc test
+goodend.emm1 = emmeans(lmodel.ratingGoodEnd,~ agent.e:focus.e, pbkrtest.limit = 4050)
+goodend.emm1
+pairs(goodend.emm1)
+plot(goodend.emm1, comparisons = TRUE)
+pwpp(goodend.emm1, type = "response") # pairwise p-value plot
+emmip(goodend.emm1,~agent.e|focus.e) # interaction plot
+```
+
+# 7 Secondary/Exploratory analyses {.tabset}
+## 7.1 Team identification
+Does team identification differ across time and groups?
+Dependent variable = mean_team_id (mean team identification)
+Fixed effects = time_id.f(before,after), group_id.f (ingroup,outgroup)
+Random effects = participant_id (participant number) and GameRound (Blocks, 1-3)
+
+```{r lmem team id}
+# LMEM fixed
+lm.teamid <- lm(mean_team_id~time_id.f*group_id.f,data=data_Exp3t_id)
+# LMEM random effects
+lm.teamid <- lme4::lmer(mean_team_id~time_id.f*group_id.f + 
+                              (1 + time_id.f*group_id.f | participant_id) +
+                              (1 + time_id.f*group_id.f | GameRound), data = data_Exp3t_id)
+summary(lm.teamid)
+
+sjPlot::tab_model(lm.teamid)
+tid.emm1 = emmeans(lm.teamid,~ time_id.f*group_id.f, pbkrtest.limit = 4050)
+tid.emm1
+pairs(tid.emm1)
+```
+
+Add difference in team id (ingroup-outgroup) to ratingBad model. The higher the difference, the more people identified with their own team as opposed to the other team.
+
+```{r lmem team id difference ratingBad}
+# max model
+lmodel.ratingBadID <- lme4::lmer(ratingsc ~ difid*result.e*focus.e*agent.e + (1+difid*result.e*focus.e*agent.e|participant_id) + (1+difid*result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Bad)
+summary(lmodel.ratingBadID)
+
+# fixed effects only
+lmodel.ratingBadID.fixed <- lm(ratingsc ~ difid*result.e*focus.e*agent.e, data = data_Exp3Bad)
+summary(lmodel.ratingBadID.fixed)
+
+# compare models
+anova(lmodel.ratingBadID.fixed,lmodel.ratingBad.fixed)
+sjPlot::tab_model(lmodel.ratingBadID.fixed, lmodel.ratingBadID.fixed,show.stat = T)
+sjPlot::plot_model(lmodel.ratingBadID.fixed,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 8,
+                   value.offset = .3,
+                   wrap.labels = 60)
+
+# plot difference in rating because of difference in team identification
+plot(allEffects(lmodel.ratingBadID.fixed))
+``` 
+
+Add difference in team id (ingroup-outgroup) to ratingGood model. The higher the difference, the more people identified with their own team as opposed to the other team.
+
+``` {r lmem team id difference ratingGood}
+# max model
+lmodel.ratingGoodID <- lme4::lmer(ratingsc ~ difid*result.e*focus.e*agent.e + (1+difid*result.e*focus.e*agent.e|participant_id) + (1+difid*result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Good)
+summary(lmodel.ratingGoodID)
+
+# fixed effects only
+lmodel.ratingGoodID <- lm(ratingsc ~ difid*result.e*focus.e*agent.e, data = data_Exp3Good)
+summary(lmodel.ratingGoodID)
+
+# compare models
+anova(lmodel.ratingGoodID,lmodel.ratingGood.fixed)
+sjPlot::tab_model(lmodel.ratingGoodID)
+sjPlot::plot_model(lmodel.ratingGoodID,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 8,
+                   value.offset = .3,
+                   wrap.labels = 60)
+
+# plot difference in rating because of difference in team identification
+plot(allEffects(lmodel.ratingGoodID))
+```
+
+## 7.2 Difference scores
+Add difference scores to existing ratingBad model. A positive difference means that the participants' team is ahead of the other team, while a negative difference means that the other team is ahead of the participants' team. We predict that adding the difference in scores to the model will make the model a better fit to the data
+
+```{r lmem difscore ratingBad}
+# max model
+lmodel.ratingBadDS <- lme4::lmer(ratingsc ~ difscore.s*result.e*focus.e*agent.e + (1+difscore.s*result.e*focus.e*agent.e|participant_id) + (1+difscore.s*result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Bad)
+
+# fixed model
+lmodel.ratingBadDS <- lm(ratingsc ~ difscore.s*result.e*focus.e*agent.e, data = data_Exp3Bad)
+
+summary(lmodel.ratingBadDS)
+sjPlot::tab_model(lmodel.ratingBadDS, show.stat = T)
+
+sjPlot::plot_model(lmodel.ratingBadDS,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 8,
+                   value.offset = .3,
+                   wrap.labels = 60)
+
+# compare model
+anova(lmodel.ratingBadDS,lmodel.ratingBad.fixed)
+
+# plot difference in rating because of difference in scores
+plot(allEffects(lmodel.ratingBadDS))
+emmip(lmodel.ratingBadDS, focus.e ~ difscore.s | result.e)
+baddfs.emm1 = emmeans(lmodel.ratingBadDS,~ difscore.s:focus.e, pbkrtest.limit = 4440)
+baddfs.emm1
+pairs(bad.emm1)
+```
+
+```{r lmem difscore ratingGood}
+# max model
+lmodel.ratingGoodDS <- lme4::lmer(ratingsc ~ difscore.s*result.e*focus.e*agent.e + (1+difscore.s*result.e*focus.e*agent.e|participant_id) + (1+difscore.s*result.e*focus.e*agent.e|GameRound/trial), data = data_Exp3Good)
+
+# fixed effects model
+lmodel.ratingGoodDS <- lme4::lmer(ratingsc ~ difscore.s*result.e*focus.e*agent.e, data = data_Exp3Good)
+summary(lmodel.ratingGoodDS)
+
+sjPlot::tab_model(lmodel.ratingGoodDS,show.stat = T)
+sjPlot::plot_model(lmodel.ratingGoodDS,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 8,
+                   value.offset = .3,
+                   wrap.labels = 60)
+
+sjPlot::tab_model(lmodel.ratingBadDS,lmodel.ratingGoodDS,show.stat = T)
+
+# compare model
+anova(lmodel.ratingGoodDS,lmodel.ratingGood.fixed)
+
+# plot difference in rating because of difference in scores
+plot(allEffects(lmodel.ratingGoodDS))
+```
+
+## 7.3 Blame
+Add blame scores to existing ratingBad model. A player in the game is either blamed for losing (blame = yes = +0.5) or not (blame = no = -0.5). We predict that adding the blame to the model will make the model a better fit to the data.
+
+```{r lmem blame ratingBad, eval = F}
+# max model
+lmodel.ratingBadBlame <- lme4::lmer(ratingsc ~ focus.e*agent.e*blameyn.e + (1+focus.e*agent.e*blameyn.e|participant_id) + (1+focus.e*agent.e*blameyn.e|GameRound/trial), data = data_Exp3Bad %>% filter(result=="Lose"))
+
+# fixed effects model
+lmodel.ratingBadBlame <- lm(ratingsc ~ focus.e*agent.e*blameyn.e, data = data_Exp3Bad %>% filter(result=="Lose"))
+summary(lmodel.ratingBadBlame)
+sjPlot::tab_model(lmodel.ratingBadBlame)
+
+sjPlot::plot_model(lmodel.ratingBadBlame,
+                   show.values = TRUE,
+                   show.p = TRUE,
+                   value.size = 8,
+                   value.offset = .3,
+                   wrap.labels = 60)
+
+# compare models
+anova(lmodel.ratingBadBlame,lmodel.ratingBad.fixed)
+```
+
+```{r lmem blame ratingGood}
+# max model
+lmodel.ratingGoodBlame <- lme4::lmer(ratingsc ~ focus.e*agent.e*blameyn.e + (1+focus.e*agent.e*blameyn.e|participant_id) + (1+focus.e*agent.e*blameyn.e|GameRound/trial), data = data_Exp3Good %>% filter(result=="Lose"))
+
+# fixed effects model
+lmodel.ratingGoodBlame<- lm(ratingsc ~ focus.e*agent.e*blameyn.e, data = data_Exp3Good %>% filter(result=="Lose"))
+summary(lmodel.ratingGoodBlame)
+
+sjPlot::tab_model(lmodel.ratingBadBlame,lmodel.ratingGoodBlame, show.stat = T)
+
+# compare models
+anova(lmodel.ratingGoodBlame,lmodel.ratingGood.fixed)
+```
+
+# 8. Details of experiment 4 {.tabset}
+
+## 8.1 Description
+The goal of this experiment is to see if an empathy and schadenfreude ingroup bias in human-robot teams can be generalized across robots
+
+## 8.2 Get data from OSF
+Download the data from the OSF (https://osf.io/gfj68/) and copy it into a /Experiment4 folder
+
+*Game data 
+```{r get game data exp4, echo = TRUE, message = FALSE}
+myfiles = list.files("Empateam_Exp4",pattern="\\PARTICIPANT*", full.names=TRUE)
+data_Exp4 = ldply(myfiles, read_csv)
+head(data_Exp4) 
+```
+
+*Demographics
+```{r get demographic data exp4, echo = TRUE, message = FALSE}
+demo_Exp3 = read.csv("empateam_exp4/Demo_Exp4.csv")
+head(demo_Exp4) 
+```
+
+# 9. Wrangle data {.tabset}
+
+## 9.1 Game data
+```{r tidy data exp4}
+data_Exp4t <- data_Exp4 %>% 
+  #select the relevant columns
+  select("participant_id","result","scoreSelf","scoreOther","ratingGood","ratingBad","penaltySelf","penaltyTeam","Ntrial","RTmeanP","ratingGoodEnd","ratingBadEnd", "fastest", "blame", "RTmeanP", "penaltyOpp1", "penaltyOpp2", "ratingBadTeam", "ratingGoodTeam", "result",  "ratingBadOpp1", "ratingGoodOpp1", "ratingBadOpp2", "ratingGoodOpp2", "ratingBadEnd", "ratingGoodEnd", "ratingBadTeamEnd", "ratingGoodTeamEnd", "ratingBadOpp1End", "ratingGoodOpp1End", "ratingBadOpp2End", "ratingGoodOpp2End","team_agent","GameRound", "opp1_agent","opp2_agent") %>%
+  
+  # get specific data rows with information in it
+  filter(!is.na(scoreSelf))
+```
+
+## 9.2 Demographics
+Get the relevant demographic columns 
+```{r tidy Demo exp4}
+demo_Exp4 <- demo_Exp4 %>%
+  #select columns to keep
+  select("participant_id","age","Current.Country.of.Residence","Sex") %>%
+  rename(participant_id = participant_id)
+```
+
+
+# 10. Calculate game data {.tabset}
+
+## 10.1 Focus and question column
+Order data using a focus column (self,teammate,outgroup) which represents to whom the question was asked. Also order data in question column (ratingGood,ratingBad,ratingGoodEnd,ratingGoodEnd) to see which question was being asked. Moreover, the columns blameyn and fastestyn are created to indicate whether someone was to blame for losing (yes/no) or if someone was the fastest winning player of the round(yes/no)
+```{r focus question exp4}
+data_Exp4t <- data_Exp4t %>%
+  # order rating per question
+  gather("question", "rating", c("ratingGood","ratingBad","ratingGoodEnd","ratingBadEnd","ratingBadTeam", "ratingGoodTeam","ratingBadOpp1", "ratingGoodOpp1", "ratingBadOpp2", "ratingGoodOpp2","ratingBadTeamEnd", "ratingGoodTeamEnd", "ratingBadOpp1End", "ratingGoodOpp1End", "ratingBadOpp2End", "ratingGoodOpp2End")) %>%
+  
+  # delete rows with NA
+  filter(!is.na(rating)) %>%
+  
+  # include group membership (self,ingroup and outgroup (both the opponents))
+  mutate(focus = case_when(question == "ratingGood"| question == "ratingBad"|question == "ratingGoodEnd"| question == "ratingBadEnd" ~ "self", question == "ratingGoodTeam"| question == "ratingBadTeam"| question == "ratingGoodTeamEnd"| question == "ratingBadTeamEnd" ~ "ingroup", question == "ratingGoodOpp1"| question == "ratingBadOpp1"| question == "ratingGoodOpp1End"| question == "ratingBadOpp1End"|question == "ratingGoodOpp2"| question == "ratingBadOpp2"| question == "ratingGoodOpp2End"| question == "ratingBadOpp2End" ~ "outgroup")) %>%
+  
+  # reverse winning and losing for the outgroup
+  mutate(result = case_when(focus == "outgroup" & result == "Win" ~ "Lose",focus == "outgroup" & result == "Lose" ~ "Win", focus == "self" & result == "Win" ~ "Win",focus == "self" & result == "Lose" ~ "Lose",focus == "ingroup" & result == "Win" ~ "Win",focus == "ingroup" & result == "Lose" ~ "Lose")) %>%
+  
+  # agent type
+  mutate(agent = case_when(focus == "self" ~ "human", focus == "ingroup" ~ team_agent, question == "ratingGoodOpp1"| question == "ratingBadOpp1"| question == "ratingGoodOpp1End"| question == "ratingBadOpp1End" ~ opp1_agent, question == "ratingGoodOpp2"| question == "ratingBadOpp2"| question == "ratingGoodOpp2End"| question == "ratingBadOpp2End" ~ opp2_agent)) %>%
+
+  # define if player is to blame for losing
+  mutate(blameyn = if_else(blame == "self" & question == "ratingGood" | blame == "self" & question == "ratingBad"|blame == "Team" & question == "ratingGoodTeam" | blame == "Team" & question == "ratingBadTeam"|blame == "Opp1" & question == "ratingGoodOpp1" | blame == "Opp1" & question == "ratingBadOpp1"| blame == "Opp2" & question == "ratingGoodOpp2" | blame == "Opp2" & question == "ratingBadOpp2","yes","no")) %>%
+  
+  # define if player is to blame for winning
+  mutate(fastestyn = if_else(fastest == "self" & question == "ratingGood" | fastest == "self" & question == "ratingBad" | fastest == "Team" & question == "ratingGoodTeam" | fastest == "Team" & question == "ratingBadTeam" | fastest == "Opp1" & question == "ratingGoodOpp1" | fastest == "Opp1" & question == "ratingBadOpp1"| fastest == "Opp2" & question == "ratingGoodOpp2" | fastest == "Opp2" & question == "ratingBadOpp2","yes","no")) %>%
+ 
+  # change variable names for the ratings
+   mutate(question = case_when(question == "ratingGood"| question == "ratingGoodTeam"| question == "ratingGoodOpp1" | question == "ratingGoodOpp2" ~ "ratingGood", question == "ratingBad"| question == "ratingBadTeam"| question == "ratingBadOpp1" | question == "ratingBadOpp2" ~ "ratingBad", question == "ratingGoodEnd"| question == "ratingGoodTeamEnd"| question == "ratingGoodOpp1End" | question == "ratingGoodOpp2End" ~ "ratingGoodEnd", question == "ratingBadEnd"| question == "ratingBadTeamEnd"| question == "ratingBadOpp1End" | question == "ratingBadOpp2End" ~ "ratingBadEnd")) 
+
+# add trial 
+data_Exp4t <- data_Exp4t %>%
+  mutate(trial = case_when(GameRound == 1 ~ Ntrial, GameRound == 2 ~ Ntrial+10, GameRound == 3 ~ Ntrial+20)) 
+
+```
+
+## 10.2 Detract rating self from other ratings
+```{r minus self from ratings exp4}
+data_Exp4t <- data_Exp4t %>%
+  group_by(participant_id,GameRound,question,result) %>%
+  mutate(rating.s=rating-mean(rating[focus=="self"])) %>%
+  ungroup() %>%
+  filter(focus!="self")
+```
+
+## 10.3 Calculate difference scores
+```{r difscore exp4}
+data_Exp4t <- data_Exp4t %>%
+  # Calculate difference scores
+  mutate(difscore =  scoreSelf - scoreOther)
+```
+
+## 10.4 Team identification
+```{r team identification exp4}
+data_Exp4t_id <- data_Exp4 %>% 
+  # select columns
+  select("participant_id","id_in_value_begin", "id_in_like_begin", "id_in_connected_begin", "id_out_value_begin", "id_out_like_begin", "id_out_connected_begin", "id_in_value_end", "id_in_like_end", "id_in_connected_end", "id_out_value_end", "id_out_like_end", "id_out_connected_end","GameRound") %>%
+  
+  # filter out unnecessary rows
+  filter(!is.na(id_in_like_end)|!is.na(id_in_like_begin)) %>%
+  
+  # take mean of results team identification
+  mutate(id_in_begin= rowMeans(select(.,id_in_value_begin, id_in_like_begin, id_in_connected_begin), na.rm=TRUE)) %>% 
+  mutate(id_out_begin= rowMeans(select(.,id_out_value_begin, id_out_like_begin, id_out_connected_begin), na.rm=TRUE)) %>% 
+  mutate(id_in_end= rowMeans(select(.,id_in_value_end, id_in_like_end, id_in_connected_end), na.rm=TRUE)) %>% 
+  mutate(id_out_end= rowMeans(select(.,id_out_value_end, id_out_like_end, id_out_connected_end), na.rm=TRUE)) %>%
+  
+  # delete irrelevant columns
+  select(-c(id_in_value_begin, id_in_like_begin, id_in_connected_begin,id_out_value_begin, id_out_like_begin, id_out_connected_begin, id_in_value_end, id_in_like_end, id_in_connected_end,id_out_value_end, id_out_like_end, id_out_connected_end)) %>%
+  # add difference scores
+  mutate(difidbegin = id_in_begin - id_out_begin,
+         difidend = id_in_end - id_out_end) %>%
+  # order team identification
+  gather("team_id", "mean_team_id", c("id_in_begin","id_out_begin","id_in_end","id_out_end")) %>%
+  #filter out NaN
+  #filter(!is.na(mean_team_id)) %>%
+  # add time_id as a column (before/after)
+  mutate(time_id = if_else(team_id == "id_in_begin"| team_id == "id_out_begin","before","after")) %>%
+  # add group_id as a column (ingroup/outgroup)
+  mutate(group_id = if_else(team_id == "id_in_begin"| team_id == "id_in_end","ingroup","outgroup")) %>%
+  select(-team_id) %>%
+  rowwise() %>%
+  mutate(difid = if_else(time_id == "before",difidbegin,difidend)) %>%
+  select(-difidbegin,-difidend) %>%
+  #filter out NaN
+  filter(!is.na(difid))
+```
+
+## 10.5 Who did participants thought they played against?
+
+Merge who participants thought they played against in tidy dataframe. People could answer this differently for their own team member and both their opponents. 
+
+```{r play against exp4}
+data_Exp4t_pa <- data_Exp4 %>% 
+  # select columns
+  select("participant_id","play_against_human", "play_against_robot1", "play_against_robot2") %>%
+  # order play against
+  gather("who_play_against","word_play_against",c("play_against_human", "play_against_robot1", "play_against_robot2")) %>%
+  #filter out NaN
+  filter(!is.na(word_play_against))
+
+# change to lowercase
+data_Exp4t_pa$word_play_against <- tolower(data_Exp4t_pa$word_play_against) 
+```
+
+See which participants thought they were playing against a human or a bot
+```{r human/bot exp4}
+# define words that indicate humans and bots
+words_human <- c("female","male","adult","boy","girl","man","woman","person","senior","women","teen","teenager","guy","kind")
+words_human_match <- str_c(words_human, collapse = "|")
+words_bots <- c("computer","generated","artificial","computerised","automated","robot","bot")
+words_bots_match <- str_c(words_bots, collapse = "|")
+
+# see how many people they thought they played against human/bot
+data_Exp4t_pa <- data_Exp4t_pa %>% 
+  mutate(who = case_when(str_detect(word_play_against,words_bots_match)~"bot",str_detect(word_play_against,words_human_match)~"human")) 
+data_Exp4t_pa$who.f = factor(data_Exp4t_pa$who)
+```
+
+## 10.6 Center and scale ratings
+Center ratings on grand mean to facilitate calculations in linear mixed effects models. 
+
+```{r scale rating exp4}
+data_Exp4t <- data_Exp4t%>%
+  mutate(ratingsc = rating.s-mean(rating.s, na.rm=TRUE))
+
+data_Exp4t %>%
+  filter(question == "ratingGood" | question == "ratingBad") %>%
+  ggplot(aes(x = ratingsc, fill = question)) +
+  geom_density(alpha = .1)
+
+# scale difscore down
+data_Exp4t$difscore.s = data_Exp4t$difscore/100
+data_Exp4t %>%
+  ggplot(aes(x = difscore.s)) +
+  geom_density(alpha = .1)
+```
+
+## 10.7 Factorize variables
+```{r factor exp4}
+# order data
+data_Exp4t$focus.f<- factor(data_Exp4t$focus, levels = c("ingroup","outgroup"))
+data_Exp4t$result.f<- factor(data_Exp4t$result, levels = c("Win","Lose"))
+data_Exp4t$question.f<- factor(data_Exp4t$question, levels = c("ratingGood","ratingBad","ratingGoodEnd","ratingBadEnd"))
+data_Exp4t$agent.f<- factor(data_Exp4t$agent, levels = c("human","robot"))
+
+data_Exp4t$fastest.f<- factor(data_Exp4t$fastest, levels = c("self","Team","Opp1","Opp2"))
+data_Exp4t$fastestyn.f<- factor(data_Exp4t$fastestyn, levels = c("yes","no"))
+data_Exp4t$blame.f<- factor(data_Exp4t$blame, levels = c("self","Team","Opp1","Opp2"))
+data_Exp4t$blameyn.f<- factor(data_Exp4t$blameyn, levels = c("yes","no"))
+
+data_Exp4t$Ntrial.f <- factor(data_Exp4t$Ntrial,ordered=TRUE)
+data_Exp4t$trial.f <- factor(data_Exp4t$trial,ordered=TRUE)
+data_Exp4t$GameRound.f <- factor(data_Exp4t$GameRound,ordered=TRUE)
+data_Exp4t$difscore.f <- factor(data_Exp4t$difscore,ordered=TRUE)
+
+data_Exp4t_id$time_id.f <- factor(data_Exp4t_id$time_id, levels = c("before","after"))
+data_Exp4t_id$group_id.f <- factor(data_Exp4t_id$group_id, levels = c("ingroup","outgroup"))
+```
+
+## 10.8 Effect coding 
+```{r effect code exp4}
+data_Exp4t <- data_Exp4t %>%
+  mutate(result.e = ifelse(result=="Lose", -0.5, +0.5)) %>%
+  mutate(focus.e = ifelse(focus=="outgroup", -0.5, +0.5)) %>%
+  mutate(agent.e = ifelse(agent=="robot", -0.5, +0.5)) %>%
+  mutate(blameyn.e = ifelse(blameyn=="yes", +0.5, -0.5))
+```
+
+## 10.9 Merge team identification with main dataset
+```{r merge exp4}
+test<-data_Exp4t_id %>% 
+  filter(time_id == "before" & group_id.f == "ingroup")  
+data_Exp4t <- data_Exp4t %>%
+  left_join(test,by = c("participant_id","GameRound"))
+```
+
+## 10.10 Exclusion of participants
+Remove participants with more than 15 Penalties
+```{r exclude penalty exp4}
+## Sum amount of penalties participant occur during the game and see if participants have to be excluded based on their penalties
+excluded_pp_pen <- data_Exp4t %>%
+  group_by(participant_id) %>%
+  filter(focus == "self", question =="ratingGood") %>%
+  summarise(penaltySelf = sum(penaltySelf,na.rm=T)) %>%
+  filter(penaltySelf>15) %>%
+  mutate(reason = "n_penalties")
+
+## remove participants if they have too many penalties
+if(nrow(excluded_pp_pen)!=0) {
+data_Exp4t <- data_Exp4t %>%
+  filter(!participant_id %in% excluded_pp_pen$participant_id)
+}
+```
+
+remove participants who did not see white square
+```{r no white square exp4, eval = F}
+```
+
+Remove participants who

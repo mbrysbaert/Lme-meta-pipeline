@@ -1,0 +1,1501 @@
+==== raw text
+
+# EXPERIMENT 1
+
+library(doBy)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(Rmisc)
+library(lme4)
+library(MASS)
+
+######################################################################
+
+# global plots
+
+######################################################################
+
+data = read.table("fixation_report_written.txt", sep = "\t", header = T)
+
+data$Type = data$condition
+data$Object = ifelse(data$CURRENT_FIX_INTEREST_AREA_LABEL == "background", ".", as.character(data$CURRENT_FIX_INTEREST_AREA_LABEL))
+
+data$ROI = ifelse(data$Object == "TARGET", "targ",
+                  ifelse(data$Object == "dist1", "dis1", 
+                         ifelse(data$Object == "dist2", "dis2",
+                                ifelse(data$Object == "dist3", "dis3","."))))
+
+data = data[,c("participant","trial","CURRENT_FIX_INDEX","CURRENT_FIX_START","CURRENT_FIX_END","Type","ROI","critical_onset","Object")]
+colnames(data)[2] = "item"
+
+# you need to provide some speCI_slifics about your experiment
+participant = unique(data$participant)   # use the name of the column with participants ID, e.g., "participants" 
+n=length(participant)                 # count participants
+n
+
+head(data)
+
+# timecourse relative to cw_onset (cw = current target word)
+# choose the marker for 0 point from your fixation report, e.g., data$np1onset
+data$Curr_fix_start_cwrel = data$CURRENT_FIX_START - data$critical_onset 
+data$Curr_fix_end_cwrel = data$CURRENT_FIX_END - data$critical_onset     
+addconstant = abs(min(data$Curr_fix_start_cwrel)) + 1
+
+# save time variable
+time = min(data$Curr_fix_start_cwrel):max(data$Curr_fix_end_cwrel)
+data$Curr_fix_start_cwrel = data$Curr_fix_start_cwrel + addconstant
+data$Curr_fix_end_cwrel = data$Curr_fix_end_cwrel + addconstant
+
+############################################################################
+
+nt = 28
+
+# FIRST CONDITION
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "fill",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp = as.data.frame(critical)                      # choose matrix
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_filler"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp1 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_filler"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp2 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_filler"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp3 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_filler"                     # add condition label
+
+# bind dataframes
+dataframe_fill_color <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+# SECOND CONDITION
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "fill",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp = as.data.frame(critical)                      # choose matrix
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_filler"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp1 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_filler"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp2 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_filler"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp3 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_filler"                     # add condition label
+
+# bind dataframes
+dataframe_fill_line <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+###############################   ###############################   ###############################
+
+nt = 14
+
+# THIRD CONDITION 
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "exp",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_target"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp1 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_target"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp2 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_target"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp3 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_target"                     # add condition label
+
+# bind dataframes
+dataframe_exp_color <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+# FOURTH CONDITION 
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "exp",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_target"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp1 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_target"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp2 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_target"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp3 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_target"                     # add condition label
+
+# bind dataframes
+dataframe_exp_line <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)  
+dataframe = rbind(dataframe_exp_color, dataframe_exp_line, dataframe_fill_color, dataframe_fill_line)
+
+dataframe$time = dataframe$time - 8090
+unique(dataframe$condition)
+
+# time windows
+
+max(dataframe$time)
+
+twdur=50
+twcut = 2500
+dataframe.tw = subset(dataframe, time >= 0 & time <= twdur)
+dataframe.tw = summaryBy(fixprop ~ subj + trial + condition, FUN = c(mean, sum, length), keep.names=T, dataframe.tw)
+dataframe.tw$tw = 0
+for(i in (seq(twdur,twcut, by=twdur)))
+{ 
+  dtemp = subset(dataframe, time >= i & time <= i+twdur)
+  dtemp = summaryBy(fixprop ~ subj + trial + condition, FUN = c(mean, sum, length), keep.names=T, dtemp)
+  dtemp$tw = i
+  dataframe.tw = rbind(dataframe.tw, dtemp)
+}
+colnames(dataframe.tw)[ncol(dataframe.tw)] = "time"
+
+unique(dataframe.tw$fixprop.length)
+
+View(dataframe.tw)
+
+dataframe.tw$Object = substr(dataframe.tw$condition, 1, 4)
+dataframe.tw$Type = substr(dataframe.tw$condition, 6, 11)
+dataframe.tw$Object = ifelse(dataframe.tw$Object != "targ", "dist", "targ")
+
+dataframe_exp1 = dataframe.tw
+
+CI = summarySEwithin(dataframe.tw, measurevar = "fixprop.mean", withinvars = c("Object","Type","time"), idvar = "subj")
+CI$time = as.numeric(as.character(CI$time))
+head(CI)
+
+CI$Object = ifelse(CI$Object == "dist", "Average Distractor", "Target")
+CI$Type = ifelse(CI$Type == "filler", "Referent", "Colour competitor")
+
+# plot
+ggplot(data=CI, aes(x=time, y=fixprop.mean, color=Object)) +
+  geom_line(lwd = 1.5) +
+  facet_grid(.~Type) +
+  theme_bw(base_size=34) +
+  scale_x_continuous(limits = c(0,1000))+
+  scale_y_continuous(limits = c(-.05,.65))+
+  scale_color_brewer(palette = "Set1") +
+  ylab("Mean fixation proportion") + xlab("Time from critical word onset (ms)")+
+  geom_ribbon(aes(x=time, ymin=fixprop.mean-ci, ymax=fixprop.mean+ci, linetype=NA), 
+              alpha=.3)
+
+#####################################################################################################
+
+# EXPERIMENT 2
+
+######################################################################
+
+# pre processing
+
+######################################################################
+
+data = read.table("fixprop_color_grey_color.txt", sep = "\t", header = T)
+
+head(data)
+
+data$Type = substr(data$TargetWord,1,6)
+data$Target = ifelse(data$Type == "filler", substr(data$TargetWord, 14, nchar(as.character(data$TargetWord))-4),
+                     substr(data$TargetWord, 8, nchar(as.character(data$TargetWord))-4))
+
+data$Condition = substr(data$fig1,nchar(as.character(data$fig1))-8,nchar(as.character(data$fig1))-4)
+data$Condition = ifelse(data$Condition == "color", "color", "line")
+
+head(data)
+
+data$pic1 = ifelse(data$Condition == "color", substr(data$fig1, 1, nchar(as.character(data$fig1))-10), substr(data$fig1, 1, nchar(as.character(data$fig1))-9))
+data$pic2 = ifelse(data$Condition == "color", substr(data$fig2, 1, nchar(as.character(data$fig2))-10), substr(data$fig2, 1, nchar(as.character(data$fig2))-9))
+data$pic3 = ifelse(data$Condition == "color", substr(data$fig3, 1, nchar(as.character(data$fig3))-10), substr(data$fig3, 1, nchar(as.character(data$fig3))-9))
+data$pic4 = ifelse(data$Condition == "color", substr(data$fig4, 1, nchar(as.character(data$fig4))-10), substr(data$fig4, 1, nchar(as.character(data$fig4))-9))
+data$pic1 = as.character(data$pic1)
+data$pic2 = as.character(data$pic2)
+data$pic3 = as.character(data$pic3)
+data$pic4 = as.character(data$pic4)
+
+
+data$Object = ifelse(data$FixPosN == "background", ".",
+                     ifelse(data$Condition == "color", substr(data$FixPosN, 1, nchar(as.character(data$FixPosN))-10),
+                            substr(data$FixPosN, 1, nchar(as.character(data$FixPosN))-9)))
+
+data$Target_position = ifelse(data$Target == data$pic1, "pic1", 
+                              ifelse(data$Target == data$pic2, "pic2", 
+                                     ifelse(data$Target == data$pic3, "pic3", "pic4")))
+
+data$ROI = ifelse(data$Target == data$Object, "targ",
+                  ifelse(data$Target_position == "pic1" & data$Object == data$pic2, "dis1", 
+                         ifelse(data$Target_position == "pic1" & data$Object == data$pic3, "dis2", 
+                                ifelse(data$Target_position == "pic1" & data$Object == data$pic4, "dis3", 
+                                       
+                                       ifelse(data$Target_position == "pic2" & data$Object == data$pic1, "dis1", 
+                                              ifelse(data$Target_position == "pic2" & data$Object == data$pic3, "dis3", 
+                                                     ifelse(data$Target_position == "pic2" & data$Object == data$pic4, "dis2",
+                                                            
+                                                            ifelse(data$Target_position == "pic3" & data$Object == data$pic1, "dis2", 
+                                                                   ifelse(data$Target_position == "pic3" & data$Object == data$pic2, "dis3", 
+                                                                          ifelse(data$Target_position == "pic3" & data$Object == data$pic4, "dis1", 
+                                                                                 
+                                                                                 ifelse(data$Target_position == "pic4" & data$Object == data$pic1, "dis3", 
+                                                                                        ifelse(data$Target_position == "pic4" & data$Object == data$pic2, "dis2", 
+                                                                                               ifelse(data$Target_position == "pic4" & data$Object == data$pic3, "dis1", ".")))))))))))))
+
+onsets=read.table("onsets.txt", header = T, sep = "\t")
+head(onsets)
+data = join(data, onsets)
+
+data = data[,c("Subject","TrianNum","FixIndex","FixStart","FixEnd","Type","Condition","ROI","critical_onset","NP","Target","Object","pic1","pic2","pic3","pic4")]
+colnames(data)[1:5] = c("participant","item","FIX_INDEX","CURRENT_FIX_START","CURRENT_FIX_END")
+
+# you need to provide some speCI_slifics about your experiment
+participant = unique(data$participant)   # use the name of the column with participants ID, e.g., "participants" 
+n=length(participant)                 # count participants
+n
+
+View(data)
+
+# timecourse relative to cw_onset (cw = current target word)
+# choose the marker for 0 point from your fixation report, e.g., data$np1onset
+data$Curr_fix_start_cwrel = data$CURRENT_FIX_START - data$critical_onset
+data$Curr_fix_end_cwrel = data$CURRENT_FIX_END - data$critical_onset
+addconstant = abs(min(data$Curr_fix_start_cwrel)) + 1
+
+# save time variable
+time = min(data$Curr_fix_start_cwrel):max(data$Curr_fix_end_cwrel)
+data$Curr_fix_start_cwrel = data$Curr_fix_start_cwrel + addconstant
+data$Curr_fix_end_cwrel = data$Curr_fix_end_cwrel + addconstant
+
+############################################################################
+
+nt = 14
+
+# FIRST CONDITION
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "filler" & data$Condition == "color",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp = as.data.frame(critical)                      # choose matrix
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_filler_col"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp1 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_filler_col"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp2 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_filler_col"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp3 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_filler_col"                     # add condition label
+
+# bind dataframes
+dataframe_fill_color <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+# SECOND CONDITION
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "filler" & data$Condition == "line",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp = as.data.frame(critical)                      # choose matrix
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_filler_lin"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp1 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_filler_lin"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp2 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_filler_lin"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp3 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_filler_lin"                     # add condition label
+
+# bind dataframes
+dataframe_fill_line <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+nt = 7
+
+# THIRD CONDITION 
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "target" & data$Condition == "color",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_target_col"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp1 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_target_col"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp2 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_target_col"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp3 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_target_col"                     # add condition label
+
+# bind dataframes
+dataframe_exp_color <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)         # save memory
+
+# FOURTH CONDITION 
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "target" & data$Condition == "line",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_target_lin"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp1 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_target_lin"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp2 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp2$condition = "dis2_target_lin"                     # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis3",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial        
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel)) 
+
+# create temporal dataframe for the second condition 
+dtemp3 = as.data.frame(critical)                      # choose matrix      
+colnames(dtemp3)[1] = "fixprop"                       # name DV fixprop
+dtemp3$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp3$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp3$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp3$condition = "dis3_target_lin"                     # add condition label
+
+# bind dataframes
+dataframe_exp_line <- rbind(dtemp,dtemp1,dtemp2,dtemp3)
+rm(dtemp, dtemp1, dtemp2, dtemp3)  
+dataframe = rbind(dataframe_exp_color, dataframe_exp_line, dataframe_fill_color, dataframe_fill_line)
+
+dataframe$time = dataframe$time - 8090
+unique(dataframe$condition)
+
+# time windows
+max(dataframe$time)
+
+twdur=50
+twcut = 2500
+dataframe.tw = subset(dataframe, time >= 0 & time <= twdur)
+dataframe.tw = summaryBy(fixprop ~ subj + trial + condition, FUN = c(mean, sum, length), keep.names=T, dataframe.tw)
+dataframe.tw$tw = 0
+for(i in (seq(twdur,twcut, by=twdur)))
+{ 
+  dtemp = subset(dataframe, time >= i & time <= i+twdur)
+  dtemp = summaryBy(fixprop ~ subj + trial + condition, FUN = c(mean, sum, length), keep.names=T, dtemp)
+  dtemp$tw = i
+  dataframe.tw = rbind(dataframe.tw, dtemp)
+}
+colnames(dataframe.tw)[ncol(dataframe.tw)] = "time"
+
+dataframe.tw$Object = substr(dataframe.tw$condition, 1, 4)
+dataframe.tw$Type = substr(dataframe.tw$condition, 6, 11)
+dataframe.tw$Exp = substr(dataframe.tw$condition, 13, 15)
+
+dataframe.tw$Object = ifelse(dataframe.tw$Object != "targ", "dist", "targ")
+
+dataframe_exp2 = dataframe.tw
+
+CI = summarySEwithin(dataframe.tw, measurevar = "fixprop.mean", withinvars = c("Object","Type","Exp","time"), idvar = "subj")
+CI$time = as.numeric(as.character(CI$time)) 
+max(CI$time)
+
+head(CI)
+
+CI$Object = ifelse(CI$Object == "dist", "Average Distractor", "Target")
+CI$Exp = ifelse(CI$Exp == "col", "Colour drawing", "Line drawing")
+CI$Type = ifelse(CI$Type == "filler", "Referent", "Colour competitor")
+
+# plot
+ggplot(data=CI, aes(x=time, y=fixprop.mean, color=Object)) +
+  geom_line(lwd = 1.5) +
+  facet_grid(Exp~Type) +
+  theme_bw(base_size=34) +
+  scale_x_continuous(limits = c(0,1000))+
+  scale_y_continuous(limits = c(-.05,.65))+
+  scale_color_brewer(palette = "Set1") +
+  ylab("Mean fixation proportion") + xlab("Time from critical word onset (ms)")+
+  geom_ribbon(aes(x=time, ymin=fixprop.mean-ci, ymax=fixprop.mean+ci, linetype=NA), 
+              alpha=.3)
+
+#####################################################################################################
+
+# EXPERIMENT 3
+
+######################################################################
+
+# pre processing
+
+######################################################################
+
+data = read.table("fixreport_blank_screen.txt", sep = "\t", header = T)
+
+data$Type = substr(data$TargetWord,1,6)
+data$Target = ifelse(data$Type == "filler", substr(data$TargetWord, 14, nchar(as.character(data$TargetWord))-4),
+                     substr(data$TargetWord, 8, nchar(as.character(data$TargetWord))-4))
+pic_pos = read.table("positions.txt", sep = "\t", header = T)
+head(pic_pos)
+head(data)
+
+data = join(data, pic_pos)
+
+data$Condition = substr(data$fig1,nchar(as.character(data$fig1))-8,nchar(as.character(data$fig1))-4)
+data$Condition = ifelse(data$Condition == "color", "color", "line")
+
+head(data)
+
+data$pic1 = ifelse(data$p1 == 1 & data$Condition == "color", substr(data$target, 1, nchar(as.character(data$target))-10),
+            ifelse(data$p1 == 1 & data$Condition == "line", substr(data$target, 1, nchar(as.character(data$target))-9),
+            ifelse(data$p2 == 1 & data$Condition == "color", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-10),
+            ifelse(data$p2 == 1 & data$Condition == "line", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-9),
+            ifelse(data$p3 == 1 & data$Condition == "color", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-10),
+            ifelse(data$p3 == 1 & data$Condition == "line", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-9),
+            ifelse(data$p4 == 1 & data$Condition == "color", substr(data$bmp4, 1, nchar(as.character(data$bmp4))-10), substr(data$bmp4, 1, nchar(as.character(data$bmp4))-9))))))))
+
+data$pic2 = ifelse(data$p1 == 2 & data$Condition == "color", substr(data$target, 1, nchar(as.character(data$target))-10),
+            ifelse(data$p1 == 2 & data$Condition == "line", substr(data$target, 1, nchar(as.character(data$target))-9),
+            ifelse(data$p2 == 2 & data$Condition == "color", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-10),
+            ifelse(data$p2 == 2 & data$Condition == "line", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-9),
+            ifelse(data$p3 == 2 & data$Condition == "color", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-10),
+            ifelse(data$p3 == 2 & data$Condition == "line", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-9),
+            ifelse(data$p4 == 2 & data$Condition == "color", substr(data$bmp4, 1, nchar(as.character(data$bmp4))-10), substr(data$bmp4, 1, nchar(as.character(data$bmp4))-9))))))))
+
+data$pic3 = ifelse(data$p1 == 3 & data$Condition == "color", substr(data$target, 1, nchar(as.character(data$target))-10),
+            ifelse(data$p1 == 3 & data$Condition == "line", substr(data$target, 1, nchar(as.character(data$target))-9),
+            ifelse(data$p2 == 3 & data$Condition == "color", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-10),
+            ifelse(data$p2 == 3 & data$Condition == "line", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-9),
+            ifelse(data$p3 == 3 & data$Condition == "color", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-10),
+            ifelse(data$p3 == 3 & data$Condition == "line", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-9),
+            ifelse(data$p4 == 3 & data$Condition == "color", substr(data$bmp4, 1, nchar(as.character(data$bmp4))-10), substr(data$bmp4, 1, nchar(as.character(data$bmp4))-9))))))))
+
+data$pic4 = ifelse(data$p1 == 4 & data$Condition == "color", substr(data$target, 1, nchar(as.character(data$target))-10),
+            ifelse(data$p1 == 4 & data$Condition == "line", substr(data$target, 1, nchar(as.character(data$target))-9),
+            ifelse(data$p2 == 4 & data$Condition == "color", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-10),
+            ifelse(data$p2 == 4 & data$Condition == "line", substr(data$bmp2, 1, nchar(as.character(data$bmp2))-9),
+            ifelse(data$p3 == 4 & data$Condition == "color", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-10),
+            ifelse(data$p3 == 4 & data$Condition == "line", substr(data$bmp3, 1, nchar(as.character(data$bmp3))-9),
+            ifelse(data$p4 == 4 & data$Condition == "color", substr(data$bmp4, 1, nchar(as.character(data$bmp4))-10), substr(data$bmp4, 1, nchar(as.character(data$bmp4))-9))))))))
+
+data$pic1 = as.character(data$pic1)
+data$pic2 = as.character(data$pic2)
+data$pic3 = as.character(data$pic3)
+data$pic4 = as.character(data$pic4)
+
+data$AOI = ifelse(data$X >= 141 & data$X <= 371 & data$Y >= 77 & data$Y <= 307, 1,
+                  ifelse(data$X >= 141 & data$X <= 371 & data$Y >= 461 & data$Y <= 691, 4,
+                         ifelse(data$X >= 653 & data$X <= 883 & data$Y >= 77 & data$Y <= 307, 2,
+                                ifelse(data$X >= 653 & data$X <= 883 & data$Y >= 461 & data$Y <= 691, 3, 0))))
+
+data$Object = ifelse(data$AOI == 1, data$pic1,
+                     ifelse(data$AOI == 2, data$pic2,
+                            ifelse(data$AOI == 3, data$pic3,
+                                   ifelse(data$AOI == 4, data$pic4, "."))))
+data$Object
+
+data$Target_position = ifelse(data$Target == data$pic1, "pic1", 
+                              ifelse(data$Target == data$pic2, "pic2", 
+                                     ifelse(data$Target == data$pic3, "pic3", "pic4")))
+
+data$ROI = ifelse(data$Target == data$Object, "targ",
+                  ifelse(data$Target_position == "pic1" & data$Object == data$pic2, "dis1", 
+                         ifelse(data$Target_position == "pic1" & data$Object == data$pic3, "dis2", 
+                                ifelse(data$Target_position == "pic1" & data$Object == data$pic4, "dis3", 
+                                       
+                                       ifelse(data$Target_position == "pic2" & data$Object == data$pic1, "dis1", 
+                                              ifelse(data$Target_position == "pic2" & data$Object == data$pic3, "dis3", 
+                                                     ifelse(data$Target_position == "pic2" & data$Object == data$pic4, "dis2",
+                                                            
+                                                            ifelse(data$Target_position == "pic3" & data$Object == data$pic1, "dis2", 
+                                                                   ifelse(data$Target_position == "pic3" & data$Object == data$pic2, "dis3", 
+                                                                          ifelse(data$Target_position == "pic3" & data$Object == data$pic4, "dis1", 
+                                                                                 
+                                                                                 ifelse(data$Target_position == "pic4" & data$Object == data$pic1, "dis3", 
+                                                                                        ifelse(data$Target_position == "pic4" & data$Object == data$pic2, "dis2", 
+                                                                                               ifelse(data$Target_position == "pic4" & data$Object == data$pic3, "dis1", ".")))))))))))))
+
+onsets=read.table("onsets.txt", header = T, sep = "\t")
+head(onsets)
+data = join(data, onsets)
+
+data$item = as.numeric(data$TargetWord)
+head(data)
+
+#data$onset = data$NP + 3000
+
+data = data[,c("participant","item","TRIAL_INDEX","CURRENT_FIX_START","CURRENT_FIX_END","Type","Condition","ROI","critical_onset","Target","Object","pic1","pic2","pic3","pic4")]
+# colnames(data)[1:5] = c("participant","item","FIX_INDEX","CURRENT_FIX_START","CURRENT_FIX_END")
+
+# you need to provide some speCI_slifics about your experiment
+participant = unique(data$participant)   # use the name of the column with participants ID, e.g., "participants" 
+n=length(participant)                 # count participants
+n
+
+# timecourse relative to cw_onset (cw = current target word)
+# choose the marker for 0 point from your fixation report, e.g., data$np1onset
+data$Curr_fix_start_cwrel = data$CURRENT_FIX_START - data$critical_onset
+data$Curr_fix_end_cwrel = data$CURRENT_FIX_END - data$critical_onset
+addconstant = abs(min(data$Curr_fix_start_cwrel)) + 1
+
+# save time variable
+time = min(data$Curr_fix_start_cwrel):max(data$Curr_fix_end_cwrel)
+data$Curr_fix_start_cwrel = data$Curr_fix_start_cwrel + addconstant
+data$Curr_fix_end_cwrel = data$Curr_fix_end_cwrel + addconstant
+
+############################################################################
+
+nt = 14
+
+# FIRST CONDITION
+# compute averages for critical object for all experimental condition
+
+cdata = data[data$Type == "filler" & data$Condition == "color",]
+
+## choose critical object
+tdata = cdata[cdata$ROI == "targ",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp = as.data.frame(critical)                      # choose matrix
+colnames(dtemp)[1] = "fixprop"                       # name DV fixprop
+dtemp$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp$condition = "targ_filler_col"                    # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis1",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp1 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp1)[1] = "fixprop"                       # name DV fixprop
+dtemp1$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp1$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp1$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dtemp1$condition = "dis1_filler_col"                # add condition label
+
+## choose critical object
+tdata = cdata[cdata$ROI == "dis2",]
+critical = matrix(data=0, ncol=nt*n,
+                  nrow = max(data$Curr_fix_end_cwrel) )  # timecourse
+
+trial = 0
+prevtrial = 0
+for (f in 1:nrow(tdata))
+{
+  currtrial = tdata[f,"item"]
+  if (currtrial != prevtrial ) {trial = trial + 1}
+  critical[tdata[f,"Curr_fix_start_cwrel"]:tdata[f,"Curr_fix_end_cwrel"],
+           trial] = 1
+  prevtrial = currtrial
+}
+
+# transpose matrix
+critical = t(critical)
+# flatten matrix
+dim(critical) <- c(dim(critical)[1]*dim(critical)[2],1)
+maxtime = round(max(data$Curr_fix_end_cwrel))
+
+# create temporal dataframe for the second condition
+dtemp2 = as.data.frame(critical)                      # choose matrix
+colnames(dtemp2)[1] = "fixprop"                       # name DV fixprop
+dtemp2$subj = rep(1:n, each=nt, times=maxtime)   # add subjs
+dtemp2$trial = rep(1:nt, times=n*maxtime)        # add trials
+dtemp2$time = rep(1:maxtime, each= nt*n)         # add timesteps
+dte

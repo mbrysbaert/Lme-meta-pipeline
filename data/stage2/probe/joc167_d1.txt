@@ -1,0 +1,39 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"","Participant","Block_Number","Trial_Number","Self.1._Or_Cozmo.2.","Early","RT","Win.1._Or_Lose.0.","Chose_Higher_Prob_Square","condition","chose.yes.no"
+"641",12,1,1,2,0,888.8,0,0,"simon",0
+"642",12,1,2,2,0,168.08,0,0,"simon",0
+"643",12,1,3,2,0,1091.9,0,0,"simon",0
+"644",12,1,4,2,0,520.72,0,0,"simon",0
+"645",12,1,5,2,0,634.17,0,0,"simon",0
+
+Header on line 1 ; separator comma 
+20000 rows x 11 columns
+                                 NULL            0 distinct: 
+  Participant                    integer        32 distinct: 12, 13, 14, 15, 16, 18
+  Block_Number                   integer        32 distinct: 1, 2, 3, 4, 5, 6
+  Trial_Number                   integer        20 distinct: 1, 2, 3, 4, 5, 6
+  Self.1._Or_Cozmo.2.            integer         2 distinct: 2, 1
+  Early                          integer         2 distinct: 0, 1
+  RT                             numeric     17439 distinct: 888.8, 168.08, 1091.9, 520.72, 634.17, 529.04
+  Win.1._Or_Lose.0.              integer         3 distinct: 0, 1, -1
+  Chose_Higher_Prob_Square       integer        21 distinct: 0, 1, 2, 3, 4, 5
+  condition                      character       3 distinct: simon, cozmo, long
+  chose.yes.no                   integer         2 distinct: 0, 1
+First rows:
+      Participant Block_Number Trial_Number Self.1._Or_Cozmo.2. Early      RT
+1 641          12            1            1                   2     0  888.80
+2 642          12            1            2                   2     0  168.08
+3 643          12            1            3                   2     0 1091.90
+4 644          12            1            4                   2     0  520.72
+5 645          12            1            5                   2     0  634.17
+6 646          12            1            6                   2     0  529.04
+  Win.1._Or_Lose.0. Chose_Higher_Prob_Square condition chose.yes.no
+1                 0                        0     simon            0
+2                 0                        0     simon            0
+3                 0                        0     simon            0
+4                 0                        0     simon            0
+5                 0                        0     simon            0
+6                 0                        0     simon            0

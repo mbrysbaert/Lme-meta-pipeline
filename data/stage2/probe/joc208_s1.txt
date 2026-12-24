@@ -1,0 +1,110 @@
+==== raw text
+"""
+Parse the data. The `.edf` files should be converted to `.asc` (with edf2asc), and these should be put in a `data` folder that is a subfolder relative to the analysis script.
+"""
+
+from eyelinkparser import parse, defaulttraceprocessor
+
+dm = parse(
+    traceprocessor=defaulttraceprocessor(
+        blinkreconstruct=True,
+        downsample=10
+    )
+)
+
+
+"""
+Basic preprocessing and removing of unnecessary data
+"""
+
+from datamatrix import series as srs
+
+dm = dm.practice == 0
+# Baseline the pupil response to the probe to the start of the response itself
+dm.pupil = srs.baseline(
+    dm.ptrace_probe,
+    dm.ptrace_probe,
+    bl_start=0,
+    bl_end=5
+)
+dm.pupil.depth = 120  # 1200 ms
+# Only keep relevant columns
+dm = dm[
+    'pupil',
+    'path',
+    'trialid',
+    'probetype',
+    'trial_type',
+    'probecolor',
+    'memorycolor',
+    'trialnumber',
+    'distance',
+    'scorenumber'
+]
+
+
+"""
+Plot pupil response to probe
+"""
+
+from datamatrix import plot, operations as ops
+from matplotlib import pyplot as plt
+
+COLORS = {
+    'within': 'brown',
+    'between': 'red',
+    'exact': 'orange',
+    'different': 'green'
+}
+
+# Only analyze the pupil trials and split them based on the probetype condition
+pdm = dm.trial_type == 'pupil'
+pdm_within, pdm_between, pdm_exact, pdm_different = ops.split(
+    pdm.probetype,
+    'Within',
+    'Between',
+    'Exact',
+    'Different',
+)
+plot.trace(pdm_within.pupil, color=COLORS['within'], label='within')
+plot.trace(pdm_between.pupil, color=COLORS['between'], label='between')
+plot.trace(pdm_exact.pupil, color=COLORS['exact'], label='exact')
+plot.trace(pdm_different.pupil, color=COLORS['different'], label='different')
+plt.legend()
+plt.show()
+
+"""
+Mixture modeling of memory-response bias towards category prototypes
+"""
+
+import numpy as np
+import seaborn as sns
+import biased_memory_toolbox as bmt
+
+# (lower bound, upper bound, prototype) tuples
+CATEGORIES = {
+    'red': (-19, 16, -1.5),
+    'orange': (16, 47, 15.5),
+    'yellow': (47, 75, 61),
+    'green': (75, 167, 121),
+    'blue': (167, 261, 214),
+    'purple': (261, 295, 278),
+    'pink': (295, 341, 318)
+}
+
+rdm = dm.trial_type == 'response'
+# Determine the response bias towards category prototypes based on
+# predetermined categories.
+rdm.response_bias = bmt.response_bias(
+    memoranda=rdm.memorycolor,
+    responses=rdm.scorenumber,
+    categories=CATEGORIES
+)
+# Fit mixture-model parameters to the data and visualize the results
+precision, guess_rate, bias = bmt.fit_mixture_model(rdm.response_bias)
+x = np.linspace(-100, 100, 100)
+y = bmt.mixture_model_pdf(x, precision, guess_rate, bias)
+plt.subplot(211)
+plt.plot(x, y)
+plt.subplot(212)
+sns.distplot(rdm.response_bias)

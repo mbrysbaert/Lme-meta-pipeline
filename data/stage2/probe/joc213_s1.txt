@@ -1,0 +1,576 @@
+==== raw text
+##### READ ME #####
+
+# Please insert the directory of the data in line 50
+
+# ---- Packages -------------------------------------------------------------------------------------------------------------
+
+# Check for required packages and install if necessary (requires Internet connection)
+req.packages <- c("ez", "dplyr", "tidyr", "schoRsch")
+
+for (ipckg in c(1:length(req.packages))) {
+  if (!require(req.packages[ipckg],character.only = TRUE)) {
+    install.packages(req.packages[ipckg], repos = "https://cloud.r-project.org")
+  }
+  library(req.packages[ipckg],character.only = TRUE)
+}
+rm(ipckg, req.packages)
+
+
+# ---- Get data -------------------------------------------------------------------------------------------------------------
+
+# participant - Participant number
+# counter - 1: B&N -> left, V&K - right, 2: vice versa
+# session - Session number
+# block - Block number
+# trial - Trial number across experiment
+# blocktrial - Trial number within block
+# targetonset - Program runtime at target onset
+# target - Counter = 1: 1 = B, 2 = N, 3 = K, 4 = V; Counter = 2: 1 = K, 2 = V, 3 = B, 4 = N  
+# target_n1 - Target in preceding trial
+# target_rep - 0 = target change, 1 = target repetition
+# cresp - correct response: 1 = left key, 2 = right key
+# cresp_n1 - correct response of the preceding trial
+# cresp_rep - 0 = correct response change, 1 = correct response repetition
+# distractor - 1 = "O", 2 = "W", 3 = "X", 4 = "U", 5 = "Z", 6 = "Y", 7 = "H", 8 = "A"
+# condseq - condition sequence: 1 = Target repetition | correct response repetition,  2 = Target change | correct response repetition, 3 =  Target change | correct response change
+# condseq_n1 - condition sequence of the preceding trial
+# tarresp - actual response: 1 = left key, 2 = right key, 99 = no response, 999 = random keypress
+# tarresp_n1 - response in preceding trial
+# lateresp: response during feedback or fixation coded as tarresp
+# RT - Reaction time in s
+# RD - Response duration in s
+# errtype - 0 = correct, 1 = miscellaneous error (multiple responses or late responses), 2 = commission error, 3 = omission error
+# errtype_n1 - error type in preceding trial
+# errtype_n2 - error type in trial n-2
+# acc - 1 = correct, 0 = error trial
+# acc_n1 - accuracy of preceding trial
+# acc_n2 - accuracy of trial n-2
+
+# read data
+dir_start <- ""
+rawdat <- read.csv(paste0(dir_start,"/ConfirmatoryExp_Raw.dat"), header = TRUE, sep = "\t", quote = "\"", dec = ".", fill = TRUE, comment.char = "")
+
+# get list of participants
+list_sample <- rawdat$participant[rawdat$session == 1 & rawdat$trial == 1]
+
+# exclude practice block 
+rawdat <- rawdat[rawdat$block > 1,]
+
+# seconds > milliseconds
+rawdat$RT <- rawdat$RT*1000
+rawdat$RD <- rawdat$RD*1000
+
+# get sequential variables
+rawdat$RT_n1 <- lag(rawdat$RT)
+
+# check accuracy in first session
+replace_counter1 <- 0
+replace_counter2 <- 0
+aggr_accuracy <- rawdat[rawdat$session == 1,] %>%
+  group_by(counter, participant, acc) %>%
+  summarise(NTS = n())
+aggr_accuracy <- pivot_wider(aggr_accuracy, names_prefix = "NTS.", names_from = c(acc), values_from = c(NTS), values_fill = 0) 
+aggr_accuracy$PC <- aggr_accuracy$NTS.1 / (aggr_accuracy$NTS.0 + aggr_accuracy$NTS.1) 
+
+  # exclude participants with under 55% correct trials
+  print(paste0(nrow(aggr_accuracy[aggr_accuracy$PC < 0.55,]), " participants responded accurately in under 55% of the experimental trials."))
+  replace_counter1 <- replace_counter1 + nrow(aggr_accuracy[aggr_accuracy$PC < 0.55 & aggr_accuracy$counter == 1,])
+  replace_counter2 <- replace_counter2 + nrow(aggr_accuracy[aggr_accuracy$PC < 0.55 & aggr_accuracy$counter == 2,])
+  aggr_accuracy <- aggr_accuracy[aggr_accuracy$PC >= 0.55,]
+  rawdat <- rawdat[is.element(rawdat$participant,aggr_accuracy$participant),]
+  list_sample <- list_sample[is.element(list_sample,aggr_accuracy$participant)]
+  round(mean(aggr_accuracy$PC), digits = 4)
+  round(sd(aggr_accuracy$PC), digits = 4)
+  rm(aggr_accuracy)
+
+# get trial numbers across sessions and exclude participants with one session
+for(i in list_sample) {
+  rawdat$strials[rawdat$participant == i] <- c(1:length(rawdat$participant[rawdat$participant == i]))
+  if(max(rawdat$strials[rawdat$participant == i]) < 2128) {
+    rawdat <- rawdat[rawdat$participant != i,]
+  }
+}
+
+# check counterbalancing
+table(rawdat$session,rawdat$counter)/1064
+rawdat_unfiltered <- rawdat
+
+# exclude the first and second trial of each block
+rawdat <- rawdat[rawdat$blocktrial > 2,]
+
+# select trials with a commission error or a correct response in trial n-2
+table(rawdat$errtype_n2)
+paste0(round((nrow(rawdat[rawdat$errtype_n2 == 3,])/nrow(rawdat))*100, digits = 1), "% omissions")
+paste0(round((nrow(rawdat[rawdat$errtype_n2 == 1,])/nrow(rawdat))*100, digits = 1), "% miscellaneous")
+rawdat <- rawdat[rawdat$errtype_n2 == 0 | rawdat$errtype_n2 == 2,]
+
+# select trials with a target change and a change of correct responses from trial n-2 to trial n-1
+table(rawdat$condseq_n1)
+rawdat <- rawdat[rawdat$condseq_n1 == 3,]
+
+# select trials with a correct response in trial n-1
+table(rawdat$acc_n1)
+paste0(round((nrow(rawdat[rawdat$acc_n1 == 0,])/nrow(rawdat))*100, digits = 1), "% excluded")
+rawdat <- rawdat[rawdat$acc_n1 == 1,]
+
+# select trials with a repetition of the correct response in trial n
+table(rawdat$condseq)
+table(rawdat$errtype_n2, rawdat$condseq)
+rawdat <- rawdat[rawdat$condseq < 3,]
+
+# select trials with a correct response or commission error for the error analysis
+table(rawdat$errtype)
+paste0(round((nrow(rawdat[rawdat$errtype == 3,])/nrow(rawdat))*100, digits = 1), "% omissions")
+paste0(round((nrow(rawdat[rawdat$errtype == 1,])/nrow(rawdat))*100, digits = 1), "% miscellaneous")
+rawdat$filter_erranalysis <- 1
+rawdat$filter_erranalysis[rawdat$errtype == 0 | rawdat$errtype == 2] <- 0
+rawdat_errors <- rawdat[rawdat$filter_erranalysis == 0,]
+
+# select trials with a correct response for RT analysis
+rawdat$filter_preRTanalysis <- 1
+rawdat$filter_preRTanalysis[rawdat$errtype == 0] <- 0
+
+# get response time outliers
+if (max(names(rawdat)=="zRT") > 0) {
+  rawdat <- select(rawdat, -Filter_RTOutlier, -zRT)
+}
+rawdat <- outlier(rawdat[rawdat$filter_preRTanalysis == 0,], "RT", todo = "nothing", res.name = "Filter_RTOutlier", upper.z = 2.5, lower.z = -2.5, z.exact = TRUE, 
+                  factors = c("participant", "errtype_n2", "condseq"), z.keep = TRUE, z.name = "zRT", print.summary = TRUE)
+
+# ---- RT analysis ----------------------------------------------------------------------------------------------------------
+  
+# ANOVA 
+
+  # aggregate
+  aggr_RT <- rawdat[rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0,] %>%
+    group_by(participant, counter, errtype_n2, condseq) %>%
+    summarise(NRTS = n(), RT = mean(RT, na.rm=TRUE))
+  
+  # filter participants who delivered less than 10 observations in any of the cells
+  exclude <- aggr_RT %>%
+    group_by(participant, counter) %>%
+    summarise(minNRTS = min(NRTS))
+  replace_counter1 <- replace_counter1 + nrow(exclude[exclude$minNRTS < 10 & exclude$counter == 1,])
+  replace_counter2 <- replace_counter2 + nrow(exclude[exclude$minNRTS < 10 & exclude$counter == 2,])
+  exclude <- exclude[exclude$minNRTS >= 10,]
+  aggr_RT <- aggr_RT[is.element(aggr_RT$participant, exclude$participant),c(1,3:6)]
+  
+  # check accuracy in both sessions for the final sample
+  aggr_accuracy <- rawdat_unfiltered %>%
+    group_by(session, participant, acc) %>%
+    summarise(NTS = n())
+  aggr_accuracy <- pivot_wider(aggr_accuracy, names_prefix = "NTS.", names_from = c(session, acc), values_from = c(NTS), values_fill = 0) 
+  aggr_accuracy <- aggr_accuracy[is.element(aggr_accuracy$participant, exclude$participant),]
+  aggr_accuracy$PC.1 <- aggr_accuracy$NTS.1_1 / (aggr_accuracy$NTS.1_0 + aggr_accuracy$NTS.1_1) 
+  aggr_accuracy$PC.2 <- aggr_accuracy$NTS.2_1 / (aggr_accuracy$NTS.2_0 + aggr_accuracy$NTS.2_1)
+  paste0(round(mean(aggr_accuracy$PC.1[aggr_accuracy$participant == 32 | aggr_accuracy$participant == 51 | aggr_accuracy$participant == 55]), digits = 3)*100, "%")
+  paste0(round(sd(aggr_accuracy$PC.1[aggr_accuracy$participant == 32 | aggr_accuracy$participant == 51 | aggr_accuracy$participant == 55]), digits = 3)*100, "%")
+  paste0(round(mean(aggr_accuracy$PC.1[aggr_accuracy$participant != 32 & aggr_accuracy$participant != 51 & aggr_accuracy$participant != 55]), digits = 3)*100, "%")
+  paste0(round(sd(aggr_accuracy$PC.1[aggr_accuracy$participant != 32 & aggr_accuracy$participant != 51 & aggr_accuracy$participant != 55]), digits = 3)*100, "%")
+  paste0(round(mean(aggr_accuracy$PC.2[aggr_accuracy$participant == 32 | aggr_accuracy$participant == 51 | aggr_accuracy$participant == 55]), digits = 3)*100, "%")
+  paste0(round(sd(aggr_accuracy$PC.2[aggr_accuracy$participant == 32 | aggr_accuracy$participant == 51 | aggr_accuracy$participant == 55]), digits = 3)*100, "%")
+  paste0(round(mean(aggr_accuracy$PC.2[aggr_accuracy$participant != 32 & aggr_accuracy$participant != 51 & aggr_accuracy$participant != 55]), digits = 3)*100, "%")
+  paste0(round(sd(aggr_accuracy$PC.2[aggr_accuracy$participant != 32 & aggr_accuracy$participant != 51 & aggr_accuracy$participant != 55]), digits = 3)*100, "%")
+  
+  # exclude participants with less correct than error trials (not preregistered)
+  exclude <- exclude[exclude$participant != 32 & exclude$participant != 51 & exclude$participant != 55,]
+  aggr_RT <- aggr_RT[is.element(aggr_RT$participant, exclude$participant),]
+  
+  # RT
+  aggr_RT$participant <- as.factor(aggr_RT$participant)
+  aggr_RT$errtype_n2 <- as.factor(aggr_RT$errtype_n2)
+  aggr_RT$condseq <- as.factor(aggr_RT$condseq)
+  anova_out(ezANOVA(
+    aggr_RT
+    , RT
+    , participant
+    , within = c(errtype_n2, condseq)
+    , type = 3
+    , detailed = TRUE
+    , return_aov = TRUE
+  ))
+  aggr_RT_unmatched_ANOVA <- aggr_RT
+
+# t-tests
+  
+  # re-organize data
+  aggr_RT <- pivot_wider(aggr_RT, names_from = c(errtype_n2, condseq), values_from = c(NRTS, RT), values_fill = 0) 
+  
+  # correct n-2
+  print(paste0("Correct - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_0_1), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_0_1), digits = 0), " ms)"))
+  print(paste0("Correct - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_0_2), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_0_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT$RT_0_2, aggr_RT$RT_0_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT$RT_0_2, aggr_RT$RT_0_1, alternative = "two.sided", paired=TRUE))
+  
+  # error n-2
+  print(paste0("Error - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_2_1), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_2_1), digits = 0), " ms)"))
+  print(paste0("Error - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_2_2), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_2_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT$RT_2_2, aggr_RT$RT_2_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT$RT_2_2, aggr_RT$RT_2_1, alternative = "two.sided", paired=TRUE))
+  
+  # compute effects for correlations and descriptive statistics
+  mod_binding_unmatched <- aggr_RT$RT_0_2 - aggr_RT$RT_0_1 - (aggr_RT$RT_2_2 - aggr_RT$RT_2_1)
+
+# ---- RT_n-1 analysis ------------------------------------------------------------------------------------------------------
+
+# aggregate
+aggr_RT_n1 <- rawdat[rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0,] %>%
+  group_by(participant, errtype_n2) %>%
+  summarise(NRTS = n(), RT_n1 = mean(RT_n1, na.rm=TRUE))
+aggr_RT_n1 <- pivot_wider(aggr_RT_n1, names_from = c(errtype_n2), values_from = c(NRTS, RT_n1), values_fill = 0) 
+
+# filter participants who delivered less than 10 observations in any of the cells
+aggr_RT_n1 <- aggr_RT_n1[is.element(aggr_RT_n1$participant, exclude$participant),]
+
+# t-test
+print(paste0("Post-correct: M = ", round(mean(aggr_RT_n1$RT_n1_0), digits = 0), " ms (SD = ", round(sd(aggr_RT_n1$RT_n1_0), digits = 0), " ms)"))
+print(paste0("Post-error: M = ", round(mean(aggr_RT_n1$RT_n1_2), digits = 0), " ms (SD = ", round(sd(aggr_RT_n1$RT_n1_2), digits = 0), " ms)"))
+t_out(t.test(aggr_RT_n1$RT_n1_0, aggr_RT_n1$RT_n1_2, alternative = "two.sided", paired=TRUE))
+
+# correlations
+aggr_RT_n1$PES <- aggr_RT_n1$RT_n1_2 - aggr_RT_n1$RT_n1_0
+cor_out(cor.test(aggr_RT_n1$PES, mod_binding_unmatched, alternative = "two.sided", method = "pearson"), stats = TRUE, print = TRUE)
+
+# ---- Error analysis -------------------------------------------------------------------------------------------------------
+  
+# ANOVA
+  
+  # aggregate
+  aggr_errors <- rawdat_errors %>%
+    group_by(participant, errtype_n2, condseq, errtype) %>%
+    summarise(NTS = n())
+  aggr_errors <- pivot_wider(aggr_errors, names_prefix = "NTS.", names_from = c(errtype), values_from = c(NTS), values_fill = 0)
+  
+  # select participants
+  aggr_errors <- aggr_errors[is.element(aggr_errors$participant, exclude$participant),]
+  
+  # compute percentage commission errors
+  aggr_errors$pc <- aggr_errors$NTS.2 / (aggr_errors$NTS.0 + aggr_errors$NTS.2)
+  
+  # ANOVA
+  aggr_errors$participant <- as.factor(aggr_errors$participant)
+  aggr_errors$errtype_n2 <- as.factor(aggr_errors$errtype_n2)
+  aggr_errors$condseq <- as.factor(aggr_errors$condseq)
+  anova_out(ezANOVA(
+    aggr_errors
+    , pc
+    , participant
+    , within = c(errtype_n2, condseq)
+    , type = 3
+    , detailed = TRUE
+    , return_aov = TRUE
+  ))
+  
+# t-tests
+  
+  # aggregate
+  aggr_errors <- rawdat_errors %>%
+    group_by(participant, errtype_n2, condseq, errtype) %>%
+    summarise(NTS = n())
+  aggr_errors <- pivot_wider(aggr_errors, names_prefix = "NTS.", names_from = c(errtype_n2, condseq, errtype), values_from = c(NTS), values_fill = 0) 
+  
+  # select participants
+  aggr_errors <- aggr_errors[is.element(aggr_errors$participant, exclude$participant),]
+  
+  # compute percentage errors
+  aggr_errors$pc_0_1 = aggr_errors$NTS.0_1_2 / (aggr_errors$NTS.0_1_0 + aggr_errors$NTS.0_1_2)
+  aggr_errors$pc_0_2 = aggr_errors$NTS.0_2_2 / (aggr_errors$NTS.0_2_0 + aggr_errors$NTS.0_2_2)
+  aggr_errors$pc_2_1 = aggr_errors$NTS.2_1_2 / (aggr_errors$NTS.2_1_0 + aggr_errors$NTS.2_1_2)
+  aggr_errors$pc_2_2 = aggr_errors$NTS.2_2_2 / (aggr_errors$NTS.2_2_0 + aggr_errors$NTS.2_2_2)
+
+  # correct n-2
+  print(paste0("Correct - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_errors$pc_0_1), digits = 3)*100, "% (SD = ", round(sd(aggr_errors$pc_0_1), digits = 3)*100,"%)"))
+  print(paste0("Correct - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_errors$pc_0_2), digits = 3)*100, "% (SD = ", round(sd(aggr_errors$pc_0_2), digits = 3)*100,"%)"))
+  t_out(t.test(aggr_errors$pc_0_2, aggr_errors$pc_0_1, alternative = "two.sided", paired=TRUE))
+  
+  # error n-2
+  print(paste0("Error - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_errors$pc_2_1), digits = 3)*100, "% (SD = ", round(sd(aggr_errors$pc_2_1), digits = 3)*100,"%)"))
+  print(paste0("Error - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_errors$pc_2_2), digits = 3)*100, "% (SD = ", round(sd(aggr_errors$pc_2_2), digits = 3)*100, "%)"))
+  t_out(t.test(aggr_errors$pc_2_2, aggr_errors$pc_2_1, alternative = "two.sided", paired=TRUE))
+
+  
+# ---- RT_N1 match ----------------------------------------------------------------------------------------------------------
+
+# match correct and error trials by RT_n1
+rawdat <- rawdat[,1:33]
+rawdat$losterr <- 0
+for(i in list_sample) {
+  
+  # set matching index
+  imatch <- 1
+  
+  # loop through error trials
+  for(h in rawdat$strials[rawdat$participant == i & rawdat$errtype_n2 == 2 & rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0]) {
+    
+    # mark error trial with match index
+    rawdat$RTMatches[rawdat$participant == i & rawdat$strials == h] <- imatch
+    
+    # get difference between RT_n1 of the current error trial and RT_n1 of all correct trials without a match 
+    rawdat$RTdiff[rawdat$participant == i & rawdat$errtype_n2 == 0 & rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0 & is.na(rawdat$RTMatches)] <- 
+      abs(rawdat$RT_n1[rawdat$participant == i & rawdat$errtype_n2 == 0 & rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0 & is.na(rawdat$RTMatches)] - 
+            rawdat$RT_n1[rawdat$participant == i & rawdat$strials == h])
+    
+    # do not match if there are no correct trials remaining
+    if (nrow(rawdat[rawdat$participant == i & rawdat$errtype_n2 == 0 & rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0 & is.na(rawdat$RTMatches),]) < 1) {
+      rawdat$losterr[rawdat$participant == i & rawdat$strials == h] <- 1
+    } else {
+      # select the correct trial with the smallest RT difference
+      if (nrow(rawdat[which(rawdat$RTdiff == min(rawdat$RTdiff[is.na(rawdat$RTdiff) == FALSE])),]) == 1) {
+        rawdat$RTMatches[which.min(rawdat$RTdiff)] <- imatch
+        # if there is a tie, select the correct trial that is temporally closest to the current error trial 
+        # if there is still a tie, the lower trial is selected as which.min picks the first minimum it detects
+      } else {
+        tiedtrials <- rawdat$strials[which(rawdat$RTdiff == min(rawdat$RTdiff[is.na(rawdat$RTdiff) == FALSE]))]
+        difftiedtrials <- abs(tiedtrials - h)
+        rawdat$RTMatches[rawdat$participant == i & rawdat$strials == tiedtrials[which.min(difftiedtrials)]] <- imatch
+        # clean up
+        rm(tiedtrials, difftiedtrials)
+      }
+    }
+    # reset variable for RT differences
+    rawdat$RTdiff <- NA
+    
+    # update match index
+    imatch <- imatch + 1
+  }
+}
+
+# clean up
+rawdat <- rawdat[,1:35]
+rm(h, i, imatch)
+
+# check lost error trials here
+table(rawdat$participant, rawdat$losterr)
+table(rawdat$participant[is.element(rawdat$participant, exclude$participant)], rawdat$losterr[is.element(rawdat$participant, exclude$participant)])
+  
+# select matched trials and participants
+rawdat_match <- rawdat[is.na(rawdat$RTMatches)==FALSE & is.element(rawdat$participant, exclude$participant),]
+
+
+# ---- RT analysis ----------------------------------------------------------------------------------------------------------
+
+# back up of old analysis
+aggr_RT_unmatched <- aggr_RT
+
+# ANOVA 
+
+  # aggregate
+  aggr_RT <- rawdat_match[rawdat_match$filter_preRTanalysis == 0 & rawdat_match$Filter_RTOutlier == 0,] %>%
+    group_by(participant, errtype_n2, condseq) %>%
+    summarise(NRTS = n(), RT = mean(RT, na.rm=TRUE))
+  
+  # RT
+  aggr_RT$participant <- as.factor(aggr_RT$participant)
+  aggr_RT$errtype_n2 <- as.factor(aggr_RT$errtype_n2)
+  aggr_RT$condseq <- as.factor(aggr_RT$condseq)
+  anova_out(ezANOVA(
+    aggr_RT
+    , RT
+    , participant
+    , within = c(errtype_n2, condseq)
+    , type = 3
+    , detailed = TRUE
+    , return_aov = TRUE
+  ))
+  
+# ANOVA: matched vs. unmatched
+  
+aggr_RT$match <- 1
+aggr_RT_unmatched_ANOVA$match <- 0
+aggr_RT_vsmatch <- rbind(aggr_RT, aggr_RT_unmatched_ANOVA)
+aggr_RT_vsmatch$match <- as.factor(aggr_RT_vsmatch$match)
+anova_out(ezANOVA(
+  aggr_RT_vsmatch
+  , RT
+  , participant
+  , within = c(match, errtype_n2, condseq)
+  , type = 3
+  , detailed = TRUE
+  , return_aov = TRUE
+))
+
+# t-test
+
+  # re-organize data
+  aggr_RT <- pivot_wider(aggr_RT, names_from = c(errtype_n2, condseq), values_from = c(NRTS, RT), values_fill = 0) 
+  
+  # correct n-2
+  print(paste0("Correct - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_0_1), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_0_1), digits = 0), " ms)"))
+  print(paste0("Correct - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_0_2), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_0_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT$RT_0_2, aggr_RT$RT_0_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT$RT_0_2, aggr_RT$RT_0_1, alternative = "two.sided", paired=TRUE))
+  
+  # error n-2
+  print(paste0("Error - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_2_1), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_2_1), digits = 0), " ms)"))
+  print(paste0("Error - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT$RT_2_2), digits = 0), " ms (SD = ", round(sd(aggr_RT$RT_2_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT$RT_2_2, aggr_RT$RT_2_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT$RT_2_2, aggr_RT$RT_2_1, alternative = "two.sided", paired=TRUE))
+  
+  # compute effects for descriptive statistics and t-test
+  mod_binding_matched <- aggr_RT$RT_0_2 - aggr_RT$RT_0_1 - (aggr_RT$RT_2_2 - aggr_RT$RT_2_1)
+  print(paste0("Modulation of binding - Unmatched: M = ", 
+               round(mean(mod_binding_unmatched), digits = 0), " ms (SD = ", 
+               round(sd(mod_binding_unmatched), digits = 0), " ms)"))
+  print(paste0("Modulation of binding - Matched: M = ", 
+               round(mean(mod_binding_matched), digits = 0), " ms (SD = ", 
+               round(sd(mod_binding_matched), digits = 0), " ms)"))
+  t_out(t.test(mod_binding_matched, mod_binding_unmatched, alternative = "two.sided", paired=TRUE))
+  
+  
+# check data loss
+aggr_RT_unmatched <- aggr_RT_unmatched[is.element(aggr_RT_unmatched$participant, aggr_RT$participant),]
+aggr_RT_unmatched$loss_0_1 <- (aggr_RT_unmatched$NRTS_0_1 - aggr_RT$NRTS_0_1) / aggr_RT_unmatched$NRTS_0_1
+aggr_RT_unmatched$loss_0_2 <- (aggr_RT_unmatched$NRTS_0_2 - aggr_RT$NRTS_0_2) / aggr_RT_unmatched$NRTS_0_2
+aggr_RT_unmatched$loss <- (aggr_RT_unmatched$loss_0_1 + aggr_RT_unmatched$loss_0_2) / 2
+mean(aggr_RT_unmatched$loss_0_1)
+mean(aggr_RT_unmatched$loss_0_2)
+mean(aggr_RT_unmatched$loss)
+sd(aggr_RT_unmatched$loss)
+
+# ---- RT_n-1 analysis ------------------------------------------------------------------------------------------------------
+
+# aggregate
+aggr_RT_n1 <- rawdat_match[rawdat_match$filter_preRTanalysis == 0 & rawdat_match$Filter_RTOutlier == 0,] %>%
+  group_by(participant, errtype_n2) %>%
+  summarise(NRTS = n(), RT_n1 = mean(RT_n1, na.rm=TRUE))
+aggr_RT_n1 <- pivot_wider(aggr_RT_n1, names_from = c(errtype_n2), values_from = c(NRTS, RT_n1), values_fill = 0) 
+
+# filter participants who delivered less than 10 observations in any of the cells
+aggr_RT_n1 <- aggr_RT_n1[is.element(aggr_RT_n1$participant, exclude$participant),]
+
+# t-test
+print(paste0("Post-correct: M = ", round(mean(aggr_RT_n1$RT_n1_0), digits = 0), " ms (SD = ", round(sd(aggr_RT_n1$RT_n1_0), digits = 0), " ms)"))
+print(paste0("Post-error: M = ", round(mean(aggr_RT_n1$RT_n1_2), digits = 0), " ms (SD = ", round(sd(aggr_RT_n1$RT_n1_2), digits = 0), " ms)"))
+t_out(t.test(aggr_RT_n1$RT_n1_0, aggr_RT_n1$RT_n1_2, alternative = "two.sided", paired=TRUE))
+
+
+# ---- RT analysis (with RT_n1 median split) --------------------------------------------------------------------------------
+
+# apply trial and participant selection
+rawdat_RTn1median <- rawdat[rawdat$filter_preRTanalysis == 0 & rawdat$Filter_RTOutlier == 0 & is.element(rawdat$participant, exclude$participant),]
+
+# compute variable for median split, separately for each condition
+rawdat_RTn1median$RT_n1_med <- 99
+for(i in list_sample) {
+  # loop trough errtype_n2
+  for(j in c(0,2)) {
+    # loop through condseq
+    for(k in c(1,2)) {
+      median_tmp <- median(rawdat_RTn1median$RT_n1[rawdat_RTn1median$participant == i & rawdat_RTn1median$errtype_n2 == j & rawdat_RTn1median$condseq == k])
+      rawdat_RTn1median$RT_n1_med[rawdat_RTn1median$participant == i & rawdat_RTn1median$errtype_n2 == j & rawdat_RTn1median$condseq == k 
+                                  & rawdat_RTn1median$RT_n1 < median_tmp] <- 1
+      rawdat_RTn1median$RT_n1_med[rawdat_RTn1median$participant == i & rawdat_RTn1median$errtype_n2 == j & rawdat_RTn1median$condseq == k
+                                  & rawdat_RTn1median$RT_n1 >= median_tmp] <- 2
+    }
+  } 
+}
+rm(i, j, k, median_tmp)
+table(rawdat_RTn1median$condseq, rawdat_RTn1median$RT_n1_med, rawdat_RTn1median$errtype_n2)
+
+# ANOVA 
+
+  aggr_RT_med <- rawdat_RTn1median %>%
+    group_by(participant, RT_n1_med, errtype_n2, condseq) %>%
+    summarise(NRTS = n(), RT = mean(RT, na.rm=TRUE))
+
+  aggr_RT_med$participant <- as.factor(aggr_RT_med$participant)
+  aggr_RT_med$RT_n1_med <- as.factor(aggr_RT_med$RT_n1_med)
+  aggr_RT_med$errtype_n2 <- as.factor(aggr_RT_med$errtype_n2)
+  aggr_RT_med$condseq <- as.factor(aggr_RT_med$condseq)
+  
+  anova_out(ezANOVA(
+    aggr_RT_med
+    , RT
+    , participant
+    , within = c(RT_n1_med, errtype_n2, condseq)
+    , type = 3
+    , detailed = TRUE
+    , return_aov = TRUE
+  ))
+  
+  toclipboard(ezStats(
+    aggr_RT_med
+    , RT
+    , participant
+    , within = c(RT_n1_med, errtype_n2, condseq)
+    , type = 3
+  ))
+
+# t-tests
+
+  # re-organize data
+  aggr_RT_med <- pivot_wider(aggr_RT_med, names_from = c(RT_n1_med, errtype_n2, condseq), values_from = c(NRTS, RT), values_fill = 0) 
+  
+  # correct n-2
+  aggr_RT_med$RT_0_1 <- (aggr_RT_med$RT_1_0_1 + aggr_RT_med$RT_2_0_1)/2
+  aggr_RT_med$RT_0_2 <- (aggr_RT_med$RT_1_0_2 + aggr_RT_med$RT_2_0_2)/2
+  print(paste0("Correct - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT_med$RT_0_1), digits = 0), " ms (SD = ", round(sd(aggr_RT_med$RT_0_1), digits = 0), " ms)"))
+  print(paste0("Correct - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT_med$RT_0_2), digits = 0), " ms (SD = ", round(sd(aggr_RT_med$RT_0_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT_med$RT_0_2, aggr_RT_med$RT_0_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT_med$RT_0_2, aggr_RT_med$RT_0_1, alternative = "two.sided", paired=TRUE))
+  
+  # error n-2
+  aggr_RT_med$RT_2_1 <- (aggr_RT_med$RT_1_2_1 + aggr_RT_med$RT_2_2_1)/2
+  aggr_RT_med$RT_2_2 <- (aggr_RT_med$RT_1_2_2 + aggr_RT_med$RT_2_2_2)/2
+  print(paste0("Error - target repetition | repetition of the correct response: M = ", 
+               round(mean(aggr_RT_med$RT_2_1), digits = 0), " ms (SD = ", round(sd(aggr_RT_med$RT_2_1), digits = 0), " ms)"))
+  print(paste0("Error - target change | repetition of the correct response: M = ", 
+               round(mean(aggr_RT_med$RT_2_2), digits = 0), " ms (SD = ", round(sd(aggr_RT_med$RT_2_2), digits = 0), " ms)"))
+  output <- t.test(aggr_RT_med$RT_2_2, aggr_RT_med$RT_2_1, alternative = "two.sided", paired=TRUE)
+  print(paste0("SE_PD = ", output$stderr))
+  t_out(t.test(aggr_RT_med$RT_2_2, aggr_RT_med$RT_2_1, alternative = "two.sided", paired=TRUE))
+  
+  
+# ---- RT_n-1 analysis (with RT_n1 median split) ---------------------------------------------------------------------------- 
+  
+# ANOVA 
+  
+  aggr_RT_n1_med <- rawdat_RTn1median %>%
+    group_by(participant, RT_n1_med, errtype_n2) %>%
+    summarise(NRTS = n(), RT_n1 = mean(RT_n1, na.rm=TRUE))
+  
+  aggr_RT_n1_med$participant <- as.factor(aggr_RT_n1_med$participant)
+  aggr_RT_n1_med$RT_n1_med <- as.factor(aggr_RT_n1_med$RT_n1_med)
+  aggr_RT_n1_med$errtype_n2 <- as.factor(aggr_RT_n1_med$errtype_n2)
+  
+  anova_out(ezANOVA(
+    aggr_RT_n1_med
+    , RT_n1
+    , participant
+    , within = c(RT_n1_med, errtype_n2)
+    , type = 3
+    , detailed = TRUE
+    , return_aov = TRUE
+  ))
+  
+  toclipboard(ezStats(
+    aggr_RT_n1_med
+    , RT_n1
+    , participant
+    , within = c(RT_n1_med, errtype_n2)
+    , type = 3
+  ))
+  
+# ---- Clean up -------------------------------------------------------------------------------------------------------------
+clear()
+  

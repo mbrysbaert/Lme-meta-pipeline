@@ -1,0 +1,29 @@
+
+==== file
+-- object dataframe_exp2 
+239904 rows x 10 columns
+  subj                           integer        28 distinct: 1, 2, 3, 4, 5, 6
+  trial                          integer        14 distinct: 1, 2, 3, 4, 5, 6
+  condition                      character      16 distinct: dis1_filler_col, dis1_filler_lin, dis1_target_col, dis1_target_lin, dis2_filler_
+  fixprop.mean                   numeric        52 distinct: 0, 1, 0.862745098039216, 0.156862745098039, 0.941176470588235, 0.803921568627451
+  fixprop.sum                    numeric        52 distinct: 0, 51, 44, 8, 48, 41
+  fixprop.length                 numeric         1 distinct: 51
+  time                           numeric        51 distinct: 0, 50, 100, 150, 200, 250
+  Object                         character       2 distinct: dist, targ
+  Type                           character       2 distinct: filler, target
+  Exp                            character       2 distinct: col, lin
+First rows:
+  subj trial       condition fixprop.mean fixprop.sum fixprop.length time
+1    1     1 dis1_filler_col            0           0             51    0
+2    1     1 dis1_filler_lin            0           0             51    0
+3    1     1 dis1_target_col            0           0             51    0
+4    1     1 dis1_target_lin            0           0             51    0
+5    1     1 dis2_filler_col            0           0             51    0
+6    1     1 dis2_filler_lin            0           0             51    0
+  Object   Type Exp
+1   dist filler col
+2   dist filler lin
+3   dist target col
+4   dist target lin
+5   dist filler col
+6   dist filler lin

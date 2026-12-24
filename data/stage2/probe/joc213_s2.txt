@@ -1,0 +1,1036 @@
+==== raw text
+* Encoding: UTF-8.
+* Please download "Exp1_Raw.dat" from osf.io/3at7x for Reanalysis 1, "Exp1n2_Raw.dat" from osf.io/u837c for Reanalysis 2 and "Exp3_Raw.dat" from osf.io/t25nb for Reanalysis 3
+* Please store all data files in the same directory as the syntax and insert this directory within quotation marks in line 11, 345 and 751 before running the syntax.
+
+************ REANALYSIS 1.
+
+DATASET CLOSE ALL.
+
+* Read data.
+GET DATA  /TYPE=TXT
+  /FILE="\Exp1_Raw.dat"
+  /DELCASE=LINE
+  /DELIMITERS="\t"
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /IMPORTCASE=ALL
+  /VARIABLES=
+  Subject F3.0
+  Mapping F1.0
+  Block F2.0
+  Trial F4.0
+  BlockTrial F2.0
+  Target F1.0
+  Distractor F1.0
+  TargetTime F6.0
+  RespDeadline F4.0
+  CondSeq F1.0
+  Target_N1 F3.0
+  TarRep F1.0
+  CRespRep F1.0
+  Distractor_N1 F3.0
+  DistRep F1.0
+  Resp F3.0
+  Resp_N1 F3.0
+  RespRep F3.0
+  RT F3.0
+  RTTime F6.0
+  RTUp F3.0
+  R1 F3.0
+  R2 F3.0
+  R3 F3.0
+  R4 F3.0
+  ErrType F1.0
+  ErrType_N1 F3.0
+  OK F1.0
+  OKN1 F3.0.
+CACHE.
+EXECUTE.
+DATASET NAME Exp1_Raw WINDOW=FRONT.
+DATASET ACTIVATE Exp1_Raw.
+
+* Subject - Subject number
+* Mapping - 1: R&N -> left, V&K - right, 2: vice versa
+* Block - Block number
+* Trial - Trial number across experiment
+* Blocktrial - Trial number within block
+* Target  - 1 = first letter for left response, 2 = second letter for left response, 3 = first letter for right response, 4 = second letter for right response 
+* Distractor - 1 = "O", 2 = "W", 3 = "X", 4 = "U", 5 = "Z", 6 = "L", 7 = "H", 8 = "A"
+* TargetTime - Program runtime at target onset
+* RespDeadline - Current response window in ms
+* CondSeq - Condition sequence; 1 = Target repetition | correct response repetition,  2 = Target change | correct response repetition, 3 =  Target change | correct response change
+* Target_N1 - Target in preceding trial
+* TarRep - 0 = target change, 1 = target repetition
+* CRespRep - 0 = correct response change, 1 = correct response repetition (did not log correctly)
+* Distractor_N1 - Distractor in preceding trial
+* DistRep - 0 = distractor change, 1 = distractor repetition (always change)
+* Resp - Actual response: 1 = left key, 2 = right
+* Resp_N1 - Response in preceding trial
+* RespRep - 0 = (actual) response change, 1 = response repetition
+* RT - Reaction time in ms
+* RTTime - Program runtime at first keydown
+* RTUp - Response duration
+* R1-R4 - Sequence of keydown/keyup events; 1 = left key down, -1 = left key up, 2 = right key down, -2 = right key up, -99 N/A, 0 = other key event
+* ErrType - 0 = correct, 1 = miscellaneous error, 2 = commission error, 3 = omission error
+* ErrType_N1 - Error type in preceding trial
+* OK - 1 = correct, 0 = error trial
+* OKN1 - OK of preceding trial
+
+****** PREPARE DATA.
+
+* check whether data is complete.
+FREQUENCIES Subject.
+
+* get sequential variables.
+COMPUTE ErrType_N2 = LAG(ErrType_N1).
+FORMATS ErrType_N2 (F1.0).
+COMPUTE CondSeq_N1 = LAG(CondSeq).
+FORMATS CondSeq_N1 (F1.0).
+COMPUTE RT_N1 = LAG(RT).
+EXECUTE.
+
+* exclude practice block and the first and second trial of each block.
+USE ALL.
+SELECT IF (Block > 1 & BlockTrial > 2).
+EXECUTE.
+
+* select trials with a commission error or a correct response in trial n-2.
+FREQUENCIES ErrType_N2.
+USE ALL.
+COMPUTE tfilter_n2=(ErrType_N2 = 0 | ErrType_N2 = 2).
+FORMATS tfilter_n2 (F1.0).
+FILTER BY tfilter_n2.
+EXECUTE.
+
+* select trials with a target change and a change of correct responses from trial n-2 to trial n-1.
+FREQUENCIES CondSeq_N1.
+USE ALL.
+COMPUTE tfilter_n1_cond=(tfilter_n2 = 1 & CondSeq_N1 = 3).
+FORMATS tfilter_n1_cond (F1.0).
+FILTER BY tfilter_n1_cond.
+EXECUTE.
+
+* select trials with a correct response in trial n-1.
+FREQUENCIES OKN1.
+USE ALL.
+COMPUTE tfilter_n1=(tfilter_n1_cond = 1 & OKN1 = 1).
+FORMATS tfilter_n1 (F1.0).
+FILTER BY tfilter_n1.
+EXECUTE.
+
+* select trials with a repetition of the correct response in trial n.
+FREQUENCIES CondSeq.
+USE ALL.
+COMPUTE tfilter_n_cond=(tfilter_n1 = 1 & CondSeq < 3).
+FORMATS tfilter_n_cond (F1.0).
+FILTER BY tfilter_n_cond.
+EXECUTE.
+
+* select trials with a correct response or commission error for the error analysis.
+FREQUENCIES errtype.
+USE ALL.
+COMPUTE tfilter_erranalysis=(tfilter_n_cond = 1 & (errtype = 0 | errtype = 2)).
+FORMATS tfilter_erranalysis (F1.0).
+FILTER BY tfilter_erranalysis.
+EXECUTE.
+
+* select trials with a correct response.
+FREQUENCIES OK.
+USE ALL.
+COMPUTE tfilter_n=(tfilter_n_cond = 1 & OK = 1).
+FORMATS tfilter_n (F1.0).
+FILTER BY tfilter_n.
+EXECUTE.
+
+* identify and filter outliers.
+
+    FILTER BY tfilter_n.
+
+    * split data by experimental cells.
+    SORT CASES  BY Subject ErrType_N2 CondSeq.
+    SPLIT FILE LAYERED BY Subject ErrType_N2 CondSeq.
+
+    * surpress output to make computation faster.
+    PRESERVE.
+    SET RESULTS OFF ERRORS OFF.
+
+    * get standardized values.
+    DELETE VARIABLES ZRT.
+    DESCRIPTIVES VARIABLES=RT
+      /SAVE
+      /STATISTICS=MEAN STDDEV MIN MAX.
+
+    * activate output.
+    RESTORE.
+
+    * do not split data.
+    SPLIT FILE OFF.
+    SORT CASES BY Subject Trial.
+
+    * set outlier filter.
+    USE ALL.
+    COMPUTE zfilter=(ABS(ZRT) < 2.5).
+    FORMATS zfilter (F1.0).
+    EXECUTE.
+
+    FREQUENCIES zfilter.
+    FILTER BY zfilter.
+
+* apply all filters.
+USE ALL.
+COMPUTE tfilter = (tfilter_n = 1 & zfilter = 1).
+FORMATS tfilter (F1.0).
+FILTER BY tfilter.
+EXECUTE.
+
+****** ANALYSIS OF RT
+
+DATASET ACTIVATE Exp1_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp1_AggrRT.
+AGGREGATE
+  /OUTFILE='Exp1_AggrRT'
+  /BREAK=Subject ErrType_N2 CondSeq
+  /RT=MEAN(RT) 
+  /NTrials=N.
+
+DATASET ACTIVATE Exp1_AggrRT.
+
+* sort data.
+SORT CASES BY Subject ErrType_N2 CondSeq.
+CASESTOVARS
+  /ID=Subject
+  /INDEX=ErrType_N2 CondSeq
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+RECODE NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 (MISSING=0).
+COMPUTE MinTrials = MIN(NTrials.0.1, NTrials.0.2, NTrials.2.1, NTrials.2.2).
+FORMATS MinTrials (F3.0).
+EXECUTE.
+
+COMPUTE sfilter = MinTrials >= 5.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* Analysis.
+GLM RT.0.1 RT.0.2 RT.2.1 RT.2.2
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq.
+
+T-TEST PAIRS=RT.0.1 RT.2.1 WITH RT.0.2 RT.2.2 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+****** ANALYSIS OF RT IN N-1.
+
+DATASET ACTIVATE Exp1_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp1_AggrRTN1.
+AGGREGATE
+  /OUTFILE='Exp1_AggrRTN1'
+  /BREAK=Subject ErrType_N2
+  /RT_N1=MEAN(RT_N1) 
+  /NTrials=N.
+
+DATASET ACTIVATE Exp1_AggrRTN1.
+
+* sort data.
+SORT CASES BY Subject ErrType_N2.
+CASESTOVARS
+  /ID=Subject
+  /INDEX=ErrType_N2
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp1_AggrRT.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp1_AggrRTN1.
+MATCH FILES /FILE=*
+  /FILE='Exp1_AggrRT'
+  /RENAME (RT.0.1 RT.0.2 RT.2.1 RT.2.2 NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 MinTrials = 
+    d0 d1 d2 d3 d4 d5 d6 d7 d8) 
+  /BY Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6 d7 d8.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* Analysis.
+T-TEST PAIRS=RT_N1.0 WITH RT_N1.2 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+EXECUTE.
+
+****** ANALYSIS OF COMMISSION ERRORS.
+
+DATASET ACTIVATE Exp1_Raw.
+FILTER BY tfilter_erranalysis.
+
+* aggregate.
+DATASET DECLARE Exp1_AggrErr.
+AGGREGATE
+  /OUTFILE='Exp1_AggrErr'
+  /BREAK=Subject ErrType_N2 CondSeq ErrType
+  /NTS=N.
+
+DATASET ACTIVATE Exp1_AggrErr.
+
+* sort data.
+SORT CASES BY Subject ErrType_N2 CondSeq ErrType.
+CASESTOVARS
+  /ID=Subject
+  /INDEX=ErrType_N2 CondSeq ErrType
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp1_AggrRT.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp1_AggrErr.
+MATCH FILES /FILE=*
+  /FILE='Exp1_AggrRT'
+  /RENAME (RT.0.1 RT.0.2 RT.2.1 RT.2.2 NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 MinTrials = 
+    d0 d1 d2 d3 d4 d5 d6 d7 d8) 
+  /BY Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6 d7 d8.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* replace missing values.
+RECODE NTS.0.1.0 NTS.0.1.2 NTS.0.2.0 NTS.0.2.2 NTS.2.1.0 NTS.2.1.2 NTS.2.2.0 NTS.2.2.2 (SYSMIS=0).
+EXECUTE.
+
+* compute percentage commissions.
+COMPUTE PC.0.1 = (NTS.0.1.2 / (NTS.0.1.2 + NTS.0.1.0)) * 100.
+COMPUTE PC.0.2 = (NTS.0.2.2 / (NTS.0.2.2 + NTS.0.2.0)) * 100.
+COMPUTE PC.2.1 = (NTS.2.1.2 / (NTS.2.1.2 + NTS.2.1.0)) * 100.
+COMPUTE PC.2.2 = (NTS.2.2.2 / (NTS.2.2.2 + NTS.2.2.0)) * 100.
+EXECUTE.
+
+* Analysis.
+GLM PC.0.1 PC.0.2 PC.2.1 PC.2.2
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq.
+
+T-TEST PAIRS=PC.0.2 PC.2.2 WITH PC.0.1 PC.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+
+************ REANALYSIS 2.
+
+DATASET CLOSE ALL.
+
+* Read data.
+GET DATA  /TYPE=TXT
+  /FILE= "\Exp1n2_Raw.dat"
+  /ENCODING='UTF8'
+  /DELCASE=LINE
+  /DELIMITERS="\t"
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /DATATYPEMIN PERCENTAGE=95.0
+  /VARIABLES=
+  Subject AUTO
+  Feedback AUTO
+  Mapping AUTO
+  Block AUTO
+  Trial AUTO
+  BlockTrial AUTO
+  Target AUTO
+  Distractor AUTO
+  TargetTime AUTO
+  RespDeadline AUTO
+  CondSeq AUTO
+  Target_N1 AUTO
+  TarRep AUTO
+  CRespRep AUTO
+  Distractor_N1 AUTO
+  DistRep AUTO
+  Resp AUTO
+  Resp_N1 AUTO
+  RespRep AUTO
+  RT AUTO
+  RTTime AUTO
+  RTUp AUTO
+  R1 AUTO
+  R2 AUTO
+  R3 AUTO
+  R4 AUTO
+  ErrType AUTO
+  ErrType_N1 AUTO
+  OK AUTO
+  OKN1 AUTO
+  /MAP.
+CACHE.
+EXECUTE.
+DATASET NAME Exp2_Raw WINDOW=FRONT.
+DATASET ACTIVATE Exp2_Raw.
+
+* Subject - Subject number
+* Feedback - feedback for commission errors 0 = absent, 1 = present 
+* Mapping - 1: R&N -> left, V&K - right, 2: vice versa
+* Block - Block number
+* Trial - Trial number across experiment
+* Blocktrial - Trial number within block
+* Target - 1 = first letter for left resp, 2 = second letter for left resp, 3 = first letter for right resp, 4 = second letter for right resp 
+* Distractor - 1 = "O", 2 = "W", 3 = "X", 4 = "U",  5 = "Z", 6 = "L", 7 = "H", 8 = "A"
+* TargetTime - Program runtime at target onset
+* RespDeadline - Current response windows in ms
+* CondSeq - Trial sequence; 1 = Target repetition, (c)resp repetition, 2 = target change, (c)resp repetition, 3 = (c)resp change
+* Target_N1 - target of trial n-1
+* TarRep - 0 = target switch or 1 = repetition from trial n-1 to trial n
+* CRespRep - was not computed correctly 
+* Distractor_N1 - Distractor in preceding trial
+* DistRep - 0 = distractor change, 1 = distractor repetition
+* Resp - Actual response: 1 = left key, 2 = right
+* Resp_N1 - Resp in preceding trial
+* RespRep - 0 = (actual) resp change, 1 = resp repetition
+* RT - Reaction time in ms
+* RTTime - Program runtime at first keydown
+* RTUp - Response duration
+* R1-R4 - Sequence of keydown/keyup events; 1 = left key down, -1 = left key up, 2 = right key down, -2 = right key up, -99 N/A, 0 = other key event
+* ErrType - 0 = correct, 1 = random (undefined) error, 2 = commission error, 3 = omission error, 4 = late wrong second+ response(s) of the trial during feedback/black or fixation
+* ErrType_N1 - Error Type in preceding trial
+* OK - 1 = correct, 0 = not correct
+* OKN1 - OK of preceding trial
+
+****** PREPARE DATA.
+
+* check whether data is complete.
+FREQUENCIES Subject.
+
+* get sequential variables.
+COMPUTE ErrType_N2 = LAG(ErrType_N1).
+FORMATS ErrType_N2 (F1.0).
+COMPUTE CondSeq_N1 = LAG(CondSeq).
+FORMATS CondSeq_N1 (F1.0).
+COMPUTE RT_N1 = LAG(RT).
+EXECUTE.
+
+* exclude practice block and the first and second trial of each block.
+USE ALL.
+SELECT IF (Block > 1 & BlockTrial > 2).
+EXECUTE.
+
+* select trials with a commission error or a correct response in trial n-2.
+SORT CASES  BY Feedback.
+SPLIT FILE LAYERED BY Feedback.
+FREQUENCIES ErrType_N2.
+
+USE ALL.
+COMPUTE tfilter_n2=(ErrType_N2 = 0 | ErrType_N2 = 2).
+FORMATS tfilter_n2 (F1.0).
+FILTER BY tfilter_n2.
+EXECUTE.
+
+* select trials with a target change and a change of correct responses from trial n-2 to trial n-1.
+FREQUENCIES CondSeq_N1.
+USE ALL.
+COMPUTE tfilter_n1_cond=(tfilter_n2 = 1 & CondSeq_N1 = 3).
+FORMATS tfilter_n1_cond (F1.0).
+FILTER BY tfilter_n1_cond.
+EXECUTE.
+
+* select trials with a correct response in trial n-1.
+FREQUENCIES OKN1.
+USE ALL.
+COMPUTE tfilter_n1=(tfilter_n1_cond = 1 & OKN1 = 1).
+FORMATS tfilter_n1 (F1.0).
+FILTER BY tfilter_n1.
+EXECUTE.
+
+* select trials with a repetition of the correct response in trial n.
+FREQUENCIES CondSeq.
+USE ALL.
+COMPUTE tfilter_n_cond=(tfilter_n1 = 1 & CondSeq < 3).
+FORMATS tfilter_n_cond (F1.0).
+FILTER BY tfilter_n_cond.
+EXECUTE.
+
+* select trials with a correct response or commission error for the error analysis.
+FREQUENCIES errtype.
+USE ALL.
+COMPUTE tfilter_erranalysis=(tfilter_n_cond = 1 & (errtype = 0 | errtype = 2)).
+FORMATS tfilter_erranalysis (F1.0).
+FILTER BY tfilter_erranalysis.
+EXECUTE.
+
+* select trials with a correct response.
+FREQUENCIES OK.
+SPLIT FILE OFF.
+SORT CASES  BY Subject Trial.
+USE ALL.
+COMPUTE tfilter_n=(tfilter_n_cond = 1 & OK = 1).
+FORMATS tfilter_n (F1.0).
+FILTER BY tfilter_n.
+EXECUTE.
+
+* identify and filter outliers.
+
+    FILTER BY tfilter_n.
+
+    * split data by experimental cells.
+    SORT CASES  BY Subject ErrType_N2 CondSeq.
+    SPLIT FILE LAYERED BY Subject ErrType_N2 CondSeq.
+
+    * surpress output to make computation faster.
+    PRESERVE.
+    SET RESULTS OFF ERRORS OFF.
+
+    * get standardized values.
+    DELETE VARIABLES ZRT.
+    DESCRIPTIVES VARIABLES=RT
+      /SAVE
+      /STATISTICS=MEAN STDDEV MIN MAX.
+
+    * activate output.
+    RESTORE.
+
+    * do not split data.
+    SPLIT FILE OFF.
+    SORT CASES BY Subject Trial.
+
+    * set outlier filter.
+    USE ALL.
+    COMPUTE zfilter=(ABS(ZRT) < 2.5).
+    FORMATS zfilter (F1.0).
+    EXECUTE.
+
+    SORT CASES  BY Feedback.
+    SPLIT FILE LAYERED BY Feedback.
+    FREQUENCIES zfilter.
+    SPLIT FILE OFF.
+    SORT CASES  BY Subject Trial.
+    FILTER BY zfilter.
+
+* apply all filters.
+USE ALL.
+COMPUTE tfilter = (tfilter_n = 1 & zfilter = 1).
+FORMATS tfilter (F1.0).
+FILTER BY tfilter.
+EXECUTE.
+
+****** ANALYSIS OF RT
+
+DATASET ACTIVATE Exp2_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp2_AggrRT.
+AGGREGATE
+  /OUTFILE='Exp2_AggrRT'
+  /BREAK=Feedback Subject ErrType_N2 CondSeq
+  /RT=MEAN(RT) 
+  /NTrials=N.
+
+DATASET ACTIVATE Exp2_AggrRT.
+
+* sort data.
+SORT CASES BY Feedback Subject ErrType_N2 CondSeq.
+CASESTOVARS
+  /ID=Feedback Subject 
+  /INDEX=ErrType_N2 CondSeq
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+RECODE NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 (MISSING=0).
+COMPUTE MinTrials = MIN(NTrials.0.1, NTrials.0.2, NTrials.2.1, NTrials.2.2).
+FORMATS MinTrials (F3.0).
+EXECUTE.
+
+COMPUTE sfilter = MinTrials >= 5.
+EXECUTE.
+
+CROSSTABS
+  /TABLES=Feedback BY sfilter
+  /FORMAT=AVALUE TABLES
+  /CELLS=COUNT
+  /COUNT ROUND CELL.
+FILTER BY sfilter. 
+
+* Analysis.
+GLM RT.0.1 RT.0.2 RT.2.1 RT.2.2 BY Feedback
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2*Feedback) TYPE=LINE ERRORBAR=NO MEANREFERENCE=NO YAXIS=AUTO
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq
+  /DESIGN=Feedback.
+
+GLM RT.0.1 RT.0.2 RT.2.1 RT.2.2
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq.
+
+T-TEST PAIRS=RT.0.1 RT.2.1 WITH RT.0.2 RT.2.2 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+* Compute modulation of binding effect to compare to effect in RT_N-1.
+COMPUTE DELTA_BINDING = RT.0.2 - RT.0.1 - (RT.2.2 - RT.2.1).
+EXECUTE.
+
+DATASET ACTIVATE Exp2_AggrRT.
+AGGREGATE
+  /OUTFILE=* MODE=ADDVARIABLES
+  /BREAK=
+  /DELTA_BINDING_mean=MEAN(DELTA_BINDING).
+
+****** ANALYSIS OF RT IN N-1.
+
+DATASET ACTIVATE Exp2_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp2_AggrRTN1.
+AGGREGATE
+  /OUTFILE='Exp2_AggrRTN1'
+  /BREAK=Feedback Subject ErrType_N2
+  /RT_N1=MEAN(RT_N1) 
+  /NTrials=N.
+
+DATASET ACTIVATE Exp2_AggrRTN1.
+
+* sort data.
+SORT CASES BY Feedback Subject ErrType_N2.
+CASESTOVARS
+  /ID=Feedback Subject
+  /INDEX=ErrType_N2
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+DATASET ACTIVATE Exp2_AggrRTN1.
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp2_AggrRT.
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp2_AggrRTN1.
+MATCH FILES /FILE=*
+  /FILE='Exp2_AggrRT'
+  /RENAME (RT.0.1 RT.0.2 RT.2.1 RT.2.2 NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 MinTrials = 
+    d0 d1 d2 d3 d4 d5 d6 d7 d8) 
+  /BY Feedback Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6 d7 d8.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* Analysis.
+GLM RT_N1.0 RT_N1.2 BY Feedback
+  /WSFACTOR=ErrTypeN2 2 Polynomial
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(ErrTypeN2*Feedback) TYPE=LINE ERRORBAR=NO MEANREFERENCE=NO YAXIS=AUTO
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2
+  /DESIGN=Feedback.
+
+T-TEST PAIRS=RT_N1.0 WITH RT_N1.2 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+EXECUTE.
+
+* Compute PES in RT_N-1 and compare it to binding effect.
+COMPUTE PES_N1 = RT_N1.2 - RT_N1.0.
+EXECUTE.
+
+T-TEST
+  /TESTVAL=16.84
+  /MISSING=ANALYSIS
+  /VARIABLES=PES_N1
+  /CRITERIA=CI(.95).
+
+****** ANALYSIS OF COMMISSION ERRORS.
+
+DATASET ACTIVATE Exp2_Raw.
+FILTER BY tfilter_erranalysis.
+
+* aggregate.
+DATASET DECLARE Exp2_AggrErr.
+AGGREGATE
+  /OUTFILE='Exp2_AggrErr'
+  /BREAK=Feedback Subject ErrType_N2 CondSeq ErrType
+  /NTS=N.
+
+DATASET ACTIVATE Exp2_AggrErr.
+
+* sort data.
+SORT CASES BY Feedback Subject ErrType_N2 CondSeq ErrType.
+CASESTOVARS
+  /ID=Feedback Subject
+  /INDEX=ErrType_N2 CondSeq ErrType
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+DATASET ACTIVATE Exp2_AggrErr.
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp2_AggrRT.
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp2_AggrErr.
+MATCH FILES /FILE=*
+  /FILE='Exp2_AggrRT'
+  /RENAME (RT.0.1 RT.0.2 RT.2.1 RT.2.2 NTrials.0.1 NTrials.0.2 NTrials.2.1 NTrials.2.2 MinTrials = 
+    d0 d1 d2 d3 d4 d5 d6 d7 d8) 
+  /BY Feedback Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6 d7 d8.
+EXECUTE.
+
+FREQUENCIES sfilter.
+SELECT IF (sfilter = 1).
+EXECUTE.
+
+* replace missing values.
+RECODE NTS.0.1.0 NTS.0.1.2 NTS.0.2.0 NTS.0.2.2 NTS.2.1.0 NTS.2.1.2 NTS.2.2.0 NTS.2.2.2 (SYSMIS=0).
+EXECUTE.
+
+* compute percentage commissions.
+COMPUTE PC.0.1 = (NTS.0.1.2 / (NTS.0.1.2 + NTS.0.1.0)) * 100.
+COMPUTE PC.0.2 = (NTS.0.2.2 / (NTS.0.2.2 + NTS.0.2.0)) * 100.
+COMPUTE PC.2.1 = (NTS.2.1.2 / (NTS.2.1.2 + NTS.2.1.0)) * 100.
+COMPUTE PC.2.2 = (NTS.2.2.2 / (NTS.2.2.2 + NTS.2.2.0)) * 100.
+EXECUTE.
+
+* Analysis.
+GLM PC.0.1 PC.0.2 PC.2.1 PC.2.2 BY Feedback
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2*Feedback) TYPE=LINE ERRORBAR=NO MEANREFERENCE=NO YAXIS=AUTO
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq
+  /DESIGN=Feedback.
+
+SORT CASES  BY Feedback.
+SPLIT FILE LAYERED BY Feedback.
+
+GLM PC.0.1 PC.0.2 PC.2.1 PC.2.2
+  /WSFACTOR=ErrTypeN2 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN2)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN2 CondSeq ErrTypeN2*CondSeq.
+
+T-TEST PAIRS=PC.0.2 PC.2.2 WITH PC.0.1 PC.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+SPLIT FILE OFF.
+SORT CASES  BY Feedback Subject.
+
+
+************ REANALYSIS 3.
+
+DATASET CLOSE ALL.
+
+GET DATA  /TYPE=TXT
+  /FILE= "\Exp3_Raw.dat"
+  /ENCODING='UTF8'
+  /DELCASE=LINE
+  /DELIMITERS="\t"
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /DATATYPEMIN PERCENTAGE=95.0
+  /VARIABLES=
+  Subject AUTO
+  counter AUTO
+  block AUTO
+  trial AUTO
+  blocktrial AUTO
+  targetonset AUTO
+  target AUTO
+  target_n1 AUTO
+  target_rep AUTO
+  cresp AUTO
+  cresp_n1 AUTO
+  cresp_rep AUTO
+  distractor AUTO
+  CondSeq AUTO
+  tarresp AUTO
+  tarresp_n1 AUTO
+  lateresp AUTO
+  RT AUTO
+  RD AUTO
+  errtype AUTO
+  ErrType_N1 AUTO
+  OK AUTO
+  OKN1 AUTO
+  /MAP.
+CACHE.
+EXECUTE.
+DATASET NAME Exp3_Raw WINDOW=FRONT.
+DATASET ACTIVATE Exp3_Raw.
+
+* Subject - Subject ID
+* mapping - 1 = B|N,K|V,F|T; 2 = B|N,F|T,K|V; 3 = F|T,B|N,K|V; 4 = F|T,K|V,B|N;
+*           5 = K|V,B|N,F|T; 6 = K|V,F|T,B|N
+* block - block number
+* trial - trial number across experiment
+* blocktrial - trial number within block
+* targetonset - program runtime at target onset
+* target - 1 = first letter for left resp, 2 = second letter for left resp,
+*          3 = first letter for middle resp, 4 = second letter for middle resp,
+*          5 = first letter for right resp, 6 = second letter for right resp
+* target_n1 - target of the preceding trial
+* target_rep: 0 = target change, 1 = target repetition
+* cresp - correct response; 1 = left key, 2 = middle key, 3 = right key
+* cresp_n1 - correct response of the preceding trial
+* cresp_rep: 0 = correct response change, 1 = correct response repetition
+* distractor - 1 = 'C', 2 = 'H', 3 = 'M', 4 = 'P', 5 = 'S', 6 = 'Y'
+* condseq - 1 = target repetition | repetition of the correct response,
+*           2 = target change | repetition of the correct response,
+*           3 = target change | change of the correct response to the neutral response,
+*           4 = target change | change of the correct response to the erroneous response
+* tarresp - target response; 1 = left key, 2 = middle key, 3 = right key, 999 = any other key
+* tarresp_n1 - target response of the preceding trial
+* RT - response time in milliseconds
+* RD - response duration in milliseconds
+* lateresp - (first) late response during fixation and feedback; 1 = left key, 
+*               2 = middle key, 3 = right key, 999 = any other key
+* errtype - 0 = correct, 1 = random (undefined) error, 2 = commission error, 
+*           3 = omission error
+* errtype_n1 - error type of the preceding trial
+* OK - accuracy; 1 = correct, 0 = not correct
+* OKN1 - accuracy of the preceding trial
+
+****** PREPARE DATA.
+
+* check whether data is complete.
+FREQUENCIES Subject.
+
+* replace NA RTs and transform to ms.
+RECODE RT ('NA'='0').
+ALTER TYPE RT (F11.4).
+VARIABLE LEVEL RT (SCALE).
+COMPUTE RT = RT*1000.
+FORMATS RT(F11.0).
+EXECUTE.
+
+* exclude practice block and the first and second trial of each block.
+USE ALL.
+SELECT IF (Block > 1).
+EXECUTE.
+
+* exclude participants with less than 55% correct trials.
+AGGREGATE
+  /OUTFILE=* MODE=ADDVARIABLES
+  /BREAK=Subject
+  /OK_sum=SUM(OK).
+COMPUTE Rate_Correct = OK_sum / 1140.
+SELECT IF (Rate_Correct >= 0.55).
+EXECUTE.
+
+* exclude the first trial of each block.
+USE ALL.
+SELECT IF (BlockTrial > 1).
+EXECUTE.
+
+* select trials with a commission error or a correct response in trial n-1.
+FREQUENCIES ErrType_N1.
+USE ALL.
+COMPUTE tfilter_n1=(ErrType_N1 = 0 | ErrType_N1 = 2).
+FORMATS tfilter_n1 (F1.0).
+FILTER BY tfilter_n1.
+EXECUTE.
+
+* select trials with a target change and change of the correct response in trial n.
+FREQUENCIES CondSeq.
+USE ALL.
+COMPUTE tfilter_n_cond=(tfilter_n1 = 1 & CondSeq > 2).
+FORMATS tfilter_n_cond (F1.0).
+FILTER BY tfilter_n_cond.
+EXECUTE.
+
+* select trials with a correct response or commission error for the error analysis.
+FREQUENCIES errtype.
+USE ALL.
+COMPUTE tfilter_erranalysis=(tfilter_n_cond = 1 & (errtype = 0 | errtype = 2)).
+FORMATS tfilter_erranalysis (F1.0).
+FILTER BY tfilter_erranalysis.
+EXECUTE.
+
+* select trials with a correct response.
+FREQUENCIES OK.
+USE ALL.
+COMPUTE tfilter_n=(tfilter_n_cond = 1 & OK = 1).
+FORMATS tfilter_n (F1.0).
+FILTER BY tfilter_n.
+EXECUTE.
+
+* identify and filter outliers.
+
+    FILTER BY tfilter_n.
+
+    * split data by experimental cells.
+    SORT CASES  BY Subject ErrType_N1 CondSeq.
+    SPLIT FILE LAYERED BY Subject ErrType_N1 CondSeq.
+
+    * surpress output to make computation faster.
+    PRESERVE.
+    SET RESULTS OFF ERRORS OFF.
+
+    * get standardized values.
+    DELETE VARIABLES ZRT.
+    DESCRIPTIVES VARIABLES=RT
+      /SAVE
+      /STATISTICS=MEAN STDDEV MIN MAX.
+
+    * activate output.
+    RESTORE.
+
+    * do not split data.
+    SPLIT FILE OFF.
+    SORT CASES BY Subject Trial.
+
+    * set outlier filter.
+    USE ALL.
+    COMPUTE zfilter=(ABS(ZRT) < 2.5).
+    FORMATS zfilter (F1.0).
+    EXECUTE.
+
+    FREQUENCIES zfilter.
+    FILTER BY zfilter.
+
+* apply all filters.
+USE ALL.
+COMPUTE tfilter = (tfilter_n = 1 & zfilter = 1).
+FORMATS tfilter (F1.0).
+FILTER BY tfilter.
+EXECUTE.
+
+****** ANALYSIS OF RT
+
+DATASET ACTIVATE Exp3_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp3_AggrRT.
+AGGREGATE
+  /OUTFILE='Exp3_AggrRT'
+  /BREAK= Subject ErrType_N1 CondSeq
+  /RT=MEAN(RT) 
+  /NTrials=N.
+
+DATASET ACTIVATE Exp3_AggrRT.
+
+* sort data.
+SORT CASES BY Subject ErrType_N1 CondSeq.
+CASESTOVARS
+  /ID=Subject
+  /INDEX= ErrType_N1 CondSeq
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+RECODE NTrials.0.3 NTrials.2.3 NTrials.2.4 (MISSING=0).
+COMPUTE MinTrials = MIN(NTrials.0.3, NTrials.2.3, NTrials.2.4).
+FORMATS MinTrials (F3.0).
+EXECUTE.
+
+COMPUTE sfilter = MinTrials >= 5.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* Analysis.
+GLM RT.0.3 RT.2.3 RT.2.4
+  /WSFACTOR=CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq) TYPE=LINE ERRORBAR=NO MEANREFERENCE=NO YAXIS=AUTO
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=CondSeq.
+
+T-TEST PAIRS=RT.0.3 RT.0.3 WITH RT.2.3 RT.2.4 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+****** ANALYSIS OF COMMISSION ERRORS.
+
+DATASET ACTIVATE Exp3_Raw.
+FILTER BY tfilter_erranalysis.
+
+* aggregate.
+DATASET DECLARE Exp3_AggrErr.
+AGGREGATE
+  /OUTFILE='Exp3_AggrErr'
+  /BREAK=Subject ErrType_N1 CondSeq errType
+  /NTS=N.
+
+DATASET ACTIVATE Exp3_AggrErr.
+
+* sort data.
+SORT CASES BY Subject ErrType_N1 CondSeq ErrType.
+CASESTOVARS
+  /ID=Subject
+  /INDEX=ErrType_N1 CondSeq ErrType
+  /GROUPBY=VARIABLE.
+
+* filter participants who delivered less than 5 observations in any of the cells.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp3_AggrRT.
+SORT CASES BY Subject.
+DATASET ACTIVATE Exp3_AggrErr.
+MATCH FILES /FILE=*
+  /FILE='Exp3_AggrRT'
+  /RENAME (RT.0.3 RT.2.3 RT.2.4 NTrials.0.3 NTrials.2.3 NTrials.2.4 MinTrials = d0 d1 d2 d3 d4 d5 
+    d6) 
+  /BY Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6.
+EXECUTE.
+
+FREQUENCIES sfilter.
+FILTER BY sfilter. 
+
+* replace missing values.
+RECODE NTS.0.3.0 NTS.0.3.2 NTS.2.3.0 NTS.2.3.2 NTS.2.4.0 NTS.2.4.2 (SYSMIS=0).
+EXECUTE.
+
+* compute percentage commissions.
+COMPUTE PC.0.3 = (NTS.0.3.2 / (NTS.0.3.0 + NTS.0.3.2)) * 100.
+COMPUTE PC.2.3 = (NTS.2.3.2 / (NTS.2.3.0 + NTS.2.3.2)) * 100.
+COMPUTE PC.2.4 = (NTS.2.4.2 / (NTS.2.4.0 + NTS.2.4.2)) * 100.
+EXECUTE.
+
+* Analysis.
+GLM PC.0.3 PC.2.3 PC.2.4
+  /WSFACTOR=CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq) TYPE=LINE ERRORBAR=NO MEANREFERENCE=NO YAXIS=AUTO
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=CondSeq.
+
+T-TEST PAIRS=PC.0.3 PC.0.3 WITH PC.2.3 PC.2.4 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+
+************ CLEAN UP.
+
+DATASET CLOSE ALL.

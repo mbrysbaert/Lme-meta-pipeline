@@ -1,0 +1,620 @@
+==== raw text
+* Encoding: UTF-8.
+* Please insert your data path within quotation marks in line 8 before running the syntax.
+
+DATASET CLOSE ALL.
+
+* Read data.
+GET DATA  /TYPE=TXT
+  /FILE="\Exp1n2_Raw.dat"
+  /DELCASE=LINE
+  /DELIMITERS="\t"
+  /ARRANGEMENT=DELIMITED
+  /FIRSTCASE=2
+  /IMPORTCASE=ALL
+  /VARIABLES=
+  Subject F3.0
+  Feedback F1.0
+  Mapping F1.0
+  Block F2.0
+  Trial F4.0
+  BlockTrial F2.0
+  Target F1.0
+  Distractor F1.0
+  TargetTime F6.0
+  RespDeadline F4.0
+  CondSeq F1.0
+  Target_N1 F3.0
+  TarRep F1.0
+  CRespRep F1.0
+  Distractor_N1 F3.0
+  DistRep F1.0
+  Resp F3.0
+  Resp_N1 F3.0
+  RespRep F3.0
+  RT F3.0
+  RTTime F6.0
+  RTUp F3.0
+  R1 F3.0
+  R2 F3.0
+  R3 F3.0
+  R4 F3.0
+  ErrType F1.0
+  ErrType_N1 F3.0
+  OK F1.0
+  OKN1 F3.0.
+CACHE.
+EXECUTE.
+DATASET NAME Exp1n2_Raw WINDOW=FRONT.
+DATASET ACTIVATE Exp1n2_Raw.
+
+* Subject - Subject number
+* Feedback - feedback for commission errors 0 = absent, 1 = present 
+* Mapping - 1: R&N -> left, V&K - right, 2: vice versa
+* Block - Block number
+* Trial - Trial number across experiment
+* Blocktrial - Trial number within block
+* Target - 1 = first letter for left resp, 2 = second letter for left resp, 3 = first letter for right resp, 4 = second letter for right resp 
+* Distractor - 1 = "O", 2 = "W", 3 = "X", 4 = "U",  5 = "Z", 6 = "L", 7 = "H", 8 = "A"
+* TargetTime - Program runtime at target onset
+* RespDeadline - Current response windows in ms
+* CondSeq - Trial sequence; 1 = Target repetition, (c)resp repetition, 2 = target change, (c)resp repetition, 3 = (c)resp change
+* Target_N1 - target of trial n-1
+* TarRep - 0 = target change or 1 = repetition from trial n-1 to trial n
+* CRespRep - was not computed correctly 
+* Distractor_N1 - Distractor in preceding trial
+* DistRep - 0 = distractor change, 1 = distractor repetition
+* Resp - Actual response: 1 = left key, 2 = right
+* Resp_N1 - Resp in preceding trial
+* RespRep - 0 = (actual) resp change, 1 = resp repetition
+* RT - Reaction time in ms
+* RTTime - Program runtime at first keydown
+* RTUp - Response duration
+* R1-R4 - Sequence of keydown/keyup events; 1 = left key down, -1 = left key up, 2 = right key down, -2 = right key up, -99 N/A, 0 = other key event
+* ErrType - 0 = correct, 1 = random (undefined) error, 2 = commission error, 3 = omission error, 4 = late wrong second+ response(s) of the trial during feedback/black or fixation
+* ErrType_N1 - Error Type in preceding trial
+* OK - 1 = correct, 0 = not correct
+* OKN1 - OK of preceding trial
+
+****** PREPARE DATA.
+
+* check whether data is complete.
+FREQUENCIES Subject.
+
+* get difference in reponse durations (RDs) between successive trials.
+COMPUTE RTUp_N1 = LAG(RTUp).
+COMPUTE DeltaRD = ABS(RTUp-RTUp_N1).
+EXECUTE.
+
+* exclude practice block and the first trial of each block.
+USE ALL.
+SELECT IF (Block > 1 & BlockTrial > 1).
+EXECUTE.
+
+* filter trials with omissions and miscellaneous errors in the preceding trial.
+USE ALL.
+FREQUENCIES ErrType_N1.
+
+COMPUTE tfilter_n1 = (ErrType_N1 = 0 | ErrType_N1 = 2).
+FORMATS tfilter_n1 (F1.0).
+FILTER BY tfilter_n1.
+EXECUTE.
+
+* filter trials with omissions and miscellaneous errors in the preceding trial and an error in the current trial.
+FILTER BY tfilter_n1.
+FREQUENCIES OK.
+
+COMPUTE tfilter_n = (OK = 1 & tfilter_n1 = 1).
+FORMATS tfilter_n (F1.0).
+FILTER BY tfilter_n.
+EXECUTE.
+
+* identify and filter outliers.
+
+    FILTER BY tfilter_n.
+
+    * split data by experimental cells.
+    SORT CASES  BY Subject ErrType_N1 CondSeq.
+    SPLIT FILE LAYERED BY Subject ErrType_N1 CondSeq.
+
+    * get standardized values.
+
+        * surpress output to make computation faster.
+        PRESERVE.
+        SET RESULTS OFF ERRORS OFF.
+
+    DELETE VARIABLES ZRT.
+    DESCRIPTIVES VARIABLES=RT
+      /SAVE
+      /STATISTICS=MEAN STDDEV MIN MAX.
+    
+        * activate output.
+        RESTORE.
+
+    * do not split data.
+    SPLIT FILE OFF.
+    SORT CASES BY Subject Trial.
+
+    * set outlier filter.
+    USE ALL.
+    COMPUTE zfilter=(ABS(ZRT) < 2.5).
+    FORMATS zfilter (F1.0).
+    EXECUTE.
+    
+    FREQUENCIES zfilter.
+    FILTER BY zfilter.
+
+* apply all filters.
+USE ALL.
+COMPUTE tfilter = (tfilter_n = 1 & zfilter = 1).
+FORMATS tfilter (F1.0).
+FILTER BY tfilter.
+EXECUTE.
+
+* trial count per condition.
+VARIABLE LEVEL Subject ErrType_N1 CondSeq (NOMINAL).
+CTABLES
+  /VLABELS VARIABLES=Subject ErrType_N1 CondSeq DISPLAY=LABEL
+  /TABLE Subject BY ErrType_N1 > CondSeq [COUNT F40.0]
+  /CATEGORIES VARIABLES=Subject ErrType_N1 CondSeq ORDER=A KEY=VALUE EMPTY=EXCLUDE.
+
+****** ANALYSIS OF RT, VARIABILITY OF RESPONSE TIMES (RVRT) AND DIFFERENCE IN RESPONSE DURATION (DELTA_RD)
+
+DATASET ACTIVATE Exp1n2_Raw.
+FILTER BY tfilter.
+
+* aggregate data.
+DATASET DECLARE Exp1n2_AggrRT.
+AGGREGATE
+  /OUTFILE='Exp1n2_AggrRT'
+  /BREAK=Subject Feedback ErrType_N1 CondSeq
+  /RT=MEAN(RT) 
+  /RTSD=SD(RT)
+  /RTUp=MEAN(RTUp)
+  /DeltaRD=MEAN(DeltaRD)
+  /NTrials=N.
+
+DATASET ACTIVATE Exp1n2_AggrRT.
+
+* compute relative variance of RTs.
+COMPUTE RVRT = RTSD * RTSD / RT.
+EXECUTE.
+DELETE VARIABLES RTSD.
+
+* sort data.
+SORT CASES BY Feedback Subject ErrType_N1 CondSeq.
+CASESTOVARS
+  /ID=Feedback Subject
+  /INDEX= ErrType_N1 CondSeq
+  /GROUPBY=VARIABLE.
+
+* filter participants who deliver less than 10 observations in any of the cells.
+COMPUTE MinTrials = MIN(NTrials.0.1, NTrials.0.2, NTrials.0.3, NTrials.2.1, NTrials.2.2, NTrials.2.3).
+FORMATS MinTrials (F1.0).
+EXECUTE.
+
+COMPUTE sfilter = (MinTrials >= 10).
+FORMATS sfilter (F1.0).
+EXECUTE.
+
+CROSSTABS
+  /TABLES=Feedback BY sfilter
+  /FORMAT=AVALUE TABLES
+  /CELLS=COUNT
+  /COUNT ROUND CELL.
+FILTER BY sfilter.
+
+DESCRIPTIVES VARIABLES=NTrials.0.1 NTrials.0.2 NTrials.0.3 NTrials.2.1 NTrials.2.2 NTrials.2.3
+  /STATISTICS=MEAN STDDEV MIN MAX.
+
+* analyze response times.
+SPLIT FILE SEPARATE BY Feedback.
+
+GLM RT.0.1 RT.0.2 RT.0.3 RT.2.1 RT.2.2 RT.2.3
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+GLM RT.0.1 RT.0.2 RT.2.1 RT.2.2
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+T-TEST PAIRS=RT.0.2 RT.2.2 WITH RT.0.1 RT.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+    * one-way ANOVAs for error bars in plots.
+    GLM RT.0.1 RT.0.2 RT.0.3
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+    
+    GLM RT.2.1 RT.2.2 RT.2.3
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+
+* exploratory analysis of post-error slowing in correct response changes.
+T-TEST PAIRS=RT.2.3  WITH RT.0.3  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+SPLIT FILE OFF.
+
+GLM RT.0.1 RT.0.2 RT.0.3 RT.2.1 RT.2.2 RT.2.3 BY Feedback
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1*Feedback)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq
+  /DESIGN=Feedback.
+
+* analyze relative variance of RTs.
+SPLIT FILE SEPARATE BY Feedback.
+
+GLM RVRT.0.1 RVRT.0.2 RVRT.0.3 RVRT.2.1 RVRT.2.2 RVRT.2.3
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+GLM RVRT.0.1 RVRT.0.2 RVRT.2.1 RVRT.2.2
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+T-TEST PAIRS=RVRT.0.2 RVRT.2.2 WITH RVRT.0.1 RVRT.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+SPLIT FILE OFF.
+
+GLM RVRT.0.1 RVRT.0.2 RVRT.0.3 RVRT.2.1 RVRT.2.2 RVRT.2.3 BY Feedback
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1*Feedback)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq
+  /DESIGN=Feedback.
+
+    * two-way interaction feedback x errtypen1.
+    COMPUTE RVRT.0 = MEAN(RVRT.0.1, RVRT.0.2, RVRT.0.3).
+    COMPUTE RVRT.2 = MEAN(RVRT.2.1, RVRT.2.2, RVRT.2.3).
+    EXECUTE.
+
+    SPLIT FILE SEPARATE BY Feedback.
+    T-TEST PAIRS=RVRT.0 WITH RVRT.2  (PAIRED)
+      /CRITERIA=CI(.9500)
+      /MISSING=ANALYSIS.
+    SPLIT FILE OFF.
+
+* difference in response durations from trial n-1 to trial n.
+SPLIT FILE SEPARATE BY Feedback.
+
+GLM DeltaRD.0.1 DeltaRD.0.2 DeltaRD.0.3 DeltaRD.2.1 DeltaRD.2.2 DeltaRD.2.3
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+GLM DeltaRD.0.1 DeltaRD.0.2 DeltaRD.2.1 DeltaRD.2.2
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+SPLIT FILE OFF.
+
+GLM DeltaRD.0.1 DeltaRD.0.2 DeltaRD.0.3 DeltaRD.2.1 DeltaRD.2.2 DeltaRD.2.3 BY Feedback
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1*Feedback)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq
+  /DESIGN=Feedback.
+
+* explorative analyses.
+COMPUTE PES = (RT.2.1 + RT.2.2 + RT.2.3) - (RT.0.1 + RT.0.2 + RT.0.3).
+COMPUTE Err_Binding = RT.2.2 - RT.2.1.
+COMPUTE Corr_Binding = RT.0.2 - RT.0.1.
+EXECUTE.
+
+CORRELATIONS
+  /VARIABLES=PES Err_Binding Corr_Binding
+  /PRINT=TWOTAIL NOSIG
+  /STATISTICS DESCRIPTIVES
+  /MISSING=PAIRWISE.
+
+* get skewness and kurtosis to compute bimodality coefficient (BC). 
+DESCRIPTIVES VARIABLES=Err_Binding Corr_Binding
+  /STATISTICS=MEAN STDDEV KURTOSIS SKEWNESS.
+
+
+****** ANALYSIS OF COMMISSION AND OMISSION ERRORS.
+
+DATASET ACTIVATE Exp1n2_Raw.
+FILTER BY tfilter_n1.
+
+* aggregate.
+DATASET DECLARE Exp1n2_AggrErr.
+AGGREGATE
+  /OUTFILE='Exp1n2_AggrErr'
+  /BREAK=Subject Feedback ErrType_N1 CondSeq ErrType
+  /NTS=N.
+
+DATASET ACTIVATE Exp1n2_AggrErr.
+
+* sort data.
+SORT CASES BY Feedback Subject ErrType_N1 CondSeq ErrType.
+CASESTOVARS
+  /ID=Feedback Subject
+  /INDEX=ErrType_N1 CondSeq ErrType
+  /GROUPBY=VARIABLE.
+
+* get rid of miscellaneous errors.
+DELETE VARIABLES NTS.0.1.1 NTS.0.1.4 NTS.0.2.1 NTS.0.2.4 NTS.0.3.1 NTS.0.3.4 NTS.2.1.1 NTS.2.1.4 NTS.2.2.1 NTS.2.2.4 NTS.2.3.1 NTS.2.3.4.
+
+* replace missing values.
+RECODE NTS.0.1.0 NTS.0.1.2 NTS.0.1.3 NTS.0.2.0 NTS.0.2.2 NTS.0.2.3 NTS.0.3.0 NTS.0.3.2 NTS.0.3.3 
+    NTS.2.1.0 NTS.2.1.2 NTS.2.1.3 NTS.2.2.0 NTS.2.2.2 NTS.2.2.3 NTS.2.3.0 NTS.2.3.2 NTS.2.3.3 
+    (SYSMIS=0).
+EXECUTE.
+
+* compute percentage commissions.
+COMPUTE PC.0.1 = (NTS.0.1.2 / (NTS.0.1.2 + NTS.0.1.0)) * 100.
+COMPUTE PC.0.2 = (NTS.0.2.2 / (NTS.0.2.2 + NTS.0.2.0)) * 100.
+COMPUTE PC.0.3 = (NTS.0.3.2 / (NTS.0.3.2 + NTS.0.3.0)) * 100.
+COMPUTE PC.2.1 = (NTS.2.1.2 / (NTS.2.1.2 + NTS.2.1.0)) * 100.
+COMPUTE PC.2.2 = (NTS.2.2.2 / (NTS.2.2.2 + NTS.2.2.0)) * 100.
+COMPUTE PC.2.3 = (NTS.2.3.2 / (NTS.2.3.2 + NTS.2.3.0)) * 100.
+EXECUTE.
+
+* compute percentage omissions.
+COMPUTE PO.0.1 = (NTS.0.1.3 / (NTS.0.1.3 + NTS.0.1.0)) * 100.
+COMPUTE PO.0.2 = (NTS.0.2.3 / (NTS.0.2.3 + NTS.0.2.0)) * 100.
+COMPUTE PO.0.3 = (NTS.0.3.3 / (NTS.0.3.3 + NTS.0.3.0)) * 100.
+COMPUTE PO.2.1 = (NTS.2.1.3 / (NTS.2.1.3 + NTS.2.1.0)) * 100.
+COMPUTE PO.2.2 = (NTS.2.2.3 / (NTS.2.2.3 + NTS.2.2.0)) * 100.
+COMPUTE PO.2.3 = (NTS.2.3.3 / (NTS.2.3.3 + NTS.2.3.0)) * 100.
+EXECUTE.
+
+* filter participants who deliver less than 10 observations in any of the cells of the RT analysis..
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp1n2_AggrRT.
+SORT CASES BY Feedback Subject.
+DATASET ACTIVATE Exp1n2_AggrErr.
+MATCH FILES /FILE=*
+  /FILE='Exp1n2_AggrRT'
+  /RENAME (RT.0.1 RT.0.2 RT.0.3 RT.2.1 RT.2.2 RT.2.3 RTUp.0.1 RTUp.0.2 RTUp.0.3 RTUp.2.1 RTUp.2.2 
+    RTUp.2.3 DeltaRD.0.1 DeltaRD.0.2 DeltaRD.0.3 DeltaRD.2.1 DeltaRD.2.2 DeltaRD.2.3 NTrials.0.1 
+    NTrials.0.2 NTrials.0.3 NTrials.2.1 NTrials.2.2 NTrials.2.3 RVRT.0.1 RVRT.0.2 RVRT.0.3 RVRT.2.1 
+    RVRT.2.2 RVRT.2.3 MinTrials RVRT.0 RVRT.2 PES Err_Binding Corr_Binding = d0 d1 d2 d3 d4 d5 d6 d7 d8 
+    d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 
+    d34 d35) 
+  /BY Feedback Subject
+  /DROP= d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 
+    d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35.
+EXECUTE.
+
+FILTER BY sfilter.
+
+* analyze percentage commissions.
+SPLIT FILE SEPARATE BY Feedback.
+
+GLM PC.0.1 PC.0.2 PC.0.3 PC.2.1 PC.2.2 PC.2.3
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+GLM PC.0.1 PC.0.2 PC.2.1 PC.2.2
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+T-TEST PAIRS=PC.0.2 PC.2.2 WITH PC.0.1 PC.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+    * one-way ANOVAs for error bars in plots.
+    GLM PC.0.1 PC.0.2 PC.0.3 
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PLOT=PROFILE(CondSeq)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+    
+    GLM PC.2.1 PC.2.2 PC.2.3 
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PLOT=PROFILE(CondSeq)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+
+SPLIT FILE OFF.
+
+GLM PC.0.1 PC.0.2 PC.0.3 PC.2.1 PC.2.2 PC.2.3 BY Feedback
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1*Feedback)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq
+  /DESIGN=Feedback.
+
+* analyze percentage omissions.
+SPLIT FILE SEPARATE BY Feedback.
+
+GLM PO.0.1 PO.0.2 PO.0.3 PO.2.1 PO.2.2 PO.2.3
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+GLM PO.0.1 PO.0.2 PO.2.1 PO.2.2
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 2 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq.
+
+T-TEST PAIRS=PO.0.2 PO.2.2 WITH PO.0.1 PO.2.1  (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+    * one-way ANOVAs for error bars in plots.
+    GLM PO.0.1 PO.0.2 PO.0.3 
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PLOT=PROFILE(CondSeq)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+    
+    GLM PO.2.1 PO.2.2 PO.2.3 
+      /WSFACTOR=CondSeq 3 Polynomial 
+      /METHOD=SSTYPE(3)
+      /PLOT=PROFILE(CondSeq)
+      /PRINT=DESCRIPTIVE ETASQ 
+      /CRITERIA=ALPHA(.05)
+      /WSDESIGN=CondSeq.
+        
+SPLIT FILE OFF.
+
+GLM PO.0.1 PO.0.2 PO.0.3 PO.2.1 PO.2.2 PO.2.3 BY Feedback
+  /WSFACTOR=ErrTypeN1 2 Polynomial CondSeq 3 Polynomial 
+  /METHOD=SSTYPE(3)
+  /PLOT=PROFILE(CondSeq*ErrTypeN1*Feedback)
+  /PRINT=DESCRIPTIVE ETASQ 
+  /CRITERIA=ALPHA(.05)
+  /WSDESIGN=ErrTypeN1 CondSeq ErrTypeN1*CondSeq
+  /DESIGN=Feedback.
+
+* explorative analyses.
+COMPUTE Corr_Binding_PC = PC.0.2 - PC.0.1.
+COMPUTE Err_Binding_PC = PC.2.2 - PC.2.1.
+COMPUTE Corr_Binding_PO = PO.0.2 - PO.0.1.
+COMPUTE Err_Binding_PO = PO.2.2 - PO.2.1.
+EXECUTE.
+
+CORRELATIONS
+  /VARIABLES=Corr_Binding_PC Err_Binding_PC
+  /PRINT=TWOTAIL NOSIG
+  /MISSING=PAIRWISE.
+
+CORRELATIONS
+  /VARIABLES=Corr_Binding_PO Err_Binding_PO
+  /PRINT=TWOTAIL NOSIG
+  /MISSING=PAIRWISE.
+
+
+****** ANALYSIS OF BIMODALITY COEFFICIENT (BC) AND SKEWNESS.
+
+DATASET ACTIVATE Exp1n2_Raw.
+FILTER BY tfilter.
+
+* aggregate.
+DATASET DECLARE Exp1n2_AggrDistrib. 
+DATASET ACTIVATE Exp1n2_Raw.
+
+SORT CASES  BY Subject Feedback ErrType_N1 CondSeq.
+SPLIT FILE LAYERED BY Subject Feedback ErrType_N1 CondSeq.
+
+OMS 
+  /SELECT TABLES
+  /IF COMMANDS=['Descriptives']
+       SUBTYPES=['Descriptive Statistics']
+ /DESTINATION FORMAT=SAV
+  OUTFILE = Exp1n2_AggrDistrib. 
+
+DESCRIPTIVES VARIABLES=RT
+  /STATISTICS=KURTOSIS SKEWNESS.
+
+OMSEND.
+DATASET ACTIVATE Exp1n2_AggrDistrib.
+
+* clean up data.
+DELETE VARIABLES Command_ TO Label_.
+RECODE Var1 (CONVERT) (MISSING=0) INTO Subject.
+RECODE Var2 (CONVERT) (MISSING=0) INTO Feedback.
+FORMATS Subject Feedback (F1.0).
+RENAME VARIABLES (N_Statistic = NTrials).
+EXECUTE.
+DELETE VARIABLES Var1 Var2.
+
+SELECT IF Var5 = 'RT'.
+EXECUTE.
+DELETE VARIABLES Var5.
+
+* compute bimodality coefficient (BC). 
+COMPUTE BC = (Skewness_Statistic * Skewness_Statistic + 1) / (Kurtosis_Statistic + 3 * (NTrials-1) * (NTrials-1) / ((NTrials-2)*(NTrials-3))).
+EXECUTE.
+
+* sort data.
+SORT CASES BY Feedback Subject Var3 Var4.
+CASESTOVARS
+  /ID=Feedback Subject 
+  /INDEX=Var3 Var4
+  /GROUPBY=VARIABLE.
+
+* filter participants with less than 10 observations in any of the cells.
+RECODE NTrials.0.1 NTrials.0.2 NTrials.0.3 NTrials.2.1 NTrials.2.2 NTrials.2.3 (SYSMIS=0).
+EXECUTE.
+
+COMPUTE MinTrials = MIN(NTrials.0.1,NTrials.0.2,NTrials.0.3, NTrials.2.1,NTrials.2.2,NTrials.2.3).
+FORMATS MinTrials (F2.0).
+EXECUTE.
+
+COMPUTE sfilter = (MinTrials >= 10).
+FORMATS sfilter (F1.0).
+EXECUTE.
+
+FILTER BY sfilter.
+
+* analyze skewness.
+T-TEST PAIRS=Skewness_Statistic.0.1 WITH Skewness_Statistic.2.1 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+* analyze BC.
+T-TEST PAIRS=BC.0.1 WITH BC.2.1 (PAIRED)
+  /CRITERIA=CI(.9500)
+  /MISSING=ANALYSIS.
+
+
+****** CLEAN UP WORKSPACE. 
+
+DATASET CLOSE ALL.

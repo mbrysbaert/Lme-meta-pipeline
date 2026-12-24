@@ -1,0 +1,40 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"","subject","ref_word_cap","txthm","hilo","trial","accuracy","rt","block","cb","meanitemacc","meansubacc"
+"1","10b","AIRPLANE","Tx","Hi",81,1,1604,6,2,0.920634920634921,0.78125
+"2","10b","POT","Tx","Hi",22,1,2088,2,2,0.888888888888889,0.78125
+"3","10b","SEAWEED","Thm","Lo",26,1,1158,1,2,1,0.78125
+"4","10b","SANDBOX","Thm","Hi",121,1,940,7,2,0.968253968253968,0.78125
+"5","10b","SNACK","Tx","Hi",115,1,833,8,2,1,0.78125
+
+Header on line 1 ; separator comma 
+3456 rows x 12 columns
+                                 NULL            0 distinct: 
+  subject                        character      62 distinct: 10b, 11a, 12b, 13a, 14b, 15a
+  ref_word_cap                   character      64 distinct: AIRPLANE, POT, SEAWEED, SANDBOX, SNACK, FLASK
+  txthm                          character       2 distinct: Tx, Thm
+  hilo                           character       2 distinct: Hi, Lo
+  trial                          integer       128 distinct: 81, 22, 26, 121, 115, 10
+  accuracy                       integer         1 distinct: 1
+  rt                             integer      1848 distinct: 1604, 2088, 1158, 940, 833, 2903
+  block                          integer         8 distinct: 6, 2, 1, 7, 8, 3
+  cb                             integer         2 distinct: 2, 1
+  meanitemacc                    numeric        23 distinct: 0.920634920634921, 0.888888888888889, 1, 0.968253968253968, 0.873015873015873, 0
+  meansubacc                     numeric        19 distinct: 0.78125, 0.921875, 0.953125, 0.984375, 0.890625, 0.796875
+First rows:
+    subject ref_word_cap txthm hilo trial accuracy   rt block cb meanitemacc
+1 1     10b     AIRPLANE    Tx   Hi    81        1 1604     6  2   0.9206349
+2 2     10b          POT    Tx   Hi    22        1 2088     2  2   0.8888889
+3 3     10b      SEAWEED   Thm   Lo    26        1 1158     1  2   1.0000000
+4 4     10b      SANDBOX   Thm   Hi   121        1  940     7  2   0.9682540
+5 5     10b        SNACK    Tx   Hi   115        1  833     8  2   1.0000000
+6 6     10b        FLASK    Tx   Lo    10        1 2903     2  2   0.8888889
+  meansubacc
+1    0.78125
+2    0.78125
+3    0.78125
+4    0.78125
+5    0.78125
+6    0.78125

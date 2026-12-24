@@ -1,0 +1,40 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+"","subject","ref_word_cap","txthm","hilo","trial","accuracy","rt","block","cb","meanitemacc","meansubacc"
+"1","10b","AIRPLANE","Tx","Hi",81,1,1604,6,2,0.920634920634921,0.78125
+"2","10b","VINE","Tx","Lo",110,0,1468,8,2,0.793650793650794,0.78125
+"3","10b","RAT","Tx","Hi",18,1,2315,2,2,0.904761904761905,0.78125
+"4","10b","BEE","Tx","Lo",50,0,1052,4,2,0.793650793650794,0.78125
+"5","10b","RIBBON","Thm","Lo",136,0,1658,7,2,0.873015873015873,0.78125
+
+Header on line 1 ; separator comma 
+3660 rows x 12 columns
+                                 NULL            0 distinct: 
+  subject                        character      60 distinct: 10b, 11a, 12b, 13a, 14b, 15a
+  ref_word_cap                   character      61 distinct: AIRPLANE, VINE, RAT, BEE, RIBBON, COLA
+  txthm                          character       2 distinct: Tx, Thm
+  hilo                           character       2 distinct: Hi, Lo
+  trial                          integer       128 distinct: 81, 110, 18, 50, 136, 74
+  accuracy                       integer         2 distinct: 1, 0
+  rt                             integer      1954 distinct: 1604, 1468, 2315, 1052, 1658, 1442
+  block                          integer         8 distinct: 6, 8, 2, 4, 7, 1
+  cb                             integer         2 distinct: 2, 1
+  meanitemacc                    numeric        20 distinct: 0.920634920634921, 0.793650793650794, 0.904761904761905, 0.873015873015873, 0.98
+  meansubacc                     numeric        17 distinct: 0.78125, 0.921875, 0.953125, 0.984375, 0.890625, 0.796875
+First rows:
+    subject ref_word_cap txthm hilo trial accuracy   rt block cb meanitemacc
+1 1     10b     AIRPLANE    Tx   Hi    81        1 1604     6  2   0.9206349
+2 2     10b         VINE    Tx   Lo   110        0 1468     8  2   0.7936508
+3 3     10b          RAT    Tx   Hi    18        1 2315     2  2   0.9047619
+4 4     10b          BEE    Tx   Lo    50        0 1052     4  2   0.7936508
+5 5     10b       RIBBON   Thm   Lo   136        0 1658     7  2   0.8730159
+6 6     10b         COLA    Tx   Hi    74        1 1442     6  2   0.8730159
+  meansubacc
+1    0.78125
+2    0.78125
+3    0.78125
+4    0.78125
+5    0.78125
+6    0.78125

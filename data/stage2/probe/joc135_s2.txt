@@ -1,0 +1,289 @@
+==== raw text
+
+load("color_exp1.bin")
+load("color_exp2.bin")
+load("color_exp3.bin")
+
+library(doBy)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(Rmisc)
+library(lme4)
+library(MASS)
+
+# Experiment 1
+
+head(dataframe_exp1)
+
+data1 = summaryBy(fixprop.sum ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp1, FUN = sum)
+data2 = summaryBy(fixprop.length ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp1, FUN = sum)
+
+head(data1)
+head(data2)
+
+data3 = join(data1,data2)
+head(data3)
+
+data3 <- data3[data3$time >= 200 & data3$time <= 1000,]
+
+t <- as.data.frame(poly(unique(data3$time), 4))
+t$time <- seq(200,1000,50)
+
+data4 <- join(data3,t)
+head(data4)
+
+data4$subj <-factor(data4$subj)
+data4$Object <-factor(data4$Object)
+data4$Type <-factor(data4$Type)
+
+contrasts(data4$Object) <- contr.sum(2)
+contrasts(data4$Type) <- contr.sum(2)
+
+data4$elog <- log((data4$fixprop.sum+.01)/(data4$fixprop.length-data4$fixprop.sum+.01))
+
+head(data4)
+
+#######################################################################################################
+
+m.1 <- lmer(elog ~ (`1`) * (Object * Type) +
+              (`1`||subj) + (`1`||trial) +
+              (`1`||subj) + (`1`||trial) +
+              (`1` ||subj:Object) + (`1` ||trial:Object) +
+              (`1` ||subj:Type) + (`1` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.2 <- lmer(elog ~ (`1` + `2` ) * (Object * Type) +
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2` ||subj:Object) + (`1` + `2` ||trial:Object) +
+              (`1` + `2` ||subj:Type) + (`1` + `2` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.3 <- lmer(elog ~ (`1` + `2` + `3` ) * (Object * Type) +
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3` ||subj:Object) + (`1` + `2` + `3` ||trial:Object) +
+              (`1` + `2` + `3` ||subj:Type) + (`1` + `2` + `3` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.4 <- lmer(elog ~ (`1` + `2` + `3` + `4`) * (Object * Type) +
+              (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+              (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+              (`1` + `2` + `3` + `4`||subj:Object) + (`1` + `2` + `3` + `4`||trial:Object) +
+              (`1` + `2` + `3` + `4`||subj:Type) + (`1` + `2` + `3` + `4`||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+
+anova(m.1,m.2,m.3, m.4)
+
+summary(m.2)
+
+#####################################################################################
+
+# Plots...
+data4$f <- fitted(m.2)
+
+data4$Object = ifelse(data4$Object == "dist", "Average Distractor", "Target")
+data4$Type = ifelse(data4$Type == "filler", "Referent", "Colour competitor")
+
+plot1=ggplot(data4, aes(time, elog, shape=Object, linetype=Object, color=Object)) +
+  scale_linetype_manual(values=c("solid", "dashed"))+
+  scale_shape_manual(values=c(21,24))+
+  scale_color_brewer(palette = "Set1") +
+  coord_cartesian(ylim = c(-10, 1)) +
+  theme_bw(base_size=34) +
+  stat_summary(fun.y=mean, geom="point", size=5, stroke=1, fill="white") +
+  stat_summary(aes(y=f), fun.y=mean, geom="line", size=2) +
+  theme(legend.key.size = unit(2, "cm"))+
+  xlab("Time from critical word onset (ms)")+
+  ylab("Mean empirical logit")+
+  facet_wrap(~Type);plot1
+summary(m.2)
+
+
+# Experiment 2
+
+head(dataframe_exp2)
+
+data1 = summaryBy(fixprop.sum ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp2, FUN = sum)
+data2 = summaryBy(fixprop.length ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp2, FUN = sum)
+
+head(data1)
+head(data2)
+
+data3 = join(data1,data2)
+head(data3)
+
+data3 <- data3[data3$time >= 200 & data3$time <= 1000,]
+
+t <- as.data.frame(poly(unique(data3$time), 4))
+t$time <- seq(200,1000,50)
+
+data4 <- join(data3,t)
+head(data4)
+
+data4$subj <-factor(data4$subj)
+data4$Object <-factor(data4$Object)
+data4$Type <-factor(data4$Type)
+data4$Exp <-factor(data4$Exp)
+
+contrasts(data4$Object) <- contr.sum(2)
+contrasts(data4$Type) <- contr.sum(2)
+contrasts(data4$Exp) <- contr.sum(2)
+
+data4$elog <- log((data4$fixprop.sum+.01)/(data4$fixprop.length-data4$fixprop.sum+.01))
+
+head(data4)
+
+#######################################################################################################
+
+m.1a <- lmer(elog ~ (`1`) * (Object * Type * Exp) +
+              (`1`||subj) + (`1`||trial) +
+              (`1`||subj) + (`1`||trial) +
+              (`1` ||subj:Object) + (`1` ||trial:Object) +
+              (`1` ||subj:Exp) + (`1` ||trial:Exp) +
+              (`1` ||subj:Type) + (`1` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.2a <- lmer(elog ~ (`1` + `2` ) * (Object * Type * Exp) +
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2` ||subj:Object) + (`1` + `2` ||trial:Object) +
+              (`1` + `2` ||subj:Exp) + (`1` + `2` ||trial:Exp) +
+              (`1` + `2` ||subj:Type) + (`1` + `2` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.3a <- lmer(elog ~ (`1` + `2` + `3` ) * (Object * Type * Exp) + 
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3` ||subj:Object) + (`1` + `2` + `3` ||trial:Object) +
+              (`1` + `2` + `3` ||subj:Exp) + (`1` + `2` + `3` ||trial:Exp) +
+              (`1` + `2` + `3` ||subj:Type) + (`1` + `2` + `3` ||trial:Type), 
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.4a <- lmer(elog ~ (`1` + `2` + `3` + `4`) * (Object * Type * Exp) +
+                 (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+                 (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+                 (`1` + `2` + `3` + `4`||subj:Object) + (`1` + `2` + `3` + `4`||trial:Object) +
+                 (`1` + `2` + `3` + `4`||subj:Exp) + (`1` + `2` + `3` + `4`||trial:Exp) +
+                 (`1` + `2` + `3` + `4`||subj:Type) + (`1` + `2` + `3` + `4`||trial:Type),
+               data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+anova(m.1a,m.2a,m.3a,m.4a)
+
+#####################################################################################
+
+# Plots...
+data4$f <- fitted(m.3a)
+
+data4$Object = ifelse(data4$Object == "dist", "Average Distractor", "Target")
+data4$Exp = ifelse(data4$Exp == "col", "Colour drawing", "Line drawing")
+data4$Type = ifelse(data4$Type == "filler", "Referent", "Colour competitor")
+
+plot2=ggplot(data4, aes(time, elog, shape=Object, linetype=Object, color=Object)) +
+  scale_linetype_manual(values=c("solid", "dashed"))+
+  scale_shape_manual(values=c(21,24))+
+  scale_color_brewer(palette = "Set1") +
+  coord_cartesian(ylim = c(-10, 1)) +
+  theme_bw(base_size=36) +
+  stat_summary(fun.y=mean, geom="point", size=5, stroke=1, fill="white") +
+  stat_summary(aes(y=f), fun.y=mean, geom="line", size=2) +
+  theme(legend.key.size = unit(2, "cm"))+
+  xlab("Time from critical word onset (ms)")+
+  ylab("Mean empirical logit")+
+  facet_grid(Exp~Type);plot2
+summary(m.3a)
+  
+# Experiment 3
+
+head(dataframe_exp3)
+
+data1 = summaryBy(fixprop.sum ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp3, FUN = sum)
+data2 = summaryBy(fixprop.length ~ subj + trial + time + Object + Type + Exp, data = dataframe_exp3, FUN = sum)
+
+head(data1)
+head(data2)
+
+data3 = join(data1,data2)
+head(data3)
+
+data3 <- data3[data3$time >= 200 & data3$time <= 1000,]
+
+t <- as.data.frame(poly(unique(data3$time), 4))
+t$time <- seq(200,1000,50)
+
+data4 <- join(data3,t)
+head(data4)
+
+data4$subj <-factor(data4$subj)
+data4$Object <-factor(data4$Object)
+data4$Type <-factor(data4$Type)
+data4$Exp <-factor(data4$Exp)
+
+contrasts(data4$Object) <- contr.sum(2)
+contrasts(data4$Type) <- contr.sum(2)
+contrasts(data4$Exp) <- contr.sum(2)
+
+data4$elog <- log((data4$fixprop.sum+.01)/(data4$fixprop.length-data4$fixprop.sum+.01))
+
+head(data4)
+
+#######################################################################################################
+
+m.1b <- lmer(elog ~ (`1`) * (Object * Type * Exp) +
+              (`1`||subj) + (`1`||trial) +
+              (`1`||subj) + (`1`||trial) +
+              (`1` ||subj:Object) + (`1` ||trial:Object) +
+              (`1` ||subj:Exp) + (`1` ||trial:Exp) +
+              (`1` ||subj:Type) + (`1` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.2b <- lmer(elog ~ (`1` + `2` ) * (Object * Type * Exp) + 
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2`||subj) + (`1` + `2`||trial) +
+              (`1` + `2` ||subj:Object) + (`1` + `2` ||trial:Object) + 
+              (`1` + `2` ||subj:Exp) + (`1` + `2` ||trial:Exp) + 
+              (`1` + `2` ||subj:Type) + (`1` + `2` ||trial:Type), 
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.3b <- lmer(elog ~ (`1` + `2` + `3` ) * (Object * Type * Exp) +
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3`||subj) + (`1` + `2` + `3`||trial) +
+              (`1` + `2` + `3` ||subj:Object) + (`1` + `2` + `3` ||trial:Object) +
+              (`1` + `2` + `3` ||subj:Exp) + (`1` + `2` + `3` ||trial:Exp) +
+              (`1` + `2` + `3` ||subj:Type) + (`1` + `2` + `3` ||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+m.4b <- lmer(elog ~ (`1` + `2` + `3` + `4`) * (Object * Type * Exp) +
+              (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+              (`1` + `2` + `3` + `4`||subj) + (`1` + `2` + `3` + `4`||trial) +
+              (`1` + `2` + `3` + `4`||subj:Object) + (`1` + `2` + `3` + `4`||trial:Object) +
+              (`1` + `2` + `3` + `4`||subj:Exp) + (`1` + `2` + `3` + `4`||trial:Exp) +
+              (`1` + `2` + `3` + `4`||subj:Type) + (`1` + `2` + `3` + `4`||trial:Type),
+            data4, REML=F, control = lmerControl(optimizer = "nloptwrap", calc.derivs = FALSE))
+
+anova(m.1b,m.2b,m.3b,m.4b)
+
+#####################################################################################
+
+# Plots...
+data4$f <- fitted(m.2b)
+
+data4$Object = ifelse(data4$Object == "dist", "Average Distractor", "Target")
+data4$Exp = ifelse(data4$Exp == "col", "Colour drawing", "Line drawing")
+data4$Type = ifelse(data4$Type == "filler", "Referent", "Colour competitor")
+
+plot3=ggplot(data4, aes(time, elog, shape=Object, linetype=Object, color=Object)) +
+  scale_linetype_manual(values=c("solid", "dashed"))+
+  scale_shape_manual(values=c(21,24))+
+  scale_color_brewer(palette = "Set1") +
+  coord_cartesian(ylim = c(-10, 1)) +
+  theme_bw(base_size=34) +
+  stat_summary(fun.y=mean, geom="point", size=5, stroke=1, fill="white") +
+  stat_summary(aes(y=f), fun.y=mean, geom="line", size=2) +
+  theme(legend.key.size = unit(2, "cm"))+
+  xlab("Time from critical word onset (ms)")+
+  ylab("Mean empirical logit")+
+  facet_grid(Exp~Type);plot3
+summary(gca.exp3)
