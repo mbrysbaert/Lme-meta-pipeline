@@ -1,9 +1,9 @@
 {
   "id": "joc59_e1_expect",
-  "cache_key": "41434282554165f213d40c5fafc3e872ba19e1a18a4bbf8dc8ba26711515a3b4",
+  "cache_key": "cece6516641e598bde166cc5b38d5a43279c191f42ad667dc9359280a4a61cdf",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-24 09:21",
+  "date": "2026-12-24 10:22",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,16 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "729c0ecb0e83727db781fd938eb890733a19225ef473dd5ad08bf75a3a0eacf5",
-  "status": "error",
-  "error": "requires numeric/complex matrix/vector arguments [stage: gaussian lme_eff_sizes; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < lme_eff_sizes < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 182,
-    "rows_prepared": 728,
-    "columns": ["subject", "Time", "Liking", "Expect", "CSType", "Contingency", "Cooccurrence"],
-    "rows_after_filter": 728,
-    "dv_values": ["5", "1", "2", "7", "8", "4"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 728,
-    "slopes_unidentified": "participant: CSType:Time"
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 728,
+    "participants_in": 182,
+    "rows_out": 728,
+    "participants_out": 182
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ CSType * Contingency * Cooccurrence * Time + (1 + re_CSType_1 + re_Time_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_ord ~ CSType * Contingency * Cooccurrence * Time + (1 | participant)",
+      "optimizer": "nlminb, iter.max 2000, rel.tol 1e-8",
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["CSType", "Time"],
+  "within_items": [],
+  "slopes_unidentified": "participant: CSType:Time",
+  "n_rows": 20
 }
