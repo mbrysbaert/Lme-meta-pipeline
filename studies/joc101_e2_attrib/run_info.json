@@ -1,9 +1,9 @@
 {
   "id": "joc101_e2_attrib",
-  "cache_key": "8a90c8dffcf62382d6046b1771b562948bf0151f97e8b8c181c6e17fddb8a460",
+  "cache_key": "903715350f92050d036419c56e979bac0f916ae8f3419ca65357b310e9673390",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-24 17:19",
+  "date": "2026-12-24 17:29",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,12 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "7538c0c9ea38b1aee4165f094feed7a6796520eb63bebec60dbc27a603704460",
-  "status": "error",
-  "error": "column not found in the data: TRUE [stage: prepare script; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 104,
-    "rows_prepared": 208,
-    "columns": ["intend", "decide", "sex", "age", "lang", "comp", "id", "judgment", "y"],
-    "rows_after_filter": 208
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 208,
+    "participants_in": 104,
+    "rows_out": 208,
+    "participants_out": 104
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Judgment + (1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Judgment + (1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Judgment",
+  "within_items": [],
+  "slopes_unidentified": "participant: Judgment",
+  "n_rows": 10
 }
