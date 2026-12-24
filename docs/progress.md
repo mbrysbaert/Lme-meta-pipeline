@@ -1332,3 +1332,6 @@ Cued accuracy without by-item slopes: yes; the four slow analyses also for the a
 analyse workflow (it had not been since the early batches); the meta table has a column random_start.
 Lower RT limit: the author remembers "whichever is lowest"; everything recorded on 22 Dec says "largest". Asked, not changed (questions_open).
 Registration: decision log completed for 24 Dec.
+
+Same day, author on the lower RT limit: "probably whichever is lower", for prepared responses and very simple tasks, which usually stay above 100 ms.
+What was proposed and accepted on 22 Dec was the larger one, with 100 ms by hand for prepared responses. Counter-proposal max(100, median / 6): see questions_open.
