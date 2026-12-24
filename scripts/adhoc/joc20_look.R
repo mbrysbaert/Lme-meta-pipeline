@@ -8,3 +8,14 @@ for (s in readxl::excel_sheets(a[1])) {
   y <- x[x$T1_ACC %in% 1, ]
   print(aggregate(T2_ACC ~ T1_T2_lag + blockType + ifelse(is.na(practice), "NA", practice), y, function(z) c(mean(z), length(z))))
 }
+## T1_ACC is 1 on only 9% of the trials: is it reversed? T2 accuracy per lag and task for both values, per file
+for (s in readxl::excel_sheets(a[1])) {
+  x <- as.data.frame(readxl::read_excel(a[1], sheet = s, guess_max = 20000)); x <- x[x$practice %in% 0, ]
+  cat("\nnames:", paste(grep("RSVP", names(x), value = TRUE, invert = TRUE), collapse = " "), "\n")
+  if (!all(c("T1_ACC", "T2_ACC") %in% names(x))) next
+  print(aggregate(T2_ACC ~ T1_T2_lag + blockType + T1_ACC, x, function(z) c(mean = mean(z), n = length(z))))
+  print(table(side = x$T1side, resp = x$T1_RESP, cresp = x$T1_CRESP))
+  z <- x[x$T1_ACC == 0, ]
+  m <- aggregate(T2_ACC ~ T1_T2_lag + blockType + Subject, z, mean)
+  print(aggregate(T2_ACC ~ T1_T2_lag + blockType, m, mean)); cat("people", length(unique(paste(x$Subject, x$blockType))), "\n")
+}
