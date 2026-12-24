@@ -1,0 +1,49 @@
+{
+  "id": "joc523_e2a_rt",
+  "cache_key": "40d8af1836f207c0f80ca23e5831d77fd1ee67eb4f0d622fc6e6869891ca9624",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:22",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "61dc310d7ef869a4ad2ac208d5761d6f40981d68100f47d1213e806f0ca079d0",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 4800,
+    "participants_in": 20,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9531,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9354,
+    "error_trials": 310,
+    "rt_median_correct": 1127.3,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 25,
+    "rows_out": 4465,
+    "participants_out": 20
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Topology + (1 + re_Topology_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Topology + (1 + re_Topology_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Topology",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
