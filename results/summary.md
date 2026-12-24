@@ -1687,24 +1687,54 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc511_e1_cost_rt | lmer -1000/RT | Transition | 0.12 | 0.63 | 1e-62 | 646/681 | 0.88 | slower on switch trials, b = -0.054, 95% CI [-.064, -.044] |  |
 | joc511_e1_cost_rt_authors | gaussian | Transition | 0.12 | 0.61 | 5e-39 | 412/417 | 0.89 | slower on switch trials, b = -0.054, 95% CI [-.064, -.044] | authors' sample |
 | joc511_e1_cost_rt_authors | lmer -1000/RT | Transition | 0.12 | 0.65 | 1e-47 | 412/417 | 0.89 | slower on switch trials, b = -0.054, 95% CI [-.064, -.044] | authors' sample |
+| joc511_e1_cued_acc | gaussian | Interference | 0.08 | 0.26 | 2e-04 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc | gaussian | Reward:Interference | 0.02 | 0.08 | 0.162 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc | gaussian | Reward:Interference:Group | 0.00 | 0.01 | 0.850 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc | glmer binomial | Interference | 0.08 | NA | 2e-06 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc | glmer binomial | Reward:Interference | 0.02 | NA | 0.253 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc | glmer binomial | Reward:Interference:Group | 0.00 | NA | 0.876 | 681/681 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS |
+| joc511_e1_cued_acc_authors | gaussian | Interference | 0.11 | 0.27 | 0.013 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
+| joc511_e1_cued_acc_authors | gaussian | Reward:Interference | 0.01 | 0.04 | 0.354 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
+| joc511_e1_cued_acc_authors | gaussian | Reward:Interference:Group | -0.01 | -0.03 | 0.669 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
+| joc511_e1_cued_acc_authors | glmer binomial | Interference | 0.10 | NA | 0.007 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
+| joc511_e1_cued_acc_authors | glmer binomial | Reward:Interference | 0.01 | NA | 0.348 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
+| joc511_e1_cued_acc_authors | glmer binomial | Reward:Interference:Group | -0.01 | NA | 0.642 | 417/417 |  | Reward x Interference b = -0.013, 90% CI [-.066, .040]; x Group b = -0.011 | NIS, authors' sample |
 | joc511_e1_cued_rt | gaussian | Interference | 0.01 | 0.08 | 0.479 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
 | joc511_e1_cued_rt | gaussian | Reward:Interference | -0.00 | -0.01 | 0.607 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
 | joc511_e1_cued_rt | gaussian | Reward:Interference:Group | 0.00 | 0.02 | 0.643 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
 | joc511_e1_cued_rt | lmer -1000/RT | Interference | 0.02 | 0.14 | 0.070 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
 | joc511_e1_cued_rt | lmer -1000/RT | Reward:Interference | -0.00 | -0.00 | 0.901 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
 | joc511_e1_cued_rt | lmer -1000/RT | Reward:Interference:Group | 0.00 | 0.01 | 0.813 | 646/681 | 0.88 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS |
+| joc511_e1_cued_rt_authors | gaussian | Interference | -0.01 | -0.05 | 0.719 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
+| joc511_e1_cued_rt_authors | gaussian | Reward:Interference | -0.00 | -0.01 | 0.582 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
+| joc511_e1_cued_rt_authors | gaussian | Reward:Interference:Group | 0.01 | 0.03 | 0.482 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
+| joc511_e1_cued_rt_authors | lmer -1000/RT | Interference | 0.01 | 0.10 | 0.661 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
+| joc511_e1_cued_rt_authors | lmer -1000/RT | Reward:Interference | -0.00 | -0.00 | 0.901 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
+| joc511_e1_cued_rt_authors | lmer -1000/RT | Reward:Interference:Group | 0.00 | 0.02 | 0.768 | 412/417 | 0.89 | Reward x Interference b = -0.007, 90% CI [-.013, -.000]; x Group b = 0.002 | NIS, authors' sample |
 | joc511_e1_free_acc | gaussian | Interference | 0.05 | 0.19 | 1e-05 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
 | joc511_e1_free_acc | gaussian | Reward:Interference | 0.00 | 0.02 | 0.951 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
 | joc511_e1_free_acc | gaussian | Reward:Interference:Group | 0.00 | 0.02 | 0.712 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
 | joc511_e1_free_acc | glmer binomial | Interference | 0.06 | NA | 2e-06 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
 | joc511_e1_free_acc | glmer binomial | Reward:Interference | -0.00 | NA | 0.793 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
 | joc511_e1_free_acc | glmer binomial | Reward:Interference:Group | 0.00 | NA | 0.690 | 681/681 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS |
+| joc511_e1_free_acc_authors | gaussian | Interference | 0.08 | 0.23 | 7e-05 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
+| joc511_e1_free_acc_authors | gaussian | Reward:Interference | -0.00 | -0.00 | 0.910 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
+| joc511_e1_free_acc_authors | gaussian | Reward:Interference:Group | 0.00 | 0.01 | 0.915 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
+| joc511_e1_free_acc_authors | glmer binomial | Interference | 0.09 | NA | 1e-04 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
+| joc511_e1_free_acc_authors | glmer binomial | Reward:Interference | -0.00 | NA | 0.888 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
+| joc511_e1_free_acc_authors | glmer binomial | Reward:Interference:Group | 0.00 | NA | 0.922 | 417/417 |  | Reward x Interference b = 0.039, 90% CI [-.031, .109]; x Group b = 0.025 | NIS, authors' sample |
 | joc511_e1_free_rt | gaussian | Interference | 0.02 | 0.17 | 0.037 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
 | joc511_e1_free_rt | gaussian | Reward:Interference | -0.00 | -0.05 | 0.085 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
 | joc511_e1_free_rt | gaussian | Reward:Interference:Group | 0.01 | 0.05 | 0.217 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
 | joc511_e1_free_rt | lmer -1000/RT | Interference | 0.02 | 0.23 | 6e-04 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
 | joc511_e1_free_rt | lmer -1000/RT | Reward:Interference | -0.00 | -0.03 | 0.440 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
 | joc511_e1_free_rt | lmer -1000/RT | Reward:Interference:Group | 0.00 | 0.02 | 0.726 | 646/681 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS |
+| joc511_e1_free_rt_authors | gaussian | Interference | 0.03 | 0.23 | 0.016 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
+| joc511_e1_free_rt_authors | gaussian | Reward:Interference | -0.00 | -0.03 | 0.099 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
+| joc511_e1_free_rt_authors | gaussian | Reward:Interference:Group | 0.01 | 0.09 | 0.095 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
+| joc511_e1_free_rt_authors | lmer -1000/RT | Interference | 0.03 | 0.27 | 8e-04 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
+| joc511_e1_free_rt_authors | lmer -1000/RT | Reward:Interference | -0.00 | -0.03 | 0.240 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
+| joc511_e1_free_rt_authors | lmer -1000/RT | Reward:Interference:Group | 0.01 | 0.06 | 0.327 | 412/417 | 0.93 | Reward x Interference b = -0.006, 90% CI [-.010, -.001]; x Group b = -0.003 | NIS, authors' sample |
 | joc511_e1_vts | gaussian | Reward | 0.01 | 0.03 | 0.896 | 681/681 |  | Reward b = -0.007, 90% CI [-.054, .038]; Reward x Group b = -0.011, [-.047, .025] |  |
 | joc511_e1_vts | gaussian | Reward:Group | -0.01 | -0.05 | 0.329 | 681/681 |  | Reward b = -0.007, 90% CI [-.054, .038]; Reward x Group b = -0.011, [-.047, .025] |  |
 | joc511_e1_vts | glmer binomial | Reward | 0.00 | 0.02 | 0.567 | 681/681 |  | Reward b = -0.007, 90% CI [-.054, .038]; Reward x Group b = -0.011, [-.047, .025] |  |
@@ -1757,16 +1787,32 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc53_e2_rt | lmer -1000/RT | StopAssociation | 0.08 | 0.17 | 0.040 | 72/72 | 1.94 |  |  |
 | joc53_e2_rt | lmer -1000/RT | StopAssociation:Distractor | -0.03 | -0.09 | 0.398 | 72/72 | 1.94 |  |  |
 | joc53_e2_rt | lmer -1000/RT | StopAssociation:Instruction | 0.03 | 0.07 | 0.460 | 72/72 | 1.94 |  |  |
+| joc56_e1_acc | gaussian | Relation | 0.20 | 0.24 | 0.047 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_acc | gaussian | Strength | 0.25 | 0.32 | 0.009 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_acc | gaussian | Relation:Strength | -0.08 | -0.12 | 0.370 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_acc | glmer binomial | Relation | 0.20 | 0.26 | 0.154 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_acc | glmer binomial | Strength | 0.22 | 0.28 | 0.011 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_acc | glmer binomial | Relation:Strength | 0.09 | 0.14 | 0.786 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
+| joc56_e1_rt | gaussian | Relation | 0.19 | 0.27 | 0.022 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc56_e1_rt | gaussian | Strength | 0.21 | 0.29 | 0.013 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc56_e1_rt | gaussian | Relation:Strength | 0.07 | 0.11 | 0.381 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc56_e1_rt | lmer -1000/RT | Relation | 0.17 | 0.23 | 0.045 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc56_e1_rt | lmer -1000/RT | Strength | 0.21 | 0.28 | 0.017 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc56_e1_rt | lmer -1000/RT | Relation:Strength | 0.07 | 0.09 | 0.460 | 60/60 | 0.90 | on -1000/RT: relation b = -0.040, SE = 0.018, p = .015 (one-tailed); strength b = -0.048,  |  |
+| joc59_e1_expect | gaussian | CSType | 0.77 | 0.84 | 5e-47 | 182/182 |  | CS type F(1, 177) = 387.78, p < .001; x contingency F(1, 177) = 7.37, p = .007 |  |
+| joc59_e1_expect | gaussian | CSType:Contingency | 0.16 | 0.20 | 0.007 | 182/182 |  | CS type F(1, 177) = 387.78, p < .001; x contingency F(1, 177) = 7.37, p = .007 |  |
+| joc59_e1_expect | clmm logit | CSType | 0.82 | NA | 2e-73 | 182/182 |  | CS type F(1, 177) = 387.78, p < .001; x contingency F(1, 177) = 7.37, p = .007 |  |
+| joc59_e1_expect | clmm logit | CSType:Contingency | 0.25 | NA | 1e-04 | 182/182 |  | CS type F(1, 177) = 387.78, p < .001; x contingency F(1, 177) = 7.37, p = .007 |  |
 | joc59_e1_liking | gaussian | CSType | 0.25 | 0.39 | 9e-08 | 182/182 |  | CS type F(1, 177) = 29.31, p < .001; x contingency F = 0.02, p = .88 |  |
 | joc59_e1_liking | gaussian | CSType:Contingency | -0.01 | -0.01 | 1.000 | 182/182 |  | CS type F(1, 177) = 29.31, p < .001; x contingency F = 0.02, p = .88 |  |
 | joc59_e1_liking | gaussian | CSType:Cooccurrence | 0.07 | 0.12 | 0.119 | 182/182 |  | CS type F(1, 177) = 29.31, p < .001; x contingency F = 0.02, p = .88 |  |
-| joc59_e2_expect | gaussian | CSType | 0.38 | 0.46 | 5e-12 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
-| joc59_e2_expect | gaussian | CSType:Contingency | 0.07 | 0.09 | 0.216 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
-| joc59_e2_expect | clmm logit | CSType | 0.48 | NA | 3e-28 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
-| joc59_e2_expect | clmm logit | CSType:Contingency | 0.11 | NA | 0.019 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
-| joc59_e2_liking | gaussian | CSType | 0.06 | 0.11 | 0.113 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
-| joc59_e2_liking | gaussian | CSType:Contingency | -0.00 | -0.01 | 0.913 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
-| joc59_e2_liking | gaussian | CSType:Cooccurrence | 0.01 | 0.02 | 0.747 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
+| joc59_e2_expect | gaussian | CSType | 0.76 | 0.86 | 7e-61 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
+| joc59_e2_expect | gaussian | CSType:Contingency | 0.14 | 0.19 | 0.006 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
+| joc59_e2_expect | clmm logit | CSType | 0.81 | NA | 2e-124 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
+| joc59_e2_expect | clmm logit | CSType:Contingency | 0.22 | NA | 5e-07 | 208/208 |  | CS type F(1, 204) = 567.71, p < .001; x contingency F(1, 204) = 7.82, p = .006 |  |
+| joc59_e2_liking | gaussian | CSType | 0.21 | 0.37 | 4e-08 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
+| joc59_e2_liking | gaussian | CSType:Contingency | -0.02 | -0.03 | 0.660 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
+| joc59_e2_liking | gaussian | CSType:Cooccurrence | 0.02 | 0.03 | 0.672 | 208/208 |  | CS type F(1, 204) = 32.81, p < .001; x contingency F = 0.19, p = .66 |  |
 | joc62_e1_auc | gaussian | Current | 0.27 | 0.77 | 7e-22 | 74/74 |  | Previous on the negation effect F(1,72) = 53.25, p < .001; x proportion F = 6; three-way F |  |
 | joc62_e1_auc | gaussian | Current:Previous | 0.19 | 0.69 | 1e-10 | 74/74 |  | Previous on the negation effect F(1,72) = 53.25, p < .001; x proportion F = 6; three-way F |  |
 | joc62_e1_auc | gaussian | Current:Proportion | 0.06 | 0.38 | 0.048 | 74/74 |  | Previous on the negation effect F(1,72) = 53.25, p < .001; x proportion F = 6; three-way F |  |
@@ -1831,6 +1877,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc64_dev | gaussian | Sound | 0.09 | 0.31 | 5e-08 | 273/273 |  |  |  |
 | joc73_e1_expect | gaussian | Association | 0.78 | 0.81 | 1e-08 | 31/31 |  | F(1, 30) = 60.79, p < .001 |  |
 | joc73_e1_expect | clmm logit | Association | 0.95 | NA |  | 31/31 |  | F(1, 30) = 60.79, p < .001 |  |
+| joc73_e1_resp | gaussian | CueType | 0.02 | 0.08 | 0.196 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
+| joc73_e1_resp | gaussian | Part | R2 0.034 | R2 0.126 | 8e-29 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
+| joc73_e1_resp | gaussian | CueType:Part | R2 0.001 | R2 0.027 | 0.428 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
+| joc73_e1_resp | glmer binomial | CueType | 0.03 | NA | 0.254 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
+| joc73_e1_resp | glmer binomial | Part | R2 0.044 | NA | 6e-28 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
+| joc73_e1_resp | glmer binomial | CueType:Part | R2 0.001 | NA | 0.563 | 31/31 |  | cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11,  |  |
 | joc73_e1_rt | gaussian | CueType | 0.02 | 0.07 | 0.256 | 31/31 | 0.85 | cue type F(1, 30) = 2.81, p = .104; part F(2, 60) = 49.27, p < .001; interaction F = 2.44, |  |
 | joc73_e1_rt | gaussian | Part | R2 0.338 | R2 0.616 | 8e-08 | 31/31 | 0.85 | cue type F(1, 30) = 2.81, p = .104; part F(2, 60) = 49.27, p < .001; interaction F = 2.44, |  |
 | joc73_e1_rt | gaussian | CueType:Part | R2 0.001 | R2 0.024 | 0.068 | 31/31 | 0.85 | cue type F(1, 30) = 2.81, p = .104; part F(2, 60) = 49.27, p < .001; interaction F = 2.44, |  |
@@ -1839,6 +1891,54 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc73_e1_rt | lmer -1000/RT | CueType:Part | R2 0.000 | R2 0.014 | 0.070 | 31/31 | 0.85 | cue type F(1, 30) = 2.81, p = .104; part F(2, 60) = 49.27, p < .001; interaction F = 2.44, |  |
 | joc73_e2_expect | gaussian | Association | 0.31 | 0.38 | 0.024 | 32/32 |  | t(31) = -2.45, p = .020 |  |
 | joc73_e2_expect | clmm logit | Association | 0.36 | NA |  | 32/32 |  | t(31) = -2.45, p = .020 |  |
+| joc73_e2_resp | gaussian | Association | 0.12 | 0.35 | 0.029 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | gaussian | Location | 0.09 | 0.23 | 0.277 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | gaussian | Part | R2 0.006 | R2 0.048 | 0.041 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | gaussian | Association:Location | 0.05 | 0.14 | 0.333 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | gaussian | Association:Part | R2 0.024 | R2 0.135 | 8e-04 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | glmer binomial | Association | 0.12 | NA | 0.087 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | glmer binomial | Location | 0.08 | NA | 0.357 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | glmer binomial | Part | R2 0.006 | NA | 0.132 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | glmer binomial | Association:Location | 0.05 | NA | 0.363 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_resp | glmer binomial | Association:Part | R2 0.022 | NA | 0.002 | 32/32 |  | association x part significant; location BF10 = 0.34 |  |
+| joc73_e2_rt | gaussian | Association | 0.01 | 0.06 | 0.491 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | gaussian | Location | 0.01 | 0.09 | 0.816 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | gaussian | Part | R2 0.031 | R2 0.418 | 2e-26 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | gaussian | Association:Location | -0.01 | -0.08 | 0.621 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | gaussian | Association:Part | R2 0.001 | R2 0.047 | 0.456 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | lmer -1000/RT | Association | 0.02 | 0.07 | 0.536 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | lmer -1000/RT | Location | 0.02 | 0.13 | 0.565 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | lmer -1000/RT | Part | R2 0.034 | R2 0.400 | 3e-24 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | lmer -1000/RT | Association:Location | -0.00 | -0.05 | 0.790 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc73_e2_rt | lmer -1000/RT | Association:Part | R2 0.001 | R2 0.038 | 0.573 | 32/32 | 0.98 | no reliable effect of association or location (BF10 = 0.19 and 0.28); part significant |  |
+| joc76_e1_srtt | gaussian | BlockType | R2 0.018 | R2 0.170 | 0.001 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_srtt | gaussian | SOA | 0.26 | 0.80 | 1e-07 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_srtt | gaussian | BlockType:SOA | R2 0.000 | R2 0.027 | 0.459 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_srtt | lmer -1000/RT | BlockType | R2 0.052 | R2 0.349 | 4e-06 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_srtt | lmer -1000/RT | SOA | 0.32 | 0.94 | 1e-14 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_srtt | lmer -1000/RT | BlockType:SOA | R2 0.009 | R2 0.352 | 5e-05 | 28/28 | 0.96 | block type F(2, 54) = 12.48, p < .001; SOA F(1, 27) = 72.09, p < .001; interaction p = .03 |  |
+| joc76_e1_two | gaussian | BlockType | R2 0.004 | R2 0.027 | 0.291 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e1_two | gaussian | SOA | 0.41 | 0.88 | 1e-10 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e1_two | gaussian | BlockType:SOA | R2 0.001 | R2 0.057 | 0.206 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e1_two | lmer -1000/RT | BlockType | R2 0.005 | R2 0.060 | 0.179 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e1_two | lmer -1000/RT | SOA | 0.51 | 0.82 | 4e-08 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e1_two | lmer -1000/RT | BlockType:SOA | R2 0.002 | R2 0.107 | 0.084 | 28/28 | 0.98 | block type F < 1; SOA F(1, 27) = 87.88, p < .001; interaction p = .06 |  |
+| joc76_e2_srtt | gaussian | StimSequence | 0.11 | 0.68 | 9e-06 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | gaussian | TimeSequence | 0.04 | 0.49 | 0.004 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | gaussian | SOA | 0.28 | 0.88 | 3e-11 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | gaussian | StimSequence:TimeSequence | 0.01 | 0.05 | 0.716 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | lmer -1000/RT | StimSequence | 0.19 | 0.67 | 1e-05 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | lmer -1000/RT | TimeSequence | 0.04 | 0.50 | 0.003 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | lmer -1000/RT | SOA | 0.33 | 0.91 | 2e-13 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_srtt | lmer -1000/RT | StimSequence:TimeSequence | -0.03 | -0.22 | 0.269 | 31/31 | 0.98 | position sequence F(1, 29) = 34.40, p < .001; timing sequence F(1, 29) = 8.68, p = .006; S |  |
+| joc76_e2_two | gaussian | StimSequence | 0.04 | 0.23 | 0.242 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | gaussian | TimeSequence | 0.03 | 0.34 | 0.059 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | gaussian | SOA | 0.42 | 0.89 | 5e-12 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | gaussian | StimSequence:TimeSequence | 0.01 | 0.04 | 0.920 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | lmer -1000/RT | StimSequence | 0.03 | 0.20 | 0.351 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | lmer -1000/RT | TimeSequence | 0.04 | 0.37 | 0.040 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | lmer -1000/RT | SOA | 0.46 | 0.75 | 5e-07 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
+| joc76_e2_two | lmer -1000/RT | StimSequence:TimeSequence | 0.02 | 0.14 | 0.544 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
 | joc77_e1_rt | gaussian | Breathing | R2 0.020 | R2 0.129 | 0.091 | 15/15 | 0.97 |  |  |
 | joc77_e1_rt | gaussian | Breathing:SetSize | R2 0.000 | R2 0.004 | 0.759 | 15/15 | 0.97 |  |  |
 | joc77_e1_rt | gaussian | Breathing:Feature | R2 0.005 | R2 0.091 | 0.166 | 15/15 | 0.97 |  |  |
@@ -1861,6 +1961,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc85_e1_rt | lmer -1000/RT | Congruity:SizeDifference | 0.12 | NA | 1e-04 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
 | joc85_e2_compdist | gaussian | Distance | R2 0.048 | R2 0.154 | 2e-09 | 78/81 | 0.97 | F(3, 213) = 10.65, p < .0001 |  |
 | joc85_e2_compdist | lmer -1000/RT | Distance | R2 0.039 | R2 0.197 | 2e-12 | 78/81 | 0.97 | F(3, 213) = 10.65, p < .0001 |  |
+| joc85_e2_congruity | gaussian | Congruity | 0.11 | NA | 1e-05 | 78/81 | 0.96 | congruity F(1, 71) = 58.44, p < .0001; x size F(1, 71) = 4.4, p = .03 |  |
+| joc85_e2_congruity | gaussian | Congruity:Size | -0.02 | NA | 0.209 | 78/81 | 0.96 | congruity F(1, 71) = 58.44, p < .0001; x size F(1, 71) = 4.4, p = .03 |  |
+| joc85_e2_congruity | lmer -1000/RT | Congruity | 0.20 | 0.66 | 5e-04 | 78/81 | 0.96 | congruity F(1, 71) = 58.44, p < .0001; x size F(1, 71) = 4.4, p = .03 |  |
+| joc85_e2_congruity | lmer -1000/RT | Congruity:Size | -0.02 | -0.12 | 0.629 | 78/81 | 0.96 | congruity F(1, 71) = 58.44, p < .0001; x size F(1, 71) = 4.4, p = .03 |  |
+| joc85_e2_primedist | gaussian | PrimeDistance | R2 0.013 | NA | 9e-06 | 79/81 | 0.96 | F(2, 142) = 28.3, p < .0001 |  |
+| joc85_e2_primedist | lmer -1000/RT | PrimeDistance | R2 0.016 | NA | 2e-07 | 79/81 | 0.96 | F(2, 142) = 28.3, p < .0001 |  |
 | joc86_e1_acc | gaussian | SetSize | R2 0.636 | R2 0.826 | 5e-75 | 20/20 |  | BF set size 1.07e10; list options 1.85e11; new options 0.37 |  |
 | joc86_e1_acc | gaussian | ListOptions | 0.45 | 0.80 | 4e-10 | 20/20 |  | BF set size 1.07e10; list options 1.85e11; new options 0.37 |  |
 | joc86_e1_acc | gaussian | NewOptions | 0.07 | 0.19 | 0.379 | 20/20 |  | BF set size 1.07e10; list options 1.85e11; new options 0.37 |  |
@@ -1873,6 +1979,26 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc86_e2_acc | glmer binomial | SetSize | R2 0.477 | R2 0.774 | 4e-75 | 20/20 |  | BF set size 4.14e10; list options 2.65e8; new options 14.2 |  |
 | joc86_e2_acc | glmer binomial | ListOptions | 0.31 | 0.76 | 6e-06 | 20/20 |  | BF set size 4.14e10; list options 2.65e8; new options 14.2 |  |
 | joc86_e2_acc | glmer binomial | NewOptions | 0.13 | 0.52 | 0.006 | 20/20 |  | BF set size 4.14e10; list options 2.65e8; new options 14.2 |  |
+| joc89_e1_rt | gaussian | SNR | 0.46 | 0.79 | 7e-07 | 24/26 | 0.79 | chi2(1) = 30.13, p < .001; b = -177.40 ms (easy), SE = 23.96, t = -7.40 |  |
+| joc89_e1_rt | lmer -1000/RT | SNR | 0.44 | 0.78 | 3e-06 | 24/26 | 0.79 | chi2(1) = 30.13, p < .001; b = -177.40 ms (easy), SE = 23.96, t = -7.40 |  |
+| joc89_e2_rt | gaussian | SNR | 0.22 | 0.61 | 5e-07 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_rt | gaussian | Modality | -0.10 | -0.26 | 0.008 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_rt | gaussian | SNR:Modality | 0.05 | 0.15 | 0.168 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_rt | lmer -1000/RT | SNR | 0.23 | 0.68 | 9e-09 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_rt | lmer -1000/RT | Modality | -0.08 | -0.21 | 0.016 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_rt | lmer -1000/RT | SNR:Modality | 0.04 | 0.11 | 0.268 | 54/58 | 0.77 | SNR chi2(1) = 23.39, p < .001 (77 ms); modality chi2(1) = 6.59, p < .01 (slower in AV); in |  |
+| joc89_e2_word | gaussian | SNR | 0.88 | 0.89 | 5e-86 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e2_word | gaussian | Modality | 0.78 | 0.82 | 2e-43 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e2_word | gaussian | SNR:Modality | -0.69 | -0.81 | 9e-34 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e2_word | glmer binomial | SNR | 0.92 | 0.94 | 0e+00 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e2_word | glmer binomial | Modality | 0.86 | 0.90 | 4e-51 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e2_word | glmer binomial | SNR:Modality | -0.83 | -0.95 | 5e-13 | 57/57 |  | SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001 |  |
+| joc89_e3_recall | gaussian | SNR | 0.30 | 0.71 | 4e-10 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
+| joc89_e3_recall | gaussian | Modality | -0.01 | -0.02 | 0.907 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
+| joc89_e3_recall | gaussian | SNR:Modality | -0.00 | -0.01 | 0.967 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
+| joc89_e3_recall | glmer binomial | SNR | 0.30 | NA | 6e-15 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
+| joc89_e3_recall | glmer binomial | Modality | -0.01 | NA | 0.903 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
+| joc89_e3_recall | glmer binomial | SNR:Modality | -0.00 | NA | 0.982 | 52/52 |  | SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.0 |  |
 | joc96_e1_pupil | gaussian | Stimulus | 0.21 | 0.75 | 3e-15 | 55/55 |  |  |  |
 | joc96_e1_pupil | gaussian | Proportion:Stimulus | R2 0.014 | R2 0.214 | 3e-05 | 55/55 |  |  |  |
 | joc96_e2_pupil | gaussian | Rare | -0.29 | -0.74 | 1e-05 | 25/25 |  |  |  |
