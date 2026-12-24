@@ -1,0 +1,30 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+PID,Stim,ID_ACC,Recall,Length,ListNum,ItemNum,Word,modality
+401,"noise, SNR10",,,,,,,
+401,"noise, SNR10",,,,,,,
+401,Task start,,,,,,,
+401,"noise, SNR10",,,,,,,
+401,"A_7_2 (1, hire.mov)",1,,7,2,1,hire,mov
+
+Header on line 1 ; separator comma 
+20000 rows x 9 columns
+  PID                            integer        33 distinct: 401, 402, 403, 404, 407, 408
+  Stim                           character    1092 distinct: noise, SNR10, Task start, A_7_2 (1, hire.mov), A_7_2 (2, jab.mov), A_7_2 (3, she
+  ID_ACC                         character    1729 distinct: , 1, hide, thief, sick, keyed
+  Recall                         character       5 distinct: , 1, 0, mack, chase
+  Length                         integer         8 distinct: 7, 11, 5, 8, 6, 9
+  ListNum                        integer         8 distinct: 2, 1, 3, 4, 5, 6
+  ItemNum                        integer        12 distinct: 1, 2, 3, 4, 5, 6
+  Word                           character     544 distinct: , hire, jab, sheep, died, mess
+  modality                       character       3 distinct: , mov, wav
+First rows:
+  PID                Stim ID_ACC Recall Length ListNum ItemNum Word modality
+1 401        noise, SNR10                   NA      NA      NA              
+2 401        noise, SNR10                   NA      NA      NA              
+3 401          Task start                   NA      NA      NA              
+4 401        noise, SNR10                   NA      NA      NA              
+5 401 A_7_2 (1, hire.mov)      1             7       2       1 hire      mov
+6 401  A_7_2 (2, jab.mov)      1             7       2       2  jab      mov

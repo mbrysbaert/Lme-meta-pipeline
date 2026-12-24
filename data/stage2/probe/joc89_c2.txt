@@ -1,0 +1,600 @@
+==== raw text
+# load packages
+library(lme4); library(lmerTest); library(ggplot2); library(plyr); library(dplyr); library(stringr); library(ggpubr)
+
+# set working directory to source file location
+library(rstudioapi)
+
+# Getting the path of your current open file
+current_path = rstudioapi::getActiveDocumentContext()$path
+setwd(dirname(current_path ))
+print(getwd())
+
+# import data
+leavis_dt_data <- read.csv("leavis_ex2_dt_data.csv")
+
+#### CLEAN DATA ####
+
+# remove instructions and practice rows
+leavis_dt_data <- subset(leavis_dt_data, !grepl("Familiarization", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("Instructions", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("Tactile", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("sample", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("start", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("P.*", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("change", leavis_dt_data$Block))
+leavis_dt_data <- subset(leavis_dt_data, !grepl("end", leavis_dt_data$Block))
+
+# remove rows where SuperLab recorded two or three reaction times for one vibrotactile stimulus (remove the second row)
+N <- nrow(leavis_dt_data)
+leavis_dt_data$Stim <- as.character(leavis_dt_data$Stim)
+
+for (i in 1:(N-2)){
+  if(leavis_dt_data$Stim[i+1] == leavis_dt_data$Stim[i])
+    leavis_dt_data$Stim[i+1] = "deleterow"
+  if(leavis_dt_data$Stim[i+1] != leavis_dt_data$Stim[i])
+    leavis_dt_data$Stim[i+1] = leavis_dt_data$Stim[i+1]
+  if(leavis_dt_data$Stim[i+2] == leavis_dt_data$Stim[i])
+    leavis_dt_data$Stim[i+2] = "deleterow"
+  if(leavis_dt_data$Stim[i+2] != leavis_dt_data$Stim[i])
+    leavis_dt_data$Stim[i+2] = leavis_dt_data$Stim[i+2]
+}
+
+leavis_dt_data <- subset(leavis_dt_data, leavis_dt_data$Stim != "deleterow")
+
+# make it so that all the important information is in the same row (basically, put the stimulus item on the same row as the RT)
+N <- nrow(leavis_dt_data)
+
+for (i in 1:N){
+  if(grepl("AV", leavis_dt_data$Trial[i]) | grepl("A-only", leavis_dt_data$Trial[i])) 
+    leavis_dt_data$Stim[i+1] = leavis_dt_data$Stim[i]
+}
+
+# subset to include only the rows we need
+leavis_dt_data <- subset(leavis_dt_data, leavis_dt_data$Trial == "vts")
+
+# remove unnecessary column
+leavis_dt_data$Trial <- NULL
+
+# split at periord and space
+split_stim <- str_split_fixed(leavis_dt_data$Stim, "[.]", 2)[, 1]
+split_stim <- str_split_fixed(split_stim, " ", 4)[, 4]
+
+# make the stimulus column the words, then make it a factor
+leavis_dt_data$Stim <- split_stim
+leavis_dt_data$Stim <- as.factor(leavis_dt_data$Stim)
+
+# drop extra levels in Block column
+leavis_dt_data$Block <- factor(leavis_dt_data$Block)
+
+#### VIBROTACTILE ACCURACY: REMOVE PARTICIPANTS BASED ON POOR ACCURACY IN ANY CONDITION####
+# make SNR column and modality column
+leavis_dt_data$SNR <- ifelse(grepl("easy", leavis_dt_data$Block), "10", "-4")
+leavis_dt_data$modality <- ifelse(grepl("AV", leavis_dt_data$Block), "AV", "A-only")
+
+# make SNR and modality columns factors
+leavis_dt_data$SNR <- as.factor(leavis_dt_data$SNR)
+leavis_dt_data$modality <- as.factor(leavis_dt_data$modality)
+
+# remove the now unnecessary Block column
+leavis_dt_data$Block <- NULL
+
+# change the Error column from factor to integer by first coding all incorrect responses as 0
+leavis_dt_data$Error <- gsub("C", 1, leavis_dt_data$Error)
+leavis_dt_data$Error[leavis_dt_data$Error != "1"] <- 0
+leavis_dt_data$Error <- as.numeric(leavis_dt_data$Error)
+
+# group accuracy by PID and condition ("SNR")
+vib_acc_byID <- ddply(leavis_dt_data, c("PID", "SNR", "modality"), summarise,
+                      P_mean = mean(Error))
+
+# determine the mean accuracy for each condition, and the minimum participant mean (3 SDs below the mean for any condition)
+mean_vib_acc <- ddply(vib_acc_byID, c("SNR", "modality"), summarise, mean = mean(P_mean), sd = sd(P_mean))
+mean_vib_acc$min <- mean_vib_acc$mean - (3*mean_vib_acc$sd)
+
+# join the dataframes so each row has the mean accuracy for the condition, the mean accuracy for a given participant, and the min accuracy
+vib_acc_byID <- left_join(vib_acc_byID, mean_vib_acc, by = c("SNR", "modality"))
+
+# add a column that flags conditions where the accuracy is less than the minimum
+vib_acc_byID$flag <- ifelse((vib_acc_byID$P_mean < vib_acc_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in ANY condition (i.e., if the sum of the flags is not 0)
+vib_acc_flag <- ddply(vib_acc_byID, c("PID"), summarise, sum = sum(flag))
+
+# list of all the PIDs that need to be excluded for word accuracy
+vib_acc_exclude <- subset(vib_acc_flag, vib_acc_flag$sum != 0)
+vib_acc_exclude <- as.vector(c(unique(vib_acc_exclude$PID)))
+
+#### VIBROTACTILE REACTION TIMES: REMOVE PARTICIPANTS WHOSE MEAN REACTION TIME FOR ANY CONDITION IS MORE THAN 3 SDS ABOVE OR BELOW THE GRAND MEAN FOR THAT CONDITION ####
+
+# subset to include only correct responses
+dt_data_correct <- leavis_dt_data[which(leavis_dt_data$Error == "1"),]
+
+# group RT by PID and condition
+rt_byID_p_exclude <- ddply(dt_data_correct, c("PID", "SNR", "modality"), summarise,
+                           P_mean = mean(RT))
+
+# determine the mean RT for each condition, and the minimum and maximum participant RTs (3 SDs above or below the mean RT for any condition)
+mean_rt <- ddply(dt_data_correct, c("SNR", "modality"), summarise, mean = mean(RT), sd = sd(RT))
+mean_rt$min <- mean_rt$mean - (3*mean_rt$sd)
+mean_rt$max <- mean_rt$mean + (3*mean_rt$sd)
+
+# join the dataframes so each row has the mean RT for the condition, the mean RT for a given participant, and the min and max RTs.
+rt_byID_p_exclude <- left_join(rt_byID_p_exclude, mean_rt, by = c("SNR", "modality"))
+
+# add a column that flags conditions where the RT is less than the minimum or greater than the maximum
+rt_byID_p_exclude$flag <- ifelse((rt_byID_p_exclude$P_mean < rt_byID_p_exclude$min) | (rt_byID_p_exclude$P_mean > rt_byID_p_exclude$max), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have RTs that are too fast or too slow in EITHER condition (i.e., if the sum of the flags is not 0)
+rt_flag <- ddply(rt_byID_p_exclude, c("PID"), summarise, sum = sum(flag))
+
+# list of all the PIDs that need to be excluded for CDT RTs
+rt_exclude <- subset(rt_flag, rt_flag$sum != 0)
+rt_exclude <- as.vector(c(unique(rt_exclude$PID)))
+
+#### WORD ACCURACY: REMOVE PARTICIPANTS BASED ON POOR WORD RECOGNITION IN ANY CONDITION####
+
+# read accuracy data
+word_acc <- read.csv("leavis_ex2_dt_data_wordacc.csv")
+
+# create SNR and modality columns
+word_acc$SNR <- ifelse(grepl("easy", word_acc$Block), "10", "-4")
+word_acc$modality <- ifelse(grepl("AV", word_acc$Block), "AV", "A-only")
+
+# make SNR and modality columns factors
+word_acc$SNR <- as.factor(word_acc$SNR)
+word_acc$modality <- as.factor(word_acc$modality)
+
+# remove unnecessary Block column
+word_acc$Block <- NULL
+
+# change the response column from factor to integer by first coding all incorrect responses as 0. First make a new dataframe so we can use the word_acc one later (for eliminating participants for not responding)
+word_acc_coded <- word_acc
+word_acc_coded$ACC[word_acc_coded$ACC != "1"] <- 0
+word_acc_coded$ACC <- gsub("1",1,word_acc_coded$ACC)
+word_acc_coded$ACC <- gsub("0",0,word_acc_coded$ACC)
+word_acc_coded$ACC <- as.numeric(word_acc_coded$ACC)
+
+### REMOVING OUTLIERS BASED ON WORD ACCURACY IN ANY CONDITION ###
+
+# group accuracy by PID and condition, and rename
+wordacc_byID <- ddply(word_acc_coded, c("PID", "SNR", "modality"), summarise,
+                      P_mean = mean(ACC))
+
+# determine the mean accuracy for each condition, and the minimum participant mean (3 SDs below the mean for any condition)
+mean_wordacc <- ddply(wordacc_byID, c("SNR", "modality"), summarise, mean = mean(P_mean), sd = sd(P_mean))
+mean_wordacc$min <- mean_wordacc$mean - (3*mean_wordacc$sd)
+
+# join the dataframes so each row has the mean accuracy for the condition, the mean accuracy for a given participant, and the min accuracy
+wordacc_byID <- left_join(wordacc_byID, mean_wordacc, by = c("SNR", "modality"))
+
+# add a column that flags conditions where the accuracy is less than the minimum
+wordacc_byID$flag <- ifelse((wordacc_byID$P_mean < wordacc_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in ANY condition (i.e., if the sum of the flags is not 0)
+wordacc_flag <- ddply(wordacc_byID, c("PID"), summarise, sum = sum(flag))
+
+# list of all the PIDs that need to be excluded for word accuracy
+wordacc_exclude <- subset(wordacc_flag, wordacc_flag$sum != 0)
+wordacc_exclude <- as.vector(c(unique(wordacc_exclude$PID)))
+
+#### NOT RESPONDING TO WORDS: REMOVE PARTICIPANTS WITH RESPONSE RATES BELOW 20% ####
+
+# make a new dataframe, change ACC column so any response is scored as 1, and no response is scored as 0
+noresp_words <- word_acc
+noresp_words$ACC[noresp_words$ACC != "0"] <- 1
+noresp_words$ACC <- gsub("1",1,noresp_words$ACC)
+noresp_words$ACC <- gsub("0",0,noresp_words$ACC)
+noresp_words$ACC <- as.numeric(noresp_words$ACC)
+
+# group response rate by PID and SNR
+noresp_words_byID <- ddply(noresp_words, c("PID", "SNR"), summarise,
+                           P_mean = mean(ACC))
+
+# create a column with the minimum response rate allowed (80%)
+noresp_words_byID$min <- .8
+
+# add a column that flags conditions where the accuracy is less than the minimum
+noresp_words_byID$flag <- ifelse((noresp_words_byID$P_mean < noresp_words_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in ANY condition (i.e., if the sum of the flags is not 0)
+noresp_words_flag <- ddply(noresp_words_byID, c("PID"), summarise, sum = sum(flag))
+
+## List of all the PIDs that need to be excluded for low response rate to words
+norespwords_exclude <- subset(noresp_words_flag, noresp_words_flag$sum != 0)
+norespwords_exclude <- as.vector(c(unique(norespwords_exclude$PID)))
+
+#### REMOVE INDIVIDUAL TRIALS WHERE THE RT IS MORE THAN 3 MADS ABOVE OR BELOW THAT PARTICIPANT'S MEDIAN FOR THAT CONDITION ####
+
+# create data frame that contains all participants that need to be excluded
+plist <- c(vib_acc_exclude, rt_exclude, wordacc_exclude, norespwords_exclude)
+plist <- unique(plist)
+
+# subset to exclude all participants identified according to the exclusion criteria above
+leavis_dt_data_final <- subset(dt_data_correct, !(dt_data_correct$PID %in% plist))
+
+# group accuracy by PID and condition
+rt_byID_trial_exclude <- ddply(leavis_dt_data_final, c("PID", "SNR", "modality"), summarise,
+                               median = median(RT), mad = mad(RT))
+rt_byID_trial_exclude$min <- rt_byID_trial_exclude$median - (3*rt_byID_trial_exclude$mad)
+rt_byID_trial_exclude$max <- rt_byID_trial_exclude$median + (3*rt_byID_trial_exclude$mad)
+
+# join with the full dataset so each row has the trial RT, the participant's median RT, the participant's min RT, and the participant's max RT
+leavis_dt_data_final <- left_join(leavis_dt_data_final, rt_byID_trial_exclude, by = c("PID", "SNR", "modality"))
+
+# add a column that flags trials where the RT is out of the acceptable range
+leavis_dt_data_final$flag <- ifelse((leavis_dt_data_final$RT < leavis_dt_data_final$min) | (leavis_dt_data_final$RT > leavis_dt_data_final$max), 1, 0)
+
+# get length of dataframe so we can report the number of trials this removed
+pre_MAD_length <- nrow(leavis_dt_data_final)
+
+# get a list of the number of trials excluded from each condition (this will be useful later when we're calculating accuracy on the vibrotactile task in each of the four conditions).
+mad_trials <- subset(leavis_dt_data_final, leavis_dt_data_final$flag == 1)
+Ahard_mad <- length(which(mad_trials$modality == "A-only" & mad_trials$SNR == "-4"))
+Aeasy_mad <- length(which(mad_trials$modality == "A-only" & mad_trials$SNR == "10"))
+AVhard_mad <- length(which(mad_trials$modality == "AV" & mad_trials$SNR == "-4"))
+AVeasy_mad <- length(which(mad_trials$modality == "AV" & mad_trials$SNR == "10"))
+
+# remove outliers from aggregated data
+leavis_dt_data_final <- subset(leavis_dt_data_final, leavis_dt_data_final$flag == 0)
+
+# get length of dataframe after removing trials for MAD, then determine how many individual trials were removed
+post_MAD_length <- nrow(leavis_dt_data_final)
+pre_MAD_length - post_MAD_length
+
+# remove unnecessary columns
+leavis_dt_data_final$flag <- NULL
+leavis_dt_data_final$min <- NULL
+leavis_dt_data_final$max <- NULL
+leavis_dt_data_final$mad <- NULL
+leavis_dt_data_final$median <- NULL
+
+# remove trials where the stimulus is missing, then drop that level
+leavis_dt_data_final <- subset(leavis_dt_data_final, leavis_dt_data_final$Stim != "")
+leavis_dt_data_final$Stim <- factor(leavis_dt_data_final$Stim)
+
+# get the proportion of trials removed
+321/(321+nrow(leavis_dt_data_final))
+
+# check to ensure that we have at least 5,000 observations per condition (we do)
+AVhard <- length(which(leavis_dt_data_final$modality == "AV" & leavis_dt_data_final$SNR == "-4"))
+AVeasy <- length(which(leavis_dt_data_final$modality == "AV" & leavis_dt_data_final$SNR == "10"))
+Ahard <- length(which(leavis_dt_data_final$modality == "A-only" & leavis_dt_data_final$SNR == "-4"))
+Aeasy <- length(which(leavis_dt_data_final$modality == "A-only" & leavis_dt_data_final$SNR == "10"))
+
+#### BAS LIPREADING SCORE ####
+# get data
+BAS_data <- read.csv("BAS_ex2_dt_data.csv")
+
+# calculate the total number of words correctly lipread for each participant
+BAS_byID <- ddply(BAS_data, c("PID"), summarise, BAS = sum(SentenceAcc))
+
+# divide the number of words that were correctly lipread by the total number of words (175)
+BAS_byID$BAS <- BAS_byID$BAS/175
+
+# remove the four participants identified above
+BAS_byID <- subset(BAS_byID, !(BAS_byID$PID %in% plist))
+
+# combine with reading span and CDT dataframes
+leavis_dt_data_final <- join_all(list(leavis_dt_data_final, BAS_byID), by= "PID", type = 'full')
+
+# ensure that we have the correct number of participants (53; that's how many we needed to obtain at least 5,000 observations per condition)
+length(unique(leavis_dt_data_final$PID))
+
+# get mean, SD, and range of lipreading scores to report in the manuscript
+mean(BAS_byID$BAS)
+sd(BAS_byID$BAS)
+range(BAS_byID$BAS)
+
+#### MODEL BUILDING: TESTING FOR SNR AND MODALITY EFFECTS ON RT ####
+
+# build a full model with SNR, modality, and BAS lipreading score
+full.mod <- lmer(RT ~ SNR + modality + BAS + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = leavis_dt_data_final)
+
+# this model produced a singular fit, which suggests that the random effects structure is overly complex, so we'll check the summary output to determine which random effects can be removed. It also failed to converge, so we'll add a control parameter that removes the time-consuming derivative calculations that occur after optimization
+summary(full.mod)
+
+# the correlations among the random effects associated with stimulus appear to be the issue, so we'll remove the random slopes.
+full.mod <- lmer(RT ~ SNR + modality + BAS + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# check for overfitting (correlations among random effects of -1.00 or 1.00)
+summary(full.mod)
+
+# build two reduced models - one lacking the SNR effect and one lacking the modality effect
+no_SNR.mod <- lmer(RT ~ modality + BAS + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+no_modality.mod <- lmer(RT ~ SNR + BAS + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# likelihood ratio tests comparing nested models differing only in SNR to determine whether SNR affected reaction times to the secondary vibrotactile task, then differing only in modality to determine whether modality affected reaction times to the secondary vibrotactile task.
+anova(no_SNR.mod, full.mod)
+anova(no_modality.mod, full.mod)
+summary(full.mod)
+
+# interaction model to determine whether the effect of modality differs for the two SNRs, and anova comparing the interaction model to the model without the interaction (full.mod).
+interaction.mod <- lmer(RT ~ SNR + modality + SNR*modality + BAS + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# compare the two models
+anova(full.mod, interaction.mod)
+
+# view summary output of the model with the interaction
+summary(interaction.mod)
+
+# examine the modality effect in each of the two noise levels separately by first making two dataframes (one easy and one hard), and then rebuilding the models without the modality term in each condition
+easy_data <- subset(leavis_dt_data_final, leavis_dt_data_final$SNR == 10)
+hard_data <- subset(leavis_dt_data_final, leavis_dt_data_final$SNR == -4)
+
+# build models
+full_easy.mod <- lmer(RT ~ modality + BAS + (1 + modality|PID) + (1|Stim), data = easy_data, control = lmerControl(calc.derivs = FALSE))
+reduced_easy.mod <- lmer(RT ~ BAS + (1 + modality|PID) + (1|Stim), data = easy_data, control = lmerControl(calc.derivs = FALSE))
+full_hard.mod <- lmer(RT ~ modality + BAS + (1 + modality|PID) + (1|Stim), data = hard_data, control = lmerControl(calc.derivs = FALSE))
+reduced_hard.mod <- lmer(RT ~ BAS + (1 + modality|PID) + (1|Stim), data = hard_data, control = lmerControl(calc.derivs = FALSE))
+
+# conduct LRTs
+anova(reduced_easy.mod, full_easy.mod)
+anova(reduced_hard.mod, full_hard.mod)
+
+# examine summary output for the full model in the easy condition
+summary(full_easy.mod)
+summary(full_hard.mod)
+
+#### MODEL BUILDING: INTERACTION BETWEEN MODALITY AND LIPREADING ABILITY ####
+
+# build a model with the interaction between lipreading ability and modality (it may be that only individuals with superior lipreading ability show an effect of modality on RT)
+lipreading_by_modality.mod <- lmer(RT ~ SNR + modality + BAS + BAS*modality + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# check summary output to ensure that the model hasn't been overfit
+summary(lipreading_by_modality.mod)
+
+# conduct a likelihood ratio test to determine whether the interaction is significant
+anova(full.mod, lipreading_by_modality.mod)
+
+#### MODEL BUILDING: THREE-WAY INTERACTION BETWEEN MODALITY, SNR, AND LIPREADING ABILITY ####
+
+# build model with three-way interaction
+three_way_interaction.mod <- lmer(RT ~ BAS*modality*SNR + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# check to ensure the model hasn't been overfit (correlations of -1.00 or 1.00)
+summary(three_way_interaction.mod)
+
+# build a reduced model lacking the three-way interaction
+no_twi.mod <- lmer(RT ~ SNR + modality + BAS + BAS*SNR + BAS*modality + SNR*modality + (1 + SNR + modality|PID) + (1|Stim), data = leavis_dt_data_final, control = lmerControl(calc.derivs = FALSE))
+
+# conduct a likelihood ratio test to see if the three-way interaction is significant
+anova(no_twi.mod, three_way_interaction.mod)
+
+# view summary output
+summary(three_way_interaction.mod)
+
+### examine the source of the interaction by splitting the data by SNR ###
+easy_data <- subset(leavis_dt_data_final, leavis_dt_data_final$SNR == "10")
+hard_data <- subset(leavis_dt_data_final, leavis_dt_data_final$SNR == "-4")
+
+# build full models
+easy_full.mod <- lmer(RT ~ modality + BAS + modality*BAS + (1 + modality|PID) + (1 + modality|Stim), data = easy_data, control = lmerControl(calc.derivs = FALSE))
+hard_full.mod <- lmer(RT ~ modality + BAS + modality*BAS + (1 + modality|PID) + (1 + modality|Stim), data = hard_data, control = lmerControl(calc.derivs = FALSE))
+
+# check for overfitting
+summary(easy_full.mod)
+summary(hard_full.mod)
+
+# in the hard SNR model, remove the by-stimulus random slope for modality because the correlation between the random intercept for stimulus and the by-stimulus random slope for modality was 1.00
+hard_full.mod <- lmer(RT ~ modality + BAS + modality*BAS + (1 + modality|PID) + (1|Stim), data = hard_data, control = lmerControl(calc.derivs = FALSE))
+
+# check for overfitting again
+summary(hard_full.mod)
+
+# build reduced models
+easy_reduced.mod <- lmer(RT ~ modality + BAS + (1 + modality|PID) + (1 + modality|Stim), data = easy_data, control = lmerControl(calc.derivs = FALSE))
+hard_reduced.mod <- lmer(RT ~ modality + BAS + (1 + modality|PID) + (1|Stim), data = hard_data, control = lmerControl(calc.derivs = FALSE))
+
+# conduct LRTs testing for the interaction between lipreading ability and modality in each of the two listening conditions
+anova(easy_reduced.mod, easy_full.mod)
+anova(hard_reduced.mod, hard_full.mod)
+
+# check the summary output for the full models
+summary(easy_full.mod)
+summary(hard_full.mod)
+
+# view RTs grouped by SNR, modality, and then both
+RT_by_SNR <- ddply(leavis_dt_data_final, c("SNR"), summarise, RT = mean(RT))
+RT_by_modality <- ddply(leavis_dt_data_final, c("modality"), summarise, RT = mean(RT))
+RT_by_SNRmodality <- ddply(leavis_dt_data_final, c("SNR", "modality"), summarise, RT = mean(RT))
+
+#### PLOT OF THREE-WAY INTERACTION MODEL PREDICTIONS ####
+# create a data frame with one row per participant per condition and predict the RTs for each row using the three-way interaction model
+aggregated_data_frame <- ddply(leavis_dt_data_final, c("PID", "modality", "SNR", "BAS"), summarise, meanRT = mean(RT)) 
+predicted_data <- predict(three_way_interaction.mod, newdata = aggregated_data_frame, re.form = NA)
+
+# use bootstrapping to find the 95% confidence interval
+bootstrapCI <- bootMer(three_way_interaction.mod, nsim = 100, function(x) predict(x, newdata = aggregated_data_frame, re.form = NA))
+std.err <- apply(bootstrapCI$t, 2, sd)
+CI_lower <- predicted_data - std.err*1.96
+CI_upper <- predicted_data + std.err*1.96
+
+# create one data frame with the aggregated data, the model predictions for each row, and the lower and upper bounds of the confidence interval
+all_predicted_data <- as.data.frame(cbind(aggregated_data_frame, predicted_data, CI_lower, CI_upper))
+
+# rename SNR levels so they're nicer for the graphs
+all_predicted_data$SNR <- gsub("-4", "Hard (-4 dB)", all_predicted_data$SNR)
+all_predicted_data$SNR <- gsub("10", "Easy (10 dB)", all_predicted_data$SNR)
+
+# build plot
+ggplot(all_predicted_data, aes(x=BAS, y=predicted_data)) + 
+  facet_grid(.~SNR) +
+  theme_bw() +
+  theme(panel.grid = element_blank(), legend.title=element_blank(), 
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = NA, fill = 'white'),
+        strip.text.x = element_text(size = 10, colour = "black"),
+        axis.text = element_text(size = 10)) + 
+  xlab("Lipreading score (proportion correct)") + 
+  ylab("Predicted response time to vibrotactile task (ms)") +
+  geom_point(aes(x = BAS, y = meanRT, shape = modality)) +
+  scale_shape_manual(values = c(21, 16)) +
+  geom_ribbon(aes(ymin = CI_lower, ymax = CI_upper, fill = modality), linetype = 0, alpha = .3) +
+  geom_line(aes(linetype = modality), size = .5)  + 
+  scale_fill_manual(values = c("grey80", "grey40"), guide = FALSE) +
+  scale_linetype_manual(values=c("dashed", "solid")) +
+  coord_cartesian(xlim = c(0,.75), ylim = c(690, 1710)) +  
+  scale_color_manual(values=c("grey75", "black"))
+ggsave("Fig3.png", units="in", width=8, height=6, dpi=300)
+dev.off()
+
+#### VIOLIN PLOTS OF RAW RT DATA ####
+# rename SNR levels so they're nicer for the graphs
+leavis_dt_data_final$SNR <- gsub("-4", "Hard (-4 dB)", leavis_dt_data_final$SNR)
+leavis_dt_data_final$SNR <- gsub("10", "Easy (10 dB)", leavis_dt_data_final$SNR)
+
+# aggregate RTs by participant, SNR, and modality
+leavis_dt_data_final_byID <- ddply(leavis_dt_data_final, c("PID", "SNR", "modality"), summarise, RT = mean(RT))
+
+# create violin plot
+RT_plot_2 <- ggplot (leavis_dt_data_final_byID, aes (x=SNR,y=RT, fill=modality)) + 
+  geom_violin(width = .6, position = position_dodge(width=0.6)) +
+  stat_summary(fun.y = "mean", geom = 'point', size = .9, position = position_dodge(width=0.6)) + 
+  scale_fill_grey(breaks = c("A-only", "AV"), labels = c("A-only", "AV"), start = .8, end = 1) + 
+  theme(legend.position = "none", panel.background = element_rect(fill = 'white'),
+        panel.grid.major = element_line(colour = "grey", size = .2),
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = NA, fill = 'white'),
+        strip.text.x = element_text(size = 10, face = "bold", colour = "black"),
+        strip.text.y = element_text(size = 10, face = "bold", colour = "black"),
+        axis.text = element_text(size = 10)) +
+  labs (x = "", y = "Response time to vibrotactile task (ms)") 
+
+#### CALCULATE WORD ACCURACY AND RTS TO REPORT IN THE MANUSCRIPT ####
+### RT ###
+# calculate RT by condition and PID
+RT_by_condition_ID <- ddply(leavis_dt_data_final, c("modality", "SNR", "PID"), summarise, P_RT = mean(RT))
+
+# get the by-participant mean and SD for RTs
+RT_by_condition <- ddply(RT_by_condition_ID, c("modality", "SNR"), summarise, meanRT = mean(P_RT), sd_RT = sd(P_RT))
+
+### WORD ACC ###
+# remove participants who were identified for meeting the exclusion criteria above from full data frame
+word_acc_coded_excluded <- subset(word_acc_coded, !(word_acc_coded$PID %in% plist))
+
+# group accuracy by condition and PID
+word_acc_byID_final <- ddply(word_acc_coded_excluded, c("PID", "SNR", "modality"), summarise,
+                      P_mean = mean(ACC))
+
+# get the by-participant mean and SD for word accuracy
+word_acc_by_condition <- ddply(word_acc_byID_final, c("SNR", "modality"), summarise,
+                             mean_acc = mean(P_mean), sd_acc = sd(P_mean))
+
+# rename levels so they're nicer for the plot
+word_acc_byID_final$SNR <- gsub("-4", "Hard (-4 dB)", word_acc_byID_final$SNR)
+word_acc_byID_final$SNR <- gsub("10", "Easy (10 dB)", word_acc_byID_final$SNR)
+
+#### VIOLIN PLOTS OF WORD RECOGNITION DATA ####
+recognition_plot_2 <- ggplot(word_acc_byID_final, aes (x=SNR,y= P_mean, fill=modality)) + 
+  geom_violin(width = 1, position = position_dodge(width = .6)) +
+  stat_summary(fun.y = "mean", geom = 'point', size = .9, position = position_dodge(width = .6) ) + 
+  scale_fill_grey(start = .8, end = 1) + 
+  scale_y_continuous(limits = c(0, 1)) +
+  theme(legend.title = element_blank(), panel.background = element_rect(fill = 'white'),         
+        panel.grid.major = element_line(colour = "grey", size = .2),
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = NA, fill = 'white'),
+        strip.text.x = element_text(size = 10, face = "bold", colour = "black"),
+        strip.text.y = element_text(size = 10, face = "bold", colour = "black"),
+        axis.text = element_text(size = 10)) +
+  labs (x = "", y = "Proportion of words correctly recognized")  
+
+#### COMBINE VIOLIN PLOTS FOR MANUSCRIPT ####
+Fig2 <- ggarrange(RT_plot_2, NULL, recognition_plot_2, labels = c("A", "", "B"), hjust = -.5, ncol = 3, nrow = 1, widths = c(2, .2, 2.4))
+annotate_figure(Fig2, bottom = text_grob("Signal-to-noise ratio", size = 11, y = 1))
+ggsave("Fig2.png", units = "in", width = 9, height = 6, dpi = 300)
+dev.off()
+
+#### EXPLORATORY ANALYSIS TESTING FOR EFFECTS OF MODALITY, SNR, AND THEIR INTERACTION ON RECOGNITION ACCURACY ####
+# remove the four participants who were identified above
+word_acc_coded <- subset(word_acc_coded, !(word_acc_coded$PID %in% plist))
+
+# split Stim column (at period and space) so it only contains words
+split_stim_word <- str_split_fixed(word_acc_coded$Stim, "[.]", 2)[, 1]
+split_stim_word <- str_split_fixed(split_stim_word, " ", 4)[, 4]
+
+# make the stimulus column the words, then make it a factor
+word_acc_coded$Stim <- split_stim_word
+word_acc_coded$Stim <- as.factor(word_acc_coded$Stim)
+
+# build a full model
+full.mod_word <- glmer(ACC ~ SNR + modality + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = word_acc_coded, family = binomial)
+
+# this model failed to converge, so we'll add a control parameter that removes the time-consuming derivative calculations that occur after optimization
+full.mod_word <- glmer(ACC ~ SNR + modality + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = word_acc_coded, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# check summary output for overfitting (correlations among random effects of -1.00 or 1.00)
+summary(full.mod_word)
+
+# build two reduced models - one lacking the SNR effect and one lacking the modality effect
+no_SNR.mod_word <- glmer(ACC ~ modality + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = word_acc_coded, family = binomial, control = glmerControl(calc.derivs = FALSE))
+no_modality.mod_word <- glmer(ACC ~ SNR + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = word_acc_coded, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# build a model with the interaction between modality and SNR
+interaction.mod_word <- glmer(ACC ~ SNR + modality + SNR*modality + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = word_acc_coded, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# likelihood ratio test for the significance of the SNR effect, the modality effect, and the interaction
+anova(no_SNR.mod_word, full.mod_word)
+anova(no_modality.mod_word, full.mod_word)
+anova(full.mod_word, interaction.mod_word)
+
+# examine summary output for the full model without the interaction
+summary(full.mod_word)
+
+# convert the SNR effect from log odds to odds, then to probability
+exp(fixef(full.mod_word)[2])
+exp(fixef(full.mod_word)[2])/(1+exp(fixef(full.mod_word)[2]))
+
+# convert the modality effect from log odds to odds, then to probability
+exp(fixef(full.mod_word)[3])
+exp(fixef(full.mod_word)[3])/(1+exp(fixef(full.mod_word)[3]))
+
+# examine summary output for the interaction model
+summary(interaction.mod_word)
+
+#### EXPLORATORY ANALYSIS TESTING FOR EFFECTS OF MODALITY AND SNR ON VIBROTACTILE ACCURACY ####
+# subset data frame with vibrotactile accuracy to exclude all participants identified according to the exclusion criteria
+vib_acc_data <- subset(leavis_dt_data, !(leavis_dt_data$PID %in% plist))
+
+# make PID a factor 
+vib_acc_data$PID <- as.factor(vib_acc_data$PID)
+
+# determine the number of trials in this analysis to report in the manuscript
+nrow(vib_acc_data)
+
+# build a full model 
+full.mod_vib <- glmer(Error ~ SNR + modality + (1 + SNR + modality|PID) + (1 + SNR + modality|Stim), data = vib_acc_data, family = binomial)
+
+# this model produced a singular fit, so we'll check for overfitting
+summary(full.mod_vib)
+
+# the correlation between the random intercept for stimulus and the by-stimulus random slope for SNR is 1.00, so we'll remove the random slope
+full.mod_vib <- glmer(Error ~ SNR + modality + (1 + SNR + modality|PID) + (1 + modality|Stim), data = vib_acc_data, family = binomial)
+
+# this model also produced a singular fit, so we'll examine the summary output again
+summary(full.mod_vib)
+
+# the correlation between the random intercept for stimulus and the by-stimulus random slope for modality is -1.00, so we'll remove that random slope as well and add a control parameter
+full.mod_vib <- glmer(Error ~ SNR + modality + (1 + SNR + modality|PID) + (1|Stim), data = vib_acc_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# this model converged, so we'll build reduced models lacking either SNR or modality as main effects
+no_SNR_mod_vib <- glmer(Error ~ modality + (1 + SNR + modality|PID) + (1|Stim), data = vib_acc_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+no_modality_mod_vib <- glmer(Error ~ SNR + (1 + SNR + modality|PID) + (1|Stim), data = vib_acc_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# likelihood ratio test for the significance of the SNR and modality effects
+anova(no_SNR_mod_vib, full.mod_vib)
+anova(no_modality_mod_vib, full.mod_vib)
+
+# examine summary output of the full model to get parameter coefficient estimates to report in the manuscript
+summary(full.mod_vib)
+
+#### CALCULATE VIBROTACTILE CLASSIFICATION ACCURACY TO REPORT IN THE MANUSCRIPT ####
+
+# group vibrotactile accuracy by condition and PID
+vib_acc_byID_final <- ddply(vib_acc_data, c("PID", "SNR", "modality"), summarise,
+                             P_mean = mean(Error))
+
+# get the by-participant mean and SD of vibrotactile accuracy
+vib_acc_by_condition <- ddply(vib_acc_byID_final, c("SNR", "modality"), summarise,
+                               mean_acc = mean(P_mean), sd_acc = sd(P_mean))

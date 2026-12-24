@@ -1,0 +1,34 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+PID,Block,Trial,Stim,Error,RT
+101,Tactile instructions,Tactile only instructions,Tactile only instructions,C,42685
+101,Tactile instructions,Tactile only instructions,noise_SNR10_long,NR,0
+101,Tactile instructions,Tactile only instructions,ISI2,NR,0
+101,Tactile instructions,Tactile only instructions,short_text,NR,0
+101,Tactile instructions,Tactile only instructions,sample_short,NR,0
+
+Header on line 1 ; separator comma 
+20000 rows x 6 columns
+  PID                            integer        22 distinct: 101, 102, 103, 104, 105, 106
+  Block                          character     220 distinct: Tactile instructions, Familiarization1, sample buzzes1, Familiarization2, Instru
+  Trial                          character     222 distinct: Tactile only instructions, noise_SNR10_for prac, Familiarization, sample buzzes_
+  Stim                           character     246 distinct: Tactile only instructions, noise_SNR10_long, ISI2, short_text, sample_short, sam
+  Error                          character       4 distinct: C, NR, E, SC
+  RT                             integer      1689 distinct: 42685, 0, 96192, 2153, 1876, 2552
+First rows:
+  PID                Block                     Trial                      Stim
+1 101 Tactile instructions Tactile only instructions Tactile only instructions
+2 101 Tactile instructions Tactile only instructions          noise_SNR10_long
+3 101 Tactile instructions Tactile only instructions                      ISI2
+4 101 Tactile instructions Tactile only instructions                short_text
+5 101 Tactile instructions Tactile only instructions              sample_short
+6 101 Tactile instructions Tactile only instructions             sample_short1
+  Error    RT
+1     C 42685
+2    NR     0
+3    NR     0
+4    NR     0
+5    NR     0
+6    NR     0

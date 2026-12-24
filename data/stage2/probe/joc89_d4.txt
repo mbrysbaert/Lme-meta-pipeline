@@ -1,0 +1,25 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+PID,Block,Stim,ACC
+309,"A,easy_3","A-only, A (1, gong.wav)",1
+311,"A,hard_2","A-only, A (1, gong.wav)",1
+313,"A,hard_2","A-only, A (1, gong.wav)",1
+314,"A,easy_3","A-only, A (1, gong.wav)",1
+317,"A,easy_3","A-only, A (1, gong.wav)",1
+
+Header on line 2 ; separator comma 
+20000 rows x 4 columns
+  309                            integer        57 distinct: 311, 313, 314, 317, 318, 325
+  A,easy_3                       character      12 distinct: A,hard_2, A,easy_3, A,easy_4, A,hard_3, A,hard_4, A,easy_1
+  A-only, A (1, gong.wav)        character     825 distinct: A-only, A (1, gong.wav), A-only, A (10, back.wav), A-only, A (10, pooch.wav), A-
+  1                              character    2250 distinct: 1, gone, song, mat, peach, sitch
+First rows:
+  309 A,easy_3 A-only, A (1, gong.wav)    1
+1 311 A,hard_2 A-only, A (1, gong.wav)    1
+2 313 A,hard_2 A-only, A (1, gong.wav)    1
+3 314 A,easy_3 A-only, A (1, gong.wav)    1
+4 317 A,easy_3 A-only, A (1, gong.wav)    1
+5 318 A,hard_2 A-only, A (1, gong.wav) gone
+6 325 A,easy_3 A-only, A (1, gong.wav)    1

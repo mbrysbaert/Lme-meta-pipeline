@@ -1,0 +1,311 @@
+==== raw text
+# load packages
+library(lme4); library(lmerTest); library(ggplot2); library(plyr); library(dplyr); library(stringr); library(ggpubr)
+
+# set working directory to source file location
+library(rstudioapi)
+
+# Getting the path of your current open file
+current_path = rstudioapi::getActiveDocumentContext()$path
+setwd(dirname(current_path))
+getwd()
+
+# get data
+recall_data <- read.csv("leavis_ex3_recall_data.csv")
+
+#### CLEAN DATA ####
+
+# make the Recall values numeric
+recall_data$Recall <- gsub("1",1,recall_data$Recall)
+recall_data$Recall <- gsub("0",0,recall_data$Recall)
+recall_data$Recall <- as.numeric(recall_data$Recall)
+
+# turn the values in the Stim column from a factor to a character string
+recall_data$Stim <- as.character(recall_data$Stim)
+
+# add SNR column based on information in Stim column 
+recall_data$SNR <- NA
+N <- nrow(recall_data)
+
+for (i in 1:N){
+  if(grepl("noise", recall_data$Stim[i])) 
+    recall_data$SNR[i] = recall_data$Stim[i]
+  if(!grepl("noise", recall_data$Stim[i]))
+    recall_data$SNR[i] = recall_data$SNR[i-1]
+}
+
+recall_data$SNR <- ifelse(grepl("10", recall_data$SNR), 10, -4)
+recall_data$SNR <- as.factor(recall_data$SNR)
+
+# Subset to only include rows with words (i.e., get rid of "Task Start," "End," and "noise" rows)
+recall_data <- subset(recall_data, recall_data$Word != "")
+
+# change modality column from mov/wav to AV/A-only
+recall_data$modality <- gsub("mov", "AV", recall_data$modality)
+recall_data$modality <- gsub("wav", "A-only", recall_data$modality)
+
+#### EXCLUDING BASED ON POOR ACCURACY ####
+
+# create another data frame so we can remove based on low response rate later, and make the ID_ACC values numeric (1 for correct, 0 otherwise)
+recall_data_acc <- recall_data
+recall_data_acc$ID_ACC <- ifelse(recall_data_acc$ID_ACC == "1", 1, 0)
+
+# group accuracy by PID and condition, and rename
+acc_byID <- ddply(recall_data_acc, c("PID", "SNR", "modality"), summarise,
+                  P_mean = mean(ID_ACC))
+
+# determine the mean accuracy for all conditions conditions, and the exclusion threshold (3 SDs below the mean for any condition)
+mean_acc <- ddply(recall_data_acc, c("SNR", "modality"), summarise, mean = mean(ID_ACC), sd = sd(ID_ACC))
+mean_acc$min <- mean_acc$mean - (3*mean_acc$sd)
+
+# join the dataframes so each row has the mean accuracy for all conditions, the mean accuracy for a given participant, and the min accuracy allowed
+acc_byID <- left_join(acc_byID, mean_acc, by = c("SNR", "modality"))
+
+# add a column that flags conditions where the accuracy is less than the minimum 
+acc_byID$flag <- ifelse((acc_byID$P_mean < acc_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in any condition (i.e., if the sum of the flags is not 0)
+acc_flag <- ddply(acc_byID, c("PID"), summarise, sum = sum(flag))
+
+# remove unnecessary column to avoid confusion during the join
+acc_byID$flag <- NULL
+
+# list of all the PIDs that need to be excluded for word accuracy
+wordacc_exclude <- subset(acc_flag, acc_flag$sum != 0)
+wordacc_exclude <- as.vector(c(unique(wordacc_exclude$PID)))
+
+#### EXCLUDING BASED ON LOW RESPONSE RATE ####
+
+# recode ID_ACC column to ensure that if a participant responds it counts as correct (because for this exclusion criteria we're only interested in their response rate, not their accuracy), but first create another data frame to use for this exclusion criterion. Then make the ID_ACC column numeric.
+recall_data_noresp <- recall_data
+recall_data_noresp$ID_ACC[recall_data_noresp$ID_ACC != "0"] <- 1
+recall_data_noresp$ID_ACC <- gsub("1",1,recall_data_noresp$ID_ACC)
+recall_data_noresp$ID_ACC <- gsub("0",0,recall_data_noresp$ID_ACC)
+recall_data_noresp$ID_ACC <- as.numeric(recall_data_noresp$ID_ACC)
+
+# group response rate by PID, SNR, and modality, and rename
+noresp_words_byID <- ddply(recall_data_noresp, c("PID", "SNR", "modality"), summarise,
+                           P_mean = mean(ID_ACC))
+
+# include a column with the minimum response rate allowed (80%)
+noresp_words_byID$min <- .8
+
+# add a column that flags conditions where the response rate is less than the minimum
+noresp_words_byID$flag <- ifelse((noresp_words_byID$P_mean < noresp_words_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in ANY condition (i.e., if the sum of the flags is not 0)
+noresp_words_flag <- ddply(noresp_words_byID, c("PID"), summarise, sum = sum(flag))
+
+## List of all the PIDs that need to be excluded for low response rate to words
+norespwords_exclude <- subset(noresp_words_flag, noresp_words_flag$sum != 0)
+norespwords_exclude <- as.vector(c(unique(norespwords_exclude$PID)))
+
+#### EXCLUDING BASED ON POOR RECALL ####
+
+### Scoring only the 3- and 4-back words for the recall analysis ###
+recall_data <- subset(recall_data, recall_data$Recall == "1" | recall_data$Recall == "0")
+recall_data$OneTwoBack <- ifelse(recall_data$Length == recall_data$ItemNum | recall_data$Length == (recall_data$ItemNum + 1), 1, 0)
+recall_data <- subset(recall_data, recall_data$OneTwoBack == "0")
+
+### Remove unnecessary columns #
+recall_data$Stim <- NULL
+recall_data$Trial <- NULL
+recall_data$Length <- NULL
+recall_data$ListNum <- NULL
+recall_data$ItemNum <- NULL
+recall_data$ID_ACC <- NULL
+recall_data$OneTwoBack <- NULL
+
+# recall by ID
+recall_byID <- ddply(recall_data, c("PID", "SNR", "modality"), summarise, P_mean = mean(Recall))
+
+# determine the mean recall for all conditions, and the exclusion threshold (3 SDs below the mean for any condition)
+mean_recall <- ddply(recall_byID, c("SNR", "modality"), summarise, mean = mean(P_mean), sd = sd(P_mean))
+mean_recall$min <- mean_recall$mean - (3*mean_recall$sd)
+
+# join the dataframes so each row has the mean recall for all conditions, the mean recall for a given participant, and the min recall allowed
+recall_byID <- left_join(recall_byID, mean_recall, by = c("SNR", "modality"))
+
+# add a column that flags conditions where the recall is less than the minimum
+recall_byID$flag <- ifelse((recall_byID$P_mean < recall_byID$min), 1, 0)
+
+# add up the flags for each participant, because we want to remove a participant if they have poor accuracy in ANY condition (i.e., if the sum of the flags is not 0)
+recall_flag <- ddply(recall_byID, c("PID"), summarise, sum = sum(flag))
+
+# remove unnecessary column to avoid confusion during the join
+recall_byID$flag <- NULL
+
+# list of all the PIDs that need to be excluded for word accuracy
+poor_recall_exclude <- subset(recall_flag, recall_flag$sum != 0)
+poor_recall_exclude <- as.vector(c(unique(poor_recall_exclude$PID)))
+
+#### BAS lipreading score ####
+# get data
+BAS_data <- read.csv("BAS_ex3_recall_data.csv")
+
+# calculate the total number of words correctly lipread for each participant
+BAS_byID <- ddply(BAS_data, c("PID"), summarise, BAS = sum(SentenceAcc))
+
+# divide the number of words that were correctly lipread by the total number of words (175)
+BAS_byID$BAS <- BAS_byID$BAS/175
+
+# combine with reading span and CDT dataframes
+recall_data <- join_all(list(recall_data, BAS_byID), by="PID", type = 'full')
+
+# create a data frame containing all partcipants that need to be excluded
+plist <- c(wordacc_exclude, norespwords_exclude, poor_recall_exclude)
+plist <- unique(plist)
+
+# subset to exclude all participants identified according to the three exclusion criteria above
+recall_data <- subset(recall_data, !(recall_data$PID %in% plist))
+
+# remove final two participants so we have our pre-registered sample size of 50
+recall_data <- subset(recall_data, recall_data$PID != "457")
+recall_data <- subset(recall_data, recall_data$PID != "458")
+
+# ensure that we have 50 participants
+length(unique(recall_data$PID))
+
+# drop extra level in Word column
+recall_data$Word <- factor(recall_data$Word)
+
+# get mean, SD, and range of lipreading scores to report in the manuscript
+mean(BAS_byID$BAS)
+sd(BAS_byID$BAS)
+range(BAS_byID$BAS)
+
+#### MODEL BUILDING: TESTING FOR MODALITY AND SNR EFFECTS ####
+
+# build a full model
+full.mod <- glmer(Recall ~ modality + SNR + BAS + (1 + SNR + modality|PID) + (1 + SNR + modality|Word), data = recall_data, family = binomial)
+
+# this model produced a singular fit, which is usually a sign that the random effects structure is too complex (i.e., the model has been overfit). We'll examine the summary output to see which random effect should be removed. 
+summary(full.mod)
+
+# rebuild the full model without the by-stimulus random slope for modality
+full.mod <- glmer(Recall ~ modality + SNR + BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial)
+
+# this model failed to converge, so we'll add a control parameter that removes the time-consuming derivative calculations that occur after optimization
+full.mod <- glmer(Recall ~ modality + SNR + BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# this model converged, but we should check the summary output to see if the model has been overfit. Look for correlations of -1.00 or 1.00.
+summary(full.mod)
+
+# build a model lacking SNR and another model lacking modality to test for those effects
+no_SNR.mod <- glmer(Recall ~ modality + BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+no_modality.mod <- glmer(Recall ~ SNR + BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# test for the effect of SNR, then modality
+anova(no_SNR.mod, full.mod)
+anova(no_modality.mod, full.mod)
+
+# look at the summary of the full model to get the coefficient for the significant SNR term (and to make sure the model wasn't overfit)
+summary(full.mod)
+
+# convert log odds of the SNR regression coefficient to odds
+exp(fixef(full.mod)[3])
+exp(fixef(full.mod)[3])/(1+exp(fixef(full.mod)[3]))
+
+# build a model with the interaction between SNR and modality to test for that effect
+interaction.mod <- glmer(Recall ~ modality + SNR + modality*SNR + BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# check to ensure the model hasn't been overfit
+summary(interaction.mod)
+
+# test the interaction
+anova(full.mod, interaction.mod)
+
+#### MODEL BUILDING: INTERACTION BETWEEN MODALITY AND LIPREADING ABILITY ####
+lipreading_by_modality.mod <- glmer(Recall ~ modality + SNR + BAS + modality*BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# check to ensure the model hasn't been overfit
+summary(lipreading_by_modality.mod)
+
+# test for the effect of the interaction between modality and lipreading ability
+anova(full.mod, lipreading_by_modality.mod)
+
+#### MODEL BUILDING: THREE-WAY INTERACTION BETWEEN MODALITY, SNR, AND LIPREADING ABILITY ####
+# build a model with the three-way interaction 
+three_way_interaction.mod <- glmer(Recall ~ modality*SNR*BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# check for overfitting
+summary(three_way_interaction.mod)
+
+# build a reduced model lacking the three-way interaction (but that is otherwise identical to the model with the three-way interaction)
+no_twi.mod <- glmer(Recall ~ modality*SNR + modality*BAS + SNR*BAS + (1 + SNR + modality|PID) + (1 + SNR|Word), data = recall_data, family = binomial, control = glmerControl(calc.derivs = FALSE))
+
+# test for the significance of the three-way interaction
+anova(no_twi.mod, three_way_interaction.mod)
+
+# use dplyr to group Recall performance by SNR, modality, and both 
+recall_by_modality <- ddply(recall_data, c("modality"), summarise, mean = mean(Recall))
+recall_by_SNR <- ddply(recall_data, c("SNR"), summarise, mean = mean(Recall))
+recall_by_modality_SNR <- ddply(recall_data, c("modality", "SNR"), summarise, mean = mean(Recall))
+
+#### RECALL PLOT ####
+# create a data frame for figures
+leavis_recall_fig <- ddply(recall_data, c("PID", "SNR", "modality"), summarise, recall = mean(Recall))
+
+# rename the levels of the SNR variable so they're nicer for the graphs
+leavis_recall_fig$SNR <- gsub("-4", "Hard (-4 dB)", leavis_recall_fig$SNR)
+leavis_recall_fig$SNR <- gsub("10", "Easy (10 dB)", leavis_recall_fig$SNR)
+
+# create violin plot
+recall_plot_3 <- ggplot(leavis_recall_fig, aes (x = SNR, y = recall, fill = modality)) + 
+  geom_violin(width = .6, position = position_dodge(width = 0.6)) +
+  stat_summary(fun.y = "mean", geom = 'point', size = .9, position = position_dodge(width = 0.6)) + 
+  scale_fill_grey(breaks = c("A-only", "AV"), labels = c("A-only", "AV"), start = .8, end = 1) + 
+  scale_y_continuous(limits = c(0, 1)) +
+  theme(legend.position = "none", panel.background = element_rect(fill = 'white'), 
+        panel.grid.major = element_line(colour = "grey", size = .2),
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = NA, fill = 'white'),
+        strip.text.x = element_text(size = 10, face = "bold"),
+        strip.text.y = element_text(size = 10, face = "bold"),
+        axis.text = element_text(size = 10)) +
+  labs(x = "", y = "Proportion of words correctly recalled")
+
+#### CALCULATE WORD AND RECALL ACCURACY TO REPORT IN MANUSCRIPT ####
+### RECALL ###
+# calculate recall by PID and condition 
+recall_by_condition_ID <- ddply(recall_data, c("PID", "modality", "SNR"), summarise, P_mean = mean(Recall))
+
+# get the by-participant mean and SD for recall
+recall_by_condition <- ddply(recall_by_condition_ID, c("modality", "SNR"), summarise, meanRecall = mean(P_mean), sdRecall = sd(P_mean))
+
+### WORD ACC ###
+# remove participants who were identified for meeting the exclusion criteria above from full data frame
+recall_data_acc_final <- subset(recall_data_acc, !(recall_data_acc$PID %in% plist))
+
+# group accuracy by condition and PID
+word_acc_byID_final <- ddply(recall_data_acc_final, c("PID", "SNR", "modality"), summarise,
+                             P_mean = mean(ID_ACC))
+
+# get the by-participant mean and SD for word accuracy
+word_acc_by_condition <- ddply(word_acc_byID_final, c("SNR", "modality"), summarise,
+                               mean_acc = mean(P_mean), sd_acc = sd(P_mean))
+
+# rename levels so they're nicer for the plot
+word_acc_byID_final$SNR <- gsub("-4", "Hard (-4 dB)", word_acc_byID_final$SNR)
+word_acc_byID_final$SNR <- gsub("10", "Easy (10 dB)", word_acc_byID_final$SNR)
+
+#### VIOLIN PLOTS OF WORD RECOGNITION DATA ####
+recognition_plot_3 <- ggplot(word_acc_byID_final, aes (x = SNR, y = mean, fill = modality)) + 
+  geom_violin(width = 1, position = position_dodge(width = .6)) +
+  stat_summary(fun.y = "mean", geom = 'point', size = .9, position = position_dodge(width = .6)) + 
+  scale_fill_grey(start = .8, end = 1) + 
+  scale_y_continuous(limits = c(0, 1)) +
+  theme(legend.title = element_blank(), panel.background = element_rect(fill = 'white'),         
+        panel.grid.major = element_line(colour = "grey", size = .2),
+        panel.border = element_rect(colour = "black", fill = NA),
+        strip.background = element_rect(colour = NA, fill = 'white'),
+        strip.text.x = element_text(size = 10, face = "bold", colour = "black"),
+        strip.text.y = element_text(size = 10, face = "bold", colour = "black"),
+        axis.text = element_text(size = 10)) +
+  labs (x = "", y = "Proportion of words correctly recognized") 
+
+#### COMBINE VIOLIN PLOTS FOR MANUSCRIPT ####
+Fig4 <- ggarrange(recall_plot_3, NULL, recognition_plot_3, labels = c("A", "", "B"), hjust = -.5, ncol = 3, nrow = 1, widths = c(2, .2, 2.4))
+annotate_figure(Fig4, bottom = text_grob("Signal-to-noise ratio", size = 11, y = 1))
+ggsave("Fig4.png", units = "in", width = 9, height = 6, dpi = 300)
+dev.off()
