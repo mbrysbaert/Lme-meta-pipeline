@@ -1,0 +1,34 @@
+# Running memory: words heard only or with the talker's face; the list stops unexpectedly and the last four words are recalled (3- and 4-back scored).
+# Signal-to-noise ratio and modality within participants, blocked.
+id: joc89_e3_recall
+paper:
+  doi: 10.5334/joc.89
+  journal: Journal of Cognition
+  title: "About Face: Seeing the Talker Improves Spoken Word Recognition but Increases Listening Effort"
+experiment: '3'
+data:
+  file: data/e3.csv
+  url: "osf:86zdp:/Experiments 2 & 3/Data and code/leavis_ex3_recall_data.csv"
+  prepare: prepare.R
+columns:
+  participant: PID
+  item: Word
+  dv: rec
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SNR, column: SNR, levels: ['hard', 'easy']}
+  - {name: Modality, column: Modality, levels: ['audio', 'AV']}
+covariates: []
+focal:
+  - {term: 'SNR', type: main, predicted: "more words recalled in the easy condition", family: Listening effort}
+  - {term: 'Modality', type: main, predicted: "more words recalled with the face visible", family: Audiovisual benefit}
+  - {term: 'SNR:Modality', type: interaction, predicted: "benefit of the face larger in the hard condition", family: Audiovisual benefit}
+exclusions: {standard: true}
+authors_exclusions: "2 participants (poor recall, few responses) and 2 beyond the planned 50"
+reported:
+  model: "generalized linear mixed model with lipreading ability as covariate"
+  statistic: "SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.01, p = .91"
+  p: null
+  n: 50
+notes: "Lipreading ability (continuous) left out."

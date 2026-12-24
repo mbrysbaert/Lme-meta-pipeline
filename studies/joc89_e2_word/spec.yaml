@@ -1,0 +1,38 @@
+# As Experiment 1, words heard only (audio) or with the talker's face (AV).
+# Signal-to-noise ratio (easy, hard) and modality within participants, blocked.
+id: joc89_e2_word
+paper:
+  doi: 10.5334/joc.89
+  journal: Journal of Cognition
+  title: "About Face: Seeing the Talker Improves Spoken Word Recognition but Increases Listening Effort"
+experiment: '2'
+data:
+  file: data/e2w.csv
+  url: "osf:86zdp:/Experiments 2 & 3/Data and code/leavis_ex2_dt_data_wordacc.csv"
+  derive:
+    - {name: SNR, expr: "ifelse(grepl('easy', Block), 'easy', 'hard')"}
+    - {name: Modality, expr: "ifelse(grepl('AV', Block), 'AV', 'audio')"}
+    - {name: Word, expr: "sub('[.].*', '', sub('.*, *', '', Stim))"}
+    - {name: acc, expr: "as.numeric(!is.na(ACC) & trimws(ACC) == '1')"}
+columns:
+  participant: PID
+  item: Word
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SNR, column: SNR, levels: ['hard', 'easy']}
+  - {name: Modality, column: Modality, levels: ['audio', 'AV']}
+covariates: []
+focal:
+  - {term: 'SNR', type: main, predicted: "more words recognised in the easy condition", family: Speech in noise}
+  - {term: 'Modality', type: main, predicted: "more words recognised with the face visible", family: Audiovisual benefit}
+  - {term: 'SNR:Modality', type: interaction, predicted: "benefit of the face larger in the hard condition", family: Audiovisual benefit}
+exclusions: {standard: true}
+authors_exclusions: "4 participants (accuracy)"
+reported:
+  model: "generalized linear mixed model"
+  statistic: "SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001"
+  p: null
+  n: 50
+notes: "Word recognition, the other half of the title; called exploratory in the paper."

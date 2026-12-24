@@ -1,0 +1,32 @@
+# Repeat a spoken word (audio only) while classifying a vibration as short, medium or long; the RT to the vibration measures listening effort.
+# Signal-to-noise ratio (easy +10 dB, hard -4 dB) within participants.
+id: joc89_e1_rt
+paper:
+  doi: 10.5334/joc.89
+  journal: Journal of Cognition
+  title: "About Face: Seeing the Talker Improves Spoken Word Recognition but Increases Listening Effort"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: "osf:86zdp:/Experiment 1/Data and code/leavis_ex1_data.csv"
+  prepare: prepare.R
+columns:
+  participant: PID
+  item: Word
+  dv: RT
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SNR, column: SNR, levels: ['easy', 'hard']}
+covariates: []
+focal:
+  - {term: 'SNR', type: main, predicted: "slower in the hard condition", family: Listening effort}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333, accuracy_over: analysed}
+authors_exclusions: "participants 3 SD below the mean on accuracy, RT or response rate; RT outside 3 MAD"
+reported:
+  model: "linear mixed model"
+  statistic: "chi2(1) = 30.13, p < .001; b = -177.40 ms (easy), SE = 23.96, t = -7.40"
+  p: null
+  n: 50
+notes: "Dual task; dependent variable = RT to the vibration."
