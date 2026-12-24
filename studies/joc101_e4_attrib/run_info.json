@@ -1,9 +1,9 @@
 {
   "id": "joc101_e4_attrib",
-  "cache_key": "2a33f2bd92d8315e35365a89cbc28cf8444f83e9bd4a9877de922d77479b4181",
+  "cache_key": "6c87afcbd98a3c22d6fc153a5e7f6e7efc5721f17f6c8b3067d154871aa845bc",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-24 17:20",
+  "date": "2026-12-24 17:29",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,12 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "fdac49fc005066720f0ea67e60550e1ea8fab57adbb9db4b3f04cca77d86fbb7",
-  "status": "error",
-  "error": "column not found in the data: TRUE [stage: prepare script; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 105,
-    "rows_prepared": 420,
-    "columns": ["id", "judgment", "focus", "y"],
-    "rows_after_filter": 420
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 420,
+    "participants_in": 105,
+    "rows_out": 420,
+    "participants_out": 105
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Judgment * Focus + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Judgment * Focus + (1 | participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Judgment", "Focus"],
+  "within_items": [],
+  "slopes_unidentified": "participant: Judgment:Focus",
+  "n_rows": 20
 }
