@@ -1,0 +1,49 @@
+{
+  "id": "joc518_e12_rt",
+  "cache_key": "9d78db03d1d06f1a797feb00491a5e7cc03e0bc0fd9e9b7c823cf0c7bc505190",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f13686ce33298a3a425d7e4391605f33585648b5e967fa4f28ebc17436044e09",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 8280,
+    "participants_in": 80,
+    "accuracy_cutoff": 0.5998,
+    "accuracy_median": 0.9957,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9937,
+    "error_trials": 30,
+    "rt_median_correct": 1126,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 50,
+    "rows_out": 8189,
+    "participants_out": 80
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency * Language + (1 + re_Congruency_1 || participant) + (1 + re_Congruency_1 + re_Language_1 + re_Congruency_x_Language_1 || item)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruency * Language + (1 + re_Congruency_1 | participant) + (1 + re_Congruency_1 + re_Language_1 + re_Congruency_x_Language_1 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": ["Congruency", "Language"],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
