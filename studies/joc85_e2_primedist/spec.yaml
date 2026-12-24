@@ -36,7 +36,7 @@ factors:
 covariates: []
 focal:
   - {term: 'PrimeDistance', type: main, predicted: "slower with a larger prime-target distance", family: Priming distance effect}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '22 Dec 2026'}
 authors_exclusions: "9 participants (> 15% errors or instructions read in < 10 s); RT < 250 ms"
 reported:
   model: "repeated-measures ANOVA on medians"

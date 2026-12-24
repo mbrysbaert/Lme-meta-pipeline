@@ -1349,4 +1349,4 @@ Largest: joc62_e1_it +17.6%, joc62_e2_it +12.1%, joc250_rt +6.1%, joc472_e1_dt -
 ## 24 Dec, lower RT limit on hold (author)
 
 No reruns now: outlier detection is decided once, when all data are collected; candidate added: adjusted boxplot (Hubert & Vandervieren, 2008). The queued reruns are cancelled, the runner
-and the specs are back at the rule of 22 Dec, so existing results stay valid. joc76_e1_srtt, joc76_e2_srtt and joc511_e1_free_rt_authors are fitted (again) under that rule.
+and the specs are back at the rule of 22 Dec, so existing results stay valid. joc76_e1_srtt, joc76_e2_srtt, joc85_e2_primedist, joc511_e1_cued_rt_authors and joc511_e1_free_rt_authors are fitted (again) under that rule.
