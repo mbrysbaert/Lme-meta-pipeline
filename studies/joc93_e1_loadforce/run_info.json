@@ -1,0 +1,33 @@
+{
+  "id": "joc93_e1_loadforce",
+  "cache_key": "f745cbdb4ef0f22d1bdb1045c92157cac794528111c61e1191dd771cdbe1fe90",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "e6430691f62828b66122829525bbaa2397a3366437eae8ff5e2c72f9dec18b50",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 72,
+    "participants_in": 36,
+    "rows_out": 70,
+    "participants_out": 35
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Label + (1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Label",
+  "within_items": [],
+  "slopes_unidentified": "participant: Label",
+  "n_rows": 5
+}
