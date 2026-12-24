@@ -1,9 +1,9 @@
 {
   "id": "joc517_e1_clutter",
-  "cache_key": "09f074ac40a16bee171a726e85bcf66123be0fe333fe34ff27b90a9c72e564ef",
+  "cache_key": "e7f4aa4fae875a45a4dfa75ec31be5fd5ff6e8f5738b5d48b7c9ad8960229af5",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-24 01:21",
+  "date": "2026-12-24 01:35",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -21,19 +21,19 @@
   "models": {
     "gaussian": {
       "formula": "dv ~ Level + (1 | participant) + (1 | item)",
-      "fallback_step": 3,
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     },
     "route": {
       "formula": "dv ~ Level + (1 | participant) + (1 | item)",
-      "fallback_step": 3,
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": "Level",
-  "within_items": [],
+  "within_items": "Level",
   "slopes_unidentified": "",
   "n_rows": 10
 }
