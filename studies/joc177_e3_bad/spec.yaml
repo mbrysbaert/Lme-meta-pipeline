@@ -8,7 +8,7 @@ paper:
 experiment: '3'
 data:
   file: data/all.zip
-  url: "osf:cbszy:/"
+  url: "osf:ftz4k:/"
   reader: {type: zip, member_type: csv, member: 'PARTICIPANT[^/]*[.]csv$'}
   prepare: prepare.R
   filter: "question == 'Bad'"
