@@ -1,0 +1,17 @@
+==== raw text
+% There are two raw data files for the pilot experiment:
+PilotExperiment_FH_RawData includes 16 subjects testing with mapping order hand blocks followed by finger blocks
+PilotExperiment_HF_RawData includes 16 subjects testing with mapping order finger blocks followed by hand blocks
+
+% Relevant Variables for these two rawdata files:
+Subject: Subject Number
+TrialTransition: 0=Rep, 1=Switch, 99=first Trial of Block
+Accuracy: 0=error; 1=correct
+ReactionTime: time from onset of first stimulus until response
+% Note: Calculate RTs based on the task performed (i.e., subtract SOA when it is a repetition trial)
+%Trials.RT=Trials.RTS1-Trials.SOA;
+%Trials.RT(Trials.Transition==1)=Trials.RTS1(Trials.Transition==1);
+Taskchoice: % 1=square color, 2=letter
+BlockNr: Block Number
+BlockType: 99 = practice 1 = experimental
+Procedure_Trial_: Classification of training and experimental trials separately for the task-to-hand vs. task-to-finger mapping

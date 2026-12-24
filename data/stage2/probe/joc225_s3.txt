@@ -1,0 +1,460 @@
+==== raw text
+#------------------------------
+#    Libraries and settings 
+#------------------------------
+
+options(scipen=999)
+library(tidyverse)
+library(ggpubr)
+library(DescTools)
+library(plyr)
+library(schoRsch)
+library(MBESS)
+library(BayesFactor)
+#--------------------------------------------------------------------------------------------------------------
+#                                             Import Experiment 2 dataset
+#--------------------------------------------------------------------------------------------------------------
+
+fb2 <- read.table("FB2021.txt", header = FALSE,colClasses = c("factor","character","numeric","factor","factor","factor","factor","factor","factor","character","character","character","character","character","character","character","numeric","character","numeric"))
+colnames(fb2) <-c("subject","trial","prime_auc","prime_sound","prime_accept","probe_sound","probe_accept","probe_effect","probe_effect_accept","probe_auc","prime_auc2","prime_pinch_end","prime_auc_accepted","probe_auc2","probe_pinch_end","probe_auc_accepted","prime_peak","probe_peak","rt")
+
+fb2 <- fb2[ which(fb2$prime_accept=="y"),]
+fb2 <- fb2[ which(fb2$probe_accept=="y"),]
+fb2 <- fb2[ which(fb2$probe_effect_accept=="y"),]
+fb2 <- fb2[ which(fb2$probe_sound!="6"),]
+fb2 <- fb2[ which(fb2$probe_auc2!="-"),]
+fb2 <- fb2[ which(fb2$prime_auc2!="-"),]
+
+fb2$congruency <- ifelse((fb2$prime_sound == '2') & (fb2$probe_sound == '2'), 1,
+                         + ifelse((fb2$prime_sound == '4') & (fb2$probe_sound == "4"), 1,
+                         + ifelse((fb2$prime_sound == '4') & (fb2$probe_sound == "2"), 0,
+                         + ifelse((fb2$prime_sound == '2') & (fb2$probe_sound == "4"), 0,99))))       
+
+fb2$congruency = as.factor(fb2$congruency)
+fb2 <- fb2[ which(fb2$prime_pinch_end<600),]
+fb2 <- fb2[ which(fb2$probe_pinch_end<600),]
+
+#-----------------------------------------------------------------------------
+#                                        AUC 
+#-----------------------------------------------------------------------------
+#------------------------------------------
+# Rejection based on AUC prime and probe
+#------------------------------------------
+
+# Because of the way AUC2 is calculated (constantly being under and above the threshold for 10 ms ), a few trials are not registered as actions.
+# In other cases, these actions genuinely last for too long (above 600 ms). In order to filter out these actions, we only analyse actions that end 
+# before 600 ms after the threshold.
+auc = fb2
+auc$probe_auc2 = as.numeric(auc$probe_auc2)
+auc$prime_auc2 = as.numeric(auc$prime_auc2)
+
+auc_prime_rej = auc[FALSE,] #creates an empty version of fb
+
+for (i in (unique(auc$subject))) {
+  df = subset(auc,auc$subject == i & auc$congruency == 1) 
+  df = outlier(df,"prime_auc2", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_prime_rej = rbind(auc_prime_rej, df)
+  df = subset(auc,auc$subject == i & auc$congruency == 0) 
+  df = outlier(df,"prime_auc2", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_prime_rej = rbind(auc_prime_rej, df)
+}
+
+auc_probe_rej = auc_prime_rej[FALSE,]
+for (i in (unique(auc_prime_rej$subject))) {
+  df = subset(auc_prime_rej,auc_prime_rej$subject == i & auc_prime_rej$congruency == 1) 
+  df = outlier(df,"probe_auc2", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_probe_rej = rbind(auc_probe_rej, df)
+  df = subset(auc_prime_rej,auc_prime_rej$subject == i & auc_prime_rej$congruency == 0) 
+  df = outlier(df,"probe_auc2", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_probe_rej = rbind(auc_probe_rej, df)
+}
+
+auc_cor = auc_probe_rej
+
+#------------------------------------------
+#     The correlation with Fisher's Z
+#------------------------------------------
+
+corrfunction<-function(sub,cong)
+{
+  return(FisherZ(cor(subset(auc_cor, subject == sub & congruency ==  cong )$prime_auc2, subset(auc_cor, subject == sub & congruency == cong)$probe_auc2)))
+}
+
+
+incongruent = rep(NA,0)
+congruent = rep(NA,0)
+for (val in c("01","02","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"))
+{
+  incongruent = append(incongruent,corrfunction(val, 0))
+  congruent = append(congruent,corrfunction(val, 1))
+}
+
+
+mean(incongruent)
+sd(incongruent)
+mean(congruent)
+sd(congruent)
+shapiro.test(incongruent)
+shapiro.test(congruent)
+
+corr_res = t.test(congruent,incongruent, paired = TRUE)
+corr_res
+cohend = corr_res$statistic/sqrt(corr_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(congruent, incongruent, paired = TRUE)
+bf
+
+#------------------------------
+# Rejection based on AUC diff 
+#------------------------------
+
+auc$diff = abs(auc$probe_auc2-auc$prime_auc2)
+auc_z = auc[FALSE,] #creates an empty version of fb
+
+for (i in (unique(auc$subject))) {
+  df = subset(auc,auc$subject == i & auc$congruency == 1) 
+  df = outlier(df,"diff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_z = rbind(auc_z, df)
+  df = subset(auc,auc$subject == i & auc$congruency == 0) 
+  df = outlier(df,"diff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  auc_z = rbind(auc_z, df)
+}
+
+#-------------------------------------
+#   Probe-prime absolute difference
+#-------------------------------------
+
+auc_mean <- aggregate(auc_z["diff"],by=list(auc_z$subject,auc_z$congruency),mean)
+colnames(auc_mean)<- c("subject","congruency","diff")
+
+
+mean(subset(auc_mean,auc_mean$congruency == "0")$diff)
+sd(subset(auc_mean,auc_mean$congruency == "0")$diff)
+mean(subset(auc_mean,auc_mean$congruency == "1")$diff)
+sd(subset(auc_mean,auc_mean$congruency == "1")$diff)
+
+
+diff_res = t.test(subset(auc_mean,auc_mean$congruency == "0")$diff,subset(auc_mean,auc_mean$congruency == "1")$diff, paired = TRUE)
+diff_res
+cohend = diff_res$statistic/sqrt(diff_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(subset(auc_mean,auc_mean$congruency == "0")$diff,subset(auc_mean,auc_mean$congruency == "1")$diff, paired = TRUE)
+bf
+
+#----------------------------------------------------
+# Compare prime and probe irrespective of congruency
+#----------------------------------------------------
+
+primeauc = auc_cor[,c(1:2,11)]
+primeauc$phase = "prime"
+names(primeauc)[names(primeauc) == 'prime_auc2'] <- 'auc'
+
+probeauc = auc_cor[,c(1:2,14)]
+probeauc$phase = "probe"
+names(probeauc)[names(probeauc) == 'probe_auc2'] <- 'auc'
+
+primeprobeauc = rbind(primeauc,probeauc)
+
+primeprobeauc_mean <- aggregate(primeprobeauc["auc"],by=list(primeprobeauc$subject,primeprobeauc$phase),mean)
+colnames(primeprobeauc_mean) <- c("subject","phase","auc")
+
+nocong_res = t.test(subset(primeprobeauc_mean,phase == "prime")$auc, subset(primeprobeauc_mean,phase == "probe")$auc,paired = TRUE)
+nocong_res
+cohend = nocong_res$statistic/sqrt(nocong_res$parameter+1)
+cohend
+
+mean(subset(primeprobeauc_mean,phase == "prime")$auc)
+sd(subset(primeprobeauc_mean,phase == "prime")$auc)
+mean(subset(primeprobeauc_mean,phase == "probe")$auc)
+sd(subset(primeprobeauc_mean,phase == "probe")$auc)
+
+# Bayesian t test 
+
+bf = ttestBF(subset(primeprobeauc_mean,phase == "prime")$auc, subset(primeprobeauc_mean,phase == "probe")$auc, paired = TRUE)
+bf
+
+#-----------------------------------------------------------------------------
+#                                        Peak 
+#-----------------------------------------------------------------------------
+#-----------------------------------------
+# Rejection based on PEAK prime and probe
+#-----------------------------------------
+
+fb2$probe_peak = as.numeric(fb2$probe_peak) 
+peak_prime_rej = fb2[FALSE,] #creates an empty version of fb
+
+
+for (i in (unique(fb2$subject))) {
+  df = subset(fb2,fb2$subject == i & fb2$congruency == 1) 
+  df = outlier(df,"prime_peak", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_prime_rej = rbind(peak_prime_rej, df)
+  df = subset(fb2,fb2$subject == i & fb2$congruency == 0) 
+  df = outlier(df,"prime_peak", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_prime_rej = rbind(peak_prime_rej, df)
+}
+
+peak_probe_rej = peak_prime_rej[FALSE,]
+for (i in (unique(peak_prime_rej$subject))) {
+  df = subset(peak_prime_rej,peak_prime_rej$subject == i & peak_prime_rej$congruency == 1) 
+  df = outlier(df,"probe_peak", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_probe_rej = rbind(peak_probe_rej, df)
+  df = subset(peak_prime_rej,peak_prime_rej$subject == i & peak_prime_rej$congruency == 0) 
+  df = outlier(df,"probe_peak", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_probe_rej = rbind(peak_probe_rej, df)
+}
+
+peak_cor = peak_probe_rej
+
+#--------------------------------------
+#    The correlation with Fisher's Z
+#--------------------------------------
+
+corrfunction<-function(sub,cong)
+{
+  return(FisherZ(cor(subset(peak_cor, subject == sub & congruency ==  cong )$prime_peak, subset(peak_cor, subject == sub & congruency == cong)$probe_peak)))
+}
+
+
+incongruent = rep(NA,0)
+congruent = rep(NA,0)
+for (val in c("01","02","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"))
+{
+  incongruent = append(incongruent,corrfunction(val, 0))
+  congruent = append(congruent,corrfunction(val, 1))
+}
+
+
+mean(incongruent)
+sd(incongruent)
+mean(congruent)
+sd(congruent)
+shapiro.test(incongruent)
+shapiro.test(congruent)
+
+corr_res = t.test(congruent,incongruent, paired = TRUE)
+corr_res
+cohend = corr_res$statistic/sqrt(corr_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(congruent, incongruent, paired = TRUE)
+bf
+
+#----------------------------------------------------------
+# Rejection based on Peak force probe and prime difference 
+#----------------------------------------------------------
+
+fb2$probe_peak = as.numeric(fb2$probe_peak)
+fb2$prime_peak = as.numeric(fb2$prime_peak)
+fb2$peakdiff = abs(fb2$probe_peak-fb2$prime_peak)
+peak_z = fb2[FALSE,] #creates an empty version of fb
+
+for (i in (unique(fb2$subject))) {
+  df = subset(fb2,fb2$subject == i & fb2$congruency == 1) 
+  df = outlier(df,"peakdiff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_z = rbind(peak_z, df)
+  df = subset(fb2,fb2$subject == i & fb2$congruency == 0) 
+  df = outlier(df,"peakdiff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  peak_z = rbind(peak_z, df)
+}
+
+#-------------------------------------
+#    Probe-prime absolute difference
+#-------------------------------------
+
+peak_mean <- aggregate(peak_z["peakdiff"],by=list(peak_z$subject,peak_z$congruency),mean)
+colnames(peak_mean)<- c("subject","congruency","diff")
+
+mean(subset(peak_mean,peak_mean$congruency == "0")$diff)
+sd(subset(peak_mean,peak_mean$congruency == "0")$diff)
+mean(subset(peak_mean,peak_mean$congruency == "1")$diff)
+sd(subset(peak_mean,peak_mean$congruency == "1")$diff)
+
+
+diff_res = t.test(subset(peak_mean,peak_mean$congruency == "0")$diff,subset(peak_mean,peak_mean$congruency == "1")$diff, paired = TRUE)
+diff_res
+cohend = diff_res$statistic/sqrt(diff_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(subset(peak_mean,peak_mean$congruency == "0")$diff,subset(peak_mean,peak_mean$congruency == "1")$diff, paired = TRUE)
+bf
+
+#----------------------------------------------------
+# Compare prime and probe irrespective of congruency
+#----------------------------------------------------
+
+primepeak = peak_cor[,c(1:2,17)]
+primepeak$phase = "prime"
+names(primepeak)[names(primepeak) == 'prime_peak'] <- 'peak'
+
+probepeak = peak_cor[,c(1:2,18)]
+probepeak$phase = "probe"
+names(probepeak)[names(probepeak) == 'probe_peak'] <- 'peak'
+
+primeprobepeak = rbind(primepeak,probepeak)
+
+primeprobepeak_mean <- aggregate(primeprobepeak["peak"],by=list(primeprobepeak$subject,primeprobepeak$phase),mean)
+colnames(primeprobepeak_mean) <- c("subject","phase","peak")
+
+nocong_res = t.test(subset(primeprobepeak_mean,phase == "prime")$peak, subset(primeprobepeak_mean,phase == "probe")$peak,paired = TRUE)
+nocong_res
+cohend = nocong_res$statistic/sqrt(nocong_res$parameter+1)
+cohend
+
+mean(subset(primeprobepeak_mean,phase == "prime")$peak)
+sd(subset(primeprobepeak_mean,phase == "prime")$peak)
+mean(subset(primeprobepeak_mean,phase == "probe")$peak)
+sd(subset(primeprobepeak_mean,phase == "probe")$peak)
+
+# Bayesian t test 
+
+bf = ttestBF(subset(primeprobepeak_mean,phase == "prime")$peak, subset(primeprobepeak_mean,phase == "probe")$peak, paired = TRUE)
+bf
+
+#-----------------------------------------------------------------------------
+#                                        RT
+#-----------------------------------------------------------------------------
+
+rt_mean <- aggregate(fb2["rt"],by=list(fb2$subject,fb2$congruency),mean)
+colnames(rt_mean)<- c("subject","congruency","rt")
+
+mean(subset(rt_mean,rt_mean$congruency == "0")$rt)
+sd(subset(rt_mean,rt_mean$congruency == "0")$rt)
+mean(subset(rt_mean,rt_mean$congruency == "1")$rt)
+sd(subset(rt_mean,rt_mean$congruency == "1")$rt)
+
+
+rt_res = t.test(subset(rt_mean,rt_mean$congruency == "0")$rt,subset(rt_mean,rt_mean$congruency == "1")$rt, paired = TRUE)
+rt_res
+cohend = rt_res$statistic/sqrt(rt_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(subset(rt_mean,rt_mean$congruency == "0")$rt,subset(rt_mean,rt_mean$congruency == "1")$rt, paired = TRUE)
+bf
+
+#-----------------------------------------------------------------------------
+#                                 Pinch duration
+#-----------------------------------------------------------------------------
+#-----------------------------------------------------
+# Rejection based on pinch duration, prime and probe
+#-----------------------------------------------------
+
+auc$probe_pinch_end = as.numeric(auc$probe_pinch_end)
+auc$prime_pinch_end = as.numeric(auc$prime_pinch_end)
+auc$durationdiff = abs(auc$probe_pinch_end-auc$prime_pinch_end)
+
+dur_prime_rej = auc[FALSE,] #creates an empty version of fb
+
+for (i in (unique(auc$subject))) {
+  df = subset(auc,auc$subject == i & auc$congruency == 1) 
+  df = outlier(df,"prime_pinch_end", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur_prime_rej = rbind(dur_prime_rej, df)
+  df = subset(auc,auc$subject == i & auc$congruency == 0) 
+  df = outlier(df,"prime_pinch_end", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur_prime_rej = rbind(dur_prime_rej, df)
+}
+
+dur_probe_rej = dur_prime_rej[FALSE,]
+for (i in (unique(dur_prime_rej$subject))) {
+  df = subset(dur_prime_rej,dur_prime_rej$subject == i & dur_prime_rej$congruency == 1) 
+  df = outlier(df,"probe_pinch_end", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur_probe_rej = rbind(dur_probe_rej, df)
+  df = subset(dur_prime_rej,dur_prime_rej$subject == i & dur_prime_rej$congruency == 0) 
+  df = outlier(df,"probe_pinch_end", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur_probe_rej = rbind(dur_probe_rej, df)
+}
+
+dur_cor = dur_probe_rej
+
+#--------------------------------------
+#    The correlation with Fisher's Z
+#--------------------------------------
+
+corrfunction<-function(sub,cong)
+{
+  return(FisherZ(cor(subset(dur_cor, subject == sub & congruency ==  cong )$prime_pinch_end, subset(dur_cor, subject == sub & congruency == cong)$probe_pinch_end)))
+}
+
+
+incongruent = rep(NA,0)
+congruent = rep(NA,0)
+for (val in c("01","02","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"))
+{
+  incongruent = append(incongruent,corrfunction(val, 0))
+  congruent = append(congruent,corrfunction(val, 1))
+}
+
+
+mean(incongruent)
+sd(incongruent)
+mean(congruent)
+sd(congruent)
+shapiro.test(incongruent)
+shapiro.test(congruent)
+
+dur_res = t.test(congruent,incongruent, paired = TRUE)
+dur_res
+cohend = dur_res$statistic/sqrt(dur_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(congruent, incongruent, paired = TRUE)
+bf
+
+#-------------------------------------------------------------
+# Rejection based on pinch duration: probe - prime difference
+#-------------------------------------------------------------
+
+auc$durationdiff = abs(auc$probe_pinch_end-auc$prime_pinch_end)
+dur = auc[FALSE,] #creates an empty version of fb
+
+for (i in (unique(auc$subject))) {
+  df = subset(auc,auc$subject == i & auc$congruency == 1) 
+  df = outlier(df,"durationdiff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur = rbind(dur, df)
+  df = subset(auc,auc$subject == i & auc$congruency == 0) 
+  df = outlier(df,"durationdiff", todo = "elim",lower.z = -2.5, upper.z = 2.5) 
+  dur = rbind(dur, df)
+}
+
+#----------------------------------
+# Probe-prime absolute difference
+#----------------------------------
+
+dur_mean <- aggregate(dur["durationdiff"],by=list(dur$subject,dur$congruency),mean)
+colnames(dur_mean)<- c("subject","congruency","diff")
+
+mean(subset(dur_mean,dur_mean$congruency == "0")$diff)
+sd(subset(dur_mean,dur_mean$congruency == "0")$diff)
+mean(subset(dur_mean,dur_mean$congruency == "1")$diff)
+sd(subset(dur_mean,dur_mean$congruency == "1")$diff)
+
+
+dur_diff_res = t.test(subset(dur_mean,dur_mean$congruency == "0")$diff,subset(dur_mean,dur_mean$congruency == "1")$diff, paired = TRUE)
+dur_diff_res
+cohend = dur_diff_res$statistic/sqrt(dur_diff_res$parameter+1)
+corr_ci = ci.sm(cohend, N=34) # MBESS package
+corr_ci
+
+# Bayesian t test 
+
+bf = ttestBF(subset(dur_mean,dur_mean$congruency == "0")$diff,subset(dur_mean,dur_mean$congruency == "1")$diff, paired = TRUE)
+bf

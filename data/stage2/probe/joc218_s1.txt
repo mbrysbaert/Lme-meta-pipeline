@@ -1,0 +1,378 @@
+==== raw text
+---
+title: "One Shot Control - Timed Switch Task"
+output:
+  pdf_document: default
+---
+
+#Experiment 1
+## Intervening timed switch task
+## Load in the data and do some basic variable creation
+```{r, warning=FALSE, message=FALSE}
+library(dplyr)
+library(readr)
+
+data.raw <- list.files(pattern = ('*_tstask.csv'), path = 'RawData/', full.names = TRUE) %>%
+  lapply(read_csv) %>% 
+  bind_rows %>%
+  mutate(count = 1)
+
+df.missing <- data.raw %>%
+  filter(Pres == "SR" ||Pres == "SP", mbprimeprobe != 99) %>%
+  mutate(lagPres = lead(Pres), missing = ifelse(Pres == "SP", 
+                                                ifelse(lagPres == "SR", 1, 0), 1)) %>%
+  filter(missing == 0) %>%
+  mutate(Pres = "SR") %>%
+  select(-missing, -lagPres)
+
+df1 <- bind_rows(data.raw, df.missing) %>%
+  filter(Pres == "SR", mbprimeprobe != 99) %>%
+  mutate(lagacc = lag(acc)) %>%
+  arrange(subject, picture, mbprimeprobe) %>%
+  #create variable for the prime->probe accuracy
+  mutate(prevacc = lag(acc), lagtype = lag(mbprimeprobe), prevonset = lag(onset)) %>%
+  mutate(count = 1)
+
+dftimedswitch <- data.raw %>%
+  filter(Pres == "STR") %>%
+  group_by(subject,picture) %>%
+  mutate(count = 1) %>%
+  mutate(acc = ifelse(acc ==99,0,acc)) %>%
+  group_by(subject) %>%
+  summarise(acc = mean(acc))
+```
+
+##Data Cleaning Functions
+```{r, warning=FALSE, message=FALSE}
+#Standard Error Function we will need for later
+st.err <- function(x) {
+    (sd(x)/sqrt(length(x))) * (qt(.95/2 + .5, length(x)-1))
+}
+
+subexclude <- function(data, accuracythresh){
+  subcheck1 <- data %>% group_by(subject) %>% filter(Pres == "SR") %>% 
+    mutate(acc = ifelse(acc != 1, 0, acc)) %>% 
+    summarise(acc = mean(acc)) 
+
+  #Procedure for exclusion of subjects - creates list of subjects to exclude
+  excludesubs <- c(NULL)
+  for (i in 1:nrow(subcheck1)){
+    if (subcheck1$acc[i] < accuracythresh){
+      excludesubs[i] <- subcheck1$subject[i]
+    }
+    else{
+      excludesubs[i] <- 0
+    }
+  }
+  
+  return(excludesubs)
+}
+```
+
+## Data Cleaning and Prep
+```{r}
+excludesubs1 <- subexclude(df1, .5)
+excludesubs2 <- dftimedswitch %>% filter(acc < .5)
+
+dftimedswitch_triallength <- data.raw %>%
+  filter(!subject %in% excludesubs1) %>%
+  filter(!subject %in% excludesubs2$subject) %>%
+  filter(Pres == "STR") %>%
+  mutate(count = 1) %>%
+  group_by(subject, catswitch) %>%
+  summarise(count = sum(count)) %>%
+  group_by(catswitch) %>%
+  summarise(count = round(mean(count)))
+
+data1 <- df1 %>% 
+  mutate(subject = factor(subject)) %>%
+  filter(!subject %in% excludesubs1) %>%
+  filter(!subject %in% excludesubs2$subject) %>%
+  filter(Pres == "SR", catswitch != 2, prevcatswitch != 2, mbprimeprobe == 1, 
+         RT <= 2000, RT >= 200,  acc == 1, prevacc == 1, lagtype == 0) %>%
+  mutate(delay = ((onset-prevonset)/1000)/60) %>%
+  filter(delay > 0, delay < 9)
+
+data1.base <- df1 %>% 
+  mutate(subject = factor(subject)) %>%
+  filter(!subject %in% excludesubs1) %>%
+  filter(!subject %in% excludesubs2$subject) %>%
+  filter(Pres == "SR", catswitch != 2, prevcatswitch != 2, mbprimeprobe == 1, 
+         RT <= 2000, RT >= 200, lagtype == 0) %>%
+  mutate(delay = ((onset-prevonset)/1000)/60) %>%
+  filter(delay > 0, delay < 9)
+
+data1.error <- df1 %>% 
+  mutate(subject = factor(subject)) %>%
+  filter(!subject %in% excludesubs1) %>%
+  filter(!subject %in% excludesubs2$subject) %>%
+  filter(Pres == "SR", catswitch != 2, prevcatswitch != 2, mbprimeprobe == 1, 
+         RT <= 2000, RT >= 200,  acc != 1 | prevacc != 1 , acc != 99, lagtype == 0) %>%
+  mutate(delay = ((onset-prevonset)/1000)/60) %>%
+  filter(delay > 0, delay < 9)
+
+data1.noresp <- df1 %>% 
+  mutate(subject = factor(subject)) %>%
+  filter(!subject %in% excludesubs1) %>%
+  filter(!subject %in% excludesubs2$subject) %>%
+  filter(Pres == "SR", catswitch != 2, prevcatswitch != 2, mbprimeprobe == 1, 
+         RT <= 2000, RT >= 200,  acc == 99, lagtype == 0) %>%
+  mutate(delay = ((onset-prevonset)/1000)/60) %>%
+  filter(delay > 0, delay < 9)
+
+data.trial <- data1 %>%
+  mutate(catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  mutate(trialorder = findInterval(trial, seq(from = 0, to = 169, by = 5))) %>%
+  group_by(trialorder, prevcatswitch, catswitch) %>%
+  summarise(RT = mean(RT), count = sum(count)) %>%
+  ungroup() %>%
+  mutate(lagRT = lag(RT), diff = lagRT-RT) %>%
+  filter(catswitch == 1) %>%
+  mutate(lagdiff = lag(diff), effect = diff - lagdiff) %>%
+  filter(prevcatswitch == 1)
+
+test <- data1 %>%
+  mutate(catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  mutate(trialorder = findInterval(trial, seq(from = 0, to = 169, by = 20)),
+         delayorder = findInterval(delay, seq(from = 0, to = 9, by = 1))) %>%
+  group_by(trialorder, delayorder) %>%
+  mutate(count = 1) %>%
+  summarize(count = sum(count))
+
+data.anova <- data1 %>%
+  mutate(catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT), count = sum(count))
+
+data.plot1 <- data1 %>%
+  filter(delay > .5, delay < 1) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT))
+
+data.plot.error1 <- data1 %>%
+  filter(delay > .5, delay < 1) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = st.err(RT))
+
+data.plot2 <- data1 %>%
+  filter(delay > .999999 & delay < 3) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT))
+
+data.plot.error2 <- data1 %>%
+  filter(delay > .999999 & delay < 3) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = st.err(RT))
+
+data.plot3 <- data1 %>%
+  filter(delay > 2.9 & delay < 5) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT))
+
+data.plot.error3 <- data1 %>%
+  filter(delay > 2.9 & delay < 5) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = st.err(RT))
+
+data.plot4 <- data1 %>%
+  filter(delay > 4.9 & delay < 7) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT))
+
+data.plot.error4 <- data1 %>%
+  filter(delay > 4.9 & delay < 7) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = st.err(RT))
+
+data.plot5 <- data1 %>%
+  filter(delay > 6.9) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT))
+
+data.plot.error5 <- data1 %>%
+  filter(delay > 6.9) %>%
+  mutate(prevcatswitch = abs(prevcatswitch-1), catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+  group_by(subject, catswitch, prevcatswitch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(catswitch, prevcatswitch) %>%
+  summarise(RT = st.err(RT))
+
+subnum1 <- length(unique(data1$subject))
+subnum.exclude1 <- (length(unique(df1$subject))-subnum1)/(length(unique(df1$subject)))
+subnum1
+subnum.exclude1*100
+```
+## Graphs
+```{r}
+library(ggplot2)
+
+plot1<-ggplot(data.plot1, aes(x=prevcatswitch, y = RT, group = interaction(catswitch), color = (catswitch), fill = (catswitch))) +
+  geom_path(size = 1, na.rm=TRUE) +  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+    coord_cartesian(ylim = c(900,1100)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Probe Task", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=prevcatswitch, ymin=(data.plot1$RT-data.plot.error1$RT), ymax=(data.plot1$RT+data.plot.error1$RT)),
+        width=.2,
+        position=position_dodge(.05)) +
+    #ggtitle(paste('Experiment 2 (SCSA Switch - 2-Prime/Simultaneous): (N = ', subnum, ')',sep="")) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+  labs(y="Response time (ms)")  +
+    NULL
+
+plot2<-ggplot(data.plot2, aes(x=prevcatswitch, y = RT, group = interaction(catswitch), color = (catswitch), fill = (catswitch))) +
+  geom_path(size = 1, na.rm=TRUE) +  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+    coord_cartesian(ylim = c(900,1100)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Probe Task Sequence", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=prevcatswitch, ymin=(data.plot2$RT-data.plot.error2$RT), ymax=(data.plot2$RT+data.plot.error2$RT)),
+        width=.2,
+        position=position_dodge(.05)) +
+    #ggtitle(paste('Experiment 2 (SCSA Switch - 2-Prime/Simultaneous): (N = ', subnum, ')',sep="")) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot3<-ggplot(data.plot3, aes(x=prevcatswitch, y = RT, group = interaction(catswitch), color = (catswitch), fill = (catswitch))) +
+  geom_path(size = 1, na.rm=TRUE) +  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+    coord_cartesian(ylim = c(900,1100)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Probe Task", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=prevcatswitch, ymin=(data.plot3$RT-data.plot.error3$RT), ymax=(data.plot3$RT+data.plot.error3$RT)),
+        width=.2,
+        position=position_dodge(.05)) +
+    #ggtitle(paste('Experiment 2 (SCSA Switch - 2-Prime/Simultaneous): (N = ', subnum, ')',sep="")) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot4<-ggplot(data.plot4, aes(x=prevcatswitch, y = RT, group = interaction(catswitch), color = (catswitch), fill = (catswitch))) +
+  geom_path(size = 1, na.rm=TRUE) +  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+    coord_cartesian(ylim = c(900,1100)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Probe Task", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=prevcatswitch, ymin=(data.plot4$RT-data.plot.error4$RT), ymax=(data.plot4$RT+data.plot.error4$RT)),
+        width=.2,
+        position=position_dodge(.05)) +
+    #ggtitle(paste('Experiment 2 (SCSA Switch - 2-Prime/Simultaneous): (N = ', subnum, ')',sep="")) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot5<-ggplot(data.plot5, aes(x=prevcatswitch, y = RT, group = interaction(catswitch), color = (catswitch), fill = (catswitch))) +
+  geom_path(size = 1, na.rm=TRUE) +  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+    coord_cartesian(ylim = c(900,1100)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F) +
+    scale_color_manual(name="Probe Task\n Sequence", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=prevcatswitch, ymin=(data.plot5$RT-data.plot.error5$RT), ymax=(data.plot5$RT+data.plot.error5$RT)),
+        width=.2,
+        position=position_dodge(.05)) +
+    #ggtitle(paste('Experiment 2 (SCSA Switch - 2-Prime/Simultaneous): (N = ', subnum, ')',sep="")) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+  labs(y="")  +
+  theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+#ggsave('7min.png',width = 3)
+
+
+cowplot::plot_grid(plot1,plot2,plot3,plot4,plot5, 
+                   nrow=1,ncol=5,
+                   rel_widths = c(.55, .5, .5, .5 , .7),
+                   labels = c("30sec","1min","3min","5min","7min"), 
+                   hjust = c(-2.5,-2.5,-2.5,-2.5,-2.5))
+ggsave('Figure Exp 1.png',width = 15, height = 4)
+
+```
+
+## Heirarchical Models Analysis
+```{r}
+library(lme4)
+library(dplyr)
+
+data.lme <- data1 %>% 
+  #mutate(catswitch = factor(catswitch), prevcatswitch = factor(prevcatswitch)) %>%
+                  mutate(delay = (ifelse(delay <= .999, .5,
+                                        ifelse(delay > .999 & delay <=2.9, 1, 
+                                        ifelse(delay >2.9 & delay <= 4.9, 3, 
+                                               ifelse(delay >4.9 & delay <= 6.9, 5, 
+                                                      ifelse(delay > 6.9, 7, 99))))))) %>%
+  filter(delay != 99)
+
+model.0 <- lmerTest::lmer(RT ~
+                  (1|subject) + (1|picture), data = data.lme )
+model.1 <- lmerTest::lmer(RT ~ catswitch + 
+                  (1|subject) + (1|picture), data = data.lme )
+model.2 <- lmerTest::lmer(RT ~ catswitch + prevcatswitch + 
+                  (1|subject) + (1|picture), data = data.lme )
+model.3 <- lmerTest::lmer(RT ~ catswitch * prevcatswitch + 
+                  (1|subject) + (1|picture), data = data.lme )
+model.4 <- lmerTest::lmer(RT ~ catswitch * prevcatswitch + delay +
+                  (1|subject) + (1|picture), data = data.lme )
+model.5 <- lmerTest::lmer(RT ~ catswitch * prevcatswitch * delay + 
+                  (1|subject) + (1|picture), data = data.lme )
+
+anova(model.0,model.1,model.2,model.3, model.4,model.5)
+
+summary(model.4)
+```
+
+```{r}
+contrasts.model <- lmer(RT ~ catswitch * prevcatswitch * factor(delay) + 
+                  (1|subject) + (1|picture), data = data.lme)
+pairs(emmeans::emmeans(contrasts.model, ~  catswitch*prevcatswitch|delay), 
+      interaction = "pairwise", adjust = "tukey")
+```

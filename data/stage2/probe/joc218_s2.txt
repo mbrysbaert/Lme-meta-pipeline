@@ -1,0 +1,397 @@
+==== raw text
+---
+title: "OSCon Boundary Continuous"
+output:
+  pdf_document: default
+  html_notebook: default
+---
+
+#Experiment 2
+## Continuous Switch Task
+## Load in the data and do some basic variable creation
+```{r, warning=FALSE, message=FALSE}
+library(plyr)
+library(tidyr)
+library(dplyr)
+library(readr)
+
+df1 <- list.files(pattern = ('*.csv'), path = 'RawData/', full.names = TRUE) %>%
+  lapply(read_csv) %>% 
+  bind_rows %>%
+  mutate(count = 1) %>%
+  filter(Pres == "SR")
+
+df1 <- df1 %>%
+  mutate(postacc = lag(acc)) %>%
+  mutate(primeprobe = ifelse(mbtrials > 49, 1, 0)) %>%
+  arrange(subject, picture, primeprobe) %>%
+  mutate(newtrial = (block*99) + trial, group = factor(1)) %>%
+  #create variable for the prime->probe accuracy
+  mutate(prevacc = lag(acc), prevswitch = lag(switch), prevtrial = lag(mbtrials), 
+         distance = mbtrials-prevtrial, lagtrial = lag(trial), prevonset = lag(onset)) %>%
+  filter(lagtrial != 0)
+
+df.hist <- df1 %>% filter(primeprobe == 1) 
+hist(df.hist$distance[df.hist$switch == 1 & df.hist$prevswitch == 1],50, xlab = "Distance") 
+hist(df.hist$distance[df.hist$switch == 1 & df.hist$prevswitch == 0],50, xlab = "Distance") 
+hist(df.hist$distance[df.hist$switch == 0 & df.hist$prevswitch == 1],50, xlab = "Distance") 
+hist(df.hist$distance[df.hist$switch == 0 & df.hist$prevswitch == 0],50, xlab = "Distance") 
+hist(df.hist$distance,50, xlab = "Distance") 
+```
+
+##Data Cleaning Tools -- true CI intervals & subject exclusion
+```{r, warning=FALSE, message=FALSE}
+#CIFunction we will need for later
+# baguley (2012)'s function to compute 95% conf intervals
+cm.ci <- function(data.frame, conf.level = 0.95, difference = TRUE) {
+    #cousineau-morey within-subject CIs
+    #Here's the function I've used. I stole it from baguley's supplementals -- 
+    #you can do the same. It assumes a DF in which all cols are variables in your graph, 
+    #and rows are observations. It assumes no 'subject_nr' column or something, everything 
+    #in the input DF is a measurement  (wide format).
+    #If your input is an obs x vars dataframe, it Returns a list, in which the first is the SD, and the     
+    #second is the vars x 2 matrix with upper and lower values of all CI's
+    k = ncol(data.frame)
+    if (difference == TRUE)
+        diff.factor = 2^0.5/2
+    else diff.factor = 1
+    n <- nrow(data.frame)
+    # stack wide into long
+    df.stack <- stack(data.frame)
+    # get indices samples per subject separate for condition
+    index <- rep(1:n, k)
+    # get the means for every subject(or general sample) over conditions
+    p.means <- tapply(df.stack$values, index, mean)
+    # take input values, subtract subject means add grand mean
+    norm.df <- data.frame - p.means + (sum(data.frame)/(n * k))
+    # initialize empty matrices
+    t.mat <- matrix(, k, 1)
+    mean.mat <- matrix(, k, 1)
+    # fill empty matrices with T statistic (against 0), and mean for each column
+    for (i in 1:k) t.mat[i, ] <- t.test(norm.df[i])$statistic[1]
+    for (i in 1:k) mean.mat[i, ] <- colMeans(norm.df[i])
+    # this factor was added by Morey to Cousineaus approach in order to take care of the
+    # underestimation of the error?
+    c.factor <- (k/(k - 1))^0.5
+    # divide colMean by t statistc, adjust by 3 factors (sqrt(2)/2, c.factor and qt stuff)
+    moe.mat <- mean.mat/t.mat * qt(1 - (1 - conf.level)/2, n - 1) * c.factor * diff.factor
+    # init empty matrix
+    ci.mat <- matrix(, k, 2)
+    # label columns
+    dimnames(ci.mat) <- list(names(data.frame), c("lower", "upper"))
+    for (i in 1:k) {
+        ci.mat[i, 1] <- mean.mat[i] - moe.mat[i]
+        ci.mat[i, 2] <- mean.mat[i] + moe.mat[i]
+    }
+    return(list(ci.mat,moe.mat))
+}
+
+#exclude subs function
+subexclude <- function(data, accuracythresh){
+  subcheck1 <- data %>% group_by(subject) %>% filter(Pres == "SR") %>% 
+    mutate(acc = ifelse(acc != 1, 0, acc)) %>% 
+    summarise(acc = mean(acc)) 
+
+  #Procedure for exclusion of subjects - creates list of subjects to exclude
+  excludesubs <- c(NULL)
+  for (i in 1:nrow(subcheck1)){
+    if (subcheck1$acc[i] < accuracythresh){
+      excludesubs[i] <- subcheck1$subject[i]
+    }
+    else{
+      excludesubs[i] <- 0
+    }
+  }
+  
+  return(excludesubs)
+}
+```
+         
+#Data Cleaning
+```{r}
+excludesubs1 <- subexclude(df1, .7)
+
+#RT data
+data1 <- df1 %>% 
+  mutate(count = 1) %>%
+  mutate(subject = factor(subject)) %>%
+  filter(!subject %in% excludesubs1) %>%
+  #create variable to tell how many primes
+  mutate(repeats = ifelse(mbtrials > 8, 1, 0)) %>%
+  mutate(repeats = factor(repeats)) %>%
+  #filter so we only get correct probe trials and RTs < 2000
+  filter(Pres == "SR", prevacc == 1, acc == 1, switch != 2, prevswitch != 2, 
+         primeprobe == 1, RT <= 2000, RT >= 200, lagtrial != 0) %>% 
+  mutate(prevswitch = (abs(prevswitch-1))) 
+
+#plot data tables for 1 prime
+data.plot1 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+  filter(distance < 21) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarise(RT = mean(RT)) %>%
+  group_by(prevswitch, switch) %>%
+  summarize(RT = mean(RT))
+
+#CIs
+df.ci.1 <- data1 %>% 
+    filter(distance < 21) %>%
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  unite(longcond, prevswitch, switch) %>%
+  spread(longcond, RT)
+
+#plot data tables for 4 primes
+data.plot2 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+    filter(distance > 20, distance < 41) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  group_by(prevswitch, switch) %>%
+  summarize(RT = mean(RT))
+
+#CIs
+df.ci.2 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+      filter(distance > 20, distance < 41) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  unite(longcond, prevswitch, switch) %>%
+  spread(longcond, RT)
+
+#plot data tables for 4 primes
+data.plot3 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+    filter(distance > 40, distance < 61) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  group_by(prevswitch, switch) %>%
+  summarize(RT = mean(RT))
+
+#CIs
+df.ci.3 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+      filter(distance > 40, distance < 61) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  unite(longcond, prevswitch, switch) %>%
+  spread(longcond, RT)
+
+#plot data tables for 4 primes
+data.plot4 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+    filter(distance > 60, distance < 81) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  group_by(prevswitch, switch) %>%
+  summarize(RT = mean(RT))
+
+#CIs
+df.ci.4 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+      filter(distance > 60, distance < 81) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  unite(longcond, prevswitch, switch) %>%
+  spread(longcond, RT)
+
+#plot data tables for 4 primes
+data.plot5 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+    filter(distance > 80, distance < 101) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  group_by(prevswitch, switch) %>%
+  summarize(RT = mean(RT))
+
+#CIs
+df.ci.5 <- data1 %>% 
+  mutate(switch = factor(switch), prevswitch = factor(prevswitch)) %>%
+      filter(distance > 80, distance < 101) %>%
+  group_by(subject, prevswitch, switch) %>%
+  summarize(RT = mean(RT)) %>%
+  unite(longcond, prevswitch, switch) %>%
+  spread(longcond, RT)
+
+confit.int.1 <- cm.ci(df.ci.1[,2:5])
+confit.int.1 <- as.data.frame(confit.int.1[[1]])
+confit.int.1$prevswitch <- rep(0:1,each=2)
+
+confit.int.2 <- cm.ci(df.ci.2[,2:5])
+confit.int.2 <- as.data.frame(confit.int.2[[1]])
+confit.int.2$prevswitch <- rep(0:1,each=2)
+
+confit.int.3 <- cm.ci(df.ci.3[,2:5])
+confit.int.3 <- as.data.frame(confit.int.3[[1]])
+confit.int.3$prevswitch <- rep(0:1,each=2)
+
+confit.int.4 <- cm.ci(df.ci.4[,2:5])
+confit.int.4 <- as.data.frame(confit.int.4[[1]])
+confit.int.4$prevswitch <- rep(0:1,each=2)
+
+confit.int.5 <- cm.ci(df.ci.5[,2:5])
+confit.int.5 <- as.data.frame(confit.int.5[[1]])
+confit.int.5$prevswitch <- rep(0:1,each=2)
+
+subnum1 <- length(unique(data1$subject))
+subnum.exclude1 <- length(unique(df1$subject))
+subnum1
+length(unique(excludesubs1))-1
+```
+
+##Graphs
+```{r, warning=FALSE,message=FALSE, echo = FALSE}
+library(ggplot2)
+library(cowplot)
+plot1 <- ggplot(data.plot1, aes(x=prevswitch, y = RT, group = interaction(switch), 
+                                color = (switch), fill = (switch))) +
+  geom_path(size = 1, na.rm=TRUE) +  
+  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+  coord_cartesian(ylim = c(920,1050)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Current Trial", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=factor(confit.int.1$prevswitch), 
+                      ymin=confit.int.1$lower, 
+                      ymax=confit.int.1$upper),
+        width=.2,
+        position=position_dodge(.05)) +
+    labs(y="Response Time (ms)")  +
+    theme_classic(base_size = 10) +
+    #theme(legend.position = c(.75, .9)) +
+    NULL
+
+plot2 <- ggplot(data.plot2, aes(x=prevswitch, y = RT, group = interaction(switch), 
+                                color = (switch), fill = (switch))) +
+  geom_path(size = 1, na.rm=TRUE) +  
+  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+  coord_cartesian(ylim = c(920,1050)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Current Trial", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=factor(confit.int.2$prevswitch), 
+                      ymin=confit.int.2$lower, 
+                      ymax=confit.int.2$upper),
+        width=.2,
+        position=position_dodge(.05)) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot3 <- ggplot(data.plot3, aes(x=prevswitch, y = RT, group = interaction(switch), 
+                                color = (switch), fill = (switch))) +
+  geom_path(size = 1, na.rm=TRUE) +  
+  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+  coord_cartesian(ylim = c(920,1050)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Current Trial", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=factor(confit.int.3$prevswitch), 
+                      ymin=confit.int.3$lower, 
+                      ymax=confit.int.3$upper),
+        width=.2,
+        position=position_dodge(.05)) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot4 <- ggplot(data.plot4, aes(x=prevswitch, y = RT, group = interaction(switch), 
+                                color = (switch), fill = (switch))) +
+  geom_path(size = 1, na.rm=TRUE) +  
+  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+  coord_cartesian(ylim = c(920,1050)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F, color = F) +
+    scale_color_manual(name="Current Trial", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=factor(confit.int.4$prevswitch), 
+                      ymin=confit.int.4$lower, 
+                      ymax=confit.int.4$upper),
+        width=.2,
+        position=position_dodge(.05)) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+plot5 <- ggplot(data.plot5, aes(x=prevswitch, y = RT, group = interaction(switch), 
+                                color = (switch), fill = (switch))) +
+  geom_path(size = 1, na.rm=TRUE) +  
+  geom_point(size = 3, position=position_dodge(.05), na.rm=TRUE) +
+  coord_cartesian(ylim = c(920,1050)) +
+    scale_x_discrete(name = "Prime Task Sequence", labels=c("0"="Repeat", "1"="Switch")) +
+    guides(fill = F) +
+    scale_color_manual(name="Probe Task\n Sequence", breaks = c("0","1"), 
+                      labels=c("Switch","Repeat"), 
+                      values = c("0" = "red", "1" = "blue")) +
+    geom_errorbar(aes(x=factor(confit.int.5$prevswitch), 
+                      ymin=confit.int.5$lower, 
+                      ymax=confit.int.5$upper),
+        width=.2,
+        position=position_dodge(.05)) +
+    labs(y="")  +
+    theme_classic(base_size = 10) +
+    theme(axis.line.y=element_blank(),
+        axis.text.y=element_blank(),
+        axis.ticks.y=element_blank()) +
+    NULL
+
+cowplot::plot_grid(plot1, plot2, plot3, plot4, plot5, 
+                   nrow = 1,
+                   labels = c('Distance: 0-20', '21-40', '41-60', '61-80', '81-100'), 
+                   hjust = c(-.55, -1.2,-1.3,-1.3,-1.05),  
+                   rel_widths = c(1.85, 1.5, 1.5, 1.5, 2.6), 
+                   rel_heights = c(.5,.5,.5,.5,.5))
+ggsave('Figure Exp 2.jpg',dpi=500, width = 10)
+```
+
+## Heirarchical Model Analysis
+```{r}
+library(lme4)
+library(sjPlot)
+
+data1.lme <- data1 %>% 
+  mutate(picture=factor(picture)) %>%
+  mutate(trialgroup = (findInterval(distance, seq(from = 0, to = 100, by = 20))))
+
+model.0 <- lmerTest::lmer(RT ~ (1|subject) + (1|picture), data = data1.lme)
+model.1 <- lmerTest::lmer(RT ~ switch + (1|subject) + (1|picture), data = data1.lme)
+model.2 <- lmerTest::lmer(RT ~ switch + prevswitch + (1|subject) + (1|picture), data = data1.lme)
+model.3 <- lmerTest::lmer(RT ~ switch * prevswitch + (1|subject) + (1|picture), data = data1.lme)
+model.4 <- lmerTest::lmer(RT ~ switch * prevswitch + trialgroup + (1|subject) + (1|picture), data = data1.lme)
+model.5 <- lmerTest::lmer(RT ~ switch * prevswitch * trialgroup + (1|subject) + (1|picture), data = data1.lme)
+
+anova(model.0,model.1,model.2,model.3,model.4,model.5)
+
+summary(model.4)
+```
+
+## Contrasts
+```{r}
+contrast.model <- lmer(RT ~ switch * prevswitch * trialgroup + (1|subject) + (1|picture), data = data1.lme)
+pairs(emmeans::emmeans(contrast.model, ~  switch * prevswitch | trialgroup), 
+      interaction = "pairwise", adjust = "tukey")
+```
+
+
+
+
+
+
+

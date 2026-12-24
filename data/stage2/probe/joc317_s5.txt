@@ -1,0 +1,382 @@
+==== raw text
+# title: "Novel paradigm to measure disambiguation skill"
+# author: "Lena Blott"
+# date: "07/04/2022"
+
+#### Background information ####
+
+# This code is part of the project "A novel web-based paradigm to measure disambiguation skill in adults" by Lena M Blott, 
+# Anna Gowenlock, Kate Nation & Jennifer M Rodd.
+
+### Abstract 
+# Given that most English word forms have more than one meaning, the ability to use contextual cues for disambiguation is vital 
+# for successful comprehension. Previous research suggests that there is substantial variability in the efficacy with which 
+# individuals pick up on and use cues in the surrounding context to aid language processing. In the present study, we introduce 
+# a novel, browser-based picture-selection task to measure disambiguation skills in adults that is quick and easy to administer 
+# remotely. We present pilot data from N=50 participants and provide evidence that the task can be used as a valid and reliable 
+# measure of disambiguation skill. 
+
+### Brief overview of method
+
+# *Participants* 50 adults (aged 18-40) recruited via Prolific
+
+# *Materials* Participants listened to 3-sentence stories and completed a 2AFC picture selection task. Picture probes presented 
+# after the first sentence (context sentence), and after the final sentence (critical sentence), which ended either in an 
+# ambiguous word (Ambiguous condition), or an unambiguous word (control conditions).
+
+# - Ambiguous condition: ends in ambiguous noun with low-frequency (subordinate) meaning, e.g. (river) "bank"
+# - Matched Control condition: same story but ends in a semantically matched unambiguous noun, e.g. "shore"
+# - Unambiguous Control condition: different story that ends in a frequency-matched unambiguous noun, e.g. "phone"
+
+# Example story: 
+#  (1)	Suzy wasn't a great swimmer compared to the other children.  
+#  (2)	It had always been quite difficult for her. 
+#  (3)	She was relieved when she finally reached the bank. 
+
+# *Design* Repeated measures. Ambiguous/Matched Control stimuli counterbalanced into two lists, such that no participant 
+# encounters the same story twice. Participants randomly assigned to one of the two experiment versions. Each Ambiguous story 
+# paired with its Unambiguous control story in the same list. Trial order randomised for each participant. Each participant 
+# encountered 33 items per condition (66 items per condition overall). 
+
+#### Set up ####
+# Suppress scientific notation in output 
+options(scipen=999)
+
+# load packages from the library
+library(tidyverse)
+library(lme4)
+library(ggplot2)
+library(ggpubr)
+library(purrr)
+library(emmeans)
+library(ggeffects)
+library(lattice)
+library(splithalf)
+library(psych)
+
+getRversion()
+
+
+#### Disambiguation skill task (2AFC picture selection): Data cleaning ####
+
+# Read in the raw data files
+setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Paradigm-test/Raw-data")
+
+# We have multiple versions of the Disambiguation Skill task, as there were multiple waves of data collection.
+
+      # So we will first combine all the waves for List A.
+      # Read in the relevant data files.
+      data_listA_1 <- read.csv("DisambiguationSkill_ListA_2021-07-23_2.csv")
+      data_listA_2 <- read.csv("DisambiguationSkill_ListA_2021-07-23_4.csv")
+      data_listA_3 <- read.csv("DisambiguationSkill_ListA_2021-07-23_5.csv")
+      data_listA_4 <- read.csv("DisambiguationSkill_ListA_2021-07-26_6.csv")
+      data_listA_5 <- read.csv("DisambiguationSkill_ListA_2021-07-28_7.csv")
+      data_listA_6 <- read.csv("DisambiguationSkill_ListA_2021-07-28_8.csv")
+      # Combine the files.
+      data_listA <- do.call("rbind", list(data_listA_1, data_listA_2, data_listA_3, data_listA_4,
+                                          data_listA_5, data_listA_6))
+      
+      # Now combine all the waves for List B.
+      data_listB_1 <- read.csv("DisambiguationSkill_ListB_2021-07-23_1.csv")
+      data_listB_2 <- read.csv("DisambiguationSkill_ListB_2021-07-23_2.csv")
+      data_listB_3 <- read.csv("DisambiguationSkill_ListB_2021-07-23_4.csv")
+      data_listB_4 <- read.csv("DisambiguationSkill_ListB_2021-07-26_6.csv")
+      data_listB_5 <- read.csv("DisambiguationSkill_ListB_2021-07-28_8.csv")
+      data_listB_6 <- read.csv("DisambiguationSkill_ListB_2021-08-06_9.csv")
+      # Combine the files.
+      data_listB <- do.call("rbind", list(data_listB_1, data_listB_2, data_listB_3, data_listB_4,
+                                          data_listB_5, data_listB_6))
+      
+      ## Join the two files from List A and List B together
+      data_raw <- rbind(data_listA, data_listB)
+
+# Remove data from excluded participants
+      data_exclusions <- subset(data_raw, subset=(!Participant.Private.ID == "4328166"))
+      # This participant was excluded because according to their debrief questionnaire, not all pictures loaded for them 
+      # during the Disambiguation skill task.
+
+
+# Tidy file
+      # Remove any unnecessary columns to make the file less unwieldy.
+      data_trials <- data_exclusions %>% 
+        select(Participant.Private.ID, Screen.Name, Response, Correct, Reaction.Time,
+               Timed.Out,Zone.Type, 
+               ContextProbe.ANSWER, ExpProbe.ANSWER,List,Attempt, Trial.type, 
+               Picture.probe_location, Item.ID, Item.Name, Final.word, Homograph, 
+               Condition, Context.sentence.written, Neutral.sentence.written, 
+               Exp.sentence.written, Context.pic,Experimental.pic, 
+               Distracter.Context.pic, Distracter.Experimental.pic, 
+               ContextProbe.position, ExperimentalProbe.position, Homograph)
+      
+      # Remove any unnecessary rows, retaining only rows that contain response data
+      # for experimental and context probes
+      
+      # Filter by Trial type ("critical")
+      data_responses1 <- data_trials %>% 
+        filter(Trial.type== "Critical") 
+      
+      # Filter by Screen Name ("context probe" and "experimental probe")
+      data_responses2 <- data_responses1 %>% 
+        filter(Screen.Name == "Context-probe" | Screen.Name == "Experimental-probe") 
+      
+      # Then filter by Zone type (either pressing a button or getting the time limit screen)
+      data_responses3 <- data_responses2 %>% 
+        filter(Zone.Type == "response_keyboard" | Zone.Type == "timelimit_screen") 
+
+      
+# Retain only accuracy and response time data for the **first button press** on an individual trial.
+      # Create a new column that codes for whether a button press was
+      # - either a first attempt or went over the timelimit
+      # - or any other attempt
+      data_firstattempts1 <- data_responses3 %>%
+        mutate(Timeout_code= ifelse(Timed.Out == "1", 1,0))
+      
+      data_firstattempts2 <- data_firstattempts1 %>%
+        mutate(Attempt_code= ifelse(Attempt =="1",1,0))
+      
+      # Remove any attempts other than the first, but retain null attempts (i.e. time limits)
+      data_firstattempts3 <- data_firstattempts2 %>%
+        subset(!Timeout_code=="0" |
+                 !Attempt_code=="0")
+
+# What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_otherattempts <- total_trials-(nrow(data_firstattempts3))
+      percent_removed_otherattempts <-100*((total_trials - 
+                                              (total_trials-trials_otherattempts))
+                                           /(total_trials))
+      
+# What % of the trials were time-outs?
+      total_trials <- nrow(data_responses3)
+      data_timeouts <- data_responses3 %>% 
+        filter(Timed.Out == "1")
+      trials_timeouts <- nrow(data_timeouts)
+      percent_timeouts <-100*(trials_timeouts
+                              /total_trials)
+      percent_timeouts
+      
+      
+# Remove individual trials based on an RT threshold of < 250 ms, which was judged to be too short to be a plausible response 
+# to a picture probe.
+      # RT threshold set as >250 ms  (but retaining long RTs as trials were automatically timed out after 3000 ms anyway, 
+      # and those that were timeouts)
+      
+      # Make sure the RT columns is numerical data
+      data_firstattempts3$Reaction.Time <- as.numeric(as.character(data_firstattempts3$Reaction.Time))
+      
+      # Apply filter
+      data_firstattempts_RTfilter <- subset(data_firstattempts3, Reaction.Time >= 250)
+      
+      # What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_RTfilter <- nrow(data_firstattempts_RTfilter)
+      percent_removed_RTfilter <- 100*((total_trials - trials_RTfilter)
+                                       /(total_trials))
+
+      
+#### Add data from picture representativeness pilot #### 
+      
+# We previously collected pilot data on our picture probes, asking people (N=30 per item) to rate on a 1-7 Likert scale 
+# how well the picture represented the meaning of the word it was meant to represent. Data from this pilot task was combined 
+# with the data from our main disambiguation skill task, so that mean picture ratings could be used as a covariate in our 
+# statistical analyses of the main task. 
+      
+# Prepare the file with picture ratings from a pilot study}
+      setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Anna_Picture-pilot")
+      data_pic_pilot <- read.csv("picture-pilot.csv")
+      
+      # calculate a mean rating for each item
+      pic_rating_means <- data_pic_pilot %>%
+        group_by(Item, Condition) %>% 
+        summarise(meanRating = mean(Response))
+      
+      # rename the "item" column so that it matches the name for the same column in the data frame for the main task
+      names(pic_rating_means)[names(pic_rating_means) == "Item"] <- "Item.Name"
+      
+      # combine the rating means with the disambiguation data file
+      data_trials_MinRTfilter_with_pic_rating <- inner_join(x = data_firstattempts_RTfilter, y = pic_rating_means, by = 
+                                                              c("Item.Name", "Condition"))
+      
+
+#### Prepare for analysis ####
+      
+# Rename conditions to be consistent with manuscript
+      # Rename the "sem-Unamb" condition to "Matched_control", and the "Unamb" condition to "Unamb_control"
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "sem-Unamb"  = "Matched_control"))
+      
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "Unamb"  = "Unamb_control"))
+      
+
+# We divided our data into picture selections for probes presented after context sentences, and those after critical sentences. 
+# We analysed context trials to check whether task performance was generally sensible and our conditions were adequately matched.
+# We would not expect there to be condition differences on context trials. 
+      
+# Divide datafile into context and critical sentence probes
+      # context-sentence probes
+      data_contextprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Context-probe")
+      
+      # critical-sentence probes
+      data_criticalprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Experimental-probe")
+
+      head(data_criticalprobes)
+#### Reliability of task performance ####
+# We want to check whether performance on our disambiguation skill task is reliable (i.e. whether a particular participant tends 
+# to perform similarly across all relevant measurement occasions/items). We will use the splithalf() function with 5000 random 
+# splits to extract a Spearman-Brown corrected reliability estimate for each condition separately, and for a difference score 
+# between the Ambiguous and Unambiguous Control condition (Parsons, S., (2021). splithalf: robust estimates of split half reliability. 
+# Journal of Open Source Software, 6(60), 3041, https://doi.org/10.21105/joss.03041).
+      
+      
+  # Difference scores and means thereof  
+      
+  # Accuracy
+    # filter by Condition to retain only Ambiguous trials
+      Acc_participant_Amb_means <-data_criticalprobes %>% filter(Condition=="Amb")
+      # summarise to get mean accuracy, sd and se
+      Acc_participant_Amb_means <- Acc_participant_Amb_means %>%
+        group_by(Participant.Private.ID,Screen.Name) %>% 
+        summarise(meanAcc_Amb = mean(Correct), sdAcc_Amb = sd(Correct), count = n(), se_Acc_Amb= (sdAcc_Amb/sqrt(count))) 
+      # retain only the participant ID columns and their mean accuracy in the ambiguous condition
+      Acc_participant_Amb_means <-Acc_participant_Amb_means%>% select(Participant.Private.ID , meanAcc_Amb)
+    # filter by Condition to retain only Unambiguous trials
+      Acc_participant_Unamb_means <-data_criticalprobes %>% filter(Condition=="Unamb_control")
+      # summarise to get mean accuracy, sd and se
+      Acc_participant_Unamb_means <- Acc_participant_Unamb_means %>%
+        group_by(Participant.Private.ID,Screen.Name) %>% 
+        summarise(meanAcc_Unamb = mean(Correct), sdAcc_Unamb = sd(Correct), count = n(), se_Acc_Unamb= (sdAcc_Unamb/sqrt(count))) 
+      # retain only the participant ID columns and their mean accuracy in the Unambiguous condition
+      Acc_participant_Unamb_means <-Acc_participant_Unamb_means%>% select(Participant.Private.ID , meanAcc_Unamb) 
+    # join together the participant means for Ambiguous and Unambiguous condition
+      Acc_participant_diffscore <- inner_join(x = Acc_participant_Amb_means, y = Acc_participant_Unamb_means, by = 
+                                                c("Participant.Private.ID"))
+      Acc_participant_diffscore
+    # calculate the difference score between conditions as Ambiguous - Unambiguous
+      Acc_participant_diffscore$diffscore <- Acc_participant_diffscore$meanAcc_Amb - Acc_participant_diffscore$meanAcc_Unamb
+    # calculate the mean difference score
+      mean(Acc_participant_diffscore$diffscore)
+    # calculate the sd of the difference score
+      sd(Acc_participant_diffscore$diffscore)
+     
+  # Response time
+    # filter by Condition to retain only Ambiguous trials  
+      RT_participant_Amb_means <-data_criticalprobes %>% filter(Condition=="Amb")
+      # filter by Accuracy to retain only correct trials
+      RT_participant_Amb_means <-RT_participant_Amb_means %>% filter(Correct=="1")
+      # ensure that the Reaction.Time column contains numerical values
+      RT_participant_Amb_means$Reaction.Time <- as.numeric(as.character(RT_participant_Amb_means$Reaction.Time))
+      # log-transform relevant measures
+      RT_participant_Amb_means$logRT <- log10(RT_participant_Amb_means$Reaction.Time)
+      # summarise to get mean accuracy, sd and se
+      RT_participant_Amb_means <- RT_participant_Amb_means %>%
+        group_by(Participant.Private.ID,Screen.Name) %>% 
+        summarise(meanRT_Amb = mean(Reaction.Time), sdRT_Amb = sd(Reaction.Time), count = n(), se_RT_Amb= (sdRT_Amb/sqrt(count))) 
+      # retain only the participant ID columns and their mean accuracy in the ambiguous condition
+      RT_participant_Amb_means <-RT_participant_Amb_means%>% select(Participant.Private.ID , meanRT_Amb)
+    # filter by Condition to retain only Ambiguous trials 
+      RT_participant_Unamb_means <-data_criticalprobes %>% filter(Condition=="Unamb_control")
+      # filter by Accuracy to retain only correct trials
+      RT_participant_Unamb_means <-RT_participant_Unamb_means %>% filter(Correct=="1")
+      # ensure that the Reaction.Time column contains numerical values
+      RT_participant_Unamb_means$Reaction.Time <- as.numeric(as.character(RT_participant_Unamb_means$Reaction.Time))
+      # log-transform relevant measures
+      RT_participant_Unamb_means$logRT <- log10(RT_participant_Unamb_means$Reaction.Time)
+      # summarise to get mean accuracy, sd and se
+      RT_participant_Unamb_means <- RT_participant_Unamb_means %>%
+        group_by(Participant.Private.ID,Screen.Name) %>% 
+        summarise(meanRT_Unamb = mean(Reaction.Time), sdRT_Unamb = sd(Reaction.Time), count = n(), se_RT_Unamb= (sdRT_Unamb/sqrt(count))) 
+      # retain only the participant ID columns and their mean accuracy in the ambiguous condition
+      RT_participant_Unamb_means <-RT_participant_Unamb_means%>% select(Participant.Private.ID , meanRT_Unamb) 
+    # join together the participant means for Ambiguous and Unambiguous condition
+      RT_participant_diffscore <- inner_join(x = RT_participant_Amb_means, y = RT_participant_Unamb_means, by = 
+                                                c("Participant.Private.ID"))
+      RT_participant_diffscore
+    # calculate the difference score between conditions as Ambiguous - Unambiguous
+      RT_participant_diffscore$diffscore <- RT_participant_diffscore$meanRT_Amb - RT_participant_diffscore$meanRT_Unamb
+    # calculate the mean difference score  
+      mean(RT_participant_diffscore$diffscore)
+    # calculate the sd of the difference score
+      sd(RT_participant_diffscore$diffscore)
+      
+      
+      
+# Split-half correlations for accuracy
+      # use the splithalf() function for average scores for each condition
+      splithalf_acc_averages <- splithalf(data = data_criticalprobes, 
+                                          outcome = "accuracy", # can select "RT" or "accuracy" here, depending on type of DV
+                                          score = "average", # "difference" if we're interested in a difference score between conditions; 
+                                          # can also use "average" here if we're interested in simple score
+                                          permutations = 5000, # specify the N of random splits that will be run to create an average reliability estimate
+                                          # (plus distribution of all the reliability estimates)
+                                          # 5000 is relatively arbitrary, S Parsons recommends this N to get stable estimates
+                                          # var.compare = "Condition" , # the col in the df that we're using for the diff score
+                                          # compare1 = "Amb", 
+                                          # compare2 = "Unamb", # specify each condition entering the comparison: e.g. we want to compare
+                                          # average acc in Amb to the average acc in UA
+                                          var.condition = "Condition", # if we wanted separate rel estimates for each version of the experiment
+                                          conditionlist = c("Amb","Matched_control", "Unamb_control"),    # codes for version 1 and version 2
+                                          var.participant = "Participant.Private.ID", # specify the column that contains participant IDs
+                                          var.ACC = "Correct") # specify the column that contains DV
+      
+      # use the splithalf() function for the Ambiguous - Unambiguous difference score
+      splithalf_acc_diffscore <- splithalf(data = data_criticalprobes, 
+                                           outcome = "accuracy", # can select "RT" or "accuracy" here, depending on type of DV
+                                           score = "difference", # "difference" if we're interested in a difference score between conditions; 
+                                           # can also use "average" here if we're interested in simple score
+                                           permutations = 5000, # specify the N of random splits that will be run to create an average reliability estimate
+                                           # (plus distribution of all the reliability estimates)
+                                           # 5000 is relatively arbitrary, S Parsons recommends this N to get stable estimates
+                                           var.compare = "Condition" , # the col in the df that we're using for the diff score
+                                           compare1 = "Amb", 
+                                           compare2 = "Unamb_control", # specify each condition entering the comparison: e.g. we want to compare
+                                           # average acc in Amb to the average acc in Unamb
+                                           # var.condition = "List", # if we wanted separate rel estimates for each version of the experiment
+                                           # conditionlist = c("A","B"),    # codes for version 1 and version 2
+                                           var.participant = "Participant.Private.ID", # specify the column that contains participant IDs
+                                           var.ACC = "Correct") # specify the column that contains DV
+              
+# Split-half correlations for RT
+      # first, subset the data to retain only correct trials
+          data_criticalprobes_correct <-  data_criticalprobes %>% 
+            filter(Correct == "1")
+      # ensure that the Reaction.Time column contains numerical values
+          data_criticalprobes_correct$Reaction.Time <- as.numeric(as.character(data_criticalprobes_correct$Reaction.Time))
+      # log-transform relevant measures
+          data_criticalprobes_correct$logRT <- log10(data_criticalprobes_correct$Reaction.Time)
+      
+      # use the splithalf() function for average scores for each condition
+      splithalf_rt_averages <- splithalf(data = data_criticalprobes_correct, 
+                                         outcome = "RT", # can select "RT" or "accuracy" here, depending on type of DV
+                                         score = "average", # "difference" if we're interested in a difference score between conditions; 
+                                         # can also use "average" here if we're interested in simple score
+                                         permutations = 5000, # specify the N of random splits that will be run to create an average reliability estimate
+                                         # (plus distribution of all the reliability estimates)
+                                         # 5000 is relatively arbitrary, S Parsons recommends this N to get stable estimates
+                                         # var.compare = "Condition" , # the col in the df that we're using for the diff score
+                                         # compare1 = "Amb", 
+                                         # compare2 = "Unamb", # specify each condition entering the comparison: e.g. we want to compare
+                                         # average acc in Amb to the average acc in UA
+                                         var.condition = "Condition", # if we wanted separate rel estimates for each version of the experiment
+                                         conditionlist = c("Amb","Matched_control", "Unamb_control"),    # codes for version 1 and version 2
+                                         var.participant = "Participant.Private.ID", # specify the column that contains participant IDs
+                                         var.RT = "logRT") # specify the column that contains DV
+      
+      # use the splithalf() function for the Ambiguous - Unambiguous difference score
+      splithalf_rt_diffscore <- splithalf(data = data_criticalprobes_correct, 
+                                          outcome = "RT", # can select "RT" or "accuracy" here, depending on type of DV
+                                          score = "difference", # "difference" if we're interested in a difference score between conditions; 
+                                          # can also use "average" here if we're interested in simple score
+                                          permutations = 5000, # specify the N of random splits that will be run to create an average reliability estimate
+                                          # (plus distribution of all the reliability estimates)
+                                          # 5000 is relatively arbitrary, S Parsons recommends this N to get stable estimates
+                                          var.compare = "Condition" , # the col in the df that we're using for the diff score
+                                          compare1 = "Amb", 
+                                          compare2 = "Unamb_control", # specify each condition entering the comparison: e.g. we want to compare
+                                          # average acc in Amb to the average acc in Unamb
+                                          # var.condition = "List", # if we wanted separate rel estimates for each version of the experiment
+                                          # conditionlist = c("A","B"),    # codes for version 1 and version 2
+                                          var.participant = "Participant.Private.ID", # specify the column that contains participant IDs
+                                          var.RT = "Reaction.Time") # specify the column that contains DV

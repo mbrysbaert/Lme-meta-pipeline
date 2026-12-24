@@ -1,0 +1,189 @@
+==== raw text
+# title: "Novel paradigm to measure disambiguation skill"
+# author: "Lena Blott"
+# date: "07/04/2022"
+
+### Background information ###
+
+# This code is part of the project "A novel web-based paradigm to measure disambiguation skill in adults" by Lena M Blott, 
+# Anna Gowenlock, Kate Nation & Jennifer M Rodd.
+
+### Abstract 
+# Given that most English word forms have more than one meaning, the ability to use contextual cues for disambiguation is vital 
+# for successful comprehension. Previous research suggests that there is substantial variability in the efficacy with which 
+# individuals pick up on and use cues in the surrounding context to aid language processing. In the present study, we introduce 
+# a novel, browser-based picture-selection task to measure disambiguation skills in adults that is quick and easy to administer 
+# remotely. We present pilot data from N=50 participants and provide evidence that the task can be used as a valid and reliable 
+# measure of disambiguation skill. 
+
+### Brief overview of method
+
+# *Participants* 50 adults (aged 18-40) recruited via Prolific
+
+# *Materials* Participants listened to 3-sentence stories and completed a 2AFC picture selection task. Picture probes presented 
+# after the first sentence (context sentence), and after the final sentence (critical sentence), which ended either in an 
+# ambiguous word (Ambiguous condition), or an unambiguous word (control conditions).
+
+# - Ambiguous condition: ends in ambiguous noun with low-frequency (subordinate) meaning, e.g. (river) "bank"
+# - Matched Control condition: same story but ends in a semantically matched unambiguous noun, e.g. "shore"
+# - Unambiguous Control condition: different story that ends in a frequency-matched unambiguous noun, e.g. "phone"
+
+# Example story: 
+#  (1)	Suzy wasn't a great swimmer compared to the other children.  
+#  (2)	It had always been quite difficult for her. 
+#  (3)	She was relieved when she finally reached the bank. 
+
+# *Design* Repeated measures. Ambiguous/Matched Control stimuli counterbalanced into two lists, such that no participant 
+# encounters the same story twice. Participants randomly assigned to one of the two experiment versions. Each Ambiguous story 
+# paired with its Unambiguous control story in the same list. Trial order randomised for each participant. Each participant 
+# encountered 33 items per condition (66 items per condition overall). 
+
+### Set up ###
+# Suppress scientific notation in output 
+options(scipen=999)
+
+# load packages from the library
+library(tidyverse)
+library(lme4)
+library(ggplot2)
+library(ggpubr)
+library(purrr)
+library(emmeans)
+library(ggeffects)
+library(lattice)
+library(splithalf)
+library(psych)
+
+getRversion()
+
+### Demographics of the sample (N=50) ###
+# Prepare demographics files
+# Read in the raw data files
+      setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Paradigm-test/Raw-data")
+      
+      # We have multiple versions of the Demographics questionnaire, as there were multiple waves of data collection.
+      
+      # Read in the relevant data files.
+      demographics_1 <- read.csv("Demographics_2021-07-23_1.csv")
+      demographics_2 <- read.csv("Demographics_2021-07-23_2.csv")
+      demographics_3 <- read.csv("Demographics_2021-07-23_4.csv")
+      demographics_4 <- read.csv("Demographics_2021-07-23_5.csv")
+      demographics_5 <- read.csv("Demographics_2021-07-26_6.csv")
+      demographics_6 <- read.csv("Demographics_2021-07-28_7_ListA.csv") # had to manually add which list was used
+      demographics_7 <- read.csv("Demographics_2021-07-28_8.csv")
+      demographics_8 <- read.csv("Demographics_2021-08-06_9_ListB.csv") # had to manually add which list was used
+      
+      # Combine the files.
+      demographics_data <- do.call("rbind", list(demographics_1, demographics_2, demographics_3, demographics_4,
+                                                 demographics_5, demographics_6, demographics_7, demographics_8))
+      
+
+# Remove data from excluded participants
+        demographics_exclusions <- subset(demographics_data, subset=(!Participant.Private.ID == "4328166"))
+        # This participant was excluded because according to their debrief questionnaire, not all pictures loaded for them 
+        # during the Disambiguation skill task.
+        
+# Tidy file
+      # Remove any unnecessary columns to make the file less unwieldy.
+      demographics_cleaned <- demographics_exclusions %>% 
+        select(Participant.Private.ID,randomiser.6qsx,Question.Key,Response )
+      
+      # Remove any unneccessary rows
+      demographics_cleaned <- demographics_cleaned %>% 
+        filter(Question.Key == "L1" | 
+                 Question.Key == "dominant-language" |
+                 Question.Key == "bilingual" |
+                 Question.Key == "age" |
+                 Question.Key == "sex" |
+                 Question.Key == "impairments")
+
+
+# What language did you first speak as a young child?
+demographics_L1 <- subset(demographics_cleaned, subset=(Question.Key == "L1"))
+
+          # in total
+          demographics_L1 %>%
+            count(Response) %>%       
+            mutate(prop = prop.table(n))
+          
+          # divided by experiment version (list)
+          demographics_L1 %>%
+            count(randomiser.6qsx, Response) %>%
+            group_by(randomiser.6qsx) %>%          
+            mutate(prop = prop.table(n))
+
+# What language do you speak most often now?
+demographics_domL <- subset(demographics_cleaned, subset=(Question.Key == "dominant-language"))
+
+          # in total
+          demographics_domL %>%
+            count(Response) %>%       
+            mutate(prop = prop.table(n))
+          
+          # divided by experiment version (list)
+          demographics_domL %>%
+            count(randomiser.6qsx, Response) %>%
+            group_by(randomiser.6qsx) %>%          
+            mutate(prop = prop.table(n))
+
+# Do you consider yourself bilingual?
+demographics_biling <- subset(demographics_cleaned, subset=(Question.Key == "bilingual"))
+          
+          # in total
+          demographics_biling %>%
+            count(Response) %>%       
+            mutate(prop = prop.table(n))
+          
+          # divided by experiment version (list)
+          demographics_biling %>%
+            count(randomiser.6qsx, Response) %>%
+            group_by(randomiser.6qsx) %>%          
+            mutate(prop = prop.table(n))
+          
+# How old are you?
+demographics_age <- subset(demographics_cleaned, subset=(Question.Key == "age"))
+          
+          # in total
+          demographics_age$Response <- as.numeric(as.character(demographics_age$Response))
+          demographics_age %>%
+            summarise(meanAge = mean(Response), sdAge = sd(Response), 
+                      count = n(), se_Age= (sdAge/sqrt(count)), min_Age=min(Response), max_Age=max(Response), median_Age=median(Response)) 
+          
+          # divided by experiment version (list)
+          demographics_age %>%  group_by(randomiser.6qsx) %>%   
+            summarise(meanAge = mean(Response), sdAge = sd(Response), 
+                      count = n(), se_Age= (sdAge/sqrt(count)), min_Age=min(Response), max_Age=max(Response), median_Age=median(Response)) 
+          
+          
+# Are you... (Female/Male/Other/Prefer not to say)
+demographics_sex <- subset(demographics_cleaned, subset=(Question.Key == "sex"))
+          
+          # in total
+          demographics_sex %>%
+            count(Response) %>%       
+            mutate(prop = prop.table(n))
+          
+          # divided by experiment version (list)
+          demographics_sex %>%
+            count(randomiser.6qsx, Response) %>%
+            group_by(randomiser.6qsx) %>%          
+            mutate(prop = prop.table(n))
+          
+          
+# Do you have any of the following:
+          # - a hearing impairment that is not currently corrected by e.g. a hearing aid
+          # - an eyesight impairment that is not currently corrected by e.g. glasses or contact lenses
+          # - any type of disorder that interferes with reading, language or communication, e.g. dyslexia
+          # - a history of any neurological (brain) disorders that interfere with reading or communication, e.g. stroke, traumatic brain injury
+demographics_impairments <- subset(demographics_cleaned, subset=(Question.Key == "impairments"))
+          
+          # in total
+          demographics_impairments %>%
+            count(Response) %>%       
+            mutate(prop = prop.table(n))
+          
+          # divided by experiment version (list)
+          demographics_impairments %>%
+            count(randomiser.6qsx, Response) %>%
+            group_by(randomiser.6qsx) %>%          
+            mutate(prop = prop.table(n))

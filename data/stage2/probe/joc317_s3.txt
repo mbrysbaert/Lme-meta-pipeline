@@ -1,0 +1,673 @@
+==== raw text
+# title: "Novel paradigm to measure disambiguation skill"
+# author: "Lena Blott"
+# date: "07/04/2022"
+
+#### Background information ####
+
+# This code is part of the project "A novel web-based paradigm to measure disambiguation skill in adults" by Lena M Blott, 
+# Anna Gowenlock, Kate Nation & Jennifer M Rodd.
+
+### Abstract 
+# Given that most English word forms have more than one meaning, the ability to use contextual cues for disambiguation is vital 
+# for successful comprehension. Previous research suggests that there is substantial variability in the efficacy with which 
+# individuals pick up on and use cues in the surrounding context to aid language processing. In the present study, we introduce 
+# a novel, browser-based picture-selection task to measure disambiguation skills in adults that is quick and easy to administer 
+# remotely. We present pilot data from N=50 participants and provide evidence that the task can be used as a valid and reliable 
+# measure of disambiguation skill. 
+
+### Brief overview of method
+
+# *Participants* 50 adults (aged 18-40) recruited via Prolific
+
+# *Materials* Participants listened to 3-sentence stories and completed a 2AFC picture selection task. Picture probes presented 
+# after the first sentence (context sentence), and after the final sentence (critical sentence), which ended either in an 
+# ambiguous word (Ambiguous condition), or an unambiguous word (control conditions).
+
+# - Ambiguous condition: ends in ambiguous noun with low-frequency (subordinate) meaning, e.g. (river) "bank"
+# - Matched Control condition: same story but ends in a semantically matched unambiguous noun, e.g. "shore"
+# - Unambiguous Control condition: different story that ends in a frequency-matched unambiguous noun, e.g. "phone"
+
+# Example story: 
+#  (1)	Suzy wasn't a great swimmer compared to the other children.  
+#  (2)	It had always been quite difficult for her. 
+#  (3)	She was relieved when she finally reached the bank. 
+
+# *Design* Repeated measures. Ambiguous/Matched Control stimuli counterbalanced into two lists, such that no participant 
+# encounters the same story twice. Participants randomly assigned to one of the two experiment versions. Each Ambiguous story 
+# paired with its Unambiguous control story in the same list. Trial order randomised for each participant. Each participant 
+# encountered 33 items per condition (66 items per condition overall). 
+
+#### Set up ####
+# Suppress scientific notation in output 
+options(scipen=999)
+
+# load packages from the library
+library(tidyverse)
+library(lme4)
+library(ggplot2)
+library(ggpubr)
+library(purrr)
+library(emmeans)
+library(ggeffects)
+library(lattice)
+library(splithalf)
+library(psych)
+
+getRversion()
+
+
+#### Disambiguation skill task (2AFC picture selection): Data cleaning ####
+
+# Read in the raw data files
+setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Paradigm-test/Raw-data")
+
+# We have multiple versions of the Disambiguation Skill task, as there were multiple waves of data collection.
+
+      # So we will first combine all the waves for List A.
+      # Read in the relevant data files.
+      data_listA_1 <- read.csv("DisambiguationSkill_ListA_2021-07-23_2.csv")
+      data_listA_2 <- read.csv("DisambiguationSkill_ListA_2021-07-23_4.csv")
+      data_listA_3 <- read.csv("DisambiguationSkill_ListA_2021-07-23_5.csv")
+      data_listA_4 <- read.csv("DisambiguationSkill_ListA_2021-07-26_6.csv")
+      data_listA_5 <- read.csv("DisambiguationSkill_ListA_2021-07-28_7.csv")
+      data_listA_6 <- read.csv("DisambiguationSkill_ListA_2021-07-28_8.csv")
+      # Combine the files.
+      data_listA <- do.call("rbind", list(data_listA_1, data_listA_2, data_listA_3, data_listA_4,
+                                          data_listA_5, data_listA_6))
+      
+      # Now combine all the waves for List B.
+      data_listB_1 <- read.csv("DisambiguationSkill_ListB_2021-07-23_1.csv")
+      data_listB_2 <- read.csv("DisambiguationSkill_ListB_2021-07-23_2.csv")
+      data_listB_3 <- read.csv("DisambiguationSkill_ListB_2021-07-23_4.csv")
+      data_listB_4 <- read.csv("DisambiguationSkill_ListB_2021-07-26_6.csv")
+      data_listB_5 <- read.csv("DisambiguationSkill_ListB_2021-07-28_8.csv")
+      data_listB_6 <- read.csv("DisambiguationSkill_ListB_2021-08-06_9.csv")
+      # Combine the files.
+      data_listB <- do.call("rbind", list(data_listB_1, data_listB_2, data_listB_3, data_listB_4,
+                                          data_listB_5, data_listB_6))
+      
+      ## Join the two files from List A and List B together
+      data_raw <- rbind(data_listA, data_listB)
+
+# Remove data from excluded participants
+      data_exclusions <- subset(data_raw, subset=(!Participant.Private.ID == "4328166"))
+      # This participant was excluded because according to their debrief questionnaire, not all pictures loaded for them 
+      # during the Disambiguation skill task.
+
+
+# Tidy file
+      # Remove any unnecessary columns to make the file less unwieldy.
+      data_trials <- data_exclusions %>% 
+        select(Participant.Private.ID, Screen.Name, Response, Correct, Reaction.Time,
+               Timed.Out,Zone.Type, 
+               ContextProbe.ANSWER, ExpProbe.ANSWER,List,Attempt, Trial.type, 
+               Picture.probe_location, Item.ID, Item.Name, Final.word, Homograph, 
+               Condition, Context.sentence.written, Neutral.sentence.written, 
+               Exp.sentence.written, Context.pic,Experimental.pic, 
+               Distracter.Context.pic, Distracter.Experimental.pic, 
+               ContextProbe.position, ExperimentalProbe.position, Homograph)
+      
+      # Remove any unnecessary rows, retaining only rows that contain response data
+      # for experimental and context probes
+      
+      # Filter by Trial type ("critical")
+      data_responses1 <- data_trials %>% 
+        filter(Trial.type== "Critical") 
+      
+      # Filter by Screen Name ("context probe" and "experimental probe")
+      data_responses2 <- data_responses1 %>% 
+        filter(Screen.Name == "Context-probe" | Screen.Name == "Experimental-probe") 
+      
+      # Then filter by Zone type (either pressing a button or getting the time limit screen)
+      data_responses3 <- data_responses2 %>% 
+        filter(Zone.Type == "response_keyboard" | Zone.Type == "timelimit_screen") 
+
+      
+# Retain only accuracy and response time data for the **first button press** on an individual trial.
+      # Create a new column that codes for whether a button press was
+      # - either a first attempt or went over the timelimit
+      # - or any other attempt
+      data_firstattempts1 <- data_responses3 %>%
+        mutate(Timeout_code= ifelse(Timed.Out == "1", 1,0))
+      
+      data_firstattempts2 <- data_firstattempts1 %>%
+        mutate(Attempt_code= ifelse(Attempt =="1",1,0))
+      
+      # Remove any attempts other than the first, but retain null attempts (i.e. time limits)
+      data_firstattempts3 <- data_firstattempts2 %>%
+        subset(!Timeout_code=="0" |
+                 !Attempt_code=="0")
+
+# What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_otherattempts <- total_trials-(nrow(data_firstattempts3))
+      percent_removed_otherattempts <-100*((total_trials - 
+                                              (total_trials-trials_otherattempts))
+                                           /(total_trials))
+      
+# What % of the trials were time-outs?
+      total_trials <- nrow(data_responses3)
+      data_timeouts <- data_responses3 %>% 
+        filter(Timed.Out == "1")
+      trials_timeouts <- nrow(data_timeouts)
+      percent_timeouts <-100*(trials_timeouts
+                              /total_trials)
+      percent_timeouts
+      
+      
+# Remove individual trials based on an RT threshold of < 250 ms, which was judged to be too short to be a plausible response 
+# to a picture probe.
+      # RT threshold set as >250 ms  (but retaining long RTs as trials were automatically timed out after 3000 ms anyway, 
+      # and those that were timeouts)
+      
+      # Make sure the RT columns is numerical data
+      data_firstattempts3$Reaction.Time <- as.numeric(as.character(data_firstattempts3$Reaction.Time))
+      
+      # Apply filter
+      data_firstattempts_RTfilter <- subset(data_firstattempts3, Reaction.Time >= 250)
+      
+      # What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_RTfilter <- nrow(data_firstattempts_RTfilter)
+      percent_removed_RTfilter <- 100*((total_trials - trials_RTfilter)
+                                       /(total_trials))
+
+      
+#### Add data from picture representativeness pilot #### 
+      
+# We previously collected pilot data on our picture probes, asking people (N=30 per item) to rate on a 1-7 Likert scale 
+# how well the picture represented the meaning of the word it was meant to represent. Data from this pilot task was combined 
+# with the data from our main disambiguation skill task, so that mean picture ratings could be used as a covariate in our 
+# statistical analyses of the main task. 
+      
+# Prepare the file with picture ratings from a pilot study}
+      setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Anna_Picture-pilot")
+      data_pic_pilot <- read.csv("picture-pilot.csv")
+      
+      # calculate a mean rating for each item
+      pic_rating_means <- data_pic_pilot %>%
+        group_by(Item, Condition) %>% 
+        summarise(meanRating = mean(Response))
+      
+      # rename the "item" column so that it matches the name for the same column in the data frame for the main task
+      names(pic_rating_means)[names(pic_rating_means) == "Item"] <- "Item.Name"
+      
+      # combine the rating means with the disambiguation data file
+      data_trials_MinRTfilter_with_pic_rating <- inner_join(x = data_firstattempts_RTfilter, y = pic_rating_means, by = 
+                                                              c("Item.Name", "Condition"))
+      
+
+#### Prepare for analysis ####
+      
+# Rename conditions to be consistent with manuscript
+      # Rename the "sem-Unamb" condition to "Matched_control", and the "Unamb" condition to "Unamb_control"
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "sem-Unamb"  = "Matched_control"))
+      
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "Unamb"  = "Unamb_control"))
+      
+
+# We divided our data into picture selections for probes presented after context sentences, and those after critical sentences. 
+# We analysed context trials to check whether task performance was generally sensible and our conditions were adequately matched.
+# We would not expect there to be condition differences on context trials. 
+      
+# Divide datafile into context and critical sentence probes
+      # context-sentence probes
+      data_contextprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Context-probe")
+      
+      # critical-sentence probes
+      data_criticalprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Experimental-probe")
+
+      
+#### What is the influence of picture representativeness? #### 
+      
+# We checked how picture representativeness (i.e. mean picture rating from our pilot task) related to performance in our 
+# Disambiguation task.
+# Combine picture representativeness data with mean accuracy and response times in the Disambiguation task
+      # get the mean picture rating for each item
+      pic_rating_means <- data_trials_MinRTfilter_with_pic_rating %>%
+        group_by(Item.Name, Condition) %>% 
+        summarise(meanRating = mean(meanRating))
+      
+      # Creating the data frame with Accuracy Means for each item in critical probes
+      Acc_critical_item_means <- data_criticalprobes %>%
+        group_by(Item.Name,Condition) %>% 
+        summarise(meanAcc = mean(Correct)) 
+      
+      # Creating the data frame with RT Means for each item in critical probes
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      
+      RT_critical_item_means <- data_criticalprobes_correct %>%
+        group_by(Item.Name,Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time)) 
+      
+      RT_critical_item_means <- as.data.frame(RT_critical_item_means) 
+      
+      # combine accuracy and RT means
+      critical_item_means <- inner_join(x = Acc_critical_item_means, y = RT_critical_item_means, by = c("Item.Name", "Condition"))
+      
+      # combine the two with the mean picture ratings
+      critical_item_means_with_pic_ratings <- inner_join(x = critical_item_means, y = pic_rating_means, by = c("Item.Name", "Condition"))
+      
+# Scatterplot
+      # divide into different conditions
+      # define a colorblind friendly palette
+      # The palette with grey:
+      cbPalette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+      
+      # accuracy      
+      scatter_pic_rating_acc <- ggplot(critical_item_means_with_pic_ratings, aes(x=meanRating, y=meanAcc, color=Condition)) + geom_point() +
+        #geom_text(label=critical_item_means_with_pic_ratings$Item.Name)  + 
+        facet_wrap(~Condition) +
+        geom_smooth(method=lm) +
+        theme_bw() + 
+        scale_fill_manual(values=cbPalette) + scale_colour_manual(values=cbPalette)+
+        theme(  panel.background = element_blank(),
+                legend.position = "none",
+                axis.text.y = element_text(colour="black", size = 12),
+                axis.title.y = element_text(colour="black", size = 12),
+                axis.line = element_line(size=0.5, colour = "black"))
+      scatter_pic_rating_acc
+
+      # response time
+      scatter_pic_rating_rt <- ggplot(critical_item_means_with_pic_ratings, aes(x=meanRating, y=meanRT, color=Condition)) + geom_point() +
+        #geom_text(label=critical_item_means_with_pic_ratings$Item.Name)  + 
+        facet_wrap(~Condition) +
+        geom_smooth(method=lm) +
+        theme_bw() + 
+        scale_fill_manual(values=cbPalette) + scale_colour_manual(values=cbPalette)+
+        theme(  panel.background = element_blank(),
+                legend.position = "none",
+                axis.text.y = element_text(colour="black", size = 12),
+                axis.title.y = element_text(colour="black", size = 12),
+                axis.line = element_line(size=0.5, colour = "black"))
+      scatter_pic_rating_rt
+
+# We also calculated correlations between mean pic rating of an item and mean accuracy/RT on the Disambiguation task:
+# correlate mean accuracy and mean pic ratings per item
+      # for Amb condition
+      critical_item_means_with_pic_ratings_Amb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Amb"))
+      amb_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Amb$meanAcc, critical_item_means_with_pic_ratings_Amb$meanRating)
+      
+      # for matched Control condition
+      critical_item_means_with_pic_ratings_Matched <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Matched_control"))
+      matched_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Matched$meanAcc,   x =   critical_item_means_with_pic_ratings_Matched$meanRating)
+      
+      # for Unamb control condition
+      critical_item_means_with_pic_ratings_Unamb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Unamb_control"))
+      unamb_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Unamb$meanAcc, critical_item_means_with_pic_ratings_Unamb$meanRating)
+      
+      
+# correlate mean rt and mean pic ratings per item
+      # for Amb condition
+      critical_item_means_with_pic_ratings_Amb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Amb"))
+      amb_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Amb$meanRT, critical_item_means_with_pic_ratings_Amb$meanRating)
+      
+      # for matched control condition
+      critical_item_means_with_pic_ratings_Matched <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Matched_control"))
+      matched_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Matched$meanRT, critical_item_means_with_pic_ratings_Matched$meanRating)
+      
+      # for Unamb control condition
+      critical_item_means_with_pic_ratings_Unamb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Unamb_control"))
+      unamb_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Unamb$meanRT, critical_item_means_with_pic_ratings_Unamb$meanRating)
+      
+#### Visualisation of task performance ####
+
+# Accuracy plot
+      # Prepare the data file
+      # Create a data frame with Accuracy Means for each participant
+      Acc_participant_means <- data_trials_MinRTfilter_with_pic_rating %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), count = n(), se_Acc= (sdAcc/sqrt(count))) 
+      
+      # Box plot
+      Acc_boxplot <- ggplot(Acc_participant_means, aes(x=Screen.Name, y=meanAcc ,fill=Condition )) +
+                     geom_boxplot() +
+                     scale_fill_manual(values = c("#D55E00","#56B4E9", "#009E73"), 
+                                       labels = c("Ambiguous", "Matched Control", "Unambiguous Control")) +
+                     scale_y_continuous(limits=c(0.5, 1.02)) 
+      Acc_boxplot <- Acc_boxplot + theme_bw() + 
+                     stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+                     scale_x_discrete(labels=c("Context-probe" = "Context-sentence probes", "Experimental-probe" = "Critical-sentence probes")) +
+                     theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+                           panel.grid.minor = element_blank(), 
+                           panel.border = element_blank(), 
+                           panel.background = element_blank(), 
+                           legend.position = "right", 
+                           legend.title = element_text(colour="black",size=20),
+                           legend.text = element_text(colour="black",size=16),
+                           axis.text.x = element_text(colour="black", size = 20), 
+                           axis.text.y = element_text(colour="black", size = 16),
+                           axis.title.y = element_text(colour="black", size = 20),
+                           axis.title.x = element_blank(),
+                           axis.line = element_line(size=0.5, colour = "black"))
+      Acc_boxplot <- Acc_boxplot +   ylab('Accuracy (proportion)') 
+      Acc_boxplot
+      
+      
+#  Response time plot
+      # Prepare the data file
+      # first remove incorrect trials
+      data_trials_MinRTfilter_with_pic_rating_correct <-  data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Correct == "1")
+      # Create a data frame with RT Means for each participant
+      RT_participant_means <- data_trials_MinRTfilter_with_pic_rating_correct %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), count = n(), se_RT= (sdRT/sqrt(count))) 
+      
+      
+      # Box plot
+      RT_boxplot <- ggplot(RT_participant_means, aes(x=Screen.Name, y=meanRT ,fill=Condition )) +
+                    geom_boxplot() +
+                    scale_fill_manual(values = c("#D55E00","#56B4E9", "#009E73"), 
+                                      labels = c("Ambiguous", "Matched Control", "Unambiguous Control")) +
+                    scale_y_continuous(limits=c(250, 1600)) 
+      RT_boxplot <- RT_boxplot + theme_bw() + 
+                    stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+                    scale_x_discrete(labels=c("Context-probe" = "Context-sentence probes", "Experimental-probe" = "Critical-sentence probes")) + 
+                    theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+                          panel.grid.minor = element_blank(), 
+                          panel.border = element_blank(), 
+                          panel.background = element_blank(),
+                          legend.position = "right", 
+                          legend.title = element_text(colour="black",size=20),
+                          legend.text = element_text(colour="black",size=16),
+                          axis.text.x = element_text(colour="black", size = 20), 
+                          axis.text.y = element_text(colour="black", size = 16),
+                          axis.title.y = element_text(colour="black", size = 20),
+                          axis.title.x = element_blank(),
+                          axis.line = element_line(size=0.5, colour = "black"))
+      RT_boxplot <- RT_boxplot +   ylab('Response time (ms)') 
+      RT_boxplot
+      
+      
+#### Visualisation of ambiguity effects: Group-level ####
+      
+# Accuracy plot: Group-level ambiguity effects    
+      # Prepare the data file for comparison between Ambiguous vs Matched control
+      # Subset the datafile to contain only Ambiguous and Matched control trials
+        data_criticalprobes_amb.vs.matched <- subset(data_criticalprobes, subset=( !Condition== "Unamb_control"))
+      # Create a data frame with Accuracy Means for each participant
+        Acc_participant_means_amb.vs.matched <- data_criticalprobes_amb.vs.matched %>%
+          group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+          summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), count = n(), se_Acc= (sdAcc/sqrt(count))) 
+    
+      # Box plot
+        Acc_boxplot_amb.vs.matched <- ggplot(Acc_participant_means_amb.vs.matched, aes(x=Condition, y=meanAcc, fill=Condition)) +
+          geom_boxplot() +
+          scale_fill_manual(values = c("#D55E00","#56B4E9")) +
+          scale_y_continuous(limits=c(0.5, 1.02)) 
+        Acc_boxplot_amb.vs.matched <- Acc_boxplot_amb.vs.matched + theme_bw() + 
+          stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+          scale_x_discrete(labels=c("Ambiguous", "Matched Control")) +
+          theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+                panel.grid.minor = element_blank(), 
+                panel.border = element_blank(), 
+                panel.background = element_blank(), 
+                legend.position = "none", 
+                axis.text.x = element_text(colour="black", size = 20), 
+                axis.text.y = element_text(colour="black", size = 16),
+                axis.title.y = element_text(colour="black", size = 20),
+                axis.title.x = element_blank(),
+                axis.line = element_line(size=0.5, colour = "black"))
+        Acc_boxplot_amb.vs.matched <- Acc_boxplot_amb.vs.matched +   ylab('Accuracy (proportion)') 
+        Acc_boxplot_amb.vs.matched
+
+
+      # Prepare the data file for comparison between Ambiguous vs Unambiguous control
+      # Subset the datafile to contain only Ambiguous and Unambiguous control trials
+        data_criticalprobes_amb.vs.unamb <- subset(data_criticalprobes, subset=( !Condition== "Matched_control"))
+      # Create a data frame with Accuracy Means for each participant
+        Acc_participant_means_amb.vs.unamb <- data_criticalprobes_amb.vs.unamb %>%
+          group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+          summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), count = n(), se_Acc= (sdAcc/sqrt(count))) 
+        
+      # Box plot
+        Acc_boxplot_amb.vs.unamb <- ggplot(Acc_participant_means_amb.vs.unamb, aes(x=Condition, y=meanAcc, fill=Condition)) +
+          geom_boxplot() +
+          scale_fill_manual(values = c("#D55E00","#009E73")) +
+          scale_y_continuous(limits=c(0.5, 1.02)) 
+        Acc_boxplot_amb.vs.unamb <- Acc_boxplot_amb.vs.unamb + theme_bw() + 
+          stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+          scale_x_discrete(labels=c("Ambiguous", "Unambiguous Control")) +
+          theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+                panel.grid.minor = element_blank(), 
+                panel.border = element_blank(), 
+                panel.background = element_blank(), 
+                legend.position = "none", 
+                axis.text.x = element_text(colour="black", size = 20), 
+                axis.text.y = element_text(colour="black", size = 16),
+                axis.title.y = element_text(colour="black", size = 20),
+                axis.title.x = element_blank(),
+                axis.line = element_line(size=0.5, colour = "black"))
+        Acc_boxplot_amb.vs.unamb <- Acc_boxplot_amb.vs.unamb +   ylab('Accuracy (proportion)') 
+        Acc_boxplot_amb.vs.unamb
+
+      
+# Response time plot: Group-level ambiguity effects    
+      # Prepare the data file for comparison between Ambiguous vs Matched control
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      # Subset the datafile to contain only Ambiguous and Matched control trials
+      data_criticalprobes_correct_amb.vs.matched <- subset(data_criticalprobes_correct, subset=( !Condition== "Unamb_control"))
+      # Create a data frame with RT Means for each participant
+      RT_participant_means_amb.vs.matched <- data_criticalprobes_correct_amb.vs.matched %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), count = n(), se_RT= (sdRT/sqrt(count))) 
+      
+      # Box plot
+      RT_boxplot_amb.vs.matched <- ggplot(RT_participant_means_amb.vs.matched, aes(x=Condition, y=meanRT, fill=Condition)) +
+        geom_boxplot() +
+        scale_fill_manual(values = c("#D55E00","#56B4E9")) +
+        scale_y_continuous(limits=c(250, 1600)) 
+      RT_boxplot_amb.vs.matched <- RT_boxplot_amb.vs.matched + theme_bw() + 
+        stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+        scale_x_discrete(labels=c("Ambiguous", "Matched Control")) +
+        theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+              panel.grid.minor = element_blank(), 
+              panel.border = element_blank(), 
+              panel.background = element_blank(), 
+              legend.position = "none", 
+              axis.text.x = element_text(colour="black", size = 20), 
+              axis.text.y = element_text(colour="black", size = 16),
+              axis.title.y = element_text(colour="black", size = 20),
+              axis.title.x = element_blank(),
+              axis.line = element_line(size=0.5, colour = "black"))
+      RT_boxplot_amb.vs.matched <- RT_boxplot_amb.vs.matched +   ylab('Response time (ms)') 
+      RT_boxplot_amb.vs.matched
+      
+      
+      # Prepare the data file for comparison between Ambiguous vs Unambiguous control
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      # Subset the datafile to contain only Ambiguous and Unambiguous control trials
+      data_criticalprobes_correct_amb.vs.unamb <- subset(data_criticalprobes_correct, subset=( !Condition== "Matched_control"))
+      # Create a data frame with RT Means for each participant
+      RT_participant_means_amb.vs.unamb <- data_criticalprobes_correct_amb.vs.unamb %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), count = n(), se_RT= (sdRT/sqrt(count))) 
+      
+      # Box plot
+      RT_boxplot_amb.vs.unamb <- ggplot(RT_participant_means_amb.vs.unamb, aes(x=Condition, y=meanRT, fill=Condition)) +
+        geom_boxplot() +
+        scale_fill_manual(values = c("#D55E00","#009E73")) +
+        scale_y_continuous(limits=c(250, 1600)) 
+      RT_boxplot_amb.vs.unamb <- RT_boxplot_amb.vs.unamb + theme_bw() + 
+        stat_summary(fun=mean, geom="point", shape=23, size=4,aes(group=Condition), position=position_dodge(.75)) +
+        scale_x_discrete(labels=c("Ambiguous", "Unambiguous Control")) +
+        theme(panel.grid.major = element_line(colour = "#d3d3d3"), 
+              panel.grid.minor = element_blank(), 
+              panel.border = element_blank(), 
+              panel.background = element_blank(), 
+              legend.position = "none", 
+              axis.text.x = element_text(colour="black", size = 20), 
+              axis.text.y = element_text(colour="black", size = 16),
+              axis.title.y = element_text(colour="black", size = 20),
+              axis.title.x = element_blank(),
+              axis.line = element_line(size=0.5, colour = "black"))
+      RT_boxplot_amb.vs.unamb <- RT_boxplot_amb.vs.unamb +   ylab('Response time (ms)') 
+      RT_boxplot_amb.vs.unamb
+
+            
+#### Visualisation of ambiguity effects: Individual-level ####
+      
+# Accuracy plot: Individual-level ambiguity effects    
+      # Prepare the data file for comparison between Ambiguous vs Matched control
+      # Subset the datafile to contain only Ambiguous and Matched control trials
+      data_criticalprobes_amb.vs.matched <- subset(data_criticalprobes, subset=( !Condition== "Unamb_control"))
+      # Create a data frame with Accuracy Means for each participant
+      Acc_participant_means_amb.vs.matched <- data_criticalprobes_amb.vs.matched %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), count = n(), se_Acc= (sdAcc/sqrt(count))) 
+        
+      # Scatter plot
+      Acc_scatter_amb.vs.matched <- ggplot(Acc_participant_means_amb.vs.matched, 
+                                                     aes(y=meanAcc, x=Condition, color=Condition)) + 
+        geom_point(size = 4,position = position_jitter(width = .4, height = 0, seed = 1)) + 
+        theme_bw()
+      Acc_scatter_amb.vs.matched <- Acc_scatter_amb.vs.matched +
+        scale_colour_manual(values = c("#D55E00","#56B4E9")) +
+        scale_x_discrete(labels=c("Ambiguous", "Matched Control")) +
+        scale_y_continuous(limits=c(0.5, 1.02)) +
+        geom_path(aes(group = Participant.Private.ID),color="azure4",position = position_jitter(width = .4, height = 0, seed = 1))+  
+        theme( panel.grid.major = element_line(colour = "#d3d3d3"), 
+               panel.grid.minor = element_blank(), 
+               panel.border = element_blank(), 
+               panel.background = element_blank(), 
+               legend.position = "none", 
+               axis.text.x = element_text(colour="black", size = 20), 
+               axis.text.y = element_text(colour="black", size = 16),
+               axis.title.y = element_text(colour="black", size = 20),
+               axis.title.x = element_blank(),
+               axis.line = element_line(size=0.5, colour = "black"))
+      Acc_scatter_amb.vs.matched <- Acc_scatter_amb.vs.matched + ylab('Mean accuracy (proportion)') 
+      Acc_scatter_amb.vs.matched
+      
+      
+      # Prepare the data file for comparison between Ambiguous vs Unambiguous control
+      # Subset the datafile to contain only Ambiguous and Unambiguous control trials
+      data_criticalprobes_amb.vs.unamb <- subset(data_criticalprobes, subset=( !Condition== "Matched_control"))
+      # Create a data frame with Accuracy Means for each participant
+      Acc_participant_means_amb.vs.unamb <- data_criticalprobes_amb.vs.unamb %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), count = n(), se_Acc= (sdAcc/sqrt(count))) 
+      
+      # create a vector that contains the mean total
+      total_mean <- data_criticalprobes_amb.vs.unamb %>% 
+        group_by(  Condition ) %>% 
+        summarise( mean_val = mean( Correct))
+      total_mean
+      
+      # Scatter plot
+      Acc_scatter_amb.vs.unamb <- ggplot(Acc_participant_means_amb.vs.unamb, 
+                                           aes(y=meanAcc, x=Condition, color=Condition)) + 
+        geom_point(size = 4,position = position_jitter(width = .4, height = 0, seed = 1)) + 
+        theme_bw()
+      Acc_scatter_amb.vs.unamb <- Acc_scatter_amb.vs.unamb +
+        scale_colour_manual(values = c("#D55E00","#009E73")) +
+        scale_x_discrete(labels=c("Ambiguous", "Unambiguous Control")) +
+        scale_y_continuous(limits=c(0.5, 1.02)) +
+        geom_path(aes(group = Participant.Private.ID),color="azure4",position = position_jitter(width = .4, height = 0, seed = 1))+  
+        stat_summary(
+          geom = "point",
+          fun = "mean",
+          col = "black",
+          size = 6,
+          shape = 18,
+          fill = "black"
+        ) + # add points for the overall means
+        geom_path(aes(group = Participant.Private.ID),color="azure4",position = position_jitter(width = .4, height = 0, seed = 1)) +
+        theme( panel.grid.major = element_line(colour = "#d3d3d3"), 
+               panel.grid.minor = element_blank(), 
+               panel.border = element_blank(), 
+               panel.background = element_blank(), 
+               legend.position = "none", 
+               axis.text.x = element_text(colour="black", size = 20), 
+               axis.text.y = element_text(colour="black", size = 16),
+               axis.title.y = element_text(colour="black", size = 20),
+               axis.title.x = element_blank(),
+               axis.line = element_line(size=0.5, colour = "black"))
+      Acc_scatter_amb.vs.unamb <- Acc_scatter_amb.vs.unamb + ylab('Mean accuracy (proportion)') 
+      Acc_scatter_amb.vs.unamb
+      
+      
+# Response time plot: Individual-level ambiguity effects    
+      # Prepare the data file for comparison between Ambiguous vs Matched control
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      # Subset the datafile to contain only Ambiguous and Matched control trials
+      data_criticalprobes_correct_amb.vs.matched <- subset(data_criticalprobes_correct, subset=( !Condition== "Unamb_control"))
+      # Create a data frame with RT Means for each participant
+      RT_participant_means_amb.vs.matched <- data_criticalprobes_correct_amb.vs.matched %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), count = n(), se_RT= (sdRT/sqrt(count)))
+      
+      # Scatter plot
+      RT_scatter_amb.vs.matched <- ggplot(RT_participant_means_amb.vs.matched, 
+                                           aes(y=meanRT, x=Condition, color=Condition)) + 
+        geom_point(size = 4,position = position_jitter(width = .4, height = 0, seed = 1)) + 
+        theme_bw()
+      RT_scatter_amb.vs.matched <- RT_scatter_amb.vs.matched +
+        scale_colour_manual(values = c("#D55E00","#56B4E9")) +
+        scale_x_discrete(labels=c("Ambiguous", "Matched Control")) +
+        scale_y_continuous(limits=c(250, 1600)) +
+        geom_path(aes(group = Participant.Private.ID),color="azure4",position = position_jitter(width = .4, height = 0, seed = 1))+  
+        theme( panel.grid.major = element_line(colour = "#d3d3d3"), 
+               panel.grid.minor = element_blank(), 
+               panel.border = element_blank(), 
+               panel.background = element_blank(), 
+               legend.position = "none", 
+               axis.text.x = element_text(colour="black", size = 20), 
+               axis.text.y = element_text(colour="black", size = 16),
+               axis.title.y = element_text(colour="black", size = 20),
+               axis.title.x = element_blank(),
+               axis.line = element_line(size=0.5, colour = "black"))
+      RT_scatter_amb.vs.matched <- RT_scatter_amb.vs.matched + ylab('Response time (ms)') 
+      RT_scatter_amb.vs.matched
+      
+      
+      # Prepare the data file for comparison between Ambiguous vs Unambiguous control
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      # Subset the datafile to contain only Ambiguous and Unambiguous control trials
+      data_criticalprobes_correct_amb.vs.unamb <- subset(data_criticalprobes_correct, subset=( !Condition== "Matched_control"))
+      # Create a data frame with RT Means for each participant
+      RT_participant_means_amb.vs.unamb <- data_criticalprobes_correct_amb.vs.unamb %>%
+        group_by(Participant.Private.ID,Screen.Name, Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), count = n(), se_RT= (sdRT/sqrt(count)))
+      
+      # Scatter plot
+      RT_scatter_amb.vs.unamb <- ggplot(RT_participant_means_amb.vs.unamb, 
+                                          aes(y=meanRT, x=Condition, color=Condition)) + 
+        geom_point(size = 4,position = position_jitter(width = .4, height = 0, seed = 1)) + 
+        theme_bw()
+      RT_scatter_amb.vs.unamb <- RT_scatter_amb.vs.unamb +
+        scale_colour_manual(values = c("#D55E00","#009E73")) +
+        scale_x_discrete(labels=c("Ambiguous", "Unambiguous Control")) +
+        scale_y_continuous(limits=c(250, 1600)) +
+        geom_path(aes(group = Participant.Private.ID),color="azure4",position = position_jitter(width = .4, height = 0, seed = 1))+  
+        theme( panel.grid.major = element_line(colour = "#d3d3d3"), 
+               panel.grid.minor = element_blank(), 
+               panel.border = element_blank(), 
+               panel.background = element_blank(), 
+               legend.position = "none", 
+               axis.text.x = element_text(colour="black", size = 20), 
+               axis.text.y = element_text(colour="black", size = 16),
+               axis.title.y = element_text(colour="black", size = 20),
+               axis.title.x = element_blank(),
+               axis.line = element_line(size=0.5, colour = "black"))
+      RT_scatter_amb.vs.unamb <- RT_scatter_amb.vs.unamb + ylab('Response time (ms)') 
+      RT_scatter_amb.vs.unamb
+
+    
+      

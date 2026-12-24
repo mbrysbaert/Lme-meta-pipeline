@@ -1,0 +1,952 @@
+==== raw text
+# title: "Novel paradigm to measure disambiguation skill"
+# author: "Lena Blott"
+# date: "07/04/2022"
+
+#### Background information ####
+
+# This code is part of the project "A novel web-based paradigm to measure disambiguation skill in adults" by Lena M Blott, 
+# Anna Gowenlock, Kate Nation & Jennifer M Rodd.
+
+### Abstract 
+# Given that most English word forms have more than one meaning, the ability to use contextual cues for disambiguation is vital 
+# for successful comprehension. Previous research suggests that there is substantial variability in the efficacy with which 
+# individuals pick up on and use cues in the surrounding context to aid language processing. In the present study, we introduce 
+# a novel, browser-based picture-selection task to measure disambiguation skills in adults that is quick and easy to administer 
+# remotely. We present pilot data from N=50 participants and provide evidence that the task can be used as a valid and reliable 
+# measure of disambiguation skill. 
+
+### Brief overview of method
+
+# *Participants* 50 adults (aged 18-40) recruited via Prolific
+
+# *Materials* Participants listened to 3-sentence stories and completed a 2AFC picture selection task. Picture probes presented 
+# after the first sentence (context sentence), and after the final sentence (critical sentence), which ended either in an 
+# ambiguous word (Ambiguous condition), or an unambiguous word (control conditions).
+
+# - Ambiguous condition: ends in ambiguous noun with low-frequency (subordinate) meaning, e.g. (river) "bank"
+# - Matched Control condition: same story but ends in a semantically matched unambiguous noun, e.g. "shore"
+# - Unambiguous Control condition: different story that ends in a frequency-matched unambiguous noun, e.g. "phone"
+
+# Example story: 
+#  (1)	Suzy wasn't a great swimmer compared to the other children.  
+#  (2)	It had always been quite difficult for her. 
+#  (3)	She was relieved when she finally reached the bank. 
+
+# *Design* Repeated measures. Ambiguous/Matched Control stimuli counterbalanced into two lists, such that no participant 
+# encounters the same story twice. Participants randomly assigned to one of the two experiment versions. Each Ambiguous story 
+# paired with its Unambiguous control story in the same list. Trial order randomised for each participant. Each participant 
+# encountered 33 items per condition (66 items per condition overall). 
+
+#### Set up ####
+# Suppress scientific notation in output 
+options(scipen=999)
+
+# load packages from the library
+library(tidyverse)
+library(lme4)
+library(ggplot2)
+library(ggpubr)
+library(purrr)
+library(emmeans)
+library(ggeffects)
+library(lattice)
+library(splithalf)
+library(psych)
+
+getRversion()
+
+
+#### Disambiguation skill task (2AFC picture selection): Data cleaning ####
+
+# Read in the raw data files
+setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Paradigm-test/Raw-data")
+
+# We have multiple versions of the Disambiguation Skill task, as there were multiple waves of data collection.
+
+      # So we will first combine all the waves for List A.
+      # Read in the relevant data files.
+      data_listA_1 <- read.csv("DisambiguationSkill_ListA_2021-07-23_2.csv")
+      data_listA_2 <- read.csv("DisambiguationSkill_ListA_2021-07-23_4.csv")
+      data_listA_3 <- read.csv("DisambiguationSkill_ListA_2021-07-23_5.csv")
+      data_listA_4 <- read.csv("DisambiguationSkill_ListA_2021-07-26_6.csv")
+      data_listA_5 <- read.csv("DisambiguationSkill_ListA_2021-07-28_7.csv")
+      data_listA_6 <- read.csv("DisambiguationSkill_ListA_2021-07-28_8.csv")
+      # Combine the files.
+      data_listA <- do.call("rbind", list(data_listA_1, data_listA_2, data_listA_3, data_listA_4,
+                                          data_listA_5, data_listA_6))
+      
+      # Now combine all the waves for List B.
+      data_listB_1 <- read.csv("DisambiguationSkill_ListB_2021-07-23_1.csv")
+      data_listB_2 <- read.csv("DisambiguationSkill_ListB_2021-07-23_2.csv")
+      data_listB_3 <- read.csv("DisambiguationSkill_ListB_2021-07-23_4.csv")
+      data_listB_4 <- read.csv("DisambiguationSkill_ListB_2021-07-26_6.csv")
+      data_listB_5 <- read.csv("DisambiguationSkill_ListB_2021-07-28_8.csv")
+      data_listB_6 <- read.csv("DisambiguationSkill_ListB_2021-08-06_9.csv")
+      # Combine the files.
+      data_listB <- do.call("rbind", list(data_listB_1, data_listB_2, data_listB_3, data_listB_4,
+                                          data_listB_5, data_listB_6))
+      
+      ## Join the two files from List A and List B together
+      data_raw <- rbind(data_listA, data_listB)
+
+# Remove data from excluded participants
+      data_exclusions <- subset(data_raw, subset=(!Participant.Private.ID == "4328166"))
+      # This participant was excluded because according to their debrief questionnaire, not all pictures loaded for them 
+      # during the Disambiguation skill task.
+
+
+# Tidy file
+      # Remove any unnecessary columns to make the file less unwieldy.
+      data_trials <- data_exclusions %>% 
+        select(Participant.Private.ID, Screen.Name, Response, Correct, Reaction.Time,
+               Timed.Out,Zone.Type, 
+               ContextProbe.ANSWER, ExpProbe.ANSWER,List,Attempt, Trial.type, 
+               Picture.probe_location, Item.ID, Item.Name, Final.word, Homograph, 
+               Condition, Context.sentence.written, Neutral.sentence.written, 
+               Exp.sentence.written, Context.pic,Experimental.pic, 
+               Distracter.Context.pic, Distracter.Experimental.pic, 
+               ContextProbe.position, ExperimentalProbe.position, Homograph)
+      
+      # Remove any unnecessary rows, retaining only rows that contain response data
+      # for experimental and context probes
+      
+      # Filter by Trial type ("critical")
+      data_responses1 <- data_trials %>% 
+        filter(Trial.type== "Critical") 
+      
+      # Filter by Screen Name ("context probe" and "experimental probe")
+      data_responses2 <- data_responses1 %>% 
+        filter(Screen.Name == "Context-probe" | Screen.Name == "Experimental-probe") 
+      
+      # Then filter by Zone type (either pressing a button or getting the time limit screen)
+      data_responses3 <- data_responses2 %>% 
+        filter(Zone.Type == "response_keyboard" | Zone.Type == "timelimit_screen") 
+
+      
+# Retain only accuracy and response time data for the **first button press** on an individual trial.
+      # Create a new column that codes for whether a button press was
+      # - either a first attempt or went over the timelimit
+      # - or any other attempt
+      data_firstattempts1 <- data_responses3 %>%
+        mutate(Timeout_code= ifelse(Timed.Out == "1", 1,0))
+      
+      data_firstattempts2 <- data_firstattempts1 %>%
+        mutate(Attempt_code= ifelse(Attempt =="1",1,0))
+      
+      # Remove any attempts other than the first, but retain null attempts (i.e. time limits)
+      data_firstattempts3 <- data_firstattempts2 %>%
+        subset(!Timeout_code=="0" |
+                 !Attempt_code=="0")
+
+# What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_otherattempts <- total_trials-(nrow(data_firstattempts3))
+      percent_removed_otherattempts <-100*((total_trials - 
+                                              (total_trials-trials_otherattempts))
+                                           /(total_trials))
+      
+# What % of the trials were time-outs?
+      total_trials <- nrow(data_responses3)
+      data_timeouts <- data_responses3 %>% 
+        filter(Timed.Out == "1")
+      trials_timeouts <- nrow(data_timeouts)
+      percent_timeouts <-100*(trials_timeouts
+                              /total_trials)
+      percent_timeouts
+      
+      
+# Remove individual trials based on an RT threshold of < 250 ms, which was judged to be too short to be a plausible response 
+# to a picture probe.
+      # RT threshold set as >250 ms  (but retaining long RTs as trials were automatically timed out after 3000 ms anyway, 
+      # and those that were timeouts)
+      
+      # Make sure the RT columns is numerical data
+      data_firstattempts3$Reaction.Time <- as.numeric(as.character(data_firstattempts3$Reaction.Time))
+      
+      # Apply filter
+      data_firstattempts_RTfilter <- subset(data_firstattempts3, Reaction.Time >= 250)
+      
+      # What % of the data was removed?
+      total_trials <- nrow(data_responses3)
+      trials_RTfilter <- nrow(data_firstattempts_RTfilter)
+      percent_removed_RTfilter <- 100*((total_trials - trials_RTfilter)
+                                       /(total_trials))
+
+      
+#### Add data from picture representativeness pilot #### 
+      
+# We previously collected pilot data on our picture probes, asking people (N=30 per item) to rate on a 1-7 Likert scale 
+# how well the picture represented the meaning of the word it was meant to represent. Data from this pilot task was combined 
+# with the data from our main disambiguation skill task, so that mean picture ratings could be used as a covariate in our 
+# statistical analyses of the main task. 
+      
+# Prepare the file with picture ratings from a pilot study}
+      setwd("~/PROJECTS/Project_1-Individual_Differences/3-Data/Anna_Picture-pilot")
+      data_pic_pilot <- read.csv("picture-pilot.csv")
+      
+      # calculate a mean rating for each item
+      pic_rating_means <- data_pic_pilot %>%
+        group_by(Item, Condition) %>% 
+        summarise(meanRating = mean(Response))
+      
+      # rename the "item" column so that it matches the name for the same column in the data frame for the main task
+      names(pic_rating_means)[names(pic_rating_means) == "Item"] <- "Item.Name"
+      
+      # combine the rating means with the disambiguation data file
+      data_trials_MinRTfilter_with_pic_rating <- inner_join(x = data_firstattempts_RTfilter, y = pic_rating_means, by = 
+                                                              c("Item.Name", "Condition"))
+      
+
+#### Prepare for analysis ####
+      
+# Rename conditions to be consistent with manuscript
+      # Rename the "sem-Unamb" condition to "Matched_control", and the "Unamb" condition to "Unamb_control"
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "sem-Unamb"  = "Matched_control"))
+      
+      data_trials_MinRTfilter_with_pic_rating <-   data_trials_MinRTfilter_with_pic_rating %>%
+        mutate(Condition = recode(Condition, "Unamb"  = "Unamb_control"))
+      
+
+# We divided our data into picture selections for probes presented after context sentences, and those after critical sentences. 
+# We analysed context trials to check whether task performance was generally sensible and our conditions were adequately matched.
+# We would not expect there to be condition differences on context trials. 
+      
+# Divide datafile into context and critical sentence probes
+      # context-sentence probes
+      data_contextprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Context-probe")
+      
+      # critical-sentence probes
+      data_criticalprobes <- data_trials_MinRTfilter_with_pic_rating %>% 
+        filter(Screen.Name == "Experimental-probe")
+
+      
+#### What is the influence of picture representativeness? #### 
+      
+# We checked how picture representativeness (i.e. mean picture rating from our pilot task) related to performance in our 
+# Disambiguation task.
+# Combine picture representativeness data with mean accuracy and response times in the Disambiguation task
+      # get the mean picture rating for each item
+      pic_rating_means <- data_trials_MinRTfilter_with_pic_rating %>%
+        group_by(Item.Name, Condition) %>% 
+        summarise(meanRating = mean(meanRating))
+      
+      # Creating the data frame with Accuracy Means for each item in critical probes
+      Acc_critical_item_means <- data_criticalprobes %>%
+        group_by(Item.Name,Condition) %>% 
+        summarise(meanAcc = mean(Correct)) 
+      
+      # Creating the data frame with RT Means for each item in critical probes
+      # first remove incorrect trials
+      data_criticalprobes_correct <-  data_criticalprobes %>% 
+        filter(Correct == "1")
+      
+      RT_critical_item_means <- data_criticalprobes_correct %>%
+        group_by(Item.Name,Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time)) 
+      
+      RT_critical_item_means <- as.data.frame(RT_critical_item_means) 
+      
+      # combine accuracy and RT means
+      critical_item_means <- inner_join(x = Acc_critical_item_means, y = RT_critical_item_means, by = c("Item.Name", "Condition"))
+      
+      # combine the two with the mean picture ratings
+      critical_item_means_with_pic_ratings <- inner_join(x = critical_item_means, y = pic_rating_means, by = c("Item.Name", "Condition"))
+      
+# Scatterplot
+      # divide into different conditions
+      # define a colorblind friendly palette
+      # The palette with grey:
+      cbPalette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+      
+      # accuracy      
+      scatter_pic_rating_acc <- ggplot(critical_item_means_with_pic_ratings, aes(x=meanRating, y=meanAcc, color=Condition)) + geom_point() +
+        #geom_text(label=critical_item_means_with_pic_ratings$Item.Name)  + 
+        facet_wrap(~Condition) +
+        geom_smooth(method=lm) +
+        theme_bw() + 
+        scale_fill_manual(values=cbPalette) + scale_colour_manual(values=cbPalette)+
+        theme(  panel.background = element_blank(),
+                legend.position = "none",
+                axis.text.y = element_text(colour="black", size = 12),
+                axis.title.y = element_text(colour="black", size = 12),
+                axis.line = element_line(size=0.5, colour = "black"))
+      scatter_pic_rating_acc
+
+      # response time
+      scatter_pic_rating_rt <- ggplot(critical_item_means_with_pic_ratings, aes(x=meanRating, y=meanRT, color=Condition)) + geom_point() +
+        #geom_text(label=critical_item_means_with_pic_ratings$Item.Name)  + 
+        facet_wrap(~Condition) +
+        geom_smooth(method=lm) +
+        theme_bw() + 
+        scale_fill_manual(values=cbPalette) + scale_colour_manual(values=cbPalette)+
+        theme(  panel.background = element_blank(),
+                legend.position = "none",
+                axis.text.y = element_text(colour="black", size = 12),
+                axis.title.y = element_text(colour="black", size = 12),
+                axis.line = element_line(size=0.5, colour = "black"))
+      scatter_pic_rating_rt
+
+# We also calculated correlations between mean pic rating of an item and mean accuracy/RT on the Disambiguation task:
+# correlate mean accuracy and mean pic ratings per item
+      # for Amb condition
+      critical_item_means_with_pic_ratings_Amb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Amb"))
+      amb_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Amb$meanAcc, critical_item_means_with_pic_ratings_Amb$meanRating)
+      
+      # for matched Control condition
+      critical_item_means_with_pic_ratings_Matched <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Matched_control"))
+      matched_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Matched$meanAcc,   x =   critical_item_means_with_pic_ratings_Matched$meanRating)
+      
+      # for Unamb control condition
+      critical_item_means_with_pic_ratings_Unamb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Unamb_control"))
+      unamb_acc_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Unamb$meanAcc, critical_item_means_with_pic_ratings_Unamb$meanRating)
+      
+      
+# correlate mean rt and mean pic ratings per item
+      # for Amb condition
+      critical_item_means_with_pic_ratings_Amb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Amb"))
+      amb_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Amb$meanRT, critical_item_means_with_pic_ratings_Amb$meanRating)
+      
+      # for matched control condition
+      critical_item_means_with_pic_ratings_Matched <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Matched_control"))
+      matched_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Matched$meanRT, critical_item_means_with_pic_ratings_Matched$meanRating)
+      
+      # for Unamb control condition
+      critical_item_means_with_pic_ratings_Unamb <- subset(critical_item_means_with_pic_ratings, subset=( Condition== "Unamb_control"))
+      unamb_rt_picrating_correlation <- cor.test(critical_item_means_with_pic_ratings_Unamb$meanRT, critical_item_means_with_pic_ratings_Unamb$meanRating)
+      
+#### Context-sentence picture probes: Descriptive statistics ####
+      
+      # calculate mean and sd of accuracy
+      Acc_context_means <- data_contextprobes %>%
+        group_by(#List, 
+          Condition) %>% 
+        summarise(meanAcc = mean(Correct), sdAcc = sd(Correct), 
+                  count = n(), se_Acc= (sdAcc/sqrt(count))) 
+      Acc_context_means
+      
+      # calculate mean and sd of response times on correct trials
+      # first, subset the data to retain only correct trials
+      data_contextprobes_correct <-  data_contextprobes %>% 
+        filter(Correct == "1")
+      
+      # ensure that the Reaction.Time column contains numerical values
+      data_contextprobes_correct$Reaction.Time <- as.numeric(as.character(data_contextprobes_correct$Reaction.Time))
+      
+      RT_context_means_RT <- data_contextprobes_correct %>%
+        group_by(#List, 
+          Condition) %>% 
+        summarise(meanRT = mean(Reaction.Time), sdRT = sd(Reaction.Time), 
+                  count = n(), se_RT= (sdRT/sqrt(count))) 
+      RT_context_means_RT
+      
+      
+#### Context-sentence picture probes: Ambiguous vs Matched control 
+        
+# Each participant encountered items in the Ambiguous and the Matched control condition, and each item was presented in
+# each condition - however, no participant saw the same item in both its conditions. Note that stories and pictures at 
+# context probes were exactly the same between the two conditions we are comparing here. 
+      
+    #  Deviation coding:
+        
+    #   Matched control 0.5
+    #   Ambiguous -0.5
+      
+    #   List A 0.5
+    #   List B -0.5
+      
+    # With these coding schemes, the intercept = the grand mean of the DV.
+     
+       
+#### Context-sentence picture probes: Ambiguous vs Matched control - Accuracy ####
+# For accuracy, the maximal model that converged included a fixed effect for Condition, a fixed effect for experiment 
+# version (List) and their interaction. It also included a random intercept and slope for Condition by participants, 
+# and a random intercept and slope for Condition by items. We fitted a logit mixed effect model with the glmer() function 
+# in lme4 using the bobyqa optimiser on trial-by-trial accuracy data (binary dependent variable). 
+
+
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  Accuracy - maximal model 
+      # Subset the datafile to contain only Ambiguous and Matched control trials
+      data_contextprobes_amb.vs.matched <- subset(data_contextprobes, subset=( !Condition== "Unamb_control"))
+      
+      # Code contrasts manually
+      # Matched control = 0.5
+      # Amb = -0.5
+      # With this coding scheme, the intercept = the grand mean of the DV
+      data_contextprobes_amb.vs.matched <- mutate(data_contextprobes_amb.vs.matched, 
+                                                  Condition_code = ifelse(Condition == "Matched_control", 0.5,-0.5))
+      
+      # Code contrasts manually
+      #  List A = 0.5
+      # List B = -0.5
+      # With this coding scheme, the intercept = the grand mean of the DV
+      data_contextprobes_amb.vs.matched <- mutate(data_contextprobes_amb.vs.matched, 
+                                                  List_code = ifelse(List == "A", 0.5,-0.5))
+      
+      
+      # Maximal model 
+      Acc_contextprobes_amb.vs.matched_max <- glmer(Correct ~ 1 
+                                                    + Condition_code 
+                                                    + List_code
+                                                    + Condition_code : List_code
+                                                    + (1 
+                                                       + Condition_code
+                                                       | Participant.Private.ID)
+                                                    + (1 
+                                                       + Condition_code
+                                                       | Item.Name),
+                                                    data = data_contextprobes_amb.vs.matched,
+                                                    family = "binomial", 
+                                                    control = glmerControl(optimizer ="bobyqa"))
+      summary(Acc_contextprobes_amb.vs.matched_max)
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  Accuracy - Condition      
+# The main effect of Condition on accuracy of context-sentence picture probe selection was non-significant.
+      Acc_contextprobes_amb.vs.matched_Condition <- glmer(Correct ~ 1  
+                                                          #+ Condition_code
+                                                          + List_code
+                                                          + Condition_code : List_code
+                                                          + (1 
+                                                             + Condition_code
+                                                             | Participant.Private.ID)
+                                                          + (1 
+                                                             + Condition_code
+                                                             | Item.Name),
+                                                          data = data_contextprobes_amb.vs.matched,
+                                                          family = "binomial", 
+                                                          control = glmerControl(optimizer ="bobyqa"))
+      anova(Acc_contextprobes_amb.vs.matched_max, Acc_contextprobes_amb.vs.matched_Condition)
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  Accuracy - List
+# The main effect of List on accuracy of context-sentence picture probe selection was non-significant.
+      Acc_contextprobes_amb.vs.matched_List <- glmer(Correct ~ 1  
+                                                     + Condition_code
+                                                     #+ List_code
+                                                     + Condition_code : List_code
+                                                     + (1 
+                                                        + Condition_code
+                                                        | Participant.Private.ID)
+                                                     + (1 
+                                                        + Condition_code
+                                                        | Item.Name),
+                                                     data = data_contextprobes_amb.vs.matched,
+                                                     family = "binomial", 
+                                                     control = glmerControl(optimizer ="bobyqa"))
+      anova(Acc_contextprobes_amb.vs.matched_max, Acc_contextprobes_amb.vs.matched_List)
+      
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  Accuracy - Condition x List
+# The Condition x List interaction in accuracy of context-sentence picture probe selection was non-significant. 
+      Acc_contextprobes_amb.vs.matched_ConditionxList <- glmer(Correct ~ 1  
+                                                               + Condition_code
+                                                               + List_code
+                                                               #+ Condition_code : List_code
+                                                               + (1 
+                                                                  + Condition_code
+                                                                  | Participant.Private.ID)
+                                                               + (1 
+                                                                  + Condition_code
+                                                                  | Item.Name),
+                                                               data = data_contextprobes_amb.vs.matched,
+                                                               family = "binomial", 
+                                                               control = glmerControl(optimizer ="bobyqa"))
+      anova(Acc_contextprobes_amb.vs.matched_max, Acc_contextprobes_amb.vs.matched_ConditionxList)
+      
+
+#### Context-sentence picture probes: Ambiguous vs Matched control - Response times on correct trials ####
+        
+#  For response times analyses, we first removed incorrect trials and time-outs. 
+# We visually inspected histograms and predicted-residuals plots of the raw RT data, inverse-transformed RTs and log-transformed RTs.
+      
+      
+# Context-sentence picture probes - Ambiguous vs Matched control condition - RT - Tansformations
+
+        # first, subset the data to retain only correct trials
+        data_contextprobes_correct <-  data_contextprobes %>% 
+          filter(Correct == "1")
+        
+        # ensure that the Reaction.Time column contains numerical values
+        data_contextprobes_correct$Reaction.Time <- as.numeric(as.character(data_contextprobes_correct$Reaction.Time))
+        
+        # Subset the datafile with correct trials to contain only Ambiguous and Matched control trials
+        data_contextprobes_correct_amb.vs.matched <- subset(data_contextprobes_correct, subset=( !Condition== "Unamb_control"))
+        
+        # Code contrasts manually
+        # Matched control = 0.5
+        # Amb = -0.5
+        # With this coding scheme, the intercept = the grand mean of the DV
+        data_contextprobes_correct_amb.vs.matched <- mutate(data_contextprobes_correct_amb.vs.matched, 
+                                                            Condition_code = ifelse(Condition == "Matched_control", 0.5,-0.5))
+        
+        # Code contrasts manually
+        #  List A = 0.5
+        # List B = -0.5
+        # With this coding scheme, the intercept = the grand mean of the DV
+        data_contextprobes_correct_amb.vs.matched <- mutate(data_contextprobes_correct_amb.vs.matched, 
+                                                            List_code = ifelse(List == "A", 0.5,-0.5))
+        
+        
+        # Check assumptions
+        # inverse-transform relevant measures
+        data_contextprobes_correct_amb.vs.matched$invRT <- (1/data_contextprobes_correct_amb.vs.matched$Reaction.Time)
+        # log-transform relevant measures
+        data_contextprobes_correct_amb.vs.matched$logRT <- log10(data_contextprobes_correct_amb.vs.matched$Reaction.Time)
+        
+        # raw RT model
+        rawRT_contextprobes_amb.vs.matched_max <- lmer(Reaction.Time ~ 1  
+                                                       + Condition_code
+                                                       + List_code
+                                                       + Condition_code : List_code
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Participant.Private.ID)
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Item.Name),
+                                                       data = data_contextprobes_correct_amb.vs.matched,
+                                                       REML=FALSE)
+        # inverse RT model
+        invRT_contextprobes_amb.vs.matched_max <- lmer(invRT ~ 1  
+                                                       + Condition_code
+                                                       + List_code
+                                                       + Condition_code : List_code
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Participant.Private.ID)
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Item.Name),
+                                                       data = data_contextprobes_correct_amb.vs.matched,
+                                                       REML=FALSE)
+        # log RT model
+        logRT_contextprobes_amb.vs.matched_max <- lmer(logRT ~ 1  
+                                                       + Condition_code
+                                                       + List_code
+                                                       + Condition_code : List_code
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Participant.Private.ID)
+                                                       + (1 
+                                                          + Condition_code
+                                                          | Item.Name),
+                                                       data = data_contextprobes_correct_amb.vs.matched,
+                                                       REML=FALSE)
+        
+        # rawRT: Save the residuals
+        rawResiduals_contextprobes_amb.vs.matched<-residuals(rawRT_contextprobes_amb.vs.matched_max)
+        # create a histogram of the residuals
+        rawResiduals_hist <- hist(rawResiduals_contextprobes_amb.vs.matched)   
+        # create a predicted-vs-residuals plot for the raw RTs
+        rawRT_pred.vs.resid_plot <- plot(rawRT_contextprobes_amb.vs.matched_max)
+        
+        # invRT: Save the residuals
+        invResiduals_contextprobes_amb.vs.matched<-residuals(invRT_contextprobes_amb.vs.matched_max)
+        # create a histogram of the residuals
+        invResiduals_hist <- hist(invResiduals_contextprobes_amb.vs.matched)
+        # create a predicted-vs-residuals plot for the inverse RTs
+        invRT_pred.vs.resid_plot <- plot(invRT_contextprobes_amb.vs.matched_max)
+        
+        # logRT: Save the residuals
+        logResiduals_contextprobes_amb.vs.matched<-residuals(logRT_contextprobes_amb.vs.matched_max)
+        # create a histogram of the residuals
+        logResiduals_hist <- hist(logResiduals_contextprobes_amb.vs.matched)
+        # create a predicted-vs-residuals plot for the
+        logRT_pred.vs.resid_plot <- plot(logRT_contextprobes_amb.vs.matched_max)
+        
+# Log-transformed RTs provide the most appropriate distribution. 
+# For RTs, the maximal model that converged included a fixed effect for Condition, a fixed effect for experiment version (List) 
+# and their interaction. It also included a random intercept by participants, and a random intercept by items. We fitted a linear 
+# mixed effect model with the lmer() function in lme4 using the  on trial-by-trial response time data (continuous dependent variable).
+
+# Context-sentence picture probes  - Ambiguous vs Matched control condition: Response times on correct trials - Maximal model
+      # Maximal model using log-transformed RTs
+      RT_contextprobes_amb.vs.matched_max <- lmer(logRT ~ 1  
+                                                  + Condition_code
+                                                  + List_code
+                                                  + Condition_code : List_code
+                                                  + (1 
+                                                     + Condition_code
+                                                     | Participant.Private.ID)
+                                                  + (1 
+                                                     + Condition_code
+                                                     | Item.Name),
+                                                  data = data_contextprobes_correct_amb.vs.matched,
+                                                  REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing correlations between random effects
+      RT_contextprobes_amb.vs.matched_no.correl <-lmer(logRT ~ 1  
+                                                       + Condition_code
+                                                       + List_code
+                                                       + Condition_code : List_code
+                                                       + (1 | Participant.Private.ID)
+                                                       + (0 
+                                                          + Condition_code
+                                                          | Participant.Private.ID)
+                                                       + (1 | Item.Name)
+                                                       + (0
+                                                          + Condition_code
+                                                          | Item.Name),
+                                                       data = data_contextprobes_correct_amb.vs.matched,
+                                                       REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing random intercepts
+      RT_contextprobes_amb.vs.matched_no.icpt <-lmer(logRT ~ 1  
+                                                     + Condition_code
+                                                     + List_code
+                                                     + Condition_code : List_code
+                                                     # + (1 | Participant.Private.ID)
+                                                     + (0 
+                                                        + Condition_code
+                                                        | Participant.Private.ID)
+                                                     # + (1 | Item.Name)
+                                                     + (0
+                                                        + Condition_code
+                                                        | Item.Name),
+                                                     data = data_contextprobes_correct_amb.vs.matched,
+                                                     REML=FALSE)
+      
+      # Model fit is singular. Check the maximal model for the random slope that explains the least amount of variance
+      summary(RT_contextprobes_amb.vs.matched_max)
+      
+      # Reduce model complexity by removing the random slope that explains the least amount of variance (Condition slope by subjects)
+      RT_contextprobes_amb.vs.matched_no.cdt.by.subj <- lmer(logRT ~ 1  
+                                                             + Condition_code
+                                                             + List_code
+                                                             + Condition_code : List_code
+                                                             + (1 
+                                                                # + Condition_code
+                                                                | Participant.Private.ID)
+                                                             + (1 
+                                                                + Condition_code
+                                                                | Item.Name),
+                                                             data = data_contextprobes_correct_amb.vs.matched,
+                                                             REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing correlations between random effects
+      RT_contextprobes_amb.vs.matched_no.cdt.by.subj_no.correl <-lmer(logRT ~ 1  
+                                                                      + Condition_code
+                                                                      + List_code
+                                                                      + Condition_code : List_code
+                                                                      + (1 | Participant.Private.ID)
+                                                                      # + (0 
+                                                                      #    + Condition_code
+                                                                      #    | Participant.Private.ID)
+                                                                      + (1 | Item.Name)
+                                                                      + (0
+                                                                         + Condition_code
+                                                                         | Item.Name),
+                                                                      data = data_contextprobes_correct_amb.vs.matched,
+                                                                      REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing random intercepts
+      RT_contextprobes_amb.vs.matched_no.cdt.by.subj_no.icpt <-lmer(logRT ~ 1  
+                                                                    + Condition_code
+                                                                    + List_code
+                                                                    + Condition_code : List_code
+                                                                    # + (1 | Participant.Private.ID)
+                                                                    # + (0 
+                                                                    #    + Condition_code
+                                                                    #    | Participant.Private.ID)
+                                                                    # + (1 | Item.Name)
+                                                                    + (0
+                                                                       + Condition_code
+                                                                       | Item.Name),
+                                                                    data = data_contextprobes_correct_amb.vs.matched,
+                                                                    REML=FALSE)
+      
+      # Reduce model complexity by removing the remaining random slope (Condition slope by items)
+      RT_contextprobes_amb.vs.matched_icpt.only <- lmer(logRT ~ 1  
+                                                        + Condition_code
+                                                        + List_code
+                                                        + Condition_code : List_code
+                                                        + (1 
+                                                           #  + Condition_code
+                                                           | Participant.Private.ID)
+                                                        + (1 
+                                                           # + Condition_code
+                                                           | Item.Name),
+                                                        data = data_contextprobes_correct_amb.vs.matched,
+                                                        REML=FALSE)
+      
+      # Rerun this model with REML set to TRUE for more accurate parameter estimates for a model summary
+      RT_contextprobes_amb.vs.matched_icpt.only_REML <- lmer(logRT ~ 1  
+                                                             + Condition_code
+                                                             + List_code
+                                                             + Condition_code : List_code
+                                                             + (1 
+                                                                #  + Condition_code
+                                                                | Participant.Private.ID)
+                                                             + (1 
+                                                                # + Condition_code
+                                                                | Item.Name),
+                                                             data = data_contextprobes_correct_amb.vs.matched,
+                                                             REML=TRUE)
+      # Provide model summary
+      summary(RT_contextprobes_amb.vs.matched_icpt.only_REML)
+      
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  RT - Condition
+# The main effect of Condition on RT of correct context-sentence picture probe selection was non-significant.
+      RT_contextprobes_amb.vs.matched_icpt.only_Condition <- lmer(logRT ~ 1  
+                                                                  #  + Condition_code
+                                                                  + List_code
+                                                                  + Condition_code : List_code
+                                                                  + (1 
+                                                                     #  + Condition_code
+                                                                     | Participant.Private.ID)
+                                                                  + (1 
+                                                                     # + Condition_code
+                                                                     | Item.Name),
+                                                                  data = data_contextprobes_correct_amb.vs.matched,
+                                                                  REML=FALSE)
+      anova(RT_contextprobes_amb.vs.matched_icpt.only,RT_contextprobes_amb.vs.matched_icpt.only_Condition)
+      
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  RT - List
+# The main effect of List on RT of correct context-sentence picture probe selection was non-significant.
+      RT_contextprobes_amb.vs.matched_icpt.only_List <- lmer(logRT ~ 1  
+                                                             + Condition_code
+                                                             #  + List_code
+                                                             + Condition_code : List_code
+                                                             + (1 
+                                                                #  + Condition_code
+                                                                | Participant.Private.ID)
+                                                             + (1 
+                                                                # + Condition_code
+                                                                | Item.Name),
+                                                             data = data_contextprobes_correct_amb.vs.matched,
+                                                             REML=FALSE)
+      anova(RT_contextprobes_amb.vs.matched_icpt.only,RT_contextprobes_amb.vs.matched_icpt.only_List)
+      
+# Context-sentence picture probes  - Ambiguous vs Matched control condition:  RT - Condition x List
+# The interaction of Condition x List on RT of correct context-sentence picture probe selection was non-significant.
+      RT_contextprobes_amb.vs.matched_icpt.only_ConditionxList <- lmer(logRT ~ 1  
+                                                                       + Condition_code
+                                                                       + List_code
+                                                                       #  + Condition_code : List_code
+                                                                       + (1 
+                                                                          #  + Condition_code
+                                                                          | Participant.Private.ID)
+                                                                       + (1 
+                                                                          # + Condition_code
+                                                                          | Item.Name),
+                                                                       data = data_contextprobes_correct_amb.vs.matched,
+                                                                       REML=FALSE)
+      anova(RT_contextprobes_amb.vs.matched_icpt.only,RT_contextprobes_amb.vs.matched_icpt.only_ConditionxList)
+      
+      
+#### Context-sentence picture probes: Ambiguous vs Unambiguous control 
+        
+# Each participant encountered items in the Ambiguous and the Unambiguous control condition, and each item was presented in 
+# each condition. Note that stories and pictures at context probes differed between the two conditions we are comparing here. 
+# We are using the unique item identifier for the following models, rather than artificially pairing two items together.
+      
+    # Deviation coding:
+        
+      # Unambiguous control 0.5
+      # Ambiguous -0.5
+      
+# With this coding scheme, the intercept = the grand mean of the DV.
+
+            
+#### Context-sentence picture probes: Ambiguous vs Unambiguous control - Accuracy #### 
+# For accuracy, the maximal model that converged included a fixed effect for Condition. It also included a random intercept 
+# and slope for Condition by participants, and a random intercept by items. We fitted a logit mixed effect model with the glmer() 
+# function in lme4 using the bobyqa optimiser on trial-by-trial accuracy data (binary dependent variable). 
+      
+# Context-sentence picture probes  - Ambiguous vs Unambiguous control condition:  Accuracy - maximal model
+      # Subset the datafile to contain only Ambiguous and Unambiguous control trials
+      data_contextprobes_amb.vs.unamb <- subset(data_contextprobes, subset=( !Condition== "Matched_control"))
+      
+      # Code contrasts manually
+      # Matched control = 0.5
+      # Amb = -0.5
+      # With this coding scheme, the intercept = the grand mean of the DV
+      data_contextprobes_amb.vs.unamb <- mutate(data_contextprobes_amb.vs.unamb, 
+                                                Condition_code = ifelse(Condition == "Unamb_control", 0.5,-0.5))
+      
+      # Maximal model 
+      Acc_contextprobes_amb.vs.unamb_max <- glmer(Correct ~ 1  
+                                                  + Condition_code
+                                                  + (1 
+                                                     + Condition_code
+                                                     | Participant.Private.ID)
+                                                  + (1 
+                                                     | Final.word),
+                                                  data = data_contextprobes_amb.vs.unamb,
+                                                  family = "binomial", 
+                                                  control = glmerControl(optimizer ="bobyqa"))
+      summary(Acc_contextprobes_amb.vs.unamb_max)
+      
+# Context-sentence picture probes  - Ambiguous vs Unambiguous control condition:  Accuracy - Condition
+# The main effect of Condition on accuracy of context-sentence picture probe selection was non-significant.
+      Acc_contextprobes_amb.vs.unamb_Condition <- glmer(Correct ~ 1  
+                                                        #  + Condition_code
+                                                        + (1 
+                                                           + Condition_code
+                                                           | Participant.Private.ID)
+                                                        + (1 
+                                                           | Final.word),
+                                                        data = data_contextprobes_amb.vs.unamb,
+                                                        family = "binomial", 
+                                                        control = glmerControl(optimizer ="bobyqa"))
+      anova(Acc_contextprobes_amb.vs.unamb_max, Acc_contextprobes_amb.vs.unamb_Condition)
+      
+      
+#### Context-sentence picture probes: Ambiguous vs Unambiguous control - Response times on correct trials ####
+# For response times analyses, we first removed incorrect trials and time-outs.
+# We visually inspected histograms and predicted-residuals plots of the raw RT data, inverse-transformed RTs and log-transformed RTs.
+      
+# Context-sentence picture probes Ambiguous vs Unambiguous control condition RT Transformations
+      # first, subset the data to retain only correct trials
+      data_contextprobes_correct <-  data_contextprobes %>% 
+        filter(Correct == "1")
+      
+      # ensure that the Reaction.Time column contains numerical values
+      data_contextprobes_correct$Reaction.Time <- as.numeric(as.character(data_contextprobes_correct$Reaction.Time))
+      
+      # Subset the datafile with correct trials to contain only Ambiguous and Unambiguous control trials
+      data_contextprobes_correct_amb.vs.unamb <- subset(data_contextprobes_correct, subset=( !Condition== "Matched_control"))
+      
+      # Code contrasts manually
+      # Unambiguous control = 0.5
+      # Amb = -0.5
+      # With this coding scheme, the intercept = the grand mean of the DV
+      data_contextprobes_correct_amb.vs.unamb <- mutate(data_contextprobes_correct_amb.vs.unamb, 
+                                                        Condition_code = ifelse(Condition == "Unamb_control", 0.5,-0.5))
+      
+      # Check assumptions
+      # inverse-transform relevant measures
+      data_contextprobes_correct_amb.vs.unamb$invRT <- (1/data_contextprobes_correct_amb.vs.unamb$Reaction.Time)
+      # log-transform relevant measures
+      data_contextprobes_correct_amb.vs.unamb$logRT <- log10(data_contextprobes_correct_amb.vs.unamb$Reaction.Time)
+      
+      # raw RT model
+      rawRT_contextprobes_amb.vs.unamb_max <- lmer(Reaction.Time ~ 1  
+                                                   + Condition_code
+                                                   + (1 
+                                                      + Condition_code
+                                                      | Participant.Private.ID)
+                                                   + (1 
+                                                      | Final.word),
+                                                   data = data_contextprobes_correct_amb.vs.unamb,
+                                                   REML=FALSE)
+      # inverse RT model
+      invRT_contextprobes_amb.vs.unamb_max <- lmer(invRT ~ 1  
+                                                   + Condition_code
+                                                   + (1 
+                                                      + Condition_code
+                                                      | Participant.Private.ID)
+                                                   + (1 
+                                                      | Final.word),
+                                                   data = data_contextprobes_correct_amb.vs.unamb,
+                                                   REML=FALSE)
+      # log RT model
+      logRT_contextprobes_amb.vs.unamb_max <- lmer(logRT ~ 1  
+                                                   + Condition_code
+                                                   + (1 
+                                                      + Condition_code
+                                                      | Participant.Private.ID)
+                                                   + (1 
+                                                      | Final.word),
+                                                   data = data_contextprobes_correct_amb.vs.unamb,
+                                                   REML=FALSE)
+      
+      # rawRT: Save the residuals
+      rawResiduals_contextprobes_amb.vs.unamb<-residuals(rawRT_contextprobes_amb.vs.unamb_max)
+      # create a histogram of the residuals
+      rawResiduals_hist <- hist(rawResiduals_contextprobes_amb.vs.unamb)   
+      # create a predicted-vs-residuals plot for the raw RTs
+      rawRT_resid.vs.pred_plot <- plot(rawRT_contextprobes_amb.vs.unamb_max)
+      
+      # invRT: Save the residuals
+      invResiduals_contextprobes_amb.vs.unamb<-residuals(invRT_contextprobes_amb.vs.unamb_max)
+      # create a histogram of the residuals
+      invResiduals_hist <- hist(invResiduals_contextprobes_amb.vs.unamb)
+      # create a predicted-vs-residuals plot for the inverse RTs
+      invRT_resid.vs.pred_plot <- plot(invRT_contextprobes_amb.vs.unamb_max)
+      
+      # logRT: Save the residuals
+      logResiduals_contextprobes_amb.vs.unamb<-residuals(logRT_contextprobes_amb.vs.unamb_max)
+      # create a histogram of the residuals
+      logResiduals_hist <- hist(logResiduals_contextprobes_amb.vs.unamb)
+      # create a predicted-vs-residuals plot for the log RTs
+      logRT_resid.vs.pred_plot <- plot(logRT_contextprobes_amb.vs.unamb_max)
+
+# Log-transformed RTs provide the most appropriate distribution. 
+# For RTs, the maximal model that converged included a fixed effect for Condition. It also included a random intercept 
+# by participants, and a random intercept by items. We fitted a linear mixed effect model with the lmer() function in 
+# lme4 using the  on trial-by-trial response time data (continuous dependent variable). 
+      
+# Context-sentence picture probes  - Ambiguous vs Unambiguous control condition: Response times on correct trials - Maximal model
+      # Maximal model using log-transformed RTs
+      RT_contextprobes_amb.vs.unamb_max <- lmer(logRT ~ 1  
+                                                + Condition_code
+                                                + (1 
+                                                   + Condition_code
+                                                   | Participant.Private.ID)
+                                                + (1 
+                                                   | Final.word),
+                                                data = data_contextprobes_correct_amb.vs.unamb,
+                                                REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing correlations between random effects
+      RT_contextprobes_amb.vs.unamb_no.correl <-lmer(logRT ~ 1  
+                                                     + Condition_code
+                                                     + (1 
+                                                        | Participant.Private.ID)
+                                                     + (0 
+                                                        + Condition_code
+                                                        | Participant.Private.ID)
+                                                     + (1 
+                                                        | Final.word),
+                                                     data = data_contextprobes_correct_amb.vs.unamb,
+                                                     REML=FALSE)
+      
+      # Model fit is singular. Reduce model complexity by removing random intercepts
+      RT_contextprobes_amb.vs.unamb_no.icpt <-lmer(logRT ~ 1  
+                                                   + Condition_code
+                                                   #  + (1 
+                                                   #     | Participant.Private.ID)
+                                                   + (0 
+                                                      + Condition_code
+                                                      | Participant.Private.ID),
+                                                   #  + (1 
+                                                   #     | Final.word),
+                                                   data = data_contextprobes_correct_amb.vs.unamb,
+                                                   REML=FALSE)
+      
+      # Model fit is singular. Check the maximal model for the random slope that explains the least amount of variance
+      summary(RT_contextprobes_amb.vs.unamb_max)
+      
+      # Reduce model complexity by removing the random slope that explains the least amount of variance (Condition slope by subjects)
+      RT_contextprobes_amb.vs.unamb_icpt.only <- lmer(logRT ~ 1  
+                                                      + Condition_code
+                                                      + (1 
+                                                         #  + Condition_code
+                                                         | Participant.Private.ID)
+                                                      + (1 
+                                                         | Final.word),
+                                                      data = data_contextprobes_correct_amb.vs.unamb,
+                                                      REML=FALSE)
+      
+      # Rerun this model with REML set to TRUE for more accurate parameter estimates for a model summary
+      RT_contextprobes_amb.vs.unamb_icpt.only_REML <- lmer(logRT ~ 1  
+                                                           + Condition_code
+                                                           + (1 
+                                                              #  + Condition_code
+                                                              | Participant.Private.ID)
+                                                           + (1 
+                                                              | Final.word),
+                                                           data = data_contextprobes_correct_amb.vs.unamb,
+                                                           REML=TRUE)
+      # Provide model summary
+      summary(RT_contextprobes_amb.vs.unamb_icpt.only_REML)
+      
+      
+# Context-sentence picture probes  - Ambiguous vs Unambiguous control condition:  RT - Condition
+# The main effect of Condition on RT of correct context-sentence picture probe selection was non-significant.
+      RT_contextprobes_amb.vs.unamb_icpt.only_Condition <- lmer(logRT ~ 1  
+                     

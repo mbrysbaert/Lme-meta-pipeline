@@ -1,0 +1,820 @@
+Zip with 80 members
+
+==== dataExp3all/vts_effector_exp3_1662647556949.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"1073","q","vtse3","Q","blue","3","1280","720","chrome","60","Windows 10","33","male","right","Thu Sep 08 2022 16:04:25 GMT+0200 (Central European Summer Time)","1","1","hand","left","middle","colour","na","0","0","1662647556949"
+"1407","o","vtse3","Q","blue","3","1280","720","chrome","60","Windows 10","33","male","right","Thu Sep 08 2022 16:04:27 GMT+0200 (Central European Summer Time)","1","2","hand","right","index","letter","switch","0","0","1662647556949"
+"917","p","vtse3","G","blue","3","1280","720","chrome","60","Windows 10","33","male","right","Thu Sep 08 2022 16:04:28 GMT+0200 (Central European Summer Time)","1","3","hand","right","middle","letter","repeat","1","0","1662647556949"
+"984","o","vtse3","Q","blue","3","1280","720","chrome","60","Windows 10","33","male","right","Thu Sep 08 2022 16:04:30 GMT+0200 (Central European Summer Time)","1","4","hand","right","index","letter","repeat","2","0","1662647556949"
+"627","q","vtse3","Q","blue","3","1280","720","chrome","60","Windows 10","33","male","right","Thu Sep 08 2022 16:04:31 GMT+0200 (Central European Summer Time)","1","5","hand","left","middle","colour","switch","0","0","1662647556949"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       693 distinct: 1073, 1407, 917, 984, 627, 598
+  key_press                      character       4 distinct: q, o, p, w
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: Q, G, L, K
+  colour                         character       4 distinct: blue, green, yellow, red
+  version                        integer         1 distinct: 3
+  width                          integer         1 distinct: 1280
+  height                         integer         1 distinct: 720
+  browser                        character       1 distinct: chrome
+  vsync_rate                     integer         1 distinct: 60
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 33
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: right
+  date                           character    1157 distinct: Thu Sep 08 2022 16:04:25 GMT+0200 (Central European Summer Time), Thu Sep 08 202
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, switch, repeat
+  repCounter                     integer        11 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1662647556949
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 1073         q vtse3      Q   blue       3  1280    720  chrome         60
+2 1407         o vtse3      Q   blue       3  1280    720  chrome         60
+3  917         p vtse3      G   blue       3  1280    720  chrome         60
+4  984         o vtse3      Q   blue       3  1280    720  chrome         60
+5  627         q vtse3      Q   blue       3  1280    720  chrome         60
+6  598         w vtse3      G  green       3  1280    720  chrome         60
+          os age gender handedness
+1 Windows 10  33   male      right
+2 Windows 10  33   male      right
+3 Windows 10  33   male      right
+4 Windows 10  33   male      right
+5 Windows 10  33   male      right
+6 Windows 10  33   male      right
+                                                              date blockNum
+1 Thu Sep 08 2022 16:04:25 GMT+0200 (Central European Summer Time)        1
+2 Thu Sep 08 2022 16:04:27 GMT+0200 (Central European Summer Time)        1
+3 Thu Sep 08 2022 16:04:28 GMT+0200 (Central European Summer Time)        1
+4 Thu Sep 08 2022 16:04:30 GMT+0200 (Central European Summer Time)        1
+5 Thu Sep 08 2022 16:04:31 GMT+0200 (Central European Summer Time)        1
+6 Thu Sep 08 2022 16:04:32 GMT+0200 (Central European Summer Time)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand     left     middle   colour         na          0     0
+2        2    hand    right      index   letter     switch          0     0
+3        3    hand    right     middle   letter     repeat          1     0
+4        4    hand    right      index   letter     repeat          2     0
+5        5    hand     left     middle   colour     switch          0     0
+6        6    hand     left      index   colour     repeat          1     0
+         vpNum
+1 1.662648e+12
+2 1.662648e+12
+3 1.662648e+12
+4 1.662648e+12
+5 1.662648e+12
+6 1.662648e+12
+
+==== dataExp3all/vts_effector_exp3_1662648107204.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"6462","q","vtse3","K","blue","2","1536","864","chrome","59.98","Windows 10","22","male","right","Thu Sep 08 2022 16:09:42 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","hand","left","middle","letter","na","0","0","1662648107204"
+"10235","p","vtse3","L","yellow","2","1536","864","chrome","59.98","Windows 10","22","male","right","Thu Sep 08 2022 16:09:53 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","hand","right","middle","colour","switch","0","0","1662648107204"
+"1451","p","vtse3","L","yellow","2","1536","864","chrome","59.98","Windows 10","22","male","right","Thu Sep 08 2022 16:09:55 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","hand","right","middle","colour","repeat","1","0","1662648107204"
+"2826","p","vtse3","K","yellow","2","1536","864","chrome","59.98","Windows 10","22","male","right","Thu Sep 08 2022 16:09:58 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","hand","right","middle","colour","repeat","2","0","1662648107204"
+"3459","q","vtse3","K","blue","2","1536","864","chrome","59.98","Windows 10","22","male","right","Thu Sep 08 2022 16:10:02 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","hand","left","middle","letter","switch","0","0","1662648107204"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       684 distinct: 6462, 10235, 1451, 2826, 3459, 609
+  key_press                      character       4 distinct: q, p, o, w
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: K, L, G, Q
+  colour                         character       4 distinct: blue, yellow, green, red
+  version                        integer         1 distinct: 2
+  width                          integer         1 distinct: 1536
+  height                         integer         1 distinct: 864
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 59.98
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 22
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: right
+  date                           character    1166 distinct: Thu Sep 08 2022 16:09:42 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Thu Sep 08 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: letter, colour
+  transition                     character       3 distinct: na, switch, repeat
+  repCounter                     integer         8 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1662648107204
+First rows:
+     rt key_press  stim letter colour version width height browser vsync_rate
+1  6462         q vtse3      K   blue       2  1536    864  chrome      59.98
+2 10235         p vtse3      L yellow       2  1536    864  chrome      59.98
+3  1451         p vtse3      L yellow       2  1536    864  chrome      59.98
+4  2826         p vtse3      K yellow       2  1536    864  chrome      59.98
+5  3459         q vtse3      K   blue       2  1536    864  chrome      59.98
+6   609         q vtse3      K yellow       2  1536    864  chrome      59.98
+          os age gender handedness
+1 Windows 10  22   male      right
+2 Windows 10  22   male      right
+3 Windows 10  22   male      right
+4 Windows 10  22   male      right
+5 Windows 10  22   male      right
+6 Windows 10  22   male      right
+                                                              date blockNum
+1 Thu Sep 08 2022 16:09:42 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Thu Sep 08 2022 16:09:53 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Thu Sep 08 2022 16:09:55 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Thu Sep 08 2022 16:09:58 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Thu Sep 08 2022 16:10:02 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Thu Sep 08 2022 16:10:03 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand     left     middle   letter         na          0     0
+2        2    hand    right     middle   colour     switch          0     0
+3        3    hand    right     middle   colour     repeat          1     0
+4        4    hand    right     middle   colour     repeat          2     0
+5        5    hand     left     middle   letter     switch          0     0
+6        6    hand     left     middle   letter     repeat          1     0
+         vpNum
+1 1.662648e+12
+2 1.662648e+12
+3 1.662648e+12
+4 1.662648e+12
+5 1.662648e+12
+6 1.662648e+12
+
+==== dataExp3all/vts_effector_exp3_1662737749076.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"1905","q","vtse3","Q","red","8","1440","900","chrome","61.09","Mac OS","26","male","left","Fri Sep 09 2022 17:12:02 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","finger","left","middle","colour","na","0","1","1662737749076"
+"1148","w","vtse3","G","green","8","1440","900","chrome","61.09","Mac OS","26","male","left","Fri Sep 09 2022 17:12:06 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","finger","left","index","letter","switch","0","0","1662737749076"
+"626","w","vtse3","G","green","8","1440","900","chrome","61.09","Mac OS","26","male","left","Fri Sep 09 2022 17:12:07 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","finger","left","index","letter","repeat","1","0","1662737749076"
+"791","o","vtse3","Q","red","8","1440","900","chrome","61.09","Mac OS","26","male","left","Fri Sep 09 2022 17:12:08 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","finger","right","index","letter","repeat","2","0","1662737749076"
+"654","p","vtse3","Q","red","8","1440","900","chrome","61.09","Mac OS","26","male","left","Fri Sep 09 2022 17:12:10 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","finger","right","middle","colour","switch","0","0","1662737749076"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       411 distinct: 1905, 1148, 626, 791, 654, 519
+  key_press                      character       4 distinct: q, w, o, p
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: Q, G, K, L
+  colour                         character       4 distinct: red, green, yellow, blue
+  version                        integer         1 distinct: 8
+  width                          integer         1 distinct: 1440
+  height                         integer         1 distinct: 900
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 61.09
+  os                             character       1 distinct: Mac OS
+  age                            integer         1 distinct: 26
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: left
+  date                           character    1130 distinct: Fri Sep 09 2022 17:12:02 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Fri Sep 09 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: finger, hand
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, switch, repeat
+  repCounter                     integer        84 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 1, 0
+  vpNum                          numeric         1 distinct: 1662737749076
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 1905         q vtse3      Q    red       8  1440    900  chrome      61.09
+2 1148         w vtse3      G  green       8  1440    900  chrome      61.09
+3  626         w vtse3      G  green       8  1440    900  chrome      61.09
+4  791         o vtse3      Q    red       8  1440    900  chrome      61.09
+5  654         p vtse3      Q    red       8  1440    900  chrome      61.09
+6  519         q vtse3      Q  green       8  1440    900  chrome      61.09
+      os age gender handedness
+1 Mac OS  26   male       left
+2 Mac OS  26   male       left
+3 Mac OS  26   male       left
+4 Mac OS  26   male       left
+5 Mac OS  26   male       left
+6 Mac OS  26   male       left
+                                                              date blockNum
+1 Fri Sep 09 2022 17:12:02 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Fri Sep 09 2022 17:12:06 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Fri Sep 09 2022 17:12:07 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Fri Sep 09 2022 17:12:08 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Fri Sep 09 2022 17:12:10 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Fri Sep 09 2022 17:12:11 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1  finger     left     middle   colour         na          0     1
+2        2  finger     left      index   letter     switch          0     0
+3        3  finger     left      index   letter     repeat          1     0
+4        4  finger    right      index   letter     repeat          2     0
+5        5  finger    right     middle   colour     switch          0     0
+6        6  finger     left     middle   colour     repeat          1     0
+         vpNum
+1 1.662738e+12
+2 1.662738e+12
+3 1.662738e+12
+4 1.662738e+12
+5 1.662738e+12
+6 1.662738e+12
+
+==== dataExp3all/vts_effector_exp3_1662901925570.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"1742","o","vtse3","L","green","6","1366","768","firefox","61.35","Windows 10","22","male","right","Sun Sep 11 2022 14:37:58 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","finger","right","index","colour","na","0","0","1662901925570"
+"1781","o","vtse3","Q","green","6","1366","768","firefox","61.35","Windows 10","22","male","right","Sun Sep 11 2022 14:38:01 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","finger","right","index","colour","repeat","1","0","1662901925570"
+"2384","o","vtse3","L","green","6","1366","768","firefox","61.35","Windows 10","22","male","right","Sun Sep 11 2022 14:38:04 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","finger","right","index","colour","repeat","2","0","1662901925570"
+"1726","w","vtse3","L","red","6","1366","768","firefox","61.35","Windows 10","22","male","right","Sun Sep 11 2022 14:38:06 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","finger","left","index","colour","repeat","3","0","1662901925570"
+"1210","q","vtse3","Q","red","6","1366","768","firefox","61.35","Windows 10","22","male","right","Sun Sep 11 2022 14:38:08 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","finger","left","middle","letter","switch","0","0","1662901925570"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       777 distinct: 1742, 1781, 2384, 1726, 1210, 455
+  key_press                      character       4 distinct: o, w, q, p
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: L, Q, K, G
+  colour                         character       4 distinct: green, red, yellow, blue
+  version                        integer         1 distinct: 6
+  width                          integer         1 distinct: 1366
+  height                         integer         1 distinct: 768
+  browser                        character       1 distinct: firefox
+  vsync_rate                     numeric         1 distinct: 61.35
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 22
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: right
+  date                           character    1167 distinct: Sun Sep 11 2022 14:37:58 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Sun Sep 11 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: finger, hand
+  respHand                       character       2 distinct: right, left
+  respFinger                     character       2 distinct: index, middle
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, repeat, switch
+  repCounter                     integer         7 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1662901925570
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 1742         o vtse3      L  green       6  1366    768 firefox      61.35
+2 1781         o vtse3      Q  green       6  1366    768 firefox      61.35
+3 2384         o vtse3      L  green       6  1366    768 firefox      61.35
+4 1726         w vtse3      L    red       6  1366    768 firefox      61.35
+5 1210         q vtse3      Q    red       6  1366    768 firefox      61.35
+6  455         p vtse3      L    red       6  1366    768 firefox      61.35
+          os age gender handedness
+1 Windows 10  22   male      right
+2 Windows 10  22   male      right
+3 Windows 10  22   male      right
+4 Windows 10  22   male      right
+5 Windows 10  22   male      right
+6 Windows 10  22   male      right
+                                                              date blockNum
+1 Sun Sep 11 2022 14:37:58 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Sun Sep 11 2022 14:38:01 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Sun Sep 11 2022 14:38:04 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Sun Sep 11 2022 14:38:06 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Sun Sep 11 2022 14:38:08 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Sun Sep 11 2022 14:38:09 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1  finger    right      index   colour         na          0     0
+2        2  finger    right      index   colour     repeat          1     0
+3        3  finger    right      index   colour     repeat          2     0
+4        4  finger     left      index   colour     repeat          3     0
+5        5  finger     left     middle   letter     switch          0     0
+6        6  finger    right     middle   letter     repeat          1     0
+         vpNum
+1 1.662902e+12
+2 1.662902e+12
+3 1.662902e+12
+4 1.662902e+12
+5 1.662902e+12
+6 1.662902e+12
+
+==== dataExp3all/vts_effector_exp3_1662973451315.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"1013","w","vtse3","G","yellow","5","1824","1026","firefox","61.86","Windows 10","21","female","right","Mon Sep 12 2022 10:33:43 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","finger","left","index","colour","na","0","0","1662973451315"
+"1265","o","vtse3","G","blue","5","1824","1026","firefox","61.86","Windows 10","21","female","right","Mon Sep 12 2022 10:33:45 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","finger","right","index","colour","repeat","1","0","1662973451315"
+"2460","p","vtse3","G","blue","5","1824","1026","firefox","61.86","Windows 10","21","female","right","Mon Sep 12 2022 10:33:48 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","finger","right","middle","letter","switch","0","0","1662973451315"
+"1256","q","vtse3","K","yellow","5","1824","1026","firefox","61.86","Windows 10","21","female","right","Mon Sep 12 2022 10:33:49 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","finger","left","middle","letter","repeat","1","0","1662973451315"
+"1067","o","vtse3","K","blue","5","1824","1026","firefox","61.86","Windows 10","21","female","right","Mon Sep 12 2022 10:33:51 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","finger","right","index","colour","switch","0","0","1662973451315"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       610 distinct: 1013, 1265, 2460, 1256, 1067, 776
+  key_press                      character       4 distinct: w, o, p, q
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: G, K, L, Q
+  colour                         character       4 distinct: yellow, blue, red, green
+  version                        integer         1 distinct: 5
+  width                          integer         1 distinct: 1824
+  height                         integer         1 distinct: 1026
+  browser                        character       1 distinct: firefox
+  vsync_rate                     numeric         1 distinct: 61.86
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 21
+  gender                         character       1 distinct: female
+  handedness                     character       1 distinct: right
+  date                           character    1172 distinct: Mon Sep 12 2022 10:33:43 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Mon Sep 12 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: finger, hand
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: index, middle
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, repeat, switch
+  repCounter                     integer        56 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1662973451315
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 1013         w vtse3      G yellow       5  1824   1026 firefox      61.86
+2 1265         o vtse3      G   blue       5  1824   1026 firefox      61.86
+3 2460         p vtse3      G   blue       5  1824   1026 firefox      61.86
+4 1256         q vtse3      K yellow       5  1824   1026 firefox      61.86
+5 1067         o vtse3      K   blue       5  1824   1026 firefox      61.86
+6  776         w vtse3      K yellow       5  1824   1026 firefox      61.86
+          os age gender handedness
+1 Windows 10  21 female      right
+2 Windows 10  21 female      right
+3 Windows 10  21 female      right
+4 Windows 10  21 female      right
+5 Windows 10  21 female      right
+6 Windows 10  21 female      right
+                                                              date blockNum
+1 Mon Sep 12 2022 10:33:43 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Mon Sep 12 2022 10:33:45 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Mon Sep 12 2022 10:33:48 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Mon Sep 12 2022 10:33:49 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Mon Sep 12 2022 10:33:51 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Mon Sep 12 2022 10:33:52 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1  finger     left      index   colour         na          0     0
+2        2  finger    right      index   colour     repeat          1     0
+3        3  finger    right     middle   letter     switch          0     0
+4        4  finger     left     middle   letter     repeat          1     0
+5        5  finger    right      index   colour     switch          0     0
+6        6  finger     left      index   colour     repeat          1     0
+         vpNum
+1 1.662973e+12
+2 1.662973e+12
+3 1.662973e+12
+4 1.662973e+12
+5 1.662973e+12
+6 1.662973e+12
+
+==== dataExp3all/vts_effector_exp3_1663068040206.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"2098","p","vtse3","L","yellow","7","1536","864","firefox","61.1","Windows 10","19","female","right","Tue Sep 13 2022 12:55:20 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","finger","right","middle","colour","na","0","1","1663068040206"
+"813","q","vtse3","L","yellow","7","1536","864","firefox","61.1","Windows 10","19","female","right","Tue Sep 13 2022 12:55:24 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","finger","left","middle","colour","repeat","1","0","1663068040206"
+"741","p","vtse3","L","green","7","1536","864","firefox","61.1","Windows 10","19","female","right","Tue Sep 13 2022 12:55:25 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","finger","right","middle","colour","repeat","2","0","1663068040206"
+"741","p","vtse3","K","green","7","1536","864","firefox","61.1","Windows 10","19","female","right","Tue Sep 13 2022 12:55:26 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","finger","right","middle","colour","repeat","3","0","1663068040206"
+"763","p","vtse3","L","green","7","1536","864","firefox","61.1","Windows 10","19","female","right","Tue Sep 13 2022 12:55:27 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","finger","right","middle","colour","repeat","4","0","1663068040206"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       552 distinct: 2098, 813, 741, 763, 805, 933
+  key_press                      character       4 distinct: p, q, w, o
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: L, K, G, Q
+  colour                         character       4 distinct: yellow, green, blue, red
+  version                        integer         1 distinct: 7
+  width                          integer         1 distinct: 1536
+  height                         integer         1 distinct: 864
+  browser                        character       1 distinct: firefox
+  vsync_rate                     numeric         1 distinct: 61.1
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 19
+  gender                         character       1 distinct: female
+  handedness                     character       1 distinct: right
+  date                           character    1153 distinct: Tue Sep 13 2022 12:55:20 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Tue Sep 13 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: finger, hand
+  respHand                       character       2 distinct: right, left
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, repeat, switch
+  repCounter                     integer        15 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 1, 0
+  vpNum                          numeric         1 distinct: 1663068040206
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 2098         p vtse3      L yellow       7  1536    864 firefox       61.1
+2  813         q vtse3      L yellow       7  1536    864 firefox       61.1
+3  741         p vtse3      L  green       7  1536    864 firefox       61.1
+4  741         p vtse3      K  green       7  1536    864 firefox       61.1
+5  763         p vtse3      L  green       7  1536    864 firefox       61.1
+6  805         w vtse3      K yellow       7  1536    864 firefox       61.1
+          os age gender handedness
+1 Windows 10  19 female      right
+2 Windows 10  19 female      right
+3 Windows 10  19 female      right
+4 Windows 10  19 female      right
+5 Windows 10  19 female      right
+6 Windows 10  19 female      right
+                                                              date blockNum
+1 Tue Sep 13 2022 12:55:20 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Tue Sep 13 2022 12:55:24 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Tue Sep 13 2022 12:55:25 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Tue Sep 13 2022 12:55:26 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Tue Sep 13 2022 12:55:27 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Tue Sep 13 2022 12:55:29 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1  finger    right     middle   colour         na          0     1
+2        2  finger     left     middle   colour     repeat          1     0
+3        3  finger    right     middle   colour     repeat          2     0
+4        4  finger    right     middle   colour     repeat          3     0
+5        5  finger    right     middle   colour     repeat          4     0
+6        6  finger     left      index   letter     switch          0     1
+         vpNum
+1 1.663068e+12
+2 1.663068e+12
+3 1.663068e+12
+4 1.663068e+12
+5 1.663068e+12
+6 1.663068e+12
+
+==== dataExp3all/vts_effector_exp3_1663144508889.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"760","w","vtse3","G","blue","1","2000","1333","firefox","60.06","Linux","30","male","right","Wed Sep 14 2022 10:10:51 GMT+0200 (Central European Summer Time)","1","1","hand","left","index","colour","na","0","0","1663144508889"
+"501","w","vtse3","G","blue","1","2000","1333","firefox","60.06","Linux","30","male","right","Wed Sep 14 2022 10:10:52 GMT+0200 (Central European Summer Time)","1","2","hand","left","index","colour","repeat","1","0","1663144508889"
+"874","o","vtse3","Q","blue","1","2000","1333","firefox","60.06","Linux","30","male","right","Wed Sep 14 2022 10:10:54 GMT+0200 (Central European Summer Time)","1","3","hand","right","index","letter","switch","0","0","1663144508889"
+"788","o","vtse3","Q","red","1","2000","1333","firefox","60.06","Linux","30","male","right","Wed Sep 14 2022 10:10:55 GMT+0200 (Central European Summer Time)","1","4","hand","right","index","letter","repeat","1","0","1663144508889"
+"597","o","vtse3","Q","blue","1","2000","1333","firefox","60.06","Linux","30","male","right","Wed Sep 14 2022 10:10:56 GMT+0200 (Central European Summer Time)","1","5","hand","right","index","letter","repeat","2","0","1663144508889"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       503 distinct: 760, 501, 874, 788, 597, 528
+  key_press                      character       4 distinct: w, o, p, q
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: G, Q, L, K
+  colour                         character       4 distinct: blue, red, green, yellow
+  version                        integer         1 distinct: 1
+  width                          integer         1 distinct: 2000
+  height                         integer         1 distinct: 1333
+  browser                        character       1 distinct: firefox
+  vsync_rate                     numeric         1 distinct: 60.06
+  os                             character       1 distinct: Linux
+  age                            integer         1 distinct: 30
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: right
+  date                           character    1142 distinct: Wed Sep 14 2022 10:10:51 GMT+0200 (Central European Summer Time), Wed Sep 14 202
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: index, middle
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, repeat, switch
+  repCounter                     integer        84 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1663144508889
+First rows:
+   rt key_press  stim letter colour version width height browser vsync_rate
+1 760         w vtse3      G   blue       1  2000   1333 firefox      60.06
+2 501         w vtse3      G   blue       1  2000   1333 firefox      60.06
+3 874         o vtse3      Q   blue       1  2000   1333 firefox      60.06
+4 788         o vtse3      Q    red       1  2000   1333 firefox      60.06
+5 597         o vtse3      Q   blue       1  2000   1333 firefox      60.06
+6 528         o vtse3      Q    red       1  2000   1333 firefox      60.06
+     os age gender handedness
+1 Linux  30   male      right
+2 Linux  30   male      right
+3 Linux  30   male      right
+4 Linux  30   male      right
+5 Linux  30   male      right
+6 Linux  30   male      right
+                                                              date blockNum
+1 Wed Sep 14 2022 10:10:51 GMT+0200 (Central European Summer Time)        1
+2 Wed Sep 14 2022 10:10:52 GMT+0200 (Central European Summer Time)        1
+3 Wed Sep 14 2022 10:10:54 GMT+0200 (Central European Summer Time)        1
+4 Wed Sep 14 2022 10:10:55 GMT+0200 (Central European Summer Time)        1
+5 Wed Sep 14 2022 10:10:56 GMT+0200 (Central European Summer Time)        1
+6 Wed Sep 14 2022 10:10:57 GMT+0200 (Central European Summer Time)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand     left      index   colour         na          0     0
+2        2    hand     left      index   colour     repeat          1     0
+3        3    hand    right      index   letter     switch          0     0
+4        4    hand    right      index   letter     repeat          1     0
+5        5    hand    right      index   letter     repeat          2     0
+6        6    hand    right      index   letter     repeat          3     0
+         vpNum
+1 1.663145e+12
+2 1.663145e+12
+3 1.663145e+12
+4 1.663145e+12
+5 1.663145e+12
+6 1.663145e+12
+
+==== dataExp3all/vts_effector_exp3_1663272766305.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"1596","o","vtse3","L","yellow","4","1280","720","chrome","61.23","Windows 10","26","female","right","Thu Sep 15 2022 21:35:34 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","hand","right","index","colour","na","0","1","1663272766305"
+"2090","q","vtse3","K","yellow","4","1280","720","chrome","61.23","Windows 10","26","female","right","Thu Sep 15 2022 21:35:38 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","hand","left","middle","letter","switch","0","0","1663272766305"
+"668","q","vtse3","K","yellow","4","1280","720","chrome","61.23","Windows 10","26","female","right","Thu Sep 15 2022 21:35:40 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","hand","left","middle","letter","repeat","1","0","1663272766305"
+"1680","q","vtse3","K","green","4","1280","720","chrome","61.23","Windows 10","26","female","right","Thu Sep 15 2022 21:35:42 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","hand","left","middle","letter","repeat","2","0","1663272766305"
+"475","q","vtse3","K","yellow","4","1280","720","chrome","61.23","Windows 10","26","female","right","Thu Sep 15 2022 21:35:43 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","hand","left","middle","letter","repeat","3","0","1663272766305"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       676 distinct: 1596, 2090, 668, 1680, 475, 372
+  key_press                      character       4 distinct: o, q, w, p
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: L, K, Q, G
+  colour                         character       4 distinct: yellow, green, blue, red
+  version                        integer         1 distinct: 4
+  width                          integer         1 distinct: 1280
+  height                         integer         1 distinct: 720
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 61.23
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 26
+  gender                         character       1 distinct: female
+  handedness                     character       1 distinct: right
+  date                           character    1148 distinct: Thu Sep 15 2022 21:35:34 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Thu Sep 15 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: right, left
+  respFinger                     character       2 distinct: index, middle
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       3 distinct: na, switch, repeat
+  repCounter                     integer        83 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 1, 0
+  vpNum                          numeric         1 distinct: 1663272766305
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 1596         o vtse3      L yellow       4  1280    720  chrome      61.23
+2 2090         q vtse3      K yellow       4  1280    720  chrome      61.23
+3  668         q vtse3      K yellow       4  1280    720  chrome      61.23
+4 1680         q vtse3      K  green       4  1280    720  chrome      61.23
+5  475         q vtse3      K yellow       4  1280    720  chrome      61.23
+6  372         q vtse3      K  green       4  1280    720  chrome      61.23
+          os age gender handedness
+1 Windows 10  26 female      right
+2 Windows 10  26 female      right
+3 Windows 10  26 female      right
+4 Windows 10  26 female      right
+5 Windows 10  26 female      right
+6 Windows 10  26 female      right
+                                                              date blockNum
+1 Thu Sep 15 2022 21:35:34 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Thu Sep 15 2022 21:35:38 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Thu Sep 15 2022 21:35:40 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Thu Sep 15 2022 21:35:42 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Thu Sep 15 2022 21:35:43 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Thu Sep 15 2022 21:35:44 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand    right      index   colour         na          0     1
+2        2    hand     left     middle   letter     switch          0     0
+3        3    hand     left     middle   letter     repeat          1     0
+4        4    hand     left     middle   letter     repeat          2     0
+5        5    hand     left     middle   letter     repeat          3     0
+6        6    hand     left     middle   letter     repeat          4     0
+         vpNum
+1 1.663273e+12
+2 1.663273e+12
+3 1.663273e+12
+4 1.663273e+12
+5 1.663273e+12
+6 1.663273e+12
+
+==== dataExp3all/vts_effector_exp3_1663769010393.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"2360","p","vtse3","G","yellow","1","1366","768","chrome","60.41","Windows 10","25","female","right","Wed Sep 21 2022 15:31:56 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","hand","right","middle","letter","na","0","0","1663769010393"
+"1683","q","vtse3","G","yellow","1","1366","768","chrome","60.41","Windows 10","25","female","right","Wed Sep 21 2022 15:31:58 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","hand","left","middle","colour","switch","0","0","1663769010393"
+"813","p","vtse3","G","yellow","1","1366","768","chrome","60.41","Windows 10","25","female","right","Wed Sep 21 2022 15:31:59 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","hand","right","middle","letter","switch","0","0","1663769010393"
+"502","p","vtse3","G","yellow","1","1366","768","chrome","60.41","Windows 10","25","female","right","Wed Sep 21 2022 15:32:00 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","hand","right","middle","letter","repeat","1","0","1663769010393"
+"1394","o","vtse3","L","yellow","1","1366","768","chrome","60.41","Windows 10","25","female","right","Wed Sep 21 2022 15:32:02 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","hand","right","index","letter","repeat","2","0","1663769010393"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       763 distinct: 2360, 1683, 813, 502, 1394, 952
+  key_press                      character       4 distinct: p, q, o, w
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: G, L, Q, K
+  colour                         character       4 distinct: yellow, blue, red, green
+  version                        integer         1 distinct: 1
+  width                          integer         1 distinct: 1366
+  height                         integer         1 distinct: 768
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 60.41
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 25
+  gender                         character       1 distinct: female
+  handedness                     character       1 distinct: right
+  date                           character    1165 distinct: Wed Sep 21 2022 15:31:56 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Wed Sep 21 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: right, left
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: letter, colour
+  transition                     character       3 distinct: na, switch, repeat
+  repCounter                     integer        20 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1663769010393
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 2360         p vtse3      G yellow       1  1366    768  chrome      60.41
+2 1683         q vtse3      G yellow       1  1366    768  chrome      60.41
+3  813         p vtse3      G yellow       1  1366    768  chrome      60.41
+4  502         p vtse3      G yellow       1  1366    768  chrome      60.41
+5 1394         o vtse3      L yellow       1  1366    768  chrome      60.41
+6  952         p vtse3      G yellow       1  1366    768  chrome      60.41
+          os age gender handedness
+1 Windows 10  25 female      right
+2 Windows 10  25 female      right
+3 Windows 10  25 female      right
+4 Windows 10  25 female      right
+5 Windows 10  25 female      right
+6 Windows 10  25 female      right
+                                                              date blockNum
+1 Wed Sep 21 2022 15:31:56 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Wed Sep 21 2022 15:31:58 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Wed Sep 21 2022 15:31:59 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Wed Sep 21 2022 15:32:00 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Wed Sep 21 2022 15:32:02 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Wed Sep 21 2022 15:32:04 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand    right     middle   letter         na          0     0
+2        2    hand     left     middle   colour     switch          0     0
+3        3    hand    right     middle   letter     switch          0     0
+4        4    hand    right     middle   letter     repeat          1     0
+5        5    hand    right      index   letter     repeat          2     0
+6        6    hand    right     middle   letter     repeat          3     0
+         vpNum
+1 1.663769e+12
+2 1.663769e+12
+3 1.663769e+12
+4 1.663769e+12
+5 1.663769e+12
+6 1.663769e+12
+
+==== dataExp3all/vts_effector_exp3_1663769219969.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"5787","q","vtse3","G","green","1","1536","864","chrome","60.82","Windows 10","27","female","right","Wed Sep 21 2022 15:41:51 GMT+0200 (Mitteleuropäische Sommerzeit)","1","1","hand","left","middle","colour","na","0","1","1663769219969"
+"6589","w","vtse3","L","red","1","1536","864","chrome","60.82","Windows 10","27","female","right","Wed Sep 21 2022 15:42:01 GMT+0200 (Mitteleuropäische Sommerzeit)","1","2","hand","left","index","colour","repeat","1","1","1663769219969"
+"1264","q","vtse3","G","red","1","1536","864","chrome","60.82","Windows 10","27","female","right","Wed Sep 21 2022 15:42:05 GMT+0200 (Mitteleuropäische Sommerzeit)","1","3","hand","left","middle","colour","repeat","2","0","1663769219969"
+"572","q","vtse3","G","red","1","1536","864","chrome","60.82","Windows 10","27","female","right","Wed Sep 21 2022 15:42:06 GMT+0200 (Mitteleuropäische Sommerzeit)","1","4","hand","left","middle","colour","repeat","3","0","1663769219969"
+"2914","w","vtse3","L","green","1","1536","864","chrome","60.82","Windows 10","27","female","right","Wed Sep 21 2022 15:42:09 GMT+0200 (Mitteleuropäische Sommerzeit)","1","5","hand","left","index","colour","repeat","4","0","1663769219969"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       436 distinct: 5787, 6589, 1264, 572, 2914, 1121
+  key_press                      character       4 distinct: q, w, o, p
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: G, L, K, Q
+  colour                         character       4 distinct: green, red, yellow, blue
+  version                        integer         1 distinct: 1
+  width                          integer         1 distinct: 1536
+  height                         integer         1 distinct: 864
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 60.82
+  os                             character       1 distinct: Windows 10
+  age                            integer         1 distinct: 27
+  gender                         character       1 distinct: female
+  handedness                     character       1 distinct: right
+  date                           character    1115 distinct: Wed Sep 21 2022 15:41:51 GMT+0200 (MitteleuropÃ¤ische Sommerzeit), Wed Sep 21 20
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: left, right
+  respFinger                     character       2 distinct: middle, index
+  respTask                       character       2 distinct: colour, letter
+  transition                     character       2 distinct: na, repeat
+  repCounter                     integer        84 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 1, 0
+  vpNum                          numeric         1 distinct: 1663769219969
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1 5787         q vtse3      G  green       1  1536    864  chrome      60.82
+2 6589         w vtse3      L    red       1  1536    864  chrome      60.82
+3 1264         q vtse3      G    red       1  1536    864  chrome      60.82
+4  572         q vtse3      G    red       1  1536    864  chrome      60.82
+5 2914         w vtse3      L  green       1  1536    864  chrome      60.82
+6 1121         q vtse3      L    red       1  1536    864  chrome      60.82
+          os age gender handedness
+1 Windows 10  27 female      right
+2 Windows 10  27 female      right
+3 Windows 10  27 female      right
+4 Windows 10  27 female      right
+5 Windows 10  27 female      right
+6 Windows 10  27 female      right
+                                                              date blockNum
+1 Wed Sep 21 2022 15:41:51 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+2 Wed Sep 21 2022 15:42:01 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+3 Wed Sep 21 2022 15:42:05 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+4 Wed Sep 21 2022 15:42:06 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+5 Wed Sep 21 2022 15:42:09 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+6 Wed Sep 21 2022 15:42:11 GMT+0200 (Mitteleuropäische Sommerzeit)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand     left     middle   colour         na          0     1
+2        2    hand     left      index   colour     repeat          1     1
+3        3    hand     left     middle   colour     repeat          2     0
+4        4    hand     left     middle   colour     repeat          3     0
+5        5    hand     left      index   colour     repeat          4     0
+6        6    hand     left     middle   colour     repeat          5     0
+         vpNum
+1 1.663769e+12
+2 1.663769e+12
+3 1.663769e+12
+4 1.663769e+12
+5 1.663769e+12
+6 1.663769e+12
+
+==== dataExp3all/vts_effector_exp3_1663769393361.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCounter","error","vpNum"
+"670","o","vtse3","L","blue","1","1680","1050","chrome","60.4","Mac OS","28","male","right","Wed Sep 21 2022 15:43:28 GMT+0200 (Central European Summer Time)","1","1","hand","right","index","letter","na","0","0","1663769393361"
+"1043","o","vtse3","L","red","1","1680","1050","chrome","60.4","Mac OS","28","male","right","Wed Sep 21 2022 15:43:29 GMT+0200 (Central European Summer Time)","1","2","hand","right","index","letter","repeat","1","0","1663769393361"
+"729","o","vtse3","L","blue","1","1680","1050","chrome","60.4","Mac OS","28","male","right","Wed Sep 21 2022 15:43:31 GMT+0200 (Central European Summer Time)","1","3","hand","right","index","letter","repeat","2","0","1663769393361"
+"1168","p","vtse3","K","blue","1","1680","1050","chrome","60.4","Mac OS","28","male","right","Wed Sep 21 2022 15:43:32 GMT+0200 (Central European Summer Time)","1","4","hand","right","middle","letter","repeat","3","0","1663769393361"
+"768","o","vtse3","L","red","1","1680","1050","chrome","60.4","Mac OS","28","male","right","Wed Sep 21 2022 15:43:34 GMT+0200 (Central European Summer Time)","1","5","hand","right","index","letter","repeat","4","0","1663769393361"
+
+Header on line 1 ; separator comma 
+1176 rows x 25 columns
+  rt                             integer       414 distinct: 670, 1043, 729, 1168, 768, 846
+  key_press                      character       4 distinct: o, p, q, w
+  stim                           character       1 distinct: vtse3
+  letter                         character       4 distinct: L, K, Q, G
+  colour                         character       4 distinct: blue, red, green, yellow
+  version                        integer         1 distinct: 1
+  width                          integer         1 distinct: 1680
+  height                         integer         1 distinct: 1050
+  browser                        character       1 distinct: chrome
+  vsync_rate                     numeric         1 distinct: 60.4
+  os                             character       1 distinct: Mac OS
+  age                            integer         1 distinct: 28
+  gender                         character       1 distinct: male
+  handedness                     character       1 distinct: right
+  date                           character    1106 distinct: Wed Sep 21 2022 15:43:28 GMT+0200 (Central European Summer Time), Wed Sep 21 202
+  blockNum                       integer        14 distinct: 1, 2, 3, 4, 5, 6
+  trialNum                       integer        84 distinct: 1, 2, 3, 4, 5, 6
+  mapping                        character       2 distinct: hand, finger
+  respHand                       character       2 distinct: right, left
+  respFinger                     character       2 distinct: index, middle
+  respTask                       character       2 distinct: letter, colour
+  transition                     character       3 distinct: na, repeat, switch
+  repCounter                     integer        84 distinct: 0, 1, 2, 3, 4, 5
+  error                          integer         2 distinct: 0, 1
+  vpNum                          numeric         1 distinct: 1663769393361
+First rows:
+    rt key_press  stim letter colour version width height browser vsync_rate
+1  670         o vtse3      L   blue       1  1680   1050  chrome       60.4
+2 1043         o vtse3      L    red       1  1680   1050  chrome       60.4
+3  729         o vtse3      L   blue       1  1680   1050  chrome       60.4
+4 1168         p vtse3      K   blue       1  1680   1050  chrome       60.4
+5  768         o vtse3      L    red       1  1680   1050  chrome       60.4
+6  846         p vtse3      K   blue       1  1680   1050  chrome       60.4
+      os age gender handedness
+1 Mac OS  28   male      right
+2 Mac OS  28   male      right
+3 Mac OS  28   male      right
+4 Mac OS  28   male      right
+5 Mac OS  28   male      right
+6 Mac OS  28   male      right
+                                                              date blockNum
+1 Wed Sep 21 2022 15:43:28 GMT+0200 (Central European Summer Time)        1
+2 Wed Sep 21 2022 15:43:29 GMT+0200 (Central European Summer Time)        1
+3 Wed Sep 21 2022 15:43:31 GMT+0200 (Central European Summer Time)        1
+4 Wed Sep 21 2022 15:43:32 GMT+0200 (Central European Summer Time)        1
+5 Wed Sep 21 2022 15:43:34 GMT+0200 (Central European Summer Time)        1
+6 Wed Sep 21 2022 15:43:35 GMT+0200 (Central European Summer Time)        1
+  trialNum mapping respHand respFinger respTask transition repCounter error
+1        1    hand    right      index   letter         na          0     0
+2        2    hand    right      index   letter     repeat          1     0
+3        3    hand    right      index   letter     repeat          2     0
+4        4    hand    right     middle   letter     repeat          3     0
+5        5    hand    right      index   letter     repeat          4     0
+6        6    hand    right     middle   letter     repeat          5     0
+         vpNum
+1 1.663769e+12
+2 1.663769e+12
+3 1.663769e+12
+4 1.663769e+12
+5 1.663769e+12
+6 1.663769e+12
+
+==== dataExp3all/vts_effector_exp3_1663769609778.csv
+Encoding: UTF-8 
+First lines (raw):
+"rt","key_press","stim","letter","colour","version","width","height","browser","vsync_rate","os","age","gender","handedness","date","blockNum","trialNum","mapping","respHand","respFinger","respTask","transition","repCoun
