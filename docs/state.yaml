@@ -3,18 +3,21 @@ last_checkin: "2026-12-23 17:42"      # UTC, set by scripts/close.sh --checkin; 
 checkins_in_this_chat: 1              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [514, 517, 518, 520, 523, 16, 20, 46, 49]   # to be coded now; probes pushed 23 Dec, evening. First check the results of 477, 500, 503, 504, 508 (Exp 2), 510, 511 and 499_e1_learn
+batch: [56, 59, 62, 73, 76, 85, 86, 89, 91]   # to be coded now; probes pushed 24 Dec, night. First check the results listed by status.py: joc.20 Exp 1 (rerun), 517 (rerun, new items), 511 authors' sample (4)
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  499: "joc499_e1_learn: Gaussian analysis only (author, 23 Dec); check that it now finishes"
-  511: "cued RT, free accuracy and free RT restarted without by-item slopes (author, 23 Dec); if another joc.511 analysis hits the cap (cued accuracy is the likely one), ask"
-  523: "one .mat file per participant and experiment (5 or 6 experiments, folders per experiment on osf:e4hrk); the authors' .m scripts are probed (joc523_m1-m3) to learn the columns; needs a folder download and probably a mat reader for a matrix"
+  511: "authors' sample (417 people) added for the 4 analyses that need no exception: check them against the everybody versions; cued accuracy waits for the author's answer (questions_open)"
+  89: "inventory shows no file names of osf:86zdp (2159 files) and osf:8rejp (rate limit): see probes joc89_l1, joc89_l2"
+  91: "figshare private link 818c1a38da814b0bdf20: the page opens (probe joc91_d1); the file address is still to be found"
+  56: "pupil samples of about 140,000 rows per person in .xls files that are text; behavioural RT and accuracy may have to be reduced from them (R scripts probed: joc56_s1-s3)"
   344: "ResearchBox 1539, public files, download endpoint unknown"
   256: "only H1a/b open (liking ratings pre/post; match images to the post-training trial codes)"
   317: "12 Gorilla files, lists A/B; condition from the sentence file names (Amb / Unamb / SemUnamb)"
   215: "PsychArchives Level 0, direct link"
   259: "low priority; trial-by-trial re-operationalisation, flagged"
-questions_open: []                    # waiting for the author
+questions_open:                       # waiting for the author
+  - "joc.511, cued accuracy, hits the 100-minute cap like the other three. May it start without by-item slopes too (the exception given on 23 Dec for cued RT, free accuracy and free RT)? Blocks: joc511_e1_cued_acc."
+  - "joc.511, authors' sample: they dropped 40% of the people (mostly 144 with a switch rate below 20%), so your rule asks for a sensitivity analysis. Added for the 4 quick analyses. Should the 4 slow ones (cued and free, RT and accuracy) get one too, also without by-item slopes? Blocks: joc511_e1_cued_rt, cued_acc, free_rt, free_acc in the authors' sample."
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

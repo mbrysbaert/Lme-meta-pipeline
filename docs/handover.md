@@ -132,7 +132,8 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   `files:` only when all files have the same columns (otherwise main file +
   `aux` + prepare.R).
 - `derive:` is a LIST: `- {name: acc, expr: "R code"}` (close.sh refuses anything else).
-- Reader `mat` (Matlab): `vars: [subjNum, searchRT, ...]`, one vector per variable; `_` becomes `.`.
+- Reader `mat` (Matlab): `vars: [subjNum, searchRT, ...]`, one vector per variable; `_` becomes `.`. Without `vars`: the one trial matrix of the file,
+  columns V1, V2, ... (joc.523); inside a zip `member_type: mat`, participant from `.source`.
 - PsychArchives: probe the DOI with member `raw` and grep the output for "Level". Level 0 downloads directly from
   https://pada.psycharchives.org/bitstream/<id> (ids are in the page); 0+ and 1 are E5-request-form.
 - Any workbook: `adhoc.yml` with script `xlsx_sheets` lists sheets, sizes and columns.

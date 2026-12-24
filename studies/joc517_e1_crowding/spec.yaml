@@ -1,5 +1,5 @@
 # Corsi block-tapping: reproduce a sequence of six locations; whole sequence correct or not.
-# Level of interference (none, one, several distractors near the targets) within participants, between sequences.
+# Level of interference (none, one, several distractors near the targets) within participants and within sequences (five layouts in four orientations).
 id: joc517_e1_crowding
 paper:
   doi: 10.5334/joc.517
@@ -16,7 +16,7 @@ data:
   filter: "Concept == 'Crowding'"
 columns:
   participant: ParticipantID
-  item: SequenceName
+  item: Item
   dv: IsCorrect
 dv_type: accuracy
 factors:

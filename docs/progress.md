@@ -1249,3 +1249,36 @@ joc.511: cued RT, free accuracy and free RT hit the 100-minute cap; question to 
 
 Cued RT, free accuracy and free RT start without by-item slopes (exception as for joc.284); TIMEOUT markers removed, rerun started.
 Logged in protocol.md, handover.md section 3, the three specs and the registration's decision log.
+
+
+## 24 Dec, 02:09 check-in (Claude Opus 5.6; new chat)
+
+Coded: joc.20 (2 analyses), 46 (4), 49 (1), 514 (1), 517 (2), 518 (3), 520 (2), 523 (6): 21 analyses, 8 papers. Excluded: joc.16 (E9).
+Added: joc.511 authors' sample (4), a sensitivity analysis that the 20% rule required and that was missing (412 of 681 kept).
+Results of the previous batch against the papers:
+- 477: pair accuracy .54 (paper .12, ns): match. Pair confidence .056 (paper .01, 64 people; here 70): partial. Remembering p 2e-21: match;
+  accuracy x remembering .083 (paper .002): mismatch (the paper's ANOVA has 2192 error df, it treats trials as independent).
+- 499: learning: congruency x accuracy 5e-14 (Gaussian only, now finished); memory: congruency x memory .005: match.
+- 500: RT .005 (4.8e-5 for -1000/RT), accuracy ns: match. 503: three effects as in the paper (.63, .067, 2e-5): match.
+- 504: prior .003, phase x environment 4e-16, cueing effects 3e-4 (accuracy) and 6e-7 (RT), interactions with prior ns: match;
+  switches: environment x prior .060 / .034 (paper .01): partial.
+- 510: Exp 1 nothing, Exp 2 goal speed x scene .0015 (paper .002), path nothing: match.
+- 511: switch cost match. Reward x interference and reward x group nothing, reward effect on voluntary switching nothing: match with the paper's null
+  results; order of rewards in the first half (vts_half1) .58 (paper 95% CI excludes 0): mismatch with everybody, see the authors' sample.
+New papers, cell means against the papers:
+- 20: Exp 2 .440 / .569 (category) and .496 / .551 (colour), paper .439 / .569 and .494 / .548: equal. Exp 1: T1_ACC in the shared file is reversed
+  (1 on 9% of the trials; the paper has 90-92% correct), so 0 = correct; the file holds 17 of the 26 people. Identity .27 / .46 (.278 / .492), colour .51 / .59
+  (.393 / .509). A first run with T1_ACC = 1 was wrong and is replaced.
+- 46: 1149 utterances, 1101 with video, as in the paper; b signs equal. Cues are measured, not manipulated.
+- 49: 675 / 680 (left), 684 / 691 (right), paper 680 / 686 over hands. Raw RT .007 (paper .004), -1000/RT .11: the effect depends on the scale.
+- 514: only word type x key is categorical; the interactions with age and activity are continuous (E9). p .15 (raw), .027 (-1000/RT), paper .467
+  (log RT, neutral words coded in the middle).
+- 517: everybody (71; the authors kept 60). Crowding .701 / .632 / .608 (paper .78 / .70 / .68), path .759 / .730 / .735: same pattern, lower with everybody.
+  Item = layout + orientation, which occurs at every level (first run used the 60 single sequences: rerun).
+- 518: 1130 / 1180 and 1160 / 1230 (paper 1129 / 1187, 1150 / 1218). Which pictures fit the classifier is not shared; inferred from the
+  order of the stimulus columns, confirmed by these means.
+- 520: 82.8 and 83.5 ms slower (paper 82.8 and 82.3). 523: number of people as in the paper; pair 3 fastest in Exp 1c. No RT means in the paper's text.
+First fits: 20 Exp 2 lag 2e-10, lag x task .011; 46 .003 to .058 (paper < .01 to .04); 518 2e-4 twice, x language .37; 520 9e-4, .001;
+523 all < 1e-7: match.
+Technical: reader `mat` without `vars` takes the one trial matrix (columns V1, V2, ...); probe.R prints the structure of Matlab files.
+Dry-run rounds: 20 Exp 1 two; 517 two (item definition); 511 authors' sample two; all others one.
