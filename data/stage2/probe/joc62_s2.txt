@@ -1,0 +1,52 @@
+==== raw text
+﻿* Encoding: UTF-8.
+
+*Code sequential variables.
+USE ALL.
+SORT CASES BY Subject(A) Trial(A).
+COMPUTE Condition_n1=LAG(Condition,1).
+COMPUTE ACC_n1 = LAG(ACC).
+COMPUTE Stimulus_n1=LAG(Stimulus,1).
+EXECUTE.
+IF  (Stimulus_N1=Stimulus) StimRep=1.
+IF  (Stimulus_N1~=Stimulus) StimRep=0.
+EXECUTE.
+FORMATS Condition_n1 (F1.0).
+FORMATS ACC_n1 (F1.0).
+FORMATS StimRep (F1.0).
+
+*Filter errors and first block of each PN condition.
+COMPUTE filter=((Trialfilter = 1) & (ACC = 1) & (ACC_n1 = 1) & (Block ~= 1) & (Block ~= 11)).
+FILTER BY filter.
+EXECUTE.
+
+*Remove outliers.
+DELETE VARIABLES ZIT ZMT ZAUC.
+SORT CASES  BY FreqOrder Subject Proportion Condition_n1 Condition.
+SPLIT FILE LAYERED BY FreqOrder Subject Proportion Condition_n1 Condition.
+    DESCRIPTIVES VARIABLES=IT MT AUC
+      /SAVE
+      /STATISTICS=MEAN STDDEV MIN MAX.
+SPLIT FILE OFF.
+USE ALL.
+COMPUTE zfilter=((filter = 1) & (ABS(ZIT)<2.5) & (ABS(ZMT)<2.5) & (ABS(ZAUC)<2.5) & (StimRep = 0)).
+FILTER BY zfilter.
+EXECUTE.
+
+*Aggregate.
+DATASET DECLARE Aggr_Bear.
+AGGREGATE
+  /OUTFILE='Aggr_Bear'
+  /BREAK=FreqOrder Subject Proportion Condition_n1 Condition
+  /IT=MEAN(IT) 
+  /MT=MEAN(MT) 
+  /AUC=MEAN(AUC) 
+  /NTrials=N.
+
+*Restructure.
+DATASET ACTIVATE Aggr_Bear.
+SORT CASES BY FreqOrder Subject Proportion Condition_n1 Condition.
+CASESTOVARS
+  /ID=FreqOrder Subject
+  /INDEX=Proportion Condition_n1 Condition
+  /GROUPBY=VARIABLE.

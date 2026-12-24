@@ -1,0 +1,278 @@
+==== raw text
+#-------------------------------------------------------------------------------------------------------------
+rm(list=ls()) #remove everything from the current history
+
+#load in the libraries .. 
+library(Hmisc) 
+library(ez)
+library (doBy)
+library (reshape2)
+library(reshape)
+require(ggplot2)
+
+TES.paired <- function (x,y){
+  library('BayesFactor')
+  
+  test <- t.test(x, y, paired=T) # Do a t-test
+  BF.test <- ttestBF(x, y, paired=TRUE) # Bayes equivalent of a t-test
+  
+  dav <- (mean(x) - mean(y)) / ((sd(x)+sd(y))/2) # Calculate dav
+  gav <- dav*(1-(3/(4*(length(x)*2)-9))) # Coresponding Hedges g
+  dz <- test$statistic[[1]]/sqrt(length(x)) # Calculate dz
+  
+  descriptive <- data.frame(diff = test$estimate[[1]], lowerCI = test$conf.int[[1]], upperCI = test$conf.int[[2]])
+  NHST <- data.frame(df=test$parameter[[1]], t=test$statistic[[1]], p=test$p.value[[1]])
+  ES <- data.frame(dav = dav, gav = gav, dz = dz)
+  output <- list(descriptive, NHST, ES, BF.test)
+  names(output) <- c('descr', 'NHT', 'ES', 'default BF')
+  return(output)
+}
+
+# test function
+data(sleep)
+x <- sleep$extra[1:10]
+y <- sleep$extra[11:20]
+output <- TES.paired(x,y)
+output 
+
+
+# load the processed eye data
+load(file = "~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye/mAI_cueing001_combinedeye.Rdata")
+
+eye.all<-subset(eye.all, time == 0) #take only time 1 (reject any data 471ms after signal presentation..)
+table(eye.all$time)
+
+#make a consistency variable which determines whether the signal appeared in the trained location or in the untrained location
+eye.all$consistency[eye.all$locationtype == "left_go" & eye.all$signal == "left_gosignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "left_go" & eye.all$signal == "right_gosignal"]<-"inconsistent location"
+eye.all$consistency[eye.all$locationtype == "left_go" & eye.all$signal == "left_stopsignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "left_go" & eye.all$signal == "right_stopsignal"]<-"inconsistent location"
+eye.all$consistency[eye.all$locationtype == "right_go" & eye.all$signal == "right_stopsignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "right_go" & eye.all$signal == "left_stopsignal"]<-"inconsistent location"
+
+eye.all$consistency[eye.all$locationtype == "right_go" & eye.all$signal == "right_gosignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "right_go" & eye.all$signal == "left_gosignal"]<-"inconsistent location"
+
+eye.all$consistency[eye.all$locationtype == "left_stop" & eye.all$signal == "left_stopsignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "left_stop" & eye.all$signal == "right_stopsignal"]<-"inconsistent location"
+eye.all$consistency[eye.all$locationtype == "left_stop" & eye.all$signal == "left_gosignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "left_stop" & eye.all$signal == "right_gosignal"]<-"inconsistent location"
+eye.all$consistency[eye.all$locationtype == "right_stop" & eye.all$signal == "left_gosignal"]<-"inconsistent location"
+eye.all$consistency[eye.all$locationtype == "right_stop" & eye.all$signal == "right_gosignal"]<-"consistent location"
+
+eye.all$consistency[eye.all$locationtype == "right_stop" & eye.all$signal == "right_stopsignal"]<-"consistent location"
+eye.all$consistency[eye.all$locationtype == "right_stop" & eye.all$signal == "left_stopsignal"]<-"inconsistent location"
+
+#check that the consistency variable is fully balanced...
+table(eye.all$consistency)
+#make the consistency variable a factor called compatibility 
+eye.all$compatibility<-factor(eye.all$consistency)
+
+#now we collapse over the stop-left and stop-right items to make the stop-associated items; and collapse over the go-left and go-right items to make the go-associated items 
+eye.all$new.stimulustype[eye.all$locationtype %in% c("left_stop", "right_stop")]<-"stop-associated"
+eye.all$new.stimulustype[eye.all$locationtype %in% c("left_go", "right_go")]<-"go-associated"
+
+#now we make a new.signal variable that collapses over the left stop-signal and right stop-signal trials to become stop-signal trials; and collapses over the left go-signal and right go-signal trials to become go-signal trials 
+eye.all$new.signal[eye.all$signal %in% c("left_stopsignal", "right_stopsignal")]<-"stop-signal"
+eye.all$new.signal[eye.all$signal %in% c("left_gosignal", "right_gosignal")]<-"go-signal"
+
+#now we make a new signal location variable that collapses over the left stop and left go signals; and collapses over the right stop and right go signals
+eye.all$new.signallocation[eye.all$signal %in% c("left_stopsignal", "left_gosignal")]<-"left-signal"
+eye.all$new.signallocation[eye.all$signal %in% c("right_stopsignal", "right_gosignal")]<-"right-signal"
+
+# select fixation events - in this analysis we are only interested in the signal interval
+nrow(eye.all)
+eye.fixation <- subset (eye.all, msg.txt == 'Signal')
+nrow(eye.fixation)
+
+
+#---ANALYSE THE NUMBER OF FIXATIONS FOLLOWING SIGNAL PRESENTATION----
+# determine per trial the number of fixations
+eye.fixation$first <- c(1, ifelse(eye.fixation$trial[1:(nrow(eye.fixation)-1)] == eye.fixation$trial[2:(nrow(eye.fixation))], 0, 1))
+eye.fixation$row <- 1:nrow(eye.fixation)
+
+fix.fixation <- subset(eye.fixation, first == 1)
+fix.fixation$number <- c(fix.fixation$row[2:nrow(fix.fixation)] - fix.fixation$row[1:(nrow(fix.fixation)-1)], (1+nrow(eye.fixation)) - fix.fixation$row[nrow(fix.fixation)] )
+                             
+# melt for analyses
+fix.fixation.molten <- melt(fix.fixation, id.var = c('subject', 'part', 'consistency', 'new.stimulustype', 'new.signal'), measure.var = c('number'))
+
+# cast for analyses
+fix.fixation.cast <- cast (fix.fixation.molten, subject * consistency * new.stimulustype * part * new.signal~ ., mean, subset = variable == "number") 
+names(fix.fixation.cast)[6] <- "fix"
+
+# present the averages
+compatibility.summary<-summaryBy(fix ~ new.signal * part * consistency * new.stimulustype, data=as.data.frame(fix.fixation.cast),  FUN=c(mean,sd))
+new.signal.summary<-summaryBy(fix ~ new.signal, data=as.data.frame(fix.fixation.cast),  FUN=c(mean,sd))
+part.summary<-summaryBy(fix ~ part, data=as.data.frame(fix.fixation.cast),  FUN=c(mean,sd))
+summaryBy(fix ~ new.stimulustype, data=as.data.frame(fix.fixation.cast),  FUN=c(mean,sd))
+
+
+# do an ANOVA with new stimulus-type, new signal, part, and consistency as within-subjects factors 
+ezANOVA(
+  data = fix.fixation.cast
+  , dv = .(fix)
+  , wid = .(subject)
+  , within = .(new.stimulustype, new.signal, part, consistency)
+  , detailed = T
+)
+
+#---ANALYSE THE PROPORTION OF FIXATIONS WITHIN OUR ROIs FOLLOWING SIGNAL PRESENTATION----
+eye.word.molten <- melt(eye.fixation, id.var = c('subject', 'new.stimulustype', 'consistency', 'new.signal', 'part'), measure.var = c('word', 'actual.signal', 'opposite.side', 'out'))
+
+#------------------------------------------------------------------------------
+#1. proportion in the word region
+#------------------------------------------------------------------------------
+# cast for analyses
+eye.word.signal.word.cast <- cast (eye.word.molten, subject * new.stimulustype * consistency * new.signal * part~ ., mean, subset = variable == "word") 
+names(eye.word.signal.word.cast)[6] <- "word.prop"
+
+# present the averages
+word.prop.summary<-summaryBy(word.prop ~ part  + new.stimulustype + consistency + new.signal, data=as.data.frame(eye.word.signal.word.cast),  FUN=c(mean,sd))
+
+#------------------------------------------------------------------------------
+#proportion in the actual signal region
+#------------------------------------------------------------------------------
+# cast for analyses
+eye.word.actual.signal.cast <- cast (eye.word.molten, subject * new.stimulustype * new.signal * consistency * part~ ., mean, subset = variable == "actual.signal") 
+names(eye.word.actual.signal.cast)[6] <- "actual.signal.prop"
+
+#do an ANOVA
+ezANOVA(
+  data = eye.word.actual.signal.cast
+  , dv = .(actual.signal.prop)
+  , wid = .(subject)
+  , within = .(new.stimulustype, consistency, new.signal, part)
+  , detailed = T
+)
+
+# present the averages
+actual.signal.summary<-summaryBy(actual.signal.prop ~ part  + new.stimulustype + consistency + new.signal, data=as.data.frame(eye.word.actual.signal.cast),  FUN=c(mean,sd))
+
+#------------------------------------------------------------------------------
+#proportion in the opposite signal region
+#------------------------------------------------------------------------------
+# cast for analyses
+eye.word.opposite.signal.cast <- cast (eye.word.molten, subject * new.stimulustype * new.signal * consistency * part~ ., mean, subset = variable == "opposite.side") 
+names(eye.word.opposite.signal.cast)[6] <- "opposite.side.prop"
+
+#do an ANOVA
+ezANOVA(
+  data = eye.word.opposite.signal.cast
+  , dv = .(opposite.side.prop)
+  , wid = .(subject)
+  , within = .(new.stimulustype, consistency, new.signal, part)
+  , detailed = T
+)
+
+# present the averages
+opposite.side.prop.summary<-summaryBy(opposite.side.prop ~ part  + new.stimulustype + consistency + new.signal, data=as.data.frame(eye.word.opposite.signal.cast),  FUN=c(mean,sd))
+
+#------------------------------------------------------------------------------
+#proportion in the out region
+#------------------------------------------------------------------------------
+# cast for analyses
+out.cast <- cast (eye.word.molten, subject * new.stimulustype * new.signal * consistency * part~ ., mean, subset = variable == "out") 
+names(out.cast)[6] <- "out.prop"
+
+# present the averages
+out.prop.summary<-summaryBy(out.prop ~ part  + new.stimulustype + consistency + new.signal, data=as.data.frame(out.cast),  FUN=c(mean,sd))
+
+#------------------------------------------------------------------------------
+#conduct some Bayesian analyses
+#------------------------------------------------------------------------------
+#1. actual signal region
+Bayes.actual.signal.summary<-summaryBy(actual.signal.prop ~ consistency + subject, data=as.data.frame(eye.word.actual.signal.cast),  FUN=c(mean,sd))
+
+TES.paired(Bayes.actual.signal.summary$actual.signal.prop.mean[Bayes.actual.signal.summary$consistency == "consistent location"], Bayes.actual.signal.summary$actual.signal.prop.mean[Bayes.actual.signal.summary$consistency == "inconsistent location"])
+
+#2. opposite signal region
+Bayes.opposite.signal.summary<-summaryBy(opposite.side.prop ~ consistency + subject, data=as.data.frame(eye.word.opposite.signal.cast),  FUN=c(mean,sd))
+
+TES.paired(Bayes.opposite.signal.summary$opposite.side.prop.mean[Bayes.opposite.signal.summary$consistency == "consistent location"], Bayes.opposite.signal.summary$opposite.side.prop.mean[Bayes.opposite.signal.summary$consistency == "inconsistent location"])
+
+#------------------------------------------------------------------------------
+#make a plot for publication
+#------------------------------------------------------------------------------
+#merge the summaries
+merged.word.actual<-merge(word.prop.summary, actual.signal.summary, by=c("part", "new.stimulustype", "consistency", "new.signal"))
+merged.word.actual.opposite<-merge(merged.word.actual, opposite.side.prop.summary, by=c("part", "new.stimulustype", "consistency", "new.signal"))
+merged.word.actual.opposite.out<-merge(merged.word.actual.opposite, out.prop.summary, by=c("part", "new.stimulustype", "consistency", "new.signal"))
+
+#melt the merged data
+prop.molten <- melt(merged.word.actual.opposite.out, id.var = c('part', 'new.stimulustype', 'consistency', 'new.signal'), measure.var = c('word.prop.mean', 'actual.signal.prop.mean', 'opposite.side.prop.mean', 'out.prop.mean'))
+
+#make a region variable
+prop.molten$region[prop.molten$variable == "word.prop.mean"]<-"word region"
+prop.molten$region[prop.molten$variable == "actual.signal.prop.mean"]<-"actual signal region"
+prop.molten$region[prop.molten$variable == "opposite.side.prop.mean"]<-"opposite signal region"
+prop.molten$region[prop.molten$variable == "out.prop.mean"]<-"out"
+
+#make a summary of the melted data
+region.summary<-summaryBy(value ~ part + consistency + new.signal  + region, data=as.data.frame(prop.molten),  FUN=c(mean))
+
+#rename some factor levels for the plot
+region.summary$part<-factor(region.summary$part, labels =c("Part 1", "Part 2", "Part 3"))
+region.summary$region<-factor(region.summary$region, levels =c("word region", "actual signal region", "opposite signal region", "out"))
+region.summary$consistency<-factor(region.summary$consistency, labels =c("consistent", "inconsistent"))
+
+#make a plot for the go-signal trials
+    region.summary.gosignal<-subset(region.summary, new.signal == "go-signal") #take only the go-signal trials
+    table(region.summary.gosignal$new.signal) #check the subset was successful
+    
+        #make the plot
+        go.signal.plot <- ggplot() + geom_bar(aes(y = value.mean, x = consistency, fill = region), data = region.summary.gosignal,stat="identity", position = position_fill(reverse = TRUE)) +
+          theme_classic (base_family = "Helvetica") +
+          theme(legend.key = element_rect(colour='white'),
+                legend.text =  element_text(size = 48),
+                legend.title = element_blank(),  
+                legend.background = element_rect(colour = "white", fill = "white", size=.7),
+                axis.text = element_text(size = 48),
+                #legend.position = "side",
+                legend.key.size = unit(3, 'cm'),
+                axis.title.y = element_text(size = 55, vjust = +1.5), # use v-just to influence distance between label and values
+                axis.title.x = element_text(size = 55, vjust = +0.25), # use v-just to influence distance between label and values
+                #axis.text.x = element_blank(),
+                panel.border = element_rect(fill=NA,color="black", size=0.75, linetype="solid"),
+                plot.background = element_rect(fill = 'white', colour  = "white"),
+                panel.background = element_rect(fill = 'white', colour  = "white")) +
+          labs(x = "\nSignal location", y = "Proportion of fixations following go-signal presentation\n") +
+          coord_cartesian(ylim=c(0, 1)) + 
+          ggtitle("") +
+          theme(plot.title=element_text(size=55, vjust = +1)) +
+          scale_y_continuous(breaks=seq(0, 1, 0.1)) +
+          facet_wrap(~ part)  +
+          theme(strip.text.x = element_text(size=55),
+                strip.background = element_rect(colour="black", fill="white"))
+
+#make a plot for the withhold-signal trials
+    region.summary.withholdsignal<-subset(region.summary, new.signal == "stop-signal") #take only the withhold-signal trials
+    table(region.summary.withholdsignal$new.signal) #check the subset was successful
+
+      #make the plot
+      withhold.signal.plot <- ggplot() + geom_bar(aes(y = value.mean, x = consistency, fill = region), data = region.summary.withholdsignal,stat="identity", position = position_fill(reverse = TRUE)) +
+        #scale_fill_manual(values=c("dodgerblue1","firebrick1","goldenrod1", "purple")) +
+        theme_classic (base_family = "Helvetica") +
+        theme(legend.key = element_rect(colour='white'),
+              legend.text =  element_text(size = 48),
+              legend.title = element_blank(),  
+              legend.background = element_rect(colour = "white", fill = "white", size=.7),
+              axis.text = element_text(size = 48),
+              #legend.position = "side",
+              legend.key.size = unit(3, 'cm'),
+              axis.title.y = element_text(size = 55, vjust = +1.5), # use v-just to influence distance between label and values
+              axis.title.x = element_text(size = 55, vjust = +0), # use v-just to influence distance between label and values
+              #axis.text.x = element_blank(),
+              panel.border = element_rect(fill=NA,color="black", size=0.75, linetype="solid"),
+              plot.background = element_rect(fill = 'white', colour  = "white"),
+              panel.background = element_rect(fill = 'white', colour  = "white")) +
+        labs(x = "\nSignal location", y = "Proportion of fixations following withhold-signal presentation\n") +
+        coord_cartesian(ylim=c(0, 1)) + 
+        ggtitle("") +
+        theme(plot.title=element_text(size=55, vjust = +1)) +
+        scale_y_continuous(breaks=seq(0, 1, 0.1)) +
+        facet_wrap(~ part)  +
+        theme(strip.text.x = element_text(size=55),
+              strip.background = element_rect(colour="black", fill="white"))
+
+#------------------------------------------------------------------------------

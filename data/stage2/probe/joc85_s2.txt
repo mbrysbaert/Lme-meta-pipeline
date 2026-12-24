@@ -1,0 +1,364 @@
+==== raw text
+---
+title: "Size congruity effect"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+This document contains a commented data analysis code for the Experiment 1: Size congruity effect in a numerical comparison task, from <https://osf.io/dy8kf/>.
+
+## Loading and preparing data
+
+First, we need to pre-process the raw files with data. The jsPsych script that was used for data collection saved each participants' data as a separate file. We load these data and put them into one dataframe. At the same time, we can also calculate for the number of errors that each participant made.
+
+
+```{r}
+all_subj<-list.files(path <- "num task data files/") # the data is stored in this folder, here we make list of these files
+
+for (subj in all_subj) {
+  dat<-read.csv(paste("num task data files/",subj,sep=""), sep=";") # the data is stored in this folder
+  
+  # Put a standardized subject id
+  dat$subject<-rep(subj,times=nrow(dat)) # each file name is actually a subject id, so we put this name in a separate column inside the dataframe
+  
+  # Calculate the number of errors
+  dat$errors<-rep(0,times=nrow(dat)) # create a column where we can mark if a wrong response was given in this trial (0=correct resp, 1=wrong resp)
+  dat$errors<-ifelse(dat$trial_id>10000&dat$exp_responce=="left"&dat$key_press=="[80]",1,dat$errors) # the trials relevant for the experiment have trial_id higher than 10000; if they participants were supposed to respond 'left', but pressed 'P' (JavaScript code 80), mark as an error
+  dat$errors<-ifelse(dat$trial_id>10000&dat$exp_responce=="right"&dat$key_press=="[81]",1,dat$errors) # vice versa
+  dat$errors<-ifelse(dat$trial_id>10000&dat$key_press=="[-1]",1,dat$errors) # also if no response at all was given
+  print(paste(subj,nrow(subset(dat,dat$trial_id>10000)),sum(dat$errors,na.rm=TRUE),sep="; ")) # print the total number of experimental trials and the total number of errors for each participant
+  
+  # Append to the already loaded data
+  if (exists("rawdata")) {
+    rawdata<-rbind(rawdata,dat)
+  }  else {
+    rawdata=dat
+  }
+  
+}
+
+# We don't need these anymore
+rm(dat) 
+rm(subj)
+rm(path)
+rm(all_subj)
+```
+
+Now we have variable *rawdata* which contains all data. We see that 2 participants (IDs 103,118) should be excluded since they have more than 15% of errors which was our criterion, and 1 further participant (ID 126) has read the instructions for less than 10 seconds which also means they should be excluded.
+
+
+```{r}
+# Exclude subjects 103, 118, and 126
+rawdata<-subset(rawdata, subject!="103.csv")
+rawdata<-subset(rawdata, subject!="118.csv")
+rawdata<-subset(rawdata, subject!="126.csv")
+```
+
+The resulting dataframe contains all columns that were in the jsPsych output, but we actually do not need them all, so we keep only the ones we need.
+
+```{r}
+# Selecting only those columns that we am interested in
+n<-data.frame(rawdata$rt,rawdata$key_press,rawdata$trial_index,rawdata$subject,rawdata$exp_responce,rawdata$trial_id, rawdata$errors)
+colnames(n)<-c("rt", "key_press","order","subject","exp_response","trial_id","errors")
+# Delete the rows that are irrelevant
+sce_num<-subset(n,n$trial_id>9999) # 9991 were practice trials, 9999 were empty ones
+rm(n)
+rm(rawdata)
+
+```
+
+Now we need to do some data cleaning and restructuring. The trial number contained all information about each trial, so we break it down to variables of interest in different columns.
+
+```{r}
+# Substitute the given response for easier data reading
+levels(sce_num$key_press)[levels(sce_num$key_press)=="[80]"] <- "P"
+levels(sce_num$key_press)[levels(sce_num$key_press)=="[81]"] <- "Q"
+
+# Take out the brackets from the RT that is recorded by jsPsych
+sce_num$rt<-as.character(sce_num$rt)
+sce_num$rt<-substring(sce_num$rt,2,nchar(sce_num$rt)-1)
+sce_num$rt<-as.numeric(sce_num$rt)
+
+# jsPsych included the duration for which a fixation cross was displayed into the total RT. Deduct 150 ms of the fixation cross.
+sce_num$rt<-sce_num$rt-150
+
+### Unpacking the trial number into variables
+
+# Extract the task/experiment: 1 is for size comparison and 2 is for number comparison. 
+# NB: This is generic code. Since it's only one experiment, only one of these will be used
+sce_num$task<-substring(as.character(sce_num$trial_id),1,1)
+sce_num$task<-as.factor(sce_num$task)
+levels(sce_num$task)[levels(sce_num$task)=="1"] <- "size" # renaming in order not to mix up in future
+levels(sce_num$task)[levels(sce_num$task)=="2"] <- "number" # renaming in order not to mix up in future
+
+# Extract size distance: 0 for neutral, 1 for small, 2 for large
+# NB: Again, it's generic code and only the applicable ones for this particular experiment will be used
+sce_num$size_dist<-substring(as.character(sce_num$trial_id),2,2)
+sce_num$size_dist<-as.factor(sce_num$size_dist)
+levels(sce_num$size_dist)[levels(sce_num$size_dist)=="0"] <- "neutral"
+levels(sce_num$size_dist)[levels(sce_num$size_dist)=="1"] <- "small"
+levels(sce_num$size_dist)[levels(sce_num$size_dist)=="2"] <- "large"
+
+# Extract numerical distance: 0 for neutral, 2 for distance two, 4 for distance four
+sce_num$num_dist<-substring(as.character(sce_num$trial_id),3,3)
+sce_num$num_dist<-as.factor(sce_num$num_dist)
+levels(sce_num$num_dist)[levels(sce_num$num_dist)=="0"] <- "zero"
+levels(sce_num$num_dist)[levels(sce_num$num_dist)=="2"] <- "two"
+levels(sce_num$num_dist)[levels(sce_num$num_dist)=="4"] <- "four"
+
+# Extract congruity: 0 for neutral, 1 for congruent, 2 for incongruent
+sce_num$congruity<-substring(as.character(sce_num$trial_id),4,4)
+sce_num$congruity<-as.factor(sce_num$congruity)
+levels(sce_num$congruity)[levels(sce_num$congruity)=="0"] <- "neutral"
+levels(sce_num$congruity)[levels(sce_num$congruity)=="1"] <- "cong"
+levels(sce_num$congruity)[levels(sce_num$congruity)=="2"] <- "incong"
+
+# Extract stimuli: two numbers before the last one in the trial_id
+sce_num$stimuli<-substring(as.character(sce_num$trial_id),5,6)
+sce_num$stimuli<-ifelse(sce_num$stimuli==24|sce_num$stimuli==42,"2-4",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==35|sce_num$stimuli==53,"3-5",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==57|sce_num$stimuli==75,"5-7",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==68|sce_num$stimuli==86,"6-8",sce_num$stimuli)
+
+sce_num$stimuli<-ifelse(sce_num$stimuli==26|sce_num$stimuli==62,"2-6",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==37|sce_num$stimuli==73,"3-7",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==48|sce_num$stimuli==84,"4-8",sce_num$stimuli)
+sce_num$stimuli<-ifelse(sce_num$stimuli==59|sce_num$stimuli==95,"5-9",sce_num$stimuli)
+```
+
+## Error analysis
+
+With all data prepared for analyses, we start by inspecting the errors.
+
+```{r}
+# Number of trials with no response at all
+nrow(subset(sce_num,sce_num$key_press=="[-1]")) # because no response is recorded as "[-1]" by jsPsych
+
+# Errors per congruity (including no response at all)
+aggregate(errors~congruity, sce_num,sum)
+# Errors per stimuli pair
+aggregate(errors~stimuli, sce_num,sum)
+# Total errors
+sum(sce_num$errors)  # total N of errors
+sum(sce_num$errors)/(nrow(sce_num)/100)  # total % of errors
+# Set RT to NA for all trials where errors were made
+sce_num$rt=ifelse(sce_num$errors==1,NA,sce_num$rt)
+# And in total we end up with this many NAs
+sum(is.na(sce_num$rt))
+
+```
+
+## Mean reaction times and visualizations
+
+We start by cleaning up the RTs. We exclude all trials with RT<250 ms and RTs that were higher than mean of participant in the given congruity + 2 SDs or lower than the mean of participant in the given congruity - 2 SDs. 
+
+```{r}
+# Function to calculate the mean RT and SD per sbuject
+meanps=function(df){
+  x=aggregate(rt~subject, data = df, mean,na.rm=TRUE)
+  y=aggregate(rt~subject, data = df, sd,na.rm=TRUE)
+  mps=data.frame(x$subject,x$rt,y$rt)
+  colnames(mps)=c("subject", "mean", "sd")
+  mps$mean=round(mps$mean)
+  mps$sd=round(mps$sd)
+  return(mps)
+}
+
+# Mean RT and SD per subject before cleaning
+meanps(sce_num)
+
+# Overall mean RT and SD before cleaning
+mean(sce_num$rt,na.rm=TRUE)
+sd(sce_num$rt,na.rm=TRUE)
+
+# Delete all RTs below 250.
+sce_num$rt=replace(sce_num$rt,sce_num$rt<250,NA) 
+sum(is.na(sce_num$rt)) # new number of NAs after this step
+
+# Function that deletes RTs higher/lower than mean +/- 2 SDs per subject per congruity
+clean_RT=function(df){
+  # First, create a table with means per participant per congruity
+  meanpcond=aggregate(rt~congruity+subject, data = df, mean,na.rm=TRUE)
+  meanpcond$sd=aggregate(rt~congruity+subject, data = df, sd,na.rm=TRUE)$rt
+  meanpcond$mean_plus_2sd=meanpcond$rt+2*meanpcond$sd
+  meanpcond$mean_minus_2sd=meanpcond$rt-2*meanpcond$sd
+  
+  # Replace RTs higher than mean + 2 SDs
+  for (row in 1:nrow(df)) { 
+    df[row,]$rt=ifelse(df[row,]$rt>meanpcond$mean_plus_2sd[meanpcond$subject==df[row,]$subject
+                                                           &meanpcond$congruity==df[row,]$congruity], 
+                       NA, df[row,]$rt)
+  }
+  
+  # Replace RTs lower than mean - 2 SDs
+  for (row in 1:nrow(df)) { 
+    df[row,]$rt=ifelse(df[row,]$rt<meanpcond$mean_minus_2sd[meanpcond$subject==df[row,]$subject
+                                                            &meanpcond$congruity==df[row,]$congruity], 
+                       NA, df[row,]$rt)
+  }
+  
+  # Output the resulting new dataframe
+  return(df)
+}
+
+# Delete all RTs higher/lower than mean +/- 2*SD
+sce_num=clean_RT(sce_num)
+sum(is.na(sce_num$rt)) # new number of NAs after this step
+
+# Mean RT and SD per subject after cleaning
+meanps(sce_num)
+
+sum(is.na(sce_num$rt))/(nrow(sce_num)/100) # percentage of all excluded trials
+
+# Histogram of all RTs after cleaning
+hist(sce_num$rt,breaks=300)
+
+```
+
+With cleaned RT data, we now inspect the mean RTs per congruity.
+
+```{r}
+# Mean RT per congruity
+aggregate(rt~congruity, data = sce_num, mean,na.rm=TRUE)
+# Mean SD per congruity
+aggregate(rt~congruity, data = sce_num, sd,na.rm=TRUE)
+
+# Function to calculate RTs per congruity per stimuli pair
+RTs_per_stim=function(df){
+  cong_incong=aggregate(rt~congruity+stimuli, data = subset(df, congruity=="cong"), mean,na.rm=TRUE)
+  cong_incong$cong=round(cong_incong$rt)
+  cong_incong$rt=NULL
+  cong_incong$incong=round(aggregate(rt~congruity+stimuli, data = subset(df, congruity=="incong"), mean,na.rm=TRUE)$rt)
+  cong_incong$effect=cong_incong$incong-cong_incong$cong
+  cong_incong=cong_incong[order(cong_incong$stimuli),]
+  cong_incong
+}
+# Mean RT per congruity per stimuli pair
+RTs_per_stim(sce_num)
+
+```
+
+We included 2 levels of physical size distance and 2 levels of numerical distance. Let's break the RTs down by physical size distance.
+
+```{r warning=FALSE, message=FALSE}
+# Mean RT per congruity per physical size distance
+aggregate(rt~congruity+size_dist, data = sce_num, mean,na.rm=TRUE)
+# SD per congruity per physical distance
+aggregate(rt~congruity+size_dist, data = sce_num, sd,na.rm=TRUE)
+
+# Visualization of mean RT per congruity per physical size distance. The error bars show mean +/- 2 SDs.
+require(ggplot2)
+ggplot(na.omit(sce_num), aes(x=size_dist, y=rt, fill=congruity)) +
+  geom_violin(trim=FALSE) +
+  stat_summary(fun.data=mean_sdl, geom="pointrange", position=position_dodge(1)) +
+  labs(x="Size distance", y="RT", fill="Congruity")
+
+# Helper function for summarizing data
+# Author: http://www.cookbook-r.com/Graphs/Plotting_means_and_error_bars_(ggplot2)/
+summarySE <- function(data=NULL, measurevar, groupvars=NULL, na.rm=FALSE,
+                      conf.interval=.95, .drop=TRUE) {
+  require(plyr)
+  
+  # New version of length which can handle NA's: if na.rm==T, don't count them
+  length2 <- function (x, na.rm=FALSE) {
+    if (na.rm) sum(!is.na(x))
+    else       length(x)
+  }
+  
+  # This does the summary. For each group's data frame, return a vector with
+  # N, mean, and sd
+  datac <- ddply(data, groupvars, .drop=.drop,
+                 .fun = function(xx, col) {
+                   c(N    = length2(xx[[col]], na.rm=na.rm),
+                     mean = mean   (xx[[col]], na.rm=na.rm),
+                     sd   = sd     (xx[[col]], na.rm=na.rm)
+                   )
+                 },
+                 measurevar
+  )
+  
+  # Rename the "mean" column    
+  datac <- rename(datac, c("mean" = measurevar))
+  
+  datac$se <- datac$sd / sqrt(datac$N)  # Calculate standard error of the mean
+  
+  # Confidence interval multiplier for standard error
+  # Calculate t-statistic for confidence interval: 
+  # e.g., if conf.interval is .95, use .975 (above/below), and use df=N-1
+  ciMult <- qt(conf.interval/2 + .5, datac$N-1)
+  datac$ci <- datac$se * ciMult
+  
+  return(datac)
+}
+
+# Summarize data
+plot_num_sizedist=summarySE(subset(sce_num,is.na(sce_num$rt)==FALSE&sce_num$congruity!="neutral"), measurevar="rt", groupvars=c("size_dist","congruity"))
+
+# Plot RTs in the congruent and incongruent condition per physical size distance. The error bars show SEs.
+require(ggplot2)
+ggplot(plot_num_sizedist, aes(x=congruity, y=rt, linetype=size_dist, group=size_dist)) + 
+  geom_errorbar(aes(ymin=rt-se, ymax=rt+se), width=.1) +
+  geom_line(size=0.8) +
+  geom_point() +  
+  theme_bw() +
+  ylim(500,700) +
+  theme(text = element_text(size=14), legend.text=element_text(size=12),
+        legend.position="top",legend.direction="vertical",legend.justification = "left") +
+  labs(x="Congruity",y="RT",linetype="Physical size distance") +
+  scale_x_discrete(labels = c("congruent","incongruent"))
+
+#ggsave("num_sce_size_dist.png", width=3.5, height=4, dpi=300) # save the plot
+
+```
+
+Now let's break down the RTs by numerical distance. 
+
+```{r warning=FALSE, message=FALSE}
+# Mean RT per congruity per numerical distance
+aggregate(rt~congruity+num_dist, data = sce_num, mean,na.rm=TRUE)
+# SD per congruity per numerical distance
+aggregate(rt~congruity+num_dist, data = sce_num, sd,na.rm=TRUE)
+
+# Visualization of mean RT per congruity per numerical distance. The error bars show mean +/- 2 SDs.
+require(ggplot2)
+ggplot(na.omit(sce_num), aes(x=num_dist, y=rt, fill=congruity)) +
+  geom_violin(trim=FALSE) +
+  stat_summary(fun.data=mean_sdl, geom="pointrange", position=position_dodge(1)) +
+  labs(x="Numerical distance", y="RT", fill="Congruity")
+
+# Summarize data
+plot_num_numdist=summarySE(subset(sce_num,is.na(sce_num$rt)==FALSE&sce_num$congruity!="neutral"), measurevar="rt", groupvars=c("num_dist","congruity"))
+
+# Plot RTs in the congruent and incongruent condition per numerical distance. The error bars show mean +/- 2 SDs.
+ggplot(plot_num_numdist, aes(x=congruity, y=rt, linetype=num_dist, group=num_dist)) + 
+  geom_errorbar(aes(ymin=rt-se, ymax=rt+se), width=.1) +
+  geom_line(size=0.8) +
+  geom_point() +  
+  theme_bw() +
+  ylim(500,700) +
+  theme(text = element_text(size=14), legend.text=element_text(size=12),
+        legend.position="top",legend.direction="vertical",legend.justification = "left") +
+  labs(x="Congruity",y="RT",linetype="Numerical distance") +
+  scale_x_discrete(labels = c("congruent","incongruent"))
+
+# ggsave("num_sce_num_dist.png", width=3.5, height=4, dpi=300) # save the plot
+```
+
+## Statistical analysis
+
+```{r warning=FALSE, message=FALSE}
+
+# Create a dataset excluding the neutral congruity trials, because I am not interested in analyzing them here. At the same time, exclude trials where the RT is NA
+anovadata_num <- na.omit(subset(sce_num,congruity!="neutral"))
+
+require(ez)
+anova_num=ezANOVA(data=anovadata_num, dv=rt, wid=subject, within=.(congruity,size_dist,num_dist), detailed=TRUE)
+anova_num$ANOVA$etap2 = anova_num$ANOVA$SSn/(anova_num$ANOVA$SSn+anova_num$ANOVA$SSd) # calculating partial eta squared
+anova_num
+
+```
+
+

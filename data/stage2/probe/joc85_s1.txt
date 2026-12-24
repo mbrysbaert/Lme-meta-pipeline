@@ -1,0 +1,439 @@
+==== raw text
+---
+title: "Comparison distance and priming effects in comparison to standard"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+This document contains a commented data processing and analysis code for the Experiment 2 from <https://osf.io/dy8kf/>. This study is meant as a replication of van Opstal, Gevers, De Moor, Verguts, 2008, *Psychonomic Bulletin & Review*. We only collected data for digits (so not for letters). We closely follow their analyses.
+
+## Loading and preparing data
+
+We start by pre-processing the raw data files. jsPsych has saved each participant's data in a separate file. Furthermore, the data was collected in 2 versions of the response button set-up (either P for "more than 5" and Q for "less than 5" or vice versa). We start by loading data of the first version, *pd1*, where P was pressed for "more than 5" and Q was pressed for "less than 5". We load each file, delete the unnessesary rows and columns, calculate the number of errors and add it to one large dataframe with all data.
+
+```{r}
+all_subj<-list.files(path <- "data files pd1/") # the data is stored in this folder; we make list of available data files
+
+for (subj in all_subj) {
+  dat<-read.csv(paste("data files pd1/",subj,sep=""), sep=",") # the data is stored in this folder
+  
+  # Exclude unnecessary rows
+  dat<-subset(dat, dat$trial_id>10) # exclude rows with trial numbers below 10 (practice) and those that do not have any trial number
+  
+  # Put a standardized subject id
+  dat$subject<-rep(subj,times=nrow(dat)) # each file name is actually a subject id, so we put this name in a separate column
+  dat$keys<-rep("p_more_than_5", times=nrow(dat)) # add a column with the response key set-up in this version
+  
+  # Calculate the number of errors
+  dat$errors<-rep(0,times=nrow(dat)) # create a column where we can mark if a wrong response was given in this trial (0=correct resp, 1=wrong resp)
+  dat$errors<-ifelse(dat$exp_response=="less"&dat$key_press=="80",1,dat$errors) # if the expected response was "less", but pp pressed P, it's an error
+  dat$errors<-ifelse(dat$exp_response=="more"&dat$key_press=="81",1,dat$errors) # the other way around
+  dat$errors<-ifelse(dat$key_press=="null",1,dat$errors) # if no response  was given at all, the trial also counts as an error
+  print(paste(subj,nrow(dat),sum(dat$errors,na.rm=TRUE),round(sum(dat$errors,na.rm=TRUE)/(nrow(dat)/100),2),sep="; ")) # print the total number of trials; the total number of errors; percentage of errors for each participant
+  
+  # Exclude unnecessary columns
+  dat<-data.frame(dat$rt,dat$stimulus,dat$subject,dat$keys, dat$key_press,dat$exp_response,dat$trial_id,dat$errors)
+  colnames(dat)<-c("rt", "target", "subject", "keys", "key_press","exp_response","trial_id","errors") # I rename the column "stimulus" to be "target" because it indicates the target number
+  
+  # Append to the already loaded data
+  if (exists("pd1_data")) {
+    pd1_data<-rbind(pd1_data,dat)
+  }  else {
+    pd1_data=dat
+  }
+  
+}
+
+# We don't need these anymore
+rm(dat) 
+rm(subj)
+rm(path)
+rm(all_subj)
+```
+
+The next step is to exclude participants based on our criteria.
+
+```{r}
+# Participants 107 and 130 should be excluded because they read the instructions for less than 10 seconds.
+pd1_data=subset(pd1_data,pd1_data$subject!="107.csv")
+pd1_data=subset(pd1_data,pd1_data$subject!="130.csv")
+
+# Participant 121 should be excluded for having made more than 15% errors.
+pd1_data=subset(pd1_data,pd1_data$subject!="121.csv")
+
+```
+
+We do the same for the second version, *pd2*, where Q was pressed for "more than 5" and P was pressed for "less than 5". First, we import the data, pre-process it and put into into one dataframe.
+
+```{r}
+all_subj<-list.files(path <- "data files pd2/")
+
+for (subj in all_subj) {
+  dat<-read.csv(paste("data files pd2/",subj,sep=""), sep=",")
+  
+  # Exclude unnecessary rows
+  dat<-subset(dat, dat$trial_id>10) # exclude rows with trial numbers below 10 (practice) and those that do not have any trial number
+  
+  # Put a standardized subject id
+  dat$subject<-rep(subj,times=nrow(dat)) # each file name is actually a subject id, so we put this name in a separate column
+  dat$keys<-rep("q_more_than_5", times=nrow(dat))  # add a column with the response key set-up in this version
+  
+  # Calculate the number of errors
+  dat$errors<-rep(0,times=nrow(dat)) # create a column where we can mark if a wrong response was given in this trial (0=correct resp, 1=wrong resp)
+  dat$errors<-ifelse(dat$exp_response=="less"&dat$key_press=="81",1,dat$errors) # if the expected response was "less", but pp pressed P, it's an error
+  dat$errors<-ifelse(dat$exp_response=="more"&dat$key_press=="80",1,dat$errors) # the other way around
+  dat$errors<-ifelse(dat$key_press=="null",1,dat$errors) # # if no response  was given at all, the trial also counts as an error
+  print(paste(subj,nrow(dat),sum(dat$errors,na.rm=TRUE),round(sum(dat$errors,na.rm=TRUE)/(nrow(dat)/100),2),sep="; ")) # print the total number of trials; the total number of errors; percentage of errors for each participant
+  
+  # Exclude unnecessary columns
+  dat<-data.frame(dat$rt,dat$stimulus,dat$subject,dat$keys, dat$key_press,dat$exp_response,dat$trial_id,dat$errors)
+  colnames(dat)<-c("rt", "target", "subject", "keys", "key_press","exp_response","trial_id","errors") # I rename the column "stimulus" to be "target" because it indicates the target number
+  
+  # Append to the already loaded data
+  if (exists("pd2_data")) {
+    pd2_data<-rbind(pd2_data,dat)
+  }  else {
+    pd2_data=dat
+  }
+  
+}
+
+# We don't need these anymore
+rm(dat) 
+rm(subj)
+rm(path)
+rm(all_subj)
+```
+
+The next step is excluding participants based on our criteria from the data of *pd2*
+
+```{r}
+# None of the participants in this version of the task read the instructions for less than 10 seconds
+# Participants 210, 217, 219, 225, 234, 235  should be excluded for having made more than 15% errors
+pd2_data=subset(pd2_data,pd2_data$subject!="210.csv")
+pd2_data=subset(pd2_data,pd2_data$subject!="217.csv")
+pd2_data=subset(pd2_data,pd2_data$subject!="219.csv")
+pd2_data=subset(pd2_data,pd2_data$subject!="225.csv")
+pd2_data=subset(pd2_data,pd2_data$subject!="234.csv")
+pd2_data=subset(pd2_data,pd2_data$subject!="235.csv")
+
+```
+
+
+Put the datasets from two versions of the key configurations together.
+
+```{r}
+
+pd_data=rbind(pd1_data,pd2_data)
+
+```
+
+In the next step, we unpack the trial number where information about the prime-target combination in this trial is encoded and also make sure R interprets all columns correctly.
+
+```{r warning=FALSE, message=FALSE}
+# The first digit of the trial ID codes for prime number
+pd_data$prime<-substring(as.character(pd_data$trial_id),1,1)
+# The second digit of the trial ID codes for target, but we already have a column for that
+# The third digit of the trial ID for whether the target digit was less or more than 5, but we already have a column for that
+# The fourth digit of the trial codes for whether prime was congruent (1) with the response or incongruent (2)
+pd_data$congruity<-substring(as.character(pd_data$trial_id),4,4)
+pd_data$congruity<-as.factor(pd_data$congruity)
+levels(pd_data$congruity)[levels(pd_data$congruity)=="1"] <- "congruent"
+levels(pd_data$congruity)[levels(pd_data$congruity)=="2"] <- "incongruent"
+
+# Reformatting some of the columns
+pd_data$rt=as.numeric(as.character(pd_data$rt))
+pd_data$target=as.numeric(as.character(pd_data$target))
+pd_data$prime=as.numeric(pd_data$prime)
+pd_data$exp_response=as.factor(as.character(pd_data$exp_response))
+pd_data$keys=as.factor(as.character(pd_data$keys))
+
+# Calculate distance of the target from 5 and add it into a separate column
+pd_data$dist_target=pd_data$target-5
+# Calculate distance of the target from the prime and add it into a separate column
+pd_data$dist_prime=pd_data$target-pd_data$prime
+
+# Make sure that all necessary columns are interpreted correctly
+#str(pd_data)
+```
+
+## Inspecting errors
+
+Now we can start inspecting the data. We begin by inspecting the number of errors in difference conditions.
+
+```{r}
+sum(pd_data$errors)/(nrow(pd_data)/100) # overall percentage of errors
+aggregate(errors~congruity, pd_data, sum) # N of errors per congruity
+aggregate(errors~congruity+dist_target, pd_data, sum) # N of errors per congruity + distance from target
+aggregate(errors~congruity+dist_prime, pd_data, sum) # N of errors per congruity + distance from prime
+
+```
+
+## Inspecting RTs
+
+We first need to clean up RTs.
+
+```{r}
+# Number of trials where participants gave no response
+sum(is.na(pd_data))
+
+# Put NAs instead of RTs of incorrect trials
+pd_data$rt=ifelse(pd_data$errors==1,NA,pd_data$rt)
+sum(is.na(pd_data)) # new number of NAs after
+
+## Put NAs instead of impossibly small RT values
+pd_data$rt=replace(pd_data$rt,pd_data$rt<250,NA) # remove RTs lower than 250 ms 
+sum(is.na(pd_data)) # new number of NAs after
+
+## van Opstal et al run their analyses on the median values instead of means. This is probably because they have a skewed RT distribution. I will therefore also not exclude RTs with too high values.
+
+# Remove all trials with NAs because they are excluded from the RT analyses
+pd_data=na.omit(pd_data)
+
+```
+
+
+Inspect reaction times and SDs.
+
+```{r}
+# RTs per subject
+rt_bs=aggregate(rt~subject, pd_data, mean)
+rt_bs$rt=round(rt_bs$rt)
+rt_bs$sd=round(aggregate(rt~subject, pd_data, sd)$rt)
+rt_bs # display the resulting info
+
+remove(rt_bs) # we do not need this anymore
+
+# Histogram of all RTs
+hist(pd_data$rt, breaks=100)
+
+```
+
+## Comparison distance effect
+
+Let us look at the potential effect of *comparison distance*, ie. distance of target from 5. van Opstal et al 2008 only included the trials in which the target and the prime were the same digit (in order to avoid a confound with priming distance). We will do the same.
+
+Let us have a look at the RTs in general.
+
+```{r}
+# Create a dataframe with only trials with idential prime and target digits.
+pd_data_identical=subset(pd_data,pd_data$target==pd_data$prime) 
+
+# For the plot, we need the distance of the target from the standard to be interpreted as a factor
+pd_data_identical$dist_target=as.factor(pd_data_identical$dist_target)
+
+# Violin plot of the data. The dot represents the mean value. The lines represent +/- 2 SDs from the mean.
+require(ggplot2) # we will use ggplot2
+ggplot(pd_data_identical, aes(x=dist_target, y=rt, fill=exp_response)) +
+  geom_violin(trim=FALSE) +
+  stat_summary(fun.data=mean_sdl, geom="pointrange", position=position_dodge(1)) +
+  labs(x="Comparison distance", y="RT")
+
+# Calculate median RTs per condition per participant
+data_comparison_dist=aggregate(rt~subject+exp_response+dist_target, pd_data_identical, median)
+
+# Median RTs per comparison distance
+aggregate(rt~dist_target, data_comparison_dist, median)
+
+# Median RTs per size
+aggregate(rt~exp_response, data_comparison_dist, median)
+
+
+```
+
+Plotting the RTs per condition.
+
+```{r warning=FALSE, message=FALSE}
+
+# Helper function for summarizing data. Modified from: http://www.cookbook-r.com/Graphs/Plotting_means_and_error_bars_(ggplot2)/
+summarySE <- function(data=NULL, measurevar, groupvars=NULL, na.rm=FALSE,
+                      conf.interval=.95, .drop=TRUE) {
+  require(plyr)
+  
+  # New version of length which can handle NA's: if na.rm==T, don't count them
+  length2 <- function (x, na.rm=FALSE) {
+    if (na.rm) sum(!is.na(x))
+    else       length(x)
+  }
+  
+  # This does the summary. For each group's data frame, return a vector with
+  # N, median, and sd
+  datac <- ddply(data, groupvars, .drop=.drop,
+                 .fun = function(xx, col) {
+                   c(N    = length2(xx[[col]], na.rm=na.rm),
+                     median = median   (xx[[col]], na.rm=na.rm),
+                     mean = mean   (xx[[col]], na.rm=na.rm),
+                     sd   = sd     (xx[[col]], na.rm=na.rm)
+                   )
+                 },
+                 measurevar
+  )
+  
+  # Rename the "mean" column    
+  #datac <- rename(datac, c("mean" = measurevar))
+  
+  datac$se <- datac$sd / sqrt(datac$N)  # Calculate standard error of the mean
+  
+  # Confidence interval multiplier for standard error
+  # Calculate t-statistic for confidence interval: 
+  # e.g., if conf.interval is .95, use .975 (above/below), and use df=N-1
+  ciMult <- qt(conf.interval/2 + .5, datac$N-1)
+  datac$ci <- datac$se * ciMult
+  
+  return(datac)
+}
+
+# Summarize data for a plot
+plot_sum_comparison_dist=summarySE(data_comparison_dist, measurevar="rt", groupvars=c("dist_target"))
+
+# Plot median RTs for each comparison distance. The error bars show 95% Confidence Interval.
+require(ggplot2)
+ggplot(plot_sum_comparison_dist, aes(x=dist_target, y=median)) + 
+  geom_errorbar(aes(ymin=median-ci, ymax=median+ci), width=0) +
+  geom_point(size=3) +  
+  scale_y_continuous(breaks=seq(450,610,20),limits=c(450,610)) +
+  theme_bw() +
+  theme(text = element_text(size=18)) +
+  labs(x="Distance of the target from the standard",y="Median RT",title="Median RTs for the comparison distance effect") + theme(axis.title = element_text(size = 18), 
+    axis.text = element_text(size = 20), 
+    plot.title = element_text(size = 20))
+
+# Save the plot
+#ggsave("compdist_plot.png", width=7, height=4, dpi=300)
+
+```
+
+Statistical analysis of comparison distance. We do it the same way as van Opstal et al 2008.
+
+```{r warning=FALSE, message=FALSE}
+
+# 2 (size: before/after the standard) X 4 (comparison distance: 1, 2, 3, or 4) within-subjects ANOVA on median correct RTs.
+
+# van Opstal et al had only 4 levels of comparison distance, so we are taking the absolute value of distance from target
+data_comparison_dist$dist_target=as.numeric(as.character(data_comparison_dist$dist_target))
+data_comparison_dist$dist_target_abs=abs(data_comparison_dist$dist_target)
+data_comparison_dist$dist_target_abs=as.factor(data_comparison_dist$dist_target_abs) # distance should be interpreted as a factor
+
+# Running an ANOVA
+library(ez)
+compdist_anova=ezANOVA(data=data_comparison_dist, dv=rt, wid=subject, within=.(dist_target_abs,exp_response), detailed=TRUE)
+compdist_anova$ANOVA$etap2 = compdist_anova$ANOVA$SSn/(compdist_anova$ANOVA$SSn+compdist_anova$ANOVA$SSd) # calculating partial eta squared
+compdist_anova
+
+# van Opstal et al also report a linear trend analysis. Here, I will fit a simple a linear model
+
+data_comparison_dist$dist_target_abs=as.numeric(as.character(data_comparison_dist$dist_target_abs)) # now we need distance from target to be interpreted as a numerical variable
+compdist_lm <- lm(rt ~ dist_target_abs, data=data_comparison_dist) # fitting the model
+summary(compdist_lm)
+
+
+```
+
+## Congruity-priming effect
+
+Next analysis is looking at whether participants responded quicker to congruent trials than incongruent trials (congruency in terms of whether the prime and target would have resulted in the same response). Following van Opstal et al 2008, we excluded trials with identical primes and targets from this analysis (in order to avoid capturing perceptual priming effects).
+
+```{r}
+# Select only trials that have different prime and target digits
+pd_data_diff<-subset(pd_data,pd_data$target!=pd_data$prime)
+
+# Violin plot of the data. The dots represent the mean. The lines represent +/- 2 SDs from the mean.
+ggplot(pd_data_diff, aes(x=congruity, y=rt, fill=congruity)) +
+  geom_violin(trim=FALSE) +
+  stat_summary(fun.data=mean_sdl, geom="pointrange", position=position_dodge(1)) +
+  labs(x="Congruency", y="RT")
+
+# Calculate the median value for each subject in each condition and for each expected response(=size: more or less than 5)
+data_congruity=aggregate(rt~subject+exp_response+congruity, pd_data_diff, median)
+
+# Median RTs per congruency
+aggregate(rt~congruity, data_congruity, median)
+
+# Median RTs per size
+aggregate(rt~exp_response, data_congruity, median)
+
+# Median RTs per congruency and expected response (size of target: or less than 5)
+aggregate(rt~congruity+exp_response, data_congruity, median)
+
+
+```
+
+Statistical analysis of the congruency effect.
+
+```{r warning=FALSE, message=FALSE}
+# A 2 (size: before/after the standard) X 2 (congruency: congruent/incongruent) within-subjects ANOVA was performed on median correct RTs.
+
+# ANOVA
+cong_anova=ezANOVA(data=data_congruity, dv=rt, wid=subject, within=.(congruity,exp_response), detailed=TRUE)
+cong_anova$ANOVA$etap2 = cong_anova$ANOVA$SSn/(cong_anova$ANOVA$SSn+cong_anova$ANOVA$SSd) # calculating partial eta squared
+cong_anova
+
+```
+
+
+## Priming distance effect
+
+Finally, we look at the effect of distance of the target from the prime (*priming distance*). In their main analysis, van Opstal et al 2008 focus only on the primes before standard (before 5). We will diverge from their analysis and include both primes before and after the standard.
+
+```{r}
+# Select only trials that have different prime and target digits and which were congruent
+pd_data_diff_cong<-subset(pd_data,pd_data$congruity=="congruent"&pd_data$target!=pd_data$prime)
+
+# For the plot, we need the distance of the target from the prime to be interpreted as a factor
+pd_data_diff_cong$dist_prime=as.factor(pd_data_diff_cong$dist_prime)
+
+# Violin plot of the data. The dots represent the mean. The lines represent +/- 2 SDs from the mean.
+ggplot(pd_data_diff_cong, aes(x=dist_prime, y=rt)) +
+  geom_violin(trim=FALSE) +
+  stat_summary(fun.data=mean_sdl, geom="pointrange", position=position_dodge(1)) +
+  labs(x="Distance of target from the prime", y="RT")
+
+# Calculate the median value for each subject in each distance and for expected response(=size: more or less than 5)
+data_priming_dist=aggregate(rt~subject+exp_response+dist_prime, pd_data_diff_cong, median)
+
+# Median RTs for distance from prime
+aggregate(rt~dist_prime, data_priming_dist, median)
+
+# Plot of median values. The error bars represent 95% confidence interval.
+plot_sum_priming_dist=summarySE(data_priming_dist, measurevar="rt", groupvars=c("dist_prime")) # summarize data
+
+require(ggplot2)
+ggplot(plot_sum_priming_dist, aes(x=dist_prime, y=median)) + 
+  geom_errorbar(aes(ymin=median-ci, ymax=median+ci), width=0) +
+  geom_point(size=3) +  
+  scale_y_continuous(breaks=seq(450,610,20),limits=c(450,610)) +   # van Opstal et al in this case plot 480-630 instead
+  theme_bw() +
+  theme(text = element_text(size=18)) +
+  labs(x="Distance of the target from the prime",y="Median RT",title="Median RTs for the priming distance effect") + theme(axis.title = element_text(size = 18), 
+    axis.text = element_text(size = 20), 
+    plot.title = element_text(size = 20))
+
+# Save the plot
+#ggsave("primingdist_plot.png", width=7, height=4, dpi=300)
+```
+
+Statistical analysis for priming distance effect. Here too, we work with the absolute value of the prime digit.
+
+```{r warning=FALSE, message=FALSE}
+# We will work with the absolute value of the prime
+data_priming_dist$dist_prime=as.numeric(as.character(data_priming_dist$dist_prime))
+data_priming_dist$dist_prime_abs=abs(data_priming_dist$dist_prime)
+data_priming_dist$dist_prime_abs=as.factor(data_priming_dist$dist_prime_abs) # this distance should be interpreted as a factor
+
+# A 2 (size) X 3 (priming distance) within-subjects ANOVA was performed on median correct RTs.
+
+primingdist_anova=ezANOVA(data=data_priming_dist, dv=rt, wid=subject, within=.(dist_prime_abs,exp_response), detailed=TRUE)
+primingdist_anova$ANOVA$etap2 = primingdist_anova$ANOVA$SSn/(primingdist_anova$ANOVA$SSn+primingdist_anova$ANOVA$SSd) # calculating partial eta squared
+primingdist_anova
+
+# van Opstal et al do not report a trend analysis for these data, but it would make sense. I will fit a simple linear model
+
+data_priming_dist$dist_prime_abs=as.numeric(as.character(data_priming_dist$dist_prime_abs)) # now we need distance from target to be interpreted as a numerical variable
+primingdist_lm <- lm(rt ~ dist_prime_abs, data=data_priming_dist) # fitting the model
+summary(primingdist_lm)
+
+```
+

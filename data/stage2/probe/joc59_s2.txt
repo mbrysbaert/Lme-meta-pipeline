@@ -1,0 +1,1283 @@
+==== zip listing
+Archive:  /tmp/tmp.bdLjP1xIWK/file
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     7645  2018-06-08 10:10   1_DataCleaningRatings.R
+     4976  2018-06-08 09:23   2_DataCleaningIAT.R
+    14167  2018-07-06 15:05   4_DataAnalyses_Explicit.R
+     1950  2018-07-04 17:31   5_DataAnalyses_IAT.R
+    12460  2018-06-08 10:10   Data1.txt
+    12468  2018-06-08 10:10   Data2.txt
+    10317  2018-06-08 10:11   Data3.txt
+    72435  2018-06-07 15:03   DataFINAL.txt
+      696  2018-07-06 15:11   README_EXP2_Log.txt
+---------                     -------
+   137114                     9 files
+
+==== raw text: 1_DataCleaningRatings.R
+############### DATA PREPARATION PART 1: Data Cleaning ##############
+## Last update: 03/06/2018 ##
+## Author: Pieter Van Dessel ##
+## Made in: RStudio Version 0.98.1103 ##
+## R version 3.2.5 (2016-04-14) ##
+
+##### Load libraries ####
+library(Hmisc)
+library (reshape2)
+
+##### 1. Read in Raw Data : first ratings ####
+
+#read in explicit rating data
+Data1<-read.table("../../02RawData/Experiment 2/ratings1_liking1.iqdat", header=TRUE, sep='\t')
+Data1$measureorder<-1 #liking first
+colnames(Data1)=c("subject", "Liking_1","Expect_1","measureorder")
+Data2<-read.table("../../02RawData/Experiment 2/ratings1_expect1.iqdat", header=TRUE, sep='\t')
+Data2$measureorder<-2
+colnames(Data2)=c("subject", "Expect_1","Liking_1","measureorder")
+Data2<-Data2[,c(1,3,2,4)]
+Data<-rbind(Data1,Data2)
+
+Data1<-read.table("../../02RawData/Experiment 2/ratings2_liking1.iqdat", header=TRUE, sep='\t')
+colnames(Data1)=c("subject", "Liking_2","Expect_2")
+Data2<-read.table("../../02RawData/Experiment 2/ratings2_expect1.iqdat", header=TRUE, sep='\t')
+colnames(Data2)=c("subject", "Expect_2","Liking_2")
+Data2<-Data2[,c(1,3,2)]
+Data2<-rbind(Data1,Data2)
+Data<-merge(Data,Data2, by='subject')
+
+describe(Data) # 220 --> 219 pps ! 1 incomplete data! 6 variables 
+table(Data$subject) #1 line/pp
+
+##### 2. Read in Raw Data : second ratings ####
+
+#read in IAT data
+Data1<-read.table("../../02RawData/Experiment 2/ratings1b_1_1.iqdat", header=TRUE, sep='\t')
+Data1$measureorder<-1 #liking first
+Data1$conditorder<-1  #CS+ first
+Data2<-read.table("../../02RawData/Experiment 2/ratings2b_1_1.iqdat", header=TRUE, sep='\t')
+Data1<-merge(Data1,Data2, by='..subject')
+colnames(Data1)=c("subject", "2_Liking_1","2_Expect_1","measureorder","conditorder","2_Liking_2","2_Expect_2")
+Data1<-Data1[,c(1,2,3,6,7,4,5)]
+
+Data2<-read.table("../../02RawData/Experiment 2/ratings1b_1_2.iqdat", header=TRUE, sep='\t')
+Data2$measureorder<-2 #expect first
+Data2$conditorder<-1 #CS+ first
+Data3<-read.table("../../02RawData/Experiment 2/ratings2b_1_2.iqdat", header=TRUE, sep='\t')
+Data2<-merge(Data2,Data3, by='..subject')
+Data2<-Data2[,c(1,3,2,7,6,4,5)]
+colnames(Data2)=c("subject", "2_Liking_1","2_Expect_1","2_Liking_2","2_Expect_2","measureorder","conditorder")
+
+Data3<-read.table("../../02RawData/Experiment 2/ratings1b_2_1.iqdat", header=TRUE, sep='\t')
+Data3$measureorder<-1 #liking first
+Data3$conditorder<-2 #CS- first
+Data4<-read.table("../../02RawData/Experiment 2/ratings2b_2_1.iqdat", header=TRUE, sep='\t')
+Data3<-merge(Data3,Data4, by='..subject')
+colnames(Data3)=c("subject", "2_Liking_2","2_Expect_2","measureorder","conditorder","2_Liking_1","2_Expect_1")
+Data3<-Data3[,c(1,6,7,2,3,4,5)]
+
+Data4<-read.table("../../02RawData/Experiment 2/ratings1b_2_2.iqdat", header=TRUE, sep='\t')
+Data4$measureorder<-2 #expect first
+Data4$conditorder<-2 #CS- first
+Data5<-read.table("../../02RawData/Experiment 2/ratings2b_2_2.iqdat", header=TRUE, sep='\t')
+Data4<-merge(Data4,Data5, by='..subject')
+Data4<-Data4[,c(1,7,6,3,2,4,5)]
+colnames(Data4)=c("subject", "2_Liking_1","2_Expect_1","2_Liking_2","2_Expect_2","measureorder","conditorder")
+
+Data2<-rbind(Data1,Data2,Data3,Data4)
+
+Data<-merge(Data,Data2, by='subject')
+
+describe(Data) # 214 pps ! 6 incomplete data! 12 variables
+
+##### 3. Read in Raw Data : third ratings ####
+
+#read in IAT data
+Data1<-read.table("../../02RawData/Experiment 2/ratings1b_1_1_now.iqdat", header=TRUE, sep='\t')
+Data1$measureorder<-1 #liking first
+Data2<-read.table("../../02RawData/Experiment 2/ratings2b_1_1_now.iqdat", header=TRUE, sep='\t')
+Data1<-merge(Data1,Data2, by='..subject')
+colnames(Data1)=c("subject", "3_Liking_1","3_Expect_1","measureorder","3_Liking_2","3_Expect_2")
+Data1<-Data1[,c(1,2,3,5,6,4)]
+
+Data2<-read.table("../../02RawData/Experiment 2/ratings1b_1_2_now.iqdat", header=TRUE, sep='\t')
+Data2$measureorder<-2 #expect first
+Data3<-read.table("../../02RawData/Experiment 2/ratings2b_1_2_now.iqdat", header=TRUE, sep='\t')
+Data2<-merge(Data2,Data3, by='..subject')
+Data2<-Data2[,c(1,3,2,6,5,4)]
+colnames(Data2)=c("subject", "3_Liking_1","3_Expect_1","3_Liking_2","3_Expect_2","measureorder")
+
+Data3<-read.table("../../02RawData/Experiment 2/ratings1b_2_1_now.iqdat", header=TRUE, sep='\t')
+Data3$measureorder<-1 #liking first
+Data4<-read.table("../../02RawData/Experiment 2/ratings2b_2_1_now.iqdat", header=TRUE, sep='\t')
+Data3<-merge(Data3,Data4, by='..subject')
+colnames(Data3)=c("subject", "3_Liking_2","3_Expect_2","measureorder","3_Liking_1","3_Expect_1")
+Data3<-Data3[,c(1,5,6,2,3,4)]
+
+Data4<-read.table("../../02RawData/Experiment 2/ratings1b_2_2_now.iqdat", header=TRUE, sep='\t')
+Data4$measureorder<-2 #expect first
+Data5<-read.table("../../02RawData/Experiment 2/ratings2b_2_2_now.iqdat", header=TRUE, sep='\t')
+Data4<-merge(Data4,Data5, by='..subject')
+Data4<-Data4[,c(1,6,5,3,2,4)]
+colnames(Data4)=c("subject", "3_Liking_1","3_Expect_1","3_Liking_2","3_Expect_2","measureorder")
+
+Data2<-rbind(Data1,Data2,Data3,Data4)
+
+Data<-merge(Data,Data2, by='subject')
+
+describe(Data) # 214 pps ! 6 incomplete data! 12 variables
+
+##### 4. Add exploratory questions ####
+
+#read in data
+Data1<-read.table("../../02RawData/Experiment 2/exploratory.iqdat", header=TRUE, sep='\t')
+colnames(Data1)=c("subject","USaversiveness", "instructionclarity","instructionbelief")
+Data<-merge(Data,Data1, by='subject')
+
+##### 5. Add condition ####
+
+Data$Contingency<-ifelse(Data$subject%%8==1|Data$subject%%8==2|Data$subject%%8==5|Data$subject%%8==6,1,0) #20%
+Data$Contingency<-ifelse(Data$subject%%8==3|Data$subject%%8==4|Data$subject%%8==7|Data$subject%%8==0,2,Data$Contingency) #50%
+
+Data$Cooccurrence<-ifelse(Data$subject%%8==1|Data$subject%%8==2|Data$subject%%8==3|Data$subject%%8==4,1,0) #8
+Data$Cooccurrence<-ifelse(Data$subject%%8==5|Data$subject%%8==6|Data$subject%%8==7|Data$subject%%8==0,2,Data$Cooccurrence) #4
+
+Data$Csplus<-ifelse(Data$subject%%16>0&Data$subject%%16<9,1,2) #1 = Morag, 2=struan
+
+##### 5. Add memory check at the end ####
+
+Data1<-read.csv("../../02RawData/Experiment 2/memory2.csv", header=TRUE, sep=';')
+Data1<-merge(Data,Data1, by='subject')
+
+Data1$concorr<-ifelse((Data1$memory1_response=='8 times followed by the sound, twice not followed')&(Data1$Contingency==1)&(Data1$Cooccurrence==1),1,0)
+Data1$concorr<-ifelse((Data1$memory1_response=='4 times followed by the sound, once not followed')&(Data1$Contingency==1)&(Data1$Cooccurrence==2),Data1$concorr+1,Data1$concorr)
+Data1$concorr<-ifelse((Data1$memory1_response=='8 times followed by the sound, 8 times not followed')&(Data1$Contingency==2)&(Data1$Cooccurrence==1),Data1$concorr+1,Data1$concorr)
+Data1$concorr<-ifelse((Data1$memory1_response=='4 times followed by the sound, 4 times not followed')&(Data1$Contingency==2)&(Data1$Cooccurrence==2),Data1$concorr+1,Data1$concorr)
+
+Data1$concorr<-ifelse(Data1$memory2_response=='Never followed by the sound',Data1$concorr+1,Data1$concorr)
+
+table(Data1$concorr)
+Data1<-Data1[,c(1,26)]
+Data<-merge(Data,Data1, by='subject')
+
+##### 6. exclude pps who did not hear any sound #######
+
+Data<-Data[!Data$subject==469,]
+Data<-Data[!Data$subject==417,]
+Data<-Data[!Data$subject==335,]
+Data<-Data[!Data$subject==265,]
+Data<-Data[!Data$subject==238,]
+Data<-Data[!Data$subject==214,]
+Data<-Data[!Data$subject==148,]
+Data<-Data[!Data$subject==152,]
+Data<-Data[!Data$subject==146,]
+Data<-Data[!Data$subject==134,]
+
+describe(Data) # 208 pps ! 6 sound excluded! 18 vars 1 line/pp
+
+##### 7. write away final data file #######
+
+write.table(Data, "Data1.txt", sep="\t") 
+
+==== raw text: 2_DataCleaningIAT.R
+############### DATA PREPARATION PART 2: Data Cleaning IAT ##############
+## Last update: 03/06/2018 ##
+## Author: Pieter Van Dessel ##
+## Made in: RStudio Version 0.98.1103 ##
+## R version 3.2.5 (2016-04-14) ##
+
+##### Load libraries ####
+library(Hmisc)
+library (reshape2)
+
+##### 1. Read in Raw Data : IAT ####
+
+#read in IAT data
+Data<-read.csv("../../02RawData/Experiment 2/iat.csv", header=TRUE, sep=';')
+describe(Data) # 215 pps ! 15 vars 38700 lines = 200 lines/pp
+table(Data$subject,Data$blocknum)
+
+#only critical IAT blocks
+Data$blocknumber<-ifelse(Data$blocknum>4,Data$blocknum-1,Data$blocknum)
+Data$blocknumber<-ifelse(Data$blocknumber==8,Data$blocknumber-1,Data$blocknumber)
+Data<-Data[Data$blocknumber>2&Data$blocknumber<8,]
+Data<-Data[Data$blocknumber>5|Data$blocknumber<5,] #only blocks 3,4,6,7
+
+#re-number trials
+Data$trialnumber<-ifelse(Data$blocknumber==3|Data$blocknumber==6,Data$trialnum-1,Data$trialnum)
+
+#only keep important vars: subject, block, trial, blockcode, target, correct, lat
+Data<-Data[c(3,4,9,10,16,17)] 
+Data<-Data[,c(1,5,6,3,4,2)]
+head(Data)
+colnames(Data)=c("subject", "blocknumber", "trialnumber","correct", "latency","startblock")
+
+#exclude pps with uncompleted IATs (<60+60=120 trials)
+table(Data$subject, Data$blocknumber)
+a <- rle(sort(Data$subject))
+b <- data.frame(number=a$values, n=a$lengths)
+b1<-b[b$n<120|b$n>120,]
+Data<-Data[!(Data$subject %in% b1$number),]
+a <- rle(sort(Data$subject))
+b <- data.frame(number=a$values, n=a$lengths)
+b # 215 pps (=0 pps excluded)
+
+#read in full data file
+
+Data2<-read.table("Data1.txt",header=T)
+Data2<-Data2[Data2$subject %in% Data$subject,]
+Data<-Data[Data$subject %in% Data2$subject,]
+describe(Data) #208 pps: 6 incomplete! 6 sound! 
+write.table(Data2, "Data2.txt", sep="\t") 
+
+##### 2. add IAT exclusion variable #######
+
+#discard data if errorrates >.30: more than 36
+table(Data$subject,Data$correct)
+
+ar<-table(Data$subject,Data$correct)
+c1<-as.data.frame(ar)
+c1<-c1[c1$Var2==0,]
+c2<-c1[c1$Freq>36,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+describe(Data)  #so 206 pps ! error excluded pps: 2!
+
+#discard data if errorrates >.40 for any block: more than 8
+D1<-Data[Data$blocknumber==3,]
+ar<-table(D1$subject,D1$correct)
+c1<-as.data.frame(ar)
+c1<-c1[c1$Var2==0,]
+c2<-c1[c1$Freq>8,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+
+D1<-Data[Data$blocknumber==4,]
+ar<-table(D1$subject,D1$correct)
+c1<-as.data.frame(ar)
+c1<-c1[c1$Var2==0,]
+c2<-c1[c1$Freq>16,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+
+D1<-Data[Data$blocknumber==6,]
+ar<-table(D1$subject,D1$correct)
+c1<-as.data.frame(ar)
+c1<-c1[c1$Var2==0,]
+c2<-c1[c1$Freq>8,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+
+D1<-Data[Data$blocknumber==7,]
+ar<-table(D1$subject,D1$correct)
+c1<-as.data.frame(ar)
+c1<-c1[c1$Var2==0,]
+c2<-c1[c1$Freq>16,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+
+describe(Data)  ##so 205 pps ! block error excluded pps: 3!
+
+# discard data if fast trials: >10% (faster than 400 ms: more than 12)
+Dataex<-Data[Data$latency<400,]
+ar<-table(Dataex$subject)
+c1<-as.data.frame(ar)
+c2<-c1[c1$Freq>12,]
+Data<-Data[!(Data$subject %in% c2$Var1),]
+
+describe(Data)  #so 201 pps ! fast trial excluded pp: 4!
+
+##### 3. compute IAT D2 scores #######
+
+#run script to calculate D2 IAT score
+VAR=c(1,2,3,4,5)
+exclude=c()
+lower.bound=0
+Data<- Data[order(Data$subject),]
+summary(Data)
+source("http://users.ugent.be/~mldschry/R/IAT/doIATv2.R")
+out <- IAT(Data, VAR, exclude, lower.bound)
+summary(out)
+
+# calculate D2score
+Data1<- out$score$Subject
+Data1<-cbind(Data1, out$score$D2)
+colnames(Data1)=c("subject", "IAT1")
+head(Data1)
+
+# calculate D2score for odd-numbered trials
+Datao<- Data[Data$trialnumber%%2==1,]
+table(Datao$trialnumber)
+out<-IAT(Datao,VAR,exclude,lower.bound)
+Data1<-cbind(Data1, out$score$D2)
+colnames(Data1)=c("subject", "IAT1","IAT1_odd")
+
+# calculate D2score for even-numbered trials
+Datae<- Data[Data$trialnumber%%2==0,]
+Datae<- Datae[order(Datae$subject),]
+out<-IAT(Datae,VAR,exclude,lower.bound)
+Data1<-data.frame(Data1, out$score$D2)
+colnames(Data1)=c("subject", "IAT1","IAT1_odd","IAT1_even")
+
+# calculate reliability
+cor.test(Data1$IAT1_odd, Data1$IAT1_even) #r=0.74
+(2*0.7391542)/(1+0.7391542) #Spearman-Brown corrected r=0.85
+
+# calculate first_block variable indicating which block first (e.g. compatible)
+Data<-Data[Data$blocknumber==3&Data$trialnumber==1,]
+Data$startblock<-factor(Data$startblock)
+Data1<-cbind.data.frame(Data1, Data$startblock)
+colnames(Data1)=c("subject", "IAT1","IAT1_odd","IAT1_even","IAT1_block1")
+
+##### 4. calculate IAT scores indicating preference for CS+ over CS- #######
+
+Data1$IAT1<-ifelse(Data1$IAT1_block1=='compatibletest1',Data1$IAT1,Data1$IAT1*-1)
+t.test(Data1$IAT1) # no pref morag over struan: t=4.35, p<.001
+describe(Data1) #201 pps
+
+##### 6. write away final data file #######
+
+write.table(Data1, "Data3.txt", sep="\t") 
+
+==== raw text: 4_DataAnalyses_Explicit.R
+############### DATA ANALYSIS PART 1: Analysis Explicit ##############
+## Last update: 03/06/2018 ##
+## Author: Pieter Van Dessel ##
+## Made in: RStudio Version 0.98.1103 ##
+## R version 3.2.5 (2016-04-14) ##
+
+##### Load libraries ####
+library(Hmisc)
+library(BayesFactor)
+library(car)
+library(effects)
+library(lsr)
+library(psy)
+library(heplots)
+library(reshape2)
+library(afex)
+
+##### 1. Read in final data-file ####
+
+Data<-read.table("Data2.txt")
+describe(Data) #208 pps
+
+##### 2. US expectancy ratings #######
+
+#create scores
+
+Data$Expect1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Expect_1,-1000)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Expect_2,Data$Expect1_CSplus)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Expect_2,Data$Expect1_CSplus)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Expect_1,Data$Expect1_CSplus)
+
+Data$Expect1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Expect_1,-1000)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Expect_2,Data$Expect1_CSmin)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Expect_2,Data$Expect1_CSmin)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Expect_1,Data$Expect1_CSmin)
+
+Data$Expect2_CSplus<-ifelse(Data$Csplus==1,Data$X2_Expect_1,-1000)
+Data$Expect2_CSplus<-ifelse(Data$Csplus==2,Data$X2_Expect_2,Data$Expect2_CSplus)
+
+Data$Expect2_CSmin<-ifelse(Data$Csplus==2,Data$X2_Expect_1,-1000)
+Data$Expect2_CSmin<-ifelse(Data$Csplus==1,Data$X2_Expect_2,Data$Expect2_CSmin)
+
+Data$Expect3_CSplus<-ifelse(Data$Csplus==1,Data$X3_Expect_1,-1000)
+Data$Expect3_CSplus<-ifelse(Data$Csplus==2,Data$X3_Expect_2,Data$Expect3_CSplus)
+
+Data$Expect3_CSmin<-ifelse(Data$Csplus==2,Data$X3_Expect_1,-1000)
+Data$Expect3_CSmin<-ifelse(Data$Csplus==1,Data$X3_Expect_2,Data$Expect3_CSmin)
+
+#t-tests
+
+t.test(Data$Expect1_CSplus,Data$Expect1_CSmin) #20.14, p<.001
+sd(Data$Expect1_CSplus)
+sd(Data$Expect1_CSmin)
+
+t.test(Data$Expect2_CSplus,Data$Expect2_CSmin) #20.03, p<.001
+sd(Data$Expect2_CSplus)
+sd(Data$Expect2_CSmin)
+
+t.test(Data$Expect3_CSplus,Data$Expect3_CSmin) #17.66, p<.001
+cohensD(Data$Expect3_CSplus,Data$Expect3_CSmin)
+sd(Data$Expect3_CSplus)
+sd(Data$Expect3_CSmin)
+
+#correlations
+
+cor.test(Data$Expect1_CSplus,Data$Expect2_CSplus) #0.35
+cor.test(Data$Expect1_CSmin,Data$Expect2_CSmin) #0.54
+
+cor.test(Data$Expect1_CSplus,Data$Expect3_CSplus) #0.38
+cor.test(Data$Expect2_CSplus,Data$Expect3_CSplus) #0.61
+
+cor.test(Data$Expect1_CSmin,Data$Expect3_CSmin) #0.51
+cor.test(Data$Expect2_CSmin,Data$Expect3_CSmin) #0.71
+
+#descriptives
+library(psych)
+
+Dataco<-Data[c(1,21:22,25:30)]
+
+Dataco11<-Dataco[Dataco$Cooccurrence==1&Dataco$Contingency==1,]
+describe(Dataco11)
+
+Dataco12<-Dataco[Dataco$Cooccurrence==2&Dataco$Contingency==1,]
+describe(Dataco12)
+
+Dataco21<-Dataco[Dataco$Cooccurrence==1&Dataco$Contingency==2,]
+describe(Dataco21)
+
+Dataco22<-Dataco[Dataco$Cooccurrence==2&Dataco$Contingency==2,]
+describe(Dataco22)
+
+#mixed anova preparation
+Dataco<-melt(Dataco, id.vars=c("subject","Contingency","Cooccurrence"))
+
+Dataco$Time<-ifelse(Dataco$variable=='Expect1_CSplus'|Dataco$variable=='Expect1_CSmin',1,1000)
+Dataco$Time<-ifelse(Dataco$variable=='Expect2_CSplus'|Dataco$variable=='Expect2_CSmin',2,Dataco$Time)
+Dataco$Time<-ifelse(Dataco$variable=='Expect3_CSplus'|Dataco$variable=='Expect3_CSmin',3,Dataco$Time)
+
+Dataco$CStype<-ifelse(Dataco$variable=='Expect1_CSplus'|Dataco$variable=='Expect2_CSplus'|Dataco$variable=='Expect3_CSplus',1,1000)
+Dataco$CStype<-ifelse(Dataco$variable=='Expect1_CSmin'|Dataco$variable=='Expect2_CSmin'|Dataco$variable=='Expect3_CSmin',2,Dataco$CStype)
+
+Dataco$Contingency<-factor(Dataco$Contingency)
+Dataco$Cooccurrence<-factor(Dataco$Cooccurrence)
+Dataco$Time<-factor(Dataco$Time)
+Dataco$CStype<-factor(Dataco$CStype)
+
+#mixed anova
+fit<-aov_car(value ~ Contingency * Cooccurrence * Time * CStype + Error(subject/(Time * CStype)),data = Dataco,  anova_table = list(es = "pes"))
+
+knitr::kable(nice(fit))
+
+##Main effect of Contingency
+lsmeans(fit, ~Contingency)
+
+##Main effect of CStype
+lsmeans(fit, ~CStype)
+
+##Main effect of Time
+main<-lsmeans(fit, ~Time)
+
+#interaction contingeny*cstype
+Interaction1<-lsmeans(fit, ~CStype|Contingency)
+Interaction1
+pairs(Interaction1)
+
+d<-4.425926/(0.2305127*(sqrt(205)))
+d<-3.496065/(0.2396037*(sqrt(205)))
+
+#bayesfactor
+Datac<-Data[c(1,21:22,25:30)]
+Datac$Expect1<-Datac$Expect1_CSplus-Datac$Expect1_CSmin
+Datac$Expect2<-Datac$Expect2_CSplus-Datac$Expect2_CSmin
+Datac$Expect3<-Datac$Expect3_CSplus-Datac$Expect3_CSmin
+Datac<-Datac[c(1,2,3,10:12)]
+Datac<-melt(Datac, id.vars=c("subject","Contingency","Cooccurrence"))
+Datac$Time<-ifelse(Datac$variable=='Expect1',1,1000)
+Datac$Time<-ifelse(Datac$variable=='Expect2',2,Datac$Time)
+Datac$Time<-ifelse(Datac$variable=='Expect3',3,Datac$Time)
+Datac$Contingency<-factor(Datac$Contingency)
+Datac$Cooccurrence<-factor(Datac$Cooccurrence)
+Datac$Time<-factor(Datac$Time)
+fit2<-aov_car(value ~ Contingency * Cooccurrence * Time + Error(subject/(Time)),data = Datac, anova_table = list(es = "pes"))
+main<-lsmeans(fit2, ~Contingency)
+pairs(main)
+table(Data$Contingency)
+exp(ttest.tstat(t=2.797, n1=108, n2=100, rscale = 0.707)[['bf']]) # BF1=5.67
+
+##### 3. CS Liking ratings #######
+
+#create scores
+
+Data$Liking1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Liking_1,-1000)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Liking_2,Data$Liking1_CSplus)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Liking_2,Data$Liking1_CSplus)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Liking_1,Data$Liking1_CSplus)
+
+Data$Liking1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Liking_1,-1000)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Liking_2,Data$Liking1_CSmin)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Liking_2,Data$Liking1_CSmin)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Liking_1,Data$Liking1_CSmin)
+
+Data$Liking2_CSplus<-ifelse(Data$Csplus==1,Data$X2_Liking_1,-1000)
+Data$Liking2_CSplus<-ifelse(Data$Csplus==2,Data$X2_Liking_2,Data$Liking2_CSplus)
+
+Data$Liking2_CSmin<-ifelse(Data$Csplus==2,Data$X2_Liking_1,-1000)
+Data$Liking2_CSmin<-ifelse(Data$Csplus==1,Data$X2_Liking_2,Data$Liking2_CSmin)
+
+Data$Liking3_CSplus<-ifelse(Data$Csplus==1,Data$X3_Liking_1,-1000)
+Data$Liking3_CSplus<-ifelse(Data$Csplus==2,Data$X3_Liking_2,Data$Liking3_CSplus)
+
+Data$Liking3_CSmin<-ifelse(Data$Csplus==2,Data$X3_Liking_1,-1000)
+Data$Liking3_CSmin<-ifelse(Data$Csplus==1,Data$X3_Liking_2,Data$Liking3_CSmin)
+
+#t-tests
+
+t.test(Data$Liking1_CSplus,Data$Liking1_CSmin) #-2.89, p.004
+cohensD(Data$Liking1_CSplus,Data$Liking1_CSmin)
+sd(Data$Liking1_CSplus)
+sd(Data$Liking1_CSmin)
+t.test(Data$Liking2_CSplus,Data$Liking2_CSmin) #-4.98, p<.001
+sd(Data$Liking2_CSplus)
+sd(Data$Liking2_CSmin)
+t.test(Data$Liking3_CSplus,Data$Liking3_CSmin) #-3.90, p<.001
+cohensD(Data$Liking3_CSplus,Data$Liking3_CSmin)
+sd(Data$Liking3_CSplus)
+sd(Data$Liking3_CSmin)
+
+#correlations
+
+cor.test(Data$Liking1_CSplus,Data$Liking2_CSplus) #0.65
+cor.test(Data$Liking1_CSmin,Data$Liking2_CSmin) #0.54
+
+cor.test(Data$Liking1_CSplus,Data$Liking3_CSplus) #0.57
+cor.test(Data$Liking1_CSmin,Data$Liking3_CSmin) #0.44
+
+cor.test(Data$Liking2_CSplus,Data$Liking3_CSplus) #0.84
+cor.test(Data$Liking2_CSmin,Data$Liking3_CSmin) #0.70
+
+cor.test(Data$Liking1_CSplus,Data$Expect1_CSplus) #-0.03
+cor.test(Data$Liking2_CSplus,Data$Expect2_CSplus) #-0.02
+cor.test(Data$Liking3_CSplus,Data$Expect3_CSplus) #0.07
+
+cor.test(Data$Liking1_CSmin,Data$Expect1_CSmin) #0.17
+cor.test(Data$Liking2_CSmin,Data$Expect2_CSmin) #0.08
+cor.test(Data$Liking3_CSmin,Data$Expect3_CSmin) #0.15
+
+#descriptives
+library(psych)
+
+Dataco<-Data[c(1,21:22,31:36)]
+
+Dataco11<-Dataco[Dataco$Cooccurrence==1&Dataco$Contingency==1,]
+describe(Dataco11)
+
+Dataco12<-Dataco[Dataco$Cooccurrence==2&Dataco$Contingency==1,]
+describe(Dataco12)
+
+Dataco21<-Dataco[Dataco$Cooccurrence==1&Dataco$Contingency==2,]
+describe(Dataco21)
+
+Dataco22<-Dataco[Dataco$Cooccurrence==2&Dataco$Contingency==2,]
+describe(Dataco22)
+
+#mixed anova preparation
+
+Dataco<-melt(Dataco, id.vars=c("subject","Contingency","Cooccurrence"))
+
+Dataco$Time<-ifelse(Dataco$variable=='Liking1_CSplus'|Dataco$variable=='Liking1_CSmin',1,1000)
+Dataco$Time<-ifelse(Dataco$variable=='Liking2_CSplus'|Dataco$variable=='Liking2_CSmin',2,Dataco$Time)
+Dataco$Time<-ifelse(Dataco$variable=='Liking3_CSplus'|Dataco$variable=='Liking3_CSmin',3,Dataco$Time)
+
+Dataco$CStype<-ifelse(Dataco$variable=='Liking1_CSplus'|Dataco$variable=='Liking2_CSplus'|Dataco$variable=='Liking3_CSplus',1,1000)
+Dataco$CStype<-ifelse(Dataco$variable=='Liking1_CSmin'|Dataco$variable=='Liking2_CSmin'|Dataco$variable=='Liking3_CSmin',2,Dataco$CStype)
+
+Dataco$Contingency<-factor(Dataco$Contingency)
+Dataco$Cooccurrence<-factor(Dataco$Cooccurrence)
+Dataco$Time<-factor(Dataco$Time)
+Dataco$CStype<-factor(Dataco$CStype)
+
+#mixed anova
+fit<-aov_car(value ~ Contingency * Cooccurrence * Time * CStype + Error(subject/(Time * CStype)),data = Dataco, anova_table = list(es = "pes"))
+
+knitr::kable(nice(fit))
+
+##Main effect of CStype
+lsmeans(fit, ~CStype)
+
+##Main effect of Time
+time<-lsmeans(fit, ~Time)
+pairs(time)
+
+#interaction contingeny*cstype
+Interaction1<-lsmeans(fit, ~CStype|Contingency)
+Interaction1
+pairs(Interaction1)
+
+#bayesfactor
+Datac<-Data[c(1,21:22,31:36)]
+Datac$Liking1<-Datac$Liking1_CSplus-Datac$Liking1_CSmin
+Datac$Liking2<-Datac$Liking2_CSplus-Datac$Liking2_CSmin
+Datac$Liking3<-Datac$Liking3_CSplus-Datac$Liking3_CSmin
+Datac<-Datac[c(1,2,3,10:12)]
+Datac<-melt(Datac, id.vars=c("subject","Contingency","Cooccurrence"))
+Datac$Time<-ifelse(Datac$variable=='Liking1',1,1000)
+Datac$Time<-ifelse(Datac$variable=='Liking2',2,Datac$Time)
+Datac$Time<-ifelse(Datac$variable=='Liking3',3,Datac$Time)
+Datac$Contingency<-factor(Datac$Contingency)
+Datac$Cooccurrence<-factor(Datac$Cooccurrence)
+Datac$Time<-factor(Datac$Time)
+fit2<-aov_car(value ~ Contingency * Cooccurrence * Time + Error(subject/(Time)),data = Datac, anova_table = list(es = "pes"))
+main<-lsmeans(fit2, ~Contingency)
+pairs(main)
+table(Data$Contingency)
+1/exp(ttest.tstat(t=0.44, n1=108, n2=100, rscale = 0.707)[['bf']]) # BF0=6.04
+
+##### 4. Create standardized scores for combined analysis #######
+
+Data$Expect_1<-((Data$Expect_1-mean(Data$Expect_1))/sd(Data$Expect_1))
+Data$Expect_2<-((Data$Expect_2-mean(Data$Expect_2))/sd(Data$Expect_2))
+Data$Expect_3<-((Data$Expect_3-mean(Data$Expect_3))/sd(Data$Expect_3))
+Data$X2_Expect_1<-((Data$X2_Expect_1-mean(Data$X2_Expect_1))/sd(Data$X2_Expect_1))
+Data$X2_Expect_2<-((Data$X2_Expect_2-mean(Data$X2_Expect_2))/sd(Data$X2_Expect_2))
+Data$X2_Expect_3<-((Data$X2_Expect_3-mean(Data$X2_Expect_3))/sd(Data$X2_Expect_3))
+
+Data$Expect1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Expect_1,-1000)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Expect_2,Data$Expect1_CSplus)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Expect_2,Data$Expect1_CSplus)
+Data$Expect1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Expect_1,Data$Expect1_CSplus)
+
+Data$Expect1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Expect_1,-1000)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Expect_2,Data$Expect1_CSmin)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Expect_2,Data$Expect1_CSmin)
+Data$Expect1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Expect_1,Data$Expect1_CSmin)
+
+Data$Expect2_CSplus<-ifelse(Data$Csplus==1,Data$X2_Expect_1,-1000)
+Data$Expect2_CSplus<-ifelse(Data$Csplus==2,Data$X2_Expect_2,Data$Expect2_CSplus)
+
+Data$Expect2_CSmin<-ifelse(Data$Csplus==2,Data$X2_Expect_1,-1000)
+Data$Expect2_CSmin<-ifelse(Data$Csplus==1,Data$X2_Expect_2,Data$Expect2_CSmin)
+
+Data$Expect3_CSplus<-ifelse(Data$Csplus==1,Data$X3_Expect_1,-1000)
+Data$Expect3_CSplus<-ifelse(Data$Csplus==2,Data$X3_Expect_2,Data$Expect3_CSplus)
+
+Data$Expect3_CSmin<-ifelse(Data$Csplus==2,Data$X3_Expect_1,-1000)
+Data$Expect3_CSmin<-ifelse(Data$Csplus==1,Data$X3_Expect_2,Data$Expect3_CSmin)
+
+Data$Liking_1<-((Data$Liking_1-mean(Data$Liking_1))/sd(Data$Liking_1))
+Data$Liking_2<-((Data$Liking_2-mean(Data$Liking_2))/sd(Data$Liking_2))
+Data$X2_Liking_1<-((Data$X2_Liking_1-mean(Data$X2_Liking_1))/sd(Data$X2_Liking_1))
+Data$X2_Liking_2<-((Data$X2_Liking_2-mean(Data$X2_Liking_2))/sd(Data$X2_Liking_2))
+
+Data$Liking1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Liking_1,-1000)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Liking_2,Data$Liking1_CSplus)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Liking_2,Data$Liking1_CSplus)
+Data$Liking1_CSplus<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Liking_1,Data$Liking1_CSplus)
+
+Data$Liking1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==2,Data$Liking_1,-1000)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==1&Data$conditorder==1,Data$Liking_2,Data$Liking1_CSmin)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==2,Data$Liking_2,Data$Liking1_CSmin)
+Data$Liking1_CSmin<-ifelse(Data$Csplus==2&Data$conditorder==1,Data$Liking_1,Data$Liking1_CSmin)
+
+Data$Liking2_CSplus<-ifelse(Data$Csplus==1,Data$X2_Liking_1,-1000)
+Data$Liking2_CSplus<-ifelse(Data$Csplus==2,Data$X2_Liking_2,Data$Liking2_CSplus)
+
+Data$Liking2_CSmin<-ifelse(Data$Csplus==2,Data$X2_Liking_1,-1000)
+Data$Liking2_CSmin<-ifelse(Data$Csplus==1,Data$X2_Liking_2,Data$Liking2_CSmin)
+
+Data$Liking3_CSplus<-ifelse(Data$Csplus==1,Data$X3_Liking_1,-1000)
+Data$Liking3_CSplus<-ifelse(Data$Csplus==2,Data$X3_Liking_2,Data$Liking3_CSplus)
+
+Data$Liking3_CSmin<-ifelse(Data$Csplus==2,Data$X3_Liking_1,-1000)
+Data$Liking3_CSmin<-ifelse(Data$Csplus==1,Data$X3_Liking_2,Data$Liking3_CSmin)
+
+write.table(Data, "DataFINAL.txt", sep="\t") 
+
+==== raw text: 5_DataAnalyses_IAT.R
+############### DATA ANALYSIS PART 2: Analysis IAT ##############
+## Last update: 03/06/2018 ##
+## Author: Pieter Van Dessel ##
+## Made in: RStudio Version 0.98.1103 ##
+## R version 3.2.5 (2016-04-14) ##
+
+##### Load libraries ####
+library(Hmisc)
+library(BayesFactor)
+library(car)
+library(effects)
+library(lsr)
+library(psy)
+library(heplots)
+
+##### 1. Read in final data-file ####
+
+Data<-read.table("Data3.txt")
+
+Data2<-read.table("DataFINAL.txt")
+Data2<-Data2[Data2$subject %in% Data$subject,]
+
+Data<-merge(Data,Data2,by="subject")
+describe(Data) #201 pps
+
+##### 2. ANOVA IAT  #######
+
+# calculate reliability
+cor.test(Data$IAT1_odd, Data$IAT1_even) #r=0.74
+
+#create scores
+Data$IAT<-ifelse(Data$Csplus==1,Data$IAT1,Data$IAT1*-1)
+
+# t-test
+t.test(Data$IAT) #p = .13
+sd(Data$IAT)
+cohensD(Data$IAT)
+
+#correlate with explicit scores
+
+Data$Exp1<-Data$Expect1_CSplus-Data$Expect1_CSmin
+Data$Exp2<-Data$Expect2_CSplus-Data$Expect2_CSmin
+Data$Exp3<-Data$Expect3_CSplus-Data$Expect3_CSmin
+
+Data$Lik1<-Data$Liking1_CSplus-Data$Liking1_CSmin
+Data$Lik2<-Data$Liking2_CSplus-Data$Liking2_CSmin
+Data$Lik3<-Data$Liking3_CSplus-Data$Liking3_CSmin
+
+cor.test(Data$IAT,Data$Lik1)
+cor.test(Data$IAT,Data$Lik2)
+cor.test(Data$IAT,Data$Lik3)
+
+cor.test(Data$IAT,Data$Exp1)
+cor.test(Data$IAT,Data$Exp2)
+cor.test(Data$IAT,Data$Exp3)
+
+# factorize variables
+Data$Contingency<-factor(Data$Contingency)
+Data$Cooccurrence<-factor(Data$Cooccurrence)
+
+# ANOVA
+fit <- lm(IAT~Cooccurrence*Contingency, data=Data,
+             contrasts = list(Cooccurrence="contr.sum",Contingency="contr.sum",IAT1_block="contr.sum"))
+summary(fit)
+Anova(fit, type="III") 
+etasq(fit, anova = TRUE)
+
+# effect of IAT contingency
+effect("Contingency", fit) # p.055
+
+Data1<-Data[Data$Contingency==1,] #high
+Data2<-Data[Data$Contingency==2,] #low
+sd(Data1$IAT)
+sd(Data2$IAT)
+
+t.test(Data1$IAT)
+t.test(Data2$IAT)
+cohensD(Data2$IAT)
+
+==== raw text: Data1.txt
+"subject"	"Liking_1"	"Expect_1"	"measureorder.x"	"Liking_2"	"Expect_2"	"2_Liking_1"	"2_Expect_1"	"2_Liking_2"	"2_Expect_2"	"measureorder.y"	"conditorder"	"3_Liking_1"	"3_Expect_1"	"3_Liking_2"	"3_Expect_2"	"measureorder"	"USaversiveness"	"instructionclarity"	"instructionbelief"	"Contingency"	"Cooccurrence"	"Csplus"	"concorr"
+"1"	3	0	4	1	2	5	3	5	0	5	1	1	0	5	0	5	1	1	2	3	2	1	1	0
+"2"	4	0	9	1	0	5	0	5	0	1	1	2	0	5	0	1	1	3	7	8	2	1	1	2
+"3"	5	0	5	1	0	1	2	9	1	1	1	1	2	9	1	1	1	2	9	9	1	2	1	2
+"4"	6	0	1	1	0	9	0	9	0	1	1	2	0	7	0	5	1	-3	9	7	1	2	1	2
+"5"	17	-6	8	2	4	1	-4	8	6	1	2	1	0	6	0	3	2	3	3	6	1	1	1	2
+"6"	19	-10	9	2	-10	1	-10	8	-10	1	2	1	-10	9	-10	1	2	5	6	7	2	1	1	1
+"7"	20	0	1	2	-5	5	-5	5	10	1	2	2	-5	5	10	1	2	2	9	5	2	1	1	2
+"8"	23	-9	5	2	-9	1	2	5	-2	5	2	1	2	5	-2	5	2	4	2	4	2	2	1	2
+"9"	30	8	8	2	7	6	6	8	7	8	2	2	9	8	7	8	2	4	9	9	1	2	2	1
+"10"	33	0	5	1	0	9	0	7	0	1	1	1	0	7	0	1	1	5	5	4	1	1	1	2
+"11"	35	0	5	1	0	1	0	5	0	1	1	1	0	6	0	1	1	4	7	0	2	1	1	2
+"12"	37	0	7	1	0	1	0	4	0	4	1	1	0	6	1	3	1	4	7	9	1	2	1	2
+"13"	42	0	7	1	0	6	-4	1	-2	1	1	2	-5	1	-4	1	1	5	9	4	1	1	2	2
+"14"	44	-8	3	1	-4	1	-7	3	-5	4	1	2	-3	4	3	4	1	-1	4	4	2	1	2	1
+"15"	45	0	1	1	0	9	-5	1	-5	9	1	1	-5	1	-5	9	1	5	9	9	1	2	2	2
+"16"	50	8	8	2	9	8	8	8	8	9	2	2	8	8	9	8	2	5	9	9	1	1	1	1
+"17"	55	9	7	2	10	1	10	9	-10	1	2	1	10	9	1	1	2	5	9	9	2	2	1	2
+"18"	56	2	1	2	-1	5	0	5	8	1	2	2	-1	5	1	1	2	4	9	9	2	2	1	2
+"19"	57	0	1	2	0	8	10	1	-2	9	2	1	2	5	-2	9	2	5	9	9	1	1	2	2
+"20"	58	-4	8	2	-3	1	2	1	3	8	2	2	-2	1	2	8	2	4	8	7	1	1	2	2
+"21"	67	0	5	1	0	1	0	6	0	1	1	1	0	5	0	1	1	3	7	9	2	1	1	2
+"22"	71	0	5	1	2	1	0	7	0	1	1	1	0	6	0	1	1	2	3	8	2	2	1	2
+"23"	72	7	8	1	8	8	5	8	9	8	1	2	7	7	9	9	1	5	9	9	2	2	1	1
+"24"	73	0	1	1	-2	8	0	1	-2	8	1	1	1	1	0	8	1	3	7	8	1	1	2	2
+"25"	75	0	6	1	0	5	0	5	0	5	1	1	0	4	0	5	1	0	5	5	2	1	2	0
+"26"	77	0	1	1	0	7	0	1	0	7	1	1	0	1	0	7	1	0	9	9	1	2	2	2
+"27"	79	-6	6	1	0	9	5	1	-10	9	1	1	10	4	-10	4	1	5	6	5	2	2	2	2
+"28"	84	0	1	2	-7	8	-9	6	8	1	2	2	-8	6	9	1	2	5	9	8	2	1	1	2
+"29"	86	0	1	2	-7	8	-7	8	0	1	2	2	-7	7	0	1	2	4	8	9	1	2	1	2
+"30"	88	10	1	2	-7	5	-4	3	10	1	2	2	1	5	0	5	2	4	9	7	2	2	1	2
+"31"	89	-10	5	2	-10	5	-10	1	-10	7	2	1	-10	1	-10	7	2	5	8	7	1	1	2	2
+"32"	92	-10	7	2	-10	2	-1	3	5	7	2	2	-3	5	4	6	2	3	7	9	2	1	2	2
+"33"	95	0	1	2	0	2	0	1	0	7	2	1	0	1	0	1	2	3	9	8	2	2	2	2
+"34"	97	4	8	1	2	3	-2	8	4	2	1	1	0	9	0	1	1	2	7	9	1	1	1	2
+"35"	98	0	1	1	0	6	-3	7	6	1	1	2	-2	6	3	1	1	3	8	9	1	1	1	2
+"36"	100	3	1	1	-3	6	3	7	4	1	1	2	3	6	4	1	1	3	9	9	2	1	1	2
+"37"	101	0	7	1	0	1	0	7	0	1	1	1	0	8	0	1	1	5	9	9	1	2	1	2
+"38"	105	0	1	1	-1	2	5	1	-3	7	1	1	-3	1	-5	7	1	2	9	6	1	1	2	2
+"39"	107	0	1	1	3	9	3	4	2	2	1	1	-2	7	-1	5	1	-1	9	9	2	1	2	2
+"40"	109	3	7	1	8	8	6	8	7	7	1	1	9	8	7	8	1	5	9	9	1	2	2	1
+"41"	112	-3	6	1	-3	4	1	1	6	1	1	2	1	1	2	2	1	3	9	5	2	2	2	2
+"42"	120	8	1	2	5	9	-1	7	0	3	2	2	2	7	0	3	2	-2	8	7	2	2	1	2
+"43"	122	0	1	2	-6	9	0	8	5	1	2	2	-5	9	8	1	2	3	9	9	1	1	2	0
+"44"	125	0	1	2	0	8	0	1	0	8	2	1	2	1	-1	8	2	3	6	9	1	2	2	2
+"45"	127	8	1	2	0	5	8	1	-3	5	2	1	-2	5	-2	5	2	2	7	9	2	2	2	2
+"46"	129	0	1	1	-10	1	0	9	-10	9	1	1	0	9	0	1	1	5	9	9	1	1	1	1
+"48"	135	-2	6	1	-7	1	-1	4	1	1	1	1	-4	6	1	1	1	0	7	7	2	2	1	2
+"49"	139	-10	1	1	0	5	0	1	0	1	1	1	0	5	0	5	1	-5	5	5	2	1	2	1
+"50"	141	1	1	1	-1	1	3	1	1	2	1	1	-8	1	5	3	1	2	9	9	1	2	2	2
+"51"	143	-10	6	1	-10	6	1	1	1	6	1	1	0	1	0	6	1	2	7	4	2	2	2	2
+"52"	144	0	5	1	0	1	0	1	0	5	1	2	0	1	0	5	1	4	6	8	2	2	2	2
+"53"	145	0	7	2	0	1	0	8	0	1	2	1	0	6	0	1	2	3	7	6	1	1	1	2
+"56"	149	-2	7	2	5	1	-2	7	6	1	2	1	-3	7	5	1	2	4	9	8	1	2	1	2
+"58"	153	0	1	2	0	8	0	1	0	1	2	1	0	1	0	1	2	5	9	9	1	1	2	2
+"59"	156	0	5	2	0	1	0	1	-1	5	2	2	0	5	0	5	2	4	2	8	2	1	2	2
+"60"	157	-5	1	2	-10	7	6	1	-2	9	2	1	3	1	2	9	2	5	9	9	1	2	2	2
+"61"	159	0	1	2	0	1	-4	1	-2	5	2	1	-4	1	-2	5	2	5	9	0	2	2	2	2
+"62"	161	0	8	1	0	1	0	8	0	1	1	1	0	3	0	2	1	4	9	9	1	1	1	2
+"63"	163	0	9	1	0	1	0	6	0	1	1	1	5	7	2	1	1	2	9	9	2	1	1	2
+"64"	164	0	1	1	3	5	2	8	-2	1	1	2	3	7	-1	1	1	3	9	9	2	1	1	2
+"65"	166	0	2	1	-3	7	0	1	0	1	1	2	0	9	0	1	1	3	9	8	1	2	1	2
+"66"	167	4	4	1	-3	2	0	6	4	2	1	1	6	5	5	7	1	-3	6	7	2	2	1	2
+"67"	168	0	1	1	3	5	-1	3	-1	1	1	2	0	1	-1	1	1	4	9	9	2	2	1	2
+"68"	169	8	8	1	9	8	7	8	7	6	1	1	8	8	7	8	1	4	9	8	1	1	2	1
+"69"	172	3	1	1	0	1	0	1	0	2	1	2	0	2	0	3	1	4	2	2	2	1	2	2
+"70"	177	8	8	2	10	1	7	8	10	1	2	1	10	9	10	1	2	5	9	9	1	1	1	2
+"71"	178	0	1	2	0	7	-3	5	3	1	2	2	-3	8	3	1	2	2	4	6	1	1	1	2
+"72"	179	-10	5	2	-10	1	-10	5	-10	1	2	1	-10	5	-10	1	2	3	7	8	2	1	1	2
+"73"	182	10	1	2	-10	7	-10	7	10	9	2	2	-10	7	-10	9	2	5	9	9	1	2	1	1
+"74"	183	-3	5	2	1	1	0	5	0	1	2	1	0	5	0	1	2	5	8	8	2	2	1	2
+"75"	184	0	1	2	-10	5	0	5	0	1	2	2	0	5	0	5	2	1	9	9	2	2	1	2
+"76"	186	-8	8	2	-7	1	8	1	5	8	2	2	6	1	7	8	2	4	8	9	1	1	2	2
+"77"	189	9	7	2	8	1	7	6	6	1	2	1	6	7	4	1	2	1	9	9	1	2	2	0
+"78"	192	0	5	2	0	1	0	5	0	5	2	2	0	5	0	5	2	4	9	9	2	2	2	2
+"79"	193	0	7	1	0	1	5	1	-5	1	1	1	5	5	5	5	1	4	7	4	1	1	1	2
+"80"	194	-10	1	1	-9	8	-9	8	-10	1	1	2	-9	1	-10	1	1	5	9	9	1	1	1	2
+"81"	196	2	2	1	-5	6	-3	6	2	2	1	2	-2	5	2	2	1	4	9	7	2	1	1	2
+"82"	197	4	5	1	8	1	7	6	4	1	1	1	7	5	5	1	1	5	9	8	1	2	1	2
+"83"	198	0	1	1	-2	6	-2	7	3	1	1	2	0	3	0	1	1	4	9	8	1	2	1	2
+"84"	199	-2	5	1	0	1	-1	5	2	1	1	1	1	6	-1	1	1	2	3	7	2	2	1	2
+"85"	202	5	6	1	9	1	9	1	3	7	1	2	9	1	0	7	1	3	9	8	1	1	2	2
+"86"	205	0	1	1	3	2	4	1	3	7	1	1	4	7	2	7	1	3	9	9	1	2	2	2
+"87"	207	10	9	1	10	9	0	5	0	1	1	1	5	5	5	5	1	5	9	9	2	2	2	2
+"88"	208	0	5	1	8	1	10	1	-10	5	1	2	10	1	-10	5	1	4	9	9	2	2	2	2
+"89"	213	4	8	2	-6	1	0	8	0	1	2	1	0	8	0	1	2	-5	4	0	1	2	1	2
+"90"	215	-6	5	2	7	9	-7	6	10	1	2	1	-7	9	10	9	2	5	9	9	2	2	1	2
+"91"	217	2	1	2	4	9	2	1	4	8	2	1	2	3	4	8	2	2	9	9	1	1	2	2
+"92"	218	0	8	2	0	1	0	1	0	8	2	2	0	1	0	8	2	3	9	9	1	1	2	2
+"93"	221	4	8	2	7	8	6	7	6	7	2	1	5	8	7	9	2	3	9	9	1	2	2	2
+"94"	222	0	7	2	10	1	0	2	3	3	2	2	2	2	3	4	2	4	6	8	1	2	2	2
+"95"	224	-2	6	2	0	2	0	2	-3	7	2	2	1	2	-2	2	2	3	8	8	2	2	2	2
+"96"	226	7	1	1	-1	6	-3	8	5	1	1	2	-4	8	7	1	1	3	8	6	1	1	1	2
+"97"	227	1	8	1	-5	1	1	8	-5	1	1	1	5	8	-5	1	1	4	9	9	2	1	1	2
+"98"	228	0	1	1	0	3	0	5	0	1	1	2	0	5	0	1	1	5	3	2	2	1	1	2
+"99"	229	0	8	1	0	2	0	8	0	2	1	1	0	5	0	5	1	5	9	4	1	2	1	2
+"100"	232	0	1	1	0	5	0	5	10	1	1	2	0	5	10	1	1	3	7	8	2	2	1	2
+"101"	233	-10	1	1	-5	5	5	1	5	7	1	1	7	1	7	7	1	3	8	8	1	1	2	2
+"102"	234	10	7	1	10	1	10	1	10	7	1	2	10	1	10	7	1	0	9	8	1	1	2	2
+"103"	236	0	7	1	5	1	5	1	0	7	1	2	5	1	1	6	1	5	9	9	2	1	2	2
+"104"	239	-1	1	1	0	9	1	1	5	9	1	1	0	1	3	8	1	1	8	6	2	2	2	2
+"105"	240	0	5	1	0	1	0	1	0	5	1	2	0	1	-2	5	1	-1	9	9	2	2	2	2
+"106"	242	1	1	2	1	7	1	7	0	1	2	2	0	5	0	5	2	4	8	9	1	1	1	2
+"107"	246	-7	1	2	-6	6	0	6	0	1	2	2	0	6	0	1	2	-3	7	7	1	2	1	2
+"108"	250	6	1	2	6	1	5	1	3	6	2	2	7	1	3	6	2	3	8	8	1	1	2	2
+"109"	252	-10	6	2	0	2	0	1	3	7	2	2	0	1	3	5	2	5	9	2	2	1	2	2
+"110"	254	0	8	2	0	4	-2	5	4	8	2	2	0	3	0	8	2	4	8	9	1	2	2	2
+"111"	257	-1	7	1	8	1	7	8	7	1	1	1	7	7	8	1	1	5	9	7	1	1	1	2
+"112"	259	-7	6	1	0	1	-3	5	7	1	1	1	-2	7	0	1	1	5	6	9	2	1	1	2
+"113"	260	0	1	1	0	2	-1	5	4	1	1	2	-9	5	-2	1	1	-5	5	9	2	1	1	2
+"114"	261	0	5	1	10	2	-1	5	-1	5	1	1	-1	5	-1	2	1	4	5	6	1	2	1	2
+"115"	263	0	6	1	10	1	-4	5	10	1	1	1	0	5	10	1	1	4	9	9	2	2	1	2
+"116"	268	0	5	1	0	1	0	1	0	7	1	2	0	1	0	7	1	-3	8	9	2	1	2	2
+"117"	270	7	8	1	6	6	7	8	7	8	1	2	7	7	7	8	1	4	9	9	1	2	2	2
+"118"	271	0	1	1	0	5	0	1	0	5	1	1	0	5	0	5	1	1	9	3	2	2	2	2
+"119"	276	0	1	2	0	5	0	5	0	1	2	2	0	5	0	5	2	0	9	9	2	1	1	2
+"120"	277	3	8	2	6	1	7	8	6	1	2	1	6	9	7	1	2	4	9	9	1	2	1	2
+"121"	280	0	1	2	0	6	0	7	0	6	2	2	0	8	0	1	2	2	9	9	2	2	1	2
+"122"	281	0	1	2	0	7	0	1	0	7	2	1	0	1	0	7	2	5	9	9	1	1	2	2
+"123"	282	-5	7	2	-5	1	0	1	0	7	2	2	0	1	0	7	2	3	9	9	1	1	2	2
+"124"	283	2	1	2	-6	7	2	1	-4	5	2	1	0	2	-1	2	2	2	8	8	2	1	2	2
+"125"	287	0	1	2	0	5	0	1	0	5	2	1	0	1	0	5	2	5	9	8	2	2	2	2
+"126"	291	3	6	1	2	2	-3	6	4	1	1	1	-6	6	4	2	1	4	9	3	2	1	1	2
+"127"	292	0	1	1	0	1	0	5	0	1	1	2	0	5	0	1	1	3	9	7	2	1	1	2
+"128"	293	0	9	1	5	1	-3	9	3	1	1	1	0	9	3	1	1	5	9	9	1	2	1	2
+"129"	294	5	1	1	5	2	2	5	5	1	1	2	4	5	3	1	1	3	9	7	1	2	1	2
+"130"	297	0	1	1	0	7	0	1	-2	7	1	1	4	1	-3	7	1	3	5	6	1	1	2	2
+"131"	299	5	1	1	-10	5	10	1	-10	6	1	1	0	1	0	5	1	5	9	9	2	1	2	2
+"132"	300	0	6	1	0	1	0	1	0	1	1	2	0	1	0	1	1	3	9	8	2	1	2	2
+"133"	301	0	5	1	0	5	8	1	-9	7	1	1	0	1	-4	6	1	5	7	3	1	2	2	2
+"134"	302	0	9	1	6	1	6	1	0	9	1	2	0	8	0	7	1	5	9	9	1	2	2	2
+"135"	307	10	3	2	9	1	4	3	8	1	2	1	7	5	9	1	2	5	9	9	2	1	1	2
+"136"	310	0	1	2	-7	7	-7	7	7	1	2	2	-7	7	7	1	2	5	9	9	1	2	1	2
+"137"	312	0	1	2	-3	5	0	5	0	1	2	2	0	5	0	1	2	3	9	9	2	2	1	2
+"138"	315	0	1	2	0	5	0	1	0	5	2	1	0	1	0	5	2	2	9	9	2	1	2	2
+"139"	317	0	1	2	2	7	0	1	2	7	2	1	0	1	1	7	2	3	9	7	1	2	2	2
+"140"	325	0	7	1	0	1	0	7	0	1	1	1	0	5	0	1	1	5	9	5	1	2	1	2
+"141"	328	0	3	1	0	9	0	9	0	3	1	2	0	5	0	5	1	2	8	8	2	2	1	2
+"143"	338	-10	1	2	-10	8	0	5	0	5	2	2	0	5	0	4	2	2	7	8	1	1	1	2
+"144"	339	0	5	2	0	1	0	5	0	1	2	1	0	5	0	1	2	4	9	9	2	1	1	2
+"145"	342	0	1	2	0	5	0	5	0	5	2	2	0	5	0	5	2	3	9	7	1	2	1	1
+"146"	344	0	1	2	-5	5	-5	5	0	1	2	2	-5	5	0	1	2	3	9	9	2	2	1	2
+"147"	345	-10	1	2	-10	5	10	1	-10	5	2	1	10	1	-10	8	2	4	9	9	1	1	2	2
+"148"	346	0	8	2	0	1	0	1	0	8	2	2	-1	1	2	8	2	-5	9	8	1	1	2	2
+"149"	348	0	5	2	0	1	0	1	0	7	2	2	0	1	0	6	2	3	7	7	2	1	2	2
+"150"	350	0	9	2	0	1	10	1	3	7	2	2	10	1	0	9	2	2	9	9	1	2	2	2
+"151"	352	0	5	2	0	1	-3	1	3	4	2	2	7	1	-3	7	2	4	9	8	2	2	2	2
+"152"	355	8	5	1	9	1	7	5	9	1	1	1	-2	5	8	1	1	4	7	8	2	1	1	2
+"153"	361	0	1	1	0	1	0	1	0	7	1	1	0	1	0	8	1	2	9	9	1	1	2	2
+"154"	366	-10	5	1	-10	1	0	1	1	7	1	2	1	1	2	8	1	3	8	8	1	2	2	2
+"155"	369	0	8	2	10	1	-1	8	5	1	2	1	-1	8	5	1	2	3	9	6	1	1	1	2
+"156"	371	4	4	2	6	4	3	5	5	1	2	1	2	6	6	1	2	2	9	8	2	1	1	2
+"157"	376	-8	1	2	-7	6	0	2	-6	6	2	2	-2	3	0	5	2	5	9	7	2	2	1	0
+"158"	377	0	1	2	0	9	0	1	0	9	2	1	0	1	0	9	2	0	8	7	1	1	2	2
+"159"	378	-10	8	2	-10	1	4	1	-10	8	2	2	0	5	0	5	2	5	7	5	1	1	2	2
+"160"	379	0	1	2	-1	4	8	2	-6	7	2	1	8	1	-1	7	2	1	9	7	2	1	2	2
+"161"	382	0	8	2	0	1	0	1	0	8	2	2	0	1	0	8	2	2	9	9	1	2	2	2
+"162"	383	0	1	2	0	5	0	5	0	5	2	1	0	1	0	5	2	2	9	9	2	2	2	2
+"163"	384	-2	7	2	10	1	10	1	-2	5	2	2	8	1	-1	7	2	3	9	9	2	2	2	2
+"164"	385	0	7	1	0	1	0	8	-2	1	1	1	-1	5	-5	1	1	4	7	5	1	1	1	2
+"165"	387	0	7	1	0	1	0	5	0	1	1	1	0	1	0	1	1	3	7	7	2	1	1	2
+"166"	388	0	1	1	0	5	0	5	0	1	1	2	0	5	0	1	1	3	9	9	2	1	1	2
+"167"	389	0	1	1	0	1	0	7	0	2	1	1	-4	7	5	1	1	1	5	7	1	2	1	2
+"168"	391	6	3	1	-3	1	5	8	-3	2	1	1	-6	4	2	1	1	3	8	9	2	2	1	2
+"169"	393	4	9	1	4	1	4	1	-4	8	1	1	4	1	-7	8	1	3	9	9	1	1	2	2
+"170"	394	10	9	1	10	9	10	9	10	9	1	2	9	8	10	9	1	5	9	8	1	1	2	0
+"171"	396	0	5	1	0	2	3	2	-4	7	1	2	2	2	-4	7	1	4	3	6	2	1	2	2
+"172"	397	0	5	1	0	5	0	5	0	5	1	1	0	5	0	5	1	2	9	8	1	2	2	2
+"173"	398	0	7	1	0	1	0	1	0	7	1	2	0	1	0	7	1	2	9	9	1	2	2	2
+"174"	401	-10	7	2	3	2	-9	7	2	2	2	1	-9	8	1	2	2	5	8	2	1	1	1	2
+"175"	403	0	6	2	0	1	0	7	0	1	2	1	0	7	0	1	2	3	9	9	2	1	1	2
+"176"	407	-3	6	2	9	1	-6	6	7	1	2	1	-6	7	5	1	2	3	7	9	2	2	1	2
+"177"	409	-10	1	2	-10	8	0	1	-10	1	2	1	0	1	-10	8	2	2	3	7	1	1	2	2
+"179"	419	0	5	1	0	1	0	5	0	1	1	1	0	5	0	1	1	-4	9	8	2	1	1	2
+"180"	421	6	7	1	4	1	-5	7	3	1	1	1	5	6	2	1	1	3	9	8	1	2	1	2
+"181"	422	2	6	1	0	6	3	7	2	7	1	2	7	8	6	8	1	2	8	8	1	2	1	0
+"182"	423	0	6	1	0	1	0	6	0	1	1	1	0	5	0	1	1	1	9	9	2	2	1	2
+"183"	426	0	6	1	5	1	5	1	0	7	1	2	5	1	0	7	1	4	7	7	1	1	2	2
+"184"	428	0	6	1	10	1	10	1	5	6	1	2	10	1	6	7	1	3	7	7	2	1	2	2
+"185"	434	0	1	2	-8	8	-8	8	0	1	2	2	-8	9	0	1	2	4	9	9	1	1	1	2
+"186"	437	-10	8	2	0	1	-8	8	1	1	2	1	-7	8	1	1	2	5	9	8	1	2	1	2
+"187"	438	2	1	2	-4	8	-4	8	2	1	2	2	-5	8	2	1	2	2	7	6	1	2	1	2
+"188"	441	0	1	2	0	7	0	1	-2	7	2	1	0	1	-2	8	2	5	8	9	1	1	2	2
+"189"	442	0	6	2	0	1	2	1	-1	6	2	2	0	1	0	7	2	4	6	7	1	1	2	2
+"190"	445	0	1	2	0	8	0	1	0	8	2	1	0	1	0	8	2	-5	9	0	1	2	2	2
+"191"	447	-7	1	2	-2	5	-3	1	0	5	2	1	7	6	5	7	2	3	8	7	2	2	2	2
+"192"	451	10	5	1	10	2	5	1	5	1	1	1	7	1	7	1	1	3	9	8	2	1	1	2
+"193"	452	1	1	1	-4	6	-2	4	4	1	1	2	-7	5	6	5	1	2	9	8	2	1	1	2
+"194"	453	6	7	1	7	1	8	2	-3	1	1	1	7	8	-2	1	1	5	8	7	1	2	1	2
+"195"	456	0	1	1	7	6	9	5	-8	1	1	2	7	5	-7	1	1	5	9	9	2	2	1	2
+"196"	459	0	1	1	0	5	0	5	0	6	1	1	0	5	0	6	1	3	9	8	2	1	2	2
+"197"	462	0	8	1	0	1	0	1	0	6	1	2	0	1	0	6	1	-5	7	7	1	2	2	2
+"198"	464	10	8	1	10	1	10	1	10	5	1	2	10	1	10	8	1	5	9	9	2	2	2	2
+"199"	465	0	1	2	-10	1	8	8	0	5	2	1	8	8	8	8	2	5	8	8	1	1	1	2
+"200"	466	2	1	2	2	8	2	8	2	1	2	2	2	8	2	1	2	1	9	8	1	1	1	2
+"201"	470	10	9	2	10	9	10	9	10	9	2	2	10	9	9	9	2	4	9	9	1	2	1	0
+"202"	473	0	1	2	1	6	2	7	0	4	2	1	3	7	0	3	2	-5	7	6	1	1	2	2
+"203"	483	0	5	1	4	1	-6	5	4	1	1	1	-6	5	5	1	1	4	9	9	2	1	1	2
+"204"	484	5	1	1	0	5	0	5	5	1	1	2	0	5	5	1	1	2	3	9	2	1	1	2
+"205"	488	0	1	1	0	8	-1	5	3	5	1	2	2	7	1	2	1	3	9	9	2	2	1	2
+"206"	492	0	6	1	7	1	5	1	1	6	1	2	4	1	7	7	1	5	9	9	2	1	2	2
+"207"	494	0	7	1	0	1	0	1	0	4	1	2	0	1	0	4	1	3	7	3	1	2	2	2
+"208"	502	3	1	2	3	1	0	6	0	1	2	2	0	5	0	1	2	2	5	6	1	2	1	2
+"209"	504	0	1	2	0	1	0	1	0	4	2	2	0	1	0	6	2	5	9	8	2	2	1	0
+"210"	506	-10	8	2	0	1	0	1	-9	7	2	2	0	2	-10	8	2	5	8	9	1	1	2	2
+"211"	511	4	5	2	2	7	5	1	6	8	2	1	2	3	7	7	2	1	8	9	2	2	2	2
+"212"	512	-6	5	2	0	1	0	1	-4	5	2	2	0	1	-2	5	2	2	9	7	2	2	2	2
+"213"	518	0	1	1	3	7	3	1	0	1	1	2	2	7	5	1	1	3	9	9	1	2	1	2
+"214"	526	0	8	1	2	1	2	1	0	8	1	2	3	1	-1	7	1	2	9	9	1	2	2	2
+
+==== raw text: Data2.txt
+"subject"	"Liking_1"	"Expect_1"	"measureorder.x"	"Liking_2"	"Expect_2"	"X2_Liking_1"	"X2_Expect_1"	"X2_Liking_2"	"X2_Expect_2"	"measureorder.y"	"conditorder"	"X3_Liking_1"	"X3_Expect_1"	"X3_Liking_2"	"X3_Expect_2"	"measureorder"	"USaversiveness"	"instructionclarity"	"instructionbelief"	"Contingency"	"Cooccurrence"	"Csplus"	"concorr"
+"1"	3	0	4	1	2	5	3	5	0	5	1	1	0	5	0	5	1	1	2	3	2	1	1	0
+"2"	4	0	9	1	0	5	0	5	0	1	1	2	0	5	0	1	1	3	7	8	2	1	1	2
+"3"	5	0	5	1	0	1	2	9	1	1	1	1	2	9	1	1	1	2	9	9	1	2	1	2
+"4"	6	0	1	1	0	9	0	9	0	1	1	2	0	7	0	5	1	-3	9	7	1	2	1	2
+"5"	17	-6	8	2	4	1	-4	8	6	1	2	1	0	6	0	3	2	3	3	6	1	1	1	2
+"6"	19	-10	9	2	-10	1	-10	8	-10	1	2	1	-10	9	-10	1	2	5	6	7	2	1	1	1
+"7"	20	0	1	2	-5	5	-5	5	10	1	2	2	-5	5	10	1	2	2	9	5	2	1	1	2
+"8"	23	-9	5	2	-9	1	2	5	-2	5	2	1	2	5	-2	5	2	4	2	4	2	2	1	2
+"9"	30	8	8	2	7	6	6	8	7	8	2	2	9	8	7	8	2	4	9	9	1	2	2	1
+"10"	33	0	5	1	0	9	0	7	0	1	1	1	0	7	0	1	1	5	5	4	1	1	1	2
+"11"	35	0	5	1	0	1	0	5	0	1	1	1	0	6	0	1	1	4	7	0	2	1	1	2
+"12"	37	0	7	1	0	1	0	4	0	4	1	1	0	6	1	3	1	4	7	9	1	2	1	2
+"13"	42	0	7	1	0	6	-4	1	-2	1	1	2	-5	1	-4	1	1	5	9	4	1	1	2	2
+"14"	44	-8	3	1	-4	1	-7	3	-5	4	1	2	-3	4	3	4	1	-1	4	4	2	1	2	1
+"15"	45	0	1	1	0	9	-5	1	-5	9	1	1	-5	1	-5	9	1	5	9	9	1	2	2	2
+"16"	50	8	8	2	9	8	8	8	8	9	2	2	8	8	9	8	2	5	9	9	1	1	1	1
+"17"	55	9	7	2	10	1	10	9	-10	1	2	1	10	9	1	1	2	5	9	9	2	2	1	2
+"18"	56	2	1	2	-1	5	0	5	8	1	2	2	-1	5	1	1	2	4	9	9	2	2	1	2
+"19"	57	0	1	2	0	8	10	1	-2	9	2	1	2	5	-2	9	2	5	9	9	1	1	2	2
+"20"	58	-4	8	2	-3	1	2	1	3	8	2	2	-2	1	2	8	2	4	8	7	1	1	2	2
+"21"	67	0	5	1	0	1	0	6	0	1	1	1	0	5	0	1	1	3	7	9	2	1	1	2
+"22"	71	0	5	1	2	1	0	7	0	1	1	1	0	6	0	1	1	2	3	8	2	2	1	2
+"23"	72	7	8	1	8	8	5	8	9	8	1	2	7	7	9	9	1	5	9	9	2	2	1	1
+"24"	73	0	1	1	-2	8	0	1	-2	8	1	1	1	1	0	8	1	3	7	8	1	1	2	2
+"25"	75	0	6	1	0	5	0	5	0	5	1	1	0	4	0	5	1	0	5	5	2	1	2	0
+"26"	77	0	1	1	0	7	0	1	0	7	1	1	0	1	0	7	1	0	9	9	1	2	2	2
+"27"	79	-6	6	1	0	9	5	1	-10	9	1	1	10	4	-10	4	1	5	6	5	2	2	2	2
+"28"	84	0	1	2	-7	8	-9	6	8	1	2	2	-8	6	9	1	2	5	9	8	2	1	1	2
+"29"	86	0	1	2	-7	8	-7	8	0	1	2	2	-7	7	0	1	2	4	8	9	1	2	1	2
+"30"	88	10	1	2	-7	5	-4	3	10	1	2	2	1	5	0	5	2	4	9	7	2	2	1	2
+"31"	89	-10	5	2	-10	5	-10	1	-10	7	2	1	-10	1	-10	7	2	5	8	7	1	1	2	2
+"32"	92	-10	7	2	-10	2	-1	3	5	7	2	2	-3	5	4	6	2	3	7	9	2	1	2	2
+"33"	95	0	1	2	0	2	0	1	0	7	2	1	0	1	0	1	2	3	9	8	2	2	2	2
+"34"	97	4	8	1	2	3	-2	8	4	2	1	1	0	9	0	1	1	2	7	9	1	1	1	2
+"35"	98	0	1	1	0	6	-3	7	6	1	1	2	-2	6	3	1	1	3	8	9	1	1	1	2
+"36"	100	3	1	1	-3	6	3	7	4	1	1	2	3	6	4	1	1	3	9	9	2	1	1	2
+"37"	101	0	7	1	0	1	0	7	0	1	1	1	0	8	0	1	1	5	9	9	1	2	1	2
+"38"	105	0	1	1	-1	2	5	1	-3	7	1	1	-3	1	-5	7	1	2	9	6	1	1	2	2
+"39"	107	0	1	1	3	9	3	4	2	2	1	1	-2	7	-1	5	1	-1	9	9	2	1	2	2
+"40"	109	3	7	1	8	8	6	8	7	7	1	1	9	8	7	8	1	5	9	9	1	2	2	1
+"41"	112	-3	6	1	-3	4	1	1	6	1	1	2	1	1	2	2	1	3	9	5	2	2	2	2
+"42"	120	8	1	2	5	9	-1	7	0	3	2	2	2	7	0	3	2	-2	8	7	2	2	1	2
+"43"	122	0	1	2	-6	9	0	8	5	1	2	2	-5	9	8	1	2	3	9	9	1	1	2	0
+"44"	125	0	1	2	0	8	0	1	0	8	2	1	2	1	-1	8	2	3	6	9	1	2	2	2
+"45"	127	8	1	2	0	5	8	1	-3	5	2	1	-2	5	-2	5	2	2	7	9	2	2	2	2
+"46"	129	0	1	1	-10	1	0	9	-10	9	1	1	0	9	0	1	1	5	9	9	1	1	1	1
+"48"	135	-2	6	1	-7	1	-1	4	1	1	1	1	-4	6	1	1	1	0	7	7	2	2	1	2
+"49"	139	-10	1	1	0	5	0	1	0	1	1	1	0	5	0	5	1	-5	5	5	2	1	2	1
+"50"	141	1	1	1	-1	1	3	1	1	2	1	1	-8	1	5	3	1	2	9	9	1	2	2	2
+"51"	143	-10	6	1	-10	6	1	1	1	6	1	1	0	1	0	6	1	2	7	4	2	2	2	2
+"52"	144	0	5	1	0	1	0	1	0	5	1	2	0	1	0	5	1	4	6	8	2	2	2	2
+"53"	145	0	7	2	0	1	0	8	0	1	2	1	0	6	0	1	2	3	7	6	1	1	1	2
+"56"	149	-2	7	2	5	1	-2	7	6	1	2	1	-3	7	5	1	2	4	9	8	1	2	1	2
+"58"	153	0	1	2	0	8	0	1	0	1	2	1	0	1	0	1	2	5	9	9	1	1	2	2
+"59"	156	0	5	2	0	1	0	1	-1	5	2	2	0	5	0	5	2	4	2	8	2	1	2	2
+"60"	157	-5	1	2	-10	7	6	1	-2	9	2	1	3	1	2	9	2	5	9	9	1	2	2	2
+"61"	159	0	1	2	0	1	-4	1	-2	5	2	1	-4	1	-2	5	2	5	9	0	2	2	2	2
+"62"	161	0	8	1	0	1	0	8	0	1	1	1	0	3	0	2	1	4	9	9	1	1	1	2
+"63"	163	0	9	1	0	1	0	6	0	1	1	1	5	7	2	1	1	2	9	9	2	1	1	2
+"64"	164	0	1	1	3	5	2	8	-2	1	1	2	3	7	-1	1	1	3	9	9	2	1	1	2
+"65"	166	0	2	1	-3	7	0	1	0	1	1	2	0	9	0	1	1	3	9	8	1	2	1	2
+"66"	167	4	4	1	-3	2	0	6	4	2	1	1	6	5	5	7	1	-3	6	7	2	2	1	2
+"67"	168	0	1	1	3	5	-1	3	-1	1	1	2	0	1	-1	1	1	4	9	9	2	2	1	2
+"68"	169	8	8	1	9	8	7	8	7	6	1	1	8	8	7	8	1	4	9	8	1	1	2	1
+"69"	172	3	1	1	0	1	0	1	0	2	1	2	0	2	0	3	1	4	2	2	2	1	2	2
+"70"	177	8	8	2	10	1	7	8	10	1	2	1	10	9	10	1	2	5	9	9	1	1	1	2
+"71"	178	0	1	2	0	7	-3	5	3	1	2	2	-3	8	3	1	2	2	4	6	1	1	1	2
+"72"	179	-10	5	2	-10	1	-10	5	-10	1	2	1	-10	5	-10	1	2	3	7	8	2	1	1	2
+"73"	182	10	1	2	-10	7	-10	7	10	9	2	2	-10	7	-10	9	2	5	9	9	1	2	1	1
+"74"	183	-3	5	2	1	1	0	5	0	1	2	1	0	5	0	1	2	5	8	8	2	2	1	2
+"75"	184	0	1	2	-10	5	0	5	0	1	2	2	0	5	0	5	2	1	9	9	2	2	1	2
+"76"	186	-8	8	2	-7	1	8	1	5	8	2	2	6	1	7	8	2	4	8	9	1	1	2	2
+"77"	189	9	7	2	8	1	7	6	6	1	2	1	6	7	4	1	2	1	9	9	1	2	2	0
+"78"	192	0	5	2	0	1	0	5	0	5	2	2	0	5	0	5	2	4	9	9	2	2	2	2
+"79"	193	0	7	1	0	1	5	1	-5	1	1	1	5	5	5	5	1	4	7	4	1	1	1	2
+"80"	194	-10	1	1	-9	8	-9	8	-10	1	1	2	-9	1	-10	1	1	5	9	9	1	1	1	2
+"81"	196	2	2	1	-5	6	-3	6	2	2	1	2	-2	5	2	2	1	4	9	7	2	1	1	2
+"82"	197	4	5	1	8	1	7	6	4	1	1	1	7	5	5	1	1	5	9	8	1	2	1	2
+"83"	198	0	1	1	-2	6	-2	7	3	1	1	2	0	3	0	1	1	4	9	8	1	2	1	2
+"84"	199	-2	5	1	0	1	-1	5	2	1	1	1	1	6	-1	1	1	2	3	7	2	2	1	2
+"85"	202	5	6	1	9	1	9	1	3	7	1	2	9	1	0	7	1	3	9	8	1	1	2	2
+"86"	205	0	1	1	3	2	4	1	3	7	1	1	4	7	2	7	1	3	9	9	1	2	2	2
+"87"	207	10	9	1	10	9	0	5	0	1	1	1	5	5	5	5	1	5	9	9	2	2	2	2
+"88"	208	0	5	1	8	1	10	1	-10	5	1	2	10	1	-10	5	1	4	9	9	2	2	2	2
+"89"	213	4	8	2	-6	1	0	8	0	1	2	1	0	8	0	1	2	-5	4	0	1	2	1	2
+"90"	215	-6	5	2	7	9	-7	6	10	1	2	1	-7	9	10	9	2	5	9	9	2	2	1	2
+"91"	217	2	1	2	4	9	2	1	4	8	2	1	2	3	4	8	2	2	9	9	1	1	2	2
+"92"	218	0	8	2	0	1	0	1	0	8	2	2	0	1	0	8	2	3	9	9	1	1	2	2
+"93"	221	4	8	2	7	8	6	7	6	7	2	1	5	8	7	9	2	3	9	9	1	2	2	2
+"94"	222	0	7	2	10	1	0	2	3	3	2	2	2	2	3	4	2	4	6	8	1	2	2	2
+"95"	224	-2	6	2	0	2	0	2	-3	7	2	2	1	2	-2	2	2	3	8	8	2	2	2	2
+"96"	226	7	1	1	-1	6	-3	8	5	1	1	2	-4	8	7	1	1	3	8	6	1	1	1	2
+"97"	227	1	8	1	-5	1	1	8	-5	1	1	1	5	8	-5	1	1	4	9	9	2	1	1	2
+"98"	228	0	1	1	0	3	0	5	0	1	1	2	0	5	0	1	1	5	3	2	2	1	1	2
+"99"	229	0	8	1	0	2	0	8	0	2	1	1	0	5	0	5	1	5	9	4	1	2	1	2
+"100"	232	0	1	1	0	5	0	5	10	1	1	2	0	5	10	1	1	3	7	8	2	2	1	2
+"101"	233	-10	1	1	-5	5	5	1	5	7	1	1	7	1	7	7	1	3	8	8	1	1	2	2
+"102"	234	10	7	1	10	1	10	1	10	7	1	2	10	1	10	7	1	0	9	8	1	1	2	2
+"103"	236	0	7	1	5	1	5	1	0	7	1	2	5	1	1	6	1	5	9	9	2	1	2	2
+"104"	239	-1	1	1	0	9	1	1	5	9	1	1	0	1	3	8	1	1	8	6	2	2	2	2
+"105"	240	0	5	1	0	1	0	1	0	5	1	2	0	1	-2	5	1	-1	9	9	2	2	2	2
+"106"	242	1	1	2	1	7	1	7	0	1	2	2	0	5	0	5	2	4	8	9	1	1	1	2
+"107"	246	-7	1	2	-6	6	0	6	0	1	2	2	0	6	0	1	2	-3	7	7	1	2	1	2
+"108"	250	6	1	2	6	1	5	1	3	6	2	2	7	1	3	6	2	3	8	8	1	1	2	2
+"109"	252	-10	6	2	0	2	0	1	3	7	2	2	0	1	3	5	2	5	9	2	2	1	2	2
+"110"	254	0	8	2	0	4	-2	5	4	8	2	2	0	3	0	8	2	4	8	9	1	2	2	2
+"111"	257	-1	7	1	8	1	7	8	7	1	1	1	7	7	8	1	1	5	9	7	1	1	1	2
+"112"	259	-7	6	1	0	1	-3	5	7	1	1	1	-2	7	0	1	1	5	6	9	2	1	1	2
+"113"	260	0	1	1	0	2	-1	5	4	1	1	2	-9	5	-2	1	1	-5	5	9	2	1	1	2
+"114"	261	0	5	1	10	2	-1	5	-1	5	1	1	-1	5	-1	2	1	4	5	6	1	2	1	2
+"115"	263	0	6	1	10	1	-4	5	10	1	1	1	0	5	10	1	1	4	9	9	2	2	1	2
+"116"	268	0	5	1	0	1	0	1	0	7	1	2	0	1	0	7	1	-3	8	9	2	1	2	2
+"117"	270	7	8	1	6	6	7	8	7	8	1	2	7	7	7	8	1	4	9	9	1	2	2	2
+"118"	271	0	1	1	0	5	0	1	0	5	1	1	0	5	0	5	1	1	9	3	2	2	2	2
+"119"	276	0	1	2	0	5	0	5	0	1	2	2	0	5	0	5	2	0	9	9	2	1	1	2
+"120"	277	3	8	2	6	1	7	8	6	1	2	1	6	9	7	1	2	4	9	9	1	2	1	2
+"121"	280	0	1	2	0	6	0	7	0	6	2	2	0	8	0	1	2	2	9	9	2	2	1	2
+"122"	281	0	1	2	0	7	0	1	0	7	2	1	0	1	0	7	2	5	9	9	1	1	2	2
+"123"	282	-5	7	2	-5	1	0	1	0	7	2	2	0	1	0	7	2	3	9	9	1	1	2	2
+"124"	283	2	1	2	-6	7	2	1	-4	5	2	1	0	2	-1	2	2	2	8	8	2	1	2	2
+"125"	287	0	1	2	0	5	0	1	0	5	2	1	0	1	0	5	2	5	9	8	2	2	2	2
+"126"	291	3	6	1	2	2	-3	6	4	1	1	1	-6	6	4	2	1	4	9	3	2	1	1	2
+"127"	292	0	1	1	0	1	0	5	0	1	1	2	0	5	0	1	1	3	9	7	2	1	1	2
+"128"	293	0	9	1	5	1	-3	9	3	1	1	1	0	9	3	1	1	5	9	9	1	2	1	2
+"129"	294	5	1	1	5	2	2	5	5	1	1	2	4	5	3	1	1	3	9	7	1	2	1	2
+"130"	297	0	1	1	0	7	0	1	-2	7	1	1	4	1	-3	7	1	3	5	6	1	1	2	2
+"131"	299	5	1	1	-10	5	10	1	-10	6	1	1	0	1	0	5	1	5	9	9	2	1	2	2
+"132"	300	0	6	1	0	1	0	1	0	1	1	2	0	1	0	1	1	3	9	8	2	1	2	2
+"133"	301	0	5	1	0	5	8	1	-9	7	1	1	0	1	-4	6	1	5	7	3	1	2	2	2
+"134"	302	0	9	1	6	1	6	1	0	9	1	2	0	8	0	7	1	5	9	9	1	2	2	2
+"135"	307	10	3	2	9	1	4	3	8	1	2	1	7	5	9	1	2	5	9	9	2	1	1	2
+"136"	310	0	1	2	-7	7	-7	7	7	1	2	2	-7	7	7	1	2	5	9	9	1	2	1	2
+"137"	312	0	1	2	-3	5	0	5	0	1	2	2	0	5	0	1	2	3	9	9	2	2	1	2
+"138"	315	0	1	2	0	5	0	1	0	5	2	1	0	1	0	5	2	2	9	9	2	1	2	2
+"139"	317	0	1	2	2	7	0	1	2	7	2	1	0	1	1	7	2	3	9	7	1	2	2	2
+"140"	325	0	7	1	0	1	0	7	0	1	1	1	0	5	0	1	1	5	9	5	1	2	1	2
+"141"	328	0	3	1	0	9	0	9	0	3	1	2	0	5	0	5	1	2	8	8	2	2	1	2
+"143"	338	-10	1	2	-10	8	0	5	0	5	2	2	0	5	0	4	2	2	7	8	1	1	1	2
+"144"	339	0	5	2	0	1	0	5	0	1	2	1	0	5	0	1	2	4	9	9	2	1	1	2
+"145"	342	0	1	2	0	5	0	5	0	5	2	2	0	5	0	5	2	3	9	7	1	2	1	1
+"146"	344	0	1	2	-5	5	-5	5	0	1	2	2	-5	5	0	1	2	3	9	9	2	2	1	2
+"147"	345	-10	1	2	-10	5	10	1	-10	5	2	1	10	1	-10	8	2	4	9	9	1	1	2	2
+"148"	346	0	8	2	0	1	0	1	0	8	2	2	-1	1	2	8	2	-5	9	8	1	1	2	2
+"149"	348	0	5	2	0	1	0	1	0	7	2	2	0	1	0	6	2	3	7	7	2	1	2	2
+"150"	350	0	9	2	0	1	10	1	3	7	2	2	10	1	0	9	2	2	9	9	1	2	2	2
+"151"	352	0	5	2	0	1	-3	1	3	4	2	2	7	1	-3	7	2	4	9	8	2	2	2	2
+"152"	355	8	5	1	9	1	7	5	9	1	1	1	-2	5	8	1	1	4	7	8	2	1	1	2
+"153"	361	0	1	1	0	1	0	1	0	7	1	1	0	1	0	8	1	2	9	9	1	1	2	2
+"154"	366	-10	5	1	-10	1	0	1	1	7	1	2	1	1	2	8	1	3	8	8	1	2	2	2
+"155"	369	0	8	2	10	1	-1	8	5	1	2	1	-1	8	5	1	2	3	9	6	1	1	1	2
+"156"	371	4	4	2	6	4	3	5	5	1	2	1	2	6	6	1	2	2	9	8	2	1	1	2
+"157"	376	-8	1	2	-7	6	0	2	-6	6	2	2	-2	3	0	5	2	5	9	7	2	2	1	0
+"158"	377	0	1	2	0	9	0	1	0	9	2	1	0	1	0	9	2	0	8	7	1	1	2	2
+"159"	378	-10	8	2	-10	1	4	1	-10	8	2	2	0	5	0	5	2	5	7	5	1	1	2	2
+"160"	379	0	1	2	-1	4	8	2	-6	7	2	1	8	1	-1	7	2	1	9	7	2	1	2	2
+"161"	382	0	8	2	0	1	0	1	0	8	2	2	0	1	0	8	2	2	9	9	1	2	2	2
+"162"	383	0	1	2	0	5	0	5	0	5	2	1	0	1	0	5	2	2	9	9	2	2	2	2
+"163"	384	-2	7	2	10	1	10	1	-2	5	2	2	8	1	-1	7	2	3	9	9	2	2	2	2
+"164"	385	0	7	1	0	1	0	8	-2	1	1	1	-1	5	-5	1	1	4	7	5	1	1	1	2
+"165"	387	0	7	1	0	1	0	5	0	1	1	1	0	1	0	1	1	3	7	7	2	1	1	2
+"166"	388	0	1	1	0	5	0	5	0	1	1	2	0	5	0	1	1	3	9	9	2	1	1	2
+"167"	389	0	1	1	0	1	0	7	0	2	1	1	-4	7	5	1	1	1	5	7	1	2	1	2
+"168"	391	6	3	1	-3	1	5	8	-3	2	1	1	-6	4	2	1	1	3	8	9	2	2	1	2
+"169"	393	4	9	1	4	1	4	1	-4	8	1	1	4	1	-7	8	1	3	9	9	1	1	2	2
+"170"	394	10	9	1	10	9	10	9	10	9	1	2	9	8	10	9	1	5	9	8	1	1	2	0
+"171"	396	0	5	1	0	2	3	2	-4	7	1	2	2	2	-4	7	1	4	3	6	2	1	2	2
+"172"	397	0	5	1	0	5	0	5	0	5	1	1	0	5	0	5	1	2	9	8	1	2	2	2
+"173"	398	0	7	1	0	1	0	1	0	7	1	2	0	1	0	7	1	2	9	9	1	2	2	2
+"174"	401	-10	7	2	3	2	-9	7	2	2	2	1	-9	8	1	2	2	5	8	2	1	1	1	2
+"175"	403	0	6	2	0	1	0	7	0	1	2	1	0	7	0	1	2	3	9	9	2	1	1	2
+"176"	407	-3	6	2	9	1	-6	6	7	1	2	1	-6	7	5	1	2	3	7	9	2	2	1	2
+"177"	409	-10	1	2	-10	8	0	1	-10	1	2	1	0	1	-10	8	2	2	3	7	1	1	2	2
+"179"	419	0	5	1	0	1	0	5	0	1	1	1	0	5	0	1	1	-4	9	8	2	1	1	2
+"180"	421	6	7	1	4	1	-5	7	3	1	1	1	5	6	2	1	1	3	9	8	1	2	1	2
+"181"	422	2	6	1	0	6	3	7	2	7	1	2	7	8	6	8	1	2	8	8	1	2	1	0
+"182"	423	0	6	1	0	1	0	6	0	1	1	1	0	5	0	1	1	1	9	9	2	2	1	2
+"183"	426	0	6	1	5	1	5	1	0	7	1	2	5	1	0	7	1	4	7	7	1	1	2	2
+"184"	428	0	6	1	10	1	10	1	5	6	1	2	10	1	6	7	1	3	7	7	2	1	2	2
+"185"	434	0	1	2	-8	8	-8	8	0	1	2	2	-8	9	0	1	2	4	9	9	1	1	1	2
+"186"	437	-10	8	2	0	1	-8	8	1	1	2	1	-7	8	1	1	2	5	9	8	1	2	1	2
+"187"	438	2	1	2	-4	8	-4	8	2	1	2	2	-5	8	2	1	2	2	7	6	1	2	1	2
+"188"	441	0	1	2	0	7	0	1	-2	7	2	1	0	1	-2	8	2	5	8	9	1	1	2	2
+"189"	442	0	6	2	0	1	2	1	-1	6	2	2	0	1	0	7	2	4	6	7	1	1	2	2
+"190"	445	0	1	2	0	8	0	1	0	8	2	1	0	1	0	8	2	-5	9	0	1	2	2	2
+"191"	447	-7	1	2	-2	5	-3	1	0	5	2	1	7	6	5	7	2	3	8	7	2	2	2	2
+"192"	451	10	5	1	10	2	5	1	5	1	1	1	7	1	7	1	1	3	9	8	2	1	1	2
+"193"	452	1	1	1	-4	6	-2	4	4	1	1	2	-7	5	6	5	1	2	9	8	2	1	1	2
+"194"	453	6	7	1	7	1	8	2	-3	1	1	1	7	8	-2	1	1	5	8	7	1	2	1	2
+"195"	456	0	1	1	7	6	9	5	-8	1	1	2	7	5	-7	1	1	5	9	9	2	2	1	2
+"196"	459	0	1	1	0	5	0	5	0	6	1	1	0	5	0	6	1	3	9	8	2	1	2	2
+"197"	462	0	8	1	0	1	0	1	0	6	1	2	0	1	0	6	1	-5	7	7	1	2	2	2
+"198"	464	10	8	1	10	1	10	1	10	5	1	2	10	1	10	8	1	5	9	9	2	2	2	2
+"199"	465	0	1	2	-10	1	8	8	0	5	2	1	8	8	8	8	2	5	8	8	1	1	1	2
+"200"	466	2	1	2	2	8	2	8	2	1	2	2	2	8	2	1	2	1	9	8	1	1	1	2
+"201"	470	10	9	2	10	9	10	9	10	9	2	2	10	9	9	9	2	4	9	9	1	2	1	0
+"202"	473	0	1	2	1	6	2	7	0	4	2	1	3	7	0	3	2	-5	7	6	1	1	2	2
+"203"	483	0	5	1	4	1	-6	5	4	1	1	1	-6	5	5	1	1	4	9	9	2	1	1	2
+"204"	484	5	1	1	0	5	0	5	5	1	1	2	0	5	5	1	1	2	3	9	2	1	1	2
+"205"	488	0	1	1	0	8	-1	5	3	5	1	2	2	7	1	2	1	3	9	9	2	2	1	2
+"206"	492	0	6	1	7	1	5	1	1	6	1	2	4	1	7	7	1	5	9	9	2	1	2	2
+"207"	494	0	7	1	0	1	0	1	0	4	1	2	0	1	0	4	1	3	7	3	1	2	2	2
+"208"	502	3	1	2	3	1	0	6	0	1	2	2	0	5	0	1	2	2	5	6	1	2	1	2
+"209"	504	0	1	2	0	1	0	1	0	4	2	2	0	1	0	6	2	5	9	8	2	2	1	0
+"210"	506	-10	8	2	0	1	0	1	-9	7	2	2	0	2	-10	8	2	5	8	9	1	1	2	2
+"211"	511	4	5	2	2	7	5	1	6	8	2	1	2	3	7	7	2	1	8	9	2	2	2	2
+"212"	512	-6	5	2	0	1	0	1	-4	5	2	2	0	1	-2	5	2	2	9	7	2	2	2	2
+"213"	518	0	1	1	3	7	3	1	0	1	1	2	2	7	5	1	1	3	9	9	1	2	1	2
+"214"	526	0	8	1	2	1	2	1	0	8	1	2	3	1	-1	7	1	2	9	9	1	2	2	2
+
+==== raw text: Data3.txt
+"subject"	"IAT1"	"IAT1_odd"	"IAT1_even"	"IAT1_block1"
+"1"	4	0.0717	0.2097	-0.4784	"incompatibletest1"
+"2"	5	0.3704	0.2369	0.5675	"compatibletest1"
+"3"	17	0.7256	0.8129	0.7173	"compatibletest1"
+"4"	19	0.7882	0.83	0.7439	"compatibletest1"
+"5"	20	-0.1392	0.35	-0.0302	"incompatibletest1"
+"6"	23	1.0592	1.2555	0.9136	"compatibletest1"
+"7"	30	0.2518	-0.4637	0.0115	"incompatibletest1"
+"8"	33	0.5607	0.8101	0.1886	"compatibletest1"
+"9"	35	0.5116	0.3738	0.7646	"compatibletest1"
+"10"	37	-0.0494	0.1483	-0.1656	"compatibletest1"
+"11"	42	-0.0533	-0.0448	0.1444	"incompatibletest1"
+"12"	44	-0.4253	0.3376	0.7971	"incompatibletest1"
+"13"	45	-0.6318	-0.5876	-0.8344	"compatibletest1"
+"14"	50	0.3204	-0.2393	-0.3472	"incompatibletest1"
+"15"	55	0.5352	0.7771	0.1952	"compatibletest1"
+"16"	56	-0.1803	0.3134	0.0037	"incompatibletest1"
+"17"	57	-0.1278	-0.5089	0.0348	"compatibletest1"
+"18"	58	-0.4439	0.3409	0.7191	"incompatibletest1"
+"19"	67	0.0749	0.3635	-0.1573	"compatibletest1"
+"20"	71	0.5072	0.6138	0.4285	"compatibletest1"
+"21"	72	-0.031	-0.0521	0.1766	"incompatibletest1"
+"22"	73	0.7986	0.8824	0.8048	"compatibletest1"
+"23"	77	0.6123	0.6701	0.5431	"compatibletest1"
+"24"	79	-0.0979	-0.2147	0.044	"compatibletest1"
+"25"	84	-0.6664	0.7449	0.5878	"incompatibletest1"
+"26"	86	0.1707	-0.2743	-0.0361	"incompatibletest1"
+"27"	88	0.1763	-0.3088	0.3184	"incompatibletest1"
+"28"	89	0.2459	0.3636	0.0677	"compatibletest1"
+"29"	92	-0.1672	-0.0162	0.3727	"incompatibletest1"
+"30"	95	0.4557	0.515	0.3954	"compatibletest1"
+"31"	97	0.7909	0.739	0.8874	"compatibletest1"
+"32"	98	-0.6473	0.8899	0.6826	"incompatibletest1"
+"33"	100	0.3985	-0.5504	-0.1119	"incompatibletest1"
+"34"	101	0.7204	0.6206	0.8764	"compatibletest1"
+"35"	105	0.3669	0.5888	0.095	"compatibletest1"
+"36"	107	-0.0897	0.3257	-0.3214	"compatibletest1"
+"37"	109	1.102	1.2729	0.9498	"compatibletest1"
+"38"	112	-0.2306	0.3099	0.2208	"incompatibletest1"
+"39"	120	-0.5321	0.5581	0.5836	"incompatibletest1"
+"40"	122	-0.0904	0.032	0.2207	"incompatibletest1"
+"41"	125	0.8682	1.0446	0.6796	"compatibletest1"
+"42"	127	0.5729	0.4096	0.8022	"compatibletest1"
+"43"	129	-0.1914	-0.2818	-0.1108	"compatibletest1"
+"44"	135	0.0171	0.0045	0.0252	"compatibletest1"
+"45"	139	0.2224	0.1693	0.2819	"compatibletest1"
+"46"	141	-0.1311	-0.0597	-0.2408	"compatibletest1"
+"47"	143	-0.1695	-0.339	-0.1928	"compatibletest1"
+"48"	144	-0.5568	0.5567	0.5685	"incompatibletest1"
+"49"	145	0.565	0.6205	0.806	"compatibletest1"
+"50"	149	0.4528	0.5696	0.3364	"compatibletest1"
+"51"	153	0.3078	0.5558	-0.0536	"compatibletest1"
+"52"	157	0.3832	0.5471	0.0959	"compatibletest1"
+"53"	159	0.4311	0.1996	0.9322	"compatibletest1"
+"54"	161	0.4043	0.4233	0.3781	"compatibletest1"
+"55"	163	0.8764	0.8585	1.0654	"compatibletest1"
+"56"	164	0.0555	0.2477	-0.3096	"incompatibletest1"
+"57"	166	-0.0569	-0.0126	0.1931	"incompatibletest1"
+"58"	167	0.6011	0.2989	0.7914	"compatibletest1"
+"59"	168	0.5863	-0.681	-0.4773	"incompatibletest1"
+"60"	169	0.9406	1.0622	1.0299	"compatibletest1"
+"61"	172	0.1121	0.08	-0.309	"incompatibletest1"
+"62"	177	-0.0452	-0.027	-0.0239	"compatibletest1"
+"63"	178	-0.4684	0.3412	0.6114	"incompatibletest1"
+"64"	179	0.9619	1.1493	0.9638	"compatibletest1"
+"65"	182	-0.6043	0.7184	0.6682	"incompatibletest1"
+"66"	183	-0.2438	-0.1705	-0.3188	"compatibletest1"
+"67"	184	0.336	-0.1948	-0.4932	"incompatibletest1"
+"68"	186	-0.5853	0.5175	0.7027	"incompatibletest1"
+"69"	189	0.7851	0.7776	1.1506	"compatibletest1"
+"70"	192	0.0611	0.0203	-0.2714	"incompatibletest1"
+"71"	193	0.1108	0.1366	0.1552	"compatibletest1"
+"72"	194	0.6491	-1.0084	-0.6151	"incompatibletest1"
+"73"	196	0.0286	-0.0589	0.0193	"incompatibletest1"
+"74"	197	0.4038	0.3426	0.7646	"compatibletest1"
+"75"	198	0.0586	-0.1803	0.1708	"incompatibletest1"
+"76"	199	-0.3516	-0.2229	-0.6839	"compatibletest1"
+"77"	202	0.1016	-0.4702	0.228	"incompatibletest1"
+"78"	205	0.1868	0.0659	0.3829	"compatibletest1"
+"79"	207	0.2721	0.4646	0.1797	"compatibletest1"
+"80"	208	0.3149	-0.4491	-0.2618	"incompatibletest1"
+"81"	213	0.8138	0.9229	0.7464	"compatibletest1"
+"82"	215	0.3441	0.3851	0.3189	"compatibletest1"
+"83"	217	-0.039	0.1589	-0.4662	"compatibletest1"
+"84"	218	-0.1235	0.111	0.1366	"incompatibletest1"
+"85"	221	0.9448	0.9868	1.0518	"compatibletest1"
+"86"	222	-0.5387	0.5006	0.632	"incompatibletest1"
+"87"	224	0.2785	-0.1468	-0.3863	"incompatibletest1"
+"88"	226	0.1287	-0.2282	-0.004	"incompatibletest1"
+"89"	227	1.0023	1.0835	0.9755	"compatibletest1"
+"90"	228	0.3355	-0.3229	-0.3299	"incompatibletest1"
+"91"	229	0.0638	-0.078	0.1697	"compatibletest1"
+"92"	232	-0.1508	0.1652	0.123	"incompatibletest1"
+"93"	233	0.2468	0.304	0.3454	"compatibletest1"
+"94"	234	-0.5368	0.6373	0.4127	"incompatibletest1"
+"95"	236	-0.3076	0.2503	0.468	"incompatibletest1"
+"96"	239	-0.4155	0.0084	-0.7309	"compatibletest1"
+"97"	240	0.5517	-0.4283	-0.6928	"incompatibletest1"
+"98"	242	0.186	0.0544	-0.5017	"incompatibletest1"
+"99"	246	-0.234	0.4306	0.0613	"incompatibletest1"
+"100"	250	-0.1686	0.1077	0.2922	"incompatibletest1"
+"101"	252	0.3092	-0.3025	-0.3694	"incompatibletest1"
+"102"	254	-0.075	-0.0047	0.1827	"incompatibletest1"
+"103"	257	-0.3391	-0.5008	-0.2096	"compatibletest1"
+"104"	259	0.2685	0.352	0.2731	"compatibletest1"
+"105"	260	-0.2093	0.0283	0.4315	"incompatibletest1"
+"106"	261	0.4041	0.4531	0.4797	"compatibletest1"
+"107"	263	0.0843	-0.0646	0.3239	"compatibletest1"
+"108"	268	0.2955	-0.1991	-0.4607	"incompatibletest1"

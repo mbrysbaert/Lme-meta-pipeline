@@ -1,0 +1,208 @@
+==== raw text
+#RT analysis
+##run linear mixed model for transformed RTs
+####Trial-level outliers will be excluded based on a two-step model fitting procedure. An initial model will be fit to the full RT  (all correct-response trials), then a final model will be fit excluding trials with residuals 3 SD above. Returns percentage excluded from outlier procedure. 
+# fit initial model
+
+mRT <- lmer(-1000/rt~txthm*hilo+(1+txthm*hilo|subject)+(1|ref_word_cap),contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=dataraw3)
+
+dRT <- subset(fortify(mRT), rt> 200 & abs(.resid) < 3*sd(.resid))
+
+m.trim <- lmer(-1000/rt~txthm*hilo+(1+txthm*hilo|subject)+(1|ref_word_cap), contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=dRT)
+
+
+
+#take raw rt models for plotting
+
+mRT <- lmer(rt~txthm*hilo+(1+txthm*hilo|subject)+(1|ref_word_cap),contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=dataraw3)
+
+dRT <- subset(fortify(mRT), rt> 200 & abs(.resid) < 3*sd(.resid))
+
+m.trim <- lmer(rt~txthm*hilo+(1+txthm*hilo|subject)+(1|ref_word_cap), contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=dRT)
+
+
+Linear mixed model fit by REML. t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: -1000/rt ~ txthm * hilo + (1 + txthm * hilo | subject) + (1 |      ref_word_cap)
+   Data: dRT
+
+REML criterion at convergence: -624.6
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.94181 -0.67273 -0.02305  0.62875  2.95137 
+
+Random effects:
+ Groups       Name           Variance  Std.Dev. Corr             
+ ref_word_cap (Intercept)    0.0176568 0.13288                   
+ subject      (Intercept)    0.0181635 0.13477                   
+              txthmTx        0.0049386 0.07028  -0.08            
+              hiloLo         0.0009637 0.03104   0.38  0.27      
+              txthmTx:hiloLo 0.0001855 0.01362   0.16 -0.80  0.35
+ Residual                    0.0418439 0.20456                   
+Number of obs: 3271, groups:  ref_word_cap, 61; subject, 60
+
+Fixed effects:
+              Estimate Std. Error        df t value             Pr(>|t|)    
+(Intercept)   -0.69318    0.02550 110.70597 -27.188 < 0.0000000000000002 ***
+txthm1        -0.03992    0.01792  63.15955  -2.227              0.02949 *  
+hilo1         -0.04836    0.01756  58.56179  -2.754              0.00782 ** 
+txthm1:hilo1   0.01439    0.01743  57.00945   0.825              0.41253    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+            (Intr) txthm1 hilo1 
+txthm1      -0.068              
+hilo1       -0.058  0.023       
+txthm1:hil1  0.013 -0.015 -0.052
+
+#calculate BF 
+
+m.trim1<- update(m.trim, formula = ~. -txthm:hilo) #model without the interaction
+bfbic<-exp((BIC(m.trim)- BIC(m.trim1))/2) #take full model and compare it to model without interaction
+print(bfbic)
+
+
+#ACC
+
+m1<-glmer(accuracy~txthm*hilo+(1+txthm|subject)+(1|ref_word_cap),contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=behave_data_acc1, family=binomial)
+
+Generalized linear mixed model fit by maximum likelihood (Laplace Approximation) ['glmerMod']
+ Family: binomial  ( logit )
+Formula: accuracy ~ txthm * hilo + (1 + txthm | subject) + (1 | ref_word_cap)
+Data: acc
+
+AIC      BIC   logLik deviance df.resid 
+2137.5   2187.1  -1060.7   2121.5     3652 
+
+Scaled residuals: 
+Min      1Q  Median      3Q     Max 
+-5.6329  0.1274  0.2039  0.3390  1.3923 
+
+Random effects:
+Groups       Name        Variance Std.Dev. Corr
+ref_word_cap (Intercept) 1.0915   1.0448       
+subject      (Intercept) 0.5148   0.7175       
+txthmTx     0.6707   0.8190   0.30
+Number of obs: 3660, groups:  ref_word_cap, 61; subject, 60
+
+Fixed effects:
+Estimate Std. Error z value             Pr(>|z|)    
+(Intercept)   2.90171    0.20334  14.270 < 0.0000000000000002 ***
+txthm1        0.20193    0.16777   1.204              0.22874    
+hilo1         0.42151    0.15134   2.785              0.00535 ** 
+txthm1:hilo1 -0.08379    0.15123  -0.554              0.57955    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Correlation of Fixed Effects:
+(Intr) txthm1 hilo1 
+txthm1      -0.136              
+hilo1        0.044  0.015       
+txthm1:hil1  0.003  0.038 -0.005
+
+#Bayes
+
+m.acc4<- update(m1, formula = ~. -txthm:hilo) #model without the interaction 
+bfbic<-exp((BIC(m1)- BIC(m.acc4))/2) #take full model and compare it to model without interaction
+print(bfbic)
+
+
+#plot RTs and accuracy
+
+ef <- effect("txthm:hilo", m.trim) #take final lmer model of raw rts
+summary(ef)
+x <- as.data.frame(ef)
+print(x)
+
+ef1 <- effect("txthm:hilo", m1) #take final glmer model 
+summary(ef1)
+x1 <- as.data.frame(ef1)
+
+x$dv<-paste("Reaction Times(ms)")
+x1$dv<-paste("Accuracy")#add dv column to the dataframe
+x$hilo<-ifelse(x$hilo=="Hi", "High", "Low") #make sure variable names are the same
+x$txthm=ifelse(x$txthm=="Thm", "Thematic", "Taxonomic")
+x1$txthm=ifelse(x1$txthm=="Thm", "Thematic", "Taxonomic")
+x1$hilo<-ifelse(x1$hilo=="Hi", "High", "Low")
+
+rtacc<-rbind(x,x1) #combine
+
+#change order of factors 
+rtacc$txthm<-factor(rtacc$txthm, level=c("Thematic", "Taxonomic")) #change order of levels
+rtacc$dv<-factor(rtacc$dv, level=c("Reaction Times(ms)", "Accuracy"))
+
+#plot 
+bold <- element_text(face = "bold", color = "black", size = 14) #axis bold
+p<- ggplot(rtacc, aes(txthm, fit, fill=hilo))+ facet_wrap(~dv, scales="free")+ geom_bar(stat="identity", position="dodge") + geom_errorbar(aes(ymin=lower, ymax=upper), width=0.2, position=position_dodge(width=0.9),color="red") + theme_bw(base_size=14)+labs(y="", x="Semantic Type", fill="Relatedness") + scale_fill_manual(values=c("grey", "black"))+theme(axis.text=bold)
+
+
+#Growth curve analysis
+# fit model
+
+p.trim <-lmer(baselinep~(poly1+poly2+poly3)*txthm*hilo + 
+                ((poly1+poly2+poly3)+txthm*hilo|subject), 
+              contrasts = list(txthm="contr.sum", hilo="contr.sum"),
+              data=pup_gca, REML=FALSE)
+summary(p.trim)
+
+Linear mixed model fit by maximum likelihood . t-tests use Satterthwaite's method ['lmerModLmerTest']
+Formula: baselinep ~ (poly1 + poly2 + poly3) * txthm * hilo + ((poly1 +  
+poly2 + poly3) + txthm * hilo | subject)
+Data: pup_gca
+
+AIC      BIC   logLik deviance df.resid 
+-8103.8  -7813.8   4096.9  -8193.8     4597 
+
+Scaled residuals: 
+Min      1Q  Median      3Q     Max 
+-6.6822 -0.4773 -0.0019  0.4824  6.0831 
+
+Random effects:
+Groups   Name           Variance Std.Dev. Corr                               
+subject  (Intercept)    0.013356 0.11557                                     
+poly1          0.069361 0.26337   0.57                              
+poly2          0.022779 0.15093  -0.13  0.27                        
+poly3          0.013286 0.11527   0.17 -0.26  0.33                  
+txthmTx        0.010445 0.10220  -0.60 -0.04  0.06 -0.08            
+hiloLo         0.008312 0.09117  -0.51  0.13  0.07 -0.12  0.69      
+txthmTx:hiloLo 0.016706 0.12925   0.41 -0.08 -0.03  0.13 -0.80 -0.75
+Residual                0.008121 0.09012                                     
+Number of obs: 4642, groups:  subject, 60
+
+Fixed effects:
+Estimate   Std. Error           df t value    Pr(>|t|)    
+(Intercept)           0.0643717    0.0116890   59.5497664   5.507 0.000000818 ***
+poly1                 0.1153760    0.0349796   59.7053210   3.298     0.00164 ** 
+poly2                -0.0655462    0.0209419   52.7965992  -3.130     0.00285 ** 
+poly3                 0.0088725    0.0163558   56.3589711   0.542     0.58964    
+txthm1               -0.0007197    0.0043233   61.0360426  -0.166     0.86834    
+hilo1                -0.0021611    0.0041166   61.1070581  -0.525     0.60150    
+poly1:txthm1         -0.0133794    0.0067217 4316.1136727  -1.990     0.04660 *  
+poly2:txthm1         -0.0084140    0.0065272 4292.3333758  -1.289     0.19744    
+poly3:txthm1          0.0063771    0.0063225 4257.5048674   1.009     0.31321    
+poly1:hilo1          -0.0193108    0.0067356 4318.8339835  -2.867     0.00416 ** 
+poly2:hilo1          -0.0140891    0.0065441 4298.3941255  -2.153     0.03138 *  
+poly3:hilo1           0.0042730    0.0063317 4262.8706250   0.675     0.49981    
+txthm1:hilo1          0.0016659    0.0043922   60.5636247   0.379     0.70580    
+poly1:txthm1:hilo1    0.0183228    0.0066968 4313.3577176   2.736     0.00624 ** 
+poly2:txthm1:hilo1    0.0177936    0.0065042 4285.7443044   2.736     0.00625 ** 
+poly3:txthm1:hilo1    0.0033360    0.0063165 4250.3525265   0.528     0.59743    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
+#plot GCA
+
+gplot(fortify(p.trimmod1), aes(time, baselinep, color=hilo)) + facet_grid(~txthm)  +
+  stat_summary(fun.y=mean, geom="pointrange", size=0.5) + stat_smooth(aes(y=.fitted), se=FALSE) +
+  stat_summary(fun.data=mean_se, geom="pointrange", size=0.3)+
+  scale_colour_manual(values=c("darkgrey", "black")) + 
+  theme_bw() +
+  labs(y="Pupil Diameter Change (mm)", x="Time from onset (ms)", color="Relatedness") + theme(axis.text=bolfd)
+
+
+
+
+
+

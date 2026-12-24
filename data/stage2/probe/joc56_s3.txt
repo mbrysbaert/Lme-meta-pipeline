@@ -1,0 +1,139 @@
+==== raw text
+---
+title: "Pupillary Prepreprcessing"
+author: "Jason Geller"
+date: "August 15, 2018"
+output: pdf_document
+---
+
+
+#Load  gazer packages 
+
+```{r, message=FALSE, warning=FALSE}
+install_github("https://github.com/dmirman/gazer")
+```
+
+For your own data, you will first have set your working directory. You should have a specified folder that has all your data. You will save this folder path. 
+```{r}
+rm(list = ls())
+setwd("")
+file_list <- list.files (path='', pattern=".xls")
+```
+The function merge_pupil_files will take all your files from the folder path you indicated above and merge them together. It will also: rename columns, make all columns lowercase, and adds a new column entitled time that places time in ms instead of tracker time. 
+
+```{r}
+pupil_files<-merge_pupil_files(file_list)
+```
+
+
+```{r}
+behave_data_acc<-behave_pupil(pupil_files, omiterrors = FALSE, behave_colnames = c("subject","txthm","hilo", "trial", "ref_word_cap","accuracy","rt", "block", "cb"))
+```
+
+ In our data, we removed subject accuracy lower than 75 percent and item accuracy below 60 percent. We can take the file generated above to calculate this when argument omiterrors=FALSE. We then merge accruacy by items and subejects into the main pupil file.  
+
+```{r}
+itemacc<-behave_data_acc %>% dplyr::group_by(ref_word_cap) %>% dplyr::summarise(meanitemacc = mean(accuracy[block>0 & txthm!="Filler"])) #overall item accuracy
+    
+subacc<-behave_data_acc %>% dplyr::group_by(subject) %>% dplyr::summarise (meansubacc = mean(accuracy[block>0 & txthm!="Filler"]))#subject accuracy
+    
+dataraw1<-merge(pupil_files, itemacc)#merge into main ds
+dataraw2<-merge(dataraw1, subacc)#merge into main ds
+
+```
+
+Transform pupil size from arbituary units to mm.
+Remove practice blocks, filler trials, incorrect responses, and subjects with accuracy below 75% and items with accuracy below 60%. 
+
+```{r}
+pupil_files1<- dataraw2 %>%
+  dplyr::mutate(pupilmm= (pupil*5)/5570.29) %>%
+  dplyr::filter(block>0 & hilo!="Filler" & accuracy==1 & meanitemacc>.60 & meansubacc>.74) %>% 
+  arrange(subject, ref_word_cap, trial, time)
+```
+
+#Pupil clean-up
+
+```{r}
+pup_missing<-missing_pupil_count(pupil_files1, missingthresh = .3)
+```
+
+You should remove pupil values less than 2 mm and greater than 9 mm, if data is in mm, as these are generally unrealistic pupil values. Pupil values above and below 3 SD of mean per trial were removed. 
+
+```{r}
+pup_outliers<-pup_missing %>% dplyr::filter (pupilmm > 2 & pupilmm < 9)
+pup_sdabovebelow<-pup_outliers %>% group_by(subject, trial) %>% mutate(pupilmeanabove=mean(pupilmm, na.rm=TRUE)+ 3*sd(pupilmm, na.rm=TRUE), pupilmeanbelow=mean(pupilmm, na.rm=TRUE)-3*sd(pupilmm, na.rm=TRUE))
+pup_sd1<-pup_sdabovebelow %>% subset(pup_sdabovebelow$pupilmm< pup_sdabovebelow$pupilmeanabove & pup_sdabovebelow$pupilmm > pup_sdabovebelow$pupilmeanbelow)
+```
+
+## Interpolation 
+
+Pupil values need to be linearlly interpolated. This function sets all pupil values with blinks to NA and linearlly interpolates those values.In addition, the interporlate_pupil function creates a time bin columing to aggreagte on later, and returns a tibble with a column containing interpolated values.  
+
+```{r}
+pup_interp<-interpolate_pupil(rolling_mean_pupil_average, type="cubic", extendblinks=FALSE)
+```
+
+
+## MAD
+
+Artifacts that arise from quick changes in pupil size shoul be removed (Kret & Sjak-Shie, in press). The max_dilation function calculates the nomralized dilation speed, which is the max absoulte change between samples divided by the temporal speration for each sample, preceding or succeeding the sample. To detect outliters, the median abosulate deviation is calcualted from the speed dilation variable, multipled by a constant, and added to the median dilation speed variable--values above this threshold are then removed. 
+
+```{r mad}
+max_pup<-pup_interp%>% dplyr::group_by(subject, trial) %>% dplyr::mutate(speed=speed_pupil(interp,time))
+mad_pup<-max_pup %>% dplyr::group_by(subject, trial) %>% dplyr:: mutate(MAD=calc_mad(speed))
+mad_removal<-mad_pup %>% dplyr::filter(speed < MAD)
+```
+
+##Smoothing
+
+```{r, echo=FALSE}
+rolling_mean_pupil_average<-as.data.frame(mad_removal) %>% #must be in a data.frame
+        dplyr::select(subject, trial,txthm, hilo, time, interp, sample_message) %>%
+        dplyr::mutate(movingavgpup= movingaverage(mad_removal$interp,n=5))
+
+rolling_mean_pupil_average<-pup_sd1 %>% #must be in a data.frame
+        dplyr::select(subject, trial,txthm, hilo, time, pupil, blink, sample_message) %>%
+        dplyr::mutate(movingavgpup= hanning_filter(pupil,degree=11))
+
+
+```
+
+To make life easier, let's place the data into timebins (useres can specifiy a timebin to use). For this example, we will use 200 ms timebins. 
+
+```{r, echo=FALSE}
+library(itsadug)
+timebins1<- downsample.pupil(rolling_mean_pupil_average, 200)
+
+```
+
+##Baseline correction
+
+```{r, echo=FALSE}
+baseline_pupil<-baseline_correction_pupil(timebins1, baseline_window=c(500,1000))
+```
+
+##Zero onset
+
+The stimulus of interest comes on screen 1 s after trial onset. To start our trial at zero, and not 1 s, we take each time bin and subtract it from the first. Next, we trucnate the trial to 4200 ms. This seems to be when conditions diverge.
+
+
+```{r, echo=FALSE}
+
+baseline_pupil_onset<-baseline_pupil %>% dplyr::filter(time>1000) %>% dplyr::mutate(timebinonset=time-time[[1]]) %>% dplyr::filter(timebinonset < 4200)
+
+```
+#
+Next we summarize the data on subject,conditon, and bin onset. This produces an average pupil diameter for each bin,subject, and condition.  
+
+```{r, echo=FALSE}
+agg_subject<-baseline_pupil_onset%>% dplyr::group_by(subject, txthm, hilo, timebinonset) %>% dplyr::summarise(baselinep=mean(baselinecorrectedp)) %>% ungroup()
+```
+
+
+
+
+
+
+
+

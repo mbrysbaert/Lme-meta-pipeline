@@ -1,0 +1,274 @@
+==== raw text
+rm(list=ls()) # clear the working directory
+library(plyr) # will use this for the arrange function
+library(Hmisc) #required for %nin%
+library(zoo) #required for na.locf
+
+
+preprocess_eye <- function (fixfile, msgfile) {
+  
+  # ----------------------------------------------
+  # STEP: process the file with fixations 
+  # ----------------------------------------------
+  oldWD <- setwd("~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye") #file names are relative in the for loop
+  tmp <- read.table (fixfile, header = F, fill = T, as.is = c(1,2)) # 'Fill = True' because rows have unequal length. Columns 1 & 2 should not be converted to factors
+  labels <-  unlist(strsplit(fixfile, "_")) # split filename so that we can determine subject number
+  labels <-  unlist(strsplit(labels[4], "\\."))[1] # split filename so that we can determine subject number
+  tmp$subject <- as.numeric(gsub("[P]","",labels)) # now that we have relevant part of filename, get subject number
+  fix.input <- tmp 
+  rm(tmp) # remove tmp dataframe
+  setwd(oldWD) # go back to analysis working directory
+  
+  # determine start time of block
+  block.start <- ifelse(fix.input$V1 == 'START', fix.input$V2, NA)
+  fix.input$block.start <- as.numeric(na.locf(block.start))  #na.locf = Generic function for replacing each NA with the most recent non-NA prior to it.
+  
+  # determine start & end fixation (relative to beginning of block)
+  fix.input$fix.start <- fix.input$V3 - fix.input$block.start
+  fix.input$fix.end <- fix.input$V4 - fix.input$block.start
+  
+  # determine block number
+  start.count <- which (fix.input$V1 == 'START') # determine rows where a new block starts
+  end.count <- which (fix.input$V1 == 'END') # determine rows where the block ends
+  block.length <- (end.count - start.count) + 1 # determine length of each block
+  fix.input$block.number <- rep(1:length(start.count), block.length) # now create block number for each row
+  
+  # determine fixation number for each block (at the beginning of each block, fixation number = 1)
+  fix.input$fix.number <-  1:nrow(fix.input) - start.count[fix.input$block.number]
+  
+  # clean up
+  fix.df <- subset(fix.input, fix.input$V1 == 'EFIX', select = c(subject, block.number, fix.number, fix.start, fix.end, V5, V6, V7, V8))
+  names(fix.df) <- c('subject', 'block', 'fix.number', 'fix.start', 'fix.end', 
+                     'fix.duration', 'fix.x', 'fix.y', 'pupil') 
+  
+  # write.csv(fix.df, 'testFIX.csv', row.names = F) # for pilotting purposes
+  #ok
+  
+  # --------------------------------------------------------------------------------------------
+  # STEP: process the file with message; tab-delimited files in this experiment
+  # --------------------------------------------------------------------------------------------
+  oldWD <- setwd("~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye") #file names are relative in the for loop
+  tmp <- read.table (msgfile, as.is = 1:9, na.strings = '.', sep = "\t", header = T) # na.strings = a character vector of strings which are to be interpreted as NA values. 
+  labels <-  unlist(strsplit(msgfile, "_")) # split filename so that we can determine subjet number
+  labels <-  unlist(strsplit(labels[4], "\\."))[1] # split filename so that we can determine subjet number
+  tmp$subject <- as.numeric( gsub("[P]","",labels))  # now that we have relevant part of filename, get subject number
+  msg.input <- tmp
+  rm(tmp) # remove tmp dataframe
+  setwd(oldWD)  # go back to analysis working directory
+  
+  
+  # we only need two columns with data and we don't need general system info
+  # system messages are preceeded by !
+  msg.input <-  msg.input[,c(2:3,10)]
+  names(msg.input)[1:2] <- c('msg.txt', 'msg.time') 
+  msg.input <- subset( msg.input, grepl('!', msg.input$msg.txt) == F) #grepl searches for pattern within each character vector 
+    
+  
+  # Get all trial information (based on 'message text')
+  # We will use strsplit again. This returns will return a list. 
+  # By using sapply, we can then get all relevant info for each trial. 
+  tmp <- ifelse(regexpr('T', msg.input$msg.txt) == 1, msg.input$msg.txt, NA) # create tmp with trial code for each message
+  tmp <- na.locf(tmp) # replace NA values
+  
+  labels <- strsplit(tmp, ' ') # split the labels
+  bt_labels <- strsplit(sapply(labels, "[", 1), '-') # extract the first part of the label (the block & trial nmbr) via sapply, and then split again
+  ds_labels <- strsplit(sapply(labels, "[", 2), '') # extract the second part of the label (the trial info) via sapply, and then split again
+  
+  
+  msg.input$part <-  as.numeric(gsub("[T]", "", sapply(bt_labels, "[", 1))) # remove 'T' and then get block number
+  
+  msg.input$block <- as.numeric(sapply(bt_labels, "[", 2))  # trial number
+  
+  msg.input$trial <- as.numeric(sapply(bt_labels, "[", 3))  # trial number
+  
+  msg.input$locationtype <- as.numeric(sapply(ds_labels, "[", 4)) #locationtype (1 = stop-left, 2 = stop-right, 3 = go-left, 4 = go-right)
+  msg.input$stimulustype <- as.numeric(sapply(ds_labels, "[", 7)) #stimulustype (0 = go; 1 = stop)
+  
+  index=nchar(tmp)-1
+  msg.input$signal<-substr(tmp,index,index)
+  
+  print(table(msg.input$stimulustype))
+  
+  # select relevant info, reorder a bit and put in new data frame
+  msg.df <-  msg.input[, c(3:9, 1:2)]
+  msg.df$msg.next <- c(msg.df$msg.time[2:(nrow(msg.df))], msg.df$msg.time[nrow(msg.df)]) # next message
+  # write.csv(msg.df, 'testMSG.csv', row.names = F) # for pilotting purposes
+
+  # ----------------------------------------------
+  # STEP: combine the two & save R object
+  # ----------------------------------------------
+  eye.input <- data.frame()
+  
+  for (i in 1:nrow(msg.df)){
+    fix.subset <- subset(fix.df, block == msg.df$block[i])
+    
+    # select fixations that started before new event
+    # and ended after the beginning of the event
+    tmp <- subset(fix.subset, fix.start <= msg.df$msg.time[i])
+    tmp <- subset(tmp, fix.end > msg.df$msg.time[i])
+    if (nrow(tmp)>0) {
+      add1 <- data.frame(msg.df[i,], tmp, row.names = NULL)
+      eye.input <- rbind(eye.input, add1)
+      rm(add1)
+    }
+    rm(tmp)
+    
+    # select fixations that started after new event 
+    # and ended before new event
+    tmp <- subset(fix.subset, fix.start > msg.df$msg.time[i])
+    tmp <- subset(tmp, fix.start < msg.df$msg.next[i])
+    if (nrow(tmp)>0) {
+      add2 <- data.frame(msg.df[i,], tmp, row.names = NULL)
+      eye.input <- rbind(eye.input, add2)
+      rm(add2)
+    }
+    rm(tmp)
+
+    # print progress  
+    print(c(eye.input$subject[1], 100*i/nrow(msg.df)))
+  }
+    
+  eye.input$msg.next <- NULL
+  eye.input$subject.1 <- NULL
+  eye.input$block.1 <- NULL
+  filename <- sprintf ("~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye/mAI_cueing001_eye_p%d.Rdata", eye.input$subject[1])
+  save(eye.input, file = filename)
+  rm(eye.input)
+  rm(fix.input)
+  rm(msg.input)
+}     
+
+
+# ----------------------------------
+# process all the invidual files
+# ----------------------------------
+oldWD <- setwd("~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye") #file names are relative in the for loop
+fix.files <- dir(pattern = "mAI_cueing001_ES_*") #files
+msg.files <- dir(pattern = "mAI_cueing001_mess_*") #csv files
+setwd(oldWD) # go back to analysis working directory
+
+#run the function on all participant data files...
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P1.txt"), dir(pattern = "mAI_cueing001_mess_P1.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P2.txt"), dir(pattern = "mAI_cueing001_mess_P2.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P3.txt"), dir(pattern = "mAI_cueing001_mess_P3.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P4.txt"), dir(pattern = "mAI_cueing001_mess_P4.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P5.txt"), dir(pattern = "mAI_cueing001_mess_P5.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P6.txt"), dir(pattern = "mAI_cueing001_mess_P6.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P7.txt"), dir(pattern = "mAI_cueing001_mess_P7.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P8.txt"), dir(pattern = "mAI_cueing001_mess_P8.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P9.txt"), dir(pattern = "mAI_cueing001_mess_P9.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P10.txt"), dir(pattern = "mAI_cueing001_mess_P10.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P11.txt"), dir(pattern = "mAI_cueing001_mess_P11.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P12.txt"), dir(pattern = "mAI_cueing001_mess_P12.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P13.txt"), dir(pattern = "mAI_cueing001_mess_P13.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P14.txt"), dir(pattern = "mAI_cueing001_mess_P14.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P15.txt"), dir(pattern = "mAI_cueing001_mess_P15.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P16.txt"), dir(pattern = "mAI_cueing001_mess_P16.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P17.txt"), dir(pattern = "mAI_cueing001_mess_P17.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P18.txt"), dir(pattern = "mAI_cueing001_mess_P18.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P19.txt"), dir(pattern = "mAI_cueing001_mess_P19.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P20.txt"), dir(pattern = "mAI_cueing001_mess_P20.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P21.txt"), dir(pattern = "mAI_cueing001_mess_P21.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P22.txt"), dir(pattern = "mAI_cueing001_mess_P22.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P23.txt"), dir(pattern = "mAI_cueing001_mess_P23.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P24.txt"), dir(pattern = "mAI_cueing001_mess_P24.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P25.txt"), dir(pattern = "mAI_cueing001_mess_P25.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P26.txt"), dir(pattern = "mAI_cueing001_mess_P26.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P27.txt"), dir(pattern = "mAI_cueing001_mess_P27.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P28.txt"), dir(pattern = "mAI_cueing001_mess_P28.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P29.txt"), dir(pattern = "mAI_cueing001_mess_P29.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P30.txt"), dir(pattern = "mAI_cueing001_mess_P30.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P31.txt"), dir(pattern = "mAI_cueing001_mess_P31.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P32.txt"), dir(pattern = "mAI_cueing001_mess_P32.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P33.txt"), dir(pattern = "mAI_cueing001_mess_P33.txt"))
+preprocess_eye (dir(pattern = "mAI_cueing001_ES_P34.txt"), dir(pattern = "mAI_cueing001_mess_P34.txt"))
+
+
+# ------------------------------------------------------------
+# create large object that will be used for further analysis
+# ------------------------------------------------------------
+oldWD <- setwd("~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye") #file names are relative in the for loop
+eye.files <- dir(pattern = "mAI_cueing001_eye_*") #files
+
+eye.all <- data.frame()
+
+for (i in eye.files) {
+  load (i) #read the file
+  eye.all <- rbind (eye.all, eye.input)   #add the content to the data frame
+  rm(eye.input)
+}
+
+setwd(oldWD) # go back to analysis working directory
+
+
+# coordinates centre screen
+xc <- 1024/2
+yc <- 768/2
+
+# adjust coordinates; 0,0 should become centre of the screen. 
+eye.all$fix.x <- eye.all$fix.x - xc
+eye.all$fix.y <- eye.all$fix.y - yc
+
+# check if they look at the right signal
+right <- c(+206, +306, -50, +50)
+eye.all$position <- ifelse (eye.all$fix.x > right[1] & eye.all$fix.x < right[2] & 
+                              eye.all$fix.y > right[3] & eye.all$fix.y < right[4],
+                            'right', 'out')
+
+# check if they look at the left signal
+left <- c(-306, -206, -50, +50)
+eye.all$position <- ifelse (eye.all$fix.x > left[1] & eye.all$fix.x < left[2] & 
+                              eye.all$fix.y > left[3] & eye.all$fix.y < left[4],
+                            'left', eye.all$position)
+
+# check if in word region
+word <- c(-50, +50, -50, +50)
+eye.all$position <- ifelse (eye.all$fix.x > word[1] & eye.all$fix.x < word[2] & 
+                              eye.all$fix.y > word[3] & eye.all$fix.y < word[4],
+                            'word', eye.all$position)
+
+#create three new variables for analyses
+eye.all$word <- ifelse (eye.all$position == 'word', 1, 0)
+eye.all$right <- ifelse (eye.all$position == 'right', 1, 0)
+eye.all$left <- ifelse (eye.all$position == 'left', 1, 0)
+eye.all$out <- ifelse (eye.all$position == 'out', 1, 0)
+
+#recode the regions as the trained and untrained regions according to location type variable
+eye.all$trained.signal<-ifelse(as.numeric(eye.all$locationtype) %% 2 == 1, eye.all$left, eye.all$right)
+eye.all$untrained.signal<-ifelse(as.numeric(eye.all$locationtype) %% 2 == 1, eye.all$right, eye.all$left)
+
+#recode the regions as the actual and opposite regions according to signal variable 
+eye.all$actual.signal<-ifelse(as.numeric(eye.all$signal) %% 2 == 1, eye.all$left, eye.all$right)
+eye.all$opposite.side<-ifelse(as.numeric(eye.all$signal) %% 2 == 1, eye.all$right, eye.all$left)
+
+# remove subjects based on behavioural performance?
+eye.all <- subset(eye.all, !subject %in% c(2, 16)) # two replaced because of accuracy issues
+
+# also exclude everybody with more than 15% messages without eye tracking
+eye.all <- subset(eye.all, !subject %in% c(10, 15, 27, 29))
+
+# Exclude trials when x/y coordinates suggest that subject was not fixating on screen. 
+# Most likely, this suggests that there was a monitoring issue. 
+eye.all$outliers<-'bad'
+eye.all$outliers[eye.all$fix.x > -xc & eye.all$fix.x < xc]<-'ok'
+eye.all$outliers[eye.all$fix.y > -yc & eye.all$fix.y < yc]<-'ok'
+
+# Exclude trials when x/y coordinates suggest that subject was not fixating on screen. 
+# Most likely, this suggests that there was a monitoring issue. 
+eye.all <- subset (eye.all, fix.x > -xc & fix.x < xc)
+eye.all <- subset (eye.all, fix.y > -yc & fix.y < yc)
+
+# create some factors
+eye.all$subject <- factor(eye.all$subject)
+eye.all$signal <- factor(eye.all$signal, levels = 1:4, labels = c("left_stopsignal", "right_stopsignal", "left_gosignal", "right_gosignal"))
+eye.all$stimulustype <- factor(eye.all$stimulustype)
+eye.all$locationtype <- factor(eye.all$locationtype, levels = 1:4, labels = c("left_stop", "right_stop", "left_go", "right_go"))
+eye.all$part <- factor(eye.all$part)
+
+eye.all$time <- ifelse (eye.all$fix.start > eye.all$msg.time + 471, 1, 0)
+eye.all$time<-factor(eye.all$time)
+
+# write to file for further analyses
+save(eye.all, file = "~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_eye/mAI_cueing001_combinedeye.Rdata")
+
+

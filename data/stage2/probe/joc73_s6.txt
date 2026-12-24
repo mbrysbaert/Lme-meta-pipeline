@@ -1,0 +1,272 @@
+==== raw text
+rm(list=ls()) #remove everything from the current history
+
+# get the packages we will need 
+require(reshape) #melt & cast data 
+require(ggplot2) #make plots
+require(ez) #run ANOVAs
+require(lsr)
+require (doBy) #make the summary tables
+require(plyr)
+#set out the functions we will need:
+# - this function gives the unadjusted mean, sd and se of a given dataset
+aggregateX<- function(formula, dataset){
+  output<-aggregate(formula, dataset, mean)
+  sdev<-aggregate(formula, dataset, sd)
+  output$sd<-sdev[length(sdev)][,1]
+  output$se<-output$sd/sqrt(length(unique(dataset$subject)))
+  return(output)
+}
+
+#this set of functions makes the adjusted ci (it is taken from: http://www.cookbook-r.com/Graphs/Plotting_means_and_error_bars_%28ggplot2%29/))
+normDataWithin <- function(data=NULL, idvar, measurevar, betweenvars=NULL,
+                           na.rm=FALSE, .drop=TRUE) {
+  require(plyr)
+  # Measure var on left, idvar + between vars on right of formula.
+  data.subjMean <- ddply(data, c(idvar, betweenvars), .drop=.drop,
+                         .fun = function(xx, col, na.rm) {
+                           c(subjMean = mean(xx[,col], na.rm=na.rm))
+                         },
+                         measurevar,
+                         na.rm
+  )
+  
+  # Put the subject means with original data
+  data <- merge(data, data.subjMean)
+  
+  # Get the normalized data in a new column
+  measureNormedVar <- paste(measurevar, "_norm", sep="")
+  data[,measureNormedVar] <- data[,measurevar] - data[,"subjMean"] +
+    mean(data[,measurevar], na.rm=na.rm)
+  
+  # Remove this subject mean column
+  data$subjMean <- NULL
+  
+  return(data)
+}
+
+
+summarySE <- function(data=NULL, measurevar, groupvars=NULL, na.rm=FALSE,
+                      conf.interval=.95, .drop=TRUE) {
+  require(plyr)
+  
+  # New version of length which can handle NA's: if na.rm==T, don't count them
+  length2 <- function (x, na.rm=FALSE) {
+    if (na.rm) sum(!is.na(x))
+    else       length(x)
+  }
+  
+  # This does the summary. For each group's data frame, return a vector with
+  # N, mean, and sd
+  datac <- ddply(data, groupvars, .drop=.drop,
+                 .fun = function(xx, col) {
+                   c(N    = length2(xx[[col]], na.rm=na.rm),
+                     mean = mean   (xx[[col]], na.rm=na.rm),
+                     sd   = sd     (xx[[col]], na.rm=na.rm)
+                   )
+                 },
+                 measurevar
+  )
+  
+  # Rename the "mean" column    
+  datac <- rename(datac, c("mean" = measurevar))
+  
+  datac$se <- datac$sd / sqrt(datac$N)  # Calculate standard error of the mean
+  
+  # Confidence interval multiplier for standard error
+  # Calculate t-statistic for confidence interval: 
+  # e.g., if conf.interval is .95, use .975 (above/below), and use df=N-1
+  ciMult <- qt(conf.interval/2 + .5, datac$N-1)
+  datac$ci <- datac$se * ciMult
+  
+  return(datac)
+}
+
+
+summarySEwithin <- function(data=NULL, measurevar, betweenvars=NULL, withinvars=NULL,
+                            idvar=NULL, na.rm=FALSE, conf.interval=.95, .drop=TRUE) {
+  
+  # Ensure that the betweenvars and withinvars are factors
+  factorvars <- vapply(data[, c(betweenvars, withinvars), drop=FALSE],
+                       FUN=is.factor, FUN.VALUE=logical(1))
+  
+  if (!all(factorvars)) {
+    nonfactorvars <- names(factorvars)[!factorvars]
+    message("Automatically converting the following non-factors to factors: ",
+            paste(nonfactorvars, collapse = ", "))
+    data[nonfactorvars] <- lapply(data[nonfactorvars], factor)
+  }
+  
+  # Get the means from the un-normed data
+  datac <- summarySE(data, measurevar, groupvars=c(betweenvars, withinvars),
+                     na.rm=na.rm, conf.interval=conf.interval, .drop=.drop)
+  
+  # Drop all the unused columns (these will be calculated with normed data)
+  datac$seUn <- datac$se
+  datac$ciUn <- datac$ci
+  datac$sdUn <- datac$sd
+  datac$se<-NULL
+  datac$ci<-NULL
+  datac$sd<-NULL
+  
+  
+  # Norm each subject's data
+  ndata <- normDataWithin(data, idvar, measurevar, betweenvars, na.rm, .drop=.drop)
+  
+  # This is the name of the new column
+  measurevar_n <- paste(measurevar, "_norm", sep="")
+  
+  # Collapse the normed data - now we can treat between and within vars the same
+  ndatac <- summarySE(ndata, measurevar_n, groupvars=c(betweenvars, withinvars),
+                      na.rm=na.rm, conf.interval=conf.interval, .drop=.drop)
+  
+  # Apply correction from Morey (2008) to the standard error and confidence interval
+  #  Get the product of the number of conditions of within-S variables
+  nWithinGroups    <- prod(vapply(ndatac[,withinvars, drop=FALSE], FUN=nlevels,
+                                  FUN.VALUE=numeric(1)))
+  correctionFactor <- sqrt( nWithinGroups / (nWithinGroups-1) )
+  
+  # Apply the correction factor
+  ndatac$sd <- ndatac$sd * correctionFactor
+  ndatac$se <- ndatac$se * correctionFactor
+  ndatac$ci <- ndatac$ci * correctionFactor
+  
+  # Combine the un-normed means with the normed results
+  merge(datac, ndatac)
+}
+
+# - this set of theemes sets out any style details required for the graphs
+style<-theme_bw()+theme(panel.border=element_blank(), panel.grid.major = element_blank(),
+                        panel.grid.minor = element_blank(),
+                        legend.key=element_blank(),
+                        strip.background=element_rect(colour="grey50", fill="white"),
+                        legend.position="top",
+                        legend.text = element_text(size = 10),
+                        legend.title = element_blank(),  axis.line=element_line(),
+                        axis.text=element_text(family="Helvetica", size=12),
+                        axis.title=element_text(family="Helvetica", size=14, vjust = 0.1),
+                        plot.title = element_text(hjust = -0.1, vjust = 2)) # rm grid
+
+
+
+TES.paired <- function (x,y){
+  library('BayesFactor')
+  
+  test <- t.test(x, y, paired=T) # Do a t-test
+  BF.test <- ttestBF(x, y, paired=TRUE) # Bayes equivalent of a t-test
+  
+  dav <- (mean(x) - mean(y)) / ((sd(x)+sd(y))/2) # Calculate dav
+  gav <- dav*(1-(3/(4*(length(x)*2)-9))) # Coresponding Hedges g
+  dz <- test$statistic[[1]]/sqrt(length(x)) # Calculate dz
+  
+  descriptive <- data.frame(diff = test$estimate[[1]], lowerCI = test$conf.int[[1]], upperCI = test$conf.int[[2]])
+  NHST <- data.frame(df=test$parameter[[1]], t=test$statistic[[1]], p=test$p.value[[1]])
+  ES <- data.frame(dav = dav, gav = gav, dz = dz)
+  output <- list(descriptive, NHST, ES, BF.test)
+  names(output) <- c('descr', 'NHT', 'ES', 'default BF')
+  return(output)
+}
+
+# test function
+data(sleep)
+x <- sleep$extra[1:10]
+y <- sleep$extra[11:20]
+output <- TES.paired(x,y)
+output 
+#----------------------------------------------------------------------------------------------
+
+#---------------------------------------------------------------------------------------
+#CORRELATIONAL ANALYSES: here, we are interested in whether the expectancy ratings difference for the stop-associated and go-associated items correlates with the corresponding difference in RTs
+
+
+#load in the file
+load(file = "~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_data/mAI_cueing001_Preprocess.RData")
+input$stoptype[input$locationtype %in% c("go-left", "go-right")]<-"go-associated"
+input$stoptype[input$locationtype %in% c("stop-left", "stop-right")]<-"stop-associated"
+input$stoptype<-factor(input$stoptype)
+
+input<-subset(input, signal %in% c("left_stopsignal", "right_stopsignal"))
+
+
+#call the function that gives the mean, sd and se of a given dataset
+aggregateX<- function(formula, dataset){
+  output<-aggregate(formula, dataset, mean)
+  sdev<-aggregate(formula, dataset, sd)
+  output$sd<-sdev[length(sdev)][,1]
+  output$se<-output$sd/sqrt(length(unique(dataset$subject)))
+  # names(output$sd)<-"sd";names(output$se)<-"se" #fix names
+  return(output)
+}
+
+#melt the data
+all.melt<-melt(input, id.var=c("subject","part", "signal", "correct", "stoptype"), measure.var=c("p.respond"))
+
+#GET A GENERAL IDEA OF THE DATA
+#first, lets cast the p.respond data as a function of stop-type and subject
+all.reshape<-cast(all.melt, subject * stoptype ~., mean, subset=variable == "p.respond") 
+names(all.reshape)<-c("subject", "s.type", "p.respond") # give column labels for the selected variables 
+
+#now we get some means..
+p.respond.train<-aggregate(p.respond ~ s.type * subject, data=all.reshape, mean) 
+#and compute the difference for each subject between the stop-associated and go-associated items 
+diff.p.respond.train<-ddply(p.respond.train, .(subject), plyr::summarize, p.responddiff=p.respond[s.type=="stop-associated"]-p.respond[s.type=="go-associated"]) 
+
+
+#load in the processed expectancy data file
+load(file="~/Dropbox/Glasgow/Maisy/Manuscripts/First_authored/SignalLearning/Data/Processed_data/mAI_cueing001_goalexpectancy_Preprocess.RData") 
+
+input$stoptype[input$stimulustype %in% c("go-left", "go-right")]<-"go-associated" #collapse the go-left and go-right items 
+input$stoptype[input$stimulustype %in% c("stop-left", "stop-right")]<-"stop-associated" #collapse the stop-left and stop-right items 
+
+#melt the expectancy data
+expectancy.melt<-melt(input, id.var=c("subject","stoptype"), measure.var=c("expectancyresp"))
+
+#cast the expectancy.melt as a function of subject and stop-type
+expectancy.reshape<-cast(expectancy.melt, subject * stoptype ~., mean, subset=variable == "expectancyresp")
+names(expectancy.reshape)<-c("subject", "s.type", "expectancy") # give column labels for the selected variables 
+
+#compute some means for the expectancy data 
+exp.p<-aggregate(expectancy ~ s.type * subject, data=expectancy.reshape, mean) #get the rating means as a function of s.type, rating type and subject
+
+#compute the expectancy ratings difference between the stop-associated and go-associated items for each subject 
+diffEXP.withhold<-ddply(exp.p, .(subject), plyr::summarize, Ratingdiff=expectancy[s.type=="stop-associated"]-expectancy[s.type=="go-associated"]) 
+
+#merge the p.respond difference scores and the expectancy difference scores 
+merged.data<-merge(diff.p.respond.train, diffEXP.withhold, by="subject")
+names(merged.data)[3]<-"Rating" #rename the expectancy difference column 'Rating'
+
+#run the correlation analysis
+correlation.test<-cor.test(merged.data$p.responddiff, merged.data$Rating, use="complete.obs")
+correlation.test #print the results to the console
+
+#run a Bayesian regression
+lmObj = lm(p.responddiff ~ Rating, data = merged.data)
+summary(lmObj)
+bf = regressionBF(p.responddiff ~ Rating, data = merged.data)
+
+#make a scatter plot of the relationship 
+ggplot(merged.data, aes(x=p.responddiff, y=Rating)) +
+  geom_point(shape=19, size=5) +    # Use hollow circles
+  geom_smooth(method=lm,   # Add linear regression line
+              se=FALSE, size=1.5, aes(colour = NA), colour = 'black') + # Don't add shaded confidence region
+  ggtitle("Stop-associated minus go-associated") +
+  #coord_cartesian(ylim=c(-9, 9), xlim=c(-50, 50)) + 
+  #scale_y_continuous(breaks=seq(-9, 9, 2)) +
+  #scale_x_continuous(breaks=seq(-50, 50, 10)) +
+  xlab("") + ylab("") +
+  style +
+  theme(legend.key = element_rect(colour='white'),
+        legend.text =  element_text(size = 22),
+        legend.title = element_blank(),  
+        legend.position = c(0.15, 0.85),
+        legend.background = element_rect(colour = "white", size=.7),
+        axis.text = element_text(size = 22),
+        axis.title.y = element_text(size = 22, vjust = +0.25), # use v-just to influence distance between label and values
+        axis.title.x = element_text(size = 22, vjust = +0.25), # use v-just to influence distance between label and values
+        #axis.text.y = element_blank(),
+        #axis.text.x = element_blank(),
+        panel.border = element_rect(fill=NA,color="black", size=0.75, linetype="solid"),
+        plot.title = element_text(size = 22, face = "bold", colour = "black", hjust = +.5))
+
+
+

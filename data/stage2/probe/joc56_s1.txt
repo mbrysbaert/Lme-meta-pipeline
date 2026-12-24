@@ -1,0 +1,326 @@
+==== raw text
+library(tidyverse)
+library (zoo)
+library(TTR)
+library(itsadug)
+library(funModeling)
+library(magrittr)
+library(plyr)
+library(effects)
+library(reshape2)
+
+#set working directory
+setwd('/Volumes/shares/MirmanD_LCDL/Normed_Pupil_Thematic_Taxonomic_New/Analysis/Data/Samplereport_new')
+#setwd('/Volumes/shares/MirmanD_LCDL/Triad_Pupil_Thematic_Taxonomic/triad_sample_reports')
+
+#cull files in specified folder
+file_list <- list.files (path='/Volumes/shares/MirmanD_LCDL/Normed_Pupil_Thematic_Taxonomic_New/Analysis/Data/SampleReport_new')
+
+#file_list <- list.files (path='/Volumes/shares/MirmanD_LCDL/Triad_Pupil_Thematic_Taxonomic/triad_sample_reports')
+
+
+#merge all sample files from folder. It is surprisingly fast (3-4 mins for 20 datasets (4 million rows of data))
+
+merge_pupil_files=function (file_list) {  #file list is path to .xls files 
+dataset <- do.call("rbind",lapply(file_list,
+FUN=function(files){read.table(files,
+header=TRUE, sep="\t", na.strings = ".")}))
+}
+
+
+#behav data (RTs and ACC)
+
+behave_pupil=function(datafile, type){
+  #culls the important behavioral data from the sample report
+  #returns RTs without errors for RT analysis or dataset with all error data for error analysis
+  
+  dataraw<-rename(datafile,c(RECORDING_SESSION_LABEL="Subject", TRIAL_INDEX="trial", ACCURACY="acc")) #renames variables in datafile
+  datachange<-subset(dataraw,select=c("Subject","txthm","hilo", "trial", "ref_word_cap","acc","RT", "block", "cb")) #change depending on column variable names
+  datafull<-unique(datachange) #drop duplicated rows (multiple rows per subject)
+  
+  itemacc<-ddply(datafull, .(ref_word_cap), summarise, meanitemacc = mean(acc[block>0 & txthm!="Filler"])) #overall item accuracy
+  subacc<-ddply(datafull, .(Subject), summarise, meansubacc = mean(acc[block>0 & txthm!="Filler"]))#subject accuracy
+  dataraw1<-join(datafull, itemacc)#merge into main ds
+  dataraw2<-join(dataraw1, subacc)#merge into main ds
+  datafile1<-dataraw2 %>% group_by(Subject, txthm, hilo) %>% filter(block>0 & txthm!="Filler" & meanitemacc>.59 & meansubacc>.74) # filter practice block (==0), filler items, bad items, and bad subjects
+  
+  if (type=="rt"){
+    datafile1$RT[datafile1$acc==0]<-NA #RT errors ==NA
+    datafileRT1<-na.omit(datafile1)
+    return(datafileRT1)
+  }
+   {
+  return(datafile1)
+   }
+}
+
+####Trial-level outliers will be excluded based on a two-step model fitting procedure. An initial model will be fit to the full RT and baseline-corrected baseline pupil size data (all correct-response trials), then a final model will be fit excluding trials with residuals 3 SD above. Returns percentage excluded from outlier procedure. 
+
+
+# fit initial model
+
+
+mRT <- lmer(log(RT)~txthm*hilo+(1+txthm*hilo|Subject)+(1|ref_word_cap), contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=rt)
+
+
+# trim outliers
+dRT <- subset(fortify(mRT), RT> 200 & abs(.resid) < 3*sd(.resid))
+
+#mixed effects analysis (may take some time, depending on the speed of your computer)
+# re-fit model
+
+m.trim <- lmer(log(RT)~txthm*hilo+(1+txthm*hilo|Subject)+(1|ref_word_cap),contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=dRT)
+summary(m.trim)
+
+behave_pupil_ACC=function(datafile){
+  #culls the important behavioral data from the sample report
+  #returns subject-x-condition means or item means with condition info (if by="items")
+  
+  dataraw<-rename(datafile,c(RECORDING_SESSION_LABEL="Subject", TRIAL_INDEX="trial", ACCURACY="acc")) #renames variables in datafile
+  datachange<-subset(dataraw,select=c("Subject","txthm","hilo", "trial", "ref_word_cap","acc","RT", "block", "cb")) #change depending on column variable names
+  datafull<-unique(datachange) #drop duplicated rows (multiple rows per subject)
+  datafile1<-datafull %>% group_by(Subject, txthm, hilo) %>% filter(block>0 & txthm!="Filler") # filter practice block (==0) and filler items
+  return(datafile1)
+}
+
+
+#fit logitsical glmer model for accuracy
+m.acc <- glmer(acc~txthm*hilo+(1+txthm|Subject)+(1|ref_word_cap),contrasts = list(txthm="contr.sum", hilo="contr.sum"), data=edata1, family=binomial)
+summary(m.acc)
+
+
+##graph RT data
+
+ef <- effect("txthm:hilo", m.acc) #take final lmer model 
+summary(ef)
+x <- as.data.frame(ef)
+
+ggplot(x, aes(txthm, fit, color=hilo, fill=hilo))+ geom_bar(stat="identity", position="dodge") + geom_errorbar(aes(ymin=fit-se, ymax=fit+se), width=0.4, position=position_dodge(width=0.9),color="red") + theme_bw(base_size=12)+theme_bw(base_size=14)+labs(y="log RTs", x="Semantic Type")
+
+##graph accuracy data
+efacc <- effect("txthm:hilo", m.acc) #take final glmer model
+summary(ef)
+x <- as.data.frame(ef)
+ggplot(x, aes(txthm, fit, color=hilo, fill=hilo))+ geom_bar(stat="identity", position="dodge") + geom_errorbar(aes(ymin=fit-se, ymax=fit+se), width=0.4, position=position_dodge(width=0.9),color="red") + theme_bw(base_size=12)+theme_bw(base_size=12)+labs(y="Accuracy", x="Semantic Type")
+
+
+#RT1=ggplot(datafile, aes(x=hilo, y=RT, width=.5)) + facet_grid(~txthm) + stat_summary(fun.y = mean,position=position_dodge(0.5), geom = "bar", width=.15)+ stat_summary(fun.data=mean_cl_normal,position=position_dodge(0.50), geom="errorbar", width=.15, color="red") + coord_cartesian(ylim=c(500, 3000)) + scale_y_continuous(breaks=seq(500,3000, 200))+theme_bw(base_size=12) + labs(y="RTs", x="Semantic Type")
+    
+#    plot(x)
+  }
+  
+ # if(type==2) {
+    
+    
+  #  x=ggplot(datafile, aes(x=txthm, y=RT, width=.5)) + stat_summary(fun.y = mean,position=position_dodge(0.5), geom = "bar", width=.15)+ stat_summary(fun.data=mean_cl_normal,position=position_dodge(0.50), geom="errorbar", width=.15, color="red") + coord_cartesian(ylim=c(500, 3000)) + scale_y_continuous(breaks=seq(500,3000, 200))+theme_bw(base_size=12) + labs(y="RTs", x="Semantic Type")
+    
+  #  print(x) 
+    
+  #}
+  
+ # else { 
+    
+  #  x=ggplot(datafile, aes(x=hilo, y=RT, width=.5)) + stat_summary(fun.y = mean,position=position_dodge(0.5), geom = "bar", width=.15)+ stat_summary(fun.data=mean_cl_normal,position=position_dodge(0.50), geom="errorbar", width=.15, color="red") + coord_cartesian(ylim=c(500, 3000)) + scale_y_continuous(breaks=seq(500,3000, 200))+theme_bw(base_size=12) + labs(y="RTs", x="Semantic Type")
+  #  print(x)
+ # }
+  
+#}
+  
+
+
+preprocess_pupil=function(datafile){
+  
+  #Turns all Blinks Missing (NA)  #convert arbitrary pupil size to mm. This was done by using a fake pupil (5 mm in size). The ET recorded pupil size during a short experiment. Pupil size was averaged across the trials (5570.29). This information was entered into equation to get mm
+  
+  dataraw<-rename(datafile,c(RECORDING_SESSION_LABEL="Subject", TRIAL_INDEX="trial", ACCURACY="acc"))
+  
+  itemacc<-ddply(dataraw, .(ref_word_cap), summarise, meanitemacc = mean(acc[block>0 & txthm!="Filler"]))
+  subacc<-ddply(dataraw, .(Subject), summarise, meansubacc = mean(acc[block>0 & txthm!="Filler"]))
+  dataraw1<-join(dataraw, itemacc)
+  dataraw2<-join(dataraw1, subacc)
+  
+  
+  blinks_na<-mutate(dataraw2, 
+                    pup=ifelse(AVERAGE_IN_BLINK==1, AVERAGE_PUPIL_SIZE==NA, AVERAGE_PUPIL_SIZE), 
+                    pupmm=(pup*5)/5570.29, 
+                    time=TIMESTAMP-IP_START_TIME)
+  
+  #RT > 250 and RT< 3SD above mean, ACC=1, remove practice block and filler trials, set time (in ms)
+  pupil_filter<-blinks_na %>% group_by(Subject, txthm, hilo) %>% filter(block>0 & txthm!="Filler" & acc==1 & meanitemacc>.59)
+  
+  pupil_interp<- pupil_filter%>% group_by(Subject, trial, time) %>% mutate(interp=na.approx(pupmm, rule=2), timebins=timeBins(time, 100))  #linear interpolation of data #places data into timebins =  50, 150 ms, 250, ms
+  baseline=aggregate(pupil_interp$interp~pupil_interp$Subject + pupil_interp$trial, data=pupil_interp, mean, subset=pupil_interp$time > 124 & pupil_interp$time < 250) #getting baseline pupil dimater. This takes 500 ms preceding the oneset of the similarity judgmenets. 
+  colnames(baseline)=c("Subject", "trial", "baseline")#change names of columns for join
+  baseline1=join(baseline, pupil_interp) #join(baseline mean with raw dataset)
+  corrected_baseline= baseline1 %>%  mutate(baselinecorrectedp=interp-baseline) %>% mutate(timebinsonset=timebins-1050) 
+  baselinewindow=corrected_baseline %>% filter(timebinsonset>=0 & timebinsonset<2600)
+  aggpupil<-aggregate(baselinewindow$baselinecorrectedp, list( baselinewindow$timebinsonset,baselinewindow$Subject,baselinewindow$txthm, baselinewindow$hilo), mean)
+  aggpupil<-rename(aggpupil,c(Group.1="time", Group.2="subject", Group.3="txthm", Group.4="hilo", x="baselinep"))
+  write.csv(baselinewindow, file="corrected_baseline_pupil.csv")
+  return(aggpupil)
+}
+
+
+
+#Fit the polynomials to the data
+
+#' Build polynomial predictor variables
+#' 
+#' Takes a data frame, name of predictor variable, and polynomial order. Creates polynomial-transformed predictor variables, adds them to the data frame and returns the result. Original data frame is unchanged, remember to assign the result.
+#' 
+#' @param df data frame, should not contain any variables called "predictor"
+#' @param predictor string name of predictor variable
+#' @param poly.order integer order of polynomial to be created
+#' @param orthogonal logical value indicating whether polynomial should be orthogonal (default) or natural (aka raw)
+#' @param draw.poly logical value indicating whether to create a graph showing tranformed polynomial predictor values, defaults to TRUE
+#' @return Returns a data frame containing the original data and at least two new columns: "predictor".Index, and a column for each order of the polynomial-transformed predictor
+#' @examples
+#' WordLearnEx.gca <- code.poly(df=WordLearnEx, predictor="Block", poly.order=2)
+#' Az.gca <- code.poly(df=Az, predictor="Time", poly.order=2, orthogonal=FALSE)
+#' @section Contributors:
+#' Originally written by Matt Winn \url{http://www.mattwinn.com/tools/R_add_polynomials_to_df.html} and revised by Dan Mirman to handle various corner cases.
+code.poly <- function(df=NULL, predictor=NULL, poly.order=NULL, orthogonal=TRUE, draw.poly=TRUE){
+  # Codes raw or orthogonal polynomial transformations of a predictor variable
+  # be sure to not have an actual variable named "predictor" in your data.frame
+  # ultimately adds 2 or more columns, including:
+  # (predictor).Index, and a column for each order of the polynomials 
+  #
+  # Written by Matt Winn: http://www.mattwinn.com/tools/R_add_polynomials_to_df.html
+  # Revised by Dan Mirman (11/3/2014): 
+  #   - call to poly now uses predictor.index and 1:max instead of unique() to deal with out-of-order time bins
+  #   - combined indexing and alignment with original data, mainly to avoid problems when poly.order==1
+  # Revised by Matt Winn (2/12/2015)
+  #   - uses `[` instead of `$` to use variable name to extract column
+  #   - computes polynomial on unique(sort(predictor.vector))
+  #       rather than 1:max(predictor.vector) 
+  #       to accomodate non-integer predictor (e.g. time) levels
+  #   - Accomodates missing/unevenly-spaced time bins 
+  #       by indexing each sorted unique time bin and using the index to extract
+  #       the polynomial value
+  
+  #===========================================================#
+  # convert choice for orthogonal into choice for raw
+  raw <- (orthogonal-1)^2
+  
+  # make sure that the declared predictor is actually present in the data.frame
+  if (!predictor %in% names(df)){
+    warning(paste0(predictor, " is not a variable in your data frame. Check spelling and try again"))
+  }
+  
+  # Extract the vector to be used as the predictor
+  predictor.vector <- df[,which(colnames(df)==predictor)]
+  
+  # create index of predictor (e.g. numbered time bins)
+  # the index of the time bin will be used later as an index to call the time sample
+  predictor.indices <- as.numeric(as.factor(predictor.vector))
+  
+  df$temp.predictor.index <- predictor.indices
+  
+  #create x-order order polys (orthogonal if not raw)
+  predictor.polynomial <- poly(x = unique(sort(predictor.vector)), 
+                               degree = poly.order, raw=raw)
+  
+  # use predictor index as index to align 
+  # polynomial-transformed predictor values with original dataset
+  # (as many as called for by the polynomial order)
+  df[, paste("poly", 1:poly.order, sep="")] <- 
+    predictor.polynomial[predictor.indices, 1:poly.order]
+  
+  # draw a plot of the polynomial transformations, if desired
+  if (draw.poly == TRUE){
+    # extract the polynomials from the df
+    df.poly <- unique(df[c(predictor, paste("poly", 1:poly.order, sep=""))])
+    
+    # melt from wide to long format
+    df.poly.melt <- melt(df.poly, id.vars=predictor)
+    
+    # Make level names intuitive
+    # don't bother with anything above 6th order. 
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly1"] <- "Linear"
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly2"] <- "Quadratic"
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly3"] <- "Cubic"
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly4"] <- "Quartic"
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly5"] <- "Quintic"
+    levels(df.poly.melt$variable)[levels(df.poly.melt$variable)=="poly6"] <- "Sextic"
+    
+    # change some column names for the output
+    colnames(df.poly.melt)[colnames(df.poly.melt) == "variable"] <- "Order"
+    
+    poly.plot <- ggplot(df.poly.melt, aes(y=value, color=Order))+
+      aes_string(x=predictor)+
+      geom_line()+
+      xlab(paste0(predictor, " (transformed polynomials)"))+
+      ylab("Transformed value")+
+      scale_color_brewer(palette="Set1")+
+      theme_bw()
+    
+    print(poly.plot)
+  }
+  
+  # restore correct column names
+  colnames(df)[colnames(df) == "temp.predictor.index"] <- paste0(predictor,".Index")
+  return(df)
+}
+
+
+#fit polynomial
+pup.gca <- code.poly(df = pup1, predictor = "time", poly.order = 3, orthogonal = TRUE, draw.poly = TRUE)
+
+
+
+#remove residuals greater than 3 SD 
+
+p.mod<-lmer(baselinep~(poly1+poly2+poly3)*txthm*hilo + 
+       (1+poly1+poly2+poly3+txthm*hilo|subject), 
+     contrasts = list(txthm="contr.sum", hilo="contr.sum"),
+     data=pup.gca, REML=FALSE)
+# trim outliers
+dpupil <- subset(fortify(p.mod), abs(.resid) < 3*sd(.resid))
+
+#mixed effects analysis (may take some time, depending on the speed of your computer)
+# re-fit model
+
+p.trim <-lmer(baselinep~(poly1+poly2+poly3)*txthm*hilo + 
+                (1+poly1+poly2+poly3+txthm*hilo|subject), 
+              contrasts = list(txthm="contr.sum", hilo="contr.sum"),
+              data=dpupil, REML=FALSE)
+summary(p.trim)
+
+#pupinterp<-zoo(all22$pup)
+#interp=na.approx(object=pupinterp, rule=2)
+#interpready<-as.ts(interp)
+#smooth<-SMA(interpready, n=10) moving average (maybe?)
+
+
+#takes crrected_baseline file and graphs the main effects and interactions. If type == 1 graphs semantic realtionship (tax vs. them) as function of semantic strength (hi vs lo); if type == 2, graphs semantic relationship (txt vs. them); if type == 3 graphs semantic strength (hi vs. low). 
+
+pupil.graph=function(x, type){
+  
+  if(type==1){
+    pup1=ggplot(x, aes(x=time, y=baselinelinep, colour=hilo, group=hilo))+facet_grid(~txthm) + geom_smooth()+labs(y="Change from baseline (mm)", x="Time from onset (ms)")+
+  
+    ggsave("pupilinteraction1.jpeg", width = 8, height = 4)
+  }
+  
+  if (type==2) {
+    
+    
+    pup1=ggplot(x, aes(x=time, y=baselinep, colour=hilo, group=hilo))  + geom_smooth()+labs(y="Change from baseline (mm)", x="Time from onset (ms)")
+    ggsave("hilomaineffect.jpeg", width = 8, height = 4)
+  }
+ 
+    else { 
+      
+      pup1=ggplot(x, aes(x=time, y=baselinep, colour=txthm, group=txthm))+ geom_smooth()+labs(y="Change from baseline (mm)", x="Time from onset (ms)")
+    
+      ggsave("txthmmaineffect.jpeg", width = 8, height = 4)
+
+      }
+  
+  }
+  
+
+
+
+
+          
