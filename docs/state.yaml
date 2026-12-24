@@ -6,7 +6,7 @@ batch_size: 8-10                      # papers per check-in; the author says whe
 batch: [93, 101, 135, 147, 167, 177, 208, 213]   # to be coded now; probes ready since 24 Dec, morning. Results that arrived before 24 Dec, 09:45 UTC are checked, except those listed in paper_notes 59.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  511: "4 authors' sample analyses done and checked; cued accuracy and 4 more wait for the author's answer (questions_open)"
+  511: "cued accuracy and the 4 slow analyses of the authors' sample started 24 Dec without by-item slopes (author agreed): check them"
   59: "both Exp 2 analyses ran first with wrong CS+/CS- coding of the later ratings: check that the rerun (after 24 Dec, 09:21 UTC) is in; Exp 1 expectancy: see whether the clmm converged"
   101: "one row per person with decide / intend side by side (prepare.R to long); most studies have one answer per cell"
   93: "wide file: GF_<trial>_<HH, HL, LH, LL>, ratings before (Pre_) and after lifting; first letter pair = mass and label, find out which"
@@ -20,9 +20,7 @@ paper_notes:                          # what the next session must know about an
   215: "PsychArchives Level 0, direct link"
   259: "low priority; trial-by-trial re-operationalisation, flagged"
 questions_open:                       # waiting for the author
-  - "joc.511, cued accuracy, hits the 100-minute cap like the other three. May it start without by-item slopes too (the exception given on 23 Dec for cued RT, free accuracy and free RT)? Blocks: joc511_e1_cued_acc."
-  - "joc.511, authors' sample: they dropped 40% of the people (mostly 144 with a switch rate below 20%), so your rule asks for a sensitivity analysis. Added for the 4 quick analyses. Should the 4 slow ones (cued and free, RT and accuracy) get one too, also without by-item slopes? Blocks: joc511_e1_cued_rt, cued_acc, free_rt, free_acc in the authors' sample."
-  - "joc.62, initiation times (time until the finger leaves the start area): 19% (Exp 1) and 16% (Exp 2) of the trials are below 200 ms and fall out by the standard rule; people can start moving before they have decided, and the paper keeps these trials. Keep the 200 ms limit, or use a lower one (100 ms) for initiation times? Blocks nothing: joc62_e1_it and joc62_e2_it are analysed with 200 ms."
+  - "Lower RT limit: the author remembers (24 Dec) '200 ms or median / 6, whichever is LOWEST'; code, protocol and registration say whichever is LARGEST (22 Dec). Lowest would change the limit of 213 of 225 RT analyses (about 75 ms at a median of 450 ms) and put the slow tasks, for which the rule was made (joc.472), back at 200 ms. Which one? For joc.62 initiation times (19 and 16% of the trials below 200 ms) 100 ms is another option. Blocks nothing; nothing changed."
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

@@ -91,7 +91,8 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   participant / item has >1 observation in a cell of that term).
   Per-paper exception: joc.284 starts without item slopes
   (`random_start: no_item_slopes`).
-  Same for joc.511 cued RT, free accuracy and free RT (author, 23 Dec); any further analysis: ask.
+  Same for joc.511: cued and free, RT and accuracy, for everybody and for the authors' sample (author, 23 and 24 Dec);
+  any other paper: ask. Flagged NIS in results/summary.md and as `random_start` in the meta table.
 - joc.499 learning: Gaussian analysis only, the clmm converges with no optimizer (author, 23 Dec). The runner does the same for any
   ordinal analysis whose clmm fails three times (run_info: models$route, converged false): the yes was for joc.499, so ask for others.
 - Re-operationalised focal claims (e.g. omnibus instead of a planned

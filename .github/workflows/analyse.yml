@@ -150,6 +150,7 @@ jobs:
         run: |
           Rscript R/run_all.R "$FOLDER" --tables-only
           Rscript R/collect_varcomp.R
+          pip install --break-system-packages -q pyyaml && python3 scripts/summarise.py
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"

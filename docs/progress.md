@@ -1324,3 +1324,11 @@ Still running at the close: joc56, 59 (Exp 1 expectancy; both Exp 2 analyses in 
 Technical: osf look-ups of a folder's names no longer list the whole project (it blocked the other probes); script figshare_ids; text files with varying header lines
 are read as one column (sep '|', header false) and taken apart in prepare.R (joc.76).
 Dry-run rounds: 59 Exp 2 two, all others one.
+
+## 24 Dec, after the check-in: joc.511 settled (author)
+
+Cued accuracy without by-item slopes: yes; the four slow analyses also for the authors' sample, same start. TIMEOUT marker removed, 4 specs added
+(joc511_e1_cued_rt / cued_acc / free_rt / free_acc _authors). results/summary.md has a Flags column (NIS, authors' sample) and is now rebuilt by the
+analyse workflow (it had not been since the early batches); the meta table has a column random_start.
+Lower RT limit: the author remembers "whichever is lowest"; everything recorded on 22 Dec says "largest". Asked, not changed (questions_open).
+Registration: decision log completed for 24 Dec.

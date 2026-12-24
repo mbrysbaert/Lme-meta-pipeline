@@ -33,7 +33,10 @@ tabs <- lapply(dirs, function(s) {
   x <- utils::read.csv(f, stringsAsFactors = FALSE)
   ## sample: "standard" (our rules) or "authors" (a second analysis of the same data on the authors'
   ## participants). Pool only ONE of the two per experiment.
-  x$sample <- yaml::read_yaml(file.path(s, "spec.yaml"))$sample %||% "standard"
+  sp <- yaml::read_yaml(file.path(s, "spec.yaml"))
+  x$sample <- sp$sample %||% "standard"
+  ## random_start: "no_item_slopes" = exception agreed by the author, started without by-item slopes
+  x$random_start <- sp$random_start %||% "maximal"
   x
 })
 tabs <- Filter(Negate(is.null), tabs)
