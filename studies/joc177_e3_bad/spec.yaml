@@ -7,8 +7,8 @@ paper:
   title: "Empathy and Schadenfreude in Human–Robot Teams"
 experiment: '3'
 data:
-  file: data/game.zip
-  url: "osf:ftz4k:/"
+  file: data/main.zip
+  url: "osf:2ftrc:/"
   reader: {type: zip, member_type: csv, member: 'PARTICIPANT[^/]*[.]csv$'}
   prepare: prepare.R
   filter: "question == 'Bad'"
