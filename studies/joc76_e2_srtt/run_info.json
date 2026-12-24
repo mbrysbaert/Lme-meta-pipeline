@@ -1,0 +1,49 @@
+{
+  "id": "joc76_e2_srtt",
+  "cache_key": "d6d91334e9b9ec6cb60b4440c739d08cdf77879e11740da554a6f491daacfdc9",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:25",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "a73e66a12d02a3cab34d3d59549ac6f24f91b76e4b637ade646a7ecabfc599d1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 17856,
+    "participants_in": 31,
+    "accuracy_cutoff": 0.55,
+    "accuracy_median": 0.9792,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9751,
+    "error_trials": 445,
+    "rt_median_correct": 608,
+    "rt_max_used": 3000,
+    "rt_min_used": 152,
+    "rt_below_min": 129,
+    "rt_outside_range": 159,
+    "rows_out": 17252,
+    "participants_out": 31
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ StimSequence * TimeSequence * SOA + (1 + re_StimSequence_1 + re_TimeSequence_1 + re_SOA_1 + re_StimSequence_x_TimeSequence_1 + re_StimSequence_x_SOA_1 + re_TimeSequence_x_SOA_1 + re_StimSequence_x_TimeSequence_x_SOA_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ StimSequence * TimeSequence * SOA + (1 + re_StimSequence_1 + re_TimeSequence_1 + re_SOA_1 + re_StimSequence_x_TimeSequence_1 + re_StimSequence_x_SOA_1 + re_TimeSequence_x_SOA_1 + re_StimSequence_x_TimeSequence_x_SOA_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["StimSequence", "TimeSequence", "SOA"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 40
+}
