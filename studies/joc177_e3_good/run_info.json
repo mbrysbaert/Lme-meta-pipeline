@@ -1,17 +1,33 @@
 {
   "id": "joc177_e3_good",
-  "cache_key": "73958844aa42243b241458f14a8270e7eea61935b8c5a53401245803305123dd",
+  "cache_key": "88e213a9350c1a2cabbabd0476f99d2c4c5d20e8a33b3852b46bc03f4412cd7e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-24 17:20",
+  "date": "2026-12-24 17:45",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
     "lmerTest": "3.2.1",
     "ordinal": "2026.7.26"
   },
-  "data_sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
-  "status": "error",
-  "error": "no zip member matches PARTICIPANT[^/]*[.]csv$ [stage: start; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < read_study_data < stop < .handleSimpleError < h]",
-  "diagnostics": []
+  "data_sha256": "d19644ad4e6af80492338a1e7028968a19e37ef226dcc4bc70280999089a5aff",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 9615,
+    "participants_in": 114,
+    "rows_out": 9609,
+    "participants_out": 114
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Result * Group * Agent + (1 + re_Result_x_Group_1 + re_Result_x_Group_x_Agent_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Result", "Group", "Agent"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
 }
