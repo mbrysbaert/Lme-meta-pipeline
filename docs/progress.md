@@ -130,6 +130,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.522 (2026) | E6-aggregated | one proportion correct per participant and condition |
 | joc.91 (2020) | E6-aggregated | the shared file (figshare, private link) holds one mean per person, manipulation technique and time (3 items each), no item ratings |
 | joc.154 (2021) | E9-analysis | simulation study of integrated speed-accuracy measures; no human participants |
+| joc.208 (2022) | E7-unusable | focal tests are sample-by-sample regressions on the pupil trace, shared only as raw EyeLink .edf recordings per person; the colour-category bias is a mixture-model parameter tested against zero; data.xlsx is the colour-naming validation study |
 | joc.16 (2018) | E9-analysis | focal measure is the phase of the pupil oscillation per presentation cycle, computed by Fourier analysis from raw eye-tracker traces, and its classification score (AUC) per person; perceptual dominance is the predictor, no response trials |
 | joc.8 (2018) | E5-request-form | openICPSR E101179: download only after a login |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
