@@ -1,0 +1,45 @@
+# Choose the numerically larger of two digits; the larger digit is also physically larger (congruent) or smaller (incongruent).
+# Congruity, numerical distance (2, 4) and physical size difference (small, large) within participants.
+id: joc85_e1_rt
+paper:
+  doi: 10.5334/joc.85
+  journal: Journal of Cognition
+  title: "Conducting Web-Based Experiments for Numerical Cognition Research"
+experiment: '1'
+data:
+  file: data/e1.zip
+  url: "osf:dy8kf:/Experiment 1/num task data files"
+  reader: {type: zip, member_type: csv, member: '[.]csv$', sep: ';'}
+  derive:
+    - {name: tid, expr: "as.character(suppressWarnings(as.numeric(trial_id)))"}
+    - {name: rtms, expr: "suppressWarnings(as.numeric(gsub('[^0-9.-]', '', rt))) - 150"}
+    - {name: acc, expr: "as.numeric((exp_responce == 'left' & grepl('81', key_press)) | (exp_responce == 'right' & grepl('80', key_press)))"}
+    - {name: Cong, expr: "c('1' = 'congruent', '2' = 'incongruent')[substr(tid, 4, 4)]"}
+    - {name: Dist, expr: "c('2' = 'two', '4' = 'four')[substr(tid, 3, 3)]"}
+    - {name: Size, expr: "c('1' = 'small', '2' = 'large')[substr(tid, 2, 2)]"}
+    - {name: Pair, expr: "paste(pmin(substr(tid, 5, 5), substr(tid, 6, 6)), pmax(substr(tid, 5, 5), substr(tid, 6, 6)))"}
+  filter: "nchar(tid) >= 6 & !is.na(Cong) & !is.na(Size) & !is.na(Dist)"
+columns:
+  participant: .source
+  item: Pair
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruity, column: Cong, levels: ['congruent', 'incongruent']}
+  - {name: NumDistance, column: Dist, levels: ['four', 'two']}
+  - {name: SizeDifference, column: Size, levels: ['small', 'large']}
+covariates: []
+focal:
+  - {term: 'Congruity', type: main, predicted: "slower when incongruent", family: Size congruity effect}
+  - {term: 'NumDistance', type: main, predicted: "slower for close numbers", family: Numerical distance effect}
+  - {term: 'Congruity:SizeDifference', type: interaction, predicted: "congruity effect larger with a large size difference", family: Size congruity effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "3 participants (> 15% errors or instructions read in < 10 s); RT < 250 ms; 2 SD per condition"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference x congruity F(1, 22) = 15.24, p = .0007"
+  p: null
+  n: 23
+notes: "Paper: congruent 526, incongruent 612 ms. 150 ms subtracted from the recorded RT as in the author's script. Neutral trials left out, as in the paper."

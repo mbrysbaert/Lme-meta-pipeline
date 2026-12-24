@@ -1,0 +1,44 @@
+# Finger movement to the side shown for a stimulus (standard) or to the opposite side (negation), cued per trial.
+# Current and preceding response type and proportion of negation trials (25 / 75%, blocked) within; order of the two proportions between participants.
+id: joc62_e2_mt
+paper:
+  doi: 10.5334/joc.62
+  journal: Journal of Cognition
+  title: "How Not to Fall for the White Bear: Combined Frequency and Recency Manipulations Diminish Negation Effects on Overt Behavior"
+experiment: '2'
+data:
+  file: data/exp2.sav
+  url: https://osf.io/download/p7usb/
+  prepare: prepare.R
+  derive:
+    - {name: Cur, expr: "ifelse(Condition == 1, 'standard', 'negation')"}
+    - {name: Prev, expr: "ifelse(prevCondition == 1, 'standard', 'negation')"}
+    - {name: PN, expr: "ifelse(Proportion == 1, 'low', 'high')"}
+    - {name: Ord, expr: "trimws(as.character(FreqOrder))"}
+  filter: "Trialfilter == 1 & prevACC == 1 & !(Block %in% c(1, 11)) & StimRep == 0"
+columns:
+  participant: Subject
+  dv: MT
+  accuracy: ACC
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Current, column: Cur, levels: ['standard', 'negation']}
+  - {name: Previous, column: Prev, levels: ['negation', 'standard']}
+  - {name: Proportion, column: PN, levels: ['low', 'high']}
+  - {name: Order, column: Ord, levels: ['HighFirst', 'LowFirst']}
+covariates: []
+focal:
+  - {term: 'Current', type: main, predicted: "larger for negations", family: Negation effect}
+  - {term: 'Current:Previous', type: interaction, predicted: "negation effect larger after a standard response", family: Congruency sequence effect}
+  - {term: 'Current:Proportion', type: interaction, predicted: "negation effect depends on the proportion of negations", family: Proportion congruency effect}
+  - {term: 'Current:Previous:Proportion', type: interaction, predicted: "recency effect larger with many negations"}
+  - {term: 'Current:Previous:Proportion:Order', type: interaction, predicted: "most pronounced in the low-first group"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "2.5 SD outliers per cell on IT, MT and AUC"
+reported:
+  model: "2 x 2 x 2 ANOVA on difference scores (negation minus standard)"
+  statistic: "see the paper, Experiment 2"
+  p: null
+  n: 77
+notes: "Dependent variable: movement time. The paper analyses the negation effect (difference score), so its main effects are interactions with Current here.  First block of each proportion = practice; trials after an error left out because the preceding response type is then undefined (as in the paper). Repetitions of the same face left out, as in the paper's design of Experiment 2."

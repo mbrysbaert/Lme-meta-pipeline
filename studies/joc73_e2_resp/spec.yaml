@@ -1,0 +1,40 @@
+# Go / withhold signal left or right of a word; each word goes with one response and one signal location on 70% of the trials.
+# Trained response of the word, match of the signal location with the training, and part (1-3) within participants.
+id: joc73_e2_resp
+paper:
+  doi: 10.5334/joc.73
+  journal: Journal of Cognition
+  title: "Does Learning Influence the Detection of Signals in a Response-Inhibition Task?"
+experiment: '2'
+data:
+  file: data/exp2.RData
+  url: https://osf.io/download/5abb6d00a0a91d000fce997e/?view_only=329b1312f7524ef58bb43050e5100cd0
+  derive:
+    - {name: acc, expr: "as.numeric(correct == 2)"}
+    - {name: Assoc, expr: "sub('-.*', '', as.character(locationtype))"}
+    - {name: Loc, expr: "ifelse(sub('.*-', '', as.character(locationtype)) == sub('_.*', '', as.character(signal)), 'trained', 'untrained')"}
+  filter: "signal %in% c('left_stopsignal', 'right_stopsignal')"
+columns:
+  participant: subject
+  item: word
+  dv: p.respond
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Association, column: Assoc, levels: ['stop', 'go']}
+  - {name: Location, column: Loc, levels: ['trained', 'untrained']}
+  - {name: Part, column: part, levels: ['3', '2', '1']}
+covariates: []
+focal:
+  - {term: 'Association', type: main, predicted: "more responses for go words", family: Contingency learning}
+  - {term: 'Location', type: main, predicted: "more responses at the untrained location", family: Contextual cueing}
+  - {term: 'Association:Part', type: interaction, predicted: "difference grows with training", family: Contingency learning}
+  - {term: 'Association:Location', type: interaction, predicted: "location learned for the trained response only"}
+  - {term: 'Part', type: main, predicted: "better with practice", family: Practice effect}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "association x part significant; location BF10 = 0.34"
+  p: null
+  n: 32
+notes: "Dependent variable: responding on withhold trials (p(respond|signal))."

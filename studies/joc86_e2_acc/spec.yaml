@@ -1,0 +1,39 @@
+# Lists of 4, 6 or 8 words; the word at a probed position is chosen from other list words and new words (small pool of words).
+# Memory set size, number of list words among the options (2, 4) and new words among the options (absent, present) within participants.
+id: joc86_e2_acc
+paper:
+  doi: 10.5334/joc.86
+  journal: Journal of Cognition
+  title: "Working Memory Capacity Limits Memory for Bindings"
+experiment: '2'
+data:
+  file: data/pairs.dat
+  url: https://osf.io/download/e8zru/
+  reader: {type: txt, header: false, sep: '', col_names: [id, session, block, trial, setsize, rsizeList, rsizeNPL, tested, response, rcat, rt]}
+  derive:
+    - {name: acc, expr: "as.numeric(rcat == 1)"}
+    - {name: SS, expr: "as.character(setsize)"}
+    - {name: RL, expr: "as.character(rsizeList)"}
+    - {name: NW, expr: "ifelse(rsizeNPL == 0, 'absent', 'present')"}
+  filter: "setsize %in% c(4, 6, 8) & rsizeList %in% c(2, 4)"
+columns:
+  participant: id
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SetSize, column: SS, levels: ['8', '6', '4']}
+  - {name: ListOptions, column: RL, levels: ['4', '2']}
+  - {name: NewOptions, column: NW, levels: ['present', 'absent']}
+covariates: []
+focal:
+  - {term: 'SetSize', type: main, predicted: "more correct with short lists", family: Set size effect}
+  - {term: 'ListOptions', type: main, predicted: "more correct with fewer list words among the options"}
+  - {term: 'NewOptions', type: main, predicted: "little or no effect of new words"}
+exclusions: {standard: true}
+reported:
+  model: "Bayesian hierarchical logistic regression"
+  statistic: "BF set size 4.14e10; list options 2.65e8; new options 14.2"
+  p: null
+  n: 20
+notes: "The three numeric predictors have a few manipulated levels and are coded as factors. The design is only partially crossed; analysed is the largest complete part: set sizes 4, 6 and 8 with response sets [2,0], [2,2], [4,0] and [4,4]. The measurement models and the recall test are left out."

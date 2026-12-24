@@ -1,0 +1,33 @@
+# Go / withhold signal left or right of a word; words always paired with go or withhold, with the signal at one location (consistent) or at both.
+# Cue type and part of the experiment (1-3) within participants.
+id: joc73_e1_resp
+paper:
+  doi: 10.5334/joc.73
+  journal: Journal of Cognition
+  title: "Does Learning Influence the Detection of Signals in a Response-Inhibition Task?"
+experiment: '1'
+data:
+  file: data/exp1.RData
+  url: https://osf.io/download/tbcxw/?view_only=329b1312f7524ef58bb43050e5100cd0
+  filter: "signal %in% c('left_stopsignal', 'right_stopsignal')"
+columns:
+  participant: subject
+  item: word
+  dv: p.respond
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CueType, column: new.locationtype, levels: ['stop-consistent', 'stop-inconsistent']}
+  - {name: Part, column: part, levels: ['3', '2', '1']}
+covariates: []
+focal:
+  - {term: 'CueType', type: main, predicted: "fewer responses when the signal location is predictable", family: Contextual cueing}
+  - {term: 'CueType:Part', type: interaction, predicted: "difference grows with training"}
+  - {term: 'Part', type: main, predicted: "fewer responses with practice", family: Practice effect}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "cue type F(1, 30) = 2.28, p = .142; part F(2, 60) = 4.34, p = .027; interaction F = 1.11, p = .336"
+  p: null
+  n: 31
+notes: "Dependent variable: responding on withhold trials (p(respond|signal))."

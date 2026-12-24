@@ -1,0 +1,31 @@
+# Rating after the task: do you expect to go (1) or to withhold (9) for this word?
+# Word trained mostly with go or mostly with withhold signals, within participants.
+id: joc73_e2_expect
+paper:
+  doi: 10.5334/joc.73
+  journal: Journal of Cognition
+  title: "Does Learning Influence the Detection of Signals in a Response-Inhibition Task?"
+experiment: '2'
+data:
+  file: data/exp2exp.RData
+  url: https://osf.io/download/5abb6cfab5dbed0011d81bef/?view_only=329b1312f7524ef58bb43050e5100cd0
+  derive:
+    - {name: Assoc, expr: "sub('-.*', '', as.character(type))"}
+columns:
+  participant: subject
+  item: word
+  dv: expectancyresp
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Association, column: Assoc, levels: ['go', 'stop']}
+covariates: []
+focal:
+  - {term: 'Association', type: main, predicted: "more withholding expected for withhold words", family: Contingency learning}
+exclusions: {standard: true}
+reported:
+  model: "paired t test"
+  statistic: "t(31) = -2.45, p = .020"
+  p: null
+  n: 32
+notes: "Paper: withhold 5.13, go 4.56."

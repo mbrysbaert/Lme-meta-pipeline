@@ -1,0 +1,37 @@
+# Go / withhold signal left or right of a word; words always paired with go or withhold, with the signal at one location (consistent) or at both.
+# Cue type and part of the experiment (1-3) within participants.
+id: joc73_e1_rt
+paper:
+  doi: 10.5334/joc.73
+  journal: Journal of Cognition
+  title: "Does Learning Influence the Detection of Signals in a Response-Inhibition Task?"
+experiment: '1'
+data:
+  file: data/exp1.RData
+  url: https://osf.io/download/tbcxw/?view_only=329b1312f7524ef58bb43050e5100cd0
+  derive:
+    - {name: acc, expr: "as.numeric(correct == 2)"}
+  filter: "signal %in% c('left_gosignal', 'right_gosignal')"
+columns:
+  participant: subject
+  item: word
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CueType, column: new.locationtype, levels: ['go-consistent', 'go-inconsistent']}
+  - {name: Part, column: part, levels: ['3', '2', '1']}
+covariates: []
+focal:
+  - {term: 'CueType', type: main, predicted: "faster when the signal location is predictable", family: Contextual cueing}
+  - {term: 'CueType:Part', type: interaction, predicted: "difference grows with training"}
+  - {term: 'Part', type: main, predicted: "faster with practice", family: Practice effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "5 participants with < 70% correct go responses (replaced; not in the shared file)"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "cue type F(1, 30) = 2.81, p = .104; part F(2, 60) = 49.27, p < .001; interaction F = 2.44, p = .099"
+  p: null
+  n: 31
+notes: "RT counts from the onset of the word (signal after 500 ms). Part is coded so that a positive value means slower at the start (contr.sum, 3 levels)."

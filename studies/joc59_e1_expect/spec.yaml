@@ -1,0 +1,34 @@
+# Instructions only: how often two words will be followed (CS+) or not (CS-) by an aversive sound; ratings of expectancy (1-9) and liking (-10 to 10).
+# Word type and time of rating within, instructed contingency (high, low) and number of pairings (8, 4) between participants.
+id: joc59_e1_expect
+paper:
+  doi: 10.5334/joc.59
+  journal: Journal of Cognition
+  title: "Dissociations between Learning Phenomena do Not Necessitate Multiple Learning Processes: Mere Instructions about Upcoming Stimulus Presentations Differentially Influence Liking and Expectancy"
+experiment: '1'
+data:
+  file: data/analyses.zip
+  url: https://osf.io/download/hcx5n/
+  reader: {type: zip, member_type: txt, member: '(^|/)Data1[.]txt$', sep: "\t"}
+  prepare: prepare.R
+columns:
+  participant: subject
+  dv: Expect
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: CSType, column: CSType, levels: ['CSmin', 'CSplus']}
+  - {name: Contingency, column: Contingency, levels: ['low', 'high']}
+  - {name: Cooccurrence, column: Cooccurrence, levels: ['four', 'eight']}
+  - {name: Time, column: Time, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: 'CSType', type: main, predicted: "higher for the CS+", family: Contingency learning}
+  - {term: 'CSType:Contingency', type: interaction, predicted: "difference larger with a high instructed contingency", family: Contingency learning}
+exclusions: {standard: true}
+reported:
+  model: "mixed ANOVA"
+  statistic: "CS type F(1, 177) = 387.78, p < .001; x contingency F(1, 177) = 7.37, p = .007"
+  p: null
+  n: 181
+notes: "Paper: high CS+ 6.43 / CS- 1.83, low 5.22 / 1.73. One rating per word, time and person; only two words, so there is no item effect. The shared file leaves out people with incomplete data or who did not hear the sound. IAT not analysed: the paper has no prediction for it."

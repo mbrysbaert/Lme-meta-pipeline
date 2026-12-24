@@ -1,0 +1,46 @@
+# Decide whether a digit is smaller or larger than 5 after a briefly presented prime digit.
+# Distance between prime and target (1-3) and side of the target within participants; congruent trials with different digits only.
+id: joc85_e2_primedist
+paper:
+  doi: 10.5334/joc.85
+  journal: Journal of Cognition
+  title: "Conducting Web-Based Experiments for Numerical Cognition Research"
+experiment: '2'
+data:
+  file: data/e2.zip
+  url: "osf:dy8kf:/Experiment 2"
+  reader: {type: zip, member_type: csv, member: 'data files pd[12]/[^/]*[.]csv$', sep: ','}
+  derive:
+    - {name: tidn, expr: "suppressWarnings(as.numeric(trial_id))"}
+    - {name: tid, expr: "as.character(tidn)"}
+    - {name: rtms, expr: "suppressWarnings(as.numeric(rt))"}
+    - {name: tar, expr: "suppressWarnings(as.numeric(stimulus))"}
+    - {name: pri, expr: "suppressWarnings(as.numeric(substr(tid, 1, 1)))"}
+    - {name: moreKey, expr: "ifelse(substr(.source, 1, 1) == '1', '80', '81')"}
+    - {name: acc, expr: "as.numeric(!is.na(key_press) & ((exp_response == 'more') == (as.character(as.numeric(key_press)) == moreKey)))"}
+    - {name: Cong, expr: "c('1' = 'congruent', '2' = 'incongruent')[substr(tid, 4, 4)]"}
+    - {name: Size, expr: "ifelse(tar < 5, 'below', 'above')"}
+    - {name: CDist, expr: "as.character(abs(tar - 5))"}
+    - {name: PDist, expr: "as.character(abs(tar - pri))"}
+  filter: "tidn > 10 & !is.na(tar) & tar != pri & Cong == 'congruent'"
+columns:
+  participant: .source
+  item: tar
+  dv: rtms
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: PrimeDistance, column: PDist, levels: ['1', '2', '3']}
+  - {name: Size, column: Size, levels: ['below', 'above']}
+covariates: []
+focal:
+  - {term: 'PrimeDistance', type: main, predicted: "slower with a larger prime-target distance", family: Priming distance effect}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "9 participants (> 15% errors or instructions read in < 10 s); RT < 250 ms"
+reported:
+  model: "repeated-measures ANOVA on medians"
+  statistic: "F(2, 142) = 28.3, p < .0001"
+  p: null
+  n: 72
+notes: "Van Opstal et al. (2008) replication."
