@@ -514,17 +514,24 @@ run_experiment <- function(study_dir, force = FALSE, quiet = TRUE, mode = c("run
                                     if (has_item) "+ (1 | item)" else ""))
       ## same model, other optimizer when nlminb stops without converging (joc.499)
       clmm_opt <- "nlminb"
-      cf <- tryCatch(ordinal::clmm(fo, data = d, link = "logit"), error = function(e) {
+      ## a fit without a covariance matrix of the coefficients (singular Hessian) counts as not converged (joc.59)
+      with_vcov <- function(m) {
+        b <- names(m$beta)
+        ok <- tryCatch(all(is.finite(as.matrix(stats::vcov(m))[b, b])), error = function(e) FALSE)
+        if (!isTRUE(ok)) stop("did not converge: no covariance matrix")
+        m
+      }
+      cf <- tryCatch(with_vcov(ordinal::clmm(fo, data = d, link = "logit")), error = function(e) {
         if (!grepl("converge", conditionMessage(e))) stop(e)
         clmm_opt <<- "ucminf"
-        tryCatch(ordinal::clmm(fo, data = d, link = "logit",
-                               control = ordinal::clmm.control(method = "ucminf")), error = function(e2) {
+        tryCatch(with_vcov(ordinal::clmm(fo, data = d, link = "logit",
+                               control = ordinal::clmm.control(method = "ucminf"))), error = function(e2) {
           ## third try: nlminb with more iterations and a relative tolerance of 1e-8 instead of 1e-10
           if (!grepl("converge", conditionMessage(e2))) stop(e2)
           clmm_opt <<- "nlminb, iter.max 2000, rel.tol 1e-8"
-          tryCatch(ordinal::clmm(fo, data = d, link = "logit",
+          tryCatch(with_vcov(ordinal::clmm(fo, data = d, link = "logit",
                                  control = ordinal::clmm.control(method = "nlminb", iter.max = 2000, eval.max = 4000,
-                                                                 rel.tol = 1e-8)), error = function(e3) {
+                                                                 rel.tol = 1e-8))), error = function(e3) {
             ## no optimizer converges: the Gaussian analysis is kept, the ordinal one is reported as missing
             if (!grepl("converge", conditionMessage(e3))) stop(e3)
             clmm_opt <<- "none converged (nlminb, ucminf, nlminb with rel.tol 1e-8)"
