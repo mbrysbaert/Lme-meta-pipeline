@@ -1,0 +1,49 @@
+{
+  "id": "joc213_re2_rt_authors",
+  "cache_key": "493985149f03a381afda3061c935fbfad9a539cb40b3aa3b4ec5042c3f9db43e",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8a2de5cf6e3b511d3b28279d540e76e66c235d74e6119046e7240356555e2d01",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 9200,
+    "participants_in": 53,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8614,
+    "participants_low_accuracy": 7,
+    "accuracy_retained": 0.861,
+    "error_trials": 1190,
+    "rt_median_correct": 417,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 2,
+    "rt_outside_range": 2,
+    "rows_out": 7370,
+    "participants_out": 47
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Before * Sequence * Feedback + (1 + re_Before_1 + re_Sequence_1 + re_Before_x_Sequence_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Before * Sequence * Feedback + (1 + re_Before_1 + re_Sequence_1 + re_Before_x_Sequence_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Before", "Sequence"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
