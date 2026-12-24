@@ -1,0 +1,516 @@
+==== raw text
+//0 - Save-load cookies 
+//1 title2 - Shows popup text like title() but nicer, faster, bigger
+//2 click to hide, show
+//3 toggle read more
+//4 Alert2
+
+// CSRF: attach X-CSRF-Token on all non-GET jQuery ajax (header is enough for csrf_check)
+	function rbCsrfToken() {
+		return (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+	}
+	if (typeof jQuery !== 'undefined') {
+		jQuery.ajaxPrefilter(function(options, originalOptions, jqXHR) {
+			var method = (options.type || options.method || 'GET').toString().toUpperCase();
+			if (method === 'GET' || method === 'HEAD') return;
+			var t = rbCsrfToken();
+			if (!t) return;
+			jqXHR.setRequestHeader('X-CSRF-Token', t);
+		});
+	}
+
+//0 without requiring load document so that they are universally available 
+
+		function set_java_cookie(cname, cvalue, exdays) {
+		  const d = new Date();
+		  d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+		  let expires = 'expires=' + d.toUTCString();
+		  document.cookie = cname + '=' + cvalue + ';' + expires + ';path=/';
+		}
+
+		function get_java_cookie(cname) {
+		  const name = cname + "=";
+		  const decodedCookie = decodeURIComponent(document.cookie);
+		  const ca = decodedCookie.split(';');
+		  for (let i = 0; i < ca.length; i++) {
+			let c = ca[i].trim();
+			if (c.indexOf(name) === 0) {
+			  return c.substring(name.length, c.length);
+			}
+		  }
+		  return "";
+		}
+
+
+//1 title2: Shows popup text like title() but nicer, faster, bigger
+
+
+		$(document).ready(function () {
+
+		  //1 Title2 - AsCollected-style: near cursor + follow on mousemove
+			  function positionTitle2TooltipAtCursor($tooltip, e) {
+				const offsetX = 12;
+				const offsetY = 16;
+				let left = e.pageX + offsetX;
+				// Default: above cursor so the hand does not cover the tip
+				let top = e.pageY - $tooltip.outerHeight() - offsetY;
+
+				// If goes off right edge, move left
+				if (left + $tooltip.outerWidth() > $(window).scrollLeft() + $(window).width()) {
+					left = e.pageX - $tooltip.outerWidth() - offsetX;
+				}
+
+				// If goes off top edge, fall back below
+				if (top < $(window).scrollTop()) {
+					top = e.pageY + offsetY;
+				}
+
+				$tooltip.css({ top: top, left: left, opacity: 1 });
+			  }
+
+			  $(document).on('mouseenter', '.has_title2', function (e) {
+				  	if ($(this).find('.rename_input').length) return;
+
+				const tooltipText = $(this).attr('data-title2');
+				if (!tooltipText) return;
+
+				const $tooltip = $('<div class="div_title2_popup"></div>').text(tooltipText);
+				// Yellow-on-black when triggered from the black Power users dropzone
+				if ($(this).closest('#replaceDropzone, .replace-dropzone').length) {
+					$tooltip.addClass('div_title2_popup--on-dark');
+				}
+				// Cap width to viewport before measuring (wrap may change height)
+				const pad = 8;
+				const vw = window.innerWidth;
+				const maxW = Math.min(320, vw - pad * 2);
+				$tooltip.css({ maxWidth: maxW + 'px', whiteSpace: 'normal' });
+				$('body').append($tooltip);
+				positionTitle2TooltipAtCursor($tooltip, e);
+			  });
+
+			  // Follow the cursor while hovering (no-op if tip was removed)
+			  $(document).on('mousemove', '.has_title2', function (e) {
+				const $tooltip = $('.div_title2_popup');
+				if (!$tooltip.length) return;
+				if ($(this).find('.rename_input').length) return;
+				positionTitle2TooltipAtCursor($tooltip, e);
+			  });
+
+			  $(document).on('mouseleave', '.has_title2', function () {
+				$('.div_title2_popup').remove();
+			  });
+
+			  // Close title2 popups on any mouse click
+			  $(document).on('click', function () {
+				$('.div_title2_popup').remove();
+			  });
+
+
+//2 click to hide, show <div> appear/dissapear/cookie remembers
+		  
+			//On load, remember what to show
+				$('.click_to_hide, .click_to_show').each(function () {
+					  const $div = $(this);
+					  const id = $div.attr('id');
+					  if (!id) return;
+
+					  const isHidden = get_java_cookie('hide_' + id);
+
+					  // Save original HTML for restore
+					  if (!$div.data('original-html')) {
+						$div.data('original-html', $div.html());
+					  }
+
+					  if (isHidden === '1') {
+						const showTextRaw = $div.data('show_text');
+						const showTextHtml = `<button class='btn_gray btn-sm'>${showTextRaw || 'show it'}</button>`;
+						$div
+						  .removeClass('click_to_hide')
+						  .addClass('click_to_show')
+							.html(showTextHtml)
+						  .show();
+					  } else {
+						$div.show();
+					  }
+					});
+
+
+			//Click to hide
+
+				 $(document).on('click', '.click_to_hide', function (e) {
+						  // Check if the clicked element is a link or inside a link
+						  if ($(e.target).closest('a').length > 0) {
+							return; // Don't hide the box if a link was clicked
+						  }
+						  
+						  // Prevent multiple triggers
+						  if ($(this).data('sliding')) {
+							return false;
+						  }
+						  
+						  const $div = $(this);
+						  const id = $div.attr('id');
+
+						  // Mark as sliding to prevent multiple triggers
+						  $div.data('sliding', true);
+
+						  // Only store if not already stored
+						  if (!$div.data('original-html')) {
+							$div.data('original-html', $div.html());
+						  }
+
+						  const showTextRaw = $div.data('show_text');
+						  const showTextHtml = `<button class='btn_gray btn-sm'>${showTextRaw || 'show it'}</button>`;
+
+						  if (id) set_java_cookie('hide_' + id, '1', 30);
+
+						  $div.slideUp(450, function () {
+							$div
+							  .removeClass('click_to_hide')
+							  .addClass('click_to_show')
+							  .html(showTextHtml)
+							  .show()
+							  .data('sliding', false); // Reset sliding flag
+						  });
+				});
+				
+				
+			//Click to show
+
+
+				  $(document).on('click', '.click_to_show', function () {
+					const $div = $(this);
+					const id = $div.attr('id');
+					const originalHtml = $div.data('original-html');
+
+					if (id) set_java_cookie('hide_' + id, '0', 30);
+
+					$div
+					  .hide()
+					  .removeClass('click_to_show')
+					  .addClass('click_to_hide')
+					  .html(originalHtml)
+					  .slideDown(450);
+				  });
+				  
+				  
+				  
+				  
+				  
+//3 toggle read more
+		$(document).on("click", ".read_more", function () {
+		  const $clicked = $(this);
+		  const id = $clicked.data("id");
+
+		  const $other = $(".read_more").filter(function () {
+			return $(this).data("id") == id && this !== $clicked[0];
+		  });
+
+		  $clicked.hide();
+		  $other.show();
+		});
+
+	//Toggle all readmore
+		$(document).on("click", ".read_more_all", function () {
+		$(".read_more").each(function () {
+			const $el = $(this);
+			if ($el.css("display") === "none") {
+				$el.show();
+				
+				
+				const id = $el.data("id");
+				$(".read_more").filter(function () {
+					return $(this).data("id") == id && this !== $el[0];
+				}).hide();
+			}
+		});
+});
+
+	
+
+		}); //End document.ready()
+
+//4 Alert2 — options: { okLabel, okBtnClass, previewLabel }
+// When previewLabel is set (confirm mode), resolves 'preview' | 'proceed' | 'cancel'.
+// Otherwise confirm resolves true | false; non-confirm resolves true.
+function alert2(message, isConfirm = false, options = {}) {
+	return new Promise((resolve) => {
+		// Remove any existing alerts
+		$('.alert2_overlay, .alert2_popup').remove();
+
+		// Determine text alignment based on content
+		const hasLineBreaks = message.includes('<br>') || message.includes('<br/>') || message.includes('<br />');
+		const isLongText = message.length > 100;
+		const shouldLeftAlign = hasLineBreaks || isLongText;
+		const textAlign = shouldLeftAlign ? 'left' : 'center';
+		const okLabel = (options && options.okLabel) ? options.okLabel : 'OK';
+		const okBtnClass = (options && options.okBtnClass) ? options.okBtnClass : 'btn_blue';
+		const cancelBtnClass = (options && options.cancelBtnClass) ? options.cancelBtnClass : 'btn_red';
+		const previewLabel = (options && options.previewLabel) ? String(options.previewLabel) : '';
+		const usePreviewTriplet = !!(isConfirm && previewLabel);
+		const hideOk = !!(options && options.hideOk);
+		const skipOverlay = !!(options && options.skipOverlay);
+		
+		const previewBtnHtml = usePreviewTriplet
+			? `<button type="button" class="btn_preview_alert btn btn_alert2 btn_blue">${previewLabel}</button> `
+			: '';
+		const okBtnHtml = hideOk
+			? ''
+			: `<button type="button" class="btn_ok_alert btn btn_alert2 ${okBtnClass}">${okLabel}</button>`;
+		const cancelBtnHtml = isConfirm
+			? ` <button type="button" class="btn_cancel_alert btn btn_alert2 ${cancelBtnClass}">Cancel</button>`
+			: '';
+		const footerHtml = (options && options.footerHtml) ? String(options.footerHtml) : '';
+
+		// Create popup — button order: Preview | Proceed/OK | Cancel
+		const $popup = $(`<div class="alert2_popup">
+							<div style="margin-bottom: 12px; text-align: ${textAlign};"><i class="fa-solid fa-circle-exclamation"></i> ${message}</div>
+							<div>
+								${previewBtnHtml}${okBtnHtml}
+								${cancelBtnHtml}
+							</div>
+							${footerHtml}
+						</div>`);
+
+		const $overlay = skipOverlay ? $() : $('<div class="alert2_overlay"></div>');
+
+		// Add to body
+		if (!skipOverlay) $('body').append($overlay);
+		$('body').append($popup);
+		
+		// Show overlay and popup
+		if (!skipOverlay) $overlay.fadeIn(200);
+		$popup.show(); // Animation is handled by CSS
+
+		function closeAlert(result) {
+			$(document).off('keydown.alert2Confirm');
+			if (!skipOverlay) {
+				$overlay.fadeOut(200);
+			}
+			$popup.fadeOut(200, function() {
+				if (!skipOverlay) $overlay.remove();
+				$popup.remove();
+			});
+			resolve(result);
+		}
+
+		$popup.find('.btn_ok_alert').on('click', function () {
+			closeAlert(usePreviewTriplet ? 'proceed' : true);
+		});
+
+		$popup.find('.btn_preview_alert').on('click', function () {
+			closeAlert('preview');
+		});
+
+		$popup.find('.btn_cancel_alert').on('click', function () {
+			closeAlert(usePreviewTriplet ? 'cancel' : false);
+		});
+
+		$popup.find('.alert2_see_skipped').on('click', function(e) {
+			e.preventDefault();
+			e.stopPropagation();
+			const $list = $popup.find('.alert2_skipped_table');
+			const $link = $(this);
+			if ($list.is(':visible')) {
+				$list.slideUp(150);
+				$link.attr('aria-expanded', 'false').text('See skipped files');
+				$popup.removeClass('alert2_popup_wide');
+			} else {
+				$popup.addClass('alert2_popup_wide');
+				$list.slideDown(150);
+				$link.attr('aria-expanded', 'true').text('close table');
+			}
+		});
+
+		// Enter = OK/Proceed (or Preview when OK hidden), Escape = Cancel (confirm dialogs only)
+		if (isConfirm) {
+			$(document).on('keydown.alert2Confirm', function(e) {
+				if (e.key === 'Enter' || e.keyCode === 13) {
+					e.preventDefault();
+					if (hideOk && usePreviewTriplet) closeAlert('preview');
+					else closeAlert(usePreviewTriplet ? 'proceed' : true);
+				} else if (e.key === 'Escape' || e.keyCode === 27) {
+					e.preventDefault();
+					closeAlert(usePreviewTriplet ? 'cancel' : false);
+				}
+			});
+		}
+
+		// Close on overlay click (for non-confirm dialogs)
+		if (!isConfirm) {
+			$overlay.on('click', function() {
+				$overlay.fadeOut(200);
+				$popup.fadeOut(200, function() {
+					$overlay.remove();
+					$popup.remove();
+				});
+				resolve(true);
+			});
+		}
+	});
+}
+
+// Prompt variant: message + input, returns Promise<string|null>
+function alert2Prompt(message, defaultValue) {
+	return new Promise((resolve) => {
+		$('.alert2_overlay, .alert2_popup').remove();
+		const $overlay = $('<div class="alert2_overlay"></div>');
+		const defaultVal = defaultValue != null ? String(defaultValue) : '';
+		const $popup = $(`<div class="alert2_popup">
+							<div style="margin-bottom: 12px; text-align: left;"><i class="fa-solid fa-link"></i> ${message}</div>
+							<input type="text" class="alert2_prompt_input" style="width:100%; margin-bottom: 12px; padding: 6px 8px; box-sizing: border-box;" placeholder="https://">
+							<div>
+								<button class="btn_ok_alert btn btn_alert2 btn_blue">OK</button>
+								<button class="btn_cancel_alert btn btn_alert2 btn_red">Cancel</button>
+							</div>
+						</div>`);
+		$('body').append($overlay).append($popup);
+		const $input = $popup.find('.alert2_prompt_input');
+		$input.val(defaultVal);
+		$overlay.fadeIn(200);
+		$popup.show();
+		$input.focus().select();
+		function closeAlert(result) {
+			$(document).off('keydown.alert2Prompt');
+			$overlay.fadeOut(200);
+			$popup.fadeOut(200, function() {
+				$overlay.remove();
+				$popup.remove();
+			});
+			resolve(result);
+		}
+		$popup.find('.btn_ok_alert').on('click', function() {
+			closeAlert($input.val().trim() || null);
+		});
+		$popup.find('.btn_cancel_alert').on('click', function() {
+			closeAlert(null);
+		});
+		$(document).on('keydown.alert2Prompt', function(e) {
+			if (e.key === 'Enter' || e.keyCode === 13) {
+				e.preventDefault();
+				closeAlert($input.val().trim() || null);
+			} else if (e.key === 'Escape' || e.keyCode === 27) {
+				e.preventDefault();
+				closeAlert(null);
+			}
+		});
+	});
+}
+
+//6 Clipboard copy + toast (near cursor)
+window.rbCopyText = function rbCopyText(text, iconEl, evt) {
+  if (!text) return;
+
+  // Support rich paste (e.g., Word) when caller provides HTML.
+  // - text: string OR { plain: string, html?: string }
+  const payload = (typeof text === 'object' && text !== null)
+    ? { plain: String(text.plain || ''), html: (text.html != null ? String(text.html) : null) }
+    : { plain: String(text), html: null };
+
+  const s = payload.plain;
+
+  const showCopyToast = () => {
+    const existing = document.getElementById('rb_copy_toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'rb_copy_toast';
+    toast.innerHTML = "<i class='fa-solid fa-check' aria-hidden='true' style='margin-right:6px;'></i>Copied to clipboard";
+    toast.setAttribute('role', 'status');
+
+    let x = 0;
+    let y = 0;
+    if (evt && typeof evt.clientX === 'number' && typeof evt.clientY === 'number') {
+      x = evt.clientX;
+      y = evt.clientY;
+    } else if (iconEl && iconEl.getBoundingClientRect) {
+      const r = iconEl.getBoundingClientRect();
+      x = r.left + r.width;
+      y = r.top;
+    }
+
+    toast.style.position = 'fixed';
+    toast.style.zIndex = '999999';
+    toast.style.background = 'rgba(20, 20, 20, 0.92)';
+    toast.style.color = '#fff';
+    toast.style.padding = '8px 12px';
+    toast.style.borderRadius = '999px';
+    toast.style.fontSize = '13px';
+    toast.style.boxShadow = '0 8px 22px rgba(0,0,0,0.25)';
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(6px)';
+    toast.style.transition = 'opacity 160ms ease, transform 160ms ease';
+
+    document.body.appendChild(toast);
+
+    const offset = 12;
+    const maxLeft = window.innerWidth - toast.offsetWidth - 8;
+    const maxTop = window.innerHeight - toast.offsetHeight - 8;
+    const left = Math.max(8, Math.min(x + offset, maxLeft));
+    const top = Math.max(8, Math.min(y + offset, maxTop));
+    toast.style.left = left + 'px';
+    toast.style.top = top + 'px';
+
+    window.requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateY(0px)';
+    });
+
+    window.setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(6px)';
+      window.setTimeout(() => toast.remove(), 200);
+    }, 1100);
+  };
+
+  const fallbackCopy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = s;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showCopyToast();
+  };
+
+  // Prefer rich copy when possible and requested
+  if (payload.html && window.ClipboardItem && navigator && navigator.clipboard && navigator.clipboard.write) {
+    try {
+      const item = new ClipboardItem({
+        'text/plain': new Blob([payload.plain], { type: 'text/plain' }),
+        'text/html': new Blob([payload.html], { type: 'text/html' })
+      });
+      navigator.clipboard.write([item])
+        .then(() => showCopyToast())
+        .catch(() => {
+          // If rich write fails, try plain text
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(s).then(() => showCopyToast()).catch(() => fallbackCopy());
+          } else {
+            fallbackCopy();
+          }
+        });
+      return;
+    } catch (e) {
+      // Fall through to plain copy
+    }
+  }
+
+  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(s)
+      .then(() => showCopyToast())
+      .catch(() => fallbackCopy());
+    return;
+  }
+
+  fallbackCopy();
+};
+
+//5 timezone
+// Get timezone from browser
+	var userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// Save cookie
+	document.cookie = "user_timezone=" + userTimezone + "; path=/";
