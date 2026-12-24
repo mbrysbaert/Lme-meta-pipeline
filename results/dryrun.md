@@ -1,4 +1,4 @@
-# Dry run 2026-12-24 09:35 UTC, 4 experiments
+# Dry run 2026-12-24 09:39 UTC, 3 experiments
 
 ## joc89_e1_rt: ok
 rows 24541 -> 5200 -> 3788; participants 26 -> 24; items 200; accuracy 0.789; within: SNR
@@ -22,12 +22,4 @@ cells: hard/audio  0.4 | easy/audio 0.921 | hard/AV 0.739 | easy/AV 0.968
   SNR:Modality: crude b = -0.291 (against the coded prediction)
   paper: SNR chi2(1) = 223.35, p < .001; modality chi2(1) = 150.57, p < .001
 
-## joc89_e3_recall: ok
-rows 31788 -> 6576 -> 6576; participants 52 -> 52; items 127; within: SNR,Modality
-cells: hard/audio 0.519 | easy/audio 0.607 | hard/AV 0.517 | easy/AV 0.609
-  SNR: crude b = 0.0897
-  Modality: crude b = -0.000219 (against the coded prediction)
-  SNR:Modality: crude b = 0.00496
-  paper: SNR chi2(1) = 37.97, p < .001; modality chi2(1) = 0.00, p = .99; interaction chi2(1) = 0.01, p = .91
-
-TOTAL: 4 ok, 0 with errors
+TOTAL: 3 ok, 0 with errors
