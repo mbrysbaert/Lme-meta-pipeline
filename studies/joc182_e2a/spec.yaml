@@ -48,7 +48,7 @@ covariates: []
 focal:
   - {term: Distractor, type: main, predicted: "slower RT with a singleton distractor (attentional capture)", family: attentional capture by a colour singleton, variant: method}
   - {term: 'Distractor:Shape', type: interaction, predicted: "less capture with heterogeneous shapes"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: see the authors' MATLAB scripts
 reported:
   model: repeated-measures ANOVA / t tests

@@ -38,7 +38,7 @@ random_start: no_item_slopes
 focal:
   - {term: 'Required:Prime:Instructed', type: interaction, predicted: "instruction-based response compatibility effect on effect-prime (critical) trials: faster when the required response matches the instructed response"}
   - {term: 'Required:Prime:Instructed:Condition', type: interaction, predicted: "compatibility effect strongest with a visual-verbal link, weaker with a verbal link only, absent without a verbal link"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 authors_exclusions: "timed-out trials (rt_error), participants with extreme error rates (boxplot coef 3), RT < 150 ms and per-cell SD outliers"
 reported:
   model: rmANOVA (Type II), between and within factors

@@ -78,9 +78,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
 - Exclusions: RT outcomes drop participants with accuracy <= chance + 40% of the distance to
   perfect (70 / 60 / 55% for 2 / 3 / 4 options; author, 23 Dec); no RT analysis where the median
   participant is at or below the 50% point (75% for 2 options): the runner stops, code accuracy only;
-  remove errors, RT < max(200, median / 6) and > max(3000, 2.5 x median correct RT)
-  (author, 22 Dec); `rt_min: 100` only where the response is known before the stimulus
-  (valid response cue, learned sequence: joc.471 Exp 3, joc.439 mixed);
+  remove errors, RT < max(100, median / 4) and > max(3000, 2.5 x median correct RT) (author, 24 Dec; no exceptions;
+  `rt_min` in older specs is no longer read, `rt_rule` only forces a rerun). May be revised later: scripts/limit_effect.R
+  (dryrun.yml, input script) counts the trials concerned, scripts/compare_results.py compares old and new fits;
   accuracy: no cutoff. Authors' extra exclusions are not applied (noted in
   `authors_exclusions`); deviations are flagged, not adjusted.
 - Random effects: start maximal, then the fallback sequence (correlated ->

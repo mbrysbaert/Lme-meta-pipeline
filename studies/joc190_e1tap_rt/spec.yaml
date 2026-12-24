@@ -122,7 +122,7 @@ factors:
 covariates: []
 focal:
   - {term: Tapping, type: main, predicted: "worse performance with a concurrent tapping task (general motor cost)", family: dual-task cost, variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 authors_exclusions: trials with failed finger-tapping (motor_filter, reset_filter) also removed by the authors; not applied here
 reported:
   model: repeated-measures ANOVA

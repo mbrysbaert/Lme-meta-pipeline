@@ -22,7 +22,7 @@ factors:
 covariates: []
 focal:
   - {term: Sequence, type: main, predicted: "faster responses after a repetition than after an alternation of the critical attribute", family: sequential effects}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 authors_exclusions: "RT < 300 ms (VS, Int) or < 250 ms (2CRT, TS) and > 3000 ms"
 reported:
   model: 2 x 2 rmANOVA (stimulus type x trial sequence) on mean correct RT

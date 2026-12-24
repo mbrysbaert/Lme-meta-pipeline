@@ -53,5 +53,7 @@ for n in map(str, s["batch"]):
     print(f"  joc.{n} {titles.get(n, '')[:70]} | probes: {' '.join(pr) or '-'}" + (f" | {notes[n]}" if n in notes else ""))
 todo = sh("python3 scripts/queue_next.py --list").splitlines()
 print("WORK LIST:", todo[-1] if todo else "?", dict(collections.Counter(x[:4] for x in todo[:-1])), "| order:", s["order"])
+if s.get("rerun_check"):
+    print("RERUN TO COMPARE:", s["rerun_check"])
 print("QUESTIONS FOR THE AUTHOR:", "; ".join(s["questions_open"]) or "none")
 print("LAST LOG ENTRY:", re.findall(r"^## .*", open("docs/progress.md", encoding="utf-8").read(), re.M)[-1])

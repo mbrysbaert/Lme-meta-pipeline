@@ -24,7 +24,7 @@ factors:
 covariates: []
 focal:
   - {term: 'PrimeStim', type: main, predicted: "faster for matches", family: Fast-same effect}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
 reported:
   model: "t test / ANOVA"
   statistic: "see paper"

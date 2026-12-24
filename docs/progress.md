@@ -1340,3 +1340,8 @@ Why median / 6 (author's question, 24 Dec): only arithmetic, 200 / (3000 / 2.5) 
 joc.472 Exp 2 does not single out a divisor: t for -1000/RT keeps rising (median/10 1.37, /6 4.46, /4 6.32; trials removed 4.3, 5.4, 6.5%), and choosing by the effect would be wrong.
 Literature: fixed limits only. 100-200 ms (Berger & Kiefer 2021, PMC8238084, citing Luce and Whelan 2008), 100-150 ms (Miller 2024, PMC11362516, citing Luce 1986); no fraction
 of the median found. In testing, rapid guessing = below 10% of the mean item time (Wise & Ma 2012, in PMC8725050). max(100, median/4) runs from 100 to 200 ms for medians of 400-800 ms.
+
+## 24 Dec, lower RT limit settled (author): max(100, median / 4)
+
+Effect on the trials (results/lower_limit_effect.csv, 237 RT analyses): 117 change; 19,207 trials return, 340 drop out, of 4.23 million; 80 of the 117 by less than 0.1%.
+Largest: joc62_e1_it +17.6%, joc62_e2_it +12.1%, joc250_rt +6.1%, joc472_e1_dt -2.1%, joc472_e2_dt -1.1%, joc325_e3_rt +1.0%. Reruns started; comparison of the fits: state.yaml, rerun_check.

@@ -33,7 +33,7 @@ focal:
   - {term: Sequence, type: main, predicted: "N-2 task repetition cost (ABA worse than CBA)", family: N-2 task repetition cost, variant: method}
   - {term: Episodic, type: main, predicted: "performance worse with more mismatching features between the current and the last episode of the same task", family: episodic retrieval (feature binding) effect, variant: method}
   - {term: 'Sequence:Episodic', type: interaction, predicted: "pre-registered: N-2 repetition cost smaller for full episodic matches (and smaller for relevant matches than for mismatches)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: "first two trials per block, two trials after an error, RT > 3 SD from the participant's mean; programming-error trials and the trial after them"
 reported:
   model: rmANOVA 2 x 3 (N-X contrast)

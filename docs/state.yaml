@@ -5,6 +5,7 @@ fresh_chats: "on"                     # locked | on | off. "on" = every check-in
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: [93, 101, 135, 147, 167, 177, 208, 213]   # to be coded now; probes ready since 24 Dec, morning. Results that arrived before 24 Dec, 09:45 UTC are checked, except those listed in paper_notes 59.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
+rerun_check: "24 Dec: 117 RT analyses with the lower limit max(100, median / 4). When all are in: grep -l with rt_rule 24 Dec 2026 in studies/*/spec.yaml gives the ids; python3 scripts/compare_results.py 82b1426 <file with ids>; log what crosses .05; add one sentence with the outcome to the row in protocol.md and in the registration; then delete this line"
 paper_notes:                          # what the next session must know about an open paper
   511: "cued accuracy and the 4 slow analyses of the authors' sample started 24 Dec without by-item slopes (author agreed): check them"
   59: "both Exp 2 analyses ran first with wrong CS+/CS- coding of the later ratings: check that the rerun (after 24 Dec, 09:21 UTC) is in; Exp 1 expectancy: see whether the clmm converged"
@@ -19,8 +20,7 @@ paper_notes:                          # what the next session must know about an
   317: "12 Gorilla files, lists A/B; condition from the sentence file names (Amb / Unamb / SemUnamb)"
   215: "PsychArchives Level 0, direct link"
   259: "low priority; trial-by-trial re-operationalisation, flagged"
-questions_open:                       # waiting for the author
-  - "Lower RT limit. Recorded 22 Dec: the LARGER of 200 ms and median / 6 (100 ms where the response is known in advance). Author, 24 Dec: 'probably it should be whichever is lower', because prepared responses and very simple tasks go below 200 ms, but usually not below 100 ms. Literally that gives 75 ms at a median of 450 ms and returns the slow tasks (joc.472) to 200 ms. Proposed: the larger of 100 ms and median / 4 (the author's divisor; 100 ms up to a median of 400, 200 at 800, 300 at 1200) for all, no exceptions by hand; before that median / 6 was proposed. Waiting for his yes; until then nothing changes. After a yes: runner, handover section 3, protocol text + log, registration text (paragraph mnz8w57b8c3.6360) + log, remove rt_min: 100 (joc439_mixed_rt, joc471_e3_rt), rerun. 214 of 226 RT analyses get another limit, but only 78 have any trial below the present one and 6 have 1% or more."
+questions_open: []                       # waiting for the author
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

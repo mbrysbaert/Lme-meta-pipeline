@@ -25,7 +25,7 @@ covariates: []
 focal:
   - {term: FP, type: main, predicted: "slower responses after the short foreperiod (variable-foreperiod effect)", family: variable-foreperiod effect, variant: method}
   - {term: 'FP:PrevFP', type: interaction, predicted: "asymmetric sequential foreperiod effect (larger at the short FP)", family: sequential foreperiod effect, variant: method}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0, rt_rule: '24 Dec 2026'}
 authors_exclusions: the posted file is already trimmed by the authors
 reported:
   model: Bayesian hierarchical model

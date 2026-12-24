@@ -34,7 +34,7 @@ focal:
   - {term: 'Current:Proportion', type: interaction, predicted: "negation effect depends on the proportion of negations", family: Proportion congruency effect}
   - {term: 'Current:Previous:Proportion', type: interaction, predicted: "recency effect larger with many negations"}
   - {term: 'Current:Previous:Proportion:Order', type: interaction, predicted: "most pronounced in the low-first group"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: "2.5 SD outliers per cell on IT, MT and AUC"
 reported:
   model: "2 x 2 x 2 ANOVA on difference scores (negation minus standard)"

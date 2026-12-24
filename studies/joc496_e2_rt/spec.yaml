@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: 'PrimeStim:Valence', type: interaction, predicted: "positive words relatively faster after matches", family: Affective priming}
   - {term: 'PrimeStim:Valence:SeekInstruction', type: interaction, predicted: "reversed when people look for sequences"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed, rt_rule: '24 Dec 2026'}
 authors_exclusions: "accuracy < 70% in a task; mean RT > 3 SD; late submission"
 reported:
   model: "repeated-measures ANOVA"
