@@ -1,0 +1,49 @@
+{
+  "id": "joc89_e1_rt",
+  "cache_key": "992f590f0031a06c61dd22d13967eafa7a6868d05f5bc48272c575ab0b927ea6",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "7738422e85683dee7f9033db2fe995f1e36f37dd494cbaa2f918885175bc1142",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5200,
+    "participants_in": 26,
+    "accuracy_cutoff": 0.5998,
+    "accuracy_median": 0.7875,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.7892,
+    "error_trials": 1012,
+    "rt_median_correct": 1073,
+    "rt_max_used": 3000,
+    "rt_min_used": 268.2,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 3788,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SNR + (1 + re_SNR_1 || item) + (1 + re_SNR_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ SNR + (1 | item) + (1 + re_SNR_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "SNR",
+  "within_items": "SNR",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
