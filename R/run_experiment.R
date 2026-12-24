@@ -97,7 +97,15 @@ read_study_data <- function(path, reader = list()) {
     mat = {
       ## Matlab file with one vector per trial variable: reader$vars names them (R.matlab turns _ into .);
       ## shorter vectors are filled with NA, single values repeated
+      ## or, without reader$vars, one trial matrix (rows = trials): the largest numeric matrix in the file,
+      ## also when it is inside a struct; columns V1, V2, ... (joc.523)
       m <- R.matlab::readMat(path)
+      if (is.null(reader$vars)) {
+        flat <- function(x) if (is.list(x)) unlist(lapply(x, flat), recursive = FALSE) else list(x)
+        mm <- Filter(function(x) is.numeric(x) && length(dim(x)) == 2L, flat(m))
+        x <- as.data.frame(mm[[which.max(lengths(mm))]]); names(x) <- paste0("V", seq_along(x))
+        return(x)
+      }
       v <- lapply(unlist(reader$vars), function(n) as.vector(m[[n]]))
       len <- max(lengths(v))
       as.data.frame(stats::setNames(lapply(v, function(x) if (length(x) == 1L) rep(x, len) else c(x, rep(NA, len - length(x)))),

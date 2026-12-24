@@ -60,6 +60,8 @@ describe <- function(p, label) {
         if (is.data.frame(o)) show_table(o) else str(o, max.level = 2, list.len = 40) }
     } else if (ext %in% c("xlsx", "xls")) {
       for (s in readxl::excel_sheets(p)) { cat("-- sheet", s, "\n"); show_table(as.data.frame(readxl::read_excel(p, sheet = s))) }
+    } else if (ext == "mat" || identical(readBin(p, "raw", 6), charToRaw("MATLAB"))) {
+      m <- R.matlab::readMat(p); str(m, max.level = 6, list.len = 40)
     } else if (ext == "sav" || kind == "sav") {
       d <- haven::read_sav(p)
       for (nm in names(d)) { lb <- attr(d[[nm]], "labels"); if (!is.null(lb)) cat("labels", nm, ":", paste(names(lb), "=", lb, collapse = "; "), "\n") }
