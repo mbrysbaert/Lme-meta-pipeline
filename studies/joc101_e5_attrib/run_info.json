@@ -1,0 +1,39 @@
+{
+  "id": "joc101_e5_attrib",
+  "cache_key": "353a15dd6e69d9c1f93b8e25897dd00cc4e136f8a332303f5f0149b15edb2353",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:19",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0e27ebd9f3e905cce44b36e95355d967be3a3328640aae00d63214d7369a53dd",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 522,
+    "participants_in": 261,
+    "rows_out": 522,
+    "participants_out": 261
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Judgment + (1 | participant) + (1 + re_Judgment_1 || item)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Judgment + (1 | participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Judgment",
+  "within_items": "Judgment",
+  "slopes_unidentified": "participant: Judgment",
+  "n_rows": 10
+}
