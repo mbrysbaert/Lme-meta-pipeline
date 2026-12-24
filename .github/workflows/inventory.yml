@@ -42,6 +42,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/mask_ids.py data/stage2/inventory
           git add data/stage2
           git commit -m "Stage 2 inventory (${{ inputs.journal }})" || echo "nothing to commit"
           for k in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && break; sleep $((k*7)); done

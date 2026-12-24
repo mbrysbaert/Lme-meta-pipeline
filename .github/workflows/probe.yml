@@ -80,6 +80,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/mask_ids.py data/stage2/probe
           git add data/stage2/probe
           git commit -q -m "Probe: ${{ inputs.name }}" || exit 0
           for k in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && break; sleep $((k*7)); done

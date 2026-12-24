@@ -42,6 +42,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   pushed once that way).
 - Write multi-line R/YAML files with Python or the Write tool, not nested
   shell heredocs.
+- The repository is public: no IP addresses, participant ids (Prolific, MTurk), birth dates, names or e-mail addresses of other
+  people's data (author, 24 Dec). scripts/mask_ids.py masks them in listings; it runs in the workflows and in close.sh. File names
+  with ids show `<id>`: use the folder address or a member pattern.
 - Commit only summaries, never raw data. Never contact authors. Never
   automate download-request forms (PsychArchives "Delivery Assistant" pages,
   Level 0+ and Level 1 = excluded, E5-request-form). Data only "on request"

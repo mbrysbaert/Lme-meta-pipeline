@@ -1350,3 +1350,8 @@ Largest: joc62_e1_it +17.6%, joc62_e2_it +12.1%, joc250_rt +6.1%, joc472_e1_dt -
 
 No reruns now: outlier detection is decided once, when all data are collected; candidate added: adjusted boxplot (Hubert & Vandervieren, 2008). The queued reruns are cancelled, the runner
 and the specs are back at the rule of 22 Dec, so existing results stay valid. joc76_e1_srtt, joc76_e2_srtt, joc85_e2_primedist, joc511_e1_cued_rt_authors and joc511_e1_free_rt_authors are fitted (again) under that rule.
+
+## 24 Dec, personal data masked in the listings (author)
+
+100 files in data/stage2 and results: Prolific / MTurk ids, IP addresses, birth dates, coordinates, names and e-mail addresses taken over from the shared data files are masked
+(scripts/mask_ids.py; now also in the inventory, probe and adhoc workflows and in close.sh). The old versions are still in the git history.

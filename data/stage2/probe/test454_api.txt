@@ -2,17 +2,17 @@
 ==== t.json
 Encoding: UTF-8 
 First lines (raw):
-{"data":{"id":"6839dc77699b1da58bab8080","type":"files","attributes":{"guid":null,"checkout":null,"name":"task_consistency.csv","kind":"file","path":"/6839dc77699b1da58bab8080","size":332700,"provider":"osfstorage","materialized_path":"/Validation_experiment/Data/task_consistency.csv","last_touched"
+{"data":{"id":"<id>","type":"files","attributes":{"guid":null,"checkout":null,"name":"task_consistency.csv","kind":"file","path":"/<id>","size":332700,"provider":"osfstorage","materialized_path":"/Validation_experiment/Data/task_consistency.csv","last_touched"
 
 Header on line 1 ; separator comma 
 0 rows x 45 columns
-  {data:{id:6839dc77699b1da58bab8080 logical         0 distinct: 
+  {data:{id:<id> logical         0 distinct: 
   type:files                     logical         0 distinct: 
   attributes:{guid:null          logical         0 distinct: 
   checkout:null                  logical         0 distinct: 
   name:task_consistency.csv      logical         0 distinct: 
   kind:file                      logical         0 distinct: 
-  path:/6839dc77699b1da58bab8080 logical         0 distinct: 
+  path:/<id> logical         0 distinct: 
   size:332700                    logical         0 distinct: 
   provider:osfstorage            logical         0 distinct: 
   materialized_path:/Validation_experiment/Data/task_consistency.csv logical         0 distinct: 
@@ -28,7 +28,7 @@ Header on line 1 ; separator comma
   show_as_unviewed:false}        logical         0 distinct: 
   relationships:{parent_folder:{links:{related:{href:https://api.osf.io/v2/files/6882759013e9ed4a8184fb16/?view_only=608c40bd7a2b4418826c7bb789a8057a logical         0 distinct: 
   meta:{}}}                      logical         0 distinct: 
-  data:{id:6882759013e9ed4a8184fb16 logical         0 distinct: 
+  data:{id:<id> logical         0 distinct: 
   type:files}}                   logical         0 distinct: 
   versions:{links:{related:{href:https://api.osf.io/v2/files/6839dc77699b1da58bab8080/versions/?view_only=608c40bd7a2b4418826c7bb789a8057a logical         0 distinct: 
   meta:{}}}}                     logical         0 distinct: 
@@ -47,18 +47,18 @@ Header on line 1 ; separator comma
   upload:https://files.osf.io/v1/resources/ncugk/providers/osfstorage/6839dc77699b1da58bab8080?view_only=608c40bd7a2b4418826c7bb789a8057a logical         0 distinct: 
   delete:https://files.osf.io/v1/resources/ncugk/providers/osfstorage/6839dc77699b1da58bab8080?view_only=608c40bd7a2b4418826c7bb789a8057a logical         0 distinct: 
   download:https://osf.io/download/6839dc77699b1da58bab8080/?view_only=608c40bd7a2b4418826c7bb789a8057a logical         0 distinct: 
-  render:https://mfr.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F6839dc77699b1da58bab8080%2F%3Fdirect%26mode%3Drender logical         0 distinct: 
+  render:https://mfr.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F<id>%2F%3Fdirect%26mode%3Drender logical         0 distinct: 
   html:https://osf.io/ncugk/files/osfstorage/6839dc77699b1da58bab8080 logical         0 distinct: 
   self:https://api.osf.io/v2/files/6839dc77699b1da58bab8080/}} logical         0 distinct: 
   meta:{version:2.0}}            logical         0 distinct: 
 First rows:
- [1] {data:{id:6839dc77699b1da58bab8080                                                                                                                                  
+ [1] {data:{id:<id>                                                                                                                                  
  [2] type:files                                                                                                                                                          
  [3] attributes:{guid:null                                                                                                                                               
  [4] checkout:null                                                                                                                                                       
  [5] name:task_consistency.csv                                                                                                                                           
  [6] kind:file                                                                                                                                                           
- [7] path:/6839dc77699b1da58bab8080                                                                                                                                      
+ [7] path:/<id>                                                                                                                                      
  [8] size:332700                                                                                                                                                         
  [9] provider:osfstorage                                                                                                                                                 
 [10] materialized_path:/Validation_experiment/Data/task_consistency.csv                                                                                                  
@@ -74,7 +74,7 @@ First rows:
 [20] show_as_unviewed:false}                                                                                                                                             
 [21] relationships:{parent_folder:{links:{related:{href:https://api.osf.io/v2/files/6882759013e9ed4a8184fb16/?view_only=608c40bd7a2b4418826c7bb789a8057a                 
 [22] meta:{}}}                                                                                                                                                           
-[23] data:{id:6882759013e9ed4a8184fb16                                                                                                                                   
+[23] data:{id:<id>                                                                                                                                   
 [24] type:files}}                                                                                                                                                        
 [25] versions:{links:{related:{href:https://api.osf.io/v2/files/6839dc77699b1da58bab8080/versions/?view_only=608c40bd7a2b4418826c7bb789a8057a                            
 [26] meta:{}}}}                                                                                                                                                          
@@ -93,7 +93,7 @@ First rows:
 [39] upload:https://files.osf.io/v1/resources/ncugk/providers/osfstorage/6839dc77699b1da58bab8080?view_only=608c40bd7a2b4418826c7bb789a8057a                             
 [40] delete:https://files.osf.io/v1/resources/ncugk/providers/osfstorage/6839dc77699b1da58bab8080?view_only=608c40bd7a2b4418826c7bb789a8057a                             
 [41] download:https://osf.io/download/6839dc77699b1da58bab8080/?view_only=608c40bd7a2b4418826c7bb789a8057a                                                               
-[42] render:https://mfr.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F6839dc77699b1da58bab8080%2F%3Fdirect%26mode%3Drender                                         
+[42] render:https://mfr.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F<id>%2F%3Fdirect%26mode%3Drender                                         
 [43] html:https://osf.io/ncugk/files/osfstorage/6839dc77699b1da58bab8080                                                                                                 
 [44] self:https://api.osf.io/v2/files/6839dc77699b1da58bab8080/}}                                                                                                        
 [45] meta:{version:2.0}}                                                                                                                                                 

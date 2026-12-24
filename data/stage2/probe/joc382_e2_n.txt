@@ -3,18 +3,18 @@
 Encoding: UTF-8 
 First lines (raw):
 "","consent.started","consent.stopped","subject","group","cb","guidelines.started","guidelines.stopped","flickerFusion.started","flickerFusion.stopped","red","green","space_press.keys","space_press.rt","space_press.duration","space_release.keys","space_release.rt","space_release.duration","soundAler
-"1",0.0002,16.9613,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,N
-"2",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",16.9614,28.6364,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,
-"3",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,28.6366,129.4548,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA
-"4",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,NA,NA,NA,N
-"5",NA,NA,"5e8a5a892f6f027054a83d88","cue","U",NA,NA,NA,NA,NA,NA,"[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.069200000047687,33.357]","[null,null,null,null]","[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.06920000004768
+"1",0.0002,16.9613,"<id>","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,N
+"2",NA,NA,"<id>","cue","U",16.9614,28.6364,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,
+"3",NA,NA,"<id>","cue","U",NA,NA,28.6366,129.4548,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA
+"4",NA,NA,"<id>","cue","U",NA,NA,NA,NA,NA,NA,"","","","","","",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","","","","","",NA,"","","","","","","","","","","","","","","","","",NA,"",NA,NA,"",NA,NA,"",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,"","",NA,NA,NA,NA,NA,N
+"5",NA,NA,"<id>","cue","U",NA,NA,NA,NA,NA,NA,"[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.069200000047687,33.357]","[null,null,null,null]","[""space"",""space"",""space"",""space""]","[7.902500000000003,19.170799999952322,22.06920000004768
 
 Header on line 1 ; separator comma 
 20000 rows x 96 columns
                                  NULL            0 distinct: 
   consent.started                numeric        11 distinct: 2e-04, 3e-04, 1e-04, 0, 0.0027, 0.004
   consent.stopped                numeric        30 distinct: 16.9613, 18.222, 16.3329, 39.8406, 235.294, 23.4225
-  subject                        character      30 distinct: 5e8a5a892f6f027054a83d88, 5f6f5427a809f44b50e3d911, 5c86d4f7d7c01f001660d938, 65
+  subject                        character      30 distinct: <id>, <id>, <id>, 65
   group                          character       2 distinct: cue, no_cue
   cb                             character       8 distinct: U, R1, L1, L3, L2, D
   guidelines.started             numeric        30 distinct: 16.9614, 18.2222, 16.3331, 39.8407, 235.294, 23.4228
@@ -109,12 +109,12 @@ Header on line 1 ; separator comma
   singletonColor_hex             character      14 distinct: , #ff0000, #009800, #00b800, #00f400, #007f00
 First rows:
     consent.started consent.stopped                  subject group cb
-1 1           2e-04         16.9613 5e8a5a892f6f027054a83d88   cue  U
-2 2              NA              NA 5e8a5a892f6f027054a83d88   cue  U
-3 3              NA              NA 5e8a5a892f6f027054a83d88   cue  U
-4 4              NA              NA 5e8a5a892f6f027054a83d88   cue  U
-5 5              NA              NA 5e8a5a892f6f027054a83d88   cue  U
-6 6              NA              NA 5e8a5a892f6f027054a83d88   cue  U
+1 1           2e-04         16.9613 <id>   cue  U
+2 2              NA              NA <id>   cue  U
+3 3              NA              NA <id>   cue  U
+4 4              NA              NA <id>   cue  U
+5 5              NA              NA <id>   cue  U
+6 6              NA              NA <id>   cue  U
   guidelines.started guidelines.stopped flickerFusion.started
 1                 NA                 NA                    NA
 2            16.9614            28.6364                    NA

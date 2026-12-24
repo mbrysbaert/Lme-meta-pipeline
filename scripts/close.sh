@@ -21,6 +21,7 @@ if sys.argv[1] == "1":
     open(p, "w", encoding="utf-8").write(t)
 yaml.safe_load(t)
 EOF
+python3 scripts/mask_ids.py data/stage2 results   # no participant ids, IP or e-mail addresses in a public repository
 git add -A
 if git diff --cached --name-only | grep -E '^studies/[^/]+/data/|\.(sav|mat)$'; then echo "raw data staged: stopped"; exit 1; fi
 if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi

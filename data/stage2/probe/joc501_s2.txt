@@ -83,7 +83,7 @@ df_react$condition2 <- factor(df_react$condition, levels = c("1", "-1"))
 df_react$nr_correct_propagated2 = as.factor(df_react$nr_correct_propagated)
 df_react
 
-bad_id <- c("67bb4559f03111057f22ad58", "67f103c0d0de9f8162bb5542", "67f388aa6a769a9cfc577d32")
+bad_id <- c("<id>", "<id>", "<id>")
 bad_index <- 21
 
 df_uni <- df %>%

@@ -39,7 +39,7 @@
         <div class="" id="lp_ms_header_1_col_right">
             <ul>
                 <li id="lp_ms_header_1_contact"><a
-                            href="mailto:psycharchives-submission@leibniz-psychology.org">Contact the PsychArchives Team</a>
+                            href="mailto:<e-mail>">Contact the PsychArchives Team</a>
                 </li>
             </ul>
         </div>
@@ -170,7 +170,7 @@
 								<div>Send us an email. We will be happy to help you.</div>
 							</div>
 							<div class="col-auto pr-0 pr-lg-5">
-								<a href="mailto:info@leibniz-psychology.org" class="btn btn-primary">Contact</a>
+								<a href="mailto:<e-mail>" class="btn btn-primary">Contact</a>
 							</div>
 						</div>
 					</div>
@@ -285,7 +285,7 @@
                 <div class="row">
                     <div class="col-12 col-sm-6 col-xl pt-5 pb-5 pl-sm-5">
                         <div class="h5">leibniz-psychology.org</div>
-                        <p>Leibniz Institute for Psychology (ZPID)<br/>Universitätsring 15<br>54296 Trier, Germany</p><p>T. +49 (0) 651 603419-011<br>M. <a href="mailto:info@leibniz-psychology.org">info(at)leibniz-psychology.org</a></p>                    </div>
+                        <p>Leibniz Institute for Psychology (ZPID)<br/>Universitätsring 15<br>54296 Trier, Germany</p><p>T. +49 (0) 651 603419-011<br>M. <a href="mailto:<e-mail>">info(at)leibniz-psychology.org</a></p>                    </div>
                 </div>
 			</div>
 		</div>

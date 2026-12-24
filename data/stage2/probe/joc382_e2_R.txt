@@ -74,7 +74,7 @@ RawData <- RawData %>%
 
 #### Accuracy of the AC outliers
 RawData %>% 
-  filter(subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd")) %>% #AC outliers
+  filter(subject %in% c("<id>", "<id>")) %>% #AC outliers
   group_by(subject, phase) %>%
   summarise(meanAC = mean(respAC)) %>%
   group_by(subject) %>%
@@ -82,7 +82,7 @@ RawData %>%
 
 #### Accuracy of the group (after replacing)
 RawData %>% 
-  filter(group == "no_cue", !subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd")) %>% #AC outliers
+  filter(group == "no_cue", !subject %in% c("<id>", "<id>")) %>% #AC outliers
   group_by(cb, subject, phase) %>%
   summarise(meanAC = mean(respAC)) %>%
   group_by(subject) %>%
@@ -92,7 +92,7 @@ RawData %>%
 
 #### Remove Accuracy outliers
 RawData <- RawData %>% 
-  filter(!subject %in% c("615462ee572696e1f4572645", "65257c1a7780ceee7f6ef9bd"))
+  filter(!subject %in% c("<id>", "<id>"))
   
 ######################################
 ### Sanity checks
@@ -553,7 +553,7 @@ meanData1 <- cleanedData %>%
   group_by(subject, block, singletonCondition) %>%
   summarise(meanRT = mean(meanRT)) %>%
   ungroup() %>%
-  filter(subject != "652d5c2e5b18aa423b5cd933") #missing block 5 data
+  filter(subject != "<id>") #missing block 5 data
 
 ERData1 <- RawData %>%
   filter(phase == "test", group == "cue", singletonCondition!="absent") %>% #, 
@@ -563,7 +563,7 @@ ERData1 <- RawData %>%
   group_by(subject, block, singletonCondition) %>%
   summarise(meanER = mean(meanER)*100) %>%
   ungroup() %>%
-  filter(subject != "652d5c2e5b18aa423b5cd933") #missing block 5 data
+  filter(subject != "<id>") #missing block 5 data
 
 #####  ANOVA on RTs
 aov_car(meanRT ~ singletonCondition*block + Error(subject/singletonCondition*block), meanData1)
