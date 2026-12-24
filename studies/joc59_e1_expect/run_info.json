@@ -1,0 +1,26 @@
+{
+  "id": "joc59_e1_expect",
+  "cache_key": "41434282554165f213d40c5fafc3e872ba19e1a18a4bbf8dc8ba26711515a3b4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "729c0ecb0e83727db781fd938eb890733a19225ef473dd5ad08bf75a3a0eacf5",
+  "status": "error",
+  "error": "requires numeric/complex matrix/vector arguments [stage: gaussian lme_eff_sizes; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < lme_eff_sizes < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 182,
+    "rows_prepared": 728,
+    "columns": ["subject", "Time", "Liking", "Expect", "CSType", "Contingency", "Cooccurrence"],
+    "rows_after_filter": 728,
+    "dv_values": ["5", "1", "2", "7", "8", "4"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 728,
+    "slopes_unidentified": "participant: CSType:Time"
+  }
+}
