@@ -1,0 +1,39 @@
+{
+  "id": "joc73_e2_expect",
+  "cache_key": "7a354ee6612d74c230883a798138ff529fcaf06cbcd4de972e74b14c5713a632",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:32",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "bac8402ea366cbe11e86d2d42e0c5d0ff05292ca2814a6c31e46ed7b001b5d0e",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 768,
+    "participants_in": 32,
+    "rows_out": 768,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Association + (1 + re_Association_1 | item) + (1 + re_Association_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_ord ~ Association + (1 | participant) + (1 | item)",
+      "optimizer": "nlminb",
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Association",
+  "within_items": "Association",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
