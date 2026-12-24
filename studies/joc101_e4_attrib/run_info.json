@@ -1,0 +1,22 @@
+{
+  "id": "joc101_e4_attrib",
+  "cache_key": "2a33f2bd92d8315e35365a89cbc28cf8444f83e9bd4a9877de922d77479b4181",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "fdac49fc005066720f0ea67e60550e1ea8fab57adbb9db4b3f04cca77d86fbb7",
+  "status": "error",
+  "error": "column not found in the data: TRUE [stage: prepare script; in: tryCatch < tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 105,
+    "rows_prepared": 420,
+    "columns": ["id", "judgment", "focus", "y"],
+    "rows_after_filter": 420
+  }
+}
