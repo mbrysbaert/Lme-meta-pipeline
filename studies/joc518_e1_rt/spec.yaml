@@ -1,0 +1,37 @@
+# Chinese classifier (a grain of) followed by a Chinese noun: click on the picture of the noun; time from noun onset.
+# Noun fits the classifier or not, within participants, between and within nouns.
+id: joc518_e1_rt
+paper:
+  doi: 10.5334/joc.518
+  journal: Journal of Cognition
+  title: "Prediction During Within- and Cross-Language Phrase Comprehension: Evidence from Eye-Tracking"
+experiment: '1'
+data:
+  file: data/rt.zip
+  url: osf:g694j:/Experiment 1/RT_raw.zip
+  reader: {type: zip, member: '(^|/)[0-9]+[.]txt$', member_type: csv, sep: ','}
+  derive:
+    - {name: tpic, expr: "paste0(target, '.png')"}
+    - {name: cong, expr: "ifelse((condition == 1 & tpic == stimulus1) | (condition == 2 & (tpic == stimulus1 | tpic == stimulus2)), 'congruent', 'incongruent')"}
+  filter: "(condition == 1 & cong == 'incongruent') | (condition == 2 & cong == 'congruent')"
+columns:
+  participant: ID
+  item: target
+  dv: RT
+  accuracy: acc
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: cong, levels: ['congruent', 'incongruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "slower when the noun does not fit the classifier", family: Semantic prediction}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333}
+authors_exclusions: "RT beyond 3 SD of the participant's mean"
+reported:
+  model: "paired t-test"
+  statistic: "t = -6.44, p < .001 (58 ms)"
+  p: null
+  n: 40
+notes: "Selection of the paper: sets with one fitting picture and a non-fitting target, sets with two fitting pictures and a fitting target. The fitting pictures are stimulus1 (one) and stimulus1-2 (two), inferred from the sets in the files (the authors' congruence.txt is not used). Eye movements (time course, cluster permutation) are not analysed. Means in the paper 1129 / 1187 ms."

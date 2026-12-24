@@ -1,0 +1,34 @@
+# Rapid serial stream with two targets; report the identity or the colour of the second target (T2) after a correct first target.
+# Task between participants, lag (3, 7) within participants.
+id: joc20_e1_acc
+paper:
+  doi: 10.5334/joc.20
+  journal: Journal of Cognition
+  title: "Perceptual Processing is Not Spared During the Attentional Blink"
+experiment: '1'
+data:
+  file: data/E1.xlsx
+  url: https://ndownloader.figshare.com/files/10584622
+  reader: {type: xlsx}
+  derive:
+    - {name: pp, expr: "paste(blockType, Subject)"}
+  filter: 'practice == 0 & T1_ACC == 1'
+columns:
+  participant: pp
+  dv: T2_ACC
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Lag, column: T1_T2_lag, levels: ['3', '7']}
+  - {name: Task, column: blockType, levels: ['COLOR', 'DIGIT']}
+covariates: []
+focal:
+  - {term: 'Lag', type: main, predicted: "lower accuracy at lag 3", family: Attentional blink}
+  - {term: 'Lag:Task', type: interaction, predicted: "deeper blink when identity has to be reported", family: Attentional blink}
+exclusions: {standard: true}
+reported:
+  model: "ANOVA"
+  statistic: "lag F(1, 23) = 58.33, p < .001; task x lag F(1, 23) = 5.17, p = .032"
+  p: null
+  n: 26
+notes: "Subject numbers are used in both groups, so participant = task + number. Means in the paper (lag 3 / 7): identity .278 / .492, colour .393 / .509."

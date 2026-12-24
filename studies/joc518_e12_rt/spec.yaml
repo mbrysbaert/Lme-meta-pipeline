@@ -1,0 +1,41 @@
+# Experiments 1 and 2 together: Chinese classifier, noun in Chinese (Exp 1) or English (Exp 2); click on the picture of the noun.
+# Congruency within, language of the noun between participants.
+id: joc518_e12_rt
+paper:
+  doi: 10.5334/joc.518
+  journal: Journal of Cognition
+  title: "Prediction During Within- and Cross-Language Phrase Comprehension: Evidence from Eye-Tracking"
+experiment: '1 and 2'
+data:
+  file: data/rt1.zip
+  url: osf:g694j:/Experiment 1/RT_raw.zip
+  reader: {type: zip, member: '(^|/)[0-9]+[.]txt$', member_type: csv, sep: ','}
+  aux:
+    - {name: e2, file: data/rt2.zip, url: "osf:g694j:/Experiment 2/RT_raw_data.zip", reader: {type: zip, member: '(^|/)[0-9]+[.]txt$', member_type: csv, sep: ','}}
+  prepare: prepare.R
+  derive:
+    - {name: tpic, expr: "paste0(target, '.png')"}
+    - {name: cong, expr: "ifelse((condition == 1 & tpic == stimulus1) | (condition == 2 & (tpic == stimulus1 | tpic == stimulus2)), 'congruent', 'incongruent')"}
+  filter: "(condition == 1 & cong == 'incongruent') | (condition == 2 & cong == 'congruent')"
+columns:
+  participant: pp
+  item: target
+  dv: RT
+  accuracy: acc
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: cong, levels: ['congruent', 'incongruent']}
+  - {name: Language, column: lang, levels: ['within', 'across']}
+covariates: []
+focal:
+  - {term: 'Congruency:Language', type: interaction, predicted: "no direction predicted (is prediction tied to one language?)", family: Semantic prediction}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.333}
+authors_exclusions: "RT beyond 3 SD of the participant's mean"
+reported:
+  model: "mixed ANOVA"
+  statistic: "interaction with experiment p > .43"
+  p: null
+  n: 80
+notes: "Selection of the paper: sets with one fitting picture and a non-fitting target, sets with two fitting pictures and a fitting target. The fitting pictures are stimulus1 (one) and stimulus1-2 (two), inferred from the sets in the files (the authors' congruence.txt is not used). Eye movements (time course, cluster permutation) are not analysed. Comparison between two experiments."

@@ -1,0 +1,31 @@
+# Young and older adults named pictures aloud; naming latency, correct trials only in the shared file.
+# Age group between participants, within items.
+id: joc520_s1_rt
+paper:
+  doi: 10.5334/joc.520
+  journal: Journal of Cognition
+  title: "Age-Related Differences in Naming Latency Variability"
+experiment: 'session 1'
+data:
+  file: data/data_reliability.csv
+  url: https://osf.io/download/tpkns/
+  filter: 'Session == 1'
+columns:
+  participant: Participant_ID
+  item: Target
+  dv: RT
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Group, column: Group, levels: ['young', 'old']}
+covariates: []
+focal:
+  - {term: 'Group', type: main, predicted: "slower naming in older adults", family: Age-related slowing}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "four older adults with a high cognitive-failure score and people with bad recordings or one session are not in the shared file"
+reported:
+  model: "Bayesian hierarchical model"
+  statistic: "Bayesian model: 82.83 ms, 95% CrI [35.43, 131.58]"
+  p: null
+  n: 104
+notes: "The file holds correct trials only (no accuracy column). The paper's other questions concern variances (between items, between participants, residual) and reliability: not trial-level effects (E9-analysis)."

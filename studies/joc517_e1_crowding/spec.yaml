@@ -1,0 +1,35 @@
+# Corsi block-tapping: reproduce a sequence of six locations; whole sequence correct or not.
+# Level of interference (none, one, several distractors near the targets) within participants, between sequences.
+id: joc517_e1_crowding
+paper:
+  doi: 10.5334/joc.517
+  journal: Journal of Cognition
+  title: "Perceptual Contaminants to Assessments of Visuospatial Working Memory: The Influences of Path Clutterness and Endpoint Crowding"
+experiment: '1'
+data:
+  file: data/raw.zip
+  url: https://osf.io/download/dwvtc/
+  reader: {type: zip, member: 'Raw Data/corsi[0-9]+_responses[.]csv$', member_type: csv}
+  aux:
+    - {name: conditions, file: data/cond.zip, url: https://osf.io/download/dwvtc/, reader: {type: zip, member: 'Demographics/condition[.]csv$', member_type: csv}}
+  prepare: prepare.R
+  filter: "Concept == 'Crowding'"
+columns:
+  participant: ParticipantID
+  item: SequenceName
+  dv: IsCorrect
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Level, column: Level, levels: ['multiple', 'single', 'low']}
+covariates: []
+focal:
+  - {term: 'Level', type: main, predicted: "fewer sequences correct with more distractors at the targets"}
+exclusions: {standard: true}
+authors_exclusions: "11 people: vision problem, or fewer than half of the sequences correct at every level"
+reported:
+  model: "mixed logistic regression with random intercepts of participants; Bayesian counterpart"
+  statistic: "single b = -0.43, multiple b = -0.57, both p < .001; BF10 > 100"
+  p: null
+  n: 60
+notes: "Raw files of everybody; the authors analysed 60 of 71 people. Means in the paper: baseline .78, single .70, multiple .68."

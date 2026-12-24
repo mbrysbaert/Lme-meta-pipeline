@@ -1,0 +1,34 @@
+# Pairs in a game: the speaker names the place of a treasure and may lie, the guesser looks where the speaker says or not.
+# Outcome: guesser takes the utterance as true (1) or as a lie (0); affect present in the utterance or not, measured, within pairs and items.
+id: joc46_guesser_affect
+paper:
+  doi: 10.5334/joc.46
+  journal: Journal of Cognition
+  title: "Cues to Lying May be Deceptive: Speaker and Listener Behaviour in an Interactive Game of Deception"
+experiment: '1'
+data:
+  file: data/allcues.rds
+  url: osf:auj5b:/data_allcues.RDS
+  reader: {type: rds}
+  derive:
+    - {name: truth, expr: "as.numeric(response == 'truth')"}
+    - {name: cue, expr: "as.numeric(as.character(affect))"}
+  filter: '!is.na(cue)'
+columns:
+  participant: subject_nr
+  item: targ
+  dv: truth
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Cue, column: cue, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: 'Cue', type: main, predicted: "more belief with the cue (listeners take signs of mental effort for lying)", family: Cues to deception}
+exclusions: {standard: true}
+reported:
+  model: "mixed logistic regression, best model by AICc"
+  statistic: "b = 0.29, SE = 0.14, p = .04: more often judged true with an affect display"
+  p: null
+  n: 24
+notes: "The cue is measured, not manipulated; the best single-cue models of the paper are analysed. Gestures: 1101 utterances of 23 pairs. The mouse movements (time course) are not analysed."

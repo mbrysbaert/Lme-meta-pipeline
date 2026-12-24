@@ -1,0 +1,36 @@
+# Four object pairs on the screen: is one of them different? Target-present trials only, open arcs: no topological boundary.
+# Five stimulus pairs with equal physical differences within participants.
+id: joc523_e1c_rt
+paper:
+  doi: 10.5334/joc.523
+  journal: Journal of Cognition
+  title: "Visual Search Task Reveals Categorical Representation of Topological Spatial Relations Between Objects"
+experiment: '1c'
+data:
+  file: data/1c.zip
+  url: "osf:e4hrk:/Experiment 3: The necessity of closure"
+  reader: {type: zip, member: '_sub[0-9]+_.*[.]mat$', member_type: mat}
+  derive:
+    - {name: pp, expr: "gsub('.*_sub|_.*$', '', .source)"}
+    - {name: rt, expr: "V5 * 1000"}
+    - {name: acc, expr: "as.numeric(V4 == ifelse(V1 == 1, 15, 16))"}
+  filter: 'V1 == 1'
+columns:
+  participant: pp
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Pair, column: V2, levels: ['1', '2', '3', '4', '5']}
+covariates: []
+focal:
+  - {term: 'Pair', type: main, predicted: "fastest for pair 3, slower with distance (control experiment)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 200, > 2000 ms, > 2.5 SD"
+reported:
+  model: "repeated-measures ANOVA over five pairs"
+  statistic: "stimulus pair F(4, 76) = 159.29, p < .001"
+  p: null
+  n: 20
+notes: "Matrix columns: 1 = target present (1) or absent (2), 2 = pair, 4 = key (15 = different, 16 = same), 5 = RT in s (authors' script). Omnibus test, as in the paper."

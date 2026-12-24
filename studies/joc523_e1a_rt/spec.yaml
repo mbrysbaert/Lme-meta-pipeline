@@ -1,0 +1,37 @@
+# Four object pairs on the screen: is one of them different? Target-present trials only, inside / outside (circles).
+# Five stimulus pairs with equal physical differences within participants; pairs 2 and 4 cross a topological boundary, pairs 1, 3 and 5 do not.
+id: joc523_e1a_rt
+paper:
+  doi: 10.5334/joc.523
+  journal: Journal of Cognition
+  title: "Visual Search Task Reveals Categorical Representation of Topological Spatial Relations Between Objects"
+experiment: '1a'
+data:
+  file: data/1a.zip
+  url: "osf:e4hrk:/Experiment 1: Inside-outside relations"
+  reader: {type: zip, member: '_sub[0-9]+_.*[.]mat$', member_type: mat}
+  derive:
+    - {name: pp, expr: "gsub('.*_sub|_.*$', '', .source)"}
+    - {name: rt, expr: "V5 * 1000"}
+    - {name: acc, expr: "as.numeric(V4 == ifelse(V1 == 1, 15, 16))"}
+    - {name: topo, expr: "ifelse(V2 %in% c(2, 4), 'topological', 'nontopological')"}
+  filter: 'V1 == 1'
+columns:
+  participant: pp
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Topology, column: topo, levels: ['topological', 'nontopological']}
+covariates: []
+focal:
+  - {term: 'Topology', type: main, predicted: "slower when the difference does not cross a topological boundary", family: Categorical perception}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "RT < 200, > 2000 ms, > 2.5 SD"
+reported:
+  model: "repeated-measures ANOVA over five pairs"
+  statistic: "stimulus pair F(4, 76) = 53.70, p < .001; all contrasts of pairs 2 and 4 with their neighbours p < .001"
+  p: null
+  n: 20
+notes: "Matrix columns: 1 = target present (1) or absent (2), 2 = pair, 4 = key (15 = different, 16 = same), 5 = RT in s (authors' script). The claim is tested as one contrast (pairs 2 and 4 against 1, 3 and 5) instead of the omnibus test of the paper."

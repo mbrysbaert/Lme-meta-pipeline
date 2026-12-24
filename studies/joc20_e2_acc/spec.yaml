@@ -1,0 +1,33 @@
+# Rapid serial stream of words with two targets; report the category or the colour of the second target (T2) after a correct first target.
+# Task (blocked) and lag (3, 7) within participants.
+id: joc20_e2_acc
+paper:
+  doi: 10.5334/joc.20
+  journal: Journal of Cognition
+  title: "Perceptual Processing is Not Spared During the Attentional Blink"
+experiment: '2'
+data:
+  file: data/E2.xlsx
+  url: https://ndownloader.figshare.com/files/10584619
+  reader: {type: xlsx}
+  filter: 'practice == 0 & RespT1.ACC == 1'
+columns:
+  participant: Subject
+  item: trgtWord
+  dv: RespT2.ACC
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Lag, column: T1_T2_lag, levels: ['3', '7']}
+  - {name: Task, column: blockType, levels: ['respondCOLOR', 'respondWORD']}
+covariates: []
+focal:
+  - {term: 'Lag', type: main, predicted: "lower accuracy at lag 3", family: Attentional blink}
+  - {term: 'Lag:Task', type: interaction, predicted: "deeper blink when the category has to be reported", family: Attentional blink}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "lag F(1, 23) = 48.30, p < .001; task x lag F(1, 23) = 11.30, p = .003"
+  p: null
+  n: 24
+notes: "Means in the paper (lag 3 / 7): category .439 / .569, colour .494 / .548."

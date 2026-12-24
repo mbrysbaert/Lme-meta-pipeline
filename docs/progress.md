@@ -128,6 +128,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.519 (2026) | E6-aggregated | one mean fixation duration and time to first fixation per participant and emotion |
 | joc.521 (2026) | E5-request-form | PsychArchives Sharing Level 1 (Scientific Use), data and code |
 | joc.522 (2026) | E6-aggregated | one proportion correct per participant and condition |
+| joc.16 (2018) | E9-analysis | focal measure is the phase of the pupil oscillation per presentation cycle, computed by Fourier analysis from raw eye-tracker traces, and its classification score (AUC) per person; perceptual dominance is the predictor, no response trials |
 | joc.8 (2018) | E5-request-form | openICPSR E101179: download only after a login |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
 | joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |

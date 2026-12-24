@@ -1,0 +1,33 @@
+# Russian speakers of 19 to 80 years classified words as time-related or not with a left or right key (mapping in two blocks).
+# Word type (past, future; neutral words need the other answer) between items, response key within participants and items.
+id: joc514_e1_rt
+paper:
+  doi: 10.5334/joc.514
+  journal: Journal of Cognition
+  title: "Age and Physical Activity Modulate the Spatial Mapping of Time-Related Words"
+experiment: '1'
+data:
+  file: data/DATA.xlsx
+  url: https://osf.io/download/tucr9/?view_only=ffbc2a43791b44c18bc4d5ef35171cfb
+  reader: {type: xlsx}
+  filter: "Word_type %in% c('past', 'future')"
+columns:
+  participant: Part
+  item: Stim
+  dv: RT_raw
+  accuracy: Accuracy_trial
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: WordType, column: Word_type, levels: ['past', 'future']}
+  - {name: Key, column: Response_key, levels: ['right', 'left']}
+covariates: []
+focal:
+  - {term: 'WordType:Key', type: interaction, predicted: "slower when the key does not match the mental time line (past-right, future-left)", family: Space-time congruency (mental time line)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: "linear mixed model with continuous age and physical activity"
+  statistic: "Word type x Response key b = -0.0043 (log10 RT), t = -0.73, p = .467"
+  p: null
+  n: 94
+notes: "Only the space-time congruency effect is analysed: the other focal effects are interactions with age and physical activity, both continuous (E9-not-categorical). The authors coded word type as -1 / 0 / 1 with neutral words in the middle; here past against future."

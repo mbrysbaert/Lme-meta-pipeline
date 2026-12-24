@@ -1,0 +1,39 @@
+# Sequential button presses from thumb to pinky; each press shows a number from 1 to 5 that is named aloud (voice key).
+# Congruency (number = position of the finger in counting, 20% of trials) and hand within participants.
+id: joc49_e1_rt
+paper:
+  doi: 10.5334/joc.49
+  journal: Journal of Cognition
+  title: "Incidental Counting: Speeded Number Naming Through Finger Movements"
+experiment: '1'
+data:
+  file: data/raw.csv
+  url: https://osf.io/download/nfqkb/
+  reader: {type: csv, sep: ';'}
+  derive:
+    - {name: finger, expr: "ifelse(pressed_button == 32, 1, ifelse(hand == 2, c('102' = 2, '103' = 3, '104' = 4, '106' = 5)[as.character(pressed_button)], c('106' = 2, '104' = 3, '103' = 4, '102' = 5)[as.character(pressed_button)]))"}
+    - {name: cong, expr: "ifelse(finger == target_number, 'con', 'incon')"}
+    - {name: acc, expr: "ifelse(is.na(error), 1, 0)"}
+  filter: "experiment == 1 & !(subject_id %in% c(12, 15, 24)) & !(error %in% c('wrong_finger', 'too_slow', 'mic_error'))"
+columns:
+  participant: subject_id
+  item: target_number
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: cong, levels: ['con', 'incon']}
+  - {name: Hand, column: hand, levels: ['1', '2']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "slower naming when the number does not match the finger", family: Finger-counting congruency}
+  - {term: 'Congruency:Hand', type: interaction, predicted: "benefit larger for the right hand, where the fingers run in the direction of the mental number line", family: Finger-counting congruency}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.2}
+authors_exclusions: "RT < 250 or > 1500 ms"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "congruency F(1, 26) = 9.80, p = .004; congruency x hand F < 1"
+  p: null
+  n: 27
+notes: "Participants 12, 15 and 24 do not count one finger per number, so congruency is not defined for them (as in the paper). Trials with a wrong or late button press (repeated at once) and voice-key failures hold no valid response. Hand 1 = left, 2 = right. The number is the item (five number words with different voice onsets). Means in the paper 680 / 686 ms."
