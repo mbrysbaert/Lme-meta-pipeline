@@ -1,0 +1,39 @@
+{
+  "id": "joc46_guesser_affect",
+  "cache_key": "68b5367392d3f756650eef24af563b0283f2c922f12fdf62d96d4211e65bc5cd",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "39a33e129e0c755d1e45c1f0e02213fd8528f9d86802a7ed469fb59d069c3b8b",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1101,
+    "participants_in": 23,
+    "rows_out": 1101,
+    "participants_out": 23
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Cue + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    },
+    "route": {
+      "formula": "dv ~ Cue + (1 | item) + (1 | participant)",
+      "fallback_step": 4,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
+    }
+  },
+  "within_participants": "Cue",
+  "within_items": "Cue",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
