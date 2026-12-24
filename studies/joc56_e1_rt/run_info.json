@@ -1,0 +1,49 @@
+{
+  "id": "joc56_e1_rt",
+  "cache_key": "ed21796e5c1b23fefca05fca68a9023c162fafff242c4a2809eb8541d98425e7",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "45835489a26354d8e9df198bf411d35344a7ccb12809ddbdc14314a4dc91c8c5",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3660,
+    "participants_in": 60,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9016,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.8967,
+    "error_trials": 378,
+    "rt_median_correct": 1416,
+    "rt_max_used": 3540,
+    "rt_min_used": 354,
+    "rt_below_min": 0,
+    "rt_outside_range": 233,
+    "rows_out": 3049,
+    "participants_out": 60
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Relation * Strength + (1 | item) + (1 + re_Relation_1 + re_Strength_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Relation * Strength + (1 | item) + (1 + re_Relation_1 + re_Strength_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Relation", "Strength"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
