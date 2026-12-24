@@ -1,0 +1,33 @@
+{
+  "id": "joc59_e1_liking",
+  "cache_key": "2d65df778abb1bbd833ee8a69b7d2c5ae34d31ff16f7aef41e317e53c0e0dc97",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "729c0ecb0e83727db781fd938eb890733a19225ef473dd5ad08bf75a3a0eacf5",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 728,
+    "participants_in": 182,
+    "rows_out": 728,
+    "participants_out": 182
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ CSType * Contingency * Cooccurrence * Time + (1 + re_CSType_1 + re_Time_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["CSType", "Time"],
+  "within_items": [],
+  "slopes_unidentified": "participant: CSType:Time",
+  "n_rows": 15
+}
