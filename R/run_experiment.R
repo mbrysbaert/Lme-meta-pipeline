@@ -166,12 +166,13 @@ apply_exclusions <- function(d, spec, acc_all = NULL) {
       log$error_trials <- sum(d$accuracy == 0, na.rm = TRUE)
       d <- d[!is.na(d$accuracy) & d$accuracy == 1, , drop = FALSE]
     }
-    lo <- rule$rt_min %||% 200
+    ## RT lower limit (author, 24 Dec 2026): max(100, median / 4) for every analysis; rt_min in the specs is no longer
+    ## read. options(rt_lower_rule = "22 Dec") gives the former rule, max(rt_min, median / 6), for comparisons only
+    former <- identical(getOption("rt_lower_rule"), "22 Dec")
+    lo <- if (former) rule$rt_min %||% 200 else 100
     med <- stats::median(d$dv[!is.na(d$dv) & d$dv >= lo])
     hi <- max(rule$rt_max %||% 3000, 2.5 * med, na.rm = TRUE)
-    ## RT lower limit (22 Dec 2026): max(rt_min, median / 6), the mirror of the upper limit: both start
-    ## to move at a median of 1200 ms. rt_min = 200; 100 where the response is known before the stimulus
-    lo <- max(lo, med / 6, na.rm = TRUE)
+    lo <- max(lo, med / (if (former) 6 else 4), na.rm = TRUE)
     log$rt_median_correct <- round(med, 1); log$rt_max_used <- round(hi, 1); log$rt_min_used <- round(lo, 1)
     log$rt_below_min <- sum(d$dv < lo, na.rm = TRUE)
     out <- d$dv < lo | d$dv > hi

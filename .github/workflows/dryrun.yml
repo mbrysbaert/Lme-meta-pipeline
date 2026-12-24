@@ -9,6 +9,9 @@ on:
       pattern:
         description: Regular expression for the study ids (e.g. ^joc(382|388)_)
         required: true
+      script:
+        description: Another script of scripts/ to run on these studies instead (e.g. limit_effect); it writes its own file in results/
+        required: false
   push:
     branches: [main]
     paths: ["studies/**/spec.yaml", "studies/**/prepare.R"]
@@ -20,7 +23,7 @@ concurrency:
 jobs:
   dryrun:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with: {ref: main, fetch-depth: 0}
@@ -51,7 +54,16 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with: {use-public-rspm: true}
       - run: Rscript -e 'install.packages(c("lme4","yaml","jsonlite","digest","readxl","haven", "R.matlab"))'
+      - name: Other script
+        if: inputs.script != ''
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          [[ "$SCRIPT" =~ ^[A-Za-z0-9_]+$ ]] || exit 1
+          timeout 120m Rscript "scripts/$SCRIPT.R" todo.txt
+          git add results
       - name: Dry run
+        if: inputs.script == ''
         run: |
           mkdir -p results
           timeout 45m Rscript scripts/dryrun.R todo.txt > results/dryrun.md || echo "STOPPED (crash or 45-minute limit)" >> results/dryrun.md
@@ -61,5 +73,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          [ -f /tmp/dryrun.sha ] && cp /tmp/dryrun.sha results/dryrun.sha; git add results/dryrun.md results/dryrun.sha 2>/dev/null || git add results/dryrun.md; git commit -q -m "Dry run" || exit 0
+          [ -f /tmp/dryrun.sha ] && cp /tmp/dryrun.sha results/dryrun.sha; git add results/dryrun.md results/dryrun.sha 2>/dev/null || true; git commit -q -m "Dry run" || exit 0
           for k in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push -q && break; git rebase --abort 2>/dev/null || true; sleep $((k*4)); done
