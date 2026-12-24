@@ -1,0 +1,33 @@
+{
+  "id": "joc177_e2_good",
+  "cache_key": "92eac74a25600cafc53a71cc7f0d11a6910c484d93e95849ef2a326ea4920e69",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d8c35d3a166d4c21dfce26a6069578f6ae203d1d3677d02cf4a030eb63e56694",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5040,
+    "participants_in": 42,
+    "rows_out": 5040,
+    "participants_out": 42
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Result * Group + (1 + re_Result_1 + re_Group_1 + re_Result_x_Group_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Result", "Group"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 5
+}
