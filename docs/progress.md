@@ -1335,3 +1335,8 @@ Registration: decision log completed for 24 Dec.
 
 Same day, author on the lower RT limit: "probably whichever is lower", for prepared responses and very simple tasks, which usually stay above 100 ms.
 What was proposed and accepted on 22 Dec was the larger one, with 100 ms by hand for prepared responses. Counter-proposal max(100, median / 6): see questions_open.
+
+Why median / 6 (author's question, 24 Dec): only arithmetic, 200 / (3000 / 2.5) = 1/6, so that both limits become relative at a median of 1200 ms; no literature.
+joc.472 Exp 2 does not single out a divisor: t for -1000/RT keeps rising (median/10 1.37, /6 4.46, /4 6.32; trials removed 4.3, 5.4, 6.5%), and choosing by the effect would be wrong.
+Literature: fixed limits only. 100-200 ms (Berger & Kiefer 2021, PMC8238084, citing Luce and Whelan 2008), 100-150 ms (Miller 2024, PMC11362516, citing Luce 1986); no fraction
+of the median found. In testing, rapid guessing = below 10% of the mean item time (Wise & Ma 2012, in PMC8725050). max(100, median/4) runs from 100 to 200 ms for medians of 400-800 ms.
