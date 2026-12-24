@@ -1,0 +1,39 @@
+{
+  "id": "joc89_e2_word",
+  "cache_key": "75e2489faa04d86a309319c45b31fcd1270a15341c61c919ebffe184dd589377",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:26",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d06c60176291c6eb72a27873bd8e893f2775d4de7295e332fd01e2e259a8ba94",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 30983,
+    "participants_in": 57,
+    "rows_out": 30983,
+    "participants_out": 57
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SNR * Modality + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 || item) + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ SNR * Modality + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 | item) + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["SNR", "Modality"],
+  "within_items": ["SNR", "Modality"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
