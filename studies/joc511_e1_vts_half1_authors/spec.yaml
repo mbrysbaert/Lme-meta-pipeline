@@ -1,0 +1,36 @@
+# Size or animacy judgements on words; first 40 trials of a block cued, last 40 with free choice of the task.
+# First half of the experiment only: reward schedule between participants.
+id: joc511_e1_vts_half1_authors
+sample: authors
+variant_of: joc511_e1_vts_half1
+paper:
+  doi: 10.5334/joc.511
+  journal: Journal of Cognition
+  title: "Balancing Cognitive Flexibility and Stability: The Role of Reward, Autism, and Transdiagnostic Traits"
+experiment: '1'
+data:
+  file: data/exp.csv
+  url: https://osf.io/download/7hybv/
+  aux:
+    - {name: info, file: data/info.csv, url: 'https://osf.io/download/69d3baed1e7d5ee5b1dd7e6b/'}
+    - {name: ques, file: data/ques.csv, url: 'https://osf.io/download/ery9f/'}
+  prepare: prepare.R
+  filter: "phase == 'voluntary' & !is.na(switched) & block %in% c(1, 2)"
+columns:
+  participant: subjectID
+  dv: switched
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Reward, column: blocktype, levels: ['repeat_reinforced', 'switch_reinforced']}
+covariates: []
+focal:
+  - {term: 'Reward', type: main, predicted: "more voluntary switches when switches are rewarded more", family: Reward of flexibility}
+exclusions: {standard: true}
+authors_exclusions: "overall accuracy < 65% per task; switch rate < 20%; trials after errors; AQ cut-offs; people of the pilot study; RT outliers"
+reported:
+  model: "Bayesian mixed logistic model"
+  statistic: "Reward order b = -0.192, 95% CI [-.343, -.041]"
+  p: null
+  n: 412
+notes: "Sensitivity analysis on the authors' participants (412 of 681: 40% dropped), rebuilt from their scripts (criteria in prepare.R; the selection of people only, not their trial exclusions)."
