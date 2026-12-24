@@ -1,0 +1,49 @@
+{
+  "id": "joc73_e2_rt",
+  "cache_key": "7cf1d42566eb58fbd57c1f99ae037a4c08c9565a5751a245487ce308059d1554",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:55",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "279db58a306d8c35c5f27915c71bf3f8e058003fa6bccb8b93a9f067baf388e3",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 23040,
+    "participants_in": 32,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9826,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9843,
+    "error_trials": 362,
+    "rt_median_correct": 1473,
+    "rt_max_used": 3682.5,
+    "rt_min_used": 245.5,
+    "rt_below_min": 7,
+    "rt_outside_range": 7,
+    "rows_out": 22671,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Association * Location * Part + (1 | item) + (1 | participant)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Association * Location * Part + (1 | item) + (1 | participant)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Association", "Location", "Part"],
+  "within_items": ["Association", "Location", "Part"],
+  "slopes_unidentified": "",
+  "n_rows": 50
+}
