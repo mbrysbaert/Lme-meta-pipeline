@@ -1,0 +1,49 @@
+{
+  "id": "joc85_e1_rt",
+  "cache_key": "3288d5e95543fd995ddd7d5208ffc06e81fff6f94fec8ba166d0080cab6e4a84",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 09:29",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2d326d1ffdca2be3d2541addd0800b8ba18d48d18434bec03a1ffcc8e14a3ece",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1663,
+    "participants_in": 26,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9531,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9544,
+    "error_trials": 70,
+    "rt_median_correct": 550,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 1465,
+    "participants_out": 24
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruity * NumDistance * SizeDifference + (1 + re_Congruity_1 + re_NumDistance_1 || participant) + (1 | item)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Congruity * NumDistance * SizeDifference + (1 + re_Congruity_1 + re_NumDistance_1 || participant) + (1 | item)",
+      "fallback_step": 8,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Congruity", "NumDistance", "SizeDifference"],
+  "within_items": ["Congruity", "SizeDifference"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
