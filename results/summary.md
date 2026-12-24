@@ -182,10 +182,22 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc167_e1_choice | gaussian | Recipient | 0.06 | 0.17 | 0.252 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
 | joc167_e1_choice | gaussian | Contact:Recipient | R2 0.010 | R2 0.078 | 0.116 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
 | joc167_e1_choice | glmer binomial | Contact | R2 0.079 | NA | 0.133 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
-| joc167_e1_choice | glmer binomial | Recipient | 0.06 | 0.15 | 0.209 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
+| joc167_e1_choice | glmer binomial | Recipient | 0.06 | 0.15 | 0.210 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
 | joc167_e1_choice | glmer binomial | Contact:Recipient | R2 0.010 | R2 0.065 | 0.125 | 52/52 |  | repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p |  |
 | joc177_e2_bad | gaussian | Result:Group | 0.61 | 0.75 | 4e-09 | 42/42 |  | result x focus p < .001; feeling good: ingroup > outgroup when winning, reversed when losi |  |
 | joc177_e2_good | gaussian | Result:Group | 0.72 | 0.79 | 2e-10 | 42/42 |  | result x focus p < .001; feeling good: ingroup > outgroup when winning, reversed when losi |  |
+| joc177_e3_bad | gaussian | Result:Group | 0.60 | 0.64 | 6e-15 | 114/114 |  | result x group p < .001; x agent b = -0.03, p = .123 |  |
+| joc177_e3_bad | gaussian | Result:Group:Agent | 0.01 | 0.08 | 0.346 | 114/114 |  | result x group p < .001; x agent b = -0.03, p = .123 |  |
+| joc177_e3_bad_authors | gaussian | Result:Group | 0.65 | 0.69 | 6e-15 | 92/92 |  | result x group p < .001; x agent b = -0.03, p = .123 | authors' sample |
+| joc177_e3_bad_authors | gaussian | Result:Group:Agent | 0.02 | 0.11 | 0.270 | 92/92 |  | result x group p < .001; x agent b = -0.03, p = .123 | authors' sample |
+| joc177_e3_good | gaussian | Result:Group | 0.63 | 0.66 | 5e-16 | 114/114 |  | result x group p < .001; x agent b = 0.04, p = .044 |  |
+| joc177_e3_good | gaussian | Result:Group:Agent | 0.02 | 0.09 | 0.313 | 114/114 |  | result x group p < .001; x agent b = 0.04, p = .044 |  |
+| joc177_e3_good_authors | gaussian | Result:Group | 0.67 | 0.70 | 3e-15 | 92/92 |  | result x group p < .001; x agent b = 0.04, p = .044 | authors' sample |
+| joc177_e3_good_authors | gaussian | Result:Group:Agent | 0.03 | 0.14 | 0.190 | 92/92 |  | result x group p < .001; x agent b = 0.04, p = .044 | authors' sample |
+| joc177_e4_bad | gaussian | Result:Group | 0.64 | 0.79 | 1e-25 | 111/111 |  | result x group p < .001; x agent b = -0.02, p = .417 |  |
+| joc177_e4_bad | gaussian | Result:Group:Agent | 0.00 | 0.03 | 0.788 | 111/111 |  | result x group p < .001; x agent b = -0.02, p = .417 |  |
+| joc177_e4_good | gaussian | Result:Group | 0.72 | 0.74 | 4e-21 | 111/111 |  | result x group p < .001; x agent b = 0.01, p = .462 |  |
+| joc177_e4_good | gaussian | Result:Group:Agent | -0.00 | -0.02 | 0.832 | 111/111 |  | result x group p < .001; x agent b = 0.01, p = .462 |  |
 | joc17_e1 | gaussian | Condition:Group | 0.16 | NA | 0.122 | 92/92 |  |  |  |
 | joc17_e1 | glmer binomial | Condition:Group | 0.16 | NA | 0.084 | 92/92 |  |  |  |
 | joc17_e2_rt | gaussian | Condition:Group | 0.04 | NA | 0.730 | 74/96 | 0.84 |  |  |
