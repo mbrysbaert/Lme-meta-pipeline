@@ -28,7 +28,7 @@ covariates: []
 focal:
   - {term: Relatedness, type: main, predicted: "masked priming: faster responses after related primes", family: masked morphological priming}
   - {term: 'Relatedness:PrimeType', type: interaction, predicted: "priming for transparent and opaque compounds but not for form primes (L1)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 reported:
   model: lmer on -1000/RT (car Type III), testing modality as a factor
   statistic: "prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transparent and opaque); transparent vs opaque z = -0.84 n.s."

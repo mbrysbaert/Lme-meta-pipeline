@@ -24,7 +24,7 @@ factors:
 covariates: []
 focal:
   - {term: 'Congruency', type: main, predicted: "slowest when incongruent", family: Stroop effect}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25, accuracy_over: analysed, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 authors_exclusions: "RT > 2.5 SD per participant"
 reported:
   model: "repeated-measures ANOVA"

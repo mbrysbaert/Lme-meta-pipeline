@@ -27,7 +27,7 @@ covariates: []
 focal:
   - {term: 'Predictability', type: main, predicted: "better for expected and unexpected than for neutral words"}
   - {term: 'Predictability:Group', type: interaction, predicted: "predictability effect larger after sleep"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 reported:
   model: "generalised mixed-effects model"
   statistic: "Priming beta = 0.013, z = 2.35, p = .018; no other effects"

@@ -27,7 +27,7 @@ covariates: []
 focal:
   - {term: Congruency, type: main, predicted: slower on incongruent trials}
   - {term: "Congruency:PartnerTask", type: interaction, predicted: smaller congruency effect when the partner performs the difficult task (not replicated)}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: participants with > 20% errors (none); no response or RT < 100 ms; RTs beyond 2.5 SD per participant
 reported:
   model: 2 x 2 repeated-measures ANOVA on median RTs and LMM on trial RTs

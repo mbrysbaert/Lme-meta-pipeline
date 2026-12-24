@@ -31,7 +31,7 @@ focal:
   - {term: Switch, type: main, predicted: "switch costs", family: task-switch cost, variant: method}
   - {term: Modality, type: main, predicted: "slower responses with modality-incompatible mappings", family: modality compatibility effect, variant: method}
   - {term: 'Switch:Modality', type: interaction, predicted: "larger switch costs with modality-incompatible mappings"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: outliers flagged by the authors (ausreiss) are all 0 in the file
 reported:
   model: repeated-measures ANOVA

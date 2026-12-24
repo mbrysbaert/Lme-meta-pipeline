@@ -26,7 +26,7 @@ covariates: []
 focal:
   - {term: Validity, type: main, predicted: "contingency learning (valid better than invalid)", family: contingency learning, variant: method}
   - {term: 'Validity:Saliency', type: interaction, predicted: "contingency learning only for the salient distractor (selective)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: the authors' prepared MLM file is the input
 reported:
   model: multilevel model

@@ -26,7 +26,7 @@ covariates: []
 focal:
   - {term: 'Ungrammaticality', type: main, predicted: "slower rejection of transposed-word than control sequences", family: transposed-word effect}
   - {term: 'Ungrammaticality:Presentation', type: interaction, predicted: "larger transposed-word effect in parallel than in serial presentation (parallel word processing)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '22 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: "RTs beyond 2.5 SD of the grand mean (two trials)"
 reported:
   model: "lmer (items and participants, random slopes)"

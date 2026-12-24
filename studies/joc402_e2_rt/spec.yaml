@@ -26,7 +26,7 @@ covariates: []
 focal:
   - {term: Congruency, type: main, predicted: "response priming: slower on incongruent trials", family: masked response priming}
   - {term: 'Congruency:Visibility', type: interaction, predicted: "priming depends on rated prime visibility (and is present at low visibility: unconscious processing)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026', rt_rule: '24 Dec 2026'}
 authors_exclusions: "participants failing the catch-trial criterion; RT z > 2.5 per participant and cell; analyses split into fast and slow halves"
 reported:
   model: lmer per RT half (fast / slow), Satterthwaite F tests

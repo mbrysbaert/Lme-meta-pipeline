@@ -27,7 +27,7 @@ focal:
   - {term: Switch, type: main, predicted: "language switch costs (slower on switch trials)", family: language switch cost}
   - {term: 'Switch:Flanker', type: interaction, predicted: "switch costs reduced or absent when flankers are present (sentence-like processing)"}
   - {term: 'Switch:Flanker:Language', type: interaction, predicted: "the flanker reduction of switch costs differs between L1 and L2 targets (L2 switch costs only without flankers)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: "first trial of each block and post-error trials (12.1%); RT trimming"
 reported:
   model: lmer (inverse-transformed RT; sum contrasts) / glmer for errors

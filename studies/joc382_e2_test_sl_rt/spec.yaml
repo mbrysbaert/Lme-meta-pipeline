@@ -24,7 +24,7 @@ covariates: []
 focal:
   - {term: 'Distractor', type: main, predicted: "worse search with the distractor at a low- than at the high-probability location (statistical learning)", family: learned distractor suppression}
   - {term: 'Distractor:Group', type: interaction, predicted: "statistical learning is reduced or absent when attention is focused by a valid cue (H3)"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, rt_rule: '24 Dec 2026'}
 authors_exclusions: "RT outliers beyond 2.5 SD per participant and cell; participants with accuracy or RT beyond 3 SD (Exp 2: two, still in the shared file)"
 reported:
   model: "mixed ANOVA on participant means"
