@@ -1,0 +1,33 @@
+{
+  "id": "joc135_e1_looks",
+  "cache_key": "d337f63066487878cb6726109b51f7bed91e62d3b7c7f54b67b2f66f657d9c83",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:19",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "0f37960746ec0d91d350b89f391019e2723e7c4420f7f41b605bc85a22b5eb08",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2510,
+    "participants_in": 30,
+    "rows_out": 2510,
+    "participants_out": 30
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Object * Type + (1 + re_Object_1 || item) + (1 + re_Object_1 + re_Type_1 + re_Object_x_Type_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Object", "Type"],
+  "within_items": "Object",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
