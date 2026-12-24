@@ -1,0 +1,30 @@
+# Lift four equal-sized cylinders (486 or 356 g) labelled 'light' or 'heavy', ten times each; magnitude estimates and fingertip forces.
+# Label and mass within participants.
+id: joc93_e1_heaviness
+paper:
+  doi: 10.5334/joc.93
+  journal: Journal of Cognition
+  title: "Examining Whether Semantic Cues Can Affect Felt Heaviness When Lifting Novel Objects"
+experiment: '1'
+data:
+  file: data/lift.csv
+  url: https://osf.io/download/69dxj/
+  prepare: prepare.R
+columns:
+  participant: participant
+  dv: value
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Label, column: label, levels: ['heavy_label', 'light_label']}
+  - {name: Mass, column: mass, levels: ['light', 'heavy']}
+covariates: []
+focal:
+  - {term: 'Label', type: main, predicted: "feels heavier when labelled light (contrast illusion)", family: Weight illusion}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA on mean z scores"
+  statistic: "label F(1, 35) = 1.56, p = .219; mass F(1, 35) = 2161.27, p < .001; interaction F(1, 35) = .11, p = .743"
+  p: null
+  n: 36
+notes: "Ratings as z scores within person, as in the paper (free numerical scale)."

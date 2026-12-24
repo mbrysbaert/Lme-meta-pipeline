@@ -1,0 +1,33 @@
+# Listen to sentences while four printed words are shown: the named word (referent) or a word for something of the same colour (competitor), with three distractors.
+# Object within trials, trial type within participants and between sentences.
+id: joc135_e1_looks
+paper:
+  doi: 10.5334/joc.135
+  journal: Journal of Cognition
+  title: "Towards Understanding the Task Dependency of Embodied Language Processing: The Influence of Colour During Language-Vision Interactions"
+experiment: '1'
+data:
+  file: data/e1.csv
+  url: https://osf.io/download/wq7ku/
+  reader: {type: csv, sep: "\t"}
+  prepare: prepare.R
+columns:
+  participant: id
+  item: item
+  dv: look
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Object, column: object, levels: ['dist', 'targ']}
+  - {name: Type, column: type, levels: ['competitor', 'referent']}
+covariates: []
+focal:
+  - {term: 'Object', type: main, predicted: "more looks to the critical object than to the average distractor", family: Colour competition in the visual world}
+  - {term: 'Object:Type', type: interaction, predicted: "preference larger when the named object is present than for a colour competitor", family: Colour competition in the visual world}
+exclusions: {standard: true}
+reported:
+  model: "growth-curve mixed model"
+  statistic: "object t = -39.21; object x type t = -37.59 (growth-curve model, |t| > 2)"
+  p: null
+  n: 30
+notes: "Paper: growth-curve model on empirical logits of 50-ms bins; here the proportion of the window per trial (continuous), distractors averaged, no time terms. Recomputed from the fixation reports: the authors' aggregated files assign trials without a look at an object to the wrong trial number."

@@ -1,0 +1,30 @@
+# Rate how heavy the four cylinders will feel before lifting them, from the label only.
+# Label and mass within participants, one rating per object.
+id: joc93_e1_expect
+paper:
+  doi: 10.5334/joc.93
+  journal: Journal of Cognition
+  title: "Examining Whether Semantic Cues Can Affect Felt Heaviness When Lifting Novel Objects"
+experiment: '1'
+data:
+  file: data/lift.csv
+  url: https://osf.io/download/69dxj/
+  prepare: prepare.R
+columns:
+  participant: participant
+  dv: value
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Label, column: label, levels: ['light_label', 'heavy_label']}
+  - {name: Mass, column: mass, levels: ['light', 'heavy']}
+covariates: []
+focal:
+  - {term: 'Label', type: main, predicted: "expected to be heavier when labelled heavy", family: Weight illusion}
+exclusions: {standard: true}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "label F(1, 35) = 65.06, p < .001; mass F(1, 35) = 1.10, p = .301; interaction F(1, 35) = 1.35, p = .253"
+  p: null
+  n: 36
+notes: "Free numerical scale: ratings expressed in the mean and SD of the person's ratings after lifting. One rating per cell."

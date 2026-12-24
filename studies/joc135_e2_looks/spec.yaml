@@ -1,0 +1,38 @@
+# Listen to sentences while four line drawings are shown, in colour or greyscale: the named object (referent) or one of the same typical colour (competitor), with three distractors.
+# Object within trials, colour and trial type within participants.
+id: joc135_e2_looks
+paper:
+  doi: 10.5334/joc.135
+  journal: Journal of Cognition
+  title: "Towards Understanding the Task Dependency of Embodied Language Processing: The Influence of Colour During Language-Vision Interactions"
+experiment: '2'
+data:
+  file: data/e2.csv
+  url: https://osf.io/download/ua2t7/
+  reader: {type: csv, sep: "\t"}
+  aux:
+    - {name: onsets, file: data/onsets.csv, url: "https://osf.io/download/yn2gq/", reader: {type: csv, sep: "\t"}}
+  prepare: prepare.R
+columns:
+  participant: id
+  item: item
+  dv: look
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Object, column: object, levels: ['dist', 'targ']}
+  - {name: Type, column: type, levels: ['competitor', 'referent']}
+  - {name: Colour, column: colour, levels: ['line', 'color']}
+covariates: []
+focal:
+  - {term: 'Object', type: main, predicted: "more looks to the critical object than to the average distractor", family: Colour competition in the visual world}
+  - {term: 'Object:Type', type: interaction, predicted: "preference larger when the named object is present than for a colour competitor", family: Colour competition in the visual world}
+  - {term: 'Object:Colour', type: interaction, predicted: "preference larger with coloured pictures", family: Colour competition in the visual world}
+  - {term: 'Object:Type:Colour', type: interaction, predicted: "colour matters more for competitors than for named objects", family: Colour competition in the visual world}
+exclusions: {standard: true}
+reported:
+  model: "growth-curve mixed model"
+  statistic: "object t = -53.21; object x type t = -44.20; object x colour t = -5.59; three-way t = 5.28"
+  p: null
+  n: 28
+notes: "Paper: growth-curve model on empirical logits of 50-ms bins; here the proportion of the window per trial (continuous), distractors averaged, no time terms. Recomputed from the fixation reports: the authors' aggregated files assign trials without a look at an object to the wrong trial number."

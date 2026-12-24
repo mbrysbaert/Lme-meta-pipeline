@@ -1,0 +1,30 @@
+# Read one of five stories with a side effect; say yes or no: did the person decide / intend it?
+# Judgment within participants; stories between participants (random effect).
+id: joc101_e5_attrib
+paper:
+  doi: 10.5334/joc.101
+  journal: Journal of Cognition
+  title: "Deciding Without Intending"
+experiment: '5'
+data:
+  file: data/d.csv
+  url: https://osf.io/download/nep3q/
+  prepare: prepare.R
+columns:
+  participant: id
+  item: Condition
+  dv: y
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Judgment, column: judgment, levels: ['intend', 'decide']}
+covariates: []
+focal:
+  - {term: 'Judgment', type: main, predicted: "decision attributed more than intention", family: Side-effect effect}
+exclusions: {standard: true}
+reported:
+  model: "binomial mixed model"
+  statistic: "b = 1.683, z = 5.99, p < .001"
+  p: null
+  n: 261
+notes: "47.5% intend, 73.2% decide. Only five stories as items."

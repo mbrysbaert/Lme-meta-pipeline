@@ -1,0 +1,37 @@
+# Online reaction-time game of two teams of two, with humans and Cozmo robots; after every round rate how bad the result makes you feel for each player (0-1).
+# Result, group and type of player within participants.
+id: joc177_e3_bad_authors
+sample: authors
+variant_of: joc177_e3_bad
+paper:
+  doi: 10.5334/joc.177
+  journal: Journal of Cognition
+  title: "Empathy and Schadenfreude in Human–Robot Teams"
+experiment: '3'
+data:
+  file: data/all.zip
+  url: "osf:cbszy:/"
+  reader: {type: zip, member_type: csv, member: 'PARTICIPANT[^/]*[.]csv$'}
+  prepare: prepare.R
+  filter: "question == 'Bad' & keep"
+columns:
+  participant: id
+  dv: rating
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Result, column: res, levels: ['Win', 'Lose']}
+  - {name: Group, column: focus, levels: ['outgroup', 'ingroup']}
+  - {name: Agent, column: agent, levels: ['robot', 'human']}
+covariates: []
+focal:
+  - {term: 'Result:Group', type: interaction, predicted: "feeling bad depends on the result, more so for ingroup members, reversed for the outgroup", family: Intergroup empathy bias}
+  - {term: 'Result:Group:Agent', type: interaction, predicted: "bias larger between humans than with robots", family: Intergroup empathy bias}
+exclusions: {standard: true}
+authors_exclusions: "APPLIED here (prepare.R): incomplete games; > 15 penalties; too little variation in the ratings"
+reported:
+  model: "linear mixed model"
+  statistic: "result x group p < .001; x agent b = -0.03, p = .123"
+  p: null
+  n: 87
+notes: "Paper (Table 2), bad: ingroup win .00, lose -.05; outgroup win .35, lose -.35. Ratings relative to the rating for oneself, as in the paper. Sensitivity analysis on the authors' participants."

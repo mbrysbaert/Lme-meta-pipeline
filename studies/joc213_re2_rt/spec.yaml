@@ -1,0 +1,36 @@
+# Choose left or right for one of four target letters (two per key) under time pressure.
+# Response two trials back (correct, error) and target repetition or change within participants; error feedback between.
+id: joc213_re2_rt
+paper:
+  doi: 10.5334/joc.213
+  journal: Journal of Cognition
+  title: "Binding Error-Induced Control States"
+experiment: 'Reanalysis 2'
+data:
+  file: data/raw.csv
+  url: https://osf.io/download/f3emp/
+  reader: {type: csv, sep: "\t"}
+  prepare: prepare.R
+  filter: "use"
+columns:
+  participant: id
+  dv: RT
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Before, column: prev, levels: ['error', 'correct']}
+  - {name: Sequence, column: sequence, levels: ['repeat', 'change']}
+  - {name: Feedback, column: fb, levels: ['feedback', 'none']}
+covariates: []
+focal:
+  - {term: 'Sequence', type: main, predicted: "slower when the target letter changes", family: Stimulus-response binding}
+  - {term: 'Before:Sequence', type: interaction, predicted: "repetition benefit larger after a correct response two trials back", family: Binding of control states}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "at least 5 trials per cell; RT > 2.5 SD per cell"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "n-2 F < 1; sequence F(1, 51) = 98.84, p < .001; interaction F(1, 51) = 9.01, p = .004"
+  p: null
+  n: 53
+notes: ""

@@ -1,0 +1,29 @@
+# Same story; select all statements that apply (decided, intended, ...).
+# Judgment within participants.
+id: joc101_e3_attrib
+paper:
+  doi: 10.5334/joc.101
+  journal: Journal of Cognition
+  title: "Deciding Without Intending"
+experiment: '3'
+data:
+  file: data/d.csv
+  url: https://osf.io/download/a9euf/
+  prepare: prepare.R
+columns:
+  participant: id
+  dv: y
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Judgment, column: judgment, levels: ['intend', 'decide']}
+covariates: []
+focal:
+  - {term: 'Judgment', type: main, predicted: "decision attributed more than intention", family: Side-effect effect}
+exclusions: {standard: true}
+reported:
+  model: "binomial mixed model"
+  statistic: "b = 2.895, z = 4.60, p < .001; McNemar chi2(1) = 41.49, p < .001"
+  p: null
+  n: 106
+notes: "One answer per person and judgment; 13% intend, 61% decide."

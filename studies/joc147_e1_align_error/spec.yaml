@@ -1,0 +1,35 @@
+# Judgements of relative direction from memory: imagine facing an object in one's own office or a room just learned, point to another object.
+# Imagined perspective within, familiar or unfamiliar room between participants.
+id: joc147_e1_align_error
+paper:
+  doi: 10.5334/joc.147
+  journal: Journal of Cognition
+  title: "Are Spatial Memories for Familiar Environments Orientation Dependent?"
+experiment: '1'
+data:
+  file: data/jrd.csv
+  url: https://osf.io/download/ptb7f/
+  derive:
+    - {name: head, expr: "as.numeric(orient_object_position)"}
+    - {name: align, expr: "ifelse(head %in% c(0, 90, 180, 270), 'orthogonal', 'diagonal')"}
+    - {name: view, expr: "ifelse(head == Pref_Or & head == Start_Or, 'both', ifelse(head == Pref_Or, 'preferred', ifelse(head == Start_Or, 'starting', 'other')))"}
+columns:
+  participant: subject_nr
+  dv: pointERROR
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Alignment, column: align, levels: ['orthogonal', 'diagonal']}
+  - {name: Environment, column: environment, levels: ['familiar', 'unfamiliar']}
+covariates: []
+focal:
+  - {term: 'Alignment', type: main, predicted: "larger error for perspectives diagonal to the walls", family: Alignment effect in spatial memory}
+  - {term: 'Alignment:Environment', type: interaction, predicted: "sawtooth pattern tested in both environments", family: Alignment effect in spatial memory}
+exclusions: {standard: true}
+authors_exclusions: "pointing errors > 90 degrees; 3 SD per person on errors and latencies"
+reported:
+  model: "linear mixed model"
+  statistic: "perspective chi2(39) = 668.25, p < .001; 0 vs diagonal t = 8.63, 8.18, 7.59; environment p = .82; interactions with the diagonals ns"
+  p: null
+  n: 64
+notes: "Eight perspectives grouped into orthogonal and diagonal (the paper compares each with 0 degrees)."

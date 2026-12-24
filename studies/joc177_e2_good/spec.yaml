@@ -1,0 +1,33 @@
+# Online reaction-time game of two teams of two, with three other people; after every round rate how good the result makes you feel for each player (0-1).
+# Result, group within participants.
+id: joc177_e2_good
+paper:
+  doi: 10.5334/joc.177
+  journal: Journal of Cognition
+  title: "Empathy and Schadenfreude in Human–Robot Teams"
+experiment: '2'
+data:
+  file: data/all.zip
+  url: "osf:a5ecn:/"
+  reader: {type: zip, member_type: csv, member: 'PARTICIPANT[^/]*[.]csv$'}
+  prepare: prepare.R
+  filter: "question == 'Good'"
+columns:
+  participant: id
+  dv: rating
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Result, column: res, levels: ['Lose', 'Win']}
+  - {name: Group, column: focus, levels: ['outgroup', 'ingroup']}
+covariates: []
+focal:
+  - {term: 'Result:Group', type: interaction, predicted: "feeling good depends on the result, more so for ingroup members, reversed for the outgroup", family: Intergroup empathy bias}
+exclusions: {standard: true}
+authors_exclusions: "incomplete games; > 15 penalties; too little variation in the ratings"
+reported:
+  model: "linear mixed model"
+  statistic: "result x focus p < .001; feeling good: ingroup > outgroup when winning, reversed when losing"
+  p: null
+  n: 37
+notes: "Paper: good, win: teammate .74, outgroup .30; lose: self .31, teammate .36, outgroup .68. Ingroup = self and teammate (the paper's second contrast)."

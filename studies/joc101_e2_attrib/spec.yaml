@@ -1,0 +1,29 @@
+# Same story; choose which description fits: he knew, or he decided / intended to cause the damage.
+# Judgment within participants.
+id: joc101_e2_attrib
+paper:
+  doi: 10.5334/joc.101
+  journal: Journal of Cognition
+  title: "Deciding Without Intending"
+experiment: '2'
+data:
+  file: data/d.csv
+  url: https://osf.io/download/eag5s/
+  prepare: prepare.R
+columns:
+  participant: id
+  dv: y
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Judgment, column: judgment, levels: ['intend', 'decide']}
+covariates: []
+focal:
+  - {term: 'Judgment', type: main, predicted: "decision attributed more than intention", family: Side-effect effect}
+exclusions: {standard: true}
+reported:
+  model: "binomial mixed model"
+  statistic: "b = 7.577, z = 3.08, p = .002 (quasi-complete separation); McNemar chi2(1) = 2.29, p = .131"
+  p: null
+  n: 104
+notes: "One answer per person and judgment; 7% intend, 12% decide."

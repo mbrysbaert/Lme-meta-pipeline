@@ -1,0 +1,34 @@
+# Choose left or right for one of four target letters (two per key) under time pressure.
+# Response two trials back (correct, error) and target repetition or change within participants.
+id: joc213_re1_acc
+paper:
+  doi: 10.5334/joc.213
+  journal: Journal of Cognition
+  title: "Binding Error-Induced Control States"
+experiment: 'Reanalysis 1'
+data:
+  file: data/raw.csv
+  url: https://osf.io/download/mu5qb/
+  reader: {type: csv, sep: "\t"}
+  prepare: prepare.R
+  filter: "use & err %in% c(0, 2)"
+columns:
+  participant: id
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Before, column: prev, levels: ['error', 'correct']}
+  - {name: Sequence, column: sequence, levels: ['change', 'repeat']}
+covariates: []
+focal:
+  - {term: 'Sequence', type: main, predicted: "fewer errors when the target letter repeats", family: Stimulus-response binding}
+  - {term: 'Before:Sequence', type: interaction, predicted: "repetition benefit larger after a correct response two trials back", family: Binding of control states}
+exclusions: {standard: true}
+authors_exclusions: "at least 5 trials per cell; RT > 2.5 SD per cell"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "n-2 F(1, 31) = 9.34, p = .005; sequence F(1, 31) = 30.40, p < .001; interaction F(1, 31) = 2.83, p = .103"
+  p: null
+  n: 32
+notes: "Paper: commission errors 3.2 / 13.1% after correct, 2.6 / 8.8% after error. DV of the error analysis: correct (1) or commission error (0)."

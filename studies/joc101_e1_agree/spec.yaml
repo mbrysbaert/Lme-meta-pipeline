@@ -1,0 +1,33 @@
+# Read a story in which a chairman harms the environment as a side effect; agree (1-7) that he decided / intended to increase emissions.
+# Judgment within, order of the two statements between participants.
+id: joc101_e1_agree
+paper:
+  doi: 10.5334/joc.101
+  journal: Journal of Cognition
+  title: "Deciding Without Intending"
+experiment: '1'
+data:
+  file: data/d.csv
+  url: https://osf.io/download/7mv4j/
+  prepare: prepare.R
+  derive:
+    - {name: ord, expr: "paste0('o', Order)"}
+columns:
+  participant: id
+  dv: y
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Judgment, column: judgment, levels: ['intend', 'decide']}
+  - {name: Order, column: ord, levels: ['o1', 'o2']}
+covariates: []
+focal:
+  - {term: 'Judgment', type: main, predicted: "decision attributed more than intention", family: Side-effect effect}
+  - {term: 'Judgment:Order', type: interaction, predicted: "no prediction; larger when decide comes first in the paper"}
+exclusions: {standard: true}
+reported:
+  model: "linear mixed model"
+  statistic: "judgment F(1, 207) = 124.09, p < .001; order x judgment F(1, 207) = 12.93, p < .001"
+  p: null
+  n: 209
+notes: "One answer per person and judgment. Difference decide - intend: 1.15 (intend first), 2.24 (decide first)."

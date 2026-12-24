@@ -1,0 +1,36 @@
+# Judgements of relative direction from memory: imagine facing an object in one's own office or a room just learned, point to another object.
+# Imagined perspective within, familiar or unfamiliar room between participants.
+id: joc147_e1_diff_rt
+paper:
+  doi: 10.5334/joc.147
+  journal: Journal of Cognition
+  title: "Are Spatial Memories for Familiar Environments Orientation Dependent?"
+experiment: '1'
+data:
+  file: data/jrd.csv
+  url: https://osf.io/download/ptb7f/
+  derive:
+    - {name: head, expr: "as.numeric(orient_object_position)"}
+    - {name: align, expr: "ifelse(head %in% c(0, 90, 180, 270), 'orthogonal', 'diagonal')"}
+    - {name: view, expr: "ifelse(head == Pref_Or & head == Start_Or, 'both', ifelse(head == Pref_Or, 'preferred', ifelse(head == Start_Or, 'starting', 'other')))"}
+  filter: "align == 'orthogonal' & Pref_Or != Start_Or"
+columns:
+  participant: subject_nr
+  dv: pointRT
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: View, column: view, levels: ['starting', 'preferred', 'other']}
+  - {name: Environment, column: environment, levels: ['familiar', 'unfamiliar']}
+covariates: []
+focal:
+  - {term: 'View', type: main, predicted: "slower for perspectives other than the preferred or starting one", family: Orientation dependence of spatial memory}
+  - {term: 'View:Environment', type: interaction, predicted: "tested in both environments", family: Orientation dependence of spatial memory}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000}
+authors_exclusions: "pointing errors > 90 degrees; 3 SD per person on errors and latencies"
+reported:
+  model: "linear mixed models per environment"
+  statistic: "familiar: starting vs preferred t = 1.48, p = .15, vs other t = 1.83, p = .08; unfamiliar ns"
+  p: null
+  n: 32
+notes: "People whose preferred perspective is not their starting one (21 familiar, 11 unfamiliar), orthogonal perspectives only; omnibus test of three perspectives. Paper, familiar: error 13.85 starting, 19.56 preferred, 16.52 other."

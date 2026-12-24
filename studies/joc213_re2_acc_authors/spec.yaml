@@ -1,0 +1,37 @@
+# Choose left or right for one of four target letters (two per key) under time pressure.
+# Response two trials back (correct, error) and target repetition or change within participants; error feedback between.
+id: joc213_re2_acc_authors
+sample: authors
+variant_of: joc213_re2_acc
+paper:
+  doi: 10.5334/joc.213
+  journal: Journal of Cognition
+  title: "Binding Error-Induced Control States"
+experiment: 'Reanalysis 2'
+data:
+  file: data/raw.csv
+  url: https://osf.io/download/f3emp/
+  reader: {type: csv, sep: "\t"}
+  prepare: prepare.R
+  filter: "use & err %in% c(0, 2) & keep"
+columns:
+  participant: id
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Before, column: prev, levels: ['error', 'correct']}
+  - {name: Sequence, column: sequence, levels: ['change', 'repeat']}
+  - {name: Feedback, column: fb, levels: ['feedback', 'none']}
+covariates: []
+focal:
+  - {term: 'Sequence', type: main, predicted: "fewer errors when the target letter repeats", family: Stimulus-response binding}
+  - {term: 'Before:Sequence', type: interaction, predicted: "repetition benefit larger after a correct response two trials back", family: Binding of control states}
+exclusions: {standard: true}
+authors_exclusions: "APPLIED here (prepare.R): at least 5 trials per cell"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "n-2 F(1, 51) = 3.27, p = .077; sequence significant"
+  p: null
+  n: 53
+notes: " DV of the error analysis: correct (1) or commission error (0). Sensitivity analysis on the authors' participants (53 of 96)."

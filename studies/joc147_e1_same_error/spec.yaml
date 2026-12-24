@@ -1,0 +1,36 @@
+# Judgements of relative direction from memory: imagine facing an object in one's own office or a room just learned, point to another object.
+# Imagined perspective within, familiar or unfamiliar room between participants.
+id: joc147_e1_same_error
+paper:
+  doi: 10.5334/joc.147
+  journal: Journal of Cognition
+  title: "Are Spatial Memories for Familiar Environments Orientation Dependent?"
+experiment: '1'
+data:
+  file: data/jrd.csv
+  url: https://osf.io/download/ptb7f/
+  derive:
+    - {name: head, expr: "as.numeric(orient_object_position)"}
+    - {name: align, expr: "ifelse(head %in% c(0, 90, 180, 270), 'orthogonal', 'diagonal')"}
+    - {name: view, expr: "ifelse(head == Pref_Or & head == Start_Or, 'both', ifelse(head == Pref_Or, 'preferred', ifelse(head == Start_Or, 'starting', 'other')))"}
+  filter: "align == 'orthogonal' & Pref_Or == Start_Or"
+columns:
+  participant: subject_nr
+  dv: pointERROR
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: View, column: view, levels: ['both', 'other']}
+  - {name: Environment, column: environment, levels: ['familiar', 'unfamiliar']}
+covariates: []
+focal:
+  - {term: 'View', type: main, predicted: "larger error for perspectives other than the preferred / starting one", family: Orientation dependence of spatial memory}
+  - {term: 'View:Environment', type: interaction, predicted: "tested in both environments", family: Orientation dependence of spatial memory}
+exclusions: {standard: true}
+authors_exclusions: "pointing errors > 90 degrees; 3 SD per person on errors and latencies"
+reported:
+  model: "linear mixed models per environment"
+  statistic: "familiar t = 0.59, p = .57; unfamiliar t = 0.25, p = .80"
+  p: null
+  n: 32
+notes: "People whose preferred perspective is their starting one (11 familiar, 21 unfamiliar), orthogonal perspectives only. The paper fits the two environments separately."

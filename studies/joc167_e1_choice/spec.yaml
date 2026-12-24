@@ -1,0 +1,35 @@
+# Gamble: pick one of two coloured squares (60% or 40% wins), 32 blocks of 20 trials with feedback, for oneself or for the robot Cozmo.
+# Recipient within (blocked); earlier contact with the robot (none, 20 minutes, five days) between participants.
+id: joc167_e1_choice
+paper:
+  doi: 10.5334/joc.167
+  journal: Journal of Cognition
+  title: "Examining Social Cognition with Embodied Robots: Does Prior Experience with a Robot Impact Feedback-associated Learning in a Gambling Task?"
+experiment: '1'
+data:
+  file: data/gamble.csv
+  url: https://osf.io/download/8cgvz/
+  derive:
+    - {name: rec, expr: "ifelse(`Self.1._Or_Cozmo.2.` == 1, 'self', 'cozmo')"}
+  filter: 'Early == 0'
+columns:
+  participant: Participant
+  dv: chose.yes.no
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Contact, column: condition, levels: ['cozmo', 'long', 'simon']}
+  - {name: Recipient, column: rec, levels: ['cozmo', 'self']}
+covariates: []
+focal:
+  - {term: 'Contact', type: main, predicted: "fewer good choices after one contact than after repeated contact"}
+  - {term: 'Recipient', type: main, predicted: "no directed prediction"}
+  - {term: 'Contact:Recipient', type: interaction, predicted: "self advantage after repeated contact"}
+exclusions: {standard: true}
+authors_exclusions: "responses before the go signal (applied)"
+reported:
+  model: "binomial growth-curve mixed model"
+  statistic: "repeated vs one-time b = -.44, z = -2.65, p < .01; none vs one-time b = -.34, z = -1.95, p = .051; self vs Cozmo p = .53; interactions p = .18, .66"
+  p: null
+  n: 60
+notes: "DV = the colour with the higher chance of winning is chosen. Groups: simon = no contact, cozmo = one contact, long = repeated. Learning rates (interactions with the logarithm of trial number, a continuous predictor) are not analysed (E9)."

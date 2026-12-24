@@ -1,0 +1,29 @@
+# First lifts of the two 486 g cylinders, labelled 'light' or 'heavy'; peak rate of the grip force.
+# Label within participants, one lift per label.
+id: joc93_e1_gripforce
+paper:
+  doi: 10.5334/joc.93
+  journal: Journal of Cognition
+  title: "Examining Whether Semantic Cues Can Affect Felt Heaviness When Lifting Novel Objects"
+experiment: '1'
+data:
+  file: data/lift.csv
+  url: https://osf.io/download/69dxj/
+  prepare: prepare.R
+columns:
+  participant: participant
+  dv: value
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Label, column: label, levels: ['light_label', 'heavy_label']}
+covariates: []
+focal:
+  - {term: 'Label', type: main, predicted: "more force when labelled heavy", family: Weight illusion}
+exclusions: {standard: true}
+reported:
+  model: "paired t-test"
+  statistic: "t(34) = 1.83, p = .076"
+  p: null
+  n: 35
+notes: "First two experimental lifts (heavy pair), as preregistered; one lift per cell. One person without forces."

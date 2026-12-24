@@ -1,0 +1,34 @@
+# Choose one of three keys for six target letters (two per key) under time pressure.
+# Preceding response (correct, error) and whether the new response is the one given by mistake, three conditions within participants.
+id: joc213_re3_acc_authors
+sample: authors
+variant_of: joc213_re3_acc
+paper:
+  doi: 10.5334/joc.213
+  journal: Journal of Cognition
+  title: "Binding Error-Induced Control States"
+experiment: 'Reanalysis 3'
+data:
+  file: data/raw.csv
+  url: https://osf.io/download/kurjf/
+  reader: {type: csv, sep: "\t"}
+  prepare: prepare.R
+  filter: "use & errtype %in% c(0, 2) & keep"
+columns:
+  participant: participant
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Condition, column: cond, levels: ['error_neutral', 'error_erroneous', 'correct_neutral']}
+covariates: []
+focal:
+  - {term: 'Condition', type: main, predicted: "no difference in errors", family: Post-error slowing}
+exclusions: {standard: true}
+authors_exclusions: "APPLIED here (prepare.R): < 55% correct; < 5 trials per cell"
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "F(2, 72) = 1.66, p = .197"
+  p: null
+  n: 37
+notes: "Paper: commission errors 19.2, 22.2, 21.3%. Sensitivity analysis on the authors' participants (37 of 57)."
