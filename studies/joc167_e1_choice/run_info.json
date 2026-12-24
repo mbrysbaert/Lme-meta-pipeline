@@ -1,0 +1,39 @@
+{
+  "id": "joc167_e1_choice",
+  "cache_key": "75a9d2e71aa48b80e2c8f56dd7e3c3e3cc0188694ce7252839e056a0ab450aa4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "4cc5a9de869ba7a3ff051954e8cca7c38ef60ebe120ca93b063db7b12bcfcfd2",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 32042,
+    "participants_in": 52,
+    "rows_out": 32042,
+    "participants_out": 52
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Contact * Recipient + (1 + re_Recipient_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Contact * Recipient + (1 + re_Recipient_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Recipient",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
