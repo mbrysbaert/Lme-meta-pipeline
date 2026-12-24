@@ -1,0 +1,44 @@
+{
+  "id": "joc147_e1_align_rt",
+  "cache_key": "c4b20017de6dc7e65346bd8daf4ec927f780651648e2449f947de0fe638cf19a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 17:20",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2602b0381d1a455a91bcaa092f18c66bf654641d52104d032a8b80f14ff7c402",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5825,
+    "participants_in": 64,
+    "rt_median_correct": 7336,
+    "rt_max_used": 18340,
+    "rt_min_used": 1222.7,
+    "rt_below_min": 46,
+    "rt_outside_range": 496,
+    "rows_out": 5329,
+    "participants_out": 64
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Alignment * Environment + (1 + re_Alignment_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Alignment * Environment + (1 + re_Alignment_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Alignment",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
