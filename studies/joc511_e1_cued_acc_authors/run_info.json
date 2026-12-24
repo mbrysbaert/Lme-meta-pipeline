@@ -1,0 +1,39 @@
+{
+  "id": "joc511_e1_cued_acc_authors",
+  "cache_key": "40a7854f38e278a88f4dc3dd584f40d350eab77ddd749af9e5c557122b642245",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:16",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "a12b918e28324f96dd153fd89e716dbb3493abe003a44e4930ee0841a3a0b54c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 66720,
+    "participants_in": 417,
+    "rows_out": 66720,
+    "participants_out": 417
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Reward * Interference * Group + (1 + re_Reward_1 + re_Interference_1 + re_Reward_x_Interference_1 || participant) + (1 | item)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Reward * Interference * Group + (1 + re_Interference_1 + re_Reward_x_Interference_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Reward", "Interference"],
+  "within_items": ["Reward", "Interference", "Group"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
