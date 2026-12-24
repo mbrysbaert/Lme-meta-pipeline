@@ -1362,3 +1362,39 @@ and the specs are back at the rule of 22 Dec, so existing results stay valid. jo
 Ruleset "Protect main" active: no deletion, no force push of main; direct pushes stay allowed (needed by the workflows and Claude; never require pull requests).
 Private vulnerability reporting, secret scanning and push protection are on; Dependabot alerts and CodeQL were still off at 12:48 UTC (author's choice).
 A history rewrite (old listings with participant ids) needs the ruleset disabled for a moment.
+
+## 24 Dec, 18:09 check-in (Claude Opus 5.6; new chat)
+
+Coded: joc.93 (4 analyses), 101 (5), 135 (3), 147 (6), 167 (1), 177 (6 + 2 authors' sample), 213 (7 + 7 authors' sample): 41 analyses, 7 papers.
+Excluded: joc.208 (E7: pupil traces only as raw .edf recordings; colour bias = model parameter against zero).
+Results of the previous batch, those that were still running:
+- 56: RT strength .013 (paper .004), relation .022 (.015 one-tailed), interaction ns: match; accuracy strength .009 (.003): match, relation .047 (.11): partial (.15 in the glmer).
+- 59: Exp 1 expectancy: the clmm converged; contingency .0073 (paper .007): match. Exp 2 (corrected version): 7.5e-61 and .0057 (.006); liking 3.6e-8 and .66 (.66): match.
+- 73: response rates Exp 1 cue type .20 (.142), interaction .43 (.336): match; Exp 2 association x part .0008: match. RT Exp 2 nothing: match with the paper's BF for the null.
+- 76: Exp 1 block type .002 and SOA 3e-7: match, interaction .77 (paper .03): mismatch for RT, .003 for -1000/RT; second task ns / 1e-10 / .21 (.06): match.
+  Exp 2 position 1e-5, timing .004 (.006), SOA: match; second task timing .059 (.009): partial, position .24 (.25): match.
+- 85: Exp 2 congruity 1e-5: match, x size .21 (.03): mismatch; prime distance 1e-5: match.
+- 89: Exp 1 7e-7: match. Exp 2 SNR 5e-7, modality .008 (< .01): match; SNR x modality .17 (< .001): mismatch. Words: match. Exp 3 SNR 4e-10, modality .91 (.99), interaction .97 (.91): match.
+- 511: free-choice RT, accuracy and cued accuracy: reward x interference and x group ns in both samples, as in the paper (90% intervals around zero, RT intervals just excluding it).
+Dry run and first fits of this batch against the papers:
+- 93: mass is the SECOND letter of the column endings, label the first. Felt heaviness, label .15 (paper .219), expectation 3e-8 (< .001), grip .076 (.076), load .35 (.352): match.
+- 101: one answer per person and cell, random intercept only (two or more observations per person, so not E3). Cell means equal to the paper (1.15 / 2.24 difference; 7 / 12%;
+  47.5 / 73.2%); Exp 3 57.5% decide. Exp 1 7e-23 and .0004, Exp 3 4e-6, Exp 5 2e-9: match. Exp 2 .058 / .0025 (paper .131 McNemar, .002 in its separated model): match.
+  Exp 4 .008 for judgment and the interaction (Gaussian), .14 in the glmer (paper: ns in the glmer, emissions alone p < .001): match in the glmer.
+- 135: proportion of looks 200-1050 ms after word onset per trial, recomputed from the fixation reports. The authors' script numbers trials by counting those with a look at the
+  object, so its trial and subject labels can shift when an object is never looked at (read from the script, not checked in their files). No time terms.
+  Object x type 2e-5, 2e-45, 3e-5: match. Exp 2 competitor: colour .249 vs .151, greyscale .193 vs .184 (pattern of Figure 4); object x colour .044: match, three-way .077 (paper t = 5.28): partial.
+  Exp 3 object x colour .66 and three-way .43 (paper t = 2.41 and -2.99): mismatch (the paper's model treats 50-ms bins as observations).
+- 147: eight perspectives grouped into orthogonal / diagonal: 2e-12 (error), 6e-13 (RT), not different between environments: match. Preferred = starting: RT .0003, error .20: match.
+  Preferred not starting: error .09, x environment .17 (paper: only in the familiar room, .001): partial. 31 + 33 people (paper 32 + 32).
+- 167: DV better colour chosen; 33,039 trials as in the paper; group differences .21 (paper < .01 for one contrast): mismatch, recipient and interaction ns: match. The paper's learning
+  rates are interactions with log trial number (continuous): not analysed (E9). Its text says 60 people recruited, 51 analysed; the file has 52.
+- 177: Exp 2 good: outgroup lose .66 / win .30 (paper .68 / .30); authors dropped 5 of the 42 shared files (12%), so no authors' version. Result x group 2e-10 and 4e-9: match.
+  Exp 4 cells equal to Table 3 within .03. Exp 3 first ran on the PILOT component (ftz4k, 10 people): replaced by the main data (2ftrc); ignore results with n = 10.
+- 213: three datasets with trial sequences rebuilt from the authors' scripts. Rebuilt authors' samples have exactly the paper's numbers (32, 53, 47; 37 in Reanalysis 3); the RT analyses then lose
+  1-6 people by our accuracy limit. Target repetition effect everywhere: match. Interaction with the error two trials back: Reanalysis 1 .96 (F < 1): match;
+  Reanalysis 2 .022, authors' sample .044 (paper .004): match; confirmatory .11, authors' sample .058 / .031 for -1000/RT (paper .037): partial.
+  Reanalysis 3: median accuracy .62, so no RT analysis (rule of 23 Dec; the paper's F(2, 72) = 27.40 for RT is therefore not tested); errors .0015 with everybody, .088 in the authors' sample (paper .197).
+Dry-run rounds: 101 two (a column called y is read as TRUE by YAML), 177 Exp 4 three, Exp 3 four (data in components of components; cached download under the same file name), others one.
+Next batch: joc.215: the PsychArchives server answered 504 three times, probe queued again. joc.344: the ResearchBox page does not give a download address to a plain
+request (4,901 characters without any file); asked the author.
