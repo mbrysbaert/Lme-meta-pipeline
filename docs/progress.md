@@ -1355,3 +1355,9 @@ and the specs are back at the rule of 22 Dec, so existing results stay valid. jo
 
 100 files in data/stage2 and results: Prolific / MTurk ids, IP addresses, birth dates, coordinates, names and e-mail addresses taken over from the shared data files are masked
 (scripts/mask_ids.py; now also in the inventory, probe and adhoc workflows and in close.sh). The old versions are still in the git history.
+
+## 24 Dec, repository security (author)
+
+Ruleset "Protect main" active: no deletion, no force push of main; direct pushes stay allowed (needed by the workflows and Claude; never require pull requests).
+Private vulnerability reporting, secret scanning and push protection are on; Dependabot alerts and CodeQL were still off at 12:48 UTC (author's choice).
+A history rewrite (old listings with participant ids) needs the ruleset disabled for a moment.
