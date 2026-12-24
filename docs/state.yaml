@@ -1,15 +1,19 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-24 01:36"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
-checkins_in_this_chat: 1              # new chat after 3-4 (then set to 0)
+last_checkin: "2026-12-24 09:42"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+checkins_in_this_chat: 2              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [56, 59, 62, 73, 76, 85, 86, 89, 91]   # to be coded now; probes pushed 24 Dec, night. All results up to 24 Dec, 02:45 Berlin are checked.
+batch: [93, 101, 135, 147, 167, 177, 208, 213]   # to be coded now; probes ready since 24 Dec, morning. Results that arrived before 24 Dec, 09:45 UTC are checked, except those listed in paper_notes 59.
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
   511: "4 authors' sample analyses done and checked; cued accuracy and 4 more wait for the author's answer (questions_open)"
-  89: "osf:86zdp holds the folders Experiment 1 and Experiments 2 & 3; contents in probes joc89_l3, joc89_l4"
-  91: "figshare private link 818c1a38da814b0bdf20: the page opens (probe joc91_d1); the file address is still to be found"
-  56: "pupil samples of about 140,000 rows per person in .xls files that are text; behavioural RT and accuracy may have to be reduced from them (R scripts probed: joc56_s1-s3)"
+  59: "both Exp 2 analyses ran first with wrong CS+/CS- coding of the later ratings: check that the rerun (after 24 Dec, 09:21 UTC) is in; Exp 1 expectancy: see whether the clmm converged"
+  101: "one row per person with decide / intend side by side (prepare.R to long); most studies have one answer per cell"
+  93: "wide file: GF_<trial>_<HH, HL, LH, LL>, ratings before (Pre_) and after lifting; first letter pair = mass and label, find out which"
+  135: "visual world: color_exp1-3.bin are R files with fixation proportions per subject, trial, object and 50-ms bin; average over the critical window, no growth curves"
+  167: "aggregated_data.csv is trial-level in spite of its name (12,800+ rows per group)"
+  177: "one csv per participant on osf:2da7u and osf:ax4dh; scripts probed (joc177_s1, s3, s5)"
+  208: "data.xlsx on osf:fprt9 appears to be the colour validation study; behavioural data are in w56cm / data (subject files); script probed"
   344: "ResearchBox 1539, public files, download endpoint unknown"
   256: "only H1a/b open (liking ratings pre/post; match images to the post-training trial codes)"
   317: "12 Gorilla files, lists A/B; condition from the sentence file names (Amb / Unamb / SemUnamb)"
@@ -18,6 +22,7 @@ paper_notes:                          # what the next session must know about an
 questions_open:                       # waiting for the author
   - "joc.511, cued accuracy, hits the 100-minute cap like the other three. May it start without by-item slopes too (the exception given on 23 Dec for cued RT, free accuracy and free RT)? Blocks: joc511_e1_cued_acc."
   - "joc.511, authors' sample: they dropped 40% of the people (mostly 144 with a switch rate below 20%), so your rule asks for a sensitivity analysis. Added for the 4 quick analyses. Should the 4 slow ones (cued and free, RT and accuracy) get one too, also without by-item slopes? Blocks: joc511_e1_cued_rt, cued_acc, free_rt, free_acc in the authors' sample."
+  - "joc.62, initiation times (time until the finger leaves the start area): 19% (Exp 1) and 16% (Exp 2) of the trials are below 200 ms and fall out by the standard rule; people can start moving before they have decided, and the paper keeps these trials. Keep the 200 ms limit, or use a lower one (100 ms) for initiation times? Blocks nothing: joc62_e1_it and joc62_e2_it are analysed with 200 ms."
 later:
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

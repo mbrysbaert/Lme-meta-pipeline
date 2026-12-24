@@ -1290,3 +1290,37 @@ path .072 (paper single .031, multiple .076): partial. 511 authors' sample (417 
 diagnoses cannot be identified): switch cost RT 5e-39, accuracy .031; reward on voluntary switching .59, x group .50: match (null in the paper).
 First half: .57, everybody .58, paper b = -0.192, 95% CI [-.343, -.041]: mismatch in both samples, so the choice of people does not explain it. The paper's
 model also has age, gender and ability as covariates and leaves out errors, trials after errors and RT outliers; not followed up.
+
+
+## 24 Dec, 10:09 check-in (Claude Opus 5.6; new chat)
+
+Coded: joc.56 (2 analyses), 59 (4), 62 (6), 73 (6), 76 (4), 85 (4), 86 (2), 89 (4): 32 analyses, 8 papers. Excluded: joc.91 (E6: the figshare file holds
+one mean per person, technique and time), joc.154 (E9: simulation study). No results of earlier batches were waiting.
+Dry run, cell means against the papers:
+- 56: the authors' trial-level file (acc_pup.csv, 3660 trials, 60 people, 61 of 64 words) replaces the pupil samples; 89.7% correct (paper 90%). Pupil time course left out.
+- 59: expectancy CS+ / CS- 5.86 / 1.73 and 6.04 / 2.06 (paper 5.82 / 1.78, 6.03 / 2.07); liking -0.91 / 1.16 and -0.17 / 1.56 (paper -0.90 / 1.08, -0.17 / 1.56).
+  Exp 2: the later ratings are stored by word, not by order; the first version had this wrong (visible only in the cell means) and is replaced.
+  Liking (21 points) treated as continuous. No item effect (two words). IAT not analysed: the authors say they had no prediction for it.
+- 62: the paper analyses the negation effect as a difference score; here it is the factor Current, so the paper's main effects are interactions with Current.
+  Initiation times: 19% of the trials (Exp 1; 16% in Exp 2) are below 200 ms and fall out by the standard rule; the paper keeps them.
+- 73: expectancy ratings 2.58 / 6.73 and 4.56 / 5.12: equal to the paper. RTs count from word onset.
+- 76: paper Exp 1 607 / 667 / 676 ms by block type, 703 / 596 by SOA; here about 654 / 688 / 710 and 728 / 641: same pattern, slower because the authors
+  drop trials > 2 s. One person recomputed with their cutoff approximates their own table (block and SOA codes are right). Exp 2: 31 people, paper 30.
+- 85: Exp 1 congruity 96 ms (paper 86); Exp 2 congruity 19 ms (paper 21), but it is not larger for digits above 5 (paper 28 vs 17 ms).
+- 86: only the complete part of the design (set sizes 4-8, four response sets). 89: Exp 1 172 ms (paper 177), 26 people; Exp 2 SNR 78 ms (77), face 51 ms slower when easy (48);
+  Exp 3 recall .61 / .52 by SNR, no effect of the face: equal pattern. Word recognition Exp 2 .40 / .92 audio, .74 / .97 with the face; there a negative
+  SNR x Modality IS the predicted direction (benefit larger in noise).
+First fits against the papers:
+- 59 Exp 1 liking: CS type 9e-8, x contingency 1.0: match. 62 Exp 1: recency 4e-7 (IT), 2e-12 (MT), 1e-10 (AUC) and proportion: match; recency x proportion .35 (IT), .15 (MT)
+  (paper about .035): mismatch, AUC .039 (F = 6): match; with order .69 (IT, paper: not reported), .082 / .022 (MT, paper .043), .010 (AUC, .008): match.
+  Exp 2: recency < 1e-7 three times: match; x proportion .071 (IT, paper .034): partial, .009 (MT, .005), 2e-5 (AUC): match; with order .68, .004, .071 (paper ns, .001, .065): match.
+- 73: expectancy 1e-8 (paper < .001) and .024 (.020): match; Exp 1 RT cue type .26 (.104), interaction .068 (.099), part 8e-8: match.
+- 85: Exp 1 congruity 2e-8, x size .0007 (paper .0007): match; numerical distance .16 / .095 (paper .007): mismatch (24 people instead of 23; digit pair as random
+  effect, only 8 pairs). Exp 2 comparison distance 2e-9: match. 86: set size and list options < 1e-4 in both, new options .38 and .017 (BF 0.37 and 14.2): match.
+Failed and repaired: joc59_e1_expect: the clmm stopped without a covariance matrix. The runner now counts that as not converged and tries the other
+optimizers; if none works, only the Gaussian analysis remains and the author has to be asked (section 3, joc.499).
+Still running at the close: joc56, 59 (Exp 1 expectancy; both Exp 2 analyses in the corrected version: the results of 09:2x UTC are of the wrong version), 73 (response rates, Exp 2 RT),
+76, 85 (Exp 2 priming), 89.
+Technical: osf look-ups of a folder's names no longer list the whole project (it blocked the other probes); script figshare_ids; text files with varying header lines
+are read as one column (sep '|', header false) and taken apart in prepare.R (joc.76).
+Dry-run rounds: 59 Exp 2 two, all others one.
