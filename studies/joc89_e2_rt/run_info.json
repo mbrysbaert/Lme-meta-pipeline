@@ -1,0 +1,49 @@
+{
+  "id": "joc89_e2_rt",
+  "cache_key": "569c3520642ef9041571a96be69346edeee5bc5a6c94a4f3d910ddc6f3c9db7a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 10:23",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "4a5b9c4f5ba44c637bb3d6b9d8166e2541cca0941efb8c7e476a6375d0cb141a",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 31004,
+    "participants_in": 58,
+    "accuracy_cutoff": 0.5998,
+    "accuracy_median": 0.7776,
+    "participants_low_accuracy": 3,
+    "accuracy_retained": 0.7668,
+    "error_trials": 6850,
+    "rt_median_correct": 1039,
+    "rt_max_used": 3000,
+    "rt_min_used": 259.8,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 22520,
+    "participants_out": 54
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SNR * Modality + (1 | item) + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ SNR * Modality + (1 | item) + (1 + re_SNR_1 + re_Modality_1 + re_SNR_x_Modality_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["SNR", "Modality"],
+  "within_items": ["SNR", "Modality"],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
