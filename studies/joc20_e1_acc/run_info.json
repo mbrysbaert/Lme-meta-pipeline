@@ -1,0 +1,39 @@
+{
+  "id": "joc20_e1_acc",
+  "cache_key": "f4831954c27317390b2e333c60e0102a56dc22f46736ef7d155a29c0a3aaced1",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-24 01:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "cb144ee99524d40993d6858207040e04dbd904506e2b22ea082634b2c56eacab",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 651,
+    "participants_in": 16,
+    "rows_out": 651,
+    "participants_out": 16
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Lag * Task + (1 | participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Lag * Task + (1 | participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Lag",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
