@@ -11,8 +11,8 @@ data:
   url: https://ndownloader.figshare.com/files/10584622
   reader: {type: xlsx}
   derive:
-    - {name: pp, expr: "paste(blockType, Subject)"}
-  filter: 'practice == 0 & T1_ACC == 1'
+    - {name: pp, expr: "paste(blockType, Subject, stats::ave(seq_along(Subject), Subject, Block, Trial, FUN = seq_along))"}
+  filter: 'practice == 0 & T1_ACC == 0'
 columns:
   participant: pp
   dv: T2_ACC
@@ -31,4 +31,4 @@ reported:
   statistic: "lag F(1, 23) = 58.33, p < .001; task x lag F(1, 23) = 5.17, p = .032"
   p: null
   n: 26
-notes: "Subject numbers are used in both groups, so participant = task + number. Means in the paper (lag 3 / 7): identity .278 / .492, colour .393 / .509."
+notes: "The shared file holds 17 of the 26 participants of the paper (number 807 occurs twice: every block and trial two times, taken as two people). T1_ACC is reversed in the file: it is 1 on 9% of the trials where the paper reports 90 to 92% correct first targets, so 0 = correct. Means in the paper (lag 3 / 7): identity .278 / .492, colour .393 / .509; in the shared part .27 / .46 and .51 / .59."
