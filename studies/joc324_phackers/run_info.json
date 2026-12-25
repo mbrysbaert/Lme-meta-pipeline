@@ -1,22 +1,22 @@
 {
   "id": "joc324_phackers",
-  "cache_key": "04be05d86375bc1be961b7a31c3723c2780408104bc5189c44e59b14bb9cb507",
+  "cache_key": "13e4a9e123da8572d2eff27699890fe7eb9d99c97ed1314393e7c955d774bfb0",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-19 01:22",
+  "date": "2026-12-25 17:47",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
     "lmerTest": "3.2.1",
     "ordinal": "2026.7.26"
   },
-  "data_sha256": "553051bda40593f166cab7ece5a550d19a2dc92adc040641698036306114f3d6",
+  "data_sha256": "d29f671349e7d88da11e14594acbe5a485f5e92ce35f6651f70b2f06997b2193",
   "status": "ok",
   "exclusions": {
-    "rows_in": 5504,
-    "participants_in": 86,
-    "rows_out": 5501,
-    "participants_out": 86
+    "rows_in": 5629,
+    "participants_in": 88,
+    "rows_out": 5629,
+    "participants_out": 88
   },
   "models": {
     "gaussian": {
@@ -26,7 +26,10 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_ord ~ Game * Time * Truth + (1 | participant) + (1 | item)"
+      "formula": "dv_ord ~ Game * Time * Truth + (1 | participant) + (1 | item)",
+      "optimizer": "nlminb",
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Time", "Truth"],
