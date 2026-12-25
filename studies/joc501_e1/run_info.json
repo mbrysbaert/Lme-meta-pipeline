@@ -1,35 +1,35 @@
 {
   "id": "joc501_e1",
-  "cache_key": "4757d1058a94bd871d427cd3bd6033a8964c901b408504ded6ed6779082bbc92",
+  "cache_key": "31d758b87f83e86b904e26ab065fd55e4139722350443b807ef31cfbf16e0a7a",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-23 11:53",
+  "date": "2026-12-25 18:30",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
     "lmerTest": "3.2.1",
     "ordinal": "2026.7.26"
   },
-  "data_sha256": ["a46eea8dc58633eba5bfff2ea5203989d8ac943b3305e3e13a6f2fc1fd885f91", "4fd469f2b46fdfb40820c4118bad68776956028602f4c8588043957ef37a74ab"],
+  "data_sha256": "4fd469f2b46fdfb40820c4118bad68776956028602f4c8588043957ef37a74ab",
   "status": "ok",
   "exclusions": {
-    "rows_in": 4836,
-    "participants_in": 806,
-    "rows_out": 4836,
-    "participants_out": 806
+    "rows_in": 3006,
+    "participants_in": 501,
+    "rows_out": 3006,
+    "participants_out": 501
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Group * Knowledge + (1 + re_Knowledge_1 + re_Knowledge_2 + re_Knowledge_3 || participant) + (1 | item)",
-      "fallback_step": 4,
-      "converged": true,
-      "note": ""
+      "formula": "dv ~ Group * Knowledge + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
     },
     "route": {
       "formula": "dv ~ Group * Knowledge + (1 | participant) + (1 | item)",
       "fallback_step": 5,
-      "converged": true,
-      "note": ""
+      "converged": false,
+      "note": "no structure converged without a singular fit; the last one was kept"
     }
   },
   "within_participants": "Knowledge",
