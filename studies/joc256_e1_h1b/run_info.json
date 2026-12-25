@@ -1,0 +1,33 @@
+{
+  "id": "joc256_e1_h1b",
+  "cache_key": "d5fb5355f68bc9c6bf27b224f90a2d9580d65328de8ea02bb69827c8bb6c6bf2",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 03:01",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f28b9ac15b810c1ca8a8af1cd158ba4b0929fe4cc9cb71b17a136f8c561a6989",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1920,
+    "participants_in": 120,
+    "rows_out": 1920,
+    "participants_out": 120
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Training + (1 + re_Training_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Training",
+  "within_items": "Training",
+  "slopes_unidentified": "",
+  "n_rows": 5
+}
