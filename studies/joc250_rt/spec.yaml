@@ -26,11 +26,11 @@ covariates: []
 focal:
   - {term: Training, type: main, predicted: "aurally trained words read faster than untrained words", family: orthographic skeleton}
   - {term: 'Training:Spelling', type: interaction, predicted: "the training advantage is reduced for words shown in their unpreferred spelling"}
-exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+exclusions: {standard: true, rt_min: 100, rt_max: 3000, chance: 0.5}
 authors_exclusions: "RT < 100 or > 2500 ms (Rmd; paper says 150 ms), log RT, refit without |scaled residuals| > 3"
 reported:
   model: lmer on log RT, sum contrasts (consistent vs preferred, consistent vs unpreferred), set as covariate
   statistic: "Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046"
   p: null
   n: 46
-notes: "Only correct trials in the shared file (accuracy all 1), so the chance-level participant exclusion is void. Spelling as a 3-level factor (contr.sum, 2-df omnibus interaction) instead of the paper's focused contrast: flagged. List set (A/B) not modelled. data_fr.csv / data_spanish.csv are the Spanish comparison data from Jevtović et al. (2022), not analysed."
+notes: "Lower RT limit 100 ms (author, 25 Dec 2026): self-paced reading, always the same key, so no independent decision is needed. Only correct trials in the shared file (accuracy all 1), so the chance-level participant exclusion is void. Spelling as a 3-level factor (contr.sum, 2-df omnibus interaction) instead of the paper's focused contrast: flagged. List set (A/B) not modelled. data_fr.csv / data_spanish.csv are the Spanish comparison data from Jevtović et al. (2022), not analysed."
