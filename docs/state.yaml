@@ -8,7 +8,7 @@ order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author,
 paper_notes:                          # what the next session must know about an open paper
   215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, push both specs again and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
 questions_open:                          # waiting for the author
-  - "joc.215: the PsychArchives server also times out in the author's browser (25 Dec), so the fault is theirs, not GitHub's. Every check-in tries again. Still to decide by the author: if it stays down, how long to wait before excluding the paper? Blocks joc.215 only."
+  - "joc.215: PsychArchives is closed over the Christmas break, probably into January (author, 25 Dec). Not excluded: keep trying in January."
 later:
   - "RT outliers, when ALL data are collected (author, 24 Dec; no calculations before): choose one final rule and rerun the RT analyses once. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"
