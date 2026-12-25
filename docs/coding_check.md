@@ -45,7 +45,7 @@ Everything needed is in the repository: do not download or probe files that alre
 - [x] joc.357 (1 analysis): coding correct: 52 people, 16 paintings per perspective; egocentric .37, allocentric .32, first / third person .36 / .33 (paper .37, .32, .35, .33).
 - [ ] joc.448: No space–time congruency in Exp 1, as reported. Exp 2 and 3 could not be analysed.
 - [ ] joc.463: No effect binding, as reported.
-- [ ] joc.494: No binding between stimulus and response relations, as reported.
+- [x] joc.494 (2 analyses): coding correct: 74 people, conditions, feedback and response relation right (own score agrees with the authors' column in 98.6% of the trials; the rest are trials with a wrong prime response). RT pattern as in the paper. Errors: binding 1.6% for everybody (F = 3.56 by person, p = .06), 1.0% (p = .20) in the authors' 71 people of their file; paper p = .44. Our p = .024 (glmer) depends on the 3 to 6 people whom the authors dropped (8%, below the 20% rule).
 - [x] joc.514 (1 analysis): coding correct: 94 people, keys and accuracy agree. Past words 816 / 795 ms (left / right key), future words 826 / 781: the congruity effect is small. The paper's -.0043 (t = -.73) comes from a model with neutral words, age and activity; past against future only gives t = -2.0 on log10 RT, in line with our -1000/RT (p = .027).
 
 ### E. All other coded papers: numbers and means
