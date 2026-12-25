@@ -1,9 +1,9 @@
 {
   "id": "joc459_e1",
-  "cache_key": "dca462898f81bb182d255037a2b56520708e3cf5953d4210fe8cc2c6f9e7e3eb",
+  "cache_key": "860c53c9a87fa2e9b2b03d403cae2dd882c3feef8d0cc2d41db86eac2bf71bad",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-14 00:16",
+  "date": "2026-12-25 18:57",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -20,19 +20,20 @@
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Plausibility * Feedback + (1 | participant) + (1 | item)",
-      "fallback_step": 4,
-      "converged": false,
-      "note": "no structure converged without a singular fit; the last one was kept"
+      "formula": "dv ~ Plausibility * Feedback + (1 + re_Plausibility_x_Feedback_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     },
     "route": {
-      "formula": "dv ~ Plausibility * Feedback + (1 | participant) + (1 | item)",
-      "fallback_step": 4,
-      "converged": false,
-      "note": "no structure converged without a singular fit; the last one was kept"
+      "formula": "dv ~ Plausibility * Feedback + (1 + re_Plausibility_x_Feedback_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Plausibility", "Feedback"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 10
 }
