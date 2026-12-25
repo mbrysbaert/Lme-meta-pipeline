@@ -1543,3 +1543,6 @@ ERRORS, corrected:
 - 388 Exp 1, checks: in the raw log of block 1 the checks belong to the wrong person and minute after the first people (59 of the 120 participant totals differ by more than 10 checks from the authors' table; block 2 agrees). We now use the tables LAB_tm1 and LAB_tm2,
   as the authors do: slower clock 1.27 -> 1.57, faster 1.18 -> 1.04 checks per minute (paper slower 1.29 -> 1.60). Block x clock .47 -> .0009, with minute .02 -> .003. The other 5 analyses do not use this log.
 Screened in all 620 analyses: accuracy code above 1 (only joc.53). To do in group E: workbooks with more sheets; item numbers across stacked files.
+Fits of 53: stop association Exp 1 2e-7 / 4e-8, Exp 2 3e-13 / 4e-13; x instruction .0003 / .0001 and 1e-5 / 5e-5 (paper both < .001); x distractor .59 / .75 and .45 / .26, three-way .92 / .85 and .65 / .73 (paper .349, .447): match.
+Verdicts: 53, 77, 350 P -> A, 388 P -> L; 167, 250, 261 stay P. Totals now: 100 agree, 40 largely, 13 partly, 0 do not agree, 2 not comparable, 1 waiting. Appendix not yet remade: once, at the end of the check.
+Group A is finished; next: joc.472, then group C.

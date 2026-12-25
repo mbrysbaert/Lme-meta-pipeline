@@ -19,7 +19,7 @@ Everything needed is in the repository: do not download or probe files that alre
 
 ### B. Unexplained, second
 
-- [ ] joc.53 (2 analyses): Slowing for stop-associated words is weak here (p = .07 and .10); no effects of instruction or distractors, as reported.
+- [x] joc.53 (2 analyses): ERROR, corrected: we had analysed the wrong responses (code 1) instead of the correct ones (code 2). Slowing for stop words now p < 1e-6 and larger when instructed (p = .0003 and 1e-5), no effect of distractors, as in the paper.
 - [x] joc.77 (now 2 analyses): ERROR, corrected: the workbook has a second sheet with Exp 2, never coded; and in Exp 1 the same search is called orientation (control) and shape (other conditions), so terms were dropped. Exp 1 no effect of breathing, Exp 2 breathing x difficulty p = .0007 / .0006, both as in the paper.
 - [x] joc.250 (1 analyses): coding correct: with the paper's own model and limits its statistics are reproduced exactly (t = 2.24 and -2.05). The interaction disappears with our lower RT limit (130 of 2208 reading times are below 200 ms).
 - [x] joc.261 (4 analyses): coding correct: counts and means right, the authors' fitted models give their statistics. Their model for Exp 1 has no random slopes, that for Exp 2 none for the interaction; with them p = .065 and .19. (The z = 7.25 for compatibility in Exp 2 in the text is that of the intercept; the effect has z = 5.01.)
