@@ -1,0 +1,39 @@
+{
+  "id": "joc255_e2_switch",
+  "cache_key": "a5b3f97b1b19b45df9d7e5b3df094ddbd1a66149c0cdaaab42801959561b33d3",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 03:01",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "860e64f9696fc489cb31ba36df4ed9db1953a81c2707411abc38a3af354a4a3c",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 30685,
+    "participants_in": 80,
+    "rows_out": 30685,
+    "participants_out": 80
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Mapping + (1 + re_Mapping_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Mapping + (1 + re_Mapping_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Mapping",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
