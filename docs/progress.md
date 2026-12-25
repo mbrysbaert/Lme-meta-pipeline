@@ -1607,3 +1607,8 @@ Screened with scripts (experiments, people, workbooks, scripts/coding_audit.R); 
 
 Part 4: 157 coded, 128 excluded; 608 analyses with results, 1,143 focal effects (449 interactions), 29 analyses on the authors' samples. Part 7: two rows (coding check; joc.375 Exp 3), also in protocol.md.
 Appendix tab remade from docs/appendix_papers.md: 100 agree, 41 largely, 13 partly, 2 not comparable, 1 waiting; 315 not included. Not changed: the predictions of Part 1 (audit 2, 63 papers) and the author's open choices in Part 6.
+
+## 25 Dec, late evening: table of corrections in the registration (author: yes)
+
+New tab "Corrections in the coding check" in the registration, text in docs/corrections_coding_check.md: 23 papers, what was wrong, what was done, p before and after, agreement before and after.
+Totals before the check corrected in the registration and protocol.md: 94 agree, 38 largely (not 95 and 37; joc.21 had been re-rated before the check). joc463_e1: field experiment set to 2 (it is Exp 2 of the paper); results do not change.
