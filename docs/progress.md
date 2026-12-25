@@ -1424,3 +1424,4 @@ Other fits were still running at the close (joc.218 has large random structures)
 joc.344: the scripts of the ResearchBox page show no download address (requests carry a session token), so it stays a question for the author.
 Runner: new reader option `quote` (stray quotation marks in a text file); existing results keep their key.
 JoC: with 215 waiting for its server and 344 for the author, no other paper is left to code.
+- 215, 25 Dec (author): the download address gives a Gateway Time-out in his browser too: the server is down for everybody. The paper stays open; retried at every check-in.

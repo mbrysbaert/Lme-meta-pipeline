@@ -10,7 +10,7 @@ paper_notes:                          # what the next session must know about an
   344: "see questions_open; ResearchBox 1539 lists data_perccorr_RT_rating_all_raw.csv; page and its scripts show no download address"
 questions_open:                          # waiting for the author
   - "joc.344: the data are public on https://researchbox.org/1539, but the files are only offered by a button on the page. Can you copy the address of the download (right-click on the file or look in the browser's download list), or shall the paper be excluded as E5-access? Blocks joc.344 only."
-  - "joc.215: https://pada.psycharchives.org/bitstream/78970ddc-7083-4887-b11c-9fe4efccf233 (Level 0, no form) gives a server error since 24 Dec. Does it download in your browser? If it stays down: wait, or exclude the paper? Blocks joc.215 only; every check-in tries again."
+  - "joc.215: the PsychArchives server also times out in the author's browser (25 Dec), so the fault is theirs, not GitHub's. Every check-in tries again. Still to decide by the author: if it stays down, how long to wait before excluding the paper? Blocks joc.215 only."
 later:
   - "RT outliers, when ALL data are collected (author, 24 Dec; no calculations before): choose one final rule and rerun the RT analyses once. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"
