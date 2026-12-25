@@ -1,0 +1,33 @@
+{
+  "id": "joc36_e2",
+  "cache_key": "6117665c3d48bcdd3b0a1c2be4ede6dab9f425d3efe866aa02a0682df28043f3",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 18:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "2de06f063f71fdd929a64df56025c1c4b7082dc9d92ac159cde4b709f7c791e4",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 1080,
+    "participants_in": 60,
+    "rows_out": 1080,
+    "participants_out": 60
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Passive * Adjunct + (1 + re_Passive_1 + re_Adjunct_1 + re_Adjunct_2 || participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Passive", "Adjunct"],
+  "within_items": ["Passive", "Adjunct"],
+  "slopes_unidentified": "",
+  "n_rows": 15
+}
