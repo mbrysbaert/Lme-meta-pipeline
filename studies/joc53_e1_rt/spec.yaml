@@ -11,30 +11,33 @@ data:
   file: data/ECG_LearningDistract002_Preprocess.RData
   url: "https://osf.io/download/rz2qh/?view_only=131cbcc73fce4abfbfc34375819ecaad"
   reader: {type: rdata, object: input}
-  derive: []
+  derive:
+    # correct: 0 = missed, 1 = wrong key, 2 = correct (authors' preprocessing and no-signal scripts)
+    - {name: acc, expr: "as.integer(correct == 2)"}
   filter: "signal == 'nosignal' & type %in% c('0', '80') & rt > 0"
 columns:
   participant: subject
   item: word
   dv: rt
-  accuracy: correct
+  accuracy: acc
 dv_type: rt
 rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: StopAssociation, column: type, levels: ['0', '80']}
   - {name: Distractor, column: distract, levels: ['0', '1']}
-  - {name: Instruction, column: condition, levels: ['1', '2']}
+  - {name: Instruction, column: condition, levels: ['2', '1']}
 covariates: []
 focal:
   - {term: StopAssociation, type: main, predicted: "slower no-signal responses to stop-associated (80%) words", family: stimulus-stop association slowing, variant: none}
   - {term: 'StopAssociation:Distractor', type: interaction, predicted: "larger distractor interference for stop-associated words (widening of attention)"}
   - {term: 'StopAssociation:Instruction', type: interaction, predicted: "slowing larger when the contingency is instructed"}
+  - {term: 'StopAssociation:Distractor:Instruction', type: interaction, predicted: "larger distractor interference for stop-associated words, especially when instructed"}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
 authors_exclusions: the authors' preprocessed data
 reported:
-  model: see paper
-  statistic: see paper
+  model: mixed ANOVA on participant means
+  statistic: "both experiments pooled: word type p < .001; condition x word type p < .001; word type x distractor p = .349; three-way p = .447; no-signal RT 80% / 0% stop words: instructed 933 / 863 ms, uninstructed 921 / 900 ms"
   p: null
   n: 48
-notes: "correct takes values 0/1/2 in the file; the runner counts 1 as correct (2 probably codes a premature or wrong-key response): check. Instruction condition 1/2 labels unknown, so the sign of that interaction is not interpretable."
+notes: "No-signal trials with a response; 0%-stop against 80%-stop words (the 20% words are left out). Instruction condition 1 = instructed, 2 = uninstructed (labels of the authors' script)."

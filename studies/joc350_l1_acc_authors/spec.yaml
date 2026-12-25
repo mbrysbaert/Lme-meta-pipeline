@@ -1,0 +1,39 @@
+# Masked-primed lexical decision with English compounds: transparent (snowball-SNOW), opaque
+# (butterfly-BUTTER) and form (sandwich-SAND) primes, related vs unrelated. Experiment 1A:
+# L1 English speakers, web-based and lab-based samples pooled as in the paper.
+id: joc350_l1_acc_authors
+sample: authors
+variant_of: joc350_l1_acc
+paper:
+  doi: 10.5334/joc.350
+  journal: Journal of Cognition
+  title: "Sand, Sandpaper, and Sandwiches: Evidence From a Masked Compound Priming Study"
+experiment: '1A'
+data:
+  file: data/PseudoListsALL_OnlineOSF.xlsx
+  url: https://osf.io/download/whdyx/?view_only=688e8ce2d84b4088b357e7ba1a5b4192
+  aux:
+    - {name: lab, file: data/PseudoListsALL_LabOSF.xlsx, url: "https://osf.io/download/6ae8f802f078d2f4c7a9557e/?view_only=688e8ce2d84b4088b357e7ba1a5b4192"}
+  prepare: prepare.R
+  filter: "group == 'L1' & lexicality == 'RW' & !out"
+columns:
+  participant: subj
+  item: target   # not itemN: the same number is another target in the online and the lab file
+  dv: responseaccuracy
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Relatedness, column: relatedness, levels: [unrel, rel]}
+  - {name: PrimeType, column: morphType, levels: [noncompound, opaque, transparent]}
+covariates: []
+focal:
+  - {term: Relatedness, type: main, predicted: "masked priming: more accurate responses after related primes", family: masked morphological priming}
+  - {term: 'Relatedness:PrimeType', type: interaction, predicted: "priming for transparent and opaque compounds but not for form primes (L1)"}
+exclusions: {standard: true}
+authors_exclusions: "APPLIED here (prepare.R): another language before the age of 10; nonword accuracy below chance"
+reported:
+  model: lmer on -1000/RT (car Type III), testing modality as a factor
+  statistic: "see paper (accuracy glmer)"
+  p: null
+  n: null
+notes: "Authors' sample: 32 of 126 people dropped (25%): 31 with another language before the age of 10, 1 with nonword accuracy below chance; list of the authors' script PseudoCompound_All_OSF.R. Word trials only. noncompound = form condition (sandwich-SAND). Testing modality pooled, not modelled. The paper's vocabulary / proficiency moderation (continuous) is not analysed."

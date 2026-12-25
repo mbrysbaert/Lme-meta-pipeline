@@ -1,0 +1,44 @@
+# Visual search for a tilted bar while breathing through the mouth (nasal plug), through the nose
+# (mouth taped) or without modification; orientation contrast 4, 5 or 6 degrees (4 = most difficult),
+# set size 19 or 37. All factors within participants. RT of correct target-present and -absent trials.
+id: joc77_e2_rt
+paper:
+  doi: 10.5334/joc.77
+  journal: Journal of Cognition
+  title: "Task Difficulty Modulates the Disrupting Effects of Oral Respiration on Visual Search Performance"
+experiment: '2'
+data:
+  file: data/RawData.xlsx
+  url: https://osf.io/download/xch6g/
+  reader: {type: xlsx, sheet: exp2}
+  derive:
+    - {name: correct, expr: "as.integer(`correct=1` == 1)"}
+    - {name: Breath, expr: "ifelse(`breathing-style` == 'cotrol', 'control', `breathing-style`)"}
+    - {name: Contrast, expr: "as.character(`orientation-contrast`)"}
+    - {name: Size, expr: "as.character(`set-size`)"}
+  filter: "!is.na(`RTs (sec)`)"
+columns:
+  participant: id
+  item: null
+  dv: "RTs (sec)"
+  accuracy: correct
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Breathing, column: Breath, levels: ['control', 'nasal', 'mouth']}
+  - {name: SetSize, column: Size, levels: ['19', '37']}
+  - {name: Contrast, column: Contrast, levels: ['6', '5', '4']}
+covariates: []
+focal:
+  - {term: 'Breathing', type: main, predicted: "slower search with oral breathing (nasal plug)", family: respiration effects on cognition}
+  - {term: 'Breathing:SetSize', type: interaction, predicted: "oral breathing increases the search slope"}
+  - {term: 'Breathing:Contrast', type: interaction, predicted: "oral breathing slows search only when the target is hard to discriminate (4 degrees)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "outlying log RTs per cell"
+reported:
+  model: "repeated-measures ANOVA on mean log RT"
+  statistic: "target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target absent: breathing p = .79, breathing x contrast F(4, 140) = 4.11, p < .01"
+  p: null
+  n: 36
+notes: "Target presence is not modelled (pooled), as in Exp 1. Second sheet of the workbook, found in the coding check of 25 Dec 2026."

@@ -8,9 +8,10 @@ paper:
   title: "Keeping the time: the impact of external clock-speed manipulation on time-based prospective memory"
 experiment: '1'
 data:
-  file: data/LAB_tbpm1.xlsx
-  url: https://osf.io/download/yuw85/
+  file: data/LAB_tm1.xlsx
+  url: https://osf.io/download/3rnpv/
   aux:
+    - {name: tm2, file: data/LAB_tm2.xlsx, url: "https://osf.io/download/gx9hj/"}
     - {name: b2, file: data/LAB_tbpm2.xlsx, url: "https://osf.io/download/d7rpx/"}
   prepare: prepare.R
   filter: "Clock %in% c('faster', 'slower')"
@@ -34,4 +35,4 @@ reported:
   statistic: "checks: Block x Clock-speed F(1,63) = 7.86, p = .007; Time x Block x Clock-speed F(2.41,152.02) = 4.15, p = .012"
   p: null
   n: 65
-notes: "Observation = number of clock checks in one minute before a required response (count, Gaussian model as in the paper's ANOVA). Clock-speed labels from the authors' DataAnalysis.Rmd."
+notes: "Observation = number of clock checks in one minute before a required response (count, Gaussian model as in the paper's ANOVA). Clock-speed labels from the authors' DataAnalysis.Rmd. Counts from the authors' tables (LAB_tm1, LAB_tm2), not from the raw log, which is misaligned in block 1."

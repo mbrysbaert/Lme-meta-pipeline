@@ -16,7 +16,7 @@ data:
   filter: "group == 'L2' & lexicality == 'RW'"
 columns:
   participant: subj
-  item: itemN
+  item: target   # not itemN: the same number is another target in the online and the lab file
   dv: responseaccuracy
 dv_type: accuracy
 factors:

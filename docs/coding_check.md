@@ -21,10 +21,10 @@ Everything needed is in the repository: do not download or probe files that alre
 
 - [ ] joc.53 (2 analyses): Slowing for stop-associated words is weak here (p = .07 and .10); no effects of instruction or distractors, as reported.
 - [ ] joc.77 (1 analyses): Effect of breathing style on search is not reliable on raw RT (p = .09); interaction with difficulty only on −1000/RT (p = .017).
-- [ ] joc.250 (1 analyses): Training effect on raw RT (p = .006), not on −1000/RT; the interaction with spelling (paper p = .046) is not found.
-- [ ] joc.261 (4 analyses): Compatibility effect in Exp 2 as reported, weaker in Exp 1 (p = .065); compatibility x delay in Exp 2 is not found (p = .22, paper .008).
+- [x] joc.250 (1 analyses): coding correct: with the paper's own model and limits its statistics are reproduced exactly (t = 2.24 and -2.05). The interaction disappears with our lower RT limit (130 of 2208 reading times are below 200 ms).
+- [x] joc.261 (4 analyses): coding correct: counts and means right, the authors' fitted models give their statistics. Their model for Exp 1 has no random slopes, that for Exp 2 none for the interaction; with them p = .065 and .19. (The z = 7.25 for compatibility in Exp 2 in the text is that of the intercept; the effect has z = 5.01.)
 - [ ] joc.350 (4 analyses): Priming in both groups; the difference between compound types in native speakers (paper p < .001) is not found (p = .29).
-- [ ] joc.167 (1 analyses): No effect of recipient, as reported; the difference between contact groups is not significant here (p = .21, paper < .01).
+- [x] joc.167 (1 analyses): coding correct: groups, recipients, trials and scores right (32042 trials). The paper's b = -.44 is the group difference on the first trial of a block, in a model without block or learning-rate differences between people; group means .71 / .74 / .79 (one-time, repeated, none), p = .21.
 - [ ] joc.472 (8 analyses): Slower first decisions in a foreign language in both experiments; the effect of dilemma type on choices in Exp 1 (paper p = .002) is not found (p = .47).
 
 ### C. A reason is already logged; only confirm that the coding is right

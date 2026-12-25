@@ -10,9 +10,11 @@ experiment: 1
 data:
   file: data/RawData.xlsx
   url: https://osf.io/download/xch6g/
-  reader: {type: xlsx}
+  reader: {type: xlsx, sheet: exp1}
   derive:
     - {name: correct, expr: "as.integer(`correct/incorrect` == 'correct')"}
+    # the orientation search is called 'orientation' in the control condition and 'shape' in the two other conditions
+    - {name: Feat, expr: "ifelse(target_feature == 'shape', 'orientation', target_feature)"}
   filter: "!is.na(`RTs (msec)`)"
 columns:
   participant: ID
@@ -25,7 +27,7 @@ factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Breathing, column: breath_technique, levels: [control, mouth_tape, nasal_plug]}
   - {name: SetSize, column: set_size, levels: ['9', '31']}
-  - {name: Feature, column: target_feature, levels: [colour, shape, orientation, conjunction]}
+  - {name: Feature, column: Feat, levels: [colour, orientation, conjunction]}
 covariates: []
 focal:
   - {term: Breathing, type: main, predicted: "slower search with oral breathing (nasal plug)", family: respiration effects on cognition, variant: method}
@@ -35,7 +37,7 @@ exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see paper
 reported:
   model: repeated-measures ANOVA on slopes and intercepts
-  statistic: see paper
+  statistic: "log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x feature p = .41 / F(4, 56) = 2.60, p < .05; breathing x set size p = .65 (both)"
   p: null
   n: 15
 notes: "Target presence is not modelled (pooled). Breathing has three levels, so its effect size is R2."
