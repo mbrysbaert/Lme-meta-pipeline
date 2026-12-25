@@ -120,6 +120,7 @@ Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the
 Policies (exclusions, outlier rule, random effects) are not changed; questions go to questions_open.
 
 ## At the end (once, not per paper)
+DONE on 25 Dec, late evening: appendix tab remade, rows in both decision logs, counts in Part 4 of the registration. The appendix tab is now node b41b7acc-8405 (import: batch = create node from the blob + file update with `kind: patch, patch: [{op: set, path: [content], value: {kind: node, id: $lid:n2}}]`).
 - `python3 scripts/appendix_papers.py <scratchpad>/appendix.docx`, import it as new body of the appendix tab (state.yaml, later). joc.21 was changed to "Largely agrees" on 25 Dec and is not yet in the tab.
 - One row in the decision log of the registration and of protocol.md: which papers were checked, how they were chosen, what was corrected; say that a check of disagreements can only raise the agreement rate.
 - Report to the author: errors found per group, new totals. Then the analyses of the complete sample (state.yaml, later).

@@ -1602,3 +1602,8 @@ Screened with scripts (experiments, people, workbooks, scripts/coding_audit.R); 
 
 - joc.375 Exp 3: coded with only the 30 people who are also in the authors' final table (60 people); the 63 others in the raw file are left out (faulty first version). Three analyses, the ANOVAs of the paper: phase without instructions p = 3e-5 / 3e-5 (high > low > baseline), instructed phase, distractor 6e-9 / 1e-6 (paper p < .001), instructed phase, coloured target .22 / .21 (paper p < .001; same direction, faster for the high-reward colour). 27 people after our exclusions.
 - Git history rewritten (force push, 25 Dec 23:00, after the author had lifted the rule on main): results/audit_flags.csv, with participant ids, is out of all commits of main; content otherwise identical. Commits from 25 Dec 18:35 UTC on have new hashes. Do not push from older clones: clone again.
+
+## 25 Dec, late evening: registration brought up to date after the coding check (author)
+
+Part 4: 157 coded, 128 excluded; 608 analyses with results, 1,143 focal effects (449 interactions), 29 analyses on the authors' samples. Part 7: two rows (coding check; joc.375 Exp 3), also in protocol.md.
+Appendix tab remade from docs/appendix_papers.md: 100 agree, 41 largely, 13 partly, 2 not comparable, 1 waiting; 315 not included. Not changed: the predictions of Part 1 (audit 2, 63 papers) and the author's open choices in Part 6.

@@ -35,5 +35,5 @@ Read this file instead of protocol.md and progress.md. No policy is set here; se
 4. How to weight, given the intervals in section 3?
 5. The registration is not submitted yet: report these analyses as descriptive / pilot, as its Part 1?
 
-## 5. Not needed for the meta-analysis, still to do
-Section "At the end" of docs/coding_check.md (appendix tab, decision log).
+## 5. Finished
+The closing steps of the coding check (appendix, decision log, counts of the registration) were done on 25 Dec.
