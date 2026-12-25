@@ -1,0 +1,33 @@
+{
+  "id": "joc225_e2_peak",
+  "cache_key": "39632491eb5690fe7f7b726631228676d913be3709002adb3fc2ad20a932e8c9",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 01:21",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "8a26e3a3ee25a93bc547ffb7a28d4cdbdd675c6e29cf59988d9cf4a56316e0f7",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 5497,
+    "participants_in": 34,
+    "rows_out": 5497,
+    "participants_out": 34
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Congruency + (1 + re_Congruency_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Congruency",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 5
+}
