@@ -11,7 +11,7 @@ data:
   url: https://osf.io/download/fsngh/
   reader: {type: txt}
   derive: []
-  filter: "COMP %in% c(0, 1) & DUMMY == 0"
+  filter: "BLOCK != 0 & COMP %in% c(0, 1)"   # block 0 = practice; univalent stimuli left out
 columns:
   participant: PPN
   item: null
@@ -26,10 +26,10 @@ covariates: []
 focal:
   - {term: Compatibility, type: main, predicted: "slower responses on trials incompatible with the instructed mapping", family: automatic effects of instructions, variant: method}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
-authors_exclusions: see paper
+authors_exclusions: "people more than 2.5 SD below the mean accuracy in either task (9 of 167); RT beyond 2.5 SD per cell; trials with a wrong inducer response"
 reported:
-  model: see paper
-  statistic: see paper
+  model: repeated-measures ANOVA with Stimulus Type (congruent, univalent, incongruent)
+  statistic: "main effect of Stimulus Type significant (Table 1)"
   p: null
-  n: null
-notes: "COMP = 0 is compatible: the first run gave consistently faster RTs for COMP = 0 in all four experiments, so COMP = 1 is incompatible. Accuracy for the participant rule is over the analysed trials (dummy trials excluded). COMP = 1 first taken as compatible and DUMMY == 1 as filler/dummy trials (no codebook): check the sign and row counts."
+  n: 40
+notes: "Congruent (0) against incongruent (1) stimuli, as in the authors' script (their column COMP); univalent stimuli (2, 3) left out. Trials after which the inducer task was wrong are kept (the authors drop them). Coding check 25 Dec 2026, ERROR corrected: DUMMY is not a filler code but the response mapping of the person, so half of the people had been dropped; in this experiment COMP was right. Practice block had been included."

@@ -9,9 +9,8 @@ paper:
   title: "Knowledge Gap Illustrations Spark Curiosity"
 experiment: '1'
 data:
-  files:
-    - {file: data/exp1a.csv, url: https://osf.io/download/5w29f/}
-    - {file: data/exp1b.csv, url: https://osf.io/download/7r96f/}
+  file: data/exp1b.csv
+  url: https://osf.io/download/7r96f/
   prepare: prepare.R
 columns:
   participant: prolific_id
@@ -33,4 +32,4 @@ reported:
   statistic: "Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042"
   p: null
   n: None
-notes: "Sensitivity analysis on the authors' preregistered sample. dv: 1 = chose to read."
+notes: "Coding check 25 Dec 2026: only the file of the experiment (exp.1b, 501 people); before, the pilot (exp.1a, about 300 people, reported in the supplement) was stacked with it. Sensitivity analysis on the authors' preregistered sample. dv: 1 = chose to read."

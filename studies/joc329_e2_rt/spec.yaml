@@ -20,7 +20,7 @@ factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Mapping, column: Mapping, levels: ['Single', 'Double']}
   - {name: Type, column: Type, levels: ['Synonym', 'Homograph']}
-  - {name: Group, column: Langgroup, levels: ['Bilingual', 'Monolingual']}
+  - {name: Group, column: Langgroup, levels: ["B", "M"]}
 covariates: []
 focal:
   - {term: 'Mapping', type: main, predicted: "slower verification for double (homograph / synonym) than single mappings", family: lexical ambiguity cost}

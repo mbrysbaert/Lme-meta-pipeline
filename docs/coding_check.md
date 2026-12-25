@@ -49,8 +49,12 @@ Everything needed is in the repository: do not download or probe files that alre
 - [x] joc.514 (1 analysis): coding correct: 94 people, keys and accuracy agree. Past words 816 / 795 ms (left / right key), future words 826 / 781: the congruity effect is small. The paper's -.0043 (t = -.73) comes from a model with neutral words, age and activity; past against future only gives t = -2.0 on log10 RT, in line with our -1000/RT (p = .027).
 
 ### E. All other coded papers: numbers and means
-- [ ] script: people in the file against the paper (`reported: n`; 176 analyses have none: take the number from the full text with a regular expression, read only what is unclear)
-- [ ] script: `reported: n` equal to our own number may have been copied from the file (joc.420): always take the number from the full text
+- [x] scripts: people in the file against the number in the full text (never against `reported: n`), both checks in one. 156 of 238 samples identical, 82 looked at. TWO ERRORS, corrected on 25 Dec:
+  - joc.78 (4 analyses): half of the people had been dropped (15 of 32, 22 of 46, 23 of 48, 19 of 40): DUMMY is the response mapping of the person, not a code for filler trials. In Exp 1-3 the "incompatible" trials also held the univalent stimuli; practice trials were included. Now the authors' column N_COMP.
+  - joc.501 (4 analyses): the pilots (exp.1a, 2a; 305 people in Exp 1) were stacked with the experiments. Now 501 and 511 people, as in the paper.
+  - More people in the file than in the paper, all kept by our rule (authors' exclusions): 89, 177, 213, 325, 375, 402 (48 / 47, paper 40), 411, 464, 483, 496, 499, 511.
+  - Fewer, small and in the shared files themselves: 36 (78 of 80), 39 Exp 1 (68 of 69), 190 (97 of 100), 375 Exp 1 (33 of 35), 508 (132 of 136). joc.207 Exp 2 (20 people, data of another paper): no number in the paper.
+  - OPEN: joc.39 Exp 2: 97 people in the file, 80 in the paper, "no participants excluded"; reason not known, all kept.
 - [ ] script: conditions with accuracy below chance in one cell only (joc.420: accuracy column reversed for one condition)
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
 - [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)

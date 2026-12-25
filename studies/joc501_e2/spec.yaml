@@ -7,9 +7,8 @@ paper:
   title: "Knowledge Gap Illustrations Spark Curiosity"
 experiment: '2'
 data:
-  files:
-    - {file: data/exp2a.csv, url: https://osf.io/download/4z52h/}
-    - {file: data/exp2b.csv, url: https://osf.io/download/bnwez/}
+  file: data/exp2b.csv
+  url: https://osf.io/download/bnwez/
   prepare: prepare.R
 columns:
   participant: prolific_id
@@ -30,5 +29,5 @@ reported:
   model: "hierarchical logistic regression with polynomial terms"
   statistic: "Group x Knowledge, see paper"
   p: null
-  n: None
-notes: "The authors kept only people who both read and skipped (they dropped 282, more than half): see joc501_e2_authors. dv: 1 = chose to read."
+  n: 511
+notes: "Coding check 25 Dec 2026: only the file of the experiment (exp.2b, 511 people); before, the pilot (exp.2a, about 300 people, reported in the supplement) was stacked with it. The authors kept only people who both read and skipped (they dropped 282, more than half): see joc501_e2_authors. dv: 1 = chose to read."
