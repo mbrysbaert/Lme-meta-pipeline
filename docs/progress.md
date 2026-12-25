@@ -1443,3 +1443,4 @@ in all 12,762 trials. Four people fall out of the RT analysis by the accuracy li
 - RT 579 / 577 / 580 / 601 / 604 / 599 ms: the jump of about 21 ms between SD 50 and 75 is that of the paper; p = .007 (-1000/RT .004; paper < .0001 for the linear trend): match.
 - Accuracy 78.8 / 78.3 / 78.5 / 76.6 / 77.7 / 75.6%: p = .029 in both models (paper .0001 for the linear trend): match, weaker (omnibus test with 5 df and random slopes).
 Not coded: recent intervals (computed continuous predictors, cluster permutation), rhythm ratings (a check of the manipulation, shared for the 19 people only), targets at 500 ms only (control analysis).
+Checked independently in the check-in chat from the same zip (same sha256): identical cell means for RT and accuracy; the authors' 19 people give 81.7 to 77.4% (difference 4.3, paper 4.28).
