@@ -278,6 +278,8 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc196_e1 | glmer binomial | Resit | 0.06 | 0.15 | 0.270 | 46/46 |  |  |  |
 | joc196_e2 | gaussian | Resit | -0.01 | -0.03 | 0.846 | 39/39 |  |  |  |
 | joc196_e2 | glmer binomial | Resit | -0.01 | NA | 0.844 | 39/39 |  |  |  |
+| joc196_e3 | gaussian | Resit | 0.24 | 0.61 | 5e-08 | 65/65 |  | resit effect BF10 = 4.14e5 (single exam M = 6.33, first of two M = 5.97); no support for t |  |
+| joc196_e3 | gaussian | Resit:Feedback | 0.05 | 0.22 | 0.069 | 65/65 |  | resit effect BF10 = 4.14e5 (single exam M = 6.33, first of two M = 5.97); no support for t |  |
 | joc197_e1_acc | gaussian | Overlap | 0.02 | 0.08 | 0.528 | 61/61 |  |  |  |
 | joc197_e1_acc | gaussian | Overlap:FeatureType | -0.01 | -0.03 | 0.823 | 61/61 |  |  |  |
 | joc197_e1_acc | glmer binomial | Overlap | 0.03 | 0.13 | 0.245 | 61/61 |  |  |  |
@@ -859,10 +861,10 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc324_badnewsbears | clmm logit | Game:Time:Truth | 0.01 | NA | 0.695 | 90/90 |  | F < 1 (three-way Game x Pre/Post x Truth) |  |
 | joc324_fakenewsdudes | gaussian | Game:Time:Truth | -0.03 | NA | 0.208 | 87/87 |  | F(1, 85) = 2.79, p = .10 (three-way Game x Pre/Post x Truth) |  |
 | joc324_fakenewsdudes | clmm logit | Game:Time:Truth | -0.02 | NA | 0.464 | 87/87 |  | F(1, 85) = 2.79, p = .10 (three-way Game x Pre/Post x Truth) |  |
-| joc324_phackers | gaussian | Game:Time:Truth | -0.01 | NA | 0.736 | 86/86 |  | F < 1 (three-way Game x Pre/Post x Truth) |  |
-| joc324_phackers | clmm logit | Game:Time:Truth | -0.01 | NA | 0.709 | 86/86 |  | F < 1 (three-way Game x Pre/Post x Truth) |  |
-| joc324_teambikes | gaussian | Game:Time:Truth | 0.04 | NA | 0.180 | 84/84 |  | F(1, 86) = 4.33, p = .04 (three-way Game x Pre/Post x Truth) |  |
-| joc324_teambikes | clmm logit | Game:Time:Truth | 0.04 | NA | 0.215 | 84/84 |  | F(1, 86) = 4.33, p = .04 (three-way Game x Pre/Post x Truth) |  |
+| joc324_phackers | gaussian | Game:Time:Truth | -0.02 | NA | 0.634 | 88/88 |  | F < 1 (three-way Game x Pre/Post x Truth) |  |
+| joc324_phackers | clmm logit | Game:Time:Truth | -0.02 | NA | 0.642 | 88/88 |  | F < 1 (three-way Game x Pre/Post x Truth) |  |
+| joc324_teambikes | gaussian | Game:Time:Truth | 0.04 | NA | 0.153 | 88/88 |  | F(1, 86) = 4.33, p = .04 (three-way Game x Pre/Post x Truth) |  |
+| joc324_teambikes | clmm logit | Game:Time:Truth | 0.04 | NA | 0.166 | 88/88 |  | F(1, 86) = 4.33, p = .04 (three-way Game x Pre/Post x Truth) |  |
 | joc325_e1_rt | gaussian | TrialType | 0.10 | 0.34 | 6e-05 | 125/147 | 0.99 | Trial type F(1, 99) = 18.73; Trial type x Cue format F(2, 198) = 6.52, p = .002 |  |
 | joc325_e1_rt | gaussian | CueFormat | R2 0.003 | R2 0.035 | 0.742 | 125/147 | 0.99 | Trial type F(1, 99) = 18.73; Trial type x Cue format F(2, 198) = 6.52, p = .002 |  |
 | joc325_e1_rt | gaussian | TrialType:CueFormat | R2 0.005 | NA | 0.001 | 125/147 | 0.99 | Trial type F(1, 99) = 18.73; Trial type x Cue format F(2, 198) = 6.52, p = .002 |  |
@@ -1374,8 +1376,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc446_e1_rt | lmer -1000/RT | Relatedness | 0.26 | 0.67 | 5e-19 | 54/54 | 0.89 | relatedness effect 66 ms at 1.65 deg decreasing with eccentricity; < .001 |  |
 | joc446_e1_rt | lmer -1000/RT | Relatedness:Frequency | -0.01 | NA | 0.473 | 54/54 | 0.89 | relatedness effect 66 ms at 1.65 deg decreasing with eccentricity; < .001 |  |
 | joc446_e1_rt | lmer -1000/RT | Relatedness:Eccentricity | R2 0.009 | R2 0.050 | 2e-06 | 54/54 | 0.89 | relatedness effect 66 ms at 1.65 deg decreasing with eccentricity; < .001 |  |
-| joc448_e1 | gaussian | TimeDirection:ResponseSide | -0.02 | NA | 0.259 | 116/117 | 0.98 |  |  |
-| joc448_e1 | lmer -1000/RT | TimeDirection:ResponseSide | -0.02 | NA | 0.193 | 116/117 | 0.98 |  |  |
+| joc448_e1 | gaussian | TimeDirection:ResponseSide | 0.02 | NA | 0.259 | 116/117 | 0.98 | Time position x side b = -0.0030 (log RT), t = -1.51, p = .132 |  |
+| joc448_e1 | lmer -1000/RT | TimeDirection:ResponseSide | 0.02 | NA | 0.193 | 116/117 | 0.98 | Time position x side b = -0.0030 (log RT), t = -1.51, p = .132 |  |
+| joc448_e2 | gaussian | TimeDirection:ResponseSide | 0.05 | 0.21 | 0.039 | 105/116 | 0.85 | Time position x side b = -0.0062 (log RT), t = -2.70, p = .007 |  |
+| joc448_e2 | lmer -1000/RT | TimeDirection:ResponseSide | 0.05 | 0.23 | 0.021 | 105/116 | 0.85 | Time position x side b = -0.0062 (log RT), t = -2.70, p = .007 |  |
+| joc448_e3 | gaussian | TimeDirection:ResponseSide | 0.05 | NA | 0.018 | 118/120 | 0.89 | Time position x side b = -0.0054 (log RT), t = -2.30, p = .022 |  |
+| joc448_e3 | lmer -1000/RT | TimeDirection:ResponseSide | 0.05 | NA | 0.006 | 118/120 | 0.89 | Time position x side b = -0.0054 (log RT), t = -2.30, p = .022 |  |
 | joc451_e1_ltm | gaussian | WordType | 0.13 | 0.58 | 6e-07 | 61/61 |  |  |  |
 | joc451_e1_ltm | gaussian | WordType:Condition | 0.11 | 0.57 | 9e-07 | 61/61 |  |  |  |
 | joc451_e1_ltm | glmer binomial | WordType | 0.13 | NA | 1e-09 | 61/61 |  |  |  |
@@ -1456,7 +1462,9 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc462_e2_reward | gaussian | Suffix:Status | 0.00 | 0.01 | 0.926 | 32/32 |  | no effect of reward-based prioritization |  |
 | joc462_e2_reward | glmer binomial | Suffix | 0.21 | 0.67 | 1e-05 | 32/32 |  | no effect of reward-based prioritization |  |
 | joc462_e2_reward | glmer binomial | Suffix:Status | 0.00 | 0.01 | 0.919 | 32/32 |  | no effect of reward-based prioritization |  |
-| joc463_e1 | gaussian | Condition | 0.05 | 0.29 | 0.351 | 10/10 |  | no effect binding (evidence for the null) |  |
+| joc463_e1 | gaussian | Condition | 0.07 | 0.37 | 0.231 | 10/10 |  | estimate 11.78 ms, t(7.6) = 1.30, p = .231; BF10 = 0.46 |  |
+| joc463_exp1_intended | gaussian | Condition | 0.02 | 0.05 | 0.848 | 10/10 |  | estimate 3.34 ms, t(7.8) = 0.20, p = .848; BF10 = 0.07 |  |
+| joc463_exp1_unintended | gaussian | Condition | -0.03 | -0.05 | 0.695 | 10/10 |  | estimate -5.04 ms, t(1512.5) = -0.28, p = .776; BF10 = 0.08 |  |
 | joc464_e1_acc | gaussian | Refresh | R2 0.090 | R2 0.239 | 2e-06 | 31/31 |  |  |  |
 | joc464_e1_acc | glmer binomial | Refresh | R2 0.091 | R2 0.239 | 2e-06 | 31/31 |  |  |  |
 | joc464_e2 | gaussian | Refresh | R2 0.035 | R2 0.120 | 1e-05 | 79/79 |  |  |  |
