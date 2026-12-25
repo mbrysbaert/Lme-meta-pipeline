@@ -1,9 +1,9 @@
 {
   "id": "joc420_e1_acc",
-  "cache_key": "e3c2de2e12ce588cf5f94d1d2c634a29a71beb43d22dfbd3912ad4349ec8868a",
+  "cache_key": "32007fbf05f0b8b7e616c620b2dc4bf774712a1db50fe07a89ef68c145287e5d",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-13 21:23",
+  "date": "2026-12-25 16:04",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -13,10 +13,10 @@
   "data_sha256": "bfcc3694ad5e09a0d74f8bea254ba3c10aea3fbbad16408f9a9ff905b0bb160d",
   "status": "ok",
   "exclusions": {
-    "rows_in": 16800,
-    "participants_in": 112,
-    "rows_out": 16800,
-    "participants_out": 112
+    "rows_in": 21892,
+    "participants_in": 146,
+    "rows_out": 21892,
+    "participants_out": 146
   },
   "models": {
     "gaussian": {
@@ -26,13 +26,14 @@
       "note": ""
     },
     "route": {
-      "formula": "dv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 || item) + (1 + re_Type_1 + re_Type_2 || participant)",
-      "fallback_step": 2,
+      "formula": "dv ~ Group * Type + (1 + re_Group_1 + re_Group_2 + re_Group_3 | item) + (1 + re_Type_1 + re_Type_2 | participant)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": "Type",
   "within_items": "Group",
+  "slopes_unidentified": "",
   "n_rows": 20
 }
