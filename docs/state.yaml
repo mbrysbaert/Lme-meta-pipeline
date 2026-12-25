@@ -3,13 +3,16 @@ last_checkin: "2026-12-25 01:57"      # UTC, set by scripts/close.sh --checkin; 
 checkins_in_this_chat: 4              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [215]   # nothing else left to code in JoC: 215 waits for its server; 344 is done (25 Dec, file from the author). Results of 225, 255, 256, 259, 317 are checked (25 Dec); 218 rerun without item slopes (author, 25 Dec), check it
+batch: []   # JoC coding is finished (25 Dec). FIRST check the rerun of joc.218 (no item slopes); a run of the repeating task does this before it turns itself off
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
   215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, push both specs again and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
 questions_open:                          # waiting for the author
-  - "joc.215: PsychArchives is closed over the Christmas break, probably into January (author, 25 Dec). Not excluded: keep trying in January."
+  - "joc.215: set aside by the author (25 Dec): PsychArchives unreachable, probably into January. Not excluded; try again before the registration is submitted."
+  - "RT outlier rule: all JoC data are in, so the final rule can be chosen now (candidates under later). It comes BEFORE the final JoC analyses, because the RT analyses are rerun once with it."
+  - "Registration, Part 6: sampling rule (A, B or C), next journal, year range."
 later:
+  - "Plan (author, 25 Dec): when 218 is done, start the analyses of the complete JoC sample (audit: distributions, main effects vs interactions, power, raw RT vs -1000/RT, z-curve); its values replace those of audit 2 in Part 1 of the registration"
   - "RT outliers, when ALL data are collected (author, 24 Dec; no calculations before): choose one final rule and rerun the RT analyses once. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"

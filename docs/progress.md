@@ -1445,3 +1445,10 @@ in all 12,762 trials. Four people fall out of the RT analysis by the accuracy li
 Not coded: recent intervals (computed continuous predictors, cluster permutation), rhythm ratings (a check of the manipulation, shared for the 19 people only), targets at 500 ms only (control analysis).
 Checked independently in the check-in chat from the same zip (same sha256): identical cell means for RT and accuracy; the authors' 19 people give 81.7 to 77.4% (difference 4.3, paper 4.28).
 - 215 (author, 25 Dec): PsychArchives is probably closed over the Christmas break, into January; the paper stays open.
+
+## 25 Dec, registration draft brought up to date (author)
+
+Count check: 285 JoC papers passed stage 1 = 156 coded + 129 excluded (joc.273 and 448 are partly excluded, counted as coded; joc.408 has two codes).
+587 analyses on the standard sample with 1,105 focal effects (438 interactions) + 24 on the authors' sample in 8 papers; 215 and 218 without results.
+Added to the registration: Part 2 (joc.344 by hand), Part 3 (authors' sample), Part 4 (counts), Part 5 (identifiable slopes, 100-minute cap, three papers without item slopes),
+Part 6 (size of the JoC sample; outlier rule; joc.215), Part 7 (four rows of 25 Dec). Not changed: predictions of Part 1 (still from audit 2, 63 papers) and the author's open choices in Part 6.
