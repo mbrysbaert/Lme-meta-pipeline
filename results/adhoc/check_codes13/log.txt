@@ -1,0 +1,37 @@
+
+######## 448 Exp 3 accuracy 
+150: summarise(acc = mean(Correct), mean_RT = mean(Reaction.Time))
+172: summarise(acc = mean(Correct), mean_RT = mean(Reaction.Time))
+175: sd(summary_aggr$acc)
+178: sd(summary_aggr$mean_RT)
+180: ## remove RTs < 200
+188: summarise(mean_RT = mean(Reaction.Time), sd_RT = sd(Reaction.Time))
+190: data_cleaned = merge (data_cleaned, data_cleaned_aggr, by = c('Participant.Private.ID'))
+229: 'Correct',
+241: data_cleaned = merge (data_cleaned, time_cont, by = 'Stimulus')
+245: data_cleaned$response_side = ifelse (data_cleaned$Response == "q", "left", "right")
+250: round(mean(data_cleaned$Correct[data_cleaned$TimeType == 'past' &
+251: data_cleaned$response_side == 'left']), 2)))
+254: round(mean(data_cleaned$Correct[data_cleaned$TimeType == 'past' &
+255: data_cleaned$response_side == 'right']), 2)))
+258: round(mean(data_cleaned$Correct[data_cleaned$TimeType == 'future' &
+259: data_cleaned$response_side == 'left']), 2)))
+262: round(mean(data_cleaned$Correct[data_cleaned$TimeType == 'future' &
+263: data_cleaned$response_side == 'right']), 2)))
+274: data_cleaned$time_position.c <- c.(data_cleaned$time_position)
+278: data_cleaned$response_side <- factor(data_cleaned$response_side, levels=c("left", "right"))
+279: (contrasts(data_cleaned$response_side) <- matrix(dimnames=list(levels(data_cleaned$response_side), c(".sum.response_side")), c(-0.5, 0.5), nrow=2))
+282: (contrasts(data_cleaned$TimeType) <- matrix(dimnames=list(levels(data_cleaned$TimeType), c(".sum.TimeType")), c(-0.5, 0.5), nrow=2))
+286: LMM_acc = glmer(Correct ~
+291: time_position.c +
+293: response_side +
+295: response_side*time_position.c +
+331: # data_cleaned$response_side <- relevel(data_cleaned$response_side, ref = "left")
+332: # data_cleaned$response_side <- relevel(data_cleaned$response_side, ref = "right")
+338: ggemmeans(LMM_acc, terms = c("time_position.c","response_side")) %>%
+350: scale_colour_manual("response_side", values = c("purple","orangered")) +
+351: scale_fill_manual("response_side", values = c("purple","orangered"),
+353: scale_linetype_manual("response_side", values = c(2,1)) +
+authors' cleaned file: 6131 trials, 113 people, 28 words
+Error in `$<-.data.frame`(`*tmp*`, tp, value = numeric(0)) : 
+  replacement has 0 rows, data has 46
