@@ -1840,22 +1840,22 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc500_e1_acc | glmer binomial | Congruency | 0.01 | 0.02 | 0.127 | 32/32 |  | BF+0 = 0.127, d = 0.112 |  |
 | joc500_e1_rt | gaussian | Congruency | 0.06 | 0.47 | 0.005 | 32/32 | 0.99 | BF+0 = 785.6, d = 0.835 |  |
 | joc500_e1_rt | lmer -1000/RT | Congruency | 0.06 | 0.64 | 5e-05 | 32/32 | 0.99 | BF+0 = 785.6, d = 0.835 |  |
-| joc501_e1 | gaussian | Group | 0.05 | NA | 0.848 | 806/806 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
-| joc501_e1 | gaussian | Group:Knowledge | R2 0.025 | NA | 6e-26 | 806/806 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
-| joc501_e1 | glmer binomial | Group | -0.07 | NA | 0.752 | 806/806 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
-| joc501_e1 | glmer binomial | Group:Knowledge | R2 0.020 | NA | 1e-27 | 806/806 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
-| joc501_e1_authors | gaussian | Group | 0.02 | NA | 0.165 | 360/360 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
-| joc501_e1_authors | gaussian | Group:Knowledge | R2 0.067 | NA | 8e-19 | 360/360 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
-| joc501_e1_authors | glmer binomial | Group | 0.02 | NA | 0.074 | 360/360 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
-| joc501_e1_authors | glmer binomial | Group:Knowledge | R2 0.080 | NA | 6e-19 | 360/360 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
-| joc501_e2 | gaussian | Group | -0.11 | NA | 0.247 | 808/808 |  | Group x Knowledge, see paper |  |
-| joc501_e2 | gaussian | Group:Knowledge | R2 0.041 | NA | 6e-41 | 808/808 |  | Group x Knowledge, see paper |  |
-| joc501_e2 | glmer binomial | Group | -0.16 | NA | 0.024 | 808/808 |  | Group x Knowledge, see paper |  |
-| joc501_e2 | glmer binomial | Group:Knowledge | R2 0.042 | NA | 5e-28 | 808/808 |  | Group x Knowledge, see paper |  |
-| joc501_e2_authors | gaussian | Group | 0.12 | NA | 1e-04 | 352/352 |  | Group x Knowledge, see paper | authors' sample |
-| joc501_e2_authors | gaussian | Group:Knowledge | R2 0.105 | NA | 7e-29 | 352/352 |  | Group x Knowledge, see paper | authors' sample |
-| joc501_e2_authors | glmer binomial | Group | 0.11 | NA | 1e-04 | 352/352 |  | Group x Knowledge, see paper | authors' sample |
-| joc501_e2_authors | glmer binomial | Group:Knowledge | R2 0.115 | NA | 1e-24 | 352/352 |  | Group x Knowledge, see paper | authors' sample |
+| joc501_e1 | gaussian | Group | 0.08 | NA | 0.701 | 501/501 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
+| joc501_e1 | gaussian | Group:Knowledge | R2 0.029 | NA | 2e-20 | 501/501 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
+| joc501_e1 | glmer binomial | Group | 0.09 | NA | 0.841 | 501/501 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
+| joc501_e1 | glmer binomial | Group:Knowledge | R2 0.021 | NA | 6e-18 | 501/501 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 |  |
+| joc501_e1_authors | gaussian | Group | 0.09 | NA | 0.081 | 235/235 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
+| joc501_e1_authors | gaussian | Group:Knowledge | R2 0.090 | NA | 7e-15 | 235/235 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
+| joc501_e1_authors | glmer binomial | Group | 0.09 | NA | 0.109 | 235/235 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
+| joc501_e1_authors | glmer binomial | Group:Knowledge | R2 0.085 | NA | 3e-15 | 235/235 |  | Group x Knowledge: linear z = 7.75, p < .001; quadratic z = 2.04, p = .042 | authors' sample |
+| joc501_e2 | gaussian | Group | 0.07 | NA | 0.926 | 511/511 |  | Group x Knowledge, see paper |  |
+| joc501_e2 | gaussian | Group:Knowledge | R2 0.035 | NA | 3e-25 | 511/511 |  | Group x Knowledge, see paper |  |
+| joc501_e2 | glmer binomial | Group | -0.11 | NA | 0.641 | 511/511 |  | Group x Knowledge, see paper |  |
+| joc501_e2 | glmer binomial | Group:Knowledge | R2 0.031 | NA | 4e-29 | 511/511 |  | Group x Knowledge, see paper |  |
+| joc501_e2_authors | gaussian | Group | 0.09 | NA | 0.002 | 229/229 |  | Group x Knowledge, see paper | authors' sample |
+| joc501_e2_authors | gaussian | Group:Knowledge | R2 0.117 | NA | 5e-22 | 229/229 |  | Group x Knowledge, see paper | authors' sample |
+| joc501_e2_authors | glmer binomial | Group | 0.08 | NA | 8e-04 | 229/229 |  | Group x Knowledge, see paper | authors' sample |
+| joc501_e2_authors | glmer binomial | Group:Knowledge | R2 0.109 | NA | 1e-27 | 229/229 |  | Group x Knowledge, see paper | authors' sample |
 | joc503_e1_interv | gaussian | Intervention:Block | R2 0.005 | R2 0.016 | 0.626 | 58/58 |  | intervention on pre-post change F = 0.61, p = .55, BF10 = 0.22 |  |
 | joc503_e1_interv | glmer binomial | Intervention:Block | R2 0.006 | NA | 0.574 | 58/58 |  | intervention on pre-post change F = 0.61, p = .55, BF10 = 0.22 |  |
 | joc503_e1_ontask | gaussian | OnTask | 0.11 | 0.14 | 0.067 | 58/58 |  | chi2(1) = 1.00, p = .32 |  |
@@ -2204,14 +2204,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc77_e2_rt | lmer -1000/RT | Breathing | R2 0.002 | R2 0.013 | 0.492 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
 | joc77_e2_rt | lmer -1000/RT | Breathing:SetSize | R2 0.000 | R2 0.041 | 0.201 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
 | joc77_e2_rt | lmer -1000/RT | Breathing:Contrast | R2 0.010 | R2 0.154 | 6e-04 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
-| joc78_e1_rt | gaussian | Compatibility | 0.08 | 0.63 | 0.007 | 15/15 | 0.95 | F(2,60) = 22.17, p < .001 |  |
-| joc78_e1_rt | lmer -1000/RT | Compatibility | 0.05 | 0.57 | 0.007 | 15/15 | 0.95 | F(2,60) = 22.17, p < .001 |  |
-| joc78_e2_rt | gaussian | Compatibility | 0.05 | 0.47 | 0.022 | 22/22 | 0.95 | F(2,84) = 19.63, p < .001 |  |
-| joc78_e2_rt | lmer -1000/RT | Compatibility | 0.04 | 0.38 | 0.069 | 22/22 | 0.95 | F(2,84) = 19.63, p < .001 |  |
-| joc78_e3_rt | gaussian | Compatibility | 0.13 | 0.78 | 2e-09 | 23/23 | 0.95 | F(2,90) = 32.54, p < .001 |  |
-| joc78_e3_rt | lmer -1000/RT | Compatibility | 0.11 | 0.76 | 1e-05 | 23/23 | 0.95 | F(2,90) = 32.54, p < .001 |  |
-| joc78_e4_rt | gaussian | Compatibility | 0.08 | 0.44 | 0.044 | 19/19 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
-| joc78_e4_rt | lmer -1000/RT | Compatibility | 0.05 | 0.33 | 0.150 | 19/19 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
+| joc78_e1_rt | gaussian | Compatibility | 0.11 | 0.73 | 2e-09 | 32/32 | 0.95 | F(2,60) = 22.17, p < .001 |  |
+| joc78_e1_rt | lmer -1000/RT | Compatibility | 0.08 | 0.70 | 4e-08 | 32/32 | 0.95 | F(2,60) = 22.17, p < .001 |  |
+| joc78_e2_rt | gaussian | Compatibility | 0.10 | 0.65 | 5e-09 | 46/46 | 0.95 | F(2,84) = 19.63, p < .001 |  |
+| joc78_e2_rt | lmer -1000/RT | Compatibility | 0.08 | 0.63 | 2e-06 | 46/46 | 0.95 | F(2,84) = 19.63, p < .001 |  |
+| joc78_e3_rt | gaussian | Compatibility | 0.14 | 0.73 | 3e-11 | 48/48 | 0.96 | F(2,90) = 32.54, p < .001 |  |
+| joc78_e3_rt | lmer -1000/RT | Compatibility | 0.11 | 0.72 | 3e-09 | 48/48 | 0.96 | F(2,90) = 32.54, p < .001 |  |
+| joc78_e4_rt | gaussian | Compatibility | 0.07 | 0.40 | 0.009 | 40/40 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
+| joc78_e4_rt | lmer -1000/RT | Compatibility | 0.04 | 0.29 | 0.059 | 40/40 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
 | joc85_e1_rt | gaussian | Congruity | 0.45 | NA | 1e-08 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
 | joc85_e1_rt | gaussian | NumDistance | 0.11 | 0.36 | 0.157 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
 | joc85_e1_rt | gaussian | Congruity:SizeDifference | 0.13 | NA | 7e-04 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
