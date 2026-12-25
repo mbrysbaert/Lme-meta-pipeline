@@ -3,17 +3,16 @@ last_checkin: "2026-12-25 01:57"      # UTC, set by scripts/close.sh --checkin; 
 checkins_in_this_chat: 4              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: []   # JoC coding is finished (25 Dec). FIRST check the rerun of joc.218 (no item slopes); a run of the repeating task does this before it turns itself off
+batch: []   # JoC coding is finished (25 Dec). 218 and the corrected papers (21, 96, 108, 129, 227, 462) are checked; next: analyses of the complete JoC sample
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
-  215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, push both specs again and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
+  215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, put the url back in both specs (line manual: true), push and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
 questions_open:                          # waiting for the author
   - "joc.215: set aside by the author (25 Dec): PsychArchives unreachable, probably into January. Not excluded; try again before the registration is submitted."
   - "Registration, Part 6: sampling rule (A, B or C), next journal, year range."
 later:
-  - "Appendix of the registration (tab 753cb355-51a4 of the Claude doc; body a6b317d5-eb84): made by scripts/appendix_papers.py from docs/verdicts.tsv. When 218 or 215 have results, change their line in verdicts.tsv, run the script, and change the same cells and the counts in the tab"
-  - "Missing results: focal terms Probe:Context (joc21_e3a, e3b) and Suffix:Status:PrioType (joc462_e2) have no row in results.csv; find out why"
-  - "Check the coding (effect opposite to the prediction): joc.96 Exp 2 (rare), 129 (modality, 9 of 16 people), 182 Exp 1 and 2b, 227 (RT), 235 Exp 1 (foreperiod), 108 (load effect where the paper has none)"
+  - "Coding errors that agree with the prediction are not found by looking at signs: consider an independent recoding of a random sample of specs (question to the author, 25 Dec)"
+  - "Appendix of the registration (tab 753cb355-51a4 of the Claude doc): made by scripts/appendix_papers.py from docs/verdicts.tsv. When 215 has results, change its line in verdicts.tsv, run the script with a .docx path, import that file as new body of the tab (upload_asset, blob, batch as on 25 Dec)"
   - "Plan (author, 25 Dec): when 218 is done, start the analyses of the complete JoC sample (audit: distributions, main effects vs interactions, power, raw RT vs -1000/RT, z-curve); its values replace those of audit 2 in Part 1 of the registration"
   - "RT outliers, keep the current rule for JoC (author, 25 Dec); compare rules systematically once there are more data, then one rerun. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"

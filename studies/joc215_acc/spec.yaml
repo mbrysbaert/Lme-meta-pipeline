@@ -9,7 +9,7 @@ paper:
 experiment: '1'
 data:
   file: data/Context_variability.zip
-  url: https://pada.psycharchives.org/bitstream/78970ddc-7083-4887-b11c-9fe4efccf233
+  manual: true   # paused 25 Dec (PsychArchives down): the GitHub runs skip it. To resume, replace this line by: url: https://pada.psycharchives.org/bitstream/78970ddc-7083-4887-b11c-9fe4efccf233
   reader: {type: zip, member: '/PARTICIPANT_Context_Variability[^/]*[.]csv$', member_type: csv, sep: ','}
   prepare: prepare.R
 columns:

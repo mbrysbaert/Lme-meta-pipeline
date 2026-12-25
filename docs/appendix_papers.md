@@ -8,12 +8,12 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 
 | Outcome | Articles |
 | --- | --- |
-| Agrees | 90 |
+| Agrees | 95 |
 | Largely agrees | 37 |
-| Partly agrees | 23 |
-| Does not agree | 2 |
+| Partly agrees | 20 |
+| Does not agree | 1 |
 | Not comparable | 2 |
-| Waiting | 2 |
+| Waiting | 1 |
 | Not included: not a report of new experiments (review, tutorial, commentary, database or similar) | 135 |
 | Not included: no data per trial | 45 |
 | Not included: no experiment with a categorical variable | 36 |
@@ -46,7 +46,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [19](https://doi.org/10.5334/joc.19) | Compatibility between Physical Stimulus Size and Left-right Responses:
                         Small is Left and Large is Right | Agrees | Large–right / small–left advantage in Exp 1, and the congruency effect in RTs in Exp 2. |
 | [20](https://doi.org/10.5334/joc.20) | Perceptual Processing is Not Spared During the Attentional Blink | Agrees | Lag effect and its interaction with task in both experiments. |
-| [21](https://doi.org/10.5334/joc.21) | On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm | Largely agrees | Intrusion cost in all experiments, additive with SOA on raw RTs; on −1000/RT it interacts with SOA in Exp 1 and 2. One interaction of Exp 3 has no result yet. |
+| [21](https://doi.org/10.5334/joc.21) | On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm | Agrees | Intrusion cost in all experiments, additive with SOA on raw RTs (on −1000/RT it interacts with SOA in Exp 1 and 2). People reduce the influence of familiarity only when told to do so (Exp 3B), in accuracy. |
 | [22](https://doi.org/10.5334/joc.22) | Number and Continuous Magnitude Processing Depends on Task Goals and Numerosity Ratio | Not included | Main claim about a continuous variable: focal analysis is a stepwise regression on continuous magnitude ratios. |
 | [23](https://doi.org/10.5334/joc.23) | Reply to Theeuwes: Fast Feature-based Top-down Effects, but Saliency May be Slow | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [24](https://doi.org/10.5334/joc.24) | The Time Constant of Attentional Control: Short, Medium and Long (Infinite?) | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
@@ -128,7 +128,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [93](https://doi.org/10.5334/joc.93) | Examining Whether Semantic Cues Can Affect Felt Heaviness When Lifting Novel Objects | Agrees | Label changes the expected but not the felt heaviness, nor the forces. |
 | [94](https://doi.org/10.5334/joc.94) | Employing Natural Control for Confounding Factors in the Hunt for the Bilingual Advantage in Attention: Evidence from School Children in Gibraltar | Not included | No experiment with a categorical variable. |
 | [95](https://doi.org/10.5334/joc.95) | Dutch Author Recognition Test | Not included | No experiment with a categorical variable. |
-| [96](https://doi.org/10.5334/joc.96) | Decision Making and Oddball Effects on Pupil Size: Evidence for a Sequential Process | Partly agrees | Oddball and target effects on the pupil in Exp 1; in Exp 2 rare stimuli give smaller dilation here, where the paper reports no effect. The coding of rare stimuli must be checked. |
+| [96](https://doi.org/10.5334/joc.96) | Decision Making and Oddball Effects on Pupil Size: Evidence for a Sequential Process | Agrees | Targets and rare letters give larger pupils in both experiments, and rarity matters mainly for targets; no effect of rarity without relevance. |
 | [97](https://doi.org/10.5334/joc.97) | An Episodic Model of Task Switching Effects: Erasing the Homunculus from Memory | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [98](https://doi.org/10.5334/joc.98) | Cognitive Control, Not Time, Determines the Status of Items in Working Memory | Not included | No data per trial: participant-level summary tables only. |
 | [99](https://doi.org/10.5334/joc.99) | Genesis or Evolution of Gender Differences? Worldview-Based Dilemmas in The Processing of Scientific Information | Not included | No experiment with a categorical variable. |
@@ -140,7 +140,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [105](https://doi.org/10.5334/joc.105) | Autobiographical Memory Content and Recollection Frequency: Public Release of Quantitative Datasets and Representative Classification Analysis | Not included | No experiment with a categorical variable. |
 | [106](https://doi.org/10.5334/joc.106) | A Small Platoon of Idiots Have Been Allowed to Flourish, but the Homunculus Has Not Been Erased from Memory | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [107](https://doi.org/10.5334/joc.107) | Simple Control | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
-| [108](https://doi.org/10.5334/joc.108) | Consistent Failure to Produce a Cognitive Load Effect in Visual Working Memory Using a Standard Dual-Task Procedure | Does not agree | The paper reports no cognitive-load effect in any experiment; here load has a significant effect in three of four (p = .001 to .015). |
+| [108](https://doi.org/10.5334/joc.108) | Consistent Failure to Produce a Cognitive Load Effect in Visual Working Memory Using a Standard Dual-Task Procedure | Partly agrees | With all trials, errors increase with load in three of four experiments (p = .001 to .015). With the paper's selection (only trials with perfect performance on the secondary task) there is no load effect, as reported. |
 | [109](https://doi.org/10.5334/joc.109) | PEP Does Not Dispense with but Implements Task-Set Reconfiguration. Can It Handle Phenomena More Diagnostic of Endogenous Control? | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [110](https://doi.org/10.5334/joc.110) | Item-Specificity and Intention in Episodic Memory | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [111](https://doi.org/10.5334/joc.111) | Has “Erasing” Made Things Clearer? Commentary on Schmidt, Liefooghe & De Houwer (2020, JoC): “An Episodic Model of Task Switching Effects: Erasing the Homunculus from Memory” | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
@@ -169,7 +169,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | --- | --- | --- | --- |
 | [113](https://doi.org/10.5334/joc.113) | Situating Language in the Real-World: The Role of Multimodal Iconicity and Indexicality | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [128](https://doi.org/10.5334/joc.128) | Movement Sequence Learning: Cognitive Processing Demands to Develop a Response Structure | Not included | Data not publicly accessible: OSF project private. |
-| [129](https://doi.org/10.5334/joc.129) | Crossmodal Effects in Task Switching: Modality Compatibility with Vocal and Pedal Responses | Partly agrees | Switch costs; the effect of modality is opposite to the prediction and only 9 of 16 participants could be used. Coding to be checked. |
+| [129](https://doi.org/10.5334/joc.129) | Crossmodal Effects in Task Switching: Modality Compatibility with Vocal and Pedal Responses | Largely agrees | Switch costs, slower responses with incompatible modalities, and larger switch costs there, in both experiments; the interaction of compatibility and task frequency in Exp 2 is not significant here (p = .26, paper < .05). |
 | [131](https://doi.org/10.5334/joc.131) | Are There Reliable Qualitative Individual Difference in Cognition? | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [132](https://doi.org/10.5334/joc.132) | Environmentally-Coupled Signs and Gestures | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [133](https://doi.org/10.5334/joc.133) | Momentary Induction of Inhibitory Control and Its Effects on Uncertainty | Not included | Data not publicly accessible: OSF project private. |
@@ -217,7 +217,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [179](https://doi.org/10.5334/joc.179) | How Task Set and Task Switching Modulate Perceptual Processes: Is Recognition of Facial Emotion an Exception? | Not included | Data not publicly accessible: UK Data Service ReShare (registration and login required). |
 | [180](https://doi.org/10.5334/joc.180) | Bank of Standardized Stimuli (BOSS): Dutch Names for 1400 Photographs | Not included | No experiment with a categorical variable. |
 | [181](https://doi.org/10.5334/joc.181) | Situating Language in the Real-World: Authors’ Reply to Commentaries | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
-| [182](https://doi.org/10.5334/joc.182) | Classic Visual Search Effects in an Additional Singleton Task: An Open Dataset | Partly agrees | Distractor effects in all experiments, but in Exp 1 and 2b averaged effects are opposite to the prediction, probably because conditions with and without capture are combined. To be checked. |
+| [182](https://doi.org/10.5334/joc.182) | Classic Visual Search Effects in an Additional Singleton Task: An Open Dataset | Agrees | Capture by the distractor when colours vary, a benefit when colours are constant, in all experiments. |
 | [183](https://doi.org/10.5334/joc.183) | Exploring Individual Differences in Recognizing Idiomatic Expressions in Context | Not included | No link to shared data: the only OSF link is a cited reference (Prasad & Linzen), not the idiom study's data. |
 | [184](https://doi.org/10.5334/joc.184) | Measures of Bilingual Cognition – From Infancy to Adolescence | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [185](https://doi.org/10.5334/joc.185) | The State-of-the-art of Research into Human Multitasking: An Editorial | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
@@ -259,7 +259,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [215](https://doi.org/10.5334/joc.215) | Inter-Trial Variability of Context Influences the Binding Structure in a Stimulus-Response Episode | Waiting | Analyses prepared; the data could not be downloaded (PsychArchives out of reach since 24 December). |
 | [216](https://doi.org/10.5334/joc.216) | Retrieval Practice Enhances New Learning but does Not Affect Performance in Subsequent Arithmetic Tasks | Not included | No data per trial: data only inside JASP files: 64 rows x 18 columns, one per subject (scores per list/test). |
 | [217](https://doi.org/10.5334/joc.217) | What Belongs Together Retrieves Together – The Role of Perceptual Grouping in Stimulus-Response Binding and Retrieval | Not included | Data only through a request form or licence: PsychArchives Delivery Assistant request page (Level 0+: intended-use form; Level 1: Scientific Use Licence). |
-| [218](https://doi.org/10.5334/joc.218) | Assessing the Durability of One-Shot Stimulus-Control Bindings | Waiting | Condition means agree with the paper; the models are being refitted without by-item slopes. |
+| [218](https://doi.org/10.5334/joc.218) | Assessing the Durability of One-Shot Stimulus-Control Bindings | Largely agrees | No binding effect in Exp 1, a clear one in Exp 3, and in Exp 2 on raw RT (p = .035), not on −1000/RT (p = .16); no influence of the delay. |
 | [219](https://doi.org/10.5334/joc.219) | Assessing Proactive Language Control: Does Predictability of Language Sequences Benefit Language Switching? | Agrees | No benefit of predictable language sequences in Exp 1–2, a benefit in Exp 3. |
 | [220](https://doi.org/10.5334/joc.220) | Contextual Features of the Cue Enter Episodic Bindings in Task Switching | Not included | Data only through a request form or licence: PsychArchives Delivery Assistant request page (Level 0+: intended-use form; Level 1: Scientific Use Licence). |
 | [221](https://doi.org/10.5334/joc.221) | Masked Morphological Priming and Sensitivity to the Statistical Structure of Form–to–Meaning Mapping in L2 | Largely agrees | Masked priming that differs between types of primes; the role of second-language proficiency (continuous) was not tested. |
@@ -268,13 +268,13 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [224](https://doi.org/10.5334/joc.224) | Frankly, My Error, I Don’t Give a Damn: Retrieval of Goal-Based but Not Coactivation-Based Bindings after Erroneous Responses | Not included | Data not publicly accessible: OSF project private; joc.224's second link (a6yuw) is the preregistration, no files. |
 | [225](https://doi.org/10.5334/joc.225) | Binding of Task-Irrelevant Action Features and Auditory Action Effects | Largely agrees | No effect of tone repetition on force in either experiment, small effect on RT in Exp 1 (p = .047, paper .053); the unexpected effect on peak force in Exp 2 is not significant (p = .10). |
 | [226](https://doi.org/10.5334/joc.226) | Intra-Subject Variability in Mathematical Learning Difficulties | Not included | No data per trial: figshare xlsx: one row per participant (test scores, ISV summaries). |
-| [227](https://doi.org/10.5334/joc.227) | Being in the Know: The Role of Awareness and Retrieval of Transient Stimulus-Response Bindings in Selective Contingency Learning | Partly agrees | Selective contingency learning in accuracy in both experiments; the effect in RTs goes in the opposite direction. Coding to be checked. |
+| [227](https://doi.org/10.5334/joc.227) | Being in the Know: The Role of Awareness and Retrieval of Transient Stimulus-Response Bindings in Selective Contingency Learning | Agrees | Contingency learning for salient cues only: clear in accuracy in both experiments, in RT in Exp 1, as reported. |
 | [229](https://doi.org/10.5334/joc.229) | On the Influence of Spatial and Value Attentional Cues Across Individuals | Largely agrees | Effects of certainty and value as reported; their interaction is significant here for RT (p = .015, paper .08). |
 | [230](https://doi.org/10.5334/joc.230) | Partial Repetition Costs are Reduced but not Eliminated with Practice | Not included | No data per trial: WSU repository (doi 10.7273/000001465): E-DataAid means by subject x session x condition. |
 | [232](https://doi.org/10.5334/joc.232) | Accounting for Proportion Congruency Effects in the Stroop Task in a Confounded Setup: Retrieval of Stimulus-Response Episodes Explains it All | Agrees | Stroop effect, larger in the mostly congruent list. |
 | [233](https://doi.org/10.5334/joc.233) | Binding between Responses is not Modulated by Grouping of Response Effects | Not included | Data only through a request form or licence: PsychArchives Delivery Assistant request page (Level 0+: intended-use form; Level 1: Scientific Use Licence). |
 | [234](https://doi.org/10.5334/joc.234) | Episodic Binding and Retrieval in Sequences of Discrete Movements – Evidence from Grasping Actions | Not included | Data files not usable: ExperimentalData.csv has per-trial conditions and event times only; the focal kinematic indices (digit separation, object roll) must be computed from raw marker trajectories (MotionData.csv). |
-| [235](https://doi.org/10.5334/joc.235) | Change of Variable-Foreperiod Effects within an Experiment: A Bayesian Modeling Approach | Largely agrees | Asymmetric sequential foreperiod effect in Exp 1, 3 and 4, not in Exp 2, as reported; the simple foreperiod effect of Exp 1 is reversed. |
+| [235](https://doi.org/10.5334/joc.235) | Change of Variable-Foreperiod Effects within an Experiment: A Bayesian Modeling Approach | Agrees | Asymmetric sequential foreperiod effect in Exp 1, 3 and 4, not in Exp 2. |
 | [236](https://doi.org/10.5334/joc.236) | Effects of Mindset and Dietary Restraint on Attention Bias for Food and Food Intake | Not included | Data files not usable: raw EyeLink .asc files only for the attention-bias task; other tables per participant. |
 | [239](https://doi.org/10.5334/joc.239) | Computational Investigations of Learning and Synchronization in Cognitive Control | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [240](https://doi.org/10.5334/joc.240) | Predicting Product Preferences on Retailers’ Web Shops through Measurement of Gaze and Pupil Size Dynamics | Not included | No experiment with a categorical variable. |
@@ -481,7 +481,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [458](https://doi.org/10.5334/joc.458) | Memory and Representation of Vision-Related Verbs in Early Blind Individuals | Agrees | Posture x group interaction for vision phrases. |
 | [459](https://doi.org/10.5334/joc.459) | Revisiting the Plausibility Effect in Remembering Truth and Falsity: An Analysis of Underlying Memory and Guessing Processes | Agrees | Plausibility x feedback interaction. |
 | [461](https://doi.org/10.5334/joc.461) | Does the Experimenter Presence Affect Verbal Working Memory? | Not included | No data per trial: one row per participant (percent recalled). |
-| [462](https://doi.org/10.5334/joc.462) | An Examination of Distractor Susceptibility of Prioritized and Unprioritized Information in Visual Working Memory | Largely agrees | Suffix effect, mostly equal for the last item; small interaction with position in Exp 1a. One three-way interaction of Exp 2 has no result yet. |
+| [462](https://doi.org/10.5334/joc.462) | An Examination of Distractor Susceptibility of Prioritized and Unprioritized Information in Visual Working Memory | Largely agrees | Suffix effect, mostly equal for the last item (small interaction with position in Exp 1a). Cued items are protected, highly rewarded items are not, as reported. |
 | [463](https://doi.org/10.5334/joc.463) | Microsaccades Do Not Give Rise to a Conscious Feeling of Agency for Their Sensorimotor Consequences in Visual Perception | Agrees | No effect binding, as reported. |
 | [464](https://doi.org/10.5334/joc.464) | Refreshing Multi-Feature Objects in Visual Working Memory | Agrees | Refreshing improves memory for objects. |
 | [466](https://doi.org/10.5334/joc.466) | Names with /i/ Suit Positive Faces: The Naming Paradigm | Agrees | Valence effect for i-phonemes, none for o-phonemes. |

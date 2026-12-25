@@ -1475,3 +1475,9 @@ NOT OUR ERRORS:
   Authors' sample added for Exp 2a and 2b (40% and 30% of the people dropped); in 1a and 1b 15% and 11% were dropped, below our limit of 20%.
 - 182: the paper too finds faster responses with a distractor when colours are constant (Exp 1B, 1D, 2B): match.
 - 235 Exp 1: short foreperiods were twice as frequent (non-aging distribution), so the ordinary foreperiod effect is not expected; the asymmetric sequential effect is as reported: match.
+
+Fits after the correction (all checked): 96 Exp 2 rare 8e-5, target 6e-6, rare x target .004; block 1 rare .82: match. 129 Exp 1 switch 1e-8, compatibility .021, interaction .006: match (paper < .001, < .05, < .001);
+Exp 2 switch x compatibility 4e-5: match, compatibility x frequency .26 (paper < .05): mismatch, three-way .05 / .002: match in p. 227 validity x saliency RT .011, errors .0002 (paper .006, < .001), Exp 2 .40 / .09 (.074)
+and 8e-7: match. 21 control over familiarity: Exp 3A .99 / .76, Exp 3B errors .004, RT .47: match. 462 cue 6e-8, reward .93: match. 108 authors' sample .77 and .25: match with the paper's null.
+218 without item slopes: Exp 1 .63 (ns), Exp 2 .035 / .16 (.011), Exp 3 4e-5 (< .001), three-way ns everywhere: match, Exp 2 weaker on -1000/RT.
+Appendix and registration updated: 95 agree, 37 largely, 20 partly, 1 does not (17), 2 not comparable, 1 waiting (215). joc.215: downloads paused with `manual: true` (each run lost 15 to 20 minutes on it).
