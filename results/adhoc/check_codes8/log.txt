@@ -1,0 +1,184 @@
+18: 	#import data
+19: 	#data from the first data collection
+20: data_run1=read.delim("DatiNovelWords_L1L2.txt", head=T, sep="\t", dec=".")
+21: head(data_run1)
+22: dim(data_run1)
+23: data_run1$session="1"
+24: head(data_run1)
+25: dim(data_run1)
+27: 	#new data collected for the review
+28: data_run2=read.delim("datarev.txt", head=T, sep="\t", dec=".")
+29: head(data_run2)
+30: dim(data_run2)
+31: 	#upload item features and compute length
+32: iteminfo=read.delim("NovelWordsItemsSumup.txt",head=T, sep="\t")
+33: head(iteminfo)
+34: data_run2=merge(data_run2, iteminfo, by="item")
+35: dim(data_run2)
+36: head(data_run2)
+37: data_run2$length=nchar(data_run2$item)
+38: data_run2$item_order=data_run2$trial_n+1
+39: head(data_run2)
+40: 	#rename IT_level rows using only the cefr labels
+41: gsub(" ","",data_run2$IT_level)->data_run2$IT_level
+42: gsub("-.*","",data_run2$IT_level,perl=T)->data_run2$IT_level
+43: head(data_run2)
+45: 	#delete columns we don't need
+46: data_run2=data_run2[,-c(5,6,7,11)]
+47: dim(data_run2)
+48: #we will add these columns to the participants file
+49: table(data_run2$sub)
+50: #participants 78256 has completed only 236 trials (on250); we keep it anyway
+51: summary(data_run2)
+53: #bind the two datesets together
+54: all=rbind(data_run1,data_run2)
+55: head(all)
+56: dim(all)
+57: summary(all)
+59: #transform RTs in milliseconds
+60: all$resp_rt=all$resp_rt*1000
+61: head(all)
+62: dim(all)
+63: summary(all)
+64: #add item length
+65: # all$length=nchar(all$item)
+66: # dim(all)
+67: # head(all)
+68: #"all" is the base dataset
+69: #new dataset will be originating from here
+71: #::::::::::::::::: RECODING :::::::::::::::::::::::::::::::::::::::::::::
+73: #words have"j" as expected answer (correct_key)
+74: #nonwords have "f" as expected answer (correct_key)
+75: #novel words were mistakingly coded with "j" as expected answer: we need to recode
+76: #recode the expected answer for novel word as "f" in "correct_key"
+77: all[all$type=="novel",]$correct_key="f"
+78: all$resp_corr=all$correct_key==all$key
+79: #"key" is the key actually pressed by the subjects
+81: #::::::::: VARIABLE LABELS ::::::::::::::::::
+83: #nonroot = Real Suffix
+84: #realroot= Real Stem
+85: #novel = Novel Derivation
+86: #complex = morphological complex words
+87: #simplex = morphological simple words
+89: #:::::::: PARTICIPANTS DESCRIPTIVES :::::::::::::::::::::::
+91: read.delim("participants.txt", head=T, sep="\t", dec=".")->participants
+92: head(participants)
+93: dim(participants)
+94: table(participants$[participants$group!="L1",]$sex)
+95: table(participants$[participants$group=="L1",]$sex)
+96: table(participants$IT_level)
+97: table(participants$IT_group))
+98: table(participants$IT_group)
+99: table(participants$group)
+100: tapply(participants$age,participants$group,mean)
+101: tapply(participants$age,participants$group,sd)
+102: tapply(participants$IT_years,participants$group,mean)
+103: tapply(participants$IT_years,participants$group,sd)
+105: #:::::::::::::::::ACCURACY:::::::::::::::::::::::::::::::::::::::::::::
+107: #### TABLES AND GRAPHS FOR WORDS
+108: dataw=all[all$lexicality=="word",]
+109: dim(dataw)
+110: head(dataw)
+133: tapply(meanwall2$meanwall,meanwall2$group,sd)->sdwall
+134: sdwall
+137: #### TABLES AND GRAPHS FOR NON-WORDS
+138: datanw=all[all$lexicality!="word",]
+139: dim(datanw)
+140: head(datanw)
+141: tapply(datanw$resp_corr,list(datanw$type,datanw$group),mean)->meanaccnonword
+142: meanaccnonword
+144: #              advanced  beginner intermediate        L1
+145: # real suffix  0.911875 0.7071429    0.8568975 0.9737255
+146: # novel        0.588750 0.4600000    0.4736541 0.7341176
+147: # real stem    0.901875 0.6050000    0.8021727 0.9784314
+149: #computing standard deviation starting by computing mean by subjects
+150: tapply(datanw$resp_corr,list(datanw$sub,datanw$type),mean)->nwmean
+296: # #tab model
+297: # tab_model(accnw_realroot_contrasts,accnw_nonroot_contrasts, accnw_novel_contrasts, show.est=TRUE, show.se=TRUE,show.stat=TRUE, file="accnw_typeingroup_contrasts.doc")
+301: #::::::::::::::::::NON-WORDS REACTION TIMES::::::::::::::::::::::::::
+303: dim(datanw)
+304: #[1] 21892    17
+306: qqnorm(datanw$resp_rt)
+307: cutnw=datanw[datanw$resp_rt<10000,]
+308: dim(cutnw)
+309: #[1] 21732    17
+310: dim(datanw)-dim(cutnw)
+311: #[1] 160   0
+313: #RTs analyses focus only on correct answers; expected answer to non-words and novel derivations was NO ("f"); 
+314: #hence NO("f") to nonwords (correct rejections)
+315: #select only rows where resp_corr=1
+316: cutnw1=cutnw[cutnw$resp_corr==1,]
+317: dim(cutnw1)
+318: #[1] 16815    17
+319: dim(cutnw)-dim(cutnw1)
+320: #[1] 4917    0
+321: qqnorm(cutnw1$resp_rt)
+323: #descriptive statistics for only correct words and extremes cut (Table 4)
+324: tapply(cutnw1$resp_rt,list(as.character(cutnw1$type),cutnw1$group),mean)->meanrtNWcutcorrect
+325: meanrtNWcutcorrect
+326: tapply(cutnw1$resp_rt,list(cutnw1$type,cutnw1$group),sd)/sqrt(tapply(cutnw1$resp_rt,list(cutnw1$type,cutnw1$group),length))->SEMrtNWcutcorrect
+327: SEMrtNWcutcorrect
+329: #data analyses
+330: #note: the maximal mixed effect model failed to converge so it is not possible to include random slopes
+331: #random structure was hence selected on methodological and theoretical bases, to allow convergence and still model random variance
+333: #set contrasts coding
+334: contrasts(cutnw1$group)=group.forward.diff
+335: contrasts(cutnw1$type)=typenw.forward.diff
+336: #first fit model without interaction
+337: lmer(log(resp_rt)~group+type+length+(1|item)+(1|sub)+(1|ending),data=cutnw1)->a
+338: anova(a)
+339: #then model with interaction
+340: lmer(log(resp_rt)~group*type+length+(1|item)+(1|sub)+(1|ending),data=cutnw1)->i
+341: anova(i)
+342: #compare fit
+343: anova(a,i)
+344: #   npar   AIC   BIC  logLik deviance  Chisq Df Pr(>Chisq)    
+345: # a   11 13257 13342 -6617.7    13235                         
+                    f    j
+                          
+main    nonword  6100    0
+        novel       0 3050
+        word        0 6100
+main L1 nonword  5100    0
+        novel       0 2550
+        word        0 5100
+rev     nonword  3396    0
+        novel       0 1696
+        word        0 3394
+          
+consistent  main main L1   rev
+      TRUE 15250   12750  8486
+                 
+                      f     j
+  main L1 nonword 0.976 0.024
+  main L1 novel   0.734 0.266
+  main L1 word    0.051 0.949
+  main nonword    0.788 0.212
+  main novel      0.485 0.515
+  main word       0.211 0.789
+  rev nonword     0.834 0.166
+  rev novel       0.551 0.449
+  rev word        0.224 0.776
+trials 21892 | up to 10 s 21732 (paper 21732) | correct as in the file 15536 | rejections (key f) 16815 (paper 16815)
+              type
+group          nonroot novel realroot
+  advanced       0.912 0.589    0.902
+  beginner       0.707 0.460    0.605
+  intermediate   0.857 0.474    0.802
+  L1             0.974 0.734    0.978
+              type
+group          nonroot novel realroot
+  advanced       1.645 1.912    1.484
+  beginner       1.768 1.876    1.610
+  intermediate   1.797 1.874    1.607
+  L1             1.119 1.193    0.962
+Analysis of Variance Table
+           npar  Sum Sq Mean Sq F value
+group         3  6.0055  2.0018 16.4457
+type          2 11.1235  5.5618 45.6919
+group:type    6  4.4999  0.7500  6.1614
+Analysis of Variance Table
+           npar Sum Sq Mean Sq F value
+group         3 4.2373  1.4124 15.1451
+type          2 8.5902  4.2951 46.0552
+group:type    6 4.2145  0.7024  7.5318
