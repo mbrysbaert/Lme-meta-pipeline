@@ -11,6 +11,9 @@ data:
   file: data/DatiNovelWords_L1L2.txt
   url: https://osf.io/download/nvr6j/?view_only=7bc2f6e47e4c4cd98e4065c475f901fd
   reader: {type: tsv}
+  aux:   # 34 more learners in the authors' second L2 file; without them 112 of the 146 people of the paper
+    - {name: rev, file: data/dataL2rev.txt, url: "https://osf.io/download/ka97p/?view_only=7bc2f6e47e4c4cd98e4065c475f901fd", reader: {type: tsv}}
+  prepare: prepare.R
   derive: []
   filter: "lexicality != 'word'"     # the pseudo-words are the core of the study
 columns:
@@ -34,5 +37,5 @@ reported:
   model: logit / linear mixed models with random intercepts for participants, items and string endings
   statistic: "RT group x type F(6, 16177.8) = 7.31"
   p: "< .001"
-  n: 112
+  n: 146
 notes: "Group is between participants with four levels; type has three pseudo-word levels. The authors' covariates (length) and the string-ending random factor are not part of the standard model. Participant accuracy for the exclusion rule is computed over all trials of the task (words and pseudo-words)."
