@@ -1519,3 +1519,5 @@ ERRORS, corrected:
   2+0 .98, 2+2 .87, 4+0 .79, 4+2 .82; interaction .25 -> 2e-6 / 9e-13. Exp 2 .814 / .820, p = .71 / .53 (BF10 = 0.08). New pairs only, participant means: Exp 1 .98, .83, .79, .78; Exp 2 .81 / .78.
 Verdicts: 17 D -> P, 143 P -> A, 145 P -> L, 245 P -> A, 368 P -> A; 11 and 85 stay P. Totals now: 97 agree, 39 largely, 17 partly, 0 do not agree, 2 not comparable, 1 waiting. Appendix (docs/appendix_papers.md, registration tab) not yet remade: once, at the end of the check.
 Found on the way, not changed (question to the author): confidence intervals of r that are far too wide in 8 analyses, see state.yaml.
+
+Author (25 Dec, after the report on group A part 1): keep things as they are for the time being. So the corrections stand (joc.368 with all tested pairs, joc.17 Exp 2 without item 0) and lme_eff_sizes is not changed; he has noted the confidence intervals.
