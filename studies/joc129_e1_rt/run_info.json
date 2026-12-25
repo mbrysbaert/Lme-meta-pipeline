@@ -1,9 +1,9 @@
 {
   "id": "joc129_e1_rt",
-  "cache_key": "447620f0a535e35cc7a6814c95d14ae19074d5d4747bb5c665e629d2a086856e",
+  "cache_key": "bd9a8f12117496bae258865965ae106451d017b3456007ffc6afbbcd61cce8d1",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 01:46",
+  "date": "2026-12-25 09:33",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -13,33 +13,37 @@
   "data_sha256": "c473951b5a14cac3723dc0a2697093155116f346cf543eef03e3a51943336b3a",
   "status": "ok",
   "exclusions": {
-    "rows_in": 5192,
-    "participants_in": 9,
-    "accuracy_cutoff": 0.6,
+    "rows_in": 5056,
+    "participants_in": 16,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9399,
     "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9911,
-    "error_trials": 46,
-    "rt_median_correct": 444.1,
+    "accuracy_retained": 0.931,
+    "error_trials": 349,
+    "rt_median_correct": 496.1,
     "rt_max_used": 3000,
-    "rt_outside_range": 24,
-    "rows_out": 5122,
-    "participants_out": 9
+    "rt_min_used": 200,
+    "rt_below_min": 9,
+    "rt_outside_range": 9,
+    "rows_out": 4698,
+    "participants_out": 16
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Switch * Modality + (1 + re_Switch_1 + re_Modality_1 + re_Switch_x_Modality_1 | participant)",
-      "fallback_step": 1,
+      "formula": "dv ~ Switch * Compat + (1 + re_Switch_1 + re_Compat_1 || participant)",
+      "fallback_step": 3,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Switch * Modality + (1 + re_Switch_1 + re_Modality_1 + re_Switch_x_Modality_1 | participant)",
-      "fallback_step": 1,
+      "formula": "dv_inv ~ Switch * Compat + (1 + re_Switch_1 + re_Compat_1 || participant)",
+      "fallback_step": 3,
       "converged": true,
       "note": ""
     }
   },
-  "within_participants": ["Switch", "Modality"],
+  "within_participants": ["Switch", "Compat"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 30
 }
