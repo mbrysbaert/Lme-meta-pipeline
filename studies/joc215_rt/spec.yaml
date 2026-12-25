@@ -1,0 +1,38 @@
+# Identify one of two simultaneous sounds (four alternatives); prime and probe trial with an irrelevant context sound.
+# Probe target = ignored prime sound or control, context repeated or changed (within participants).
+# 2 or 8 context sounds (low / high variability, between participants).
+id: joc215_rt
+paper:
+  doi: 10.5334/joc.215
+  journal: Journal of Cognition
+  title: "Inter-Trial Variability of Context Influences the Binding Structure in a Stimulus-Response Episode"
+experiment: '1'
+data:
+  file: data/Context_variability.zip
+  url: https://pada.psycharchives.org/bitstream/78970ddc-7083-4887-b11c-9fe4efccf233
+  reader: {type: zip, member: '/PARTICIPANT_Context_Variability[^/]*[.]csv$', member_type: csv, sep: ','}
+  prepare: prepare.R
+columns:
+  participant: .source
+  item: probe
+  dv: rtms
+  accuracy: corr
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: TrialType, levels: ['control', 'ignored_repetition']}
+  - {name: Context, column: Context, levels: ['changed', 'repeated']}
+  - {name: Variability, column: Variability, levels: ['low', 'high']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "slower when the probe target was ignored in the prime", family: negative priming}
+  - {term: 'TrialType:Variability', type: interaction, predicted: "negative priming differs between low and high context variability"}
+  - {term: 'TrialType:Context:Variability', type: interaction, predicted: "context modulates distractor-response binding with low variability only", family: binary versus configural binding}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.25}
+authors_exclusions: "RT < 100 or > 3000 ms; error rate > 50% in more than half of the conditions"
+reported:
+  model: "mixed MANOVA"
+  statistic: "trial type F(1, 98) = 37.54, p < .001; x variability F(1, 98) = 4.93, p = .03; other interactions ns"
+  p: null
+  n: 100
+notes: "DATA NOT READ YET (server error 504 in December 2026): check the dry run first. The paper's main conclusions come from a multinomial model (one parameter per group, not analysed). Only the files of the online version (about 90 of 100 people) match the pattern: see whether the offline files have the same columns."
