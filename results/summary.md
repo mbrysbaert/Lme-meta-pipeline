@@ -614,6 +614,8 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc250_rt | gaussian | Training:Spelling | R2 0.001 | NA | 0.443 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
 | joc250_rt | lmer -1000/RT | Training | 0.03 | 0.22 | 0.122 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
 | joc250_rt | lmer -1000/RT | Training:Spelling | R2 0.000 | NA | 0.629 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc255_e1_switch | gaussian | Mapping | 0.12 | 0.35 | 0.041 | 32/32 |  | t(31) = 2.14, p = .041 (.29 / .33) |  |
+| joc255_e1_switch | glmer binomial | Mapping | 0.14 | 0.41 | 0.029 | 32/32 |  | t(31) = 2.14, p = .041 (.29 / .33) |  |
 | joc255_e2_switch | gaussian | Mapping | 0.33 | 0.66 | 2e-11 | 80/80 |  | t(69) = 7.22, p < .001 (.18 / .24) |  |
 | joc255_e2_switch | glmer binomial | Mapping | 0.32 | 0.59 | 2e-14 | 80/80 |  | t(69) = 7.22, p < .001 (.18 / .24) |  |
 | joc255_e3_switch | gaussian | Mapping | 0.02 | 0.09 | 0.400 | 80/80 |  | t(51) = 0.33, p = .743 (.39 / .40) |  |
@@ -761,6 +763,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc307_seq | gaussian | Position:Order | R2 0.027 | R2 0.040 | 0.047 | 46/46 |  | linear z = -7.28, quadratic z = 6.22, p < .001; order x linear z = -2.68, p = .007; order  |  |
 | joc307_seq | glmer binomial | Position | R2 0.185 | R2 0.252 | 6e-09 | 46/46 |  | linear z = -7.28, quadratic z = 6.22, p < .001; order x linear z = -2.68, p = .007; order  |  |
 | joc307_seq | glmer binomial | Position:Order | R2 0.027 | R2 0.040 | 0.130 | 46/46 |  | linear z = -7.28, quadratic z = 6.22, p < .001; order x linear z = -2.68, p = .007; order  |  |
+| joc317_item_acc | gaussian | Ambiguity | 0.19 | 0.29 | 0.022 | 50/50 |  | b = 1.03, z = 2.24, p = .02 (.93 / .96) |  |
+| joc317_item_acc | glmer binomial | Ambiguity | 0.18 | 0.25 | 0.056 | 50/50 |  | b = 1.03, z = 2.24, p = .02 (.93 / .96) |  |
+| joc317_item_rt | gaussian | Ambiguity | 0.32 | 0.69 | 7e-10 | 50/50 | 0.95 | p < .001 (log RT; 879 / 782 ms) |  |
+| joc317_item_rt | lmer -1000/RT | Ambiguity | 0.29 | 0.67 | 1e-09 | 50/50 | 0.95 | p < .001 (log RT; 879 / 782 ms) |  |
+| joc317_set_acc | gaussian | Ambiguity | 0.27 | 0.39 | 0.002 | 50/50 |  | p < .01 (.93 / .97) |  |
+| joc317_set_acc | glmer binomial | Ambiguity | 0.15 | 0.23 | 0.021 | 50/50 |  | p < .01 (.93 / .97) |  |
+| joc317_set_rt | gaussian | Ambiguity | 0.41 | 0.68 | 3e-10 | 50/50 | 0.95 | t = -5.55, p < .001 (log RT; 879 / 732 ms) |  |
+| joc317_set_rt | lmer -1000/RT | Ambiguity | 0.41 | 0.69 | 1e-10 | 50/50 | 0.95 | t = -5.55, p < .001 (log RT; 879 / 732 ms) |  |
 | joc318_acc | gaussian | Congruency | 0.33 | 0.82 | 3e-07 | 24/24 |  | congruency effect across SOAs: speed chi2(4) = 33.98, p < .001; accuracy chi2(4) = 8.13, p |  |
 | joc318_acc | gaussian | Congruency:Instruction:SOA | R2 0.016 | R2 0.127 | 0.006 | 24/24 |  | congruency effect across SOAs: speed chi2(4) = 33.98, p < .001; accuracy chi2(4) = 8.13, p |  |
 | joc318_acc | glmer binomial | Congruency | 0.32 | 0.75 | 2e-05 | 24/24 |  | congruency effect across SOAs: speed chi2(4) = 33.98, p < .001; accuracy chi2(4) = 8.13, p |  |
