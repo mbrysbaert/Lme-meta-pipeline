@@ -1,0 +1,34 @@
+# Listen to three-sentence stories; choose which of two pictures fits the last sentence.
+# The last word is ambiguous (rare meaning) or unambiguous, another story: within participants, between items.
+id: joc317_set_acc
+paper:
+  doi: 10.5334/joc.317
+  journal: Journal of Cognition
+  title: "Studying Individual Differences in Language Comprehension: The Challenges of Item-Level Variability and Well-Matched Control Conditions"
+experiment: '1'
+data:
+  file: data/joc317_data.zip
+  url: "osf:5z49n:/Data"
+  reader: {type: zip, member: 'DisambiguationSkill_List[AB][^/]*[.]csv$', member_type: csv}
+  prepare: prepare.R
+  filter: "Ambiguity %in% c('ambiguous', 'set_matched')"
+columns:
+  participant: person
+  item: Item.Name
+  dv: corr
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Ambiguity, column: Ambiguity, levels: ['ambiguous', 'set_matched']}
+covariates: []
+focal:
+  - {term: 'Ambiguity', type: main, predicted: "less accurate after an ambiguous word used in its subordinate meaning", family: subordinate-bias effect (lexical ambiguity)}
+exclusions: {standard: true}
+authors_exclusions: "RT < 250 ms"
+reported:
+  model: "(g)lmer with maximal random effects, picture rating as covariate"
+  statistic: "p < .01 (.93 / .97)"
+  p: null
+  n: 50
+notes: "Time-outs count as errors. List and picture rating are not in our model. One participant removed whose pictures did not load (authors' script). The set-matched items are paired with ambiguous ones by name, so the item factor treats a pair as one item."
