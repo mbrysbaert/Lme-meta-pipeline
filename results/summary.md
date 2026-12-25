@@ -1047,6 +1047,17 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc36_e1 | gaussian | Passive:Adjunct | 0.03 | 0.11 | 0.322 | 78/78 |  |  |  |
 | joc36_e1 | clmm logit | Passive | 0.55 | NA | 2e-40 | 78/78 |  |  |  |
 | joc36_e1 | clmm logit | Passive:Adjunct | 0.04 | NA | 0.224 | 78/78 |  |  |  |
+| joc36_e2 | gaussian | Passive | 0.43 | 0.66 | 3e-09 | 60/60 |  | main effects of passive type and adjunct type (bootstrapped 95% CIs, Table 7) |  |
+| joc36_e2 | gaussian | Adjunct | R2 0.192 | R2 0.355 | 9e-16 | 60/60 |  | main effects of passive type and adjunct type (bootstrapped 95% CIs, Table 7) |  |
+| joc36_e2 | gaussian | Passive:Adjunct | R2 0.005 | R2 0.030 | 0.114 | 60/60 |  | main effects of passive type and adjunct type (bootstrapped 95% CIs, Table 7) |  |
+| joc36_e3 | gaussian | Passive | 0.53 | 0.77 | 4e-10 | 47/47 |  | be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs,  |  |
+| joc36_e3 | gaussian | Passive:Adjunct | 0.11 | 0.34 | 0.017 | 47/47 |  | be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs,  |  |
+| joc36_e3 | clmm logit | Passive | 0.57 | NA | 9e-47 | 47/47 |  | be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs,  |  |
+| joc36_e3 | clmm logit | Passive:Adjunct | 0.14 | NA | 4e-04 | 47/47 |  | be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs,  |  |
+| joc375_e1_omission | gaussian | Distractor | 0.25 | 0.47 | 0.005 | 33/33 |  | Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001 |  |
+| joc375_e1_omission | gaussian | Distractor:Instruction | 0.14 | 0.52 | 0.001 | 33/33 |  | Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001 |  |
+| joc375_e1_omission | glmer binomial | Distractor | 0.22 | 0.43 | 0.003 | 33/33 |  | Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001 |  |
+| joc375_e1_omission | glmer binomial | Distractor:Instruction | 0.14 | 0.53 | 4e-04 | 33/33 |  | Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001 |  |
 | joc375_e2_rt | gaussian | Distractor | 0.05 | 0.31 | 6e-08 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
 | joc375_e2_rt | gaussian | Distractor:Instruction | 0.04 | 0.27 | 3e-04 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
 | joc375_e2_rt | gaussian | Distractor:Instruction:Group | -0.01 | -0.05 | 0.476 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
