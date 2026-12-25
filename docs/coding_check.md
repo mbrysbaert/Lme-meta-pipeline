@@ -1,0 +1,80 @@
+# Coding check before the analyses of the JoC sample
+
+Asked for by the author on 25 Dec 2026. Purpose: find errors in OUR coding. Not a recalculation: models are rerun (by GitHub) only where a coding error is found.
+Decided: no random sample; full attention to papers that disagree, a short check of the papers with only null results, a quick comparison of numbers and means for the rest.
+Everything needed is in the repository: do not download or probe files that already have a probe or inventory, do not re-read whole papers.
+
+## State (tick off here; a session may stop after any paper)
+
+### A. Unexplained, look first
+
+- [ ] joc.145 (2 analyses): Switch costs as reported; the adaptation to predicted transitions is not found in errors, and in RTs only on −1000/RT and opposite to our coding.
+- [ ] joc.143 (2 analyses): Congruency effect depends on the order of prime and target, as reported; the congruency sequence effect is found online but not offline.
+- [ ] joc.11 (12 analyses): Exp 1: compound and nonword primes speed up recognition, as reported. Exp 2: the priming by embedded words at the edge is not reliable here (p = .35 for RT, .14 for −1000/RT).
+- [ ] joc.17 (2 analyses): The larger effect of prior success in older adults does not reach significance (p = .12 in Exp 1, .73 in Exp 2).
+- [ ] joc.85 (4 analyses): Size congruity and distance effects of the web experiments replicate; not the numerical distance effect of Exp 1 (p = .16) nor congruity x size in Exp 2 (p = .21).
+- [ ] joc.245 (14 analyses): Effects of cognitive load are inconsistent, as reported; the effect of free time is not significant in Exp 5 and 6.
+- [ ] joc.368 (2 analyses): No effect of long-term memory load at high load, as reported; the difference between loads in Exp 1 is not found (p = .25).
+- [ ] joc.388 (6 analyses): Most effects on checks and completion as reported; block x clock speed on checks in Exp 1 is not found (p = .47, paper .007).
+
+### B. Unexplained, second
+
+- [ ] joc.53 (2 analyses): Slowing for stop-associated words is weak here (p = .07 and .10); no effects of instruction or distractors, as reported.
+- [ ] joc.77 (1 analyses): Effect of breathing style on search is not reliable on raw RT (p = .09); interaction with difficulty only on −1000/RT (p = .017).
+- [ ] joc.250 (1 analyses): Training effect on raw RT (p = .006), not on −1000/RT; the interaction with spelling (paper p = .046) is not found.
+- [ ] joc.261 (4 analyses): Compatibility effect in Exp 2 as reported, weaker in Exp 1 (p = .065); compatibility x delay in Exp 2 is not found (p = .22, paper .008).
+- [ ] joc.350 (4 analyses): Priming in both groups; the difference between compound types in native speakers (paper p < .001) is not found (p = .29).
+- [ ] joc.167 (1 analyses): No effect of recipient, as reported; the difference between contact groups is not significant here (p = .21, paper < .01).
+- [ ] joc.472 (8 analyses): Slower first decisions in a foreign language in both experiments; the effect of dilemma type on choices in Exp 1 (paper p = .002) is not found (p = .47).
+
+### C. A reason is already logged; only confirm that the coding is right
+
+- [ ] joc.135 (3 analyses): Object and type effects in all experiments, colour effect in Exp 2; the interactions with colour of Exp 3 are not found (p = .66 and .43).
+- [ ] joc.351 (3 analyses): Main effect of Exp 1 as reported; the group interaction depends on the sample: absent with everybody (p = .27), present in the authors' selection (p = .017).
+- [ ] joc.415 (8 analyses): Reward speeds up the Stroop task with a long horizon, as reported; the effect on accuracy in the dot-motion task is not found.
+- [ ] joc.420 (2 analyses): Group x type interaction in accuracy as reported, but not in RTs (p = .55; the paper used random intercepts only).
+- [ ] joc.477 (3 analyses): Effect of remembering and no difference in pair accuracy, as reported; accuracy x remembering (paper p = .002) is not significant here (p = .08).
+
+### D. Only null results (a coding error also gives null results): short check of the design
+
+- [ ] joc.153: No processing advantage for suffixes, the paper's overall conclusion (its weak effect in Exp 1 is not found).
+- [ ] joc.196: No resit effect on actual study time, as reported.
+- [ ] joc.271: Same direction, but the interaction is weaker here (p = .052 and .014, paper < .001).
+- [ ] joc.324: No effect of three games, as reported; the effect of the fourth game (paper p = .04) is not found (p = .18).
+- [ ] joc.342: No prediction-error boost in children or adults.
+- [ ] joc.357: No effect of perspective on memory.
+- [ ] joc.448: No space–time congruency in Exp 1, as reported. Exp 2 and 3 could not be analysed.
+- [ ] joc.463: No effect binding, as reported.
+- [ ] joc.494: No binding between stimulus and response relations, as reported.
+- [ ] joc.514: No interaction on raw RT, as reported; a small one on −1000/RT (p = .027).
+
+### E. All other coded papers: numbers and means
+- [ ] script: people in the file against the paper (`reported: n`; 176 analyses have none: take the number from the full text with a regular expression, read only what is unclear)
+- [ ] script: cell means against the paper where the paper has a table or gives M = in the text
+- Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
+
+## Step 1 for each paper of A to D (cheap; usually enough)
+1. `sed -n '/^data:/,$p' studies/<id>/spec.yaml` (without long file lists), prepare.R, and `python3 scripts/check_results.py joc.N`.
+2. The paper: only the sentences with the design, the numbers of trials and people, and the test and means of the disputed effect (regular expression on data/stage1/fulltext, cut at 400 characters).
+3. Columns: data/stage2/probe/joc<N>_* and the table in data/stage2/inventory/10_5334_joc_<N>.md (first 40 lines of the right file).
+4. Cell means and counts from the raw data: one R script for SEVERAL papers in one run (pattern: scripts/adhoc/check_codes.R, dispatched with adhoc.yml; it downloads its files itself).
+Compare counts per cell, people and means with the paper.
+
+## Errors found on 25 Dec: look for these first
+- Column that means something else (stimulus modality taken for compatibility, joc.129); levels interchanged (1 = frequent, not rare, joc.96).
+- Trials that belong to another analysis: practice, single-task or manipulation-check trials (joc.129, 227), blocks with another task (joc.96).
+- People lost by empty condition columns, or twice in the file (joc.129).
+- Empty combination of conditions: the model drops the term without a message (joc.21, 462).
+- The authors use a selection of trials (joc.108): not our error; the authors' sample only if more than 20% of the people were dropped.
+
+## Step 2, only where step 1 finds an error
+Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).
+Policies (exclusions, outlier rule, random effects) are not changed; questions go to questions_open.
+
+## At the end (once, not per paper)
+- `python3 scripts/appendix_papers.py <scratchpad>/appendix.docx`, import it as new body of the appendix tab (state.yaml, later). joc.21 was changed to "Largely agrees" on 25 Dec and is not yet in the tab.
+- One row in the decision log of the registration and of protocol.md: which papers were checked, how they were chosen, what was corrected; say that a check of disagreements can only raise the agreement rate.
+- Report to the author: errors found per group, new totals. Then the analyses of the complete sample (state.yaml, later).
+
+## Size
+About 7 papers per session, one session = one chat. Close each with `scripts/close.sh "message" --model "<yours>" --checkin`.

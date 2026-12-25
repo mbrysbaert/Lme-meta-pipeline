@@ -44,6 +44,8 @@ print("FAILED:", "; ".join(fail) or "none", "| NOT RUN YET:", ", ".join(none) or
 titles = {r["doi"].split("joc.")[-1]: r["title"] for r in csv.DictReader(open("data/stage1/screen.csv", encoding="utf-8"))
           if "joc." in r["doi"]}
 notes = {str(k): v for k, v in (s.get("paper_notes") or {}).items()}
+if s.get("next_task"):
+    print("NEXT TASK:", s["next_task"])
 print("BATCH TO CODE NOW:")
 for n in map(str, s["batch"]):
     if f"joc{n}" in papers:

@@ -8,8 +8,8 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 
 | Outcome | Articles |
 | --- | --- |
-| Agrees | 95 |
-| Largely agrees | 37 |
+| Agrees | 94 |
+| Largely agrees | 38 |
 | Partly agrees | 20 |
 | Does not agree | 1 |
 | Not comparable | 2 |
@@ -46,7 +46,7 @@ Three cautions. The judgments were made by the AI assistant from the logged resu
 | [19](https://doi.org/10.5334/joc.19) | Compatibility between Physical Stimulus Size and Left-right Responses:
                         Small is Left and Large is Right | Agrees | Large–right / small–left advantage in Exp 1, and the congruency effect in RTs in Exp 2. |
 | [20](https://doi.org/10.5334/joc.20) | Perceptual Processing is Not Spared During the Attentional Blink | Agrees | Lag effect and its interaction with task in both experiments. |
-| [21](https://doi.org/10.5334/joc.21) | On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm | Agrees | Intrusion cost in all experiments, additive with SOA on raw RTs (on −1000/RT it interacts with SOA in Exp 1 and 2). People reduce the influence of familiarity only when told to do so (Exp 3B), in accuracy. |
+| [21](https://doi.org/10.5334/joc.21) | On the Automaticity of Familiarity in Short-term Recognition: A Test of the Dual-Process Assumption with the PRP Paradigm | Largely agrees | Intrusion cost in all experiments, additive with SOA on raw RTs (on −1000/RT it interacts with SOA in Exp 1 and 2). In Exp 3B people reduce the influence of familiarity when told to do so: here in accuracy (p = .004), in the paper mainly in RT. |
 | [22](https://doi.org/10.5334/joc.22) | Number and Continuous Magnitude Processing Depends on Task Goals and Numerosity Ratio | Not included | Main claim about a continuous variable: focal analysis is a stepwise regression on continuous magnitude ratios. |
 | [23](https://doi.org/10.5334/joc.23) | Reply to Theeuwes: Fast Feature-based Top-down Effects, but Saliency May be Slow | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |
 | [24](https://doi.org/10.5334/joc.24) | The Time Constant of Attentional Control: Short, Medium and Long (Infinite?) | Not included | Not a report of new experiments (review, tutorial, commentary, database or similar). |

@@ -1492,3 +1492,7 @@ Work list empty: no papers coded or excluded, no probes queued. The author's cha
   Our test is the condition effect on intrusion probes only, not the paper's interaction. Verdict not changed (it is also in the registration): question to the author.
 - fetch_data.py: a file that failed is not tried again for a second spec in the same run (joc.215 cost 18 minutes per run).
 - fresh_chats off and the repeating task turned off, as agreed for an empty work list.
+
+## 25 Dec, plan for the coding check (author: OK)
+
+No random sample; docs/coding_check.md holds the plan, the open papers and the known kinds of errors. joc.21: verdict "Largely agrees" (remark of the 10:07 check-in is right). joc.20 Exp 1 (17 of 26 people) was already explained in its spec.
