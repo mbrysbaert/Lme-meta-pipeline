@@ -1,9 +1,9 @@
 {
   "id": "joc324_fakenewsdudes",
-  "cache_key": "6b2229b8e3d9eee3ee4e0c5fadbc9fe7ea9271451975fb720c61edcaf7e3f421",
+  "cache_key": "99b1618af6b350852acf0e3ca03a5deda989c94db01a2d5bc89113e6ff8b434e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-19 01:21",
+  "date": "2026-12-25 17:47",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -26,7 +26,10 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_ord ~ Game * Time * Truth + (1 | participant) + (1 | item)"
+      "formula": "dv_ord ~ Game * Time * Truth + (1 | participant) + (1 | item)",
+      "optimizer": "nlminb",
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Time", "Truth"],
