@@ -302,6 +302,8 @@ check-in never schedules another one. The planned verification from the old chat
 
 ## 7. Lessons learned (avoid repeating)
 
+- A script started through dryrun.yml (input script) commits everything it writes in results/ WITHOUT mask_ids.py: write no column values that can hold
+  file names or participant ids (25 Dec, audit_flags.csv).
 - Read the paper's analysis script before coding conditions (trial codes,
   practice blocks, column names differ between experiments of one paper).
 - Inquisit `values.*` columns may not be reset per trial; prefer trial codes.

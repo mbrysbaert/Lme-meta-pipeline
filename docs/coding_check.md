@@ -56,7 +56,7 @@ Everything needed is in the repository: do not download or probe files that alre
   - Fewer, small and in the shared files themselves: 36 (78 of 80), 39 Exp 1 (68 of 69), 190 (97 of 100), 375 Exp 1 (33 of 35), 508 (132 of 136). joc.207 Exp 2 (20 people, data of another paper): no number in the paper.
   - OPEN: joc.39 Exp 2: 97 people in the file, 80 in the paper, "no participants excluded"; reason not known, all kept.
 - [x] script: conditions with accuracy below chance in one cell only (scripts/coding_audit.R, all 640 specs; cells in results/audit_cells.csv): 19 analyses with a cell below .5 (31, 89, 101, 157, 246, 307, 455, 481, 501, 504), all because of the task (recall, choices, reversal trials). No reversed column. Also looked for people with an accuracy of .25 or less: joc.325 and joc.401 (8 of 60 people hardly ever answered; removed by our 70% rule), no reversed keys.
-- [x] script: cell means against the paper (all numbers in the section of the experiment): 97 analyses with fewer than 60% of the cells found, 57 of these looked at (the others give means only in a figure or as an ANOVA table). No error found; differences are due to exclusions or scale (joc.147 ms / s, 466 number of names with i against yes / no, 73 Exp 2 RT counted from the word, 1000 ms before the signal).
+- [x] script: cell means against the paper (all numbers in the section of the experiment): 113 analyses with fewer than 60% of the cells found, 60 of these looked at (the rest: hardly any usable number in the text, or the same data as an analysis looked at). No error found; differences are due to exclusions or scale (joc.147 ms / s, 466 number of names with i against yes / no, 73 Exp 2 RT counted from the word, 1000 ms before the signal).
 - [x] script: workbooks read without a sheet name: outside groups A to D 9 workbooks from 6 papers (20, 36, 48, 148, 329, 435). All have one sheet, except joc.36 (Exp 2 and 3) and joc.329 (Exp 2), coded on 25 Dec (see below). Workbooks inside zips: joc.359 only, one file per analysis.
 - [x] script: analyses that stack several files (160, 244, 325, 503, 517, 518 have items): item codes mean the same in each file. The same script also compared item codes with the text of the item within one file. ERROR, corrected on 25 Dec: joc.459, statementId is a slot in the list (12 statements per id); item is now the statement.
 - [x] script: experiments in the paper that have no spec (compared the experiment numbers in the full text with the specs, 110 papers: 10 suspicious). Reason right or no other experiment: 177 (Exp 1 = validation in the supplement), 466 (Study 2 = corpus of names, no trials), 48, 76, 121 (experiments of other papers), 411 (all 4 there). OMISSIONS, coded on 25 Dec:
@@ -67,6 +67,9 @@ Everything needed is in the repository: do not download or probe files that alre
   - joc.122 (whole paper had been excluded: "timing condition not in the files"): the codes are in the authors' Description.txt; coded.
 - [x] script: accuracy per item and response key (all columns with 2 to 8 values): no other case like joc.448. Single items below .1: joc.273 one sentence, joc.446 "fern" (1 of 180): left.
 - Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
+
+Results after the corrections (25 Dec), all in line with the paper: joc.78 p = 2e-9, 5e-9, 3e-11, .009; joc.501 Group x Knowledge 2e-20 and 3e-25; joc.459 p = .008 / .003 (was 2e-6; paper .005); joc.329 Exp 2 Mapping 2e-23, x Type .001, x Group .19 (paper < .001, .002, .102); joc.375 Exp 1 .005 and .001 (paper .005 and .001); joc.157 Study 1 cell percentages identical; joc.36 Exp 2 and 3 be > get. joc.122: RT as reported on -1000/RT, small effects in errors that the paper does not have.
+Still open after group E: joc.375 Exp 3 (question in state.yaml), joc.39 Exp 2 (97 people, paper 80).
 
 ## Step 1 for each paper of A to D (cheap; usually enough)
 1. `sed -n '/^data:/,$p' studies/<id>/spec.yaml` (without long file lists), prepare.R, and `python3 scripts/check_results.py joc.N`.
@@ -105,6 +108,12 @@ Added after group D (joc.196, 324, 448, 463):
 - An answer key that is wrong for some items: accuracy 0 with one key and 1 with the other (joc.448 Exp 3).
 - Trials that belong to no condition (joc.463: replay trials with an eye movement).
 - Items with another name in another phase (joc.324).
+
+Added after group E (joc.36, 78, 122, 157, 329, 375, 459, 501):
+- A code that is constant within a person (DUMMY in joc.78) is a group or counterbalancing code: do not filter on it. Compare participants_in with the paper.
+- Pilot files next to the main files (joc.501: exp.1a, 1b): do not stack.
+- An item id that is a position in a list (joc.459): compare id and text.
+- "Not in the file" noted after looking at the first sheet only, or without reading the authors' Description or codebook.
 
 ## Step 2, only where step 1 finds an error
 Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).

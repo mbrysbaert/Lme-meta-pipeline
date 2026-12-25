@@ -1,10 +1,10 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-25 17:50"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
-checkins_in_this_chat: 10              # new chat after 3-4 (then set to 0)
+last_checkin: "2026-12-25 19:00"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+checkins_in_this_chat: 11              # new chat after 3-4 (then set to 0)
 fresh_chats: "off"                    # locked | on | off. Off since 25 Dec, 10:07 run: JoC work list empty, repeating task turned off
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: []   # JoC coding is finished (25 Dec). 218 and the corrected papers (21, 96, 108, 129, 227, 462) are checked; next: next_task
-next_task: "coding check, docs/coding_check.md (read it whole, it is short): groups A to D are finished (25 Dec); next group E (scripts over all papers). After it: analyses of the complete JoC sample"
+next_task: "coding check: groups A to E are finished (25 Dec). Next: section At the end of docs/coding_check.md (appendix tab, decision log of the registration and protocol.md, totals for the author). After it: analyses of the complete JoC sample"
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
   215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, put the url back in both specs (line manual: true), push and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
@@ -14,6 +14,7 @@ questions_open:                          # waiting for the author
   - "Confidence intervals of r (25 Dec, found with joc.143): in 8 of the analyses with C1 results the interval of a term is 15 to 125 times wider than its number of trials implies, e.g. joc143_offline_rt Congruency x PrevCongruency C3 r = .001 [-.39, .39]. Terms: joc62_e2_mt Current:Proportion, joc143_offline_rt, joc160_acc, joc244_re_acc, joc259_primacy, joc359_e2_switch_acc, joc495_e3_prime_acc, joc501_e1. Mostly effects near zero (p > .8); probably the interval is r +- 1.96 r / t, which explodes when t is almost 0. p values are not affected, weights in a meta-analysis would be. Cause: se_r = se * |r / b| in lme_eff_sizes. Author (25 Dec): noted, keep things as they are for the time being; change nothing, do not ask again during the coding check."
   - "joc.62, initiation times (Exp 1 and 2): 19% and 16% of the correct trials are below 200 ms, by far the most of all analyses. A choice is needed, but the finger can leave the starting area before it is made. Lower limit 100 ms here too, or keep 200? Nothing changed."
   - "joc.375 Exp 3 (target in the distractor colour; never coded): the shared raw file holds 93 readable people, but only 30 of the 60 in the authors' final table. The other 63 (tested 19-20 June 2023, one day earlier) score 45% in the critical trials (coloured target) against 87% for the 30, and 77-84% elsewhere: probably a first version with an error. The other 30 people of the final table are not in the file. Code only the 30 (half of the sample, flagged; proposal of Claude), or leave Exp 3 out? Nothing coded."
+  - "Participant ids in the git history (25 Dec): results/audit_flags.csv held 34 Prolific-type ids in file names; removed from the repository within a few minutes (commit eae97653), but still readable in commit 0970dd0e. Leave it, or rewrite the history (force push; breaks existing clones)?"
 later:
   - "Appendix of the registration (tab 753cb355-51a4 of the Claude doc): made by scripts/appendix_papers.py from docs/verdicts.tsv. When 215 has results, change its line in verdicts.tsv, run the script with a .docx path, import that file as new body of the tab (upload_asset, blob, batch as on 25 Dec)"
   - "Plan (author, 25 Dec): when 218 is done, start the analyses of the complete JoC sample (audit: distributions, main effects vs interactions, power, raw RT vs -1000/RT, z-curve); its values replace those of audit 2 in Part 1 of the registration"

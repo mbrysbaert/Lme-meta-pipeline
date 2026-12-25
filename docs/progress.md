@@ -1587,3 +1587,13 @@ Verdicts: 196, 448, 463 stay A, 271 and 324 stay L (findings reworded). Totals: 
 Two checks added to group E: experiments without a spec; accuracy per item and response key.
 
 Author, 25 Dec: agrees that joc.448 Exp 3 is scored with the right key (a decision for this paper, not a general rule), and leaves the way of reporting to us: discussion_notes.md, section 8. The paper's own accuracy model confirms it (check_codes13): z = 15.4 with the key of the file, -0.2 with the right key.
+
+## 25 Dec, coding check, part 6: group E finished (scripts over all other coded papers)
+
+Screened with scripts (experiments, people, workbooks, scripts/coding_audit.R); only short lists were read. Details per check: docs/coding_check.md, section E.
+- ERRORS corrected: joc.78 (filter on DUMMY dropped half of the people; congruent / incongruent partly mixed; practice included), joc.501 (pilots stacked with the experiments), joc.459 (item = slot in the list instead of the statement).
+- OMISSIONS, now coded: joc.36 Exp 2 and 3, joc.329 Exp 2 (sheets not read), joc.157 Study 1, joc.375 Exp 1, joc.122 (whole paper, excluded for a wrong reason: codes are in Description.txt). 8 new analyses.
+- joc.122 enters the sample: 157 coded papers. Its RT is the raw RT; the paper uses residuals from a learning curve. Accuracy model without random slopes (fallback step 3).
+- Not coded: joc.375 Exp 3 (raw file does not match the authors' final table; question to the author).
+- Verdicts updated: 36, 78, 122 (new, P), 157, 329, 375, 459, 501. No existing verdict changed category.
+- Mistake of this session: a results file with participant ids in file names was committed by the workflow and removed again; the script now keeps that list on the runner.
