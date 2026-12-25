@@ -1,9 +1,9 @@
 {
   "id": "joc36_e1",
-  "cache_key": "57fb11f3c75d1c2084109d5ed4ee8024142636da106ebfe805fa3e19c39c5a20",
+  "cache_key": "3f5d42b2553899666a399a2cc2eab34e634eea348329d4501bb19dcddaab2fa9",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-15 00:59",
+  "date": "2026-12-25 18:18",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -26,10 +26,14 @@
       "note": ""
     },
     "route": {
-      "formula": "dv_ord ~ Passive * Adjunct + (1 | participant) + (1 | item)"
+      "formula": "dv_ord ~ Passive * Adjunct + (1 | participant) + (1 | item)",
+      "optimizer": "nlminb",
+      "converged": true,
+      "note": ""
     }
   },
   "within_participants": ["Passive", "Adjunct"],
   "within_items": ["Passive", "Adjunct"],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
