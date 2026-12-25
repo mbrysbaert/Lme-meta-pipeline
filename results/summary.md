@@ -386,6 +386,18 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc213_re3_acc | glmer binomial | Condition | R2 0.009 | R2 0.057 | 0.004 | 57/57 |  | F(2, 72) = 1.66, p = .197 |  |
 | joc213_re3_acc_authors | gaussian | Condition | R2 0.015 | R2 0.040 | 0.088 | 37/37 |  | F(2, 72) = 1.66, p = .197 | authors' sample |
 | joc213_re3_acc_authors | glmer binomial | Condition | R2 0.016 | R2 0.047 | 0.206 | 37/37 |  | F(2, 72) = 1.66, p = .197 | authors' sample |
+| joc218_e1_rt | gaussian | Probe:Prime | -0.01 | -0.03 | 0.627 | 239/271 | 0.94 | Probe x Prime ns at any delay (p = .755 in the model comparison); three-way p = .376; prob | NIS |
+| joc218_e1_rt | gaussian | Probe:Prime:Delay | R2 0.000 | NA | 0.835 | 239/271 | 0.94 | Probe x Prime ns at any delay (p = .755 in the model comparison); three-way p = .376; prob | NIS |
+| joc218_e1_rt | lmer -1000/RT | Probe:Prime | -0.01 | -0.01 | 0.499 | 239/271 | 0.94 | Probe x Prime ns at any delay (p = .755 in the model comparison); three-way p = .376; prob | NIS |
+| joc218_e1_rt | lmer -1000/RT | Probe:Prime:Delay | R2 0.000 | NA | 0.730 | 239/271 | 0.94 | Probe x Prime ns at any delay (p = .755 in the model comparison); three-way p = .376; prob | NIS |
+| joc218_e2_rt | gaussian | Probe:Prime | 0.02 | 0.23 | 0.035 | 76/80 | 0.96 | Probe x Prime b = 14.63, t = 2.54, p = .011; three-way p = .319; probe b = -34.43, p < .00 | NIS |
+| joc218_e2_rt | gaussian | Probe:Prime:Delay | R2 0.000 | R2 0.008 | 0.513 | 76/80 | 0.96 | Probe x Prime b = 14.63, t = 2.54, p = .011; three-way p = .319; probe b = -34.43, p < .00 | NIS |
+| joc218_e2_rt | lmer -1000/RT | Probe:Prime | 0.01 | 0.15 | 0.159 | 76/80 | 0.96 | Probe x Prime b = 14.63, t = 2.54, p = .011; three-way p = .319; probe b = -34.43, p < .00 | NIS |
+| joc218_e2_rt | lmer -1000/RT | Probe:Prime:Delay | R2 0.000 | R2 0.005 | 0.692 | 76/80 | 0.96 | Probe x Prime b = 14.63, t = 2.54, p = .011; three-way p = .319; probe b = -34.43, p < .00 | NIS |
+| joc218_e3_rt | gaussian | Probe:Prime | 0.04 | 0.24 | 4e-05 | 243/269 | 0.95 | Probe x Prime b = -27.80, t = -4.08, p < .001; three-way p = .376; probe b = -26.33, p < . | NIS |
+| joc218_e3_rt | gaussian | Probe:Prime:Delay | R2 0.000 | R2 0.001 | 0.865 | 243/269 | 0.95 | Probe x Prime b = -27.80, t = -4.08, p < .001; three-way p = .376; probe b = -26.33, p < . | NIS |
+| joc218_e3_rt | lmer -1000/RT | Probe:Prime | 0.04 | 0.25 | 2e-05 | 243/269 | 0.95 | Probe x Prime b = -27.80, t = -4.08, p < .001; three-way p = .376; probe b = -26.33, p < . | NIS |
+| joc218_e3_rt | lmer -1000/RT | Probe:Prime:Delay | R2 0.000 | R2 0.002 | 0.665 | 243/269 | 0.95 | Probe x Prime b = -27.80, t = -4.08, p < .001; three-way p = .376; probe b = -26.33, p < . | NIS |
 | joc219_e1 | gaussian | Predictability | -0.05 | -0.25 | 0.218 | 23/24 | 0.97 |  |  |
 | joc219_e1 | gaussian | Predictability:Transition | -0.04 | -0.23 | 0.263 | 23/24 | 0.97 |  |  |
 | joc219_e1 | lmer -1000/RT | Predictability | -0.05 | -0.24 | 0.232 | 23/24 | 0.97 |  |  |
@@ -889,6 +901,10 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc342_adult_online | glmer binomial | Prediction | 0.03 | NA | 0.668 | 58/58 |  | little evidence for a prediction error boost (children) and no replication in adults (see  |  |
 | joc342_child | gaussian | Prediction | 0.03 | NA | 0.659 | 107/107 |  | little evidence for a prediction error boost (children) and no replication in adults (see  |  |
 | joc342_child | glmer binomial | Prediction | 0.03 | NA | 0.648 | 107/107 |  | little evidence for a prediction error boost (children) and no replication in adults (see  |  |
+| joc344_e1_acc | gaussian | Variability | R2 0.012 | R2 0.072 | 0.029 | 23/23 |  | chi2(1) = 14.574, p = .0001; 0.6% per 25 ms of SD |  |
+| joc344_e1_acc | glmer binomial | Variability | R2 0.014 | R2 0.074 | 0.029 | 23/23 |  | chi2(1) = 14.574, p = .0001; 0.6% per 25 ms of SD |  |
+| joc344_e1_rt | gaussian | Variability | R2 0.014 | R2 0.116 | 0.007 | 19/23 | 0.81 | chi2(1) = 115.47, p < .0001; 5 ms per 25 ms of SD |  |
+| joc344_e1_rt | lmer -1000/RT | Variability | R2 0.020 | R2 0.140 | 0.003 | 19/23 | 0.81 | chi2(1) = 115.47, p < .0001; 5 ms per 25 ms of SD |  |
 | joc350_l1_acc | gaussian | Relatedness | 0.01 | 0.05 | 0.584 | 126/126 |  | see paper (accuracy glmer) |  |
 | joc350_l1_acc | gaussian | Relatedness:PrimeType | R2 0.000 | R2 0.006 | 0.624 | 126/126 |  | see paper (accuracy glmer) |  |
 | joc350_l1_acc | glmer binomial | Relatedness | 0.02 | 0.07 | 0.444 | 126/126 |  | see paper (accuracy glmer) |  |
