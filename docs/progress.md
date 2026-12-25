@@ -1553,3 +1553,20 @@ Reason (author): articles with many fast outliers are revisited to verify whethe
 Training .006 / .12 -> .006 / .20, Training x Spelling .44 / .63 -> .30 / .12. Trained words faster by 56 ms (consistent), 34 (preferred), 19 (unpreferred): the pattern of the paper. Verdict stays P. Rows added to protocol.md and the registration (Part 7).
 Other RT analyses with many fast responses (more than 2% of the correct trials below the limit; results/lower_limit_effect.csv and run_info.json): joc.439 mixed and 471 Exp 3 (already 100 ms), joc.472 (limit is median / 6, long decisions),
 joc.62 initiation times (question to the author). joc.507, also self-paced reading: at most 2 trials per analysis below 200 ms, left as it is.
+
+## 25 Dec, coding check, part 4: joc.472, 135, 351, 415, 420, 477, 153
+
+Counts, means and the papers' own models on the raw data: results/adhoc/check_codes7, check_codes8. Group C is finished; group D: joc.153 done, next joc.196.
+CODING CORRECT:
+- 472 Exp 1: with random intercepts of people only dilemma b = -.33, z = -4.5 (paper OR = .75, p = .002); + items z = -0.9. The dilemmas differ from .18 to .95 utilitarian. Our 174 people include 17 who did not finish (157 did; standing rule).
+- 135: Exp 2 competitor minus distractor .10 in colour, .01 in greyscale; difference by person t = 3.62. Exp 3: few looks; colour effects by person p = .18 (competitors) and .69 (named objects).
+- 351: group, order and syllable set right; authors' sample already done on 22 Dec.
+- 415: 18050 and 27233 trials, as in the paper. Exp 2 accuracy with the paper's slopes: reward z = 2.43, x difficulty z = 2.56; with all slopes z = 0.16 and 0.54. Exp 4 log RT, random intercepts: reward t = -4.2.
+- 477: 70 people, 6 dropped as in the paper leaves 64 and 2195 trials (2194); means equal. Regression without random effects: accuracy x remembering p = .001. The 36 pictures are the same in both years.
+- 153: the authors drop people with less than 60% correct over all trials: Exp 2 34 of 131 (26%), exactly the 34 of the paper; cell means equal. joc153_e2_acc_authors added (three-way .40 / .45, all ns, as for everybody).
+  No RT analysis for the authors' sample: our accuracy rule leaves the same 94 people and 5132 trials there. Exp 1: 15 of 124 dropped (12%), below our limit.
+ERRORS, corrected:
+- 420, both analyses. (1) The main file has 112 people; 34 learners collected during the review are in dataL2rev.txt; `reported: n` had been filled in as 112, the paper has 95 + 51 = 146. (2) correct_key is "yes" for the novel derivations, so resp_corr is
+  reversed for them; the authors recode it (script, lines 75-78). Now 21892 pseudo-word trials, 21732 up to 10 s, 16815 correct: the paper's numbers. Level order of the RT analysis turned (predicted slowest last; no effect on p values).
+Verdicts: 420 P -> L; 472 finding reworded, stays P; 135, 351, 415, 477 stay P; 153 stays A. Totals: 100 agree, 41 largely, 12 partly, 0 do not agree, 2 not comparable, 1 waiting.
+Two checks added to group E: papers' numbers of people against the full text, not against `reported: n`; conditions with accuracy below chance in one cell only.
