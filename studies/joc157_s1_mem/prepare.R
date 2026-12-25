@@ -5,6 +5,7 @@ g <- lapply(tr, function(k) {
   if (anyNA(z)) return(NULL)
   dir <- if (all(diff(z) > 0)) "Ascending" else if (all(diff(z) < 0)) "Descending" else "Mixed"
   data.frame(Subject = sub, Triplet = paste(z, collapse = " "), Direction = dir,
-             Distance = as.character(diff(range(z)) / 2), memory = as.integer(raw[[k]] == 1))
+             Distance = if (diff(range(z)) == 2) "1" else "2", memory = as.integer(raw[[k]] == 1))
 })
 data <- do.call(rbind, g)
+data <- data[!is.na(data$memory), ]

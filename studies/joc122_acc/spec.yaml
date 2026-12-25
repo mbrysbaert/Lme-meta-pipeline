@@ -23,7 +23,7 @@ data:
     - {file: data/S13.txt, url: https://zenodo.org/api/records/4028441/files/Subject_13_CognitiveTask.txt/content}
     - {file: data/S14.txt, url: https://zenodo.org/api/records/4028441/files/Subject_14_CognitiveTask.txt/content}
     - {file: data/S15.txt, url: https://zenodo.org/api/records/4028441/files/Subject_15_CognitiveTask.txt/content}
-  reader: {type: csv, sep: ','}
+  reader: {type: csv}
   prepare: prepare.R
   filter: "SOR %in% c('0%', '50%', '75%', 'Earlier', 'Later')"
 columns:
