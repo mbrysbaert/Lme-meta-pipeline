@@ -1,9 +1,9 @@
 {
   "id": "joc329_e2_rt",
-  "cache_key": "676217126d0183aa217cca9d024dfbb210e1c999c97ce1b48a676221bea9f861",
+  "cache_key": "9785b6b8d027f8f37d7aba482590b7467378a59c77cde4841674e37209e087c5",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-25 18:18",
+  "date": "2026-12-25 18:24",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,14 +11,39 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "e0ec53b51387ec5fd918fdf067a33df93030900f20f8a06d4f9dce2852a0d82d",
-  "status": "error",
-  "error": "factor Group: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 15416,
-    "columns": ["participant", "Condition", "trialnr", "Match", "accuracy", "PresentationTime", "Langgroup", "Item", "Mapping", "Type", "Preference", "rawrt"],
-    "rows_after_filter": 15416,
-    "dv_values": ["596.2", "619.6", "514.3", "629.2", "410", "446.6"],
-    "dv_missing": 0,
-    "rows_after_exclusions": 15416
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 15416,
+    "participants_in": 81,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 1,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 1,
+    "error_trials": 0,
+    "rt_median_correct": 648.9,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 15416,
+    "participants_out": 81
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Mapping * Type * Group + (1 + re_Group_1 | item) + (1 + re_Mapping_1 + re_Type_1 + re_Mapping_x_Type_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Mapping * Type * Group + (1 | item) + (1 + re_Mapping_1 + re_Type_1 + re_Mapping_x_Type_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Mapping", "Type"],
+  "within_items": "Group",
+  "slopes_unidentified": "",
+  "n_rows": 30
 }
