@@ -12,7 +12,7 @@ data:
   url: https://osf.io/download/wfzdq/
   derive:
     - {name: Time, expr: "ifelse(grepl('Pre_[0-9]+$', item), 'pre', ifelse(grepl('Post_[0-9]+$', item), 'post', NA))"}
-    - {name: tweet, expr: "tolower(sub('[.]?(Pre|Post)_[0-9]+$', '', item))"}
+    - {name: tweet, expr: "sub('^emo[.]masks$', 'emo.mask', tolower(sub('[.]?(Pre|Post)_[0-9]+$', '', item)))"}   # one Tweet with two names
     - {name: Truth, expr: "ifelse(as.character(type) %in% c('True', 'TRUE'), 'real', 'fake')"}
   filter: "group == 'fakenewsdudes'"
 columns:

@@ -67,7 +67,7 @@ data:
     - {file: data/PSSR_bn07.csv, url: https://osf.io/download/ke4aw/}
   reader: {type: csv}
   derive: []
-  filter: "conditionStimulus %in% c('active', 'replay') & eyeMovementType == 'spontaneous'"
+  filter: "conditionStimulus %in% c('active', 'replay') & eyeMovementType == 'spontaneous' & !(conditionStimulus == 'replay' & sacNumber > 0)"
 columns:
   participant: vpno
   item: null
@@ -85,7 +85,7 @@ exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: participants with fewer than 150 microsaccades in the critical window (pre-registered); the shared files hold the retained participants
 reported:
   model: Bayesian comparison of judgment errors, active vs replay
-  statistic: no effect binding (evidence for the null)
+  statistic: "estimate 11.78 ms, t(7.6) = 1.30, p = .231; BF10 = 0.46"
   p: null
   n: 10
-notes: "All 56 shared session files hold spontaneous microsaccades only; the paper's second experiment (intended microsaccades) is not among the shared files."
+notes: "This is Experiment 2 of the paper (spontaneous microsaccades); Experiment 1 is in joc463_exp1_intended and joc463_exp1_unintended. Corrected 25 Dec 2026: replay trials in which the person also made a microsaccade (2331) belong to neither condition and are dropped, as in the authors' script."

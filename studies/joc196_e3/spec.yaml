@@ -1,0 +1,32 @@
+# Study-time investment task: units of study time invested in 120 simulated exams, with or without a resit
+# (first attempt), feedback immediate or after a delay that depends on the investment; both within participants.
+id: joc196_e3
+paper:
+  doi: 10.5334/joc.196
+  journal: Journal of Cognition
+  title: "Second Chances in Learning: Does a Resit Prospect Lower Study-Time Investments on a First Test?"
+experiment: '3'
+data:
+  file: data/dataInvestmentTask_Exp3.csv
+  url: https://osf.io/download/y52z8/
+columns:
+  participant: sub
+  item: null
+  dv: rt1
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Resit, column: resit_possib, levels: ['1', '0']}
+  - {name: Feedback, column: realTime, levels: ['1', '0']}
+covariates: []
+focal:
+  - {term: 'Resit', type: main, predicted: "less study time invested in the first attempt when a resit is available", family: resit (second-chance) effect on learning}
+  - {term: 'Resit:Feedback', type: interaction, predicted: "resit effect smaller when feedback is delayed (real time)"}
+exclusions: {standard: true}
+authors_exclusions: "investments < 2 or > 10 units"
+reported:
+  model: "Bayesian repeated-measures ANOVA and paired t-test"
+  statistic: "resit effect BF10 = 4.14e5 (single exam M = 6.33, first of two M = 5.97); no support for the interaction with feedback"
+  p: null
+  n: 65
+notes: "Added 25 Dec 2026 (coding check): Exp 3 is trial-level and was overlooked. The authors drop investments below 2 and above 10 units; here all trials are kept."

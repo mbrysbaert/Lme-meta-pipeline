@@ -1,6 +1,6 @@
 # Bad News Game (inoculation) vs Tetris (control), between participants; truth ratings of
 # real and fake Tweets before and after the game (7-point scale). Replication team: P-Hackers.
-# Item-level file of the authors' rescaled data (one row per participant x Tweet x pre/post).
+# Raw file of the team (the authors' item-level file lacks some people), long format by prepare.R.
 id: joc324_phackers
 paper:
   doi: 10.5334/joc.324
@@ -8,13 +8,9 @@ paper:
   title: "Mixed News about the Bad News Game"
 experiment: 3
 data:
-  file: data/451A_mega-data_7pt-item.csv
-  url: https://osf.io/download/wfzdq/
-  derive:
-    - {name: Time, expr: "ifelse(grepl('Pre_[0-9]+$', item), 'pre', ifelse(grepl('Post_[0-9]+$', item), 'post', NA))"}
-    - {name: tweet, expr: "tolower(sub('[.]?(Pre|Post)_[0-9]+$', '', item))"}
-    - {name: Truth, expr: "ifelse(as.character(type) %in% c('True', 'TRUE'), 'real', 'fake')"}
-  filter: "group == 'phackers'"
+  file: data/raw_data-phackers.csv
+  url: https://osf.io/download/9tvbj/
+  prepare: prepare.R
 columns:
   participant: ResponseId
   item: tweet
@@ -33,5 +29,5 @@ reported:
   model: rmANOVA on participant means per team
   statistic: "F < 1 (three-way Game x Pre/Post x Truth)"
   p: null
-  n: null
-notes: "Time and Tweet identity derived from the item names (suffix Pre_1 / Post_1, with or without a dot; names lower-cased, e.g. IMP.ABC = Imp.ABC); rating on the team's own 7-point scale (column rating). Paper: no support for improved discrimination overall; more conservative responding after the BNG (not a stated prediction, not focal)."
+  n: 88
+notes: "Corrected 25 Dec 2026: raw file, 88 people as in the paper (2 were lost in the item-level file). Time and Tweet identity derived from the item names (suffix Pre_1 / Post_1, with or without a dot; names lower-cased, e.g. IMP.ABC = Imp.ABC); rating on the team's own 7-point scale (column rating). Paper: no support for improved discrimination overall; more conservative responding after the BNG (not a stated prediction, not focal)."

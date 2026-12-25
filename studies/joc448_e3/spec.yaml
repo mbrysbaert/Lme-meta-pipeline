@@ -1,0 +1,38 @@
+# Is the word related to time? Left / right key; the 20 past and 20 future words are analysed.
+# Time direction between items, response side (key assignment per block) within participants and items.
+id: joc448_e3
+paper:
+  doi: 10.5334/joc.448
+  journal: Journal of Cognition
+  title: "Does the Level of Temporal Demand Affect Activation of the Mental Timeline?"
+experiment: '3'
+data:
+  file: data/data_exp_77140-v3_task-c7e4.csv
+  url: https://osf.io/download/3wtnu/
+  reader: {type: csv}
+  derive:
+    - {name: ResponseSide, expr: "ifelse(Response == 'q', 'left', ifelse(Response == 'p', 'right', NA))"}
+    - {name: acc, expr: "as.numeric(Response == ifelse(Block == 'B', 'p', 'q'))"}   # key of the block for the time words
+  filter: "TimeType %in% c('past', 'future') & !is.na(ResponseSide) & `Screen Name` == 'word' & display == 'trial'"
+columns:
+  participant: Participant Private ID
+  item: Stimulus
+  dv: Reaction Time
+  accuracy: acc
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TimeDirection, column: TimeType, levels: ['past', 'future']}
+  - {name: ResponseSide, column: ResponseSide, levels: ['right', 'left']}
+covariates: []
+focal:
+  - {term: 'TimeDirection:ResponseSide', type: interaction, predicted: "slower when the side does not match the mental time line (future-left, past-right)", family: Space-time congruency (mental time line)}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_over: analysed}
+authors_exclusions: "non-native speakers, EHI < +50, not serious, RT < 200 ms, errors, RTs beyond 3 SD per participant"
+reported:
+  model: "lmer on log RT with response side x time position (1-9, continuous)"
+  statistic: "Time position x side b = -0.0054 (log RT), t = -2.30, p = .022"
+  p: null
+  n: 113
+notes: "Added 25 Dec 2026 (coding check): left out on 14 Dec because the past / future coding was thought to be missing; it is the column TimeType of the file. The answer key in the file is wrong for EHEMALS, EINST and EINSTMALS in block B (key q instead of p, 350 trials): right answers are scored as errors. Accuracy is scored here from the key of the block (results/adhoc/check_codes12). The paper's interaction in accuracy (z = 15.3) comes from this error."

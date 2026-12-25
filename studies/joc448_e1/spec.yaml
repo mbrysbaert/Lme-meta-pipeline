@@ -25,7 +25,7 @@ rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: TimeDirection, column: time_category, levels: [past, future]}
-  - {name: ResponseSide, column: ResponseSide, levels: [left, right]}
+  - {name: ResponseSide, column: ResponseSide, levels: [right, left]}
 covariates: []
 focal:
   - {term: "TimeDirection:ResponseSide", type: interaction, predicted: "space-time congruency (past-left, future-right faster), expected absent with low temporal demand"}
@@ -33,7 +33,7 @@ exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, accuracy_ov
 authors_exclusions: non-native speakers, EHI < +50, not serious, RT < 200 ms, errors, RTs beyond 3 SD per participant
 reported:
   model: lmer on RT with response side x time position (1-9, continuous), random intercepts for participants and items
-  statistic: see paper
+  statistic: "Time position x side b = -0.0030 (log RT), t = -1.51, p = .132"
   p: null
-  n: null
-notes: "The paper models time position (1-9) as continuous; here past vs future words (time_category) form the categorical contrast. Filter columns (Screen Name, display) are best guesses from the Gorilla export: check the trial counts."
+  n: 108
+notes: "The paper models time position (1-9) as continuous; here past vs future words (time_category) form the categorical contrast. Trial counts checked (up to 80 per person). Corrected 25 Dec 2026: side levels reversed, so that a congruency effect is positive, as in Exp 2 and 3 and in joc.514."
