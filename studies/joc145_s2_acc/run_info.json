@@ -1,9 +1,9 @@
 {
   "id": "joc145_s2_acc",
-  "cache_key": "b011d749e6d56fde869ade1b339164b5ae64ef66230196556a13c3ff61c273d7",
+  "cache_key": "d6c0243680881644a491b456a935fe7890af99259c4399645217f05fb837568e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-16 07:32",
+  "date": "2026-12-25 09:59",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -20,19 +20,20 @@
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Transition * Expectancy + (1 + re_Transition_1 || participant)",
+      "formula": "dv ~ Transition * Expectancy + (1 | participant)",
       "fallback_step": 4,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv ~ Transition * Expectancy + (1 + re_Transition_1 + re_Transition_x_Expectancy_1 || participant)",
-      "fallback_step": 3,
+      "formula": "dv ~ Transition * Expectancy + (1 + re_Transition_1 + re_Expectancy_1 + re_Transition_x_Expectancy_1 | participant)",
+      "fallback_step": 1,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Transition", "Expectancy"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
