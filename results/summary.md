@@ -1086,6 +1086,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc375_e2_rt | lmer -1000/RT | Distractor | 0.04 | 0.25 | 3e-06 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
 | joc375_e2_rt | lmer -1000/RT | Distractor:Instruction | 0.04 | 0.26 | 6e-04 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
 | joc375_e2_rt | lmer -1000/RT | Distractor:Instruction:Group | -0.01 | -0.06 | 0.418 | 174/242 | 0.88 | Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001 |  |
+| joc375_e3_distractor | gaussian | TrialType | R2 0.074 | R2 0.517 | 6e-09 | 27/30 | 0.88 | F(2,118) = 30.24, p < .001; high vs low t(59) = 0.87, p = .387 |  |
+| joc375_e3_distractor | lmer -1000/RT | TrialType | R2 0.069 | R2 0.498 | 1e-06 | 27/30 | 0.88 | F(2,118) = 30.24, p < .001; high vs low t(59) = 0.87, p = .387 |  |
+| joc375_e3_learn | gaussian | TrialType | R2 0.054 | R2 0.342 | 3e-05 | 27/30 | 0.88 | F(2,118) = 58.34, p < .001 |  |
+| joc375_e3_learn | lmer -1000/RT | TrialType | R2 0.051 | R2 0.338 | 3e-05 | 27/30 | 0.88 | F(2,118) = 58.34, p < .001 |  |
+| joc375_e3_target | gaussian | TrialType | R2 0.010 | R2 0.067 | 0.225 | 27/30 | 0.91 | F(2,118) = 11.12, p < .001 (opposite direction: faster with the high-reward colour) |  |
+| joc375_e3_target | lmer -1000/RT | TrialType | R2 0.009 | R2 0.065 | 0.208 | 27/30 | 0.91 | F(2,118) = 11.12, p < .001 (opposite direction: faster with the high-reward colour) |  |
 | joc380_e1_acc | gaussian | Cue | R2 0.101 | R2 0.411 | 9e-06 | 33/33 |  | F(2, 32) = 35.671, p < .001 |  |
 | joc380_e1_acc | glmer binomial | Cue | R2 0.220 | R2 0.417 | 7e-11 | 33/33 |  | F(2, 32) = 35.671, p < .001 |  |
 | joc380_e1_rt | gaussian | Cue | R2 0.572 | R2 0.779 | 7e-16 | 32/33 | 0.94 | F(2, 32) = 120.226, p < .001 |  |
