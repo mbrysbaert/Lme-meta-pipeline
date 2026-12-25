@@ -1,0 +1,878 @@
+Loading required package: Matrix
+
+######## 388 Exp 1 
+T_monit values
+
+    0     1  <NA>  <NA>  <NA>  <NA> 
+31942  2925                         
+
+    0     1  <NA>  <NA>  <NA>  <NA> 
+32833  2213                         
+same as authors' table: 0.470625 0 0 
+  Block        n        o
+1     1 1.172083 1.172083
+2     2 1.867917 0.896250
+, , ill = FALSE
+
+         detected
+clock     FALSE TRUE
+  control    35    0
+  faster     28    7
+  slower     38    1
+
+, , ill = TRUE
+
+         detected
+clock     FALSE TRUE
+  control     5    0
+  faster      5    0
+  slower      1    0
+
+
+-- everybody 80 
+  Block  Clock  mean.m  mean.n
+1     1 faster  1.1750 40.0000
+2     2 faster  1.0375 40.0000
+3     1 slower  1.2725 40.0000
+4     2 slower  1.5675 40.0000
+
+faster slower 
+    40     40 
+
+	Two Sample t-test
+
+data:  d by Clock
+t = -3.4446, df = 78, p-value = 0.0009232
+alternative hypothesis: true difference in means between group faster and group slower is not equal to 0
+95 percent confidence interval:
+ -0.682465 -0.182535
+sample estimates:
+mean in group faster mean in group slower 
+             -0.1375               0.2950 
+
+[1] -1.75 -1.00 -0.70 -0.65  0.70  0.70  0.75  4.15
+
+-- no ill 74 
+  Block  Clock    mean.m    mean.n
+1     1 faster  1.014286 35.000000
+2     2 faster  0.920000 35.000000
+3     1 slower  1.292308 39.000000
+4     2 slower  1.592308 39.000000
+
+faster slower 
+    35     39 
+
+	Two Sample t-test
+
+data:  d by Clock
+t = -3.0804, df = 72, p-value = 0.002927
+alternative hypothesis: true difference in means between group faster and group slower is not equal to 0
+95 percent confidence interval:
+ -0.6494440 -0.1391275
+sample estimates:
+mean in group faster mean in group slower 
+         -0.09428571           0.30000000 
+
+[1] -1.00 -0.70 -0.65 -0.65  0.70  0.70  0.75  4.15
+
+-- authors 66 
+  Block  Clock     mean.m     mean.n
+1     1 faster  1.0125000 28.0000000
+2     2 faster  0.9089286 28.0000000
+3     1 slower  1.2934211 38.0000000
+4     2 slower  1.5960526 38.0000000
+
+faster slower 
+    28     38 
+
+	Two Sample t-test
+
+data:  d by Clock
+t = -2.8415, df = 64, p-value = 0.006016
+alternative hypothesis: true difference in means between group faster and group slower is not equal to 0
+95 percent confidence interval:
+ -0.6917833 -0.1206227
+sample estimates:
+mean in group faster mean in group slower 
+          -0.1035714            0.3026316 
+
+[1] -1.00 -0.70 -0.65 -0.40  0.70  0.70  0.75  4.15
+
+######## 53 file 2 
+   
+        0     1     2     9
+  0  2298     0     0     0
+  1     0  2336  1979    90
+  2     0 22718 22419     0
+   
+        0     1
+  0     0  2298
+  1  4405     0
+  2 45137     0
+   
+    nosignal signal
+  0     2298      0
+  1     4405   8862
+  2    45137  11298
+  correct      rt.1      rt.2      rt.3
+1       0    0.0000    0.0000    0.0000
+2       1  779.5348   17.0000 1264.0000
+3       2  765.5636   17.0000 1288.0000
+ 1  2 
+24 24 
+  type condition   mean.m   mean.n
+1    0         1 740.5318  24.0000
+2   20         1 750.1764  24.0000
+3   80         1 797.7511  24.0000
+4    0         2 781.9892  24.0000
+5   20         2 782.5977  24.0000
+6   80         2 795.9997  24.0000
+  type distract   mean.m   mean.n
+1    0        0 733.6574  48.0000
+2   20        0 738.5178  48.0000
+3   80        0 767.1912  48.0000
+4    0        1 789.1773  48.0000
+5   20        1 794.6971  48.0000
+6   80        1 825.9863  48.0000
+  type condition      mean.m      mean.n
+1    0         1  0.07723769 24.00000000
+2   20         1  0.07548389 24.00000000
+3   80         1  0.12472195 24.00000000
+4    0         2  0.09833336 24.00000000
+5   20         2  0.09988883 24.00000000
+6   80         2  0.10360450 24.00000000
+  type condition      mean.m      mean.n
+1    0         1  0.03513889 24.00000000
+2   20         1  0.03703704 24.00000000
+3   80         1  0.08194444 24.00000000
+4    0         2  0.04652778 24.00000000
+5   20         2  0.05086806 24.00000000
+6   80         2  0.05069444 24.00000000
+  type   signal correct
+1    0 nosignal   14400
+2   20 nosignal   34560
+3   80 nosignal    2880
+4   20   signal    8640
+5   80   signal   11520
+
+######## 53 file 3 
+   
+        0     1     2     9
+  0  1471     0     0     0
+  1     0  2326  2041   211
+  2     0 35987 35724     0
+   
+        0     1
+  0     0  1471
+  1  4578     0
+  2 71711     0
+   
+    nosignal signal
+  0     1471      0
+  1     4578  12529
+  2    71711  17711
+  correct      rt.1      rt.2      rt.3
+1       0    0.0000    0.0000    0.0000
+2       1  958.5345   19.0000 2042.0000
+3       2  967.8946   20.0000 2042.0000
+ 1  2 
+36 36 
+  type condition    mean.m    mean.n
+1    0         1  943.8291   36.0000
+2   20         1  955.1284   36.0000
+3   80         1 1026.5303   36.0000
+4    0         2  976.9825   36.0000
+5   20         2  980.8990   36.0000
+6   80         2 1003.0054   36.0000
+  type distract    mean.m    mean.n
+1    0        0  938.5057   72.0000
+2   20        0  943.3888   72.0000
+3   80        0  996.6737   72.0000
+4    0        1  982.4392   72.0000
+5   20        1  992.6491   72.0000
+6   80        1 1032.9633   72.0000
+  type condition      mean.m      mean.n
+1    0         1  0.06596424 36.00000000
+2   20         1  0.06925290 36.00000000
+3   80         1  0.09575836 36.00000000
+4    0         2  0.05006479 36.00000000
+5   20         2  0.04963426 36.00000000
+6   80         2  0.05990317 36.00000000
+  type condition      mean.m      mean.n
+1    0         1  0.01944444 36.00000000
+2   20         1  0.01666667 36.00000000
+3   80         1  0.03101852 36.00000000
+4    0         2  0.01740741 36.00000000
+5   20         2  0.02029321 36.00000000
+6   80         2  0.02222222 36.00000000
+  type   signal correct
+1    0 nosignal   21600
+2   20 nosignal   51840
+3   80 nosignal    4320
+4   20   signal   12960
+5   80   signal   17280
+
+######## 53 scripts 
+[1] 78
+25:   condition.labels<- unlist(strsplit(labels[5], "\\."))[1] # split again to extract the session number 
+27:   tmp$condition<- as.numeric(condition.labels) # set the subject number as 'numeric' rather than string
+37: #make new variables: p.respon and p.miss 
+38: input$miss<-ifelse(input$correct==0,1,0) # make the probability of withholding a response on a go trial a variable 
+39: input$p.respond<-ifelse(input$correct==1,1,0) # make the probability of responding on a no-go trial a variable 
+45: input$part <- factor(input$part)
+46: input$condition <- factor(input$condition)
+58: x<-prop.table(table(tmp.ns$subject, tmp.ns$correct), 1) # look at the data as a function of subject and accuracy
+60: colnames(x) <- c("missed","error", "correct") # give column labels 
+67: y<-prop.table(table(tmp.s$subject, tmp.s$correct), 1)
+69: colnames(y) <- c("incorrect resp","correct") #give column names
+[1] 724
+123:   # Apply correction from Morey (2008) to the standard error and confidence interval
+124:   #  Get the product of the number of conditions of within-S variables
+127:   correctionFactor <- sqrt( nWithinGroups / (nWithinGroups-1) )
+130:   # Apply the correction factor
+131:   ndatac$sd <- ndatac$sd * correctionFactor
+132:   ndatac$se <- ndatac$se * correctionFactor
+133:   ndatac$ci <- ndatac$ci * correctionFactor
+171: levels(input$condition)[levels(input$condition)=="1"] <- "Instructed condition"
+172: levels(input$condition)[levels(input$condition)=="2"] <- "Uninstructed condition"
+174: # create new variable for calculation of p(correct) and p(miss)
+175: input$acc <- ifelse(input$correct == '1', 1, 0)
+177: input$miss <- ifelse(input$correct == '0', 1, 0)
+180: nosignal.molten <- melt(subset(input, signal == 'nosignal'), id.var = c('subject', 'condition', 'distract', 'type', 'correct', 'part'), measure.var = c('rt', 'acc', 'miss'))
+186: nosignal.molten.acc<-subset(nosignal.molten, correct != '0') # remove the trials where no response was made 
+188: #cast the accuracy data as a function of subject, condition, distract, type, and part
+189: acc.cast <- cast (nosignal.molten.acc, subject * condition * distract * type * part ~ ., mean, subset = correct != 'missed' & variable == "acc") 
+193: all.summary<-summaryBy(acc ~ condition + distract + type + part, data=as.data.frame(acc.cast),  FUN=c(mean,sd))
+201:     , between = .(condition)
+207: acc.summary<-summarySEwithin(acc.cast, measurevar="acc", withinvars=c("part", "type", "distract"), betweenvars=c("condition"), idvar="subject")
+233:   facet_wrap(~ condition)  +
+238: #Instructed condition only 
+239: instructed.acc<-subset(acc.summary, condition == "Instructed condition")
+242: instructed.acc.plot<-ggplot(data=instructed.acc, aes(x=type, y=acc, group=distract, fill = distract)) +  
+244:   geom_line(data=instructed.acc, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+262:   ggtitle("Instructed condition") +
+270: #Run an anova on the accuracy data in the instructed conditon with part, type, and distract as within-subjects factors
+271: acc.instructed.anova<-ezANOVA(
+272:   data=subset(acc.cast, condition == "Instructed condition")
+280: # Uninstructed condition only
+281: uninstructed.acc<-subset(acc.summary, condition == "Uninstructed condition")
+284: uninstructed.acc.plot<-ggplot(data=uninstructed.acc, aes(x=type, y=acc, group=distract, fill = distract)) +  
+286:   geom_line(data=uninstructed.acc, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+304:   ggtitle("Uninstructed condition") +
+311: #Run an anova on the accuracy data in the uninstructed conditon with part, type, and distract as within-subjects factors
+312: acc.uninstructed.anova<-acc.anova<-ezANOVA(
+313:   data=subset(acc.cast, condition == "Uninstructed condition")
+324: miss.cast <- cast (nosignal.molten, subject * condition * distract * part * type~ ., mean, subset = variable == "miss") 
+325: names(miss.cast)[6] <- "missed"
+328: all.summary<-summaryBy(missed ~ condition + part + distract + type, data=as.data.frame(miss.cast),  FUN=c(mean,sd))
+330: #run an anova on the p(miss) data with part, type, and distract as within-subjects factors and condition as a between-subjects factor
+331: miss.anova<-ezANOVA(
+332:     data=miss.cast
+333:     ,dv=.(missed)
+336:     ,between=.(condition)
+342: missed.summary<-summarySEwithin(miss.cast, measurevar="missed", withinvars=c("part", "type", "distract"), betweenvars=c("condition"), idvar="subject")
+345: ggplot(data=missed.summary, aes(x=type, y=missed, group=distract, fill = distract)) +  
+346:   geom_errorbar( aes(ymax=missed-ciUn,ymin=missed+ciUn),  colour="black", size=.7, width=0.2, position=position_dodge(.2))+ 
+363:   labs(x = "Stimulus type", y = "p(miss)") +
+368:   facet_wrap(~ condition)  +
+373: # Instructed condition only
+374: instructed.missed<-subset(missed.summary, condition == "Instructed condition")
+377: ggplot(data=instructed.missed, aes(x=type, y=missed, group=distract, fill = distract)) +  
+378:   geom_errorbar( aes(ymax=missed-ciUn,ymin=missed+ciUn),  colour="black", size=.7, width=0.2, position=position_dodge(.2))+ 
+379:   geom_line(data=instructed.missed, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+395:   labs(x = "Stimulus type", y = "p(miss)") +
+397:   ggtitle("Instructed condition") +
+404: #run an anova on the p(miss) data in the instructed condition with part, type, and distract as within-subjects factors
+405: miss.instructed.anova<-ezANOVA(
+406:   data=subset(miss.cast, condition == "Instructed condition")
+407:   ,dv=.(missed)
+414: # Uninstructed condition only
+415: uninstructed.missed<-subset(missed.summary, condition == "Uninstructed condition")
+418: ggplot(data=uninstructed.missed, aes(x=type, y=missed, group=distract, fill = distract)) +  
+419:   geom_errorbar( aes(ymax=missed-ciUn,ymin=missed+ciUn),  colour="black", size=.7, width=0.2, position=position_dodge(.2))+ 
+420:   geom_line(data=uninstructed.missed, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+436:   labs(x = "Stimulus type", y = "p(miss)") +
+438:   ggtitle("Uninstructed condition") +
+445: #run an anova on the p(miss) data in the instructed condition with part, type, and distract as within-subjects factors
+446: miss.uninstructed.anova<-ezANOVA(
+447:   data=subset(miss.cast, condition == "Uninstructed condition")
+448:   ,dv=.(missed)
+458: rt.cast <- cast (nosignal.molten, subject * condition * distract * type * part ~ ., mean, subset = correct == '2' & variable == "rt") 
+462: rt.summary<-summaryBy(rt ~ condition + part + distract + type, data=as.data.frame(rt.cast),  FUN=c(mean,sd))
+464: #run an anova on the rt data with part, type, and distract as within-subjects factors and condition as a between-subjects factor
+470:   ,between=.(condition)
+476: rt.summary<-summarySEwithin(miss.cast, measurevar="rt", withinvars=c("part", "type", "distract"), betweenvars=c("condition"), idvar="subject")
+502:   facet_wrap(~ condition)  +
+508: # Instructed condition only
+509: instructed.rt<-subset(rt.summary, condition == "Instructed condition")
+512: ggplot(data=instructed.rt, aes(x=type, y=rt, group=distract, fill = distract)) +  
+514:   geom_line(data=instructed.rt, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+532:   ggtitle("Instructed condition") +
+539: #run an anova on the rt data in the instructed condition with part, type, and distract as within-subjects factors
+540: rt.instructed.anova<-ezANOVA(
+541:   data=subset(rt.cast, condition == "Instructed condition")
+549: #Uninstructed condition only
+550: uninstructed.rt<-subset(rt.summary, condition == "Uninstructed condition")
+553: ggplot(data=uninstructed.rt, aes(x=type, y=rt, group=distract, fill = distract)) +  
+555:   geom_line(data=uninstructed.rt, aes(linetype=distract), size = .7, position=position_dodge(.2)) + 
+573:   ggtitle("Uninstructed condition") +
+580: #run an anova on the uninstructed condition with part, type, and distract as within-subjects factors
+581: rt.uninstructed.anova<-ezANOVA(
+582:   data=subset(rt.cast, condition == "Uninstructed condition")
+590: nosignal.molten <- melt(subset(input, signal == 'nosignal'), id.var = c('subject', 'condition', 'distract', 'type', 'correct', 'part'), measure.var = c('rt'))
+591: rt.cast <- cast (nosignal.molten, subject * condition * distract * type * part ~ ., mean, subset = correct == '2' & variable == "rt") 
+595: aov.test<-summary(aov(rt ~ part*type*distract*condition + Error(subject/(part*type*distract)), data=rt.cast)) #the results of the aov match ezAnova above
+597: bf.rt.2 <- anovaBF(rt ~ part*type*distract*condition + subject, data = rt.cast, 
+601: #Bayes: Instructed condition
+602: rt.cast <- cast (nosignal.molten, subject * condition * distract * type * part ~ ., mean, subset = correct == '2' & variable == "rt") 
+605: rt.instructed.cast <- data.frame(subset(rt.cast, condition == "Instructed condition"))
+606: aov.test<-summary(aov(rt ~ part*type*distract + Error(subject/(part*type*distract)), data=rt.instructed.cast)) #the results of the aov match ezAnova above
+608: bf.rt.instructed.2 <- anovaBF(rt ~ part*type*distract, data = rt.instructed.cast,whichRandom="subject", whichModels='top')
+611: #Bayes: Uninstructed condition
+612: rt.cast <- cast (nosignal.molten, subject * condition * distract * type * part ~ ., mean, subset = correct == '2' & variable == "rt") 
+615: rt.uninstructed.cast <- data.frame(subset(rt.cast, condition == "Uninstructed condition"))
+616: aov.test<-summary(aov(rt ~ part*type*distract + Error(subject/(part*type*distract)), data=rt.uninstructed.cast)) #the results of the aov match ezAnova above
+618: bf.rt.uninstructed.2 <- anovaBF(rt ~ part*type*distract + subject, data = rt.uninstructed.cast, whichRandom = "subject", whichModels='top')
+623: pc.main <- summaryBy(rt ~ condition+type+subject, data=as.data.frame(rt.cast),  FUN=c(mean,sd))
+626:     #Instructed condition 
+627:     pc.instructed<-subset(pc.main, condition == 'Instructed condition')
+628:     pc.instructed$condition <- droplevels(pc.instructed$condition)
+632:     stop_vs_go.instructed <- subset(pc.instructed, type != "20")
+633:     table(stop_vs_go.instructed$type)
+634:     stop_vs_go.instructed$type <- droplevels(stop_vs_go.instructed$type)
+635:     t.test(rt.mean ~ type, data = stop_vs_go.instructed, paired = T, alternative=c("less"))
+638:     stop_vs_control.instructed <- subset(pc.instructed, type != "0")
+639:     stop_vs_control.instructed$type <- droplevels(stop_vs_control.instructed$type)
+640:     t.test(rt.mean ~ type, data = stop_vs_control.instructed, paired = T, alternative=c("less"))
+644:     go_vs_control.instructed <- subset(pc.instructed, type != "80")
+645:     go_vs_control.instructed$type <- droplevels(stop_vs_control.instructed$type)
+646:     t.test(rt.mean ~ type, data = go_vs_control.instructed, paired = T, alternative=c("less"))
+650:     #Uninstructed condition 
+651:     pc.uninstructed<-subset(pc.main, condition == 'Uninstructed condition')
+652:     pc.uninstructed$condition <- droplevels(pc.uninstructed$condition)
+656:     stop_vs_go.uninstructed <- subset(pc.uninstructed, type != "20")
+657:     table(stop_vs_go.uninstructed$type)
+658:     stop_vs_go.uninstructed$type <- droplevels(stop_vs_go.uninstructed$type)
+659:     t.test(rt.mean ~ type, data = stop_vs_go.uninstructed, paired = T, alternative=c("less"))
+662:     stop_vs_control.uninstructed <- subset(pc.uninstructed, type != "0")
+663:     stop_vs_control.uninstructed$type <- droplevels(stop_vs_control.uninstructed$type)
+664:     t.test(rt.mean ~ type, data = stop_vs_control.uninstructed, paired = T, alternative=c("less"))
+668:     go_vs_control.uninstructed <- subset(pc.uninstructed, type != "80")
+669:     go_vs_control.uninstructed$type <- droplevels(stop_vs_control.uninstructed$type)
+670:     t.test(rt.mean ~ type, data = go_vs_control.uninstructed, paired = T, alternative=c("less"))
+676: #Instructed condition
+678: #Cast the data for the instructed condition only 
+679: v.cast.instructed <- cast (nosignal.molten, subject * type * distract ~ ., 
+680:                            function(x) quantile(x,c(0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)),subset = correct == '2' & condition == 'Instructed condition' & variable == "rt") 
+684: v.long.instructed <- melt(v.cast.instructed, id.var = c('subject', 'type', 'distract'), measure.var = c('X10.', 'X20.', 'X30.', 'X40.', 'X50.', 'X60.','X70.', 'X80.', 'X90.',))
+685: names(v.long.instructed)<-c("subject", "type", "distract", "rt1", "quartiles") # give column labels for the selected variables 
+688: v.quartile.instructed.summary<-aggregateX(formula=rt1 ~ quartiles*type*distract, dataset=v.long.instructed)  
+691: ggplot(data=v.quartile.instructed.summary, aes(x=rt1, y=quartiles, group=type)) +geom_line(data=v.quartile.instructed.summary, aes(linetype=type, color = type), size = 0.95, position=position_dodge()) + geom_point(aes(shape=type, 
+700: #Uninstructed condition
+702: #Cast the data for the instructed condition only 
+703: v.cast.uninstructed <- cast (nosignal.molten, subject * type * distract ~ ., 
+704:                              function(x) quantile(x,c(0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)),subset = correct == '2' & condition == 'Uninstructed condition' & variable == "rt") 
+708: v.long.uninstructed <- melt(v.cast.uninstructed, id.var = c('subject', 'type', 'distract'), measure.var = c('X10.', 'X20.', 'X30.', 'X40.', 'X50.', 'X60.','X70.', 'X80.', 'X90.',))
+709: names(v.long.uninstructed)<-c("subject", "type", "distract", "rt1", "quartiles") # give column labels for the selected variables 
+712: v.quartile.uninstructed.summary<-aggregateX(formula=rt1 ~ quartiles*type*distract, dataset=v.long.uninstructed)  
+715: ggplot(data=v.quartile.uninstructed.summary, aes(x=rt1, y=quartiles, group=type)) +geom_line(data=v.quartile.uninstructed.summary, aes(linetype=type, color = type), size = 0.95, position=position_dodge()) + geom_point(aes(shape=ty
+
+######## 77 
+[1] "exp1" "exp2"
+    
+     colour conjunction orientation shape
+  1     120         120          40    80
+  2     120         120          40    80
+  3     120         120          40    80
+  4     120         120          40    80
+  5     120         120          40    80
+  6     120         120          40    80
+  7     120         120          40    80
+  8     120         120          40    80
+  9     120         120          40    80
+  10    120         120          40    80
+  11    120         120          40    80
+  12    120         120          40    80
+  13    120         120          40    80
+  14    120         120          40    80
+  15    120         120          40    80
+            
+             colour conjunction orientation shape
+  control       600         600         600     0
+  mouth_tape    600         600           0   600
+  nasal_plug    600         600           0   600
+  breath_technique target_feature   mean.m   mean.n
+1          control         colour 506.8925  15.0000
+2       mouth_tape         colour 519.1517  15.0000
+3       nasal_plug         colour 525.6682  15.0000
+4          control    conjunction 913.4167  15.0000
+5       mouth_tape    conjunction 935.0863  15.0000
+6       nasal_plug    conjunction 949.0353  15.0000
+7          control    orientation 600.2094  15.0000
+8       mouth_tape          shape 600.6960  15.0000
+9       nasal_plug          shape 650.1477  15.0000
+   target_visibility target_feature set_size    mean.m    mean.n
+1             absent         colour        9  525.9303   15.0000
+2            present         colour        9  500.0558   15.0000
+3             absent    conjunction        9  704.0568   15.0000
+4            present    conjunction        9  781.3932   15.0000
+5             absent    orientation        9  606.4504   15.0000
+6            present    orientation        9  558.1837   15.0000
+7             absent          shape        9  649.1202   15.0000
+8            present          shape        9  581.8711   15.0000
+9             absent         colour       31  519.3608   15.0000
+10           present         colour       31  521.8938   15.0000
+11            absent    conjunction       31 1262.0521   15.0000
+12           present    conjunction       31  986.7377   15.0000
+13            absent    orientation       31  669.2548   15.0000
+14           present    orientation       31  567.6311   15.0000
+15            absent          shape       31  722.6567   15.0000
+16           present          shape       31  545.4914   15.0000
+  breath_technique target_visibility   mean.m   mean.n
+1          control            absent 704.7413  15.0000
+2       mouth_tape            absent 720.0101  15.0000
+3       nasal_plug            absent 748.0229  15.0000
+4          control           present 640.2716  15.0000
+5       mouth_tape           present 642.0171  15.0000
+6       nasal_plug           present 665.8784  15.0000
+present 
+
+Error: ID
+          Df Sum Sq Mean Sq F value Pr(>F)
+Residuals 14 0.8361 0.05972               
+
+Error: ID:breath_technique
+                 Df  Sum Sq  Mean Sq F value Pr(>F)
+breath_technique  2 0.00751 0.003756       1  0.381
+Residuals        28 0.10519 0.003757               
+
+Error: ID:F
+          Df Sum Sq Mean Sq F value Pr(>F)    
+F          2 2.5267  1.2633   227.1 <2e-16 ***
+Residuals 28 0.1557  0.0056                   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:set_size
+          Df  Sum Sq Mean Sq F value   Pr(>F)    
+set_size   1 0.06654 0.06654   54.86 3.32e-06 ***
+Residuals 14 0.01698 0.00121                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:breath_technique:F
+                   Df  Sum Sq  Mean Sq F value Pr(>F)
+breath_technique:F  4 0.00653 0.001632    1.12  0.356
+Residuals          56 0.08158 0.001457               
+
+Error: ID:breath_technique:set_size
+                          Df   Sum Sq   Mean Sq F value Pr(>F)
+breath_technique:set_size  2 0.003675 0.0018377   2.444  0.105
+Residuals                 28 0.021054 0.0007519               
+
+Error: ID:F:set_size
+           Df  Sum Sq Mean Sq F value   Pr(>F)    
+F:set_size  2 0.12990 0.06495   71.08 1.07e-11 ***
+Residuals  28 0.02559 0.00091                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:breath_technique:F:set_size
+                            Df  Sum Sq   Mean Sq F value Pr(>F)
+breath_technique:F:set_size  4 0.00165 0.0004116   0.334  0.854
+Residuals                   56 0.06897 0.0012317               
+absent 
+
+Error: ID
+          Df Sum Sq Mean Sq F value Pr(>F)
+Residuals 14 0.9497 0.06783               
+
+Error: ID:breath_technique
+                 Df  Sum Sq  Mean Sq F value Pr(>F)
+breath_technique  2 0.02123 0.010617   2.171  0.133
+Residuals        28 0.13690 0.004889               
+
+Error: ID:F
+          Df Sum Sq Mean Sq F value   Pr(>F)    
+F          2 2.9670  1.4835   129.4 7.17e-15 ***
+Residuals 28 0.3211  0.0115                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:set_size
+          Df Sum Sq Mean Sq F value   Pr(>F)    
+set_size   1 0.5936  0.5936   145.7 8.68e-09 ***
+Residuals 14 0.0570  0.0041                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:breath_technique:F
+                   Df  Sum Sq  Mean Sq F value Pr(>F)  
+breath_technique:F  4 0.01854 0.004635   3.038 0.0245 *
+Residuals          56 0.08543 0.001526                 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:breath_technique:set_size
+                          Df  Sum Sq   Mean Sq F value Pr(>F)
+breath_technique:set_size  2 0.00030 0.0001503   0.095   0.91
+Residuals                 28 0.04446 0.0015878               
+
+Error: ID:F:set_size
+           Df Sum Sq Mean Sq F value   Pr(>F)    
+F:set_size  2 0.7647  0.3823   106.3 8.34e-14 ***
+Residuals  28 0.1007  0.0036                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Error: ID:breath_technique:F:set_size
+                            Df  Sum Sq   Mean Sq F value Pr(>F)
+breath_technique:F:set_size  4 0.00213 0.0005332   0.374  0.826
+Residuals                   56 0.07976 0.0014244               
+
+######## 250 
+< table of extent 0 x 0 >
+Length  Class   Mode 
+     0   NULL   NULL 
+
+   1 
+2208 
+NULL
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'print': $ operator is invalid for atomic vectors
+
+######## 261 Exp 1 
+no 'OnlineAntiEye_EffectDelay_m1_SEC.rds' among: OnlineAntiEye_EffectDelay_m1_Error.html | OnlineAntiEye_EffectDelay_Correlation_ManualRTxSACLatency.png | online AntiEye - effect delay.R | OnlineAntiEye_EffectDelay_m1_Error.png | OnlineAntiEye_EffectDelay_m1_error.rds | OnlineAntiEye_EffectDelay_m2_1stSaccadeLatency_KR.html | OnlineAntiEye_EffectDelay_m2_KR_1stSaccadeLatency.png | OnlineAntiEye_EffectDelay_m3_RT_KR.html | OnlineAntiEye_EffectDelay_m2_SACLatency.rds | OnlineAntiEye_EffectDelay_m2_SACLatency_KR.rds | EyeData_complete.txt | OnlineAntiEye_EffectDelay_m3_RT_KR.rds | OnlineAntiEye_EffectDelay_m3_SaccadicGain_KR.html | OnlineAntiEye_EffectDelay_m3_RT_KR.png | OnlineAntiEye_EffectDelay_m3_SaccadicGain_KR.png | OnlineAntiEye_EffectDelay_m3_RT.rds | OnlineAntiEye_EffectDelay_m4_SEC1stSAC.html | OnlineAntiEye_EffectDelay_m3_TotalGain.rds | OnlineAntiEye_EffectDelay_m4_SEC.rds | OnlineAntiEye_EffectDelay_m3_TotalGain_KR.rds | OnlineAntiEye_EffectDelay_m4_SEC1stSAC.png
+/results/Experiment 1/OnlineAntiEye_EffectDelay_m1_SEC.rds not found in avfbx; folder holds: OnlineAntiEye_EffectDelay_m1_Error.html | OnlineAntiEye_EffectDelay_Correlation_ManualRTxSACLatency.png | online AntiEye - effect delay.R | OnlineAntiEye_EffectDelay_m1_Error.png | OnlineAntiEye_EffectDelay_m1_error.rds | OnlineAntiEye_EffectDelay_m2_1stSaccadeLatency_KR.html | OnlineAntiEye_EffectDelay_m2_KR_1stSaccadeLatency.png | OnlineAntiEye_EffectDelay_m3_RT_KR.html | OnlineAntiEye_EffectDelay_m2_SACLatency.rds | OnlineAntiEye_EffectDelay_m2_SACLatency_KR.rds | EyeData_complete.txt | OnlineAntiEye_EffectDelay_m3_RT_KR.rds
+Error in utils::download.file(u, f, mode = "wb", quiet = TRUE) : 
+  'url' must be a length-one character vector
+In addition: Warning message:
+In system(paste("python3 scripts/osf_url.py", shQuote(u)), intern = TRUE) :
+  running command 'python3 scripts/osf_url.py 'osf:avfbx:/results/Experiment 1/OnlineAntiEye_EffectDelay_m1_SEC.rds'' had status 1
+
+######## 261 Exp 2 
+SaccadeEffectCongruencyFirstSac ~ AECompatibility * AEDelay2 + 
+    (AECompatibility | Subject) + (AEDelay2 | Subject)
+                           Estimate Std. Error z value Pr(>|z|)
+(Intercept)                   0.562      0.078   7.251    0.000
+AECompatibility1              0.392      0.078   5.010    0.000
+AEDelay21                     0.010      0.056   0.172    0.864
+AECompatibility1:AEDelay21    0.092      0.035   2.662    0.008
+                  
+                   200 ms 800 ms
+  R-E compatible      992   1224
+  R-E incompatible    911   1133
+   AECompatibility AEDelay2     mean.m     mean.n
+1   R-E compatible   200 ms  0.7305054 22.0000000
+2 R-E incompatible   200 ms  0.4928087 23.0000000
+3   R-E compatible   800 ms  0.6768101 23.0000000
+4 R-E incompatible   800 ms  0.5614279 23.0000000
+   AECompatibility     mean.m     mean.n
+1   R-E compatible  0.6964509 23.0000000
+2 R-E incompatible  0.5367276 23.0000000
+c * t + (1 | Subject)
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    0.564      0.077   7.351    0.000
+c              0.783      0.068  11.445    0.000
+t             -0.021      0.067  -0.316    0.752
+c:t           -0.350      0.133  -2.633    0.008
+c * t + (1 + c + t || Subject)
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    0.560      0.076   7.389    0.000
+c              0.787      0.156   5.061    0.000
+t             -0.017      0.110  -0.155    0.877
+c:t           -0.354      0.139  -2.556    0.011
+c * t + (1 + c * t || Subject)
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    0.571      0.076   7.520    0.000
+c              0.797      0.160   4.973    0.000
+t             -0.015      0.103  -0.142    0.887
+c:t           -0.436      0.335  -1.302    0.193
+c * t + (1 + c * t | Subject)
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    0.564      0.079   7.175    0.000
+c              0.785      0.162   4.838    0.000
+t              0.013      0.104   0.129    0.898
+c:t           -0.434      0.333  -1.303    0.192
+
+######## 350 
+, ,  = lab
+
+    
+     IN no yes <NA>
+  L1  1  6   5   49
+  L2  0  0   0   57
+
+, ,  = online
+
+    
+     IN no yes <NA>
+  L1  0  0   0   65
+  L2  0  0   0   68
+
+           
+            L1 L2
+  Cantonese  0  8
+  Chinese    0 29
+  English   65  1
+  Filipino   0  1
+  Japanese   0  1
+  Mandarin   0 25
+  Punjabi    0  1
+  Romanian   0  1
+  Saraiki    0  1
+  <NA>      61 57
+
+192 
+251 
+
+  1 
+251 
+, ,  = L1
+
+             
+               rel unrel
+  noncompound 2016  2016
+  opaque      2016  2016
+  transparent 2016  2016
+
+, ,  = L2
+
+             
+               rel unrel
+  noncompound 2000  2000
+  opaque      2000  2000
+  transparent 2000  2000
+
+   morphType relatedness     prime target
+ transparent       unrel  township    AIR
+ transparent         rel  airplane    AIR
+ transparent       unrel  doughnut   CARE
+ transparent         rel  carefree   CARE
+ transparent         rel crossover  CROSS
+ transparent       unrel southwest  CROSS
+   morphType relatedness      prime target
+ noncompound         rel artificial    ART
+ noncompound       unrel basketball    ART
+ noncompound       unrel  steamship   BOOM
+ noncompound         rel  boomerang   BOOM
+ noncompound         rel   campaign   CAMP
+ noncompound       unrel    ashtray   CAMP
+ morphType relatedness      prime target
+    opaque         rel blacksmith  BLACK
+    opaque       unrel pickpocket  BLACK
+    opaque         rel   blowfish   BLOW
+    opaque       unrel   softball   BLOW
+    opaque         rel  blueprint   BLUE
+    opaque       unrel  stopwatch   BLUE
+
+ 2 
+95 
+
+ 2  4 
+94  1 
+     lab 72       lab 1      lab 43 online 1068      lab 95    online 5 online 1046      lab 65 online 1067   online 18      lab 89 online 1038 online 1015 online 1020 
+      0.042       0.062       0.062       0.271       0.302       0.302       0.344       0.396       0.427       0.448       0.479       0.479       0.510       0.510 
+[1] 251
+ L1  L2 
+122 117 
+   relatedness   morphType group   mean.m   mean.n
+1          rel noncompound    L1 637.5640 122.0000
+2        unrel noncompound    L1 655.9254 122.0000
+3          rel      opaque    L1 634.7940 122.0000
+4        unrel      opaque    L1 648.9786 122.0000
+5          rel transparent    L1 585.7236 122.0000
+6        unrel transparent    L1 625.7179 122.0000
+7          rel noncompound    L2 769.8080 116.0000
+8        unrel noncompound    L2 808.0722 116.0000
+9          rel      opaque    L2 792.8092 116.0000
+10       unrel      opaque    L2 819.0991 116.0000
+11         rel transparent    L2 736.0029 116.0000
+12       unrel transparent    L2 777.2113 117.0000
+   relatedness   morphType group    mod       rt
+1          rel noncompound    L1    lab 632.6517
+2        unrel noncompound    L1    lab 648.6286
+3          rel      opaque    L1    lab 631.3117
+4        unrel      opaque    L1    lab 649.7145
+5          rel transparent    L1    lab 584.3992
+6        unrel transparent    L1    lab 611.4809
+7          rel noncompound    L2    lab 774.4141
+8        unrel noncompound    L2    lab 817.3408
+9          rel      opaque    L2    lab 792.2418
+10       unrel      opaque    L2    lab 824.7211
+11         rel transparent    L2    lab 743.5844
+12       unrel transparent    L2    lab 789.1216
+13         rel noncompound    L1 online 644.5009
+14       unrel noncompound    L1 online 660.0428
+15         rel      opaque    L1 online 637.1822
+16       unrel      opaque    L1 online 648.5930
+17         rel transparent    L1 online 587.4443
+18       unrel transparent    L1 online 638.4049
+19         rel noncompound    L2 online 759.6478
+20       unrel noncompound    L2 online 795.3296
+21         rel      opaque    L2 online 780.1289
+22       unrel      opaque    L2 online 804.4339
+23         rel transparent    L2 online 724.0764
+24       unrel transparent    L2 online 761.7477
+
+-- L1 all 122 people
+                       Estimate Std. Error t value
+(Intercept)              -1.662      0.026 -64.653
+R                         0.057      0.010   5.601
+morphTypeopaque          -0.022      0.025  -0.886
+morphTypetransparent     -0.104      0.025  -4.195
+R:morphTypeopaque         0.025      0.012   1.997
+R:morphTypetransparent    0.066      0.012   5.320
+Data: h[abs(scale(resid(m))) < 2.5, ]
+Models:
+update(m, . ~ . - R:morphType, REML = FALSE): inv ~ R + morphType + (1 | subj) + (0 + R | subj) + (1 | target)
+update(m, REML = FALSE): inv ~ R * morphType + ((1 | subj) + (0 + R | subj)) + (1 | target)
+                                             npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    
+update(m, . ~ . - R:morphType, REML = FALSE)    8 5644.8 5703.3 -2814.4    5628.8                         
+update(m, REML = FALSE)                        10 5629.8 5702.9 -2804.9    5609.8 18.991  2  7.519e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+-- L1 without additional language (lab) 117 people
+                       Estimate Std. Error t value
+(Intercept)              -1.669      0.026 -63.702
+R                         0.056      0.010   5.334
+morphTypeopaque          -0.022      0.025  -0.893
+morphTypetransparent     -0.104      0.025  -4.126
+R:morphTypeopaque         0.029      0.013   2.318
+R:morphTypetransparent    0.070      0.013   5.520
+Data: h[abs(scale(resid(m))) < 2.5, ]
+Models:
+update(m, . ~ . - R:morphType, REML = FALSE): inv ~ R + morphType + (1 | subj) + (0 + R | subj) + (1 | target)
+update(m, REML = FALSE): inv ~ R * morphType + ((1 | subj) + (0 + R | subj)) + (1 | target)
+                                             npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    
+update(m, . ~ . - R:morphType, REML = FALSE)    8 5400.5 5458.6 -2692.2    5384.5                         
+update(m, REML = FALSE)                        10 5383.9 5456.6 -2681.9    5363.9 20.597  2  3.369e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+-- L2 117 people
+                       Estimate Std. Error t value
+(Intercept)              -1.417      0.035 -40.905
+R                         0.068      0.010   6.867
+morphTypeopaque           0.017      0.036   0.469
+morphTypetransparent     -0.062      0.036  -1.717
+R:morphTypeopaque         0.014      0.013   1.055
+R:morphTypetransparent    0.017      0.013   1.268
+Data: h[abs(scale(resid(m))) < 2.5, ]
+Models:
+update(m, . ~ . - R:morphType, REML = FALSE): inv ~ R + morphType + (1 | subj) + (0 + R | subj) + (1 | target)
+update(m, REML = FALSE): inv ~ R * morphType + ((1 | subj) + (0 + R | subj)) + (1 | target)
+                                             npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+update(m, . ~ . - R:morphType, REML = FALSE)    8 5508.6 5566.5 -2746.3    5492.6                     
+update(m, REML = FALSE)                        10 5510.9 5583.3 -2745.5    5490.9 1.6814  2     0.4314
+
+######## 350 script 
+[1] 675
+27: PseudoLists <- read.csv("PseudoListsALL_Lab.csv")
+28: PseudoListsWEB <- read.csv("PseudoListsALL_Online.csv")
+112: subset(ALLdata, group=="L1") -> dataHL1;  #FOCUSING ON L1 ENGLISH SPEAKERS 
+118: dataHL1 <- subset(dataHL1, ID!=102 & ID!=108  & ID!=119  & ID!=120  & ID!=137  & ID!=141  & ID!=142  & ID!=144 & ID!=147 
+119:                   &ID!=163 & ID!=162  & ID!=1001 & ID!=1002 & ID!=1015 & ID!=1016 & ID!=1017 & ID!=1018&ID!=1019 
+120:                   &ID!=1024& ID!=1033 & ID!=1035 & ID!=1042 & ID!=1044 & ID!=1046 & ID!=1048 & ID!=1050& ID!=1052 
+121:                   &ID!=1054& ID!=1059 & ID!=1060 & ID!=1064); 
+162: #nonword accuracy for ID:1004 is very poor (0.3), so remove
+163: dataHL1 <- subset(dataHL1, ID!=1004)
+174: #datapoints below 300 ms and above 3000 ms will be removed
+175: dataL1Acc <- subset(dataHL1, lexicality=="rw");
+176: dataL1Temp <- subset(dataL1Acc, responseaccuracy==1);
+177: dataL1 <- subset(dataL1Temp, rt>300 & rt<3000);
+179: nrow(dataL1Temp)-nrow(dataL1);# (extreme outlier removal) 17 rows deleted
+188: data.trimmed <- dataL1[abs(scale(resid(fm.0))) < 2.5, ] #remove outliers
+190: (nrow(dataL1)-nrow(data.trimmed))/nrow(dataL1) # % 2.56 outliers removed
+195: dataL1$morphType = factor(dataL1$morphType) #by condition to remove NAs
+302: subset(ALLdata, group=="L2") -> dataHL2;  #FOCUSING ON L2 ENGLISH SPEAKERS 
+308: dataL2 <- subset(dataHL2, ID!=515 & ID!=540 & ID!=542& ID!=548 & ID!=554 &
+309:                    ID!=1067 & ID!=1069 & ID!=1076 & ID!=1103  & ID!=1106 & 
+310:                    ID!=1065& ID!=1077& ID!=1092); #focus only on Chinese speakers (subject 103 was renamed as 1072)
+333: dataL2 <- subset(dataL2, ID!=511 & ID!=508)
+352: #ID 1131, 537, 1109, 504,1130 had a low NW accuracy and 1131 also had long mean RT  so remove 
+353: dataL2 <- subset(dataL2, ID!=1131 & ID!=537 & ID!=1109 & ID!=504& ID!=1130)
+364: #datapoints below 300 ms and above 3000 ms will be removed
+365: dataL2Acc <- subset(dataL2, lexicality=="rw");
+366: dataL2Temp <- subset(dataL2Acc, responseaccuracy==1);
+367: dataL2 <- subset(dataL2Temp, rt>300 & rt<3000);
+369: nrow(dataL2Temp)-nrow(dataL2);# (extreme outlier removal) 74 rows deleted
+378: data.trimmed <- dataL2[abs(scale(resid(fm.1))) < 2.5, ] #remove outliers
+380: (nrow(dataL2)-nrow(data.trimmed))/nrow(dataL2) # % 3.01 outliers removed
+385: dataL2$morphType = factor(dataL2$morphType)#by condition to remove NAs
+510:   spread(relatedness, mRT) %>%
+526: )%>% filter(!is.na(GRANDPROFplusExpos.z))
+543:   spread(relatedness, rt) %>%
+614: #first remove NAs otherwise they are counted
+620: summary(top_quartile_ids) #    ID!=1090	 & ID!=1127	 & ID!=1073	 & ID!=1071	 & ID!=5109	 & ID!=513	 
+621: #                             & ID!=1102	 & ID!=1104	 & ID!=528	 & ID!=1100	 & ID!=526	 & ID!=549	 
+622: #                             & ID!=1123	 & ID!=555	 & ID!=1120	 & ID!=1113	 & ID!=5019	 & ID!=557	 
+623: #                             & ID!=1082	 & ID!=518
+627: #remove those and repeat analyses
+628: dataALLnew <- subset(dataALL,     ID!=1090	 & ID!=1127	 & ID!=1073	 & ID!=1071	 & ID!=5109	 & ID!=513	 
+629:                      & ID!=1102	 & ID!=1104	 & ID!=528	 & ID!=1100	 & ID!=526	 & ID!=549	 
+630:                      & ID!=1123	 & ID!=555	 & ID!=1120	 & ID!=1113	 & ID!=5019	 & ID!=557	
+631:                      & ID!=1082	 & ID!=518)
+
+######## 167 
+
+cozmo  long simon 
+   17    19    16 
+
+ 1 
+52 
+
+399 640 
+  1  51 
+
+    0     1 
+32042   997 
+         chose
+increment     0     1
+        0  9049     0
+        1     0 23990
+  chose.yes.no Win.1._Or_Lose.0.
+1            0         0.1014655
+2            1         0.6020842
+[1] 32042
+  condition     mean.m     mean.n
+1     cozmo  0.7129108 17.0000000
+2      long  0.7426086 19.0000000
+3     simon  0.7863305 16.0000000
+  condition s     mean.m     mean.n
+1     cozmo 1  0.7032581 17.0000000
+2      long 1  0.7635483 19.0000000
+3     simon 1  0.7960021 16.0000000
+4     cozmo 2  0.7225777 17.0000000
+5      long 2  0.7210522 19.0000000
+6     simon 2  0.7765926 16.0000000
+          1     2     3     4     5     6     7     8     9    10    11    12    13    14    15    16    17    18    19    20
+cozmo 0.485 0.609 0.657 0.680 0.689 0.708 0.737 0.714 0.757 0.711 0.749 0.755 0.731 0.786 0.729 0.758 0.760 0.752 0.765 0.752
+long  0.477 0.604 0.630 0.674 0.716 0.734 0.754 0.752 0.754 0.787 0.796 0.784 0.784 0.771 0.818 0.813 0.836 0.838 0.796 0.797
+simon 0.488 0.612 0.677 0.750 0.753 0.797 0.797 0.813 0.810 0.806 0.844 0.823 0.832 0.857 0.828 0.839 0.844 0.854 0.849 0.868
+Analysis of Variance Table
+
+Response: chose.yes.no
+          Df  Sum Sq  Mean Sq F value Pr(>F)
+condition  2 0.04485 0.022425  1.6118 0.2099
+Residuals 49 0.68175 0.013913               
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    0.333      0.170   1.952    0.051
+lt             0.344      0.032  10.742    0.000
+klong         -0.390      0.230  -1.692    0.091
+ksimon        -0.227      0.241  -0.942    0.346
+self          -0.297      0.080  -3.704    0.000
+lt:klong       0.177      0.039   4.594    0.000
+lt:ksimon      0.276      0.041   6.701    0.000
+lt:self        0.094      0.032   2.899    0.004
+klong:self     0.359      0.064   5.606    0.000
+ksimon:self    0.246      0.069   3.554    0.000
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)   -0.041      0.209  -0.196    0.844
+lt             0.659      0.018  36.370    0.000
+klong         -0.018      0.284  -0.064    0.949
+ksimon         0.427      0.297   1.440    0.150
+self          -0.141      0.117  -1.201    0.230
+klong:self     0.446      0.164   2.727    0.006
+ksimon:self    0.314      0.172   1.822    0.068
