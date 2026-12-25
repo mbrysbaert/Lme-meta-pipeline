@@ -1,0 +1,24 @@
+{
+  "id": "joc329_e2_rt",
+  "cache_key": "676217126d0183aa217cca9d024dfbb210e1c999c97ce1b48a676221bea9f861",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 18:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "e0ec53b51387ec5fd918fdf067a33df93030900f20f8a06d4f9dce2852a0d82d",
+  "status": "error",
+  "error": "factor Group: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 15416,
+    "columns": ["participant", "Condition", "trialnr", "Match", "accuracy", "PresentationTime", "Langgroup", "Item", "Mapping", "Type", "Preference", "rawrt"],
+    "rows_after_filter": 15416,
+    "dv_values": ["596.2", "619.6", "514.3", "629.2", "410", "446.6"],
+    "dv_missing": 0,
+    "rows_after_exclusions": 15416
+  }
+}
