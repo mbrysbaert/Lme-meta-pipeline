@@ -1,0 +1,32 @@
+# Letters without relevance (block 1), one rare (25%) and one frequent (75%); go / no-go signal; pupil size.
+id: joc96_e2_block1
+paper:
+  doi: 10.5334/joc.96
+  journal: Journal of Cognition
+  title: "Decision Making and Oddball Effects on Pupil Size: Evidence for a Sequential Process"
+experiment: '2'
+data:
+  file: data/PupildataExperiment2.xlsx
+  url: https://osf.io/download/k3z5p/
+  reader: {type: xlsx}
+  filter: "!is.na(Mean) & Block1TargetDistractor == 0 & GoNoGo %in% c(0, 1)"
+columns:
+  participant: ID
+  item: null
+  dv: Mean
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Rare, column: Probability, levels: ['1', '0']}
+  - {name: Go, column: GoNoGo, levels: ['0', '1']}
+covariates: []
+focal:
+  - {term: 'Rare', type: main, predicted: "no oddball effect without relevance (a positive effect would be the classical oddball effect)", family: oddball effect on pupil size}
+exclusions: {standard: false}
+reported:
+  model: "t test / Bayes factor"
+  statistic: "almost identical dilation for rare and frequent letters"
+  p: null
+  n: 25
+notes: "Corrected 25 Dec: Probability 1 is the FREQUENT letter (75% of the trials), not the rare one; blocks 2-3 (targets and distractors) and block 1 (letters without relevance) analysed separately, as in the paper."

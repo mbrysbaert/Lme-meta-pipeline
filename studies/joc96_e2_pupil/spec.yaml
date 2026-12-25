@@ -1,18 +1,16 @@
-# Experiment 2: oddball (target proportion 25/50/75%) and decision (go/no-go)
-# effects on pupil dilation; outcome is the mean baseline-corrected pupil size
-# per trial.
+# Letter matching with a go / no-go signal; pupil size. Blocks 2 and 3: targets rare (25%) or frequent (75%).
+# Rarity, target status and go signal within participants.
 id: joc96_e2_pupil
 paper:
   doi: 10.5334/joc.96
   journal: Journal of Cognition
   title: "Decision Making and Oddball Effects on Pupil Size: Evidence for a Sequential Process"
-experiment: 2
+experiment: '2'
 data:
   file: data/PupildataExperiment2.xlsx
   url: https://osf.io/download/k3z5p/
   reader: {type: xlsx}
-  derive: []
-  filter: "!is.na(Mean) & Probability %in% c(0, 1) & GoNoGo %in% c(0, 1)"
+  filter: "!is.na(Mean) & Block1TargetDistractor %in% c(1, 2) & GoNoGo %in% c(0, 1)"
 columns:
   participant: ID
   item: null
@@ -21,18 +19,19 @@ columns:
 dv_type: continuous
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Rare, column: Probability, levels: ['0', '1']}
+  - {name: Rare, column: Probability, levels: ['1', '0']}
+  - {name: Target, column: Block1TargetDistractor, levels: ['2', '1']}
   - {name: Go, column: GoNoGo, levels: ['0', '1']}
 covariates: []
 focal:
-  - {term: Rare, type: main, predicted: "larger pupil dilation for rare stimuli (oddball effect)", family: oddball effect on pupil size, variant: method}
-  - {term: Go, type: main, predicted: "larger dilation when a response (decision) is required"}
-  - {term: 'Rare:Go', type: interaction, predicted: "oddball and decision effects combine (sequential processing)"}
+  - {term: 'Rare', type: main, predicted: "larger pupil dilation for rare letters", family: oddball effect on pupil size}
+  - {term: 'Target', type: main, predicted: "larger dilation for targets than distractors"}
+  - {term: 'Rare:Target', type: interaction, predicted: "oddball effect only or mainly for targets"}
+  - {term: 'Go', type: main, predicted: "larger dilation when a response is required"}
 exclusions: {standard: false}
-authors_exclusions: see paper; the authors' trial-wise pupil file
 reported:
-  model: repeated-measures ANOVA
-  statistic: see paper
+  model: "repeated-measures ANOVA"
+  statistic: "target F(1, 24) = 41.014, p < .001; rare > frequent significant; interaction F(1, 24) = 20.657, p < .001"
   p: null
-  n: null
-notes: "The paper reports no pupil or RT difference for stimuli differing only in probability, yet this analysis finds lower dilation for Probability = 1 (C3 -.29): the meaning of the Probability column needs checking. Experiment 2 crosses stimulus probability (rare = 1, taken from the Probability column) with go/no-go independently; the file has no TargetDistractor column."
+  n: 25
+notes: "Corrected 25 Dec: Probability 1 is the FREQUENT letter (75% of the trials), not the rare one; blocks 2-3 (targets and distractors) and block 1 (letters without relevance) analysed separately, as in the paper."

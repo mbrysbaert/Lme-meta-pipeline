@@ -10,7 +10,7 @@ experiment: 2
 data:
   file: data/DataforMLM_Exp2.csv
   url: https://osf.io/download/g9h2b/
-  filter: "Saliency %in% c('Salient', 'NonSalient')"
+  filter: "Saliency %in% c('Salient', 'NonSalient') & Condition == 'SingleD'"   # 25 Dec: without the manipulation-check displays, which are all coded valid and slower
 columns:
   participant: participant
   item: Target

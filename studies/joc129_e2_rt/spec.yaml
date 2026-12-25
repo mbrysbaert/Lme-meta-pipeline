@@ -1,0 +1,39 @@
+# Switch between two tasks with visual or auditory stimuli and vocal or pedal responses.
+# Transition and modality compatibility (block-wise) within participants.
+# One of the two tasks frequent (140 of 160 trials), within participants.
+id: joc129_e2_rt
+paper:
+  doi: 10.5334/joc.129
+  journal: Journal of Cognition
+  title: "Crossmodal Effects in Task Switching: Modality Compatibility with Vocal and Pedal Responses"
+experiment: '2'
+data:
+  file: data/Data_EXP2.sav
+  url: https://osf.io/download/5faa604b91419d01a566c0ee/?view_only=9c3f52cfc43d471688f45422d73cacbd
+  reader: {type: sav}
+  prepare: prepare.R
+columns:
+  participant: vp
+  item: null
+  dv: rt
+  accuracy: correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Switch, column: Switch, levels: ['repeat', 'switch']}
+  - {name: Compat, column: Compat, levels: ['compatible', 'incompatible']}
+  - {name: Frequency, column: Frequency, levels: ['frequent', 'infrequent']}
+covariates: []
+focal:
+  - {term: 'Switch', type: main, predicted: "switch costs", family: task-switch cost}
+  - {term: 'Compat', type: main, predicted: "slower with modality-incompatible mappings", family: modality compatibility effect}
+  - {term: 'Switch:Compat', type: interaction, predicted: "larger switch costs with modality-incompatible mappings"}
+  - {term: 'Compat:Frequency', type: interaction, predicted: "larger compatibility effect for the infrequent task"}
+  - {term: 'Switch:Compat:Frequency', type: interaction, predicted: "compatibility effect on switch costs depends on task frequency"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: "repeated-measures ANOVA"
+  statistic: "switch F = 259.17; compatibility F = 8.26, p < .05; switch x compatibility F = 40.60, p < .001 (222 / 136 ms); frequency x compatibility F = 5.09, p < .05; three-way F = 6.45, p < .05"
+  p: null
+  n: 16
+notes: "Coded 25 Dec."

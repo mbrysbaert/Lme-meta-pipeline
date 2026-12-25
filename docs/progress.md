@@ -1459,3 +1459,19 @@ Outlier rule: the current limits stay for JoC; systematic comparison once there 
 Appendix: all 472 JoC articles by year and number, with title and reason or finding (docs/appendix_papers.md, second tab of the registration). 316 not included, 156 coded:
 90 agree, 37 largely, 23 partly, 2 do not agree (17, 108), 2 not comparable (149, 411), 2 waiting (215, 218). Judged by Claude from the reported statistics (docs/verdicts.tsv);
 for 62 older papers whose spec says "see paper", from the abstract. Found on the way: three focal terms without result and six papers whose coding needs a check (state.yaml, later).
+
+## 25 Dec, coding check of the papers with effects against the prediction (author: yes)
+
+Raw counts and means: results/adhoc/check_codes, check_codes2. In 609 analyses only three had terms dropped by the model because of an empty combination of conditions (21 Exp 3a, 3b; 462 Exp 2).
+OUR ERRORS, corrected:
+- 96 Exp 2: Probability 1 = frequent letter, we had taken it as rare; blocks 2-3 and the irrelevant block 1 had been mixed. Now two analyses, as in the paper.
+- 129 Exp 1: Modality is the modality of the stimulus, not compatibility; single-task blocks counted as repetitions; 7 of 16 people lost because the condition columns are empty for them; people 4 and 5 are twice in the
+  file. Conditions rebuilt for all 16. Exp 2, never coded, added.
+- 227 (4 analyses): the files hold manipulation-check displays (all "valid", target at the place of the cue, slower). Left out.
+- 21 Exp 3a, 3b: no new probes in the condition with two probe types; intrusion cost now in condition 1 only, control over familiarity as a condition effect on intrusion probes (4 new analyses).
+- 462 Exp 2: with cues only the cued item was probed, baseline = condition NEVER; split into cue and reward (joc462_e2 removed).
+NOT OUR ERRORS:
+- 108: the paper keeps only trials with perfect performance on the secondary task. With that filter its F values are reproduced (1.04 / .82 / .001 / 2.12, paper 1.16 / .82 / .001 / 2.12); with all trials errors grow with load.
+  Authors' sample added for Exp 2a and 2b (40% and 30% of the people dropped); in 1a and 1b 15% and 11% were dropped, below our limit of 20%.
+- 182: the paper too finds faster responses with a distractor when colours are constant (Exp 1B, 1D, 2B): match.
+- 235 Exp 1: short foreperiods were twice as frequent (non-aging distribution), so the ordinary foreperiod effect is not expected; the asymmetric sequential effect is as reported: match.

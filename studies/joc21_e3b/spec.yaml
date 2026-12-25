@@ -10,7 +10,7 @@ data:
   url: https://osf.io/download/8wcyn/
   reader: {type: txt, sep: "", header: false, col_names: [id, trial, order, condition, probe, SOA, sp_test, sp_origin, tone, RT, correct]}
   derive: []
-  filter: "probe %in% c(2, 3)"
+  filter: "probe %in% c(2, 3) & condition == 1"   # 25 Dec: new probes occur in condition 1 only
 columns:
   participant: id
   item: null
@@ -22,12 +22,10 @@ factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Probe, column: probe, levels: ['2', '3']}
   - {name: SOA, column: SOA, levels: ['1.2', '0.6', '0.3', '0.1']}
-  - {name: Context, column: condition, levels: ['2', '1']}
 covariates: []
 focal:
   - {term: Probe, type: main, predicted: intrusion cost, family: intrusion cost in recognition, variant: method}
   - {term: 'Probe:SOA', type: interaction, predicted: intrusion cost larger at short SOA}
-  - {term: 'Probe:Context', type: interaction, predicted: intrusion cost depends on whether new probes occur}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: participants who did not do task 1 removed by the author (documentation)
 reported:

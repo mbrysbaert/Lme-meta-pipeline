@@ -1,41 +1,35 @@
-# Experiment 1: crossmodal task switching (visual/auditory stimuli, vocal or
-# manual responses); modality-compatible vs incompatible mappings; switch
-# costs by modality compatibility.
+# Switch between two tasks with visual or auditory stimuli and vocal or pedal responses.
+# Transition and modality compatibility (block-wise) within participants.
 id: joc129_e1_rt
 paper:
   doi: 10.5334/joc.129
   journal: Journal of Cognition
   title: "Crossmodal Effects in Task Switching: Modality Compatibility with Vocal and Pedal Responses"
-experiment: 1
+experiment: '1'
 data:
   file: data/Data_EXP1.sav
   url: https://osf.io/download/5faa604ad1894f01c268bd1f/?view_only=9c3f52cfc43d471688f45422d73cacbd
   reader: {type: sav}
-  derive:
-    - {name: correct, expr: "1L - as.integer(Fehler)"}
-    - {name: sw, expr: "c('Repeat', 'Switch')[match(Switch, c(1, 2))]"}
-  filter: "sw %in% c('Repeat', 'Switch') & Modality %in% c(1, 2)"
+  prepare: prepare.R
 columns:
   participant: SNo
   item: null
   dv: rt
-  accuracy: correct
+  accuracy: corr
 dv_type: rt
-rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Switch, column: sw, levels: [Repeat, Switch]}
-  - {name: Modality, column: Modality, levels: ['1', '2']}
+  - {name: Switch, column: Switch, levels: ['repeat', 'switch']}
+  - {name: Compat, column: Compat, levels: ['compatible', 'incompatible']}
 covariates: []
 focal:
-  - {term: Switch, type: main, predicted: "switch costs", family: task-switch cost, variant: method}
-  - {term: Modality, type: main, predicted: "slower responses with modality-incompatible mappings", family: modality compatibility effect, variant: method}
-  - {term: 'Switch:Modality', type: interaction, predicted: "larger switch costs with modality-incompatible mappings"}
+  - {term: 'Switch', type: main, predicted: "switch costs", family: task-switch cost}
+  - {term: 'Compat', type: main, predicted: "slower with modality-incompatible mappings", family: modality compatibility effect}
+  - {term: 'Switch:Compat', type: interaction, predicted: "larger switch costs with modality-incompatible mappings"}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
-authors_exclusions: outliers flagged by the authors (ausreiss) are all 0 in the file
 reported:
-  model: repeated-measures ANOVA
-  statistic: see paper
+  model: "repeated-measures ANOVA"
+  statistic: "switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500); interaction F(1, 15) = 19.68, p < .001 (112 / 81 ms)"
   p: null
   n: 16
-notes: "Modality 1/2 taken as compatible/incompatible (no codebook): the sign of the Modality effect tells whether that holds. Experiment 2 (82 columns) not yet specified."
+notes: "Corrected 25 Dec: the column Modality is the modality of the stimulus, not compatibility; single-task blocks had been counted as repetitions; 7 people without condition columns are now included."

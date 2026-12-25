@@ -1,0 +1,39 @@
+# Experiment 2a: continuous-reproduction visual working memory (three items)
+# under cognitive load 1-3 (attention-demanding processing during retention);
+# outcome: mean absolute reproduction error per trial.
+id: joc108_e2a_authors
+sample: authors
+variant_of: joc108_e2a
+paper:
+  doi: 10.5334/joc.108
+  journal: Journal of Cognition
+  title: Consistent Failure to Produce a Cognitive Load Effect in Visual Working Memory Using a Standard Dual-Task Procedure
+experiment: '2a'
+data:
+  prepare: prepare.R
+  file: data/RickerVergauwe2020E2a.txt
+  url: https://osf.io/download/qr627/
+  reader: {type: txt, sep: ""}
+  derive:
+    - {name: abs_err, expr: "(abs(err1) + abs(err2) + abs(err3)) / 3"}
+  filter: "!is.na(abs_err) & load %in% c(1, 2, 3)"
+columns:
+  participant: sub
+  item: null
+  dv: abs_err
+  accuracy: null
+dv_type: continuous
+factors:
+  # three load levels; sum coding, effect size is R2
+  - {name: Load, column: load, levels: ['1', '2', '3']}
+covariates: []
+focal:
+  - {term: Load, type: main, predicted: "larger errors under higher cognitive load (time-based resource sharing); the paper reports no load effect", family: cognitive load effect in working memory, variant: material}
+exclusions: {standard: false}
+authors_exclusions: see paper
+reported:
+  model: Bayesian ANOVA
+  statistic: evidence for no load effect
+  p: null
+  n: null
+notes: "Authors' sample: trials with perfect secondary-task performance, people who completed the experiment and have trials at every load. Errors are in degrees (orientation or colour wheel); the mean absolute error over the three items of a trial is used."
