@@ -1,0 +1,49 @@
+{
+  "id": "joc375_e3_learn",
+  "cache_key": "282b7a3fa1d4bba8787cdfec503fa9ddfb3a627b3a0c376b3c43175a3d3783cc",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 21:39",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "95fe3c91025bb6c9883e0a7f9bc65464843fbc24a73c48e191ea1be161a37d88",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 2502,
+    "participants_in": 30,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8387,
+    "participants_low_accuracy": 3,
+    "accuracy_retained": 0.8821,
+    "error_trials": 265,
+    "rt_median_correct": 667,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 1983,
+    "participants_out": 27
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ TrialType + (1 + re_TrialType_1 + re_TrialType_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ TrialType + (1 + re_TrialType_1 + re_TrialType_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "TrialType",
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
