@@ -1,64 +1,66 @@
-# Dry run 2026-12-25 17:45 UTC, 10 experiments
+# Dry run 2026-12-25 18:16 UTC, 10 experiments
 
-## joc196_e3: ok
-rows 7803 -> 7803 -> 7803; participants 65 -> 65; items -; within: Resit,Feedback
-cells: 1/1 5.93 | 0/1 6.23 | 1/0 5.95 | 0/0  6.4
-  Resit: crude b = 0.375
-  Resit:Feedback: crude b = 0.151
-  paper: resit effect BF10 = 4.14e5 (single exam M = 6.33, first of two M = 5.97); no support for the interaction with feedback
+## joc122_acc: ERROR
+'names' attribute [8] must be the same length as the vector [2] [prepare script]
+rows read 22581 / prepared - / after filter NA ; dv values:  
 
-## joc324_fakenewsdudes: ok
-rows 22208 -> 5568 -> 5568; participants 87 -> 87; items 32; within: Time,Truth
-cells: Inoculation/post/fake 2.29 | Control/post/fake 2.75 | Inoculation/pre/fake  2.7 | Control/pre/fake 2.83 | Inoculation/post/real 3.61 | Control/post/real 3.93 | Inoculation/pre/real 4.17 | Control/pre/real    4
-  Game:Time:Truth: crude b = -0.169 (against the coded prediction)
-  paper: F(1, 85) = 2.79, p = .10 (three-way Game x Pre/Post x Truth)
+## joc122_rt: ERROR
+'names' attribute [8] must be the same length as the vector [2] [prepare script]
+rows read 22581 / prepared - / after filter NA ; dv values:  
 
-## joc324_phackers: ok
-rows 88 -> 5629 -> 5629; participants 88 -> 88; items 32; within: Time,Truth
-cells: Inoculation/post/fake 2.45 | Control/post/fake 2.68 | Inoculation/pre/fake 2.74 | Control/pre/fake 2.78 | Inoculation/post/real 2.51 | Control/post/real  2.9 | Inoculation/pre/real 2.93 | Control/pre/real 3.05
-  Game:Time:Truth: crude b = -0.0594 (against the coded prediction)
-  paper: F < 1 (three-way Game x Pre/Post x Truth)
+## joc157_s1_mem: ERROR
+factor Distance: values not among the listed levels [exclusions and coding]
+columns: Subject | Triplet | Direction | Distance | memory 
+rows read 16 / prepared 896 / after filter 896 ; dv values: 1, 0, NA 
 
-## joc324_teambikes: ok
-rows 88 -> 5632 -> 5632; participants 88 -> 88; items 32; within: Time,Truth
-cells: Inoculation/post/fake 2.82 | Control/post/fake 3.59 | Inoculation/pre/fake 3.61 | Control/pre/fake 3.66 | Inoculation/post/real 3.44 | Control/post/real 4.01 | Inoculation/pre/real 3.96 | Control/pre/real 4.07
-  Game:Time:Truth: crude b = 0.256
-  paper: F(1, 86) = 4.33, p = .04 (three-way Game x Pre/Post x Truth)
+## joc329_e2_rt: ERROR
+factor Group: values not among the listed levels [exclusions and coding]
+columns: participant | Condition | trialnr | Match | accuracy | PresentationTime | Langgroup | Item | Mapping | Type | Preference | rawrt 
+rows read 15416 / prepared - / after filter 15416 ; dv values: 596.2, 619.6, 514.3, 629.2, 410, 446.6 
 
-## joc448_e1: ok
-rows 87426 -> 9278 -> 8981; participants 117 -> 116; items 40; accuracy 0.977; within: TimeDirection,ResponseSide
-cells: past/right  608 | future/right  605 | past/left  609 | future/left  610
-  TimeDirection:ResponseSide: crude b = 6.14
-  paper: Time position x side b = -0.0030 (log RT), t = -1.51, p = .132
+## joc329_rt: ok
+rows 2719 -> 2719 -> 2714; participants 24 -> 24; items 60; accuracy    1; within: Mapping,Type
+cells: Single/Synonym/Bilingual  555 | Double/Synonym/Bilingual  686 | Single/Homograph/Bilingual  558 | Double/Homograph/Bilingual  758 | Single/Synonym/Monolingual  565 | Double/Synonym/Monolingual  677 | Single/Homograph/Monolingual  567 | Double/Homograph/Monolingual  745
+  Mapping: crude b =  153
+  Mapping:Type: crude b =   65
+  Mapping:Group: crude b = -13.4 (against the coded prediction)
+  paper: homograph cost larger than synonym cost; no reliable group difference (see paper)
 
-## joc448_e2: ok
-rows 86652 -> 9080 -> 7007; participants 116 -> 105; items 40; accuracy 0.851; within: TimeDirection,ResponseSide
-cells: past/right  792 | future/right  794 | past/left  785 | future/left  807
-  TimeDirection:ResponseSide: crude b =   18
-  paper: Time position x side b = -0.0062 (log RT), t = -2.70, p = .007
+## joc36_e1: ok
+rows 617 -> 617 -> 617; participants 78 -> 78; items 16; within: Passive,Adjunct
+cells: get/By 3.82 | be/By 5.47 | get/no_By 4.07 | be/no_By 5.87
+  Passive: crude b = 1.62
+  Passive:Adjunct: crude b = 0.264
+  paper: see paper
 
-## joc448_e3: ok
-rows 51022 -> 9412 -> 8194; participants 120 -> 118; items 40; accuracy 0.886; within: TimeDirection,ResponseSide
-cells: past/right  733 | future/right  714 | past/left  723 | future/left  721
-  TimeDirection:ResponseSide: crude b = 17.3
-  paper: Time position x side b = -0.0054 (log RT), t = -2.30, p = .022
+## joc36_e2: ok
+rows 1080 -> 1080 -> 1080; participants 60 -> 60; items 18; within: Passive,Adjunct
+cells: get/non-agentive-by 49.2 | be/non-agentive-by 61.5 | get/agentive-by 64.6 | be/agentive-by 83.6 | get/non-by_adverbial 66.2 | be/non-by_adverbial 81.1
+  Passive: crude b = 15.4
+  Adjunct: more than 1 df
+  Passive:Adjunct: more than 1 df
+  paper: main effects of passive type and adjunct type (bootstrapped 95% CIs, Table 7)
 
-## joc463_e1: ok  !! 80% of trials removed
-rows 36172 -> 25170 -> 5156; participants 10 -> 10; items -; within: Condition
-cells: active -12.2 | replay 46.5
-  Condition: crude b = 7.75
-  paper: estimate 11.78 ms, t(7.6) = 1.30, p = .231; BF10 = 0.46
+## joc36_e3: ok
+rows 752 -> 750 -> 750; participants 47 -> 47; items 16; within: Passive,Adjunct
+cells: get/By 4.67 | be/By 5.87 | get/no_By 4.52 | be/no_By 6.24
+  Passive: crude b = 1.46
+  Passive:Adjunct: crude b = 0.532
+  paper: be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs, Table 10)
 
-## joc463_exp1_intended: ok  !! 65% of trials removed
-rows 24151 -> 6501 -> 2259; participants 10 -> 10; items -; within: Condition
-cells: active 77.5 | replay  8.6
-  Condition: crude b = 16.9
-  paper: estimate 3.34 ms, t(7.8) = 0.20, p = .848; BF10 = 0.07
+## joc375_e1_omission: ok
+rows 7920 -> 6282 -> 6282; participants 33 -> 33; items -; within: Distractor,Instruction
+cells: low/informative 0.221 | high/informative 0.255 | low/general 0.184 | high/general 0.306
+  Distractor: crude b = 0.078
+  Distractor:Instruction: crude b = 0.0861
+  paper: Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001
 
-## joc463_exp1_unintended: ok  !! very unequal cells; 77% of trials removed
-rows 24151 -> 10329 -> 2365; participants 10 -> 10; items -; within: Condition
-cells: active 24.5 | replay 16.9
-  Condition: crude b = 17.3
-  paper: estimate -5.04 ms, t(1512.5) = -0.28, p = .776; BF10 = 0.08
+## joc375_e2_rt: ok  !! 35% of trials removed
+rows 26631 -> 36555 -> 23748; participants 242 -> 174; items -; accuracy 0.881; within: Distractor,Instruction
+cells: low/informative/colour_valid  623 | high/informative/colour_valid  623 | low/general/colour_valid  625 | high/general/colour_valid  639 | low/informative/value_valid  615 | high/informative/value_valid  622 | low/general/value_valid  612 | high/general/value_valid  631
+  Distractor: crude b =  9.1
+  Distractor:Instruction: crude b =   11
+  Distractor:Instruction:Group: crude b = -6.38 (against the coded prediction)
+  paper: Distractor F(1,183) = 35.95, p < .001; Distractor x Instruction F(1,183) = 11.75, p = .001; three-way see paper
 
-TOTAL: 10 ok, 0 with errors
+TOTAL: 6 ok, 4 with errors: joc122_acc, joc122_rt, joc157_s1_mem, joc329_e2_rt
