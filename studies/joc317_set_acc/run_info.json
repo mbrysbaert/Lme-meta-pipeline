@@ -1,0 +1,39 @@
+{
+  "id": "joc317_set_acc",
+  "cache_key": "36c4de2b5a79d6c406e5a828235290c0be46d8914ea1b4f1e7f16b84959d5e86",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 04:45",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "9693c99169f0b7ea74646a99f283579a6f3af129265774047895922f908323e2",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 3300,
+    "participants_in": 50,
+    "rows_out": 3300,
+    "participants_out": 50
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Ambiguity + (1 + re_Ambiguity_1 || item) + (1 + re_Ambiguity_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Ambiguity + (1 + re_Ambiguity_1 | item) + (1 + re_Ambiguity_1 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Ambiguity",
+  "within_items": "Ambiguity",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
