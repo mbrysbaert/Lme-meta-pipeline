@@ -1023,10 +1023,10 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc360_e2_acc | glmer binomial | Predictability | 0.23 | 0.33 | 0.083 | 23/23 |  | Predictability F(1,22) = 5.56, p < .05 (2 x 2 with time in trial) |  |
 | joc360_e2_rt | gaussian | Predictability | 0.31 | 0.61 | 0.003 | 20/23 | 0.77 | Predictability F(1,22) = 6.43, p = .02 (2 x 2 with time in trial) |  |
 | joc360_e2_rt | lmer -1000/RT | Predictability | 0.33 | 0.73 | 1e-04 | 20/23 | 0.77 | Predictability F(1,22) = 6.43, p = .02 (2 x 2 with time in trial) |  |
-| joc368_e1 | gaussian | WMload:LTMload | -0.06 | -0.19 | 0.249 | 28/28 |  | LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75 |  |
-| joc368_e1 | glmer binomial | WMload:LTMload | -0.06 | NA | 0.238 | 28/28 |  | LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75 |  |
-| joc368_e2 | gaussian | LTMload | 0.00 | 0.00 | 0.979 | 29/29 |  | LTM load at WM load 4: BF10 = 0.08 (evidence for no effect) |  |
-| joc368_e2 | glmer binomial | LTMload | 0.01 | NA | 0.940 | 29/29 |  | LTM load at WM load 4: BF10 = 0.08 (evidence for no effect) |  |
+| joc368_e1 | gaussian | WMload:LTMload | 0.28 | 0.71 | 2e-06 | 28/28 |  | LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75 |  |
+| joc368_e1 | glmer binomial | WMload:LTMload | 0.26 | NA | 9e-13 | 28/28 |  | LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75 |  |
+| joc368_e2 | gaussian | LTMload | -0.03 | -0.07 | 0.707 | 29/29 |  | LTM load at WM load 4: BF10 = 0.08 (evidence for no effect) |  |
+| joc368_e2 | glmer binomial | LTMload | -0.04 | NA | 0.526 | 29/29 |  | LTM load at WM load 4: BF10 = 0.08 (evidence for no effect) |  |
 | joc36_e1 | gaussian | Passive | 0.49 | 0.67 | 3e-08 | 78/78 |  |  |  |
 | joc36_e1 | gaussian | Passive:Adjunct | 0.03 | 0.11 | 0.322 | 78/78 |  |  |  |
 | joc36_e1 | clmm logit | Passive | 0.55 | NA | 2e-40 | 78/78 |  |  |  |
