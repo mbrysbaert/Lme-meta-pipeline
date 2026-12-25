@@ -25,17 +25,17 @@ dv_type: rt
 rt_unit: s
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Group, column: group, levels: [beginner, intermediate, advanced, L1]}
-  - {name: Type, column: type, levels: [novel, realroot, nonroot]}
+  - {name: Group, column: group, levels: [L1, advanced, intermediate, beginner]}
+  - {name: Type, column: type, levels: [nonroot, realroot, novel]}
 covariates: []
 focal:
   - {term: Type, type: main, predicted: novel derivations hardest to reject}
   - {term: "Group:Type", type: interaction, predicted: morphological effects change with proficiency (F(6, 16177.8) = 7.31 for RTs)}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
-authors_exclusions: see the paper; length entered as a covariate and string endings as a random factor
+authors_exclusions: see the paper; responses above 10 s; length entered as a covariate and string endings as a random factor
 reported:
   model: logit / linear mixed models with random intercepts for participants, items and string endings
   statistic: "RT group x type F(6, 16177.8) = 7.31"
   p: "< .001"
   n: 146
-notes: "Group is between participants with four levels; type has three pseudo-word levels. The authors' covariates (length) and the string-ending random factor are not part of the standard model. Participant accuracy for the exclusion rule is computed over all trials of the task (words and pseudo-words)."
+notes: "Accuracy recomputed from the key as in the authors' script: in the files the novel derivations are scored with yes (j) as the correct answer, the reverse of the paper. Group is between participants with four levels; type has three pseudo-word levels. The authors' covariates (length) and the string-ending random factor are not part of the standard model. Participant accuracy for the exclusion rule is computed over all trials of the task (words and pseudo-words)."

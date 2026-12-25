@@ -1,0 +1,42 @@
+# Letter search in Italian pseudowords (3rd graders, 5th graders, adults):
+# target letter in a suffix vs non-suffix ending, at the word end (regular)
+# or at the beginning (reversed). Target-present trials.
+id: joc153_e2_rt_authors
+sample: authors
+variant_of: joc153_e2_rt
+paper:
+  doi: 10.5334/joc.153
+  journal: Journal of Cognition
+  title: Morpheme Position Coding in Reading Development as Explored With a Letter Search Task
+experiment: 2
+data:
+  file: data/LetterSearch_Data_Experiment-2.dat
+  url: https://osf.io/download/u8ey6/
+  reader: {type: csv, sep: ""}
+  prepare: prepare.R
+  filter: "TrialStatus == 'Target'"
+columns:
+  participant: Subject
+  item: Item
+  dv: rt
+  accuracy: acc
+dv_type: rt
+rt_unit: ms
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Affix, column: AffixStatus, levels: [suffixed, nonsuffixed]}
+  - {name: Position, column: Position, levels: [regular, reversed]}
+  - {name: Grade, column: Grade, levels: [Adults, '5', '3']}
+covariates: []
+focal:
+  - {term: Affix, type: main, predicted: "faster detection of letters in suffixes than in non-suffix endings", family: morpheme (suffix) effect in letter search, variant: method}
+  - {term: 'Affix:Position', type: interaction, predicted: "suffix advantage only at word endings (position-specific)"}
+  - {term: 'Affix:Position:Grade', type: interaction, predicted: "position-specific suffix coding develops with reading experience"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
+authors_exclusions: "APPLIED here (prepare.R): 34 of the 131 people (26%) with less than 60% correct over all 192 trials"
+reported:
+  model: (g)lmer
+  statistic: see paper
+  p: null
+  n: 97
+notes: "Authors' sample: 20 third-graders and 14 fifth-graders dropped, as in the paper. Grade has 3 levels (contr.sum, R2). Experiment 2 is a replication; the paper reports that the effects did not replicate."

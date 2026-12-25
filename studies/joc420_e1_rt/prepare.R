@@ -3,5 +3,8 @@
 rev <- aux[["rev"]]; k <- unique(raw[c("item", "type")])
 rev$type <- k$type[match(rev$item, k$item)]
 if (anyNA(rev$type)) stop("items without a type: ", paste(head(unique(rev$item[is.na(rev$type)]), 20), collapse = ", "))
-co <- c("sub", "group", "item", "lexicality", "type", "resp_corr", "resp_rt")
+## "novel words were mistakingly coded with j as expected answer: we need to recode" (authors' script, line 75):
+## the right answer to every pseudo-word is f (no), to every word j (yes). Gives the paper's 16815 correct trials.
+co <- c("sub", "group", "item", "lexicality", "type", "key", "resp_rt")
 data <- rbind(raw[co], rev[co])
+data$resp_corr <- as.numeric(data$key == ifelse(data$lexicality == "word", "j", "f"))

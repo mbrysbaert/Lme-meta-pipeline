@@ -25,19 +25,19 @@ Everything needed is in the repository: do not download or probe files that alre
 - [x] joc.261 (4 analyses): coding correct: counts and means right, the authors' fitted models give their statistics. Their model for Exp 1 has no random slopes, that for Exp 2 none for the interaction; with them p = .065 and .19. (The z = 7.25 for compatibility in Exp 2 in the text is that of the intercept; the effect has z = 5.01.)
 - [x] joc.350 (4 analyses, now 6): ERROR, corrected: the item number is another word in the online and the lab file; item is now the target word. Native speakers prime x type p = .006 / .0002 (was .29), second language ns, as in the paper. Authors' sample added for the native speakers (25% dropped).
 - [x] joc.167 (1 analyses): coding correct: groups, recipients, trials and scores right (32042 trials). The paper's b = -.44 is the group difference on the first trial of a block, in a model without block or learning-rate differences between people; group means .71 / .74 / .79 (one-time, repeated, none), p = .21.
-- [ ] joc.472 (8 analyses): Slower first decisions in a foreign language in both experiments; the effect of dilemma type on choices in Exp 1 (paper p = .002) is not found (p = .47).
+- [x] joc.472 (8 analyses): coding correct: conditions, choices and reversals as in the authors' scripts. With the paper's random intercepts of people only the dilemma effect is found (b = -.33, z = -4.5; paper OR = .75); with the 24 dilemmas random it is not (z = -.9). Utilitarian choices run from .18 to .95 per dilemma.
 
 ### C. A reason is already logged; only confirm that the coding is right
 
-- [ ] joc.135 (3 analyses): Object and type effects in all experiments, colour effect in Exp 2; the interactions with colour of Exp 3 are not found (p = .66 and .43).
-- [ ] joc.351 (3 analyses): Main effect of Exp 1 as reported; the group interaction depends on the sample: absent with everybody (p = .27), present in the authors' selection (p = .017).
-- [ ] joc.415 (8 analyses): Reward speeds up the Stroop task with a long horizon, as reported; the effect on accuracy in the dot-motion task is not found.
+- [x] joc.135 (3 analyses): coding correct: 42 trials per person, onsets, conditions and window right. Exp 2: colour competitor preferred only in colour (p = .001), as in the paper. Exp 3 (blank screen) has few looks (12% of the trials per object); by person the colour effects are ns. The paper's t = 2.41 and -2.99 treat the 50-ms bins as independent.
+- [x] joc.351 (3 analyses): coding correct: groups, orders, 18 + 18 trials per person and means right (Exp 2 .60 / .55 and .73 / .74, paper .60 / .54 and 0.7 / .74). In the authors' sample their model gives p = .002 (paper .003), see 22 Dec.
+- [x] joc.415 (8 analyses): coding correct: exactly the paper's numbers of trials (18050 and 27233). With the paper's random slopes (difficulty only) the reward effect on accuracy in Exp 2 is found (p = .015, x difficulty .011; paper .01 and .01); with all slopes it is not (.88, .59).
 - [ ] joc.420 (2 analyses): Group x type interaction in accuracy as reported, but not in RTs (p = .55; the paper used random intercepts only).
-- [ ] joc.477 (3 analyses): Effect of remembering and no difference in pair accuracy, as reported; accuracy x remembering (paper p = .002) is not significant here (p = .08).
+- [x] joc.477 (3 analyses): coding correct: pictures, pair types, time-outs and the 6 dropped people right; means and number of trials as in the paper (2195 trials, paper 2194). The paper's regression without random effects gives p = .001 (paper .002).
 
 ### D. Only null results (a coding error also gives null results): short check of the design
 
-- [ ] joc.153: No processing advantage for suffixes, the paper's overall conclusion (its weak effect in Exp 1 is not found).
+- [x] joc.153 (4 analyses, now 6): coding correct: people, conditions and means right (Exp 2 adults 7.97 / 8.91 / 12.34 / 15.00% errors, identical to the paper). The effect in Exp 1 is weak in the paper too (three-way chi2 = 9.42; 8.4 here with the paper's random intercepts and nearly its sample). The authors dropped 34 of the 131 people of Exp 2 (26%): authors' sample added (rule of 22 Dec).
 - [ ] joc.196: No resit effect on actual study time, as reported.
 - [ ] joc.271: Same direction, but the interaction is weaker here (p = .052 and .014, paper < .001).
 - [ ] joc.324: No effect of three games, as reported; the effect of the fourth game (paper p = .04) is not found (p = .18).
@@ -50,6 +50,8 @@ Everything needed is in the repository: do not download or probe files that alre
 
 ### E. All other coded papers: numbers and means
 - [ ] script: people in the file against the paper (`reported: n`; 176 analyses have none: take the number from the full text with a regular expression, read only what is unclear)
+- [ ] script: `reported: n` equal to our own number may have been copied from the file (joc.420): always take the number from the full text
+- [ ] script: conditions with accuracy below chance in one cell only (joc.420: accuracy column reversed for one condition)
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
 - [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)
 - [ ] script: analyses that stack several files: does an item number mean the same item in each file (joc.350)?
@@ -80,6 +82,10 @@ Added after part 2 (joc.53, 77, 350, 388):
 - A second sheet in the workbook; one condition with two names (joc.77).
 - Item numbers that differ between two stacked files: item effects too weak or strange (joc.350).
 - A raw log that does not agree with the authors' own summary table (joc.388): compare the two.
+
+Added after part 3 (joc.420):
+- A second data file with more people (collected during the review): compare the number of people with the paper AND the other files of the repository. The field `reported: n` was wrong too: it had been filled in from our file.
+- An accuracy column that the authors' script repairs before use (here reversed for one of the three conditions). Sign: accuracy below chance, or best in the group that should be worst, in one condition only.
 
 ## Step 2, only where step 1 finds an error
 Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).
