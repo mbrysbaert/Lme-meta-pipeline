@@ -10,8 +10,9 @@ data:
   file: data/exe.csv
   url: https://osf.io/download/4p6mt/
   reader: {type: csv, dec: ","}
-  derive: []
-  filter: "Condition %in% c('control', 'success') & `outliers(3SD)` == 0"
+  derive:
+    - {name: Cond, expr: "tolower(trimws(Condition))"}
+  filter: "Cond %in% c('control', 'success') & `Item#` > 0"
 columns:
   participant: "Subject#"
   item: "Item#"
@@ -21,16 +22,16 @@ dv_type: rt
 rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: Condition, column: Condition, levels: [success, control]}
+  - {name: Condition, column: Cond, levels: [success, control]}
   - {name: Group, column: Group, levels: [Young, Older]}
 covariates: []
 focal:
   - {term: 'Condition:Group', type: interaction, predicted: faster strategy execution after prior-task success, in older adults only, family: prior-task success effect, variant: population}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.0, rt_rule: '22 Dec 2026'}
-authors_exclusions: latency outliers flagged by the authors (outliers column)
+authors_exclusions: "latency outliers (more than 3 SD; 0 in the column outliers(3SD)), not applied here"
 reported:
   model: ANOVA on participant means
-  statistic: see paper
+  statistic: "age x condition F(1, 110) = 7.71; older adults 3866 ms (success) vs 4871 ms (control), young adults F < 1"
   p: null
-  n: null
-notes: "Production task (participants type an estimate): chance is 0, so the participant rule keeps those above 10% correct. Arithmetic estimation latencies run to many seconds; the relative upper limit of the standard rule applies. Semicolon/decimal-comma file: check the separator."
+  n: 114
+notes: "Production task (participants type an estimate): chance is 0, so the participant rule keeps those above 10% correct. Arithmetic estimation latencies run to many seconds; the relative upper limit of the standard rule applies. Semicolon/decimal-comma file: check the separator. Coding check 25 Dec 2026: in outliers(3SD) 1 = trial kept and 0 = outlier; the old filter kept only the outliers (145 of 7410 trials). Two older participants have Success with a capital. Item 0 is an extra first problem next to the 64 of the design."

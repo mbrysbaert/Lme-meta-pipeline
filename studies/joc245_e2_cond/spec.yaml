@@ -9,7 +9,7 @@ experiment: '2'
 data:
   file: data/Exp_all_memData.csv
   url: https://osf.io/download/yg8bw/
-  filter: "exp == 2 & ISR == 1 & !is.na(DFR)"
+  filter: "exp == 2 & IFR_input == 1 & !is.na(DFR)"
 columns:
   participant: id
   item: word
@@ -31,4 +31,4 @@ reported:
   statistic: "see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall but ambiguous on conditionalised recall; Exp 4 # distractors effect on conditionalised recall only; Exp 5-6 no CL or FT effects"
   p: null
   n: 24
-notes: "Authors' wrangled file (all experiments). Codes from 01_wrangling.R: cl 1 = low load, 2 = high; ro = distractors per word; ft 1 = short, 2 = long free time (Table 1). Conditionalised: words correctly recalled in immediate serial recall (ISR == 1)."
+notes: "Authors' wrangled file (all experiments). Codes from 01_wrangling.R: cl 1 = low load, 2 = high; ro = distractors per word; ft 1 = short, 2 = long free time (Table 1). Conditionalised: words recalled in immediate recall in any order (IFR_input == 1), as in 02_analysis.R (teDFR). Coding check 25 Dec 2026: before, only words recalled in the correct position (ISR == 1)."

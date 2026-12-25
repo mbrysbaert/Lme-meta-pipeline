@@ -26,16 +26,16 @@ rt_unit: ms
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
   - {name: Transition, column: transition, levels: [Wechsel, Wiederholung]}
-  - {name: Expectancy, column: expect, levels: [haeufig, selten]}
+  - {name: Expectancy, column: expect, levels: [selten, haeufig]}
 covariates: []
 focal:
   - {term: Transition, type: main, predicted: "switch costs", family: task-switch cost, variant: method}
-  - {term: 'Transition:Expectancy', type: interaction, predicted: "smaller switch costs when the transition was expected (frequent for that interval)"}
+  - {term: Expectancy, type: main, predicted: "more accurate when the transition (switch or repetition) is the frequent one for the interval", family: time-based expectancy, variant: method}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
 authors_exclusions: see paper
 reported:
   model: see paper
-  statistic: see paper
+  statistic: "errors: no significant main effects or interactions"
   p: null
-  n: null
-notes: "German labels: Wiederholung = repetition, Wechsel = switch, haeufig = frequent (expected), selten = rare. Session 1 file not used."
+  n: 189
+notes: "German labels: Wiederholung = repetition, Wechsel = switch, haeufig = frequent (expected), selten = rare. Session 1 file not used. Coding check 25 Dec 2026: haeufigkeit = is this transition frequent after this interval, for switches and repetitions alike, so the paper's expectancy effect is the main effect of Expectancy (hypothesis: main effect, no interaction); before, the interaction with Transition was taken as focal."

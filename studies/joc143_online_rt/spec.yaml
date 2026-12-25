@@ -30,11 +30,12 @@ focal:
   - {term: Congruency, type: main, predicted: "congruency effect", family: congruency effect (flanker/prime), variant: method}
   - {term: 'Congruency:PrevCongruency', type: interaction, predicted: "smaller congruency effect after incongruent trials (congruency sequence effect)"}
   - {term: 'Congruency:Order', type: interaction, predicted: "congruency effect depends on the temporal order of prime and target"}
+  - {term: 'Congruency:PrevCongruency:Order', type: interaction, predicted: "larger congruency sequence effect when the prime precedes the target"}
 exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5, acc_rule: '23 Dec 2026'}
 authors_exclusions: trials after errors removed (acc_prev), as usual for sequence effects
 reported:
   model: see paper
-  statistic: see paper
+  statistic: "congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01, p = .010; congruency x order F(1, 59) = 16.49, p < .001; three-way with current order not significant"
   p: null
   n: 62
-notes: "Which experiment is online is taken from the experiment column; the paper's N are 41 and 62."
+notes: "Which experiment is online is taken from the experiment column; the paper's N are 41 and 62. Coding check 25 Dec 2026: the paper's first question (is the sequence effect larger for prime-target order) added as focal term; it was in the model but not reported."
