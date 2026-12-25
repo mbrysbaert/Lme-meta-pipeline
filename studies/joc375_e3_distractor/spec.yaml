@@ -1,0 +1,35 @@
+# Value-modulated attentional capture, RT version online (Experiment 3): search for a diamond.
+# Instructed phase: the colour of the coming shape is announced; the distractor has that colour, or all shapes are grey.
+id: joc375_e3_distractor
+paper:
+  doi: 10.5334/joc.375
+  journal: Journal of Cognition
+  title: "Prospective Distractor Information Reduces Reward-Related Attentional Capture"
+experiment: '3'
+data:
+  file: data/Exp3_raw.csv
+  url: https://osf.io/download/qvckx/
+  reader: {type: csv, sep: "\x01", quote: "", header: false}   # plain lines
+  aux:
+    - {name: final, file: data/Exp3_final.xlsx, url: "https://osf.io/download/pmqjx/"}
+  prepare: prepare.R
+  filter: "phase == '2' & Trial %in% c('baseline', 'low', 'high') & correct %in% c('0', '1')"
+columns:
+  participant: uniqueSubID
+  dv: rt
+  accuracy: correct01
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: TrialType, column: Trial, levels: ['baseline', 'low', 'high']}
+covariates: []
+focal:
+  - {term: 'TrialType', type: main, predicted: "with advance information the high-reward distractor no longer slows more than the low-reward one; both slower than baseline", family: value-modulated attentional capture}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "one person with more than 20% invalid trials; more than 40% errors"
+reported:
+  model: "repeated-measures ANOVA on participant means (3 trial types)"
+  statistic: "F(2,118) = 30.24, p < .001; high vs low t(59) = 0.87, p = .387"
+  p: null
+  n: 60
+notes: "HALF OF THE SAMPLE (flagged; decision of the author, 25 Dec 2026): the shared raw file holds 30 of the 60 people in the authors' final table; 63 others in the file were tested 1-2 days earlier with a version in which the trials with a coloured target went wrong (45% correct), and are left out. Timeouts removed. No item factor. "
