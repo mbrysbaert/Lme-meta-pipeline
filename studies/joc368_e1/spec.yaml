@@ -1,5 +1,5 @@
 # Cued recall of word pairs held in working memory (WM load) alongside pairs known from long-term
-# memory (LTM load); Experiment 1. New (WM) pairs only, as in the focal comparisons.
+# memory (LTM load); Experiment 1. All pairs of the immediate test, as in the paper's analysis.
 id: joc368_e1
 paper:
   doi: 10.5334/joc.368
@@ -7,10 +7,13 @@ paper:
   title: "When Load is Low, Working Memory is Shielded From Long-Term Memory's Influence"
 experiment: 1
 data:
-  file: data/DataDCR_e1.rda
-  url: https://osf.io/download/65112b4fcf3dc9505aad1665/
-  reader: {type: rdata}
-  filter: "pairtype == 'newpair' & WMload %in% c('2', '4') & LTMload %in% c('0', '2')"
+  file: data/FreePair5_data.rda
+  url: 'osf:spkhb:/Experiment 1/FreePair5_data.rda'
+  reader: {type: rdata, object: dataIR}
+  derive:
+    - {name: WM, expr: "as.character(WMload)"}
+    - {name: LTM, expr: "as.character(LTMload)"}
+  filter: "WM %in% c('2', '4') & LTM %in% c('0', '2')"
 columns:
   participant: ID
   item: cueWord
@@ -18,15 +21,15 @@ columns:
 dv_type: accuracy
 factors:
   # levels: the level predicted to score higher comes LAST (coded +0.5)
-  - {name: WMload, column: WMload, levels: ['4', '2']}
-  - {name: LTMload, column: LTMload, levels: ['2', '0']}
+  - {name: WMload, column: WM, levels: ['4', '2']}
+  - {name: LTMload, column: LTM, levels: ['2', '0']}
 covariates: []
 focal:
-  - {term: 'WMload:LTMload', type: interaction, predicted: "LTM load impairs recall of new pairs at low WM load (2 pairs) but not at higher WM load (4 pairs)", family: working memory - long-term memory interplay}
+  - {term: 'WMload:LTMload', type: interaction, predicted: "LTM load impairs recall at low WM load (2 pairs) but not at higher WM load (4 pairs)", family: working memory - long-term memory interplay}
 exclusions: {standard: true}
 reported:
   model: Bayesian GLMM (brms) on recall accuracy
   statistic: "LTM load 0 vs 2 at WM load 2: BF10 = 1.39e5; at WM load 4: BF10 = 0.75"
   p: null
   n: null
-notes: "Data from the authors' DataDCR.rda (one row per tested pair). Pairwise Bayes factors in the paper; here the interaction / main effect in a glmer and a Gaussian model."
+notes: "Data from the authors' FreePair5_data.rda, table dataIR (one row per tested pair). Pairwise Bayes factors in the paper; here the interaction / main effect in a glmer and a Gaussian model. Coding check 25 Dec 2026: before, we used DataDCR.rda, which is the delayed test at the end of the session (new pairs only); the paper's statistics are about the immediate working-memory test (dataIR), averaged over all tested pairs, LTM pairs included (Analysis_Exp1.R: hits per participant x WM load x LTM load)."
