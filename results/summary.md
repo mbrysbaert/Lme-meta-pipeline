@@ -426,6 +426,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc221_rt | lmer -1000/RT | Relatedness | 0.17 | 0.59 | 7e-17 | 80/81 | 0.85 |  |  |
 | joc221_rt | lmer -1000/RT | Relatedness:PrimeType | R2 0.009 | NA | 3e-16 | 80/81 | 0.85 |  |  |
 | joc221_rt | lmer -1000/RT | Relatedness:PrimeType:Language | R2 0.001 | NA | 0.040 | 80/81 | 0.85 |  |  |
+| joc225_e1_auc | gaussian | Congruency | 0.03 | 0.25 | 0.266 | 19/19 |  | t(18) = 0.99, p = .336 (absolute differences 230 / 249 N*ms); correlations p = .110 |  |
+| joc225_e1_peak | gaussian | Congruency | 0.02 | 0.19 | 0.405 | 19/19 |  | t(18) = -0.74, p = .466 (1.29 / 1.32 N); correlations p = .426 |  |
+| joc225_e1_rt | gaussian | Congruency | 0.08 | 0.44 | 0.047 | 19/19 |  | t(18) = 2.08, p = .053 (316 / 332 ms) |  |
+| joc225_e1_rt | lmer -1000/RT | Congruency | 0.11 | 0.46 | 0.036 | 19/19 |  | t(18) = 2.08, p = .053 (316 / 332 ms) |  |
+| joc225_e2_auc | gaussian | Congruency | -0.00 | -0.04 | 0.828 | 34/34 |  | t(33) = 0.143, p = .887 (208 / 207 N*ms); correlations p = .443 |  |
+| joc225_e2_peak | gaussian | Congruency | -0.06 | -0.28 | 0.097 | 34/34 |  | t(33) = -2.43, p = .021 (0.93 / 0.84 N, opposite to the prediction); correlations p = .634 |  |
+| joc225_e2_rt | gaussian | Congruency | 0.02 | 0.15 | 0.369 | 34/34 |  | t(33) = 0.67, p = .505 (368 / 371 ms) |  |
+| joc225_e2_rt | lmer -1000/RT | Congruency | 0.00 | 0.02 | 0.917 | 34/34 |  | t(33) = 0.67, p = .505 (368 / 371 ms) |  |
 | joc227_e1_acc | gaussian | Validity | 0.15 | NA | 0.012 | 70/70 |  |  |  |
 | joc227_e1_acc | gaussian | Validity:Saliency | 0.20 | NA | 1e-04 | 70/70 |  |  |  |
 | joc227_e1_acc | glmer binomial | Validity | 0.14 | NA | 0.011 | 70/70 |  |  |  |
@@ -606,12 +614,22 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc250_rt | gaussian | Training:Spelling | R2 0.001 | NA | 0.443 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
 | joc250_rt | lmer -1000/RT | Training | 0.03 | 0.22 | 0.122 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
 | joc250_rt | lmer -1000/RT | Training:Spelling | R2 0.000 | NA | 0.629 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc255_e2_switch | gaussian | Mapping | 0.33 | 0.66 | 2e-11 | 80/80 |  | t(69) = 7.22, p < .001 (.18 / .24) |  |
+| joc255_e2_switch | glmer binomial | Mapping | 0.32 | 0.59 | 2e-14 | 80/80 |  | t(69) = 7.22, p < .001 (.18 / .24) |  |
+| joc255_e3_switch | gaussian | Mapping | 0.02 | 0.09 | 0.400 | 80/80 |  | t(51) = 0.33, p = .743 (.39 / .40) |  |
+| joc255_e3_switch | glmer binomial | Mapping | 0.01 | 0.09 | 1e-08 | 80/80 |  | t(51) = 0.33, p = .743 (.39 / .40) |  |
+| joc255_e3_switch_authors | gaussian | Mapping | 0.02 | 0.04 | 0.748 | 52/52 |  | t(51) = 0.33, p = .743 (.39 / .40) | authors' sample |
+| joc255_e3_switch_authors | glmer binomial | Mapping | 0.01 | 0.04 | 0.561 | 52/52 |  | t(51) = 0.33, p = .743 (.39 / .40) | authors' sample |
+| joc256_e1_h1a | gaussian | Training | 0.18 | 0.33 | 3e-04 | 120/120 |  | T(112) = -3.68, p < .001 (-18.9 / -11.3) |  |
+| joc256_e1_h1b | gaussian | Training | 0.18 | 0.36 | 6e-05 | 120/120 |  | T(112) = -4.22, p < .001 (-18.9 / -11.5) |  |
 | joc256_e1_h2a | gaussian | Congruence:PrimeType | 0.06 | NA | 9e-06 | 111/120 | 0.93 | H2a supported (BF): priming effect no-go M = 0.3 ms vs go M = 14.8 ms |  |
 | joc256_e1_h2a | lmer -1000/RT | Congruence:PrimeType | 0.07 | 0.43 | 9e-06 | 111/120 | 0.93 | H2a supported (BF): priming effect no-go M = 0.3 ms vs go M = 14.8 ms |  |
 | joc256_e1_h2b | gaussian | Congruence:PrimeType | 0.04 | NA | 0.002 | 111/120 | 0.93 | H2b supported (BF): no-go 0.3 ms vs untrained 12.2 ms |  |
 | joc256_e1_h2b | lmer -1000/RT | Congruence:PrimeType | 0.05 | 0.36 | 3e-04 | 111/120 | 0.93 | H2b supported (BF): no-go 0.3 ms vs untrained 12.2 ms |  |
 | joc256_e1_h3 | gaussian | Congruence | 0.05 | 0.17 | 0.155 | 111/120 | 0.93 | H3 extreme evidence (BF10) |  |
 | joc256_e1_h3 | lmer -1000/RT | Congruence | 0.08 | 0.26 | 0.032 | 111/120 | 0.93 | H3 extreme evidence (BF10) |  |
+| joc256_e2_h1a | gaussian | Training | 0.14 | 0.30 | 3e-04 | 208/208 |  | T(189) = -4.70, p < .001 (-17.9 / -11.6) |  |
+| joc256_e2_h1b | gaussian | Training | 0.06 | 0.16 | 0.033 | 208/208 |  | T(189) = -2.37, p = .010 (nogo -17.9) |  |
 | joc256_e2_h2a | gaussian | Congruence:PrimeType | 0.03 | NA | 3e-04 | 191/208 | 0.92 | replicated (see paper) |  |
 | joc256_e2_h2a | lmer -1000/RT | Congruence:PrimeType | 0.05 | 0.38 | 4e-06 | 191/208 | 0.92 | replicated (see paper) |  |
 | joc256_e2_h2b | gaussian | Congruence:PrimeType | 0.01 | NA | 0.264 | 191/208 | 0.92 | not replicated for untrained items (see paper) |  |
@@ -646,6 +664,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc257_e3lag_acc | glmer binomial | Updating:Lag2 | -0.01 | -0.08 | 0.912 | 32/32 |  | RT: Updating x Lag-2 F(1,19) = 9.91, p = .005 (lag-2 repetition 709 vs switch 767 ms in up |  |
 | joc257_e3lag_rt | gaussian | Updating:Lag2 | -0.04 | -0.17 | 0.214 | 31/32 | 0.87 | RT: Updating x Lag-2 F(1,19) = 9.91, p = .005 (lag-2 repetition 709 vs switch 767 ms in up |  |
 | joc257_e3lag_rt | lmer -1000/RT | Updating:Lag2 | -0.06 | -0.32 | 0.016 | 31/32 | 0.87 | RT: Updating x Lag-2 F(1,19) = 9.91, p = .005 (lag-2 repetition 709 vs switch 767 ms in up |  |
+| joc259_disruption | gaussian | Instruction | 0.35 | 0.54 | 8e-23 | 750/750 |  | effect shown by 100% (lab), 83.8% (web students), 83.1% (Prolific), 58% (MTurk) of partici |  |
+| joc259_disruption | gaussian | Instruction:Pool | R2 0.016 | R2 0.060 | 3e-08 | 750/750 |  | effect shown by 100% (lab), 83.8% (web students), 83.1% (Prolific), 58% (MTurk) of partici |  |
+| joc259_disruption | glmer binomial | Instruction | 0.35 | 0.53 | 1e-25 | 750/750 |  | effect shown by 100% (lab), 83.8% (web students), 83.1% (Prolific), 58% (MTurk) of partici |  |
+| joc259_disruption | glmer binomial | Instruction:Pool | R2 0.019 | NA | 9e-11 | 750/750 |  | effect shown by 100% (lab), 83.8% (web students), 83.1% (Prolific), 58% (MTurk) of partici |  |
+| joc259_primacy | gaussian | Position | 0.20 | 0.26 | 0.014 | 708/750 | 0.93 | effect shown by 94.6% (lab), 94.5% (web students), 94.7% (Prolific), 72.3% (MTurk) of part |  |
+| joc259_primacy | gaussian | Position:Pool | R2 0.011 | R2 0.095 | 1e-09 | 708/750 | 0.93 | effect shown by 94.6% (lab), 94.5% (web students), 94.7% (Prolific), 72.3% (MTurk) of part |  |
+| joc259_primacy | lmer -1000/RT | Position | 0.13 | 0.17 | 0.119 | 708/750 | 0.93 | effect shown by 94.6% (lab), 94.5% (web students), 94.7% (Prolific), 72.3% (MTurk) of part |  |
+| joc259_primacy | lmer -1000/RT | Position:Pool | R2 0.007 | R2 0.058 | 5e-05 | 708/750 | 0.93 | effect shown by 94.6% (lab), 94.5% (web students), 94.7% (Prolific), 72.3% (MTurk) of part |  |
 | joc261_e1_lat | gaussian | AECompatibility | -0.30 | -0.44 | 0.071 | 24/24 |  | see paper Table 4 (effect delay on first effect-congruent saccade latency) |  |
 | joc261_e1_lat | gaussian | AEDelay | 0.82 | 0.92 | 4e-10 | 24/24 |  | see paper Table 4 (effect delay on first effect-congruent saccade latency) |  |
 | joc261_e1_lat | gaussian | AECompatibility:AEDelay | -0.14 | -0.31 | 0.080 | 24/24 |  | see paper Table 4 (effect delay on first effect-congruent saccade latency) |  |
