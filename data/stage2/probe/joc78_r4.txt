@@ -1,0 +1,264 @@
+==== raw text
+library(afex)
+library(phia)
+library(plyr)
+library(ggplot2)
+library(xtable)
+library(retimes)
+library(lattice)
+library(BayesFactor)
+
+#opening data & removing participans with Acc. below 2.5 sd from mean inducer and diagnostic task
+
+rm(list=ls())
+
+Experiment <- read.table("diagnostic_E4.dat", header=TRUE)
+
+Experiment=subset(Experiment, Experiment$BLOCK!=0 & Experiment$PPN!=15)
+
+Experiment$PPN=rep(1:(length(Experiment$PPN)/576), each=576)
+
+tapply(Experiment$RT, list(Experiment$PPN,Experiment$COMP), length)
+
+Experiment= arrange(Experiment, Experiment$PPN, Experiment$COMP)
+
+data_out=aggregate(Experiment,list(Experiment$PPN), mean)
+
+dummy=mean(data_out$CORR)-2.5*sd(data_out$CORR)
+outliers=ifelse(data_out$CORR<dummy, 1,0)
+D_outliers=rep(outliers, each=576)
+
+data_out$PPN[outliers==1]
+data_out$CORR[outliers==1]
+
+dummy=mean(data_out$P_CORR)-2.5*sd(data_out$P_CORR)
+outliers=ifelse(data_out$P_CORR<dummy, 1,0)
+
+data_out$PPN[outliers==1]
+data_out$P_CORR[outliers==1]
+I_outliers=rep(outliers, each=576)
+
+Exp.sub.raw=Experiment
+Exp.sub.raw$PPN=rep(1:41, each=576)
+
+Exp.sub.raw=cbind(Exp.sub.raw, D_outliers, I_outliers)
+
+# Performance inducer task
+
+Exp.sub.ind=subset(Exp.sub.raw, Exp.sub.raw$D_outliers!=1 & Exp.sub.raw$D_outliers!=1)
+mean(Exp.sub.ind$P_CORR)
+sd(Exp.sub.ind$P_CORR)/sqrt(39)
+Exp.sub.ind=subset(Exp.sub.ind, Exp.sub.ind$P_CORR!=1)
+mean(Exp.sub.ind$P_RT)
+sd(Exp.sub.ind$P_RT)/sqrt(39)
+
+# Trimming & cleaning RTs diagnostic task
+Exp.sub.raw=arrange(Exp.sub.raw, Exp.sub.raw$PPN, Exp.sub.raw$COMP)
+
+Exp.sub.PO <- subset(Exp.sub.raw, Exp.sub.raw$CORR!=0 & Exp.sub.raw$P_CORR!=0)
+
+subjects= length(unique(Exp.sub.PO$PPN))
+SD=2.5
+OUTLIER=as.numeric()
+for(i in 1:subjects){
+  for(j in 0:3){
+    RuwRT2=Exp.sub.PO$RT[Exp.sub.PO$PPN== i & Exp.sub.PO$COMP==j]
+    ZRT=scale(RuwRT2)
+    MRT=ifelse(ZRT[,1]<SD,0,1)
+    OUTLIER=c(OUTLIER, MRT)
+  }
+}
+
+Exp.sub.PO=cbind(Exp.sub.PO,OUTLIER)
+
+Exp.sub.RT <- subset(Exp.sub.PO, Exp.sub.PO$OUTLIER!=1 & Exp.sub.PO$I_outliers!=1 & Exp.sub.PO$D_outliers!=1)
+Exp.sub.ER <- subset(Exp.sub.raw, Exp.sub.raw$P_CORR!=0 & Exp.sub.raw$I_outliers!=1 & Exp.sub.raw$D_outliers!=1)
+
+Exp.sub.dummy <- subset(Exp.sub.raw, Exp.sub.raw$I_outliers!=1 & Exp.sub.raw$D_outliers!=1)
+
+1-length(Exp.sub.RT$PPN)/length(Exp.sub.dummy$PPN)
+
+Exp.mat.RT= aggregate(Exp.sub.RT, list(Exp.sub.RT$PPN, Exp.sub.RT$COMP), mean)
+Exp.mat.ER= aggregate(Exp.sub.ER, list(Exp.sub.ER$PPN, Exp.sub.ER$COMP), mean)
+
+rm(OUTLIER)
+rm(D_outliers)
+rm(I_outliers)
+
+# ANOVA RT diagnostic task
+Exp.aov <- aov_car(RT~Error(PPN/COMP), data=Exp.mat.RT, anova_table = list(correction="none", es = "pes"))
+nice(Exp.aov)
+
+test.RT=interactionMeans(Exp.aov$lm, factors = c("COMP"), idata=Exp.aov$Anova$idata)
+
+# BF ANOVA RT diagnostic task
+BF_C=factor(Exp.mat.RT$COMP)
+BF_PPN=factor(Exp.mat.RT$PPN)
+BF_DV=Exp.mat.RT$RT
+
+BF_DATA=data.frame(BF_DV,BF_C,BF_PPN)
+BF=anovaBF(BF_DV ~ BF_C + BF_PPN, data= BF_DATA, whichRandom="BF_PPN")
+BF
+
+# contrasts run TES first
+# incongruent-congruent
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==1], Exp.mat.RT$RT[Exp.mat.RT$COMP==0], paired = TRUE)
+
+# neutralstring-congruent
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==2], Exp.mat.RT$RT[Exp.mat.RT$COMP==0], paired = TRUE)
+# neutralword-congruent
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==3], Exp.mat.RT$RT[Exp.mat.RT$COMP==0], paired = TRUE)
+
+# incongruent-neutralstring
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==2], Exp.mat.RT$RT[Exp.mat.RT$COMP==1], paired = TRUE)
+# incongruent-neutralword
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==3], Exp.mat.RT$RT[Exp.mat.RT$COMP==1], paired = TRUE)
+
+# neutralstring-neutralword
+TES(Exp.mat.RT$RT[Exp.mat.RT$COMP==2], Exp.mat.RT$RT[Exp.mat.RT$COMP==3], paired = TRUE)
+
+
+# bivalent-univalent
+
+bivalent= (Exp.mat.RT$RT[Exp.mat.RT$COMP==1] + Exp.mat.RT$RT[Exp.mat.RT$COMP==0])/2
+
+TES(bivalent, Exp.mat.RT$RT[Exp.mat.RT$COMP==2], paired = TRUE)
+TES(bivalent, Exp.mat.RT$RT[Exp.mat.RT$COMP==3], paired = TRUE)
+
+# ANOVA PCs
+
+Exp.aov <- aov_car(CORR~Error(PPN/COMP), data=Exp.mat.ER, anova_table = list(correction="none", es = "pes"))
+nice(Exp.aov)
+
+test.ER=interactionMeans(Exp.aov$lm, factors = c("COMP"), idata=Exp.aov$Anova$idata)
+
+# BF ANOVA PCs
+
+BF_C=factor(Exp.mat.ER$COMP)
+BF_PPN=factor(Exp.mat.ER$PPN)
+BF_DV=Exp.mat.ER$CORR
+
+BF_DATA=data.frame(BF_DV,BF_C,BF_PPN)
+BF=anovaBF(BF_DV ~ BF_C + BF_PPN, data= BF_DATA, whichRandom="BF_PPN")
+BF
+
+#contrasts run TES first
+
+# incongruent-congruent
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==1], Exp.mat.ER$CORR[Exp.mat.ER$COMP==0], paired = TRUE)
+
+# neutralstring-congruent
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==2], Exp.mat.ER$CORR[Exp.mat.ER$COMP==0], paired = TRUE)
+# neutralword-congruent
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==3], Exp.mat.ER$CORR[Exp.mat.ER$COMP==0], paired = TRUE)
+
+# incongruent-neutralstring
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==2], Exp.mat.ER$CORR[Exp.mat.ER$COMP==1], paired = TRUE)
+# incongruent-neutralword
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==3], Exp.mat.ER$CORR[Exp.mat.ER$COMP==1], paired = TRUE)
+
+# neutralstring-neutralword
+TES(Exp.mat.ER$CORR[Exp.mat.ER$COMP==2], Exp.mat.ER$CORR[Exp.mat.ER$COMP==3], paired = TRUE)
+
+
+# bivalent-univalent
+
+bivalent= (Exp.mat.ER$CORR[Exp.mat.ER$COMP==1] + Exp.mat.ER$CORR[Exp.mat.ER$COMP==0])/2
+TES(bivalent, Exp.mat.ER$CORR[Exp.mat.ER$COMP==2], paired = TRUE)
+TES(bivalent, Exp.mat.ER$CORR[Exp.mat.ER$COMP==3], paired = TRUE)
+
+# plot RT/ER
+
+Stimulus=factor(c('Congruent', 'Incongruent', 'Univalent String', 'Univalent Noun'), levels= ordered(c('Congruent', 'Univalent String', 'Univalent Noun', 'Incongruent')))
+
+Data41=data.frame(Stimulus, test.RT, test.ER)
+Data41$adjusted.mean.1= round(1-Data41$adjusted.mean.1, digits= 3)
+Data41$std..error.1= round(Data41$std..error.1, digits= 3)
+
+F41=ggplot(Data41, aes(x=Stimulus, y=adjusted.mean)) +
+  labs(title="Experiment 4")+
+  geom_bar(position=position_dodge(.9), colour="black", stat="identity", fill="grey") +
+  coord_cartesian(ylim=c(500,650)) +
+  scale_y_continuous(breaks=seq(500,650,25)) +
+  ylab("RT in ms.") +
+  theme_bw() +
+  geom_hline(yintercept=0)+
+  geom_errorbar(position=position_dodge(.9), width=.25,aes(ymin= adjusted.mean-std..error, ymax=adjusted.mean+std..error))+
+  geom_text(aes(label=Data41$adjusted.mean.1, x=Stimulus, y=c(515,515,515, 515)), colour="black", size= 3)+
+  geom_text(aes(label= paste("(", Data41$std..error.1, ")", sep = ""), x=Stimulus, y=c(505,505,505, 505)), colour="black", size= 3)
+
+# plot differences per quantile +80th percentile t-test (load TES first)
+
+Exp.mat.Q= aggregate(Exp.sub.RT, list(Exp.sub.RT$PPN, Exp.sub.RT$COMP), quantile, probs=c(.2,.4,.6,.8))
+PPN=rep(1:39, times=4)
+COMP=rep(1:4, each=39)
+RT=Exp.mat.Q$RT
+NEW=data.frame(PPN,COMP,RT)
+
+bival11=mean((NEW$X20.[COMP==1]+NEW$X20.[COMP==2])/2 - NEW$X20.[COMP==3])
+bival21=mean((NEW$X40.[COMP==1]+NEW$X40.[COMP==2])/2 - NEW$X40.[COMP==3])
+bival31=mean((NEW$X60.[COMP==1]+NEW$X60.[COMP==2])/2 - NEW$X60.[COMP==3])
+bival41=mean((NEW$X80.[COMP==1]+NEW$X80.[COMP==2])/2 - NEW$X80.[COMP==3])
+
+bivaltest1=(NEW$X80.[COMP==1]+NEW$X80.[COMP==2])/2 - NEW$X80.[COMP==3]
+
+bival12=mean((NEW$X20.[COMP==1]+NEW$X20.[COMP==2])/2 - NEW$X20.[COMP==4])
+bival22=mean((NEW$X40.[COMP==1]+NEW$X40.[COMP==2])/2 - NEW$X40.[COMP==4])
+bival32=mean((NEW$X60.[COMP==1]+NEW$X60.[COMP==2])/2 - NEW$X60.[COMP==4])
+bival42=mean((NEW$X80.[COMP==1]+NEW$X80.[COMP==2])/2 - NEW$X80.[COMP==4])
+
+bivaltest2=(NEW$X80.[COMP==1]+NEW$X80.[COMP==2])/2 - NEW$X80.[COMP==4]
+
+reco1=mean(NEW$X20.[COMP==2] - NEW$X20.[COMP==1])
+reco2=mean(NEW$X40.[COMP==2] - NEW$X40.[COMP==1])
+reco3=mean(NEW$X60.[COMP==2] - NEW$X60.[COMP==1])
+reco4=mean(NEW$X80.[COMP==2] - NEW$X80.[COMP==1])
+
+uco11=mean(NEW$X20.[COMP==1] - NEW$X20.[COMP==3])
+uco21=mean(NEW$X40.[COMP==1] - NEW$X40.[COMP==3])
+uco31=mean(NEW$X60.[COMP==1] - NEW$X60.[COMP==3])
+uco41=mean(NEW$X80.[COMP==1] - NEW$X80.[COMP==3])
+
+uco12=mean(NEW$X20.[COMP==1] - NEW$X20.[COMP==4])
+uco22=mean(NEW$X40.[COMP==1] - NEW$X40.[COMP==4])
+uco32=mean(NEW$X60.[COMP==1] - NEW$X60.[COMP==4])
+uco42=mean(NEW$X80.[COMP==1] - NEW$X80.[COMP==4])
+
+t_conflict_S=c(bival11,bival21,bival31,bival41)
+t_conflict_N=c(bival12,bival22,bival32,bival42)
+r_conflict=c(reco1,reco2,reco3,reco4)
+uc_conflict_S=c(uco11,uco21,uco31,uco41)
+uc_conflict_N=c(uco12,uco22,uco32,uco42)
+
+RTs=c(r_conflict,t_conflict_S, t_conflict_N, uc_conflict_S, uc_conflict_N)
+
+xvalues= c(mean(NEW$X20.), mean(NEW$X40.), mean(NEW$X60.), mean(NEW$X80.))
+
+xvalues=rep(xvalues, times=5)
+
+Difference= factor(c('Incongruent - Congruent', 'Bivalent - Univalent String', 'Bivalent - Univalent Noun', 'Congruent - Univalent String', 'Congruent - Univalent Noun'), levels= ordered(c('Incongruent - Congruent', 'Bivalent - Univalent String', 'Bivalent - Univalent Noun', 'Congruent - Univalent String', 'Congruent - Univalent Noun')))
+Difference=rep(Difference, each=4)
+
+Data42=data.frame(RTs, xvalues, Difference)
+
+F42=ggplot(Data42, aes(x=xvalues, y=RTs, group=Difference)) +
+  labs(title="Experiment 4")+
+  geom_line(aes(linetype=Difference))+
+  geom_point(aes(shape=Difference))+
+  coord_cartesian(ylim=c(-30,50), xlim = c(400,800)) +
+  scale_y_continuous(breaks=seq(-30,50,5)) +
+  ylab("RT in ms.") +
+  xlab("mean RT per percentile in ms.")+
+  theme_bw() +
+  geom_hline(yintercept=0)
+
+control=rep(0, times=39)
+TES(bivaltest1, control, paired = TRUE)
+TES(bivaltest2, control, paired = TRUE)
+
+
+
+
+
+
+
