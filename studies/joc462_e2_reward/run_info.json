@@ -1,0 +1,39 @@
+{
+  "id": "joc462_e2_reward",
+  "cache_key": "d5096185be9caaf8b66219c03b402016f07af74a1702ce7d9d0fb4c62cb93c98",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 09:36",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "f3882d9b9ed1841e21eaa407e79bb03b08a6e6ac74e617d7943a33546ee07200",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 6144,
+    "participants_in": 32,
+    "rows_out": 6144,
+    "participants_out": 32
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Suffix * Status + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Suffix * Status + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Suffix", "Status"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
