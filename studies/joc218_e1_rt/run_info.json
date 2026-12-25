@@ -1,0 +1,49 @@
+{
+  "id": "joc218_e1_rt",
+  "cache_key": "629fc7a2974b08eaafe3b5f18bc2b5c35e53b5eb48ebbfda05c37369ccad3fc4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 08:47",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "6ee1837c0cb15e110670b075c10644ed4c42523092b752371a1f3b181c83af27",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 14596,
+    "participants_in": 271,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9474,
+    "participants_low_accuracy": 32,
+    "accuracy_retained": 0.9442,
+    "error_trials": 782,
+    "rt_median_correct": 916,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 24,
+    "rt_outside_range": 24,
+    "rows_out": 13216,
+    "participants_out": 239
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Probe * Prime * Delay + (1 | item) + (1 + re_Probe_x_Prime_1 || participant)",
+      "fallback_step": 4,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Probe * Prime * Delay + (1 | item) + (1 | participant)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Probe", "Prime", "Delay"],
+  "within_items": ["Probe", "Prime", "Delay"],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
