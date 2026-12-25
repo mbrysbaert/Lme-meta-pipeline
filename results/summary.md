@@ -164,6 +164,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc153_e2_acc | glmer binomial | Affix | 0.01 | 0.05 | 0.348 | 131/131 |  |  |  |
 | joc153_e2_acc | glmer binomial | Affix:Position | -0.00 | -0.01 | 0.851 | 131/131 |  |  |  |
 | joc153_e2_acc | glmer binomial | Affix:Position:Grade | R2 0.000 | NA | 0.610 | 131/131 |  |  |  |
+| joc153_e2_acc_authors | gaussian | Affix | -0.01 | -0.01 | 0.708 | 97/97 |  |  | authors' sample |
+| joc153_e2_acc_authors | gaussian | Affix:Position | -0.01 | -0.02 | 0.982 | 97/97 |  |  | authors' sample |
+| joc153_e2_acc_authors | gaussian | Affix:Position:Grade | R2 0.003 | NA | 0.397 | 97/97 |  |  | authors' sample |
+| joc153_e2_acc_authors | glmer binomial | Affix | -0.01 | -0.01 | 0.885 | 97/97 |  |  | authors' sample |
+| joc153_e2_acc_authors | glmer binomial | Affix:Position | -0.01 | -0.02 | 0.984 | 97/97 |  |  | authors' sample |
+| joc153_e2_acc_authors | glmer binomial | Affix:Position:Grade | R2 0.002 | NA | 0.455 | 97/97 |  |  | authors' sample |
 | joc153_e2_rt | gaussian | Affix | 0.01 | 0.04 | 0.622 | 94/131 | 0.85 |  |  |
 | joc153_e2_rt | gaussian | Affix:Position | -0.00 | -0.01 | 0.835 | 94/131 | 0.85 |  |  |
 | joc153_e2_rt | gaussian | Affix:Position:Grade | R2 0.000 | NA | 0.665 | 94/131 | 0.85 |  |  |
@@ -1256,14 +1262,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc416_e2 | gaussian | AntecedentGender:Match | 0.06 | NA | 0.239 | 72/72 |  |  |  |
 | joc416_e2 | glmer binomial | Match | 0.29 | NA | 8e-07 | 72/72 |  |  |  |
 | joc416_e2 | glmer binomial | AntecedentGender:Match | 0.07 | NA | 0.802 | 72/72 |  |  |  |
-| joc420_e1_acc | gaussian | Type | R2 0.582 | R2 0.606 | 1e-29 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
-| joc420_e1_acc | gaussian | Group:Type | R2 0.322 | R2 0.354 | 6e-15 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
-| joc420_e1_acc | glmer binomial | Type | R2 0.524 | R2 0.557 | 6e-41 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
-| joc420_e1_acc | glmer binomial | Group:Type | R2 0.305 | R2 0.345 | 2e-27 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
-| joc420_e1_rt | gaussian | Type | R2 0.058 | R2 0.246 | 9e-04 | 119/146 | 0.74 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
-| joc420_e1_rt | gaussian | Group:Type | R2 0.010 | R2 0.064 | 0.303 | 119/146 | 0.74 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
-| joc420_e1_rt | lmer -1000/RT | Type | R2 0.052 | R2 0.225 | 0.001 | 119/146 | 0.74 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
-| joc420_e1_rt | lmer -1000/RT | Group:Type | R2 0.006 | R2 0.055 | 0.011 | 119/146 | 0.74 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
+| joc420_e1_acc | gaussian | Type | R2 0.345 | R2 0.479 | 2e-23 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
+| joc420_e1_acc | gaussian | Group:Type | R2 0.047 | R2 0.110 | 1e-05 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
+| joc420_e1_acc | glmer binomial | Type | R2 0.266 | R2 0.494 | 3e-42 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
+| joc420_e1_acc | glmer binomial | Group:Type | R2 0.046 | R2 0.126 | 7e-13 | 146/146 |  | novel derivations vs real suffix, log odds: beginner -1.36, intermediate -2.34, L1 -3.05,  |  |
+| joc420_e1_rt | gaussian | Type | R2 0.042 | R2 0.255 | 2e-09 | 116/146 | 0.84 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
+| joc420_e1_rt | gaussian | Group:Type | R2 0.003 | R2 0.027 | 0.196 | 116/146 | 0.84 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
+| joc420_e1_rt | lmer -1000/RT | Type | R2 0.056 | R2 0.309 | 1e-10 | 116/146 | 0.84 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
+| joc420_e1_rt | lmer -1000/RT | Group:Type | R2 0.006 | R2 0.092 | 7e-05 | 116/146 | 0.84 | RT group x type F(6, 16177.8) = 7.31; < .001 |  |
 | joc423_e1_acc | gaussian | Cue | -0.01 | -0.03 | 0.789 | 60/60 |  | target RT: novelty significant; cue x novelty F(1, 49) = 1.65, p = .205 (task-cue phase) |  |
 | joc423_e1_acc | gaussian | Novelty | 0.08 | 0.27 | 0.030 | 60/60 |  | target RT: novelty significant; cue x novelty F(1, 49) = 1.65, p = .205 (task-cue phase) |  |
 | joc423_e1_acc | gaussian | Cue:Novelty | 0.00 | 0.00 | 0.981 | 60/60 |  | target RT: novelty significant; cue x novelty F(1, 49) = 1.65, p = .205 (task-cue phase) |  |
