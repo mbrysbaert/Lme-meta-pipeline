@@ -646,10 +646,10 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc246_e2_isr | glmer binomial | Presentations | R2 0.010 | R2 0.064 | 7e-05 | 84/84 |  | Item type BFincl = 3.2e11; load BFincl = 461; load x item type BFexcl = 6.45; presentation |  |
 | joc246_e2_isr | glmer binomial | ItemType:Load | 0.00 | 0.01 | 0.376 | 84/84 |  | Item type BFincl = 3.2e11; load BFincl = 461; load x item type BFexcl = 6.45; presentation |  |
 | joc246_e2_isr | glmer binomial | ItemType:Load:Presentations | R2 0.002 | R2 0.009 | 0.300 | 84/84 |  | Item type BFincl = 3.2e11; load BFincl = 461; load x item type BFexcl = 6.45; presentation |  |
-| joc250_rt | gaussian | Training | 0.07 | 0.38 | 0.006 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
-| joc250_rt | gaussian | Training:Spelling | R2 0.001 | NA | 0.443 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
-| joc250_rt | lmer -1000/RT | Training | 0.03 | 0.22 | 0.122 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
-| joc250_rt | lmer -1000/RT | Training:Spelling | R2 0.000 | NA | 0.629 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc250_rt | gaussian | Training | 0.06 | 0.30 | 0.006 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc250_rt | gaussian | Training:Spelling | R2 0.001 | NA | 0.296 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc250_rt | lmer -1000/RT | Training | 0.03 | 0.11 | 0.196 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
+| joc250_rt | lmer -1000/RT | Training:Spelling | R2 0.001 | NA | 0.123 | 46/46 | 1.00 | Training t = 2.24, p = .031; Training x ConsistentVsUnpreferred t = -2.05, p = .046 |  |
 | joc255_e1_switch | gaussian | Mapping | 0.12 | 0.35 | 0.041 | 32/32 |  | t(31) = 2.14, p = .041 (.29 / .33) |  |
 | joc255_e1_switch | glmer binomial | Mapping | 0.14 | 0.41 | 0.029 | 32/32 |  | t(31) = 2.14, p = .041 (.29 / .33) |  |
 | joc255_e2_switch | gaussian | Mapping | 0.33 | 0.66 | 2e-11 | 80/80 |  | t(69) = 7.22, p < .001 (.18 / .24) |  |
