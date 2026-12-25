@@ -15,7 +15,7 @@ Everything needed is in the repository: do not download or probe files that alre
 - [x] joc.85 (4 analyses): coding correct. Exp 2: by the data the congruity effect is larger BELOW the standard (27 vs 18 ms), the reverse of the paper's text.
 - [x] joc.245 (14 analyses): ERROR in the 7 conditional analyses, corrected: words recalled in any order count (IFR), not only in the right position. The paper too finds no effect of free time.
 - [x] joc.368 (2 analyses): ERROR, corrected: we had analysed the delayed test; the paper is about the immediate test (all pairs). Now Exp 1 interaction p = 2e-6 / 9e-13, Exp 2 ns, as reported.
-- [ ] joc.388 (6 analyses): Most effects on checks and completion as reported; block x clock speed on checks in Exp 1 is not found (p = .47, paper .007).
+- [x] joc.388 (6 analyses): ERROR in the checks of Exp 1, corrected: the raw log of block 1 is misaligned (checks at the wrong person and minute); now the authors' table, as in the paper. Block x clock speed p = .0009 (was .47), with minute .003. The other 5 analyses are right.
 
 ### B. Unexplained, second
 
