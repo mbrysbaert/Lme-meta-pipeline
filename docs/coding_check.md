@@ -8,13 +8,13 @@ Everything needed is in the repository: do not download or probe files that alre
 
 ### A. Unexplained, look first
 
-- [ ] joc.145 (2 analyses): Switch costs as reported; the adaptation to predicted transitions is not found in errors, and in RTs only on −1000/RT and opposite to our coding.
-- [ ] joc.143 (2 analyses): Congruency effect depends on the order of prime and target, as reported; the congruency sequence effect is found online but not offline.
-- [ ] joc.11 (12 analyses): Exp 1: compound and nonword primes speed up recognition, as reported. Exp 2: the priming by embedded words at the edge is not reliable here (p = .35 for RT, .14 for −1000/RT).
-- [ ] joc.17 (2 analyses): The larger effect of prior success in older adults does not reach significance (p = .12 in Exp 1, .73 in Exp 2).
-- [ ] joc.85 (4 analyses): Size congruity and distance effects of the web experiments replicate; not the numerical distance effect of Exp 1 (p = .16) nor congruity x size in Exp 2 (p = .21).
-- [ ] joc.245 (14 analyses): Effects of cognitive load are inconsistent, as reported; the effect of free time is not significant in Exp 5 and 6.
-- [ ] joc.368 (2 analyses): No effect of long-term memory load at high load, as reported; the difference between loads in Exp 1 is not found (p = .25).
+- [x] joc.145 (2 analyses): ERROR, corrected: the expectancy effect of the paper is a main effect, we had taken the interaction with switching. Now RT p = .051 / .0003, errors ns, as in the paper.
+- [x] joc.143 (2 analyses): OMISSION, corrected: the paper's first question (sequence effect x order of prime and target) was in the model but not listed as focal. Offline p = .002, online .10 / .017. The missing two-way effect offline is as in the paper.
+- [x] joc.11 (12 analyses): coding correct (counts, means, conditions). With the paper's own model and exclusions the edge effect is t = -1.69 (paper 2.44).
+- [x] joc.17 (2 analyses): Exp 1 correct. Exp 2 ERROR, corrected: the filter kept only the outliers (145 of 7410 trials). Now p = .043 / .012.
+- [x] joc.85 (4 analyses): coding correct. Exp 2: by the data the congruity effect is larger BELOW the standard (27 vs 18 ms), the reverse of the paper's text.
+- [x] joc.245 (14 analyses): ERROR in the 7 conditional analyses, corrected: words recalled in any order count (IFR), not only in the right position. The paper too finds no effect of free time.
+- [x] joc.368 (2 analyses): ERROR, corrected: we had analysed the delayed test; the paper is about the immediate test (all pairs). Now Exp 1 interaction p = 2e-6 / 9e-13, Exp 2 ns, as reported.
 - [ ] joc.388 (6 analyses): Most effects on checks and completion as reported; block x clock speed on checks in Exp 1 is not found (p = .47, paper .007).
 
 ### B. Unexplained, second
@@ -66,6 +66,12 @@ Compare counts per cell, people and means with the paper.
 - People lost by empty condition columns, or twice in the file (joc.129).
 - Empty combination of conditions: the model drops the term without a message (joc.21, 462).
 - The authors use a selection of trials (joc.108): not our error; the authors' sample only if more than 20% of the people were dropped.
+
+Added after group A (joc.17, 145, 245, 368):
+- A flag column read the wrong way round (outliers: 1 = kept); the sign is a very small `rows_in` in run_info.json.
+- The wrong table or test of the same experiment (delayed instead of immediate test): compare the overall level of performance with the paper.
+- The wrong focal term: read which effect the paper calls its hypothesis (main effect or interaction).
+- A conditional score defined differently from the authors' script.
 
 ## Step 2, only where step 1 finds an error
 Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).

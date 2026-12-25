@@ -1496,3 +1496,26 @@ Work list empty: no papers coded or excluded, no probes queued. The author's cha
 ## 25 Dec, plan for the coding check (author: OK)
 
 No random sample; docs/coding_check.md holds the plan, the open papers and the known kinds of errors. joc.21: verdict "Largely agrees" (remark of the 10:07 check-in is right). joc.20 Exp 1 (17 of 26 people) was already explained in its spec.
+
+## 25 Dec, coding check, group A part 1 (Claude Opus 5.6): joc.145, 143, 11, 17, 85, 245, 368
+
+Counts and means from the raw data: results/adhoc/check_codes3, check_codes4. Corrected specs rerun, dry run and fits compared with the papers.
+CODING CORRECT:
+- 11: conditions, targets and people right. Exp 2 edge-aligned primes 562 vs 570 ms unrelated (paper 552 / 564). The paper's model (random intercepts, -1/RT, its exclusions, residuals > 2.5 SD removed) gives t = -1.69 on the
+  shared file, paper 2.44: the difference is not our coding. The texts under `predicted` in the Exp 1 specs have the names of the two nonword conditions interchanged (pseudo = compound nonword fruitcycle, noncompound = fraltcycle);
+  factor levels are right and the text is not used in the results, so not rerun.
+- 85: codes as in the authors' script. Exp 1 distance 598 / 575 ms, paired t-test on participant means p = .024 (paper .007), .088 after their 2 SD trimming. Exp 2 congruity x size: medians 27 ms below, 18 ms above the standard, p = .03;
+  the paper reports 17 below and 28 above, F = 4.4, p = .03: most likely the labels are interchanged in the paper's text. Our trial-level p = .21.
+- 17 Exp 1: means .67 / .76 older, .73 / .72 young (paper 65.0 / 76.4, 74.4 / 72.2). Half of the targets are neutral (no better strategy) and have no score.
+ERRORS, corrected:
+- 145: haeufigkeit says whether the transition is the frequent one for the interval, for switches and repetitions alike. The paper's hypothesis is the main effect (its interaction is ns, p = .229). Focal term now Expectancy:
+  RT .051 / .0003 (paper < .001), errors .78 / .54 (paper ns).
+- 143: Congruency x PrevCongruency x Order (first question of the paper) added as focal: offline .002 / .002 (paper .009), online .10 / .017 (paper not reported as significant). The two-way sequence effect is not reported as significant offline either: match.
+- 17 Exp 2: in outliers(3SD) 1 = kept; our filter took the 145 outliers instead of the 7265 kept trials. Filter removed (authors' exclusions are not applied); "Success" with a capital (2 people) added; item 0, an extra first problem
+  outside the 64 of the design, left out. n 74 -> 114, Condition x Group .73 / .26 -> .043 / .012 (paper F = 7.71).
+- 245, 7 conditional analyses: the authors condition on immediate recall in any order (IFR_input), we on the correct position (ISR). Distractors in Exp 4 .31 -> .048 / .036 (paper BF 8.83). Free time ns in Exp 5 and 6, as in the paper;
+  our verdict had counted that as a difference.
+- 368, both experiments: DataDCR.rda is the delayed test at the end. The paper's statistics are about the immediate test (dataIR in FreePair5_data.rda), all tested pairs, LTM pairs included (Analysis_Exp1.R). Exp 1 cells WM + LTM load:
+  2+0 .98, 2+2 .87, 4+0 .79, 4+2 .82; interaction .25 -> 2e-6 / 9e-13. Exp 2 .814 / .820, p = .71 / .53 (BF10 = 0.08). New pairs only, participant means: Exp 1 .98, .83, .79, .78; Exp 2 .81 / .78.
+Verdicts: 17 D -> P, 143 P -> A, 145 P -> L, 245 P -> A, 368 P -> A; 11 and 85 stay P. Totals now: 97 agree, 39 largely, 17 partly, 0 do not agree, 2 not comparable, 1 waiting. Appendix (docs/appendix_papers.md, registration tab) not yet remade: once, at the end of the check.
+Found on the way, not changed (question to the author): confidence intervals of r that are far too wide in 8 analyses, see state.yaml.
