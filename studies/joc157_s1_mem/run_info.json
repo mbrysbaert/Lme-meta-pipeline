@@ -1,9 +1,9 @@
 {
   "id": "joc157_s1_mem",
-  "cache_key": "5be3c99fc881ab4a0e934e2bdc574b696de5f140ec8f7c588c23f95e0340cd76",
+  "cache_key": "4a69ae59ce966f0a056156f51797af703d609d129742f6c6cbe26f3a99273012",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-25 18:18",
+  "date": "2026-12-25 18:24",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,15 +11,29 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": "953265272f9402201d1f6eb37854e823059388d5ce606ad4e0282e59591ce9b7",
-  "status": "error",
-  "error": "factor Distance: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 16,
-    "rows_prepared": 896,
-    "columns": ["Subject", "Triplet", "Direction", "Distance", "memory"],
-    "rows_after_filter": 896,
-    "dv_values": ["1", "0", null],
-    "dv_missing": 2,
-    "rows_after_exclusions": 894
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 894,
+    "participants_in": 16,
+    "rows_out": 894,
+    "participants_out": 16
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Direction * Distance + (1 | item) + (1 + re_Direction_1 + re_Direction_2 + re_Distance_1 + re_Direction_x_Distance_1 + re_Direction_x_Distance_2 | participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Direction * Distance + (1 | item) + (1 + re_Direction_1 + re_Direction_2 + re_Distance_1 + re_Direction_x_Distance_1 + re_Direction_x_Distance_2 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Direction", "Distance"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
 }
