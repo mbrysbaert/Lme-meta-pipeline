@@ -1,0 +1,49 @@
+{
+  "id": "joc448_e3",
+  "cache_key": "f829ea43f9695fc9a2f8e084a218c904234275c49b49f12eee03f8834b728e21",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 17:47",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "bca7ee80af35426574247679d833ea816822cd1abdde01834c83ad918b261611",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 9412,
+    "participants_in": 120,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.8968,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.8856,
+    "error_trials": 1059,
+    "rt_median_correct": 683.2,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
+    "rt_outside_range": 0,
+    "rows_out": 8194,
+    "participants_out": 118
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ TimeDirection * ResponseSide + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ TimeDirection * ResponseSide + (1 | participant) + (1 | item)",
+      "fallback_step": 5,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["TimeDirection", "ResponseSide"],
+  "within_items": "ResponseSide",
+  "slopes_unidentified": "",
+  "n_rows": 10
+}
