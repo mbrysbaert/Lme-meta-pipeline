@@ -1,0 +1,25 @@
+{
+  "id": "joc157_s1_mem",
+  "cache_key": "5be3c99fc881ab4a0e934e2bdc574b696de5f140ec8f7c588c23f95e0340cd76",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 18:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "953265272f9402201d1f6eb37854e823059388d5ce606ad4e0282e59591ce9b7",
+  "status": "error",
+  "error": "factor Distance: values not among the listed levels [stage: exclusions and coding; in: tryCatchList < tryCatchOne < doTryCatch < withCallingHandlers < code_factors < stop < .handleSimpleError < h]",
+  "diagnostics": {
+    "rows_read": 16,
+    "rows_prepared": 896,
+    "columns": ["Subject", "Triplet", "Direction", "Distance", "memory"],
+    "rows_after_filter": 896,
+    "dv_values": ["1", "0", null],
+    "dv_missing": 2,
+    "rows_after_exclusions": 894
+  }
+}
