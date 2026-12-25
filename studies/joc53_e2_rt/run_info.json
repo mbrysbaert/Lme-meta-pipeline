@@ -1,9 +1,9 @@
 {
   "id": "joc53_e2_rt",
-  "cache_key": "198d2894e602bd6c24a737210f4df5a3cc5cd0c870ba6689d29eaeeb2ad231c7",
+  "cache_key": "0ed7202684a5e6e33b14fa9af20cf15177e9021f6604b5ead86c37f1bd8563e4",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 00:45",
+  "date": "2026-12-25 11:13",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,31 +15,35 @@
   "exclusions": {
     "rows_in": 25407,
     "participants_in": 72,
-    "accuracy_cutoff": 0.6,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9555,
     "participants_low_accuracy": 0,
-    "accuracy_retained": 1.9389,
-    "error_trials": 0,
-    "rt_median_correct": 920.5,
+    "accuracy_retained": 0.9389,
+    "error_trials": 1553,
+    "rt_median_correct": 872,
     "rt_max_used": 3000,
-    "rt_outside_range": 21,
-    "rows_out": 1532,
+    "rt_min_used": 200,
+    "rt_below_min": 10,
+    "rt_outside_range": 10,
+    "rows_out": 23844,
     "participants_out": 72
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ StopAssociation * Distractor * Instruction + (1 | participant) + (1 | item)",
-      "fallback_step": 8,
+      "formula": "dv ~ StopAssociation * Distractor * Instruction + (1 + re_StopAssociation_1 + re_StopAssociation_x_Distractor_1 || participant) + (1 | item)",
+      "fallback_step": 6,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ StopAssociation * Distractor * Instruction + (1 | participant) + (1 | item)",
-      "fallback_step": 8,
+      "formula": "dv_inv ~ StopAssociation * Distractor * Instruction + (1 + re_StopAssociation_1 + re_StopAssociation_x_Distractor_1 || participant) + (1 | item)",
+      "fallback_step": 6,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["StopAssociation", "Distractor"],
   "within_items": ["StopAssociation", "Distractor", "Instruction"],
-  "n_rows": 30
+  "slopes_unidentified": "",
+  "n_rows": 40
 }
