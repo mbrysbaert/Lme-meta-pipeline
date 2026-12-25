@@ -1,0 +1,49 @@
+{
+  "id": "joc129_e2_rt",
+  "cache_key": "2e3c645d1bfbb93d9c8fa32deb9e1022ad3e126ae9aa0314fb7ed27e69e0dcc4",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 09:33",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "67aeda69c0ae20cfc508c708d668267803cbd7ab7995cf06556f95eb66f59bd8",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 10176,
+    "participants_in": 16,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.967,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9606,
+    "error_trials": 401,
+    "rt_median_correct": 516,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 70,
+    "rt_outside_range": 70,
+    "rows_out": 9705,
+    "participants_out": 16
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Switch * Compat * Frequency + (1 + re_Switch_1 + re_Compat_1 + re_Frequency_1 + re_Switch_x_Compat_1 + re_Switch_x_Frequency_1 + re_Compat_x_Frequency_1 + re_Switch_x_Compat_x_Frequency_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Switch * Compat * Frequency + (1 + re_Switch_1 + re_Compat_1 + re_Frequency_1 + re_Switch_x_Compat_1 + re_Switch_x_Frequency_1 + re_Compat_x_Frequency_1 + re_Switch_x_Compat_x_Frequency_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Switch", "Compat", "Frequency"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 50
+}
