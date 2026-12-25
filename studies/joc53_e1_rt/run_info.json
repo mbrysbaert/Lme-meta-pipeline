@@ -1,9 +1,9 @@
 {
   "id": "joc53_e1_rt",
-  "cache_key": "53c4aa9a36f23b2e5180a1284cfc05f62329e02f82c5e82c3b25dc95cf502d1c",
+  "cache_key": "a5279cf0aca947ac682b9a5273ecf7262f85bd1644cc0971ee25eb96c9f4c531",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 00:44",
+  "date": "2026-12-25 10:42",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,31 +15,35 @@
   "exclusions": {
     "rows_in": 16501,
     "participants_in": 48,
-    "accuracy_cutoff": 0.6,
-    "participants_low_accuracy": 0,
-    "accuracy_retained": 1.9083,
-    "error_trials": 0,
-    "rt_median_correct": 758,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9213,
+    "participants_low_accuracy": 2,
+    "accuracy_retained": 0.9178,
+    "error_trials": 1301,
+    "rt_median_correct": 736,
     "rt_max_used": 3000,
-    "rt_outside_range": 4,
-    "rows_out": 1509,
-    "participants_out": 48
+    "rt_min_used": 200,
+    "rt_below_min": 1,
+    "rt_outside_range": 1,
+    "rows_out": 14520,
+    "participants_out": 46
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 || participant)",
-      "fallback_step": 7,
+      "formula": "dv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 + re_StopAssociation_x_Distractor_1 || participant)",
+      "fallback_step": 6,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 || participant)",
-      "fallback_step": 7,
+      "formula": "dv_inv ~ StopAssociation * Distractor * Instruction + (1 | item) + (1 + re_StopAssociation_1 + re_StopAssociation_x_Distractor_1 || participant)",
+      "fallback_step": 6,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["StopAssociation", "Distractor"],
   "within_items": ["StopAssociation", "Distractor", "Instruction"],
-  "n_rows": 30
+  "slopes_unidentified": "",
+  "n_rows": 40
 }
