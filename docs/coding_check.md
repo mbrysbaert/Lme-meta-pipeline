@@ -30,7 +30,7 @@ Everything needed is in the repository: do not download or probe files that alre
 ### C. A reason is already logged; only confirm that the coding is right
 
 - [x] joc.135 (3 analyses): coding correct: 42 trials per person, onsets, conditions and window right. Exp 2: colour competitor preferred only in colour (p = .001), as in the paper. Exp 3 (blank screen) has few looks (12% of the trials per object); by person the colour effects are ns. The paper's t = 2.41 and -2.99 treat the 50-ms bins as independent.
-- [x] joc.351 (3 analyses): coding correct: groups, orders, 18 + 18 trials per person and means right (Exp 2 .60 / .55 and .73 / .74, paper .60 / .54 and 0.7 / .74). In the authors' sample their model gives p = .002 (paper .003), see 22 Dec.
+- [x] joc.351 (3 analyses): coding correct: groups, orders, 18 + 18 trials per person and means right (Exp 2 .60 / .55 and .73 / .74, paper .60 / .54 and .73 / .74). In the authors' sample their model gives p = .002 (paper .003), see 22 Dec.
 - [x] joc.415 (8 analyses): coding correct: exactly the paper's numbers of trials (18050 and 27233). With the paper's random slopes (difficulty only) the reward effect on accuracy in Exp 2 is found (p = .015, x difficulty .011; paper .01 and .01); with all slopes it is not (.88, .59).
 - [ ] joc.420 (2 analyses): Group x type interaction in accuracy as reported, but not in RTs (p = .55; the paper used random intercepts only).
 - [x] joc.477 (3 analyses): coding correct: pictures, pair types, time-outs and the 6 dropped people right; means and number of trials as in the paper (2195 trials, paper 2194). The paper's regression without random effects gives p = .001 (paper .002).
