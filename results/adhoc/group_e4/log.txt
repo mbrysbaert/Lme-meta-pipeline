@@ -1,0 +1,90 @@
+expName id keyorder type age gender languageskills occupation seriousness distraction notes remark sender senderId duration statementId statement status feedback leftKey_rec leftKey_fb recResp fbResp pr filter 
+
+    Demographics    Feedback Test Goodbye Sequence        Item Test 
+             398            12527              398            19104 
+     Study Trial 
+           19104 
+
+[ Study Trial ] 11808 rows, ids 48 statements 48 ; ids per statement: 12x48 
+   type
+id  implausible plausible
+  I        5904         0
+  P           0      5904
+   feedback
+id  False no_fb True
+  F  3936  1968    0
+  T     0  1968 3936
+
+[ Item Test ] 15744 rows, ids 48 statements 48 ; ids per statement: 12x48 
+   type
+id  implausible plausible
+  I        7872         0
+  P           0      7872
+   feedback
+id  False  New no_fb True
+  F  3936 1968  1968    0
+  T     0 1968  1968 3936
+
+[ Feedback Test ] 10404 rows, ids 48 statements 48 ; ids per statement: 12x48 
+   type
+id  implausible plausible
+  I        5191         0
+  P           0      5213
+   feedback
+id  False  New no_fb True
+  F  3348  229  1634    0
+  T     0  229  1619 3345
+       sender statementId statement type feedback fbResp status
+ Demographics        <NA>      <NA> <NA>     <NA>   <NA>   <NA>
+      sender statementId                                     statement type
+ Study Trial        <NA> Portuguese is the official language in Angola <NA>
+ Study Trial        <NA> There is a river in Chile reaching boiling te <NA>
+ Study Trial        <NA> In Egypt, the marriage rate is the highest in <NA>
+ Study Trial        <NA> Thailand is the sole Southeast Asian country  <NA>
+ feedback fbResp status
+    no_fb   <NA>   <NA>
+    no_fb   <NA>   <NA>
+    False   <NA>   <NA>
+     True   <NA>   <NA>
+    sender statementId                                     statement
+ Item Test        IT_9 It is illegal to sell musical instruments on 
+ Item Test        PT_9  The Dahna desert is located in Saudi Arabia.
+ Item Test        IT_5       In France, you can marry a dead person.
+ Item Test        IF_5    In Ghana, the official language is French.
+        type feedback fbResp status
+ implausible     True   <NA>   true
+   plausible     True   <NA>   true
+ implausible     True   <NA>   true
+ implausible    no_fb   <NA>  false
+        sender statementId                                     statement
+ Feedback Test        IT_9 It is illegal to sell musical instruments on 
+ Feedback Test        PT_9  The Dahna desert is located in Saudi Arabia.
+ Feedback Test        IF_5    In Ghana, the official language is French.
+ Feedback Test       PT_10 Listening to loud music in Vienna's public tr
+        type feedback fbResp status
+ implausible     True  False   true
+   plausible     True   True   true
+ implausible    no_fb  no_fb  false
+   plausible     True   True   true
+           sender statementId statement type feedback fbResp status
+ Goodbye Sequence        <NA>      <NA> <NA>     <NA>   <NA>   <NA>
+
+joc401: mean accuracy per person, lowest 16 (no ids)
+  cue neutral probe
+ 0.92    0.55  0.00
+ 0.90    0.56  0.00
+ 0.88    0.52  0.01
+ 0.80    0.02  0.01
+ 0.85    0.58  0.04
+ 0.53    0.32  0.05
+ 0.93    0.57  0.07
+ 0.54    0.36  0.08
+ 0.83    0.54  0.31
+ 0.96    0.90  0.50
+ 0.77    0.52  0.57
+ 0.64    0.42  0.64
+ 0.90    0.89  0.70
+ 0.77    0.55  0.70
+ 0.77    0.64  0.74
+ 0.79    0.61  0.74
+RT missing share: 0.365 ; per person, lowest 10: 0.99 1 0.98 0.98 0.96 0.91 0.9 0.88 0.64 0.03 
