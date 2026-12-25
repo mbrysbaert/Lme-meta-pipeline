@@ -1477,8 +1477,8 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc458_e1_vision | gaussian | Group:Posture | -0.21 | -0.45 | 3e-04 | 50/50 |  | group x phrase type x posture chi2(2) = 6.00; vision phrases group x posture chi2(1) = 9.1 |  |
 | joc458_e1_vision | glmer binomial | Posture | 0.11 | NA | 0.094 | 50/50 |  | group x phrase type x posture chi2(2) = 6.00; vision phrases group x posture chi2(1) = 9.1 |  |
 | joc458_e1_vision | glmer binomial | Group:Posture | -0.21 | NA | 6e-04 | 50/50 |  | group x phrase type x posture chi2(2) = 6.00; vision phrases group x posture chi2(1) = 9.1 |  |
-| joc459_e1 | gaussian | Plausibility:Feedback | 0.09 | 0.18 | 2e-06 | 328/328 |  | F(1, 327) = 7.94; .005 |  |
-| joc459_e1 | glmer binomial | Plausibility:Feedback | 0.10 | 0.20 | 3e-06 | 328/328 |  | F(1, 327) = 7.94; .005 |  |
+| joc459_e1 | gaussian | Plausibility:Feedback | 0.10 | 0.20 | 0.008 | 328/328 |  | F(1, 327) = 7.94; .005 |  |
+| joc459_e1 | glmer binomial | Plausibility:Feedback | 0.10 | 0.21 | 0.003 | 328/328 |  | F(1, 327) = 7.94; .005 |  |
 | joc462_e1a | gaussian | Suffix | 0.41 | 0.88 | 2e-23 | 30/30 |  | no difference in suffix effect for the last item |  |
 | joc462_e1a | gaussian | Suffix:SerialPosition | R2 0.012 | R2 0.112 | 0.023 | 30/30 |  | no difference in suffix effect for the last item |  |
 | joc462_e1a | glmer binomial | Suffix | 0.41 | 0.87 | 3e-23 | 30/30 |  | no difference in suffix effect for the last item |  |
