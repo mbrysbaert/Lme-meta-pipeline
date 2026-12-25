@@ -39,14 +39,14 @@ Everything needed is in the repository: do not download or probe files that alre
 
 - [x] joc.153 (4 analyses, now 6): coding correct: people, conditions and means right (Exp 2 adults 7.97 / 8.91 / 12.34 / 15.00% errors, identical to the paper). The effect in Exp 1 is weak in the paper too (three-way chi2 = 9.42; 8.4 here with the paper's random intercepts and nearly its sample). The authors dropped 34 of the 131 people of Exp 2 (26%): authors' sample added (rule of 22 Dec).
 - [ ] joc.196: No resit effect on actual study time, as reported.
-- [ ] joc.271: Same direction, but the interaction is weaker here (p = .052 and .014, paper < .001).
+- [x] joc.271 (1 analysis): coding correct: 172 people, conditions right; same minus different 8.1% (active) and 14.0% (passive), identical to the paper. With the paper's random intercepts of people only its statistic is reproduced exactly (interaction z = -6.53); with random slopes it is weaker (.052 / .014), by person p = .047.
 - [ ] joc.324: No effect of three games, as reported; the effect of the fourth game (paper p = .04) is not found (p = .18).
-- [ ] joc.342: No prediction-error boost in children or adults.
-- [ ] joc.357: No effect of perspective on memory.
+- [x] joc.342 (3 analyses): coding correct: 107 children, 68 + 58 adults, 8 trials each, as in the paper. Correct after non-predictive / predictive sentences: children .57 / .58, adults .66 / .65 and .71 / .73.
+- [x] joc.357 (1 analysis): coding correct: 52 people, 16 paintings per perspective; egocentric .37, allocentric .32, first / third person .36 / .33 (paper .37, .32, .35, .33).
 - [ ] joc.448: No space–time congruency in Exp 1, as reported. Exp 2 and 3 could not be analysed.
 - [ ] joc.463: No effect binding, as reported.
 - [ ] joc.494: No binding between stimulus and response relations, as reported.
-- [ ] joc.514: No interaction on raw RT, as reported; a small one on −1000/RT (p = .027).
+- [x] joc.514 (1 analysis): coding correct: 94 people, keys and accuracy agree. Past words 816 / 795 ms (left / right key), future words 826 / 781: the congruity effect is small. The paper's -.0043 (t = -.73) comes from a model with neutral words, age and activity; past against future only gives t = -2.0 on log10 RT, in line with our -1000/RT (p = .027).
 
 ### E. All other coded papers: numbers and means
 - [ ] script: people in the file against the paper (`reported: n`; 176 analyses have none: take the number from the full text with a regular expression, read only what is unclear)
