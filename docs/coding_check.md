@@ -38,13 +38,13 @@ Everything needed is in the repository: do not download or probe files that alre
 ### D. Only null results (a coding error also gives null results): short check of the design
 
 - [x] joc.153 (4 analyses, now 6): coding correct: people, conditions and means right (Exp 2 adults 7.97 / 8.91 / 12.34 / 15.00% errors, identical to the paper). The effect in Exp 1 is weak in the paper too (three-way chi2 = 9.42; 8.4 here with the paper's random intercepts and nearly its sample). The authors dropped 34 of the 131 people of Exp 2 (26%): authors' sample added (rule of 22 Dec).
-- [ ] joc.196: No resit effect on actual study time, as reported.
+- [x] joc.196 (2 analyses, now 3): Exp 1 and 2 correct (means .77 / .75 and .71 / .72, study times 181.2 / 175.2 s, all as in the paper). OMISSION, corrected: Exp 3 (study-time investment task) is trial-level and was never coded. Less time invested when a resit is available, p = 5e-8, no reliable interaction with feedback (.07), as reported.
 - [x] joc.271 (1 analysis): coding correct: 172 people, conditions right; same minus different 8.1% (active) and 14.0% (passive), identical to the paper. With the paper's random intercepts of people only its statistic is reproduced exactly (interaction z = -6.53); with random slopes it is weaker (.052 / .014), by person p = .047.
-- [ ] joc.324: No effect of three games, as reported; the effect of the fourth game (paper p = .04) is not found (p = .18).
+- [x] joc.324 (4 analyses): ERROR, corrected: the authors' item file lacks 6 people (2 P-Hackers, 4 Team Bikes): their script removes two header rows that these raw files do not have. Now the raw files, 88 people each. Three Tweets had another name before and after the game (Team Bikes 2, Fake News Dudes 1). By person the paper's F values are reproduced exactly (Team Bikes F = 4.33); with Tweets random p = .15 / .17 (was .18 / .22).
 - [x] joc.342 (3 analyses): coding correct: 107 children, 68 + 58 adults, 8 trials each, as in the paper. Correct after non-predictive / predictive sentences: children .57 / .58, adults .66 / .65 and .71 / .73.
 - [x] joc.357 (1 analysis): coding correct: 52 people, 16 paintings per perspective; egocentric .37, allocentric .32, first / third person .36 / .33 (paper .37, .32, .35, .33).
-- [ ] joc.448: No space–time congruency in Exp 1, as reported. Exp 2 and 3 could not be analysed.
-- [ ] joc.463: No effect binding, as reported.
+- [x] joc.448 (1 analysis, now 3): OMISSION, corrected: Exp 2 and 3 were excluded because the past / future coding was thought to be missing; it is a column of the files (TimeType). Space-time congruency Exp 2 p = .039 / .021, Exp 3 p = .018 / .006, Exp 1 none, all as reported. Exp 1: sign of the effect turned (positive = congruency). Exp 3: the authors' answer key is wrong for 3 past words in one block; corrected here (question to the author). Their interaction in accuracy (z = 15.3) comes from this error: with the right key z = -0.3.
+- [x] joc.463 (1 analysis, now 3): ERROR and OMISSION, corrected: 2331 replay trials with a microsaccade of the person's own were kept (the authors drop them); and Exp 1 (intended and unintended microsaccades) is in the second project, never coded. The paper's three estimates are reproduced exactly (11.78, 3.34, -5.04 ms); p = .23, .85, .69, no effect binding, as reported.
 - [x] joc.494 (2 analyses): coding correct: 74 people, conditions, feedback and response relation right (own score agrees with the authors' column in 98.6% of the trials; the rest are trials with a wrong prime response). RT pattern as in the paper. Errors: binding 1.6% for everybody (F = 3.56 by person, p = .06), 1.0% (p = .20) in the authors' 71 people of their file; paper p = .44. Our p = .024 (glmer) depends on the 3 to 6 people whom the authors dropped (8%, below the 20% rule).
 - [x] joc.514 (1 analysis): coding correct: 94 people, keys and accuracy agree. Past words 816 / 795 ms (left / right key), future words 826 / 781: the congruity effect is small. The paper's -.0043 (t = -.73) comes from a model with neutral words, age and activity; past against future only gives t = -2.0 on log10 RT, in line with our -1000/RT (p = .027).
 
@@ -55,6 +55,8 @@ Everything needed is in the repository: do not download or probe files that alre
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
 - [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)
 - [ ] script: analyses that stack several files: does an item number mean the same item in each file (joc.350)?
+- [ ] script: experiments in the paper that have no spec (joc.196, 448, 463): list them with the logged reason of exclusion, and check reasons of the type "column missing"
+- [ ] script: accuracy per item and response key: 0 with one key and 1 with the other (joc.448)
 - Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
 
 ## Step 1 for each paper of A to D (cheap; usually enough)
@@ -86,6 +88,14 @@ Added after part 2 (joc.53, 77, 350, 388):
 Added after part 3 (joc.420):
 - A second data file with more people (collected during the review): compare the number of people with the paper AND the other files of the repository. The field `reported: n` was wrong too: it had been filled in from our file.
 - An accuracy column that the authors' script repairs before use (here reversed for one of the three conditions). Sign: accuracy below chance, or best in the group that should be worst, in one condition only.
+
+Added after group D (joc.196, 324, 448, 463):
+- An experiment that was never coded: compare the experiments in the paper with the specs, and look at ALL projects in the inventory (joc.463: second project) and all folders (joc.196).
+- An experiment excluded because a column was thought to be missing: look at the full list of columns, the inventory cuts it ("... more columns", joc.448).
+- A compiled file of the authors with fewer people than their raw file (joc.324).
+- An answer key that is wrong for some items: accuracy 0 with one key and 1 with the other (joc.448 Exp 3).
+- Trials that belong to no condition (joc.463: replay trials with an eye movement).
+- Items with another name in another phase (joc.324).
 
 ## Step 2, only where step 1 finds an error
 Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).

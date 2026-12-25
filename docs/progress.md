@@ -33,7 +33,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.427 | E9-analysis | focal effects are slopes of ratings over rating positions (continuous predictor) |
 | joc.428 | E6-aggregated | participant-level means only |
 | joc.437 | E7-unusable | raw lab.js event logs; colour response error must be reconstructed from colour-wheel angles |
-| joc.448 E2, E3 | E7-unusable | the past/future coding of the words is only in Experiment 1's file (could be recovered from its word list); E1 analysed |
+| joc.448 E2, E3 | ~~E7-unusable~~ analysed since 25 Dec (coding check) | WRONG REASON, the column TimeType is in the files: the past/future coding of the words is only in Experiment 1's file (could be recovered from its word list); E1 analysed |
 | joc.457 | E7-unusable | only pilot data and simulations shared, not the main study's data |
 | joc.408 E1 | E7-unusable | between-group design, answer-option columns of the seven problems undocumented |
 | joc.408 E2, E3 | E3-repeated | one test score per participant |
@@ -1570,3 +1570,18 @@ ERRORS, corrected:
   reversed for them; the authors recode it (script, lines 75-78). Now 21892 pseudo-word trials, 21732 up to 10 s, 16815 correct: the paper's numbers. Level order of the RT analysis turned (predicted slowest last; no effect on p values).
 Verdicts: 420 P -> L; 472 finding reworded, stays P; 135, 351, 415, 477 stay P; 153 stays A. Totals: 100 agree, 41 largely, 12 partly, 0 do not agree, 2 not comparable, 1 waiting.
 Two checks added to group E: papers' numbers of people against the full text, not against `reported: n`; conditions with accuracy below chance in one cell only.
+
+## 25 Dec, coding check, part 5: group D finished (joc.196, 271, 324, 342, 357, 448, 463, 494, 514)
+
+Counts, means and the papers' own models on the raw data: results/adhoc/check_codes9 to check_codes12.
+CODING CORRECT: 271 (paper's z = -6.53 reproduced with random intercepts of people only), 342, 357, 494, 514.
+ERRORS and OMISSIONS, corrected (10 analyses run, all ok):
+- 196: Exp 3 (dataInvestmentTask, 65 people x 120 simulated exams) never coded: joc196_e3, resit p = 5e-8, x feedback .069. The authors' limits (2 to 10 units) are not applied; with them the paper's means are exact (6.33 / 5.97).
+- 324: 451A_mega-data_7pt-item.csv is made with slice(-c(1:2)), meant for the two Qualtrics header rows; the raw files of P-Hackers and Team Bikes do not have them. 86 -> 88 and 84 -> 88 people, from the raw files. imo.tomlee = imp.tomlee and
+  pol.rapidup = pol.equaliq (same position before and after), emo.masks = emo.mask. Team Bikes .18 / .22 -> .15 / .17; P-Hackers .74 / .71 -> .63 / .64; Fake News Dudes .21 / .46, unchanged.
+- 448: Exp 2 and 3 added (reason of exclusion of 14 Dec was wrong). Exp 1: levels of the response side turned, r now +.02 instead of -.02 (p values unchanged). Exp 3: in block B the file's Answer is q instead of p for EHEMALS, EINST, EINSTMALS
+  (350 trials), so right answers count as errors and wrong ones as right. We score with the key of the block. RT interaction t = -2.48 with the file's score, -2.53 with ours: no difference. Accuracy interaction (past / future x side): z = 11.2 with the file's
+  score, -0.33 with ours; the paper reports OR = 1.88, z = 15.3 and calls it a congruency effect in accuracy. The shared cleaned RT file of Exp 3 has only 28 of the 40 words (those with umlaut or sz are lost); the paper's 7543 trials are of all 40.
+- 463: joc463_e1 is Exp 2 of the paper. Replay trials with sacNumber > 0 dropped (authors: df_fin); p .35 -> .23. Exp 1 added from osf t27kb: joc463_exp1_intended (.85), joc463_exp1_unintended (.69; the authors leave out 3 people with few active trials, we do not).
+Verdicts: 196, 448, 463 stay A, 271 and 324 stay L (findings reworded). Totals: 100 agree, 41 largely, 12 partly, 0 do not agree, 2 not comparable, 1 waiting.
+Two checks added to group E: experiments without a spec; accuracy per item and response key.
