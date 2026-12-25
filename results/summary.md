@@ -70,6 +70,18 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc121_e1_rt1 | gaussian | Compatibility:BlockType | 0.00 | 0.02 | 0.866 | 48/48 | 0.92 |  |  |
 | joc121_e1_rt1 | lmer -1000/RT | Compatibility | 0.19 | 0.77 | 1e-10 | 48/48 | 0.92 |  |  |
 | joc121_e1_rt1 | lmer -1000/RT | Compatibility:BlockType | -0.01 | -0.07 | 0.636 | 48/48 | 0.92 |  |  |
+| joc122_acc | gaussian | SOR | R2 0.037 | R2 0.115 | 0.016 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_acc | gaussian | Speed | R2 0.023 | R2 0.040 | 0.002 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_acc | gaussian | SOR:Speed | R2 0.012 | R2 0.036 | 0.638 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_acc | glmer binomial | SOR | R2 0.039 | R2 0.117 | 0.010 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_acc | glmer binomial | Speed | R2 0.024 | R2 0.041 | 0.001 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_acc | glmer binomial | SOR:Speed | R2 0.013 | R2 0.037 | 0.529 | 15/15 |  | SOR F(2.44, 34.2) = 1.02, p = .386; Walking Speed F(2, 28) = 0.01, p = .989; interaction F |  |
+| joc122_rt | gaussian | SOR | R2 0.009 | R2 0.115 | 0.074 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
+| joc122_rt | gaussian | Speed | R2 0.007 | R2 0.018 | 0.828 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
+| joc122_rt | gaussian | SOR:Speed | R2 0.001 | R2 0.016 | 0.965 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
+| joc122_rt | lmer -1000/RT | SOR | R2 0.017 | R2 0.194 | 0.005 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
+| joc122_rt | lmer -1000/RT | Speed | R2 0.008 | R2 0.023 | 0.742 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
+| joc122_rt | lmer -1000/RT | SOR:Speed | R2 0.001 | R2 0.017 | 0.881 | 15/15 | 0.93 | SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interact |  |
 | joc129_e1_rt | gaussian | Switch | 0.77 | 0.94 | 1e-08 | 16/16 | 0.93 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
 | joc129_e1_rt | gaussian | Compat | 0.30 | 0.52 | 0.021 | 16/16 | 0.93 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
 | joc129_e1_rt | gaussian | Switch:Compat | 0.13 | 0.57 | 0.005 | 16/16 | 0.93 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
@@ -176,6 +188,10 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc153_e2_rt | lmer -1000/RT | Affix | -0.00 | -0.01 | 0.946 | 94/131 | 0.85 |  |  |
 | joc153_e2_rt | lmer -1000/RT | Affix:Position | 0.01 | 0.03 | 0.943 | 94/131 | 0.85 |  |  |
 | joc153_e2_rt | lmer -1000/RT | Affix:Position:Grade | R2 0.000 | NA | 0.749 | 94/131 | 0.85 |  |  |
+| joc157_s1_mem | gaussian | Direction | R2 0.106 | R2 0.265 | 0.018 | 16/16 |  | Wald: ascending vs descending 9.20, p = .002, vs not ordered 59.65, p < .001; consecutive  |  |
+| joc157_s1_mem | gaussian | Distance | 0.12 | 0.36 | 0.073 | 16/16 |  | Wald: ascending vs descending 9.20, p = .002, vs not ordered 59.65, p < .001; consecutive  |  |
+| joc157_s1_mem | glmer binomial | Direction | R2 0.085 | R2 0.263 | 0.006 | 16/16 |  | Wald: ascending vs descending 9.20, p = .002, vs not ordered 59.65, p < .001; consecutive  |  |
+| joc157_s1_mem | glmer binomial | Distance | 0.12 | 0.41 | 0.008 | 16/16 |  | Wald: ascending vs descending 9.20, p = .002, vs not ordered 59.65, p < .001; consecutive  |  |
 | joc157_s2_mem | gaussian | Direction | R2 0.105 | R2 0.332 | 7e-09 | 61/61 |  | chi2 = 70.24 (main effects) |  |
 | joc157_s2_mem | gaussian | Distance | 0.16 | 0.50 | 2e-07 | 61/61 |  | chi2 = 70.24 (main effects) |  |
 | joc157_s2_mem | glmer binomial | Direction | R2 0.076 | R2 0.321 | 2e-56 | 61/61 |  | chi2 = 70.24 (main effects) |  |
@@ -901,6 +917,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc325_e4_rt | lmer -1000/RT | TrialType | 0.07 | 0.42 | 7e-15 | 105/117 | 0.88 | Trial type F(1, 100) = 17.27; Trial type x Cue format F(2, 200) = 1.28, p = .280 |  |
 | joc325_e4_rt | lmer -1000/RT | CueFormat | R2 0.002 | R2 0.142 | 0.003 | 105/117 | 0.88 | Trial type F(1, 100) = 17.27; Trial type x Cue format F(2, 200) = 1.28, p = .280 |  |
 | joc325_e4_rt | lmer -1000/RT | TrialType:CueFormat | R2 0.001 | NA | 0.014 | 105/117 | 0.88 | Trial type F(1, 100) = 17.27; Trial type x Cue format F(2, 200) = 1.28, p = .280 |  |
+| joc329_e2_rt | gaussian | Mapping | 0.41 | 0.79 | 2e-23 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
+| joc329_e2_rt | gaussian | Mapping:Type | 0.11 | 0.32 | 0.001 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
+| joc329_e2_rt | gaussian | Mapping:Group | -0.02 | -0.15 | 0.192 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
+| joc329_e2_rt | lmer -1000/RT | Mapping | 0.48 | 0.82 | 5e-28 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
+| joc329_e2_rt | lmer -1000/RT | Mapping:Type | 0.10 | 0.27 | 0.006 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
+| joc329_e2_rt | lmer -1000/RT | Mapping:Group | -0.03 | NA | 0.188 | 81/81 | 1.00 | Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65,  |  |
 | joc329_rt | gaussian | Mapping | 0.49 | 0.80 | 5e-12 | 24/24 | 1.00 | homograph cost larger than synonym cost; no reliable group difference (see paper) |  |
 | joc329_rt | gaussian | Mapping:Type | 0.12 | 0.30 | 0.030 | 24/24 | 1.00 | homograph cost larger than synonym cost; no reliable group difference (see paper) |  |
 | joc329_rt | gaussian | Mapping:Group | -0.03 | NA | 0.520 | 24/24 | 1.00 | homograph cost larger than synonym cost; no reliable group difference (see paper) |  |
@@ -2182,14 +2204,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc77_e2_rt | lmer -1000/RT | Breathing | R2 0.002 | R2 0.013 | 0.492 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
 | joc77_e2_rt | lmer -1000/RT | Breathing:SetSize | R2 0.000 | R2 0.041 | 0.201 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
 | joc77_e2_rt | lmer -1000/RT | Breathing:Contrast | R2 0.010 | R2 0.154 | 6e-04 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
-| joc78_e1_rt | gaussian | Compatibility | 0.08 | 0.63 | 0.007 | 15/15 | 0.95 |  |  |
-| joc78_e1_rt | lmer -1000/RT | Compatibility | 0.05 | 0.57 | 0.007 | 15/15 | 0.95 |  |  |
-| joc78_e2_rt | gaussian | Compatibility | 0.05 | 0.47 | 0.022 | 22/22 | 0.95 |  |  |
-| joc78_e2_rt | lmer -1000/RT | Compatibility | 0.04 | 0.38 | 0.069 | 22/22 | 0.95 |  |  |
-| joc78_e3_rt | gaussian | Compatibility | 0.13 | 0.78 | 2e-09 | 23/23 | 0.95 |  |  |
-| joc78_e3_rt | lmer -1000/RT | Compatibility | 0.11 | 0.76 | 1e-05 | 23/23 | 0.95 |  |  |
-| joc78_e4_rt | gaussian | Compatibility | 0.08 | 0.44 | 0.044 | 19/19 | 0.93 |  |  |
-| joc78_e4_rt | lmer -1000/RT | Compatibility | 0.05 | 0.33 | 0.150 | 19/19 | 0.93 |  |  |
+| joc78_e1_rt | gaussian | Compatibility | 0.08 | 0.63 | 0.007 | 15/15 | 0.95 | F(2,60) = 22.17, p < .001 |  |
+| joc78_e1_rt | lmer -1000/RT | Compatibility | 0.05 | 0.57 | 0.007 | 15/15 | 0.95 | F(2,60) = 22.17, p < .001 |  |
+| joc78_e2_rt | gaussian | Compatibility | 0.05 | 0.47 | 0.022 | 22/22 | 0.95 | F(2,84) = 19.63, p < .001 |  |
+| joc78_e2_rt | lmer -1000/RT | Compatibility | 0.04 | 0.38 | 0.069 | 22/22 | 0.95 | F(2,84) = 19.63, p < .001 |  |
+| joc78_e3_rt | gaussian | Compatibility | 0.13 | 0.78 | 2e-09 | 23/23 | 0.95 | F(2,90) = 32.54, p < .001 |  |
+| joc78_e3_rt | lmer -1000/RT | Compatibility | 0.11 | 0.76 | 1e-05 | 23/23 | 0.95 | F(2,90) = 32.54, p < .001 |  |
+| joc78_e4_rt | gaussian | Compatibility | 0.08 | 0.44 | 0.044 | 19/19 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
+| joc78_e4_rt | lmer -1000/RT | Compatibility | 0.05 | 0.33 | 0.150 | 19/19 | 0.93 | main effect of Stimulus Type significant (Table 1) |  |
 | joc85_e1_rt | gaussian | Congruity | 0.45 | NA | 1e-08 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
 | joc85_e1_rt | gaussian | NumDistance | 0.11 | 0.36 | 0.157 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
 | joc85_e1_rt | gaussian | Congruity:SizeDifference | 0.13 | NA | 7e-04 | 24/26 | 0.95 | congruity F(1, 22) = 60.7, p < .0001; distance F(1, 22) = 8.83, p = .007; size difference  |  |
