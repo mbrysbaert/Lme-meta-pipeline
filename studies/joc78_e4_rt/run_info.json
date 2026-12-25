@@ -1,9 +1,9 @@
 {
   "id": "joc78_e4_rt",
-  "cache_key": "85e40e9c62150911dd49c741ee3e7cc3c266d041bcf6266a764423b0bdde5ac0",
+  "cache_key": "c0d64c603462ef4bbc76e6d749d777bc4a3285406a8d2aed97d4c66c091a5475",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 00:51",
+  "date": "2026-12-25 18:40",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -13,17 +13,20 @@
   "data_sha256": "44a04aa5a4462a75667a7650e57cce110d7166f84104d8dd4a4c3d8e654c5094",
   "status": "ok",
   "exclusions": {
-    "rows_in": 7156,
-    "participants_in": 19,
-    "accuracy_cutoff": 0.6,
+    "rows_in": 12027,
+    "participants_in": 40,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9358,
     "participants_low_accuracy": 0,
-    "accuracy_retained": 0.9264,
-    "error_trials": 527,
-    "rt_median_correct": 604,
+    "accuracy_retained": 0.9332,
+    "error_trials": 804,
+    "rt_median_correct": 589,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 0,
     "rt_outside_range": 0,
-    "rows_out": 6629,
-    "participants_out": 19
+    "rows_out": 11223,
+    "participants_out": 40
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": "Compatibility",
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 10
 }
