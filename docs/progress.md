@@ -1400,3 +1400,27 @@ Dry run and first fits of this batch against the papers:
 Dry-run rounds: 101 two (a column called y is read as TRUE by YAML), 177 Exp 4 three, Exp 3 four (data in components of components; cached download under the same file name), others one.
 Next batch: joc.215: the PsychArchives server answered 504 three times, probe queued again. joc.344: the ResearchBox page does not give a download address to a plain
 request (4,901 characters without any file); asked the author.
+
+## 25 Dec, 02:09 check-in (Claude Opus 5.6; new chat)
+
+Coded: joc.218 (3 analyses), 225 (6), 255 (3 + 1 authors' sample), 256 (4: the liking ratings H1a/b, paper now complete), 259 (2), 317 (4), 215 (2, data not read yet): 25 analyses.
+Excluded: none. Result still open from the previous batch: joc177_e4_bad, result x group 1e-25, with type of player .79 (paper .417): match. joc.177 complete.
+Dry run against the papers (every spec right in the first round, except joc255_e1_switch: two rounds, because both pilot files number their people 1-16):
+- 218: 239 / 76 / 243 people (paper 232 / 75 / 243). Probe x Prime crude -1 / 17 / 23 ms (paper: ns / 15 / 28): match in size and direction. Codes: 1 = repeat, 0 = switch (authors' figure labels).
+  Delay bins from the authors' script; Exp 3 has no script online, so the cut points of Exp 1 are used there without the 0.5-minute bin.
+- 225: absolute force differences 244 / 261 (paper 230 / 249) and 218 / 215 (208 / 207) N*ms, peak 1.34 / 1.38 (1.29 / 1.32) and .97 / .91 (.93 / .84) N, RT 322 / 341 (316 / 332) and
+  368 / 370 (368 / 371) ms: match. RT lower limit 100 ms (one response only, known before the signal). Correlations of prime and probe = one value per person: not analysed. Pinch duration was post hoc: not coded.
+- 255: switch rates hand / finger .29 / .34 (paper .29 / .33), .17 / .24 (.18 / .24); Exp 3 everybody .26 / .27, authors' sample exactly 52 people, .39 / .40 (.39 / .40): match. The authors dropped 28 of 80
+  in Exp 3 (35%), hence the authors' sample. Pilot files: the ReadMe gives the order of the mappings the other way round than the procedure names in the file; the procedure names are used and give the paper's means.
+  RT and errors are called exploratory (or carry no prediction): not coded.
+- 256: change in liking no-go / go / untrained -18.2 / -10.5 / -11.1 (paper -18.9 / -11.3 / -11.5); Exp 2 -17.6 / -11.6 / -14.8 (-17.9 / -11.6 / -14.97): match.
+- 259: flagged re-operationalisation (the paper compares the proportion of people who show an effect). Disruption effect on accuracy smallest on MTurk (.05), .12 / .13 / .14 elsewhere; primacy effect on RT 50 ms on
+  MTurk, 150-170 ms elsewhere: same pattern as the paper. 750 people (paper 751).
+- 317: cells equal to the paper (.933 / .962 / .972; 879 / 782 / 732 ms).
+- 215: the PsychArchives server gave 504 again at every try (probes and data download). Specs written from the authors' script; first thing to do when the server answers: read the dry run
+  (contexts per person must be 2 or 8, about 90 online people; are the 10 offline files different?).
+First fits: 225 force Exp 1 .27 (paper .336): match; peak Exp 2 .097 (.021): partial, same direction; 255 Exp 3 authors' sample .75 / .56 (.743): match; 256 Exp 2 untrained .033 (.010 one-sided): match.
+Other fits were still running at the close (joc.218 has large random structures).
+joc.344: the scripts of the ResearchBox page show no download address (requests carry a session token), so it stays a question for the author.
+Runner: new reader option `quote` (stray quotation marks in a text file); existing results keep their key.
+JoC: with 215 waiting for its server and 344 for the author, no other paper is left to code.

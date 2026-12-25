@@ -153,6 +153,7 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
 - Files with loading or instruction screens next to the trials (PsychoPy, jsPsych, minno): add
   `accuracy_over: analysed` to the exclusions, otherwise everybody falls below the accuracy limit.
 - Dataverse `api/access/datafile/<id>`: add nothing after the id; `?format=original` gives 404 for plain csv files (joc.504).
+- Text file with stray quotation marks (E-Prime clock column): reader option `quote: ''` (joc.255 pilot).
 - One sheet per participant: `reader: {type: xlsx, sheets: '<regex>'}` stacks the matching sheets as text; the sheet name is in
   `.sheet`, nameless columns are `...3` (joc.477). Script `xlsx_sheets` shows whether all sheets match the pattern.
 - After changing a `url`, give `file` another name: the downloaded data folders are cached between runs, so the old file
