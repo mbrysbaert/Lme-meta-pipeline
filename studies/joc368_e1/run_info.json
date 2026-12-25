@@ -1,33 +1,33 @@
 {
   "id": "joc368_e1",
-  "cache_key": "c2799627b6553e8861d9b627879e92c03b16eecb9009b31eb153efbbdb0d7264",
+  "cache_key": "8b55f4093e0c7118e957cf0d6d15c49fb2f1348bc87e8068133be385b8d5558e",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-21 16:20",
+  "date": "2026-12-25 10:13",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
     "lmerTest": "3.2.1",
     "ordinal": "2026.7.26"
   },
-  "data_sha256": "13b69fb16d917783ba60cad39cdfce7ebd858a28f10d5880b5a554eff7be2022",
+  "data_sha256": "36d41166b82b5d67bb40dc8196945456fb9c1e9cfcee89c86e5fd03a98caf96e",
   "status": "ok",
   "exclusions": {
-    "rows_in": 3600,
+    "rows_in": 4800,
     "participants_in": 28,
-    "rows_out": 3600,
+    "rows_out": 4800,
     "participants_out": 28
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ WMload * LTMload + (1 | item) + (1 + re_WMload_x_LTMload_1 || participant)",
-      "fallback_step": 5,
+      "formula": "dv ~ WMload * LTMload + (1 | item) + (1 + re_WMload_1 + re_LTMload_1 + re_WMload_x_LTMload_1 || participant)",
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv ~ WMload * LTMload + (1 | item) + (1 + re_WMload_x_LTMload_1 || participant)",
-      "fallback_step": 5,
+      "formula": "dv ~ WMload * LTMload + (1 | item) + (1 + re_WMload_1 + re_LTMload_1 + re_WMload_x_LTMload_1 || participant)",
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     }
