@@ -1,9 +1,9 @@
 {
   "id": "joc350_l2_acc",
-  "cache_key": "d4146e4cc21970b21431ad5758f05b0bfd1585376bc8ffbfe171a853032828fc",
+  "cache_key": "f7b7847e2d163927a9ba6daa261f8b7603d77d85c5e3f851029e56294c1f7140",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-19 13:51",
+  "date": "2026-12-25 10:51",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -21,19 +21,19 @@
   "models": {
     "gaussian": {
       "formula": "dv ~ Relatedness * PrimeType + (1 + re_Relatedness_1 || participant) + (1 | item)",
-      "fallback_step": 4,
+      "fallback_step": 5,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv ~ Relatedness * PrimeType + (1 + re_Relatedness_1 || participant) + (1 | item)",
-      "fallback_step": 4,
+      "formula": "dv ~ Relatedness * PrimeType + (1 | participant) + (1 | item)",
+      "fallback_step": 6,
       "converged": true,
       "note": ""
     }
   },
   "within_participants": ["Relatedness", "PrimeType"],
-  "within_items": [],
+  "within_items": "Relatedness",
   "slopes_unidentified": "",
   "n_rows": 20
 }
