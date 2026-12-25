@@ -1452,3 +1452,10 @@ Count check: 285 JoC papers passed stage 1 = 156 coded + 129 excluded (joc.273 a
 587 analyses on the standard sample with 1,105 focal effects (438 interactions) + 24 on the authors' sample in 8 papers; 215 and 218 without results.
 Added to the registration: Part 2 (joc.344 by hand), Part 3 (authors' sample), Part 4 (counts), Part 5 (identifiable slopes, 100-minute cap, three papers without item slopes),
 Part 6 (size of the JoC sample; outlier rule; joc.215), Part 7 (four rows of 25 Dec). Not changed: predictions of Part 1 (still from audit 2, 63 papers) and the author's open choices in Part 6.
+
+## 25 Dec, appendix of the registration; outlier rule kept (author)
+
+Outlier rule: the current limits stay for JoC; systematic comparison once there are more data.
+Appendix: all 472 JoC articles by year and number, with title and reason or finding (docs/appendix_papers.md, second tab of the registration). 316 not included, 156 coded:
+90 agree, 37 largely, 23 partly, 2 do not agree (17, 108), 2 not comparable (149, 411), 2 waiting (215, 218). Judged by Claude from the reported statistics (docs/verdicts.tsv);
+for 62 older papers whose spec says "see paper", from the abstract. Found on the way: three focal terms without result and six papers whose coding needs a check (state.yaml, later).

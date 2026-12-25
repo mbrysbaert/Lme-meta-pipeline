@@ -83,8 +83,8 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   participant is at or below the 50% point (75% for 2 options): the runner stops, code accuracy only;
   remove errors, RT < max(200, median / 6) and > max(3000, 2.5 x median correct RT)
   (author, 22 Dec); `rt_min: 100` only where the response is known before the stimulus
-  (valid response cue, learned sequence: joc.471 Exp 3, joc.439 mixed). ON HOLD (author, 24 Dec): the final outlier rule
-  comes when all data are collected; do not change limits or rerun before (state.yaml, later);
+  (valid response cue, learned sequence: joc.471 Exp 3, joc.439 mixed). Kept for JoC (author, 25 Dec); rules are
+  compared systematically once there are more data; do not change limits or rerun before (state.yaml, later);
   accuracy: no cutoff. Authors' extra exclusions are not applied (noted in
   `authors_exclusions`); deviations are flagged, not adjusted.
 - Random effects: start maximal, then the fallback sequence (correlated ->
