@@ -96,26 +96,30 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc135_e3_looks | gaussian | Object:Type | 0.25 | NA | 3e-05 | 30/30 |  | object t = -42.34; object x type t = -12.17; object x colour t = 2.41; three-way t = -2.99 |  |
 | joc135_e3_looks | gaussian | Object:Colour | -0.01 | -0.03 | 0.664 | 30/30 |  | object t = -42.34; object x type t = -12.17; object x colour t = 2.41; three-way t = -2.99 |  |
 | joc135_e3_looks | gaussian | Object:Type:Colour | 0.04 | NA | 0.426 | 30/30 |  | object t = -42.34; object x type t = -12.17; object x colour t = 2.41; three-way t = -2.99 |  |
-| joc143_offline_rt | gaussian | Congruency | 0.15 | 0.83 | 7e-12 | 40/43 | 0.89 |  |  |
-| joc143_offline_rt | gaussian | Congruency:PrevCongruency | 0.00 | 0.02 | 0.994 | 40/43 | 0.89 |  |  |
-| joc143_offline_rt | gaussian | Congruency:Order | 0.03 | 0.32 | 0.004 | 40/43 | 0.89 |  |  |
-| joc143_offline_rt | lmer -1000/RT | Congruency | 0.19 | 0.85 | 2e-12 | 40/43 | 0.89 |  |  |
-| joc143_offline_rt | lmer -1000/RT | Congruency:PrevCongruency | 0.01 | 0.09 | 0.464 | 40/43 | 0.89 |  |  |
-| joc143_offline_rt | lmer -1000/RT | Congruency:Order | 0.10 | 0.67 | 7e-26 | 40/43 | 0.89 |  |  |
-| joc143_online_rt | gaussian | Congruency | 0.16 | 0.82 | 1e-15 | 59/62 | 0.92 |  |  |
-| joc143_online_rt | gaussian | Congruency:PrevCongruency | 0.02 | 0.32 | 0.009 | 59/62 | 0.92 |  |  |
-| joc143_online_rt | gaussian | Congruency:Order | 0.06 | 0.48 | 6e-12 | 59/62 | 0.92 |  |  |
-| joc143_online_rt | lmer -1000/RT | Congruency | 0.16 | 0.79 | 1e-13 | 59/62 | 0.92 |  |  |
-| joc143_online_rt | lmer -1000/RT | Congruency:PrevCongruency | 0.02 | 0.36 | 0.003 | 59/62 | 0.92 |  |  |
-| joc143_online_rt | lmer -1000/RT | Congruency:Order | 0.10 | 0.64 | 1e-34 | 59/62 | 0.92 |  |  |
-| joc145_s2_acc | gaussian | Transition | 0.13 | 0.29 | 4e-04 | 192/192 |  |  |  |
-| joc145_s2_acc | gaussian | Transition:Expectancy | 0.02 | 0.06 | 0.376 | 192/192 |  |  |  |
-| joc145_s2_acc | glmer binomial | Transition | 0.12 | 0.29 | 5e-04 | 192/192 |  |  |  |
-| joc145_s2_acc | glmer binomial | Transition:Expectancy | 0.02 | 0.06 | 0.353 | 192/192 |  |  |  |
-| joc145_s2_rt | gaussian | Transition | 0.47 | 0.86 | 3e-59 | 192/192 | 0.98 |  |  |
-| joc145_s2_rt | gaussian | Transition:Expectancy | -0.02 | -0.10 | 0.151 | 192/192 | 0.98 |  |  |
-| joc145_s2_rt | lmer -1000/RT | Transition | 0.56 | 0.89 | 7e-67 | 192/192 | 0.98 |  |  |
-| joc145_s2_rt | lmer -1000/RT | Transition:Expectancy | -0.04 | -0.21 | 0.003 | 192/192 | 0.98 |  |  |
+| joc143_offline_rt | gaussian | Congruency | 0.15 | 0.83 | 7e-12 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | gaussian | Congruency:PrevCongruency | 0.00 | 0.02 | 0.994 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | gaussian | Congruency:Order | 0.03 | 0.32 | 0.004 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | gaussian | Congruency:PrevCongruency:Order | 0.03 | 0.44 | 0.002 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | lmer -1000/RT | Congruency | 0.19 | 0.85 | 2e-12 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | lmer -1000/RT | Congruency:PrevCongruency | 0.01 | 0.09 | 0.464 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | lmer -1000/RT | Congruency:Order | 0.10 | 0.67 | 7e-26 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_offline_rt | lmer -1000/RT | Congruency:PrevCongruency:Order | 0.03 | 0.43 | 0.002 | 40/43 | 0.89 | congruency F(1, 40) = 78.60, p < .001; congruency x previous congruency not reported as si |  |
+| joc143_online_rt | gaussian | Congruency | 0.16 | 0.82 | 1e-15 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | gaussian | Congruency:PrevCongruency | 0.02 | 0.32 | 0.009 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | gaussian | Congruency:Order | 0.06 | 0.48 | 6e-12 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | gaussian | Congruency:PrevCongruency:Order | 0.01 | 0.20 | 0.104 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | lmer -1000/RT | Congruency | 0.16 | 0.79 | 1e-13 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | lmer -1000/RT | Congruency:PrevCongruency | 0.02 | 0.36 | 0.003 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | lmer -1000/RT | Congruency:Order | 0.10 | 0.64 | 1e-34 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc143_online_rt | lmer -1000/RT | Congruency:PrevCongruency:Order | 0.02 | 0.24 | 0.017 | 59/62 | 0.92 | congruency F(1, 59) = 109.22, p < .001; congruency x previous congruency F(1, 59) = 7.01,  |  |
+| joc145_s2_acc | gaussian | Transition | 0.13 | 0.30 | 1e-04 | 192/192 |  | errors: no significant main effects or interactions |  |
+| joc145_s2_acc | gaussian | Expectancy | -0.01 | -0.02 | 0.779 | 192/192 |  | errors: no significant main effects or interactions |  |
+| joc145_s2_acc | glmer binomial | Transition | 0.12 | 0.28 | 0.010 | 192/192 |  | errors: no significant main effects or interactions |  |
+| joc145_s2_acc | glmer binomial | Expectancy | -0.01 | -0.02 | 0.535 | 192/192 |  | errors: no significant main effects or interactions |  |
+| joc145_s2_rt | gaussian | Transition | 0.47 | 0.86 | 3e-59 | 192/192 | 0.98 | transition F(1, 187) = 83.476, p < .001; predictability F(1, 187) = 12.891, p < .001; tran |  |
+| joc145_s2_rt | gaussian | Expectancy | 0.02 | 0.14 | 0.051 | 192/192 | 0.98 | transition F(1, 187) = 83.476, p < .001; predictability F(1, 187) = 12.891, p < .001; tran |  |
+| joc145_s2_rt | lmer -1000/RT | Transition | 0.56 | 0.89 | 7e-67 | 192/192 | 0.98 | transition F(1, 187) = 83.476, p < .001; predictability F(1, 187) = 12.891, p < .001; tran |  |
+| joc145_s2_rt | lmer -1000/RT | Expectancy | 0.05 | 0.26 | 3e-04 | 192/192 | 0.98 | transition F(1, 187) = 83.476, p < .001; predictability F(1, 187) = 12.891, p < .001; tran |  |
 | joc147_e1_align_error | gaussian | Alignment | 0.39 | 0.74 | 2e-12 | 64/64 |  | perspective chi2(39) = 668.25, p < .001; 0 vs diagonal t = 8.63, 8.18, 7.59; environment p |  |
 | joc147_e1_align_error | gaussian | Alignment:Environment | -0.07 | -0.18 | 0.139 | 64/64 |  | perspective chi2(39) = 668.25, p < .001; 0 vs diagonal t = 8.63, 8.18, 7.59; environment p |  |
 | joc147_e1_align_rt | gaussian | Alignment | 0.41 | 0.75 | 6e-13 | 64/64 |  | perspective chi2(11) = 61.52, p < .001; 0 vs diagonal t = 7.54, 6.65, 7.68; environment p  |  |
@@ -212,8 +216,8 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc177_e4_good | gaussian | Result:Group:Agent | -0.00 | -0.02 | 0.832 | 111/111 |  | result x group p < .001; x agent b = 0.01, p = .462 |  |
 | joc17_e1 | gaussian | Condition:Group | 0.16 | NA | 0.122 | 92/92 |  |  |  |
 | joc17_e1 | glmer binomial | Condition:Group | 0.16 | NA | 0.084 | 92/92 |  |  |  |
-| joc17_e2_rt | gaussian | Condition:Group | 0.04 | NA | 0.730 | 74/96 | 0.84 |  |  |
-| joc17_e2_rt | lmer -1000/RT | Condition:Group | 0.13 | NA | 0.264 | 74/96 | 0.84 |  |  |
+| joc17_e2_rt | gaussian | Condition:Group | 0.19 | NA | 0.043 | 114/114 | 0.93 | age x condition F(1, 110) = 7.71; older adults 3866 ms (success) vs 4871 ms (control), you |  |
+| joc17_e2_rt | lmer -1000/RT | Condition:Group | 0.23 | NA | 0.012 | 114/114 | 0.93 | age x condition F(1, 110) = 7.71; older adults 3866 ms (success) vs 4871 ms (control), you |  |
 | joc182_e1 | gaussian | Distractor | -0.03 | -0.35 | 1e-04 | 95/95 | 0.94 |  |  |
 | joc182_e1 | gaussian | Distractor:Shape | -0.09 | -0.80 | 3e-21 | 95/95 | 0.94 |  |  |
 | joc182_e1 | gaussian | Distractor:History | 0.10 | NA | 3e-25 | 95/95 | 0.94 |  |  |
@@ -540,68 +544,68 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc245_e1_all | glmer binomial | Load | 0.11 | 0.19 | 0.355 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e1_all | glmer binomial | Distractors | 0.19 | 0.31 | 0.086 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e1_all | glmer binomial | Load:Distractors | 0.09 | NA | 0.167 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | gaussian | Load | -0.03 | -0.04 | 0.834 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | gaussian | Distractors | 0.26 | 0.40 | 0.046 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | gaussian | Load:Distractors | 0.05 | 0.12 | 0.539 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | glmer binomial | Load | -0.03 | NA | 0.811 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | glmer binomial | Distractors | 0.26 | NA | 0.028 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e1_cond | glmer binomial | Load:Distractors | 0.05 | NA | 0.526 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | gaussian | Load | -0.03 | -0.05 | 0.806 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | gaussian | Distractors | 0.26 | 0.39 | 0.054 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | gaussian | Load:Distractors | 0.05 | 0.14 | 0.481 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | glmer binomial | Load | -0.04 | NA | 0.797 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | glmer binomial | Distractors | 0.27 | NA | 0.035 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e1_cond | glmer binomial | Load:Distractors | 0.05 | NA | 0.438 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | gaussian | Load | 0.31 | 0.57 | 0.002 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | gaussian | Distractors | 0.02 | 0.05 | 0.811 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | gaussian | Load:Distractors | 0.01 | 0.03 | 0.899 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | glmer binomial | Load | 0.31 | NA | 3e-04 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | glmer binomial | Distractors | 0.03 | NA | 0.750 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e2_all | glmer binomial | Load:Distractors | 0.01 | NA | 0.933 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | gaussian | Load | 0.20 | 0.40 | 0.043 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | gaussian | Distractors | 0.04 | 0.08 | 0.713 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | gaussian | Load:Distractors | -0.01 | -0.04 | 0.845 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | glmer binomial | Load | 0.20 | NA | 0.025 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | glmer binomial | Distractors | 0.04 | NA | 0.646 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e2_cond | glmer binomial | Load:Distractors | -0.02 | NA | 0.800 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | gaussian | Load | 0.19 | 0.39 | 0.047 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | gaussian | Distractors | 0.05 | 0.10 | 0.650 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | gaussian | Load:Distractors | -0.01 | -0.02 | 0.907 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | glmer binomial | Load | 0.20 | NA | 0.026 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | glmer binomial | Distractors | 0.04 | NA | 0.598 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e2_cond | glmer binomial | Load:Distractors | -0.01 | NA | 0.863 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | gaussian | Load | 0.34 | 0.56 | 0.003 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | gaussian | Distractors | 0.08 | 0.19 | 0.361 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | gaussian | Load:Distractors | -0.02 | -0.05 | 0.810 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | glmer binomial | Load | 0.35 | NA | 8e-04 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | glmer binomial | Distractors | 0.09 | NA | 0.306 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e3_all | glmer binomial | Load:Distractors | -0.02 | NA | 0.685 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | gaussian | Load | 0.18 | 0.31 | 0.133 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | gaussian | Distractors | 0.08 | 0.17 | 0.391 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | gaussian | Load:Distractors | -0.06 | -0.14 | 0.492 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | glmer binomial | Load | 0.19 | NA | 0.107 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | glmer binomial | Distractors | 0.08 | NA | 0.362 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e3_cond | glmer binomial | Load:Distractors | -0.06 | NA | 0.420 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | gaussian | Load | 0.22 | 0.37 | 0.068 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | gaussian | Distractors | 0.12 | 0.26 | 0.185 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | gaussian | Load:Distractors | -0.07 | -0.18 | 0.368 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | glmer binomial | Load | 0.23 | NA | 0.049 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | glmer binomial | Distractors | 0.13 | NA | 0.137 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e3_cond | glmer binomial | Load:Distractors | -0.08 | NA | 0.288 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | gaussian | Load | 0.25 | 0.39 | 0.048 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | gaussian | Distractors | 0.17 | 0.27 | 0.182 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | gaussian | Load:Distractors | 0.07 | 0.16 | 0.421 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | glmer binomial | Load | 0.25 | NA | 0.029 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | glmer binomial | Distractors | 0.18 | NA | 0.166 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e4_all | glmer binomial | Load:Distractors | 0.07 | NA | 0.509 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | gaussian | Load | 0.05 | 0.08 | 0.689 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | gaussian | Distractors | 0.16 | 0.22 | 0.313 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | gaussian | Load:Distractors | 0.07 | 0.15 | 0.336 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | glmer binomial | Load | 0.06 | NA | 0.681 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | glmer binomial | Distractors | 0.16 | NA | 0.294 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e4_cond | glmer binomial | Load:Distractors | 0.08 | NA | 0.305 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | gaussian | Load | 0.13 | 0.20 | 0.328 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | gaussian | Distractors | 0.28 | 0.39 | 0.048 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | gaussian | Load:Distractors | 0.04 | 0.09 | 0.644 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | glmer binomial | Load | 0.13 | NA | 0.292 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | glmer binomial | Distractors | 0.29 | NA | 0.036 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e4_cond | glmer binomial | Load:Distractors | 0.04 | NA | 0.711 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | gaussian | Load | -0.09 | -0.20 | 0.323 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | gaussian | FreeTime | 0.10 | 0.28 | 0.168 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | gaussian | Load:FreeTime | 0.01 | 0.03 | 0.879 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | glmer binomial | Load | -0.09 | NA | 0.189 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | glmer binomial | FreeTime | 0.10 | NA | 0.160 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e5_all | glmer binomial | Load:FreeTime | 0.02 | NA | 0.741 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | gaussian | Load | -0.13 | -0.22 | 0.243 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | gaussian | FreeTime | 0.11 | 0.20 | 0.274 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | gaussian | Load:FreeTime | -0.03 | -0.06 | 0.742 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | glmer binomial | Load | -0.15 | NA | 0.172 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | glmer binomial | FreeTime | 0.10 | NA | 0.255 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e5_cond | glmer binomial | Load:FreeTime | -0.03 | NA | 0.697 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | gaussian | Load | -0.15 | -0.26 | 0.034 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | gaussian | FreeTime | 0.12 | 0.28 | 0.120 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | gaussian | Load:FreeTime | -0.00 | -0.01 | 0.958 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | glmer binomial | Load | -0.16 | NA | 0.031 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | glmer binomial | FreeTime | 0.12 | NA | 0.119 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e5_cond | glmer binomial | Load:FreeTime | 0.00 | NA | 0.981 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e6cl_all | gaussian | Load | -0.05 | -0.12 | 0.544 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e6cl_all | glmer binomial | Load | -0.05 | NA | 0.547 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e6cl_cond | gaussian | Load | -0.12 | -0.25 | 0.179 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e6cl_cond | glmer binomial | Load | -0.12 | NA | 0.180 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e6cl_cond | gaussian | Load | -0.13 | -0.29 | 0.135 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e6cl_cond | glmer binomial | Load | -0.13 | NA | 0.135 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e6ft_all | gaussian | FreeTime | -0.06 | -0.14 | 0.483 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc245_e6ft_all | glmer binomial | FreeTime | -0.05 | NA | 0.499 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e6ft_cond | gaussian | FreeTime | -0.08 | -0.15 | 0.448 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
-| joc245_e6ft_cond | glmer binomial | FreeTime | -0.07 | NA | 0.424 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e6ft_cond | gaussian | FreeTime | -0.01 | -0.01 | 0.957 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
+| joc245_e6ft_cond | glmer binomial | FreeTime | -0.00 | NA | 0.970 | 24/24 |  | see paper Table 3 (BF10); Exp 1 evidence against a CL effect; Exp 2-3 CL effect on overall |  |
 | joc246_e1_del | gaussian | ItemType | 0.41 | NA | 2e-06 | 80/80 |  | Item type BFincl = 21.7; consolidation BFincl = 6.1e4; load BFexcl = 6.41; unexpected load |  |
 | joc246_e1_del | gaussian | Load | 0.03 | 0.06 | 0.378 | 80/80 |  | Item type BFincl = 21.7; consolidation BFincl = 6.1e4; load BFexcl = 6.41; unexpected load |  |
 | joc246_e1_del | gaussian | Consolidation | R2 0.042 | NA | 5e-09 | 80/80 |  | Item type BFincl = 21.7; consolidation BFincl = 6.1e4; load BFexcl = 6.41; unexpected load |  |
