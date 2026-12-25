@@ -1,0 +1,296 @@
+
+==== file
+Encoding: UTF-8 
+First lines (raw):
+Event Index,UTC Timestamp,UTC Date,Local Timestamp,Local Timezone,Local Date,Experiment ID,Experiment Version,Tree Node Key,Repeat Key,Schedule ID,Participant Public ID,Participant Private ID,Participant Starting Group,Participant Status,Participant Completion Code,Participant External Session ID,Pa
+1,1.62749E+12,28/07/2021 17:04,1.62749E+12,1,28/07/2021 18:04,58620,15,task-66hy,,14663191,BLIND,4365494,,complete,,<id>,computer,Desktop or Laptop,Mac OS 10.15.7,Chrome 92.0.4515.107,1920x1080,1920x880,,Disambiguation Skill - 2AFC - pic & sound simul,32,,Passed,Pass,List-A,,,BEG
+2,1.62749E+12,28/07/2021 17:04,1.62749E+12,1,28/07/2021 18:04,58620,15,task-66hy,,14663191,BLIND,4365494,,complete,,<id>,computer,Desktop or Laptop,Mac OS 10.15.7,Chrome 92.0.4515.107,1920x1080,1920x880,,Disambiguation Skill - 2AFC - pic & sound simul,32,,Passed,Pass,List-A,List-
+3,1.62749E+12,28/07/2021 17:04,1.62749E+12,1,28/07/2021 18:04,58620,15,task-66hy,,14663191,BLIND,4365494,,complete,,<id>,computer,Desktop or Laptop,Mac OS 10.15.7,Chrome 92.0.4515.107,1920x1080,1920x880,,Disambiguation Skill - 2AFC - pic & sound simul,32,,Passed,Pass,List-A,List-
+4,1.62749E+12,28/07/2021 17:04,1.62749E+12,1,28/07/2021 18:04,58620,15,task-66hy,,14663191,BLIND,4365494,,complete,,<id>,computer,Desktop or Laptop,Mac OS 10.15.7,Chrome 92.0.4515.107,1920x1080,1920x880,,Disambiguation Skill - 2AFC - pic & sound simul,32,,Passed,Pass,List-A,List-
+5,1.62749E+12,28/07/2021 17:04,1.62749E+12,1,28/07/2021 18:04,58620,15,task-66hy,,14663191,BLIND,4365494,,complete,,<id>,computer,Desktop or Laptop,Mac OS 10.15.7,Chrome 92.0.4515.107,1920x1080,1920x880,,Disambiguation Skill - 2AFC - pic & sound simul,32,,Passed,Pass,List-A,List-
+
+Header on line 1 ; separator comma 
+7547 rows x 93 columns
+  Event Index                    character    1894 distinct: 1, 2, 3, 4, 5, 6
+  UTC Timestamp                  numeric         1 distinct: 1.62749e+12
+  UTC Date                       character      39 distinct: 28/07/2021 17:04, 28/07/2021 17:05, 28/07/2021 17:06, 28/07/2021 17:07, 28/07/20
+  Local Timestamp                numeric         1 distinct: 1.62749e+12
+  Local Timezone                 integer         1 distinct: 1
+  Local Date                     character      39 distinct: 28/07/2021 18:04, 28/07/2021 18:05, 28/07/2021 18:06, 28/07/2021 18:07, 28/07/20
+  Experiment ID                  integer         1 distinct: 58620
+  Experiment Version             integer         1 distinct: 15
+  Tree Node Key                  character       2 distinct: task-66hy, 
+  Repeat Key                     logical         0 distinct: 
+  Schedule ID                    integer         4 distinct: 14663191, 14663508, 14663569, 14663940
+  Participant Public ID          character       2 distinct: BLIND, 
+  Participant Private ID         integer         4 distinct: 4365494, 4365522, 4365545, 4365617
+  Participant Starting Group     logical         0 distinct: 
+  Participant Status             character       2 distinct: complete, 
+  Participant Completion Code    logical         0 distinct: 
+  Participant External Session ID character       5 distinct: <id>, <id>, <id>, 61
+  Participant Device Type        character       2 distinct: computer, 
+  Participant Device             character       2 distinct: Desktop or Laptop, 
+  Participant OS                 character       3 distinct: Mac OS 10.15.7, Windows 10, 
+  Participant Browser            character       3 distinct: Chrome 92.0.4515.107, Firefox 90.0, 
+  Participant Monitor Size       character       4 distinct: 1920x1080, 1536x1024, 1366x768, 
+  Participant Viewport Size      character       6 distinct: 1920x880, 1536x1024, 1920x955, 1242x698, 1242x568, 
+  Checkpoint                     logical         0 distinct: 
+  Task Name                      character       2 distinct: Disambiguation Skill - 2AFC - pic & sound simul, 
+  Task Version                   integer         1 distinct: 32
+  randomiser-6qsx                logical         0 distinct: 
+  branch-pm28                    character       2 distinct: Passed, 
+  branch-llz2                    character       2 distinct: Pass, 
+  Spreadsheet                    character       2 distinct: List-A, 
+  Spreadsheet Name               character       2 distinct: , List-A
+  Spreadsheet Row                integer       119 distinct: 1, 2, 3, 4, 5, 6
+  Trial Number                   character     102 distinct: BEGIN TASK, 1, 2, 3, 4, 5
+  Screen Number                  integer         7 distinct: 1, 2, 3, 4, 5, 6
+  Screen Name                    character      15 distinct: , Screen 1, Screen 2, Screen 3, Screen 5, Fixation
+  Zone Name                      character       8 distinct: , advancementZone, fixation, Zone2, Zone1, Zone6
+  Zone Type                      character       6 distinct: , continue_button, fixation, content_web_audio, timelimit_screen, response_keybo
+  Reaction Time                  character    3915 distinct: , 4176.1, 5455.3, 9330.3, 2417.6, 1700.034
+  Reaction Onset                 logical         0 distinct: 
+  Response Type                  logical         0 distinct: 
+  Response                       character       7 distinct: , AUDIO PLAY REQUESTED, c, m, AUDIO PLAY EVENT FIRED, AUDIO ENDED EVENT FIRED
+  Attempt                        integer         3 distinct: 1, 2, 3
+  Correct                        integer         2 distinct: 0, 1
+  Incorrect                      integer         2 distinct: 1, 0
+  Dishonest                      integer         1 distinct: 0
+  X Coordinate                   logical         0 distinct: 
+  Y Coordinate                   logical         0 distinct: 
+  Timed Out                      integer         1 distinct: 1
+  randomise_blocks               logical         0 distinct: 
+  randomise_trials               integer         1 distinct: 1
+  display                        character      10 distinct: , Instructions, Practice_2probes, Practice_1probe_Start-of-Context, Practice_1pr
+  Context-sentence               character     117 distinct: , 59-Amb-isle-Context.mp3, 79-Amb-thyme-Context.mp3, 14-Unamb-wall-Context.mp3, 
+  Exp-sentence                   character     117 distinct: , 59-SemUnamb-island-Experimental.mp3, 79-SemUnamb-herb-Experimental.mp3, 14-Una
+  ContextProbe-ANSWER            character       3 distinct: , c, m
+  ExpProbe-ANSWER                character       3 distinct: , m, c
+  ContextProbe-left              character     102 distinct: , 59-amb-context-bicycle.png, 62-amb-context-distracter-tongs.png, 70-amb-contex
+  ContextProbe-right             character     102 distinct: , 59-amb-context-distracter-fridge.png, 62-amb-context-earplugs.png, 70-amb-cont
+  ExpProbe-left                  character     102 distinct: , 59-amb-experimental-distracter-lantern.png, 62-amb-experimental-distracter-tro
+  ExpProbe-right                 character     102 distinct: , 59-amb-experimental-isle.png, 62-amb-experimental-chord.png, 70-amb-experiment
+  ShowProgressBar                integer         1 distinct: 1
+  Neutral-sentence               character     117 distinct: , 59-Amb-isle-Neutral.mp3, 79-Amb-thyme-Neutral.mp3, 14-Unamb-wall-Neutral.mp3, 
+  Start-of-ContextProbe-left     character      11 distinct: , 79-filler-cook.png, 70-distracter-dogcollar.png, 71-distracter-reservoir.png, 
+  Start-of-ContextProbe-right    character      11 distinct: , 19-distracter-laundry.png, 79-filler-chicken.png, 71-filler-livingroom.png, 62
+  End-of-NeutralProbe-left       character       6 distinct: , 14-filler-tragedy.png, 61-distracter-tulip.png, 60-filler-choice.png, 46-distr
+  End-of-NeutralProbe-right      character       6 distinct: , 14-distracter-cherries.png, 61-filler-way.png, 60-distracter-bauble.png, 46-fi
+  Start-of-ContextProbe-ANSWER   character       3 distinct: , c, m
+  NeutralProbe-ANSWER            character       3 distinct: , c, m
+  List                           character       2 distinct: , A
+  Trial-type                     character       4 distinct: , Practice, Filler, Critical
+  Picture-probe-location         logical         0 distinct: 
+  Item-ID                        integer        78 distinct: 59, 79, 14, 62, 61, 70
+  Item-Name                      character      79 distinct: , isle, thyme, cold, chord, berth
+  Final-word                     character     117 distinct: , island, herb, wall, melody, worm
+  Homograph                      integer         2 distinct: 0, 1
+  Condition                      character       4 distinct: , sem-Unamb, Unamb, Amb
+  Context-sentence-written       character     117 distinct: , Paul wanted to ride along the entire coast on his bicycle., The cook used a ne
+  Neutral-sentence-written       character     117 distinct: , But halfway through he had to give up., It was disappointing., It was a traged
+  Exp-sentence-written           character     117 distinct: , It was a very long island., It really didn't need the herb., All that was left
+  Context-pic                    character     102 distinct: , bicycle, earplugs, exam, helmet, wetland
+  Experimental-pic               character     102 distinct: , isle, chord, pair, axe, trout
+  Distracter-Context-pic         character     102 distinct: , fridge, tongs, fingerprint, puddle, zipper
+  Distracter-Experimental-pic    character     102 distinct: , lantern, trousers, spotlight, whisper, doctor
+  Filler-pic                     character      16 distinct: , cook, tragedy, chicken, way, choice
+  Distracter-Filler-pic          character      16 distinct: , laundry, cherries, dogcollar, tulip, bauble
+  ContextProbe-position          character       3 distinct: , left, right
+  ExperimentalProbe-position     character       3 distinct: , right, left
+  Start-of-ContextProbe-position character       3 distinct: , left, right
+  End-of-NeutralProbe-position   character       3 distinct: , left, right
+  Order-of-presentation          integer       112 distinct: 1, 2, 56, 94, 87, 64
+                                 NULL            0 distinct: 
+  Picture-probe_location         character       4 distinct: , Context-and-Experimental, Start-of-Context, End-of-Neutral
+  Item-Number-Displayed          character     117 distinct: , Practice-1, Practice-2, Practice-3, Practice-4, 1
+  __EMPTY                        logical         0 distinct: 
+First rows:
+  Event Index UTC Timestamp         UTC Date Local Timestamp Local Timezone
+1           1   1.62749e+12 28/07/2021 17:04     1.62749e+12              1
+2           2   1.62749e+12 28/07/2021 17:04     1.62749e+12              1
+3           3   1.62749e+12 28/07/2021 17:04     1.62749e+12              1
+4           4   1.62749e+12 28/07/2021 17:04     1.62749e+12              1
+5           5   1.62749e+12 28/07/2021 17:04     1.62749e+12              1
+6           6   1.62749e+12 28/07/2021 17:05     1.62749e+12              1
+        Local Date Experiment ID Experiment Version Tree Node Key Repeat Key
+1 28/07/2021 18:04         58620                 15     task-66hy         NA
+2 28/07/2021 18:04         58620                 15     task-66hy         NA
+3 28/07/2021 18:04         58620                 15     task-66hy         NA
+4 28/07/2021 18:04         58620                 15     task-66hy         NA
+5 28/07/2021 18:04         58620                 15     task-66hy         NA
+6 28/07/2021 18:05         58620                 15     task-66hy         NA
+  Schedule ID Participant Public ID Participant Private ID
+1    14663191                 BLIND                4365494
+2    14663191                 BLIND                4365494
+3    14663191                 BLIND                4365494
+4    14663191                 BLIND                4365494
+5    14663191                 BLIND                4365494
+6    14663191                 BLIND                4365494
+  Participant Starting Group Participant Status Participant Completion Code
+1                         NA           complete                          NA
+2                         NA           complete                          NA
+3                         NA           complete                          NA
+4                         NA           complete                          NA
+5                         NA           complete                          NA
+6                         NA           complete                          NA
+  Participant External Session ID Participant Device Type Participant Device
+1        <id>                computer  Desktop or Laptop
+2        <id>                computer  Desktop or Laptop
+3        <id>                computer  Desktop or Laptop
+4        <id>                computer  Desktop or Laptop
+5        <id>                computer  Desktop or Laptop
+6        <id>                computer  Desktop or Laptop
+  Participant OS  Participant Browser Participant Monitor Size
+1 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+2 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+3 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+4 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+5 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+6 Mac OS 10.15.7 Chrome 92.0.4515.107                1920x1080
+  Participant Viewport Size Checkpoint
+1                  1920x880         NA
+2                  1920x880         NA
+3                  1920x880         NA
+4                  1920x880         NA
+5                  1920x880         NA
+6                  1920x880         NA
+                                        Task Name Task Version randomiser-6qsx
+1 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+2 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+3 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+4 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+5 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+6 Disambiguation Skill - 2AFC - pic & sound simul           32              NA
+  branch-pm28 branch-llz2 Spreadsheet Spreadsheet Name Spreadsheet Row
+1      Passed        Pass      List-A                               NA
+2      Passed        Pass      List-A           List-A               1
+3      Passed        Pass      List-A           List-A               1
+4      Passed        Pass      List-A           List-A               1
+5      Passed        Pass      List-A           List-A               1
+6      Passed        Pass      List-A           List-A               2
+  Trial Number Screen Number Screen Name       Zone Name       Zone Type
+1   BEGIN TASK            NA                                            
+2            1             1    Screen 1 advancementZone continue_button
+3            1             2    Screen 2 advancementZone continue_button
+4            1             3    Screen 3 advancementZone continue_button
+5            1             4    Screen 5 advancementZone continue_button
+6            1             1    Fixation        fixation        fixation
+  Reaction Time Reaction Onset Response Type Response Attempt Correct Incorrect
+1                           NA            NA               NA       0         1
+2        4176.1             NA            NA               NA       0         1
+3        5455.3             NA            NA               NA       0         1
+4        9330.3             NA            NA               NA       0         1
+5        2417.6             NA            NA               NA       0         1
+6      1700.034             NA            NA               NA       0         1
+  Dishonest X Coordinate Y Coordinate Timed Out randomise_blocks
+1         0           NA           NA        NA               NA
+2         0           NA           NA        NA               NA
+3         0           NA           NA        NA               NA
+4         0           NA           NA        NA               NA
+5         0           NA           NA        NA               NA
+6         0           NA           NA        NA               NA
+  randomise_trials          display        Context-sentence
+1               NA                                         
+2               NA     Instructions                        
+3               NA     Instructions                        
+4               NA     Instructions                        
+5               NA     Instructions                        
+6               NA Practice_2probes 59-Amb-isle-Context.mp3
+                         Exp-sentence ContextProbe-ANSWER ExpProbe-ANSWER
+1                                                                        
+2                                                                        
+3                                                                        
+4                                                                        
+5                                                                        
+6 59-SemUnamb-island-Experimental.mp3                   c               m
+           ContextProbe-left                   ContextProbe-right
+1                                                                
+2                                                                
+3                                                                
+4                                                                
+5                                                                
+6 59-amb-context-bicycle.png 59-amb-context-distracter-fridge.png
+                               ExpProbe-left               ExpProbe-right
+1                                                                        
+2                                                                        
+3                                                                        
+4                                                                        
+5                                                                        
+6 59-amb-experimental-distracter-lantern.png 59-amb-experimental-isle.png
+  ShowProgressBar        Neutral-sentence Start-of-ContextProbe-left
+1              NA                                                   
+2              NA                                                   
+3              NA                                                   
+4              NA                                                   
+5              NA                                                   
+6              NA 59-Amb-isle-Neutral.mp3                       <NA>
+  Start-of-ContextProbe-right End-of-NeutralProbe-left
+1                                                     
+2                                                     
+3                                                     
+4                                                     
+5                                                     
+6                        <NA>                     <NA>
+  End-of-NeutralProbe-right Start-of-ContextProbe-ANSWER NeutralProbe-ANSWER
+1                                                                           
+2                                                                           
+3                                                                           
+4                                                                           
+5                                                                           
+6                      <NA>                         <NA>                <NA>
+  List Trial-type Picture-probe-location Item-ID Item-Name Final-word Homograph
+1                                     NA      NA                             NA
+2                                     NA      NA                             NA
+3                                     NA      NA                             NA
+4                                     NA      NA                             NA
+5                                     NA      NA                             NA
+6    A   Practice                     NA      59      isle     island         0
+  Condition                                   Context-sentence-written
+1                                                                     
+2                                                                     
+3                                                                     
+4                                                                     
+5                                                                     
+6 sem-Unamb Paul wanted to ride along the entire coast on his bicycle.
+                Neutral-sentence-written       Exp-sentence-written Context-pic
+1                                                                              
+2                                                                              
+3                                                                              
+4                                                                              
+5                                                                              
+6 But halfway through he had to give up. It was a very long island.     bicycle
+  Experimental-pic Distracter-Context-pic Distracter-Experimental-pic
+1                                                                    
+2                                                                    
+3                                                                    
+4                                                                    
+5                                                                    
+6             isle                 fridge                     lantern
+  Filler-pic Distracter-Filler-pic ContextProbe-position
+1                                                       
+2                                                       
+3                                                       
+4                                                       
+5                                                       
+6       <NA>                  <NA>                  left
+  ExperimentalProbe-position Start-of-ContextProbe-position
+1                                                          
+2                                                          
+3                                                          
+4                                                          
+5                                                          
+6                      right                           <NA>
+  End-of-NeutralProbe-position Order-of-presentation   
+1                                                 NA NA
+2                                                 NA NA
+3                                                 NA NA
+4                                                 NA NA
+5                                                 NA NA
+6                         <NA>                    NA NA
+    Picture-probe_location Item-Number-Displayed __EMPTY
+1                                                     NA
+2                                                     NA
+3                                                     NA
+4                                                     NA
+5                                                     NA
+6 Context-and-Experimental            Practice-1      NA
