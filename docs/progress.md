@@ -1425,3 +1425,9 @@ joc.344: the scripts of the ResearchBox page show no download address (requests 
 Runner: new reader option `quote` (stray quotation marks in a text file); existing results keep their key.
 JoC: with 215 waiting for its server and 344 for the author, no other paper is left to code.
 - 215, 25 Dec (author): the download address gives a Gateway Time-out in his browser too: the server is down for everybody. The paper stays open; retried at every check-in.
+- Fits finished after the close (25 Dec, checked): 225: Exp 1 peak .40 (paper .466), RT .047 / .036 (.053), Exp 2 AUC .83 (.887), RT .37 / .92 (.505): match.
+  255: Exp 1 .041 (.041), Exp 2 2e-11 (< .001): match. Exp 3 everybody Gaussian .40: match with the paper's null; the glmer p = 1e-8 is NOT TRUSTWORTHY: participant variance 18 on the logit scale (28 people hardly
+  ever switch), so its standard error is probably degenerate; the glmer of the authors' sample gives .56. Use the Gaussian result.
+  256: Exp 1 .0003 and .00006, Exp 2 .0003: match. 317: accuracy .022 / .056 (.02) and .002 / .021 (< .01), RT 7e-10 and 4e-10 (< .001): match (accuracy weaker in the glmer).
+  259: disruption 8e-23, x pool 3e-8; primacy .014 / .12, x pool 1e-9 / 5e-5: pattern of the paper, primacy main effect weaker on -1000/RT.
+  218: Exp 1-3 all hit the 100-minute cap (TIMEOUT). Asked the author for no_item_slopes.
