@@ -1,0 +1,370 @@
+==== raw text
+##########################################################
+# Experiment 2 Data Analysis
+##########################################################
+
+# Set working directory to source file location
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))
+
+library("stats")
+
+library("reshape2")
+
+library("ggplot2")
+library("grid")
+library("afex")
+
+source("summarySEwithin.R")
+source("summarySE.R")
+source("normDataWithin.R")
+source("cm.ci.R")
+
+
+library("dplyr")
+
+theme_set(jtools::theme_apa())
+set_sum_contrasts()
+
+#____________________________________________________________________
+#### get data ####
+#____________________________________________________________________
+
+load("FreePair5_2_data.rda")
+length(unique(dataIR$ID)) #29
+
+
+#_____________________##
+#### Working Memory ####
+#_____________________##
+#:::::::::::::::::
+#### Accuracy ####
+#:::::::::::::::::
+dataIR$WMload<-as.factor(dataIR$WMload)
+dataIR$LTMload<-as.factor(dataIR$LTMload)
+
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+### Plotting  factors ####
+
+dataco$newcondition<-as.factor(dataco$newcondition)
+levels(dataco$newcondition)<-c("0+2","2+0","4+0","4+2","6+0")
+
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+
+png("WMtask_paper.png",width = 20, height = 15,units = "cm", res = 300)
+plotAll <- ggplot(dataco, aes(x=newcondition, y = ACC1,label = label)) + #,col = condition, group = condition
+  geom_point(position=position_dodge(.2),size=3,col = "dodgerblue") + geom_line(group = 1, col = "dodgerblue", size = 1)+
+  geom_errorbar(position=position_dodge(.2), aes(ymin=lower, ymax=upper), width=0.08, size=0.5, col = "dodgerblue") + 
+  geom_text(aes(label = label,y = upper + 0.01),
+            position = position_dodge(0.2),
+            vjust = 0,
+            col = "black") +
+  theme(strip.text.x = element_text(size=20, angle=0),strip.text.y = element_text(size=14, face="bold"))+
+  scale_color_manual(values=c("dodgerblue"))+
+  scale_y_continuous(limits=c(0.7, 1.04))+
+  xlab("\n number of items to recall \n WM load + LTM load")+
+  ylab(paste0("Mean proportion correct", "\n")) +
+  theme_bw() +
+  theme(axis.text.x  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.text.y  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.title.x  = element_text(face = "bold", angle=0, vjust=0.5, size=14))+
+  theme(axis.title.y  = element_text(face = "bold", angle=90, vjust=0.5, size=14))+
+  theme(plot.title = element_text(lineheight=1.2, size=14,face="bold", hjust = 0.5, vjust = 0.5)) +
+  theme(plot.margin=unit(c(1,0.5,0.5,0.5), "cm")) +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(strip.text.x = element_text(size=14))+
+  theme(legend.title=element_blank())
+plotAll
+dev.off()
+
+## for new and ltm pairs separately ####
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload, pairtype) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload", "pairtype"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload*pairtype, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload, "_", dataco$pairtype)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+### Plotting  factors ###
+
+# add label 
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+
+
+dataco$newcondition2 <- paste0(dataco$WMload, "_", dataco$LTMload)
+dataco$newcondition2<-as.factor(dataco$newcondition2)
+levels(dataco$newcondition2)<-c("0+2","2+0","4+0","4+2","6+0")
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+dataco$grp <- c(1,2,2,1,2,2)
+
+dataco$label2<-with(dataco,ifelse(LTMload == 0, label,
+                      ifelse(pairtype == "newpair", "", label)))
+
+
+png("WMtask_paper_luretype_pairtype.png",width = 20, height = 15,units = "cm", res = 300)
+plotAll <- ggplot(dataco, aes(x=newcondition2, y = ACC1, col = pairtype, group = grp)) + #,col = condition, group = condition
+  geom_point(position=position_dodge(.2),size=3) + #geom_line(aes(group = 1),size = 1)+
+  geom_errorbar(position=position_dodge(.2), aes(ymin=lower, ymax=upper), width=0.08, size=0.6) + 
+  theme(strip.text.x = element_text(size=20, angle=0),strip.text.y = element_text(size=14, face="bold"))+
+  geom_line(position=position_dodge(.2),size = 0.7)+
+  
+  geom_text( aes(label =label2, y = upper + 0.01),
+             position = position_dodge(0.2),
+             vjust = 0,
+             col = "black") +
+  
+  scale_color_manual(values=c("gray69","gray23"))+
+  scale_y_continuous(limits=c(0.7, 1.04))+
+  xlab("\n number of items to recall \n WM load + LTM load")+
+  ylab(paste0("Mean proportion correct", "\n")) +
+  theme_bw() +
+  theme(axis.text.x  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.text.y  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.title.x  = element_text(face = "bold", angle=0, vjust=0.5, size=14))+
+  theme(axis.title.y  = element_text(face = "bold", angle=90, vjust=0.5, size=14))+
+  theme(plot.title = element_text(lineheight=1.2, size=14,face="bold", hjust = 0.5, vjust = 0.5)) +
+  theme(plot.margin=unit(c(1,0.5,0.5,0.5), "cm")) +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(strip.text.x = element_text(size=14))+
+  theme(legend.title=element_text(size=14))+
+  theme(legend.position = c(0.1, 0.2), legend.text = element_text(size=14) )
+
+plotAll
+dev.off()
+
+
+#_______________
+## 1) BRMS WM ----
+#_______________
+
+# Load pacakges used within this script
+library(dplyr)
+library(brms)
+library(tidybayes)
+PATH_Main <- getwd()
+
+PATH_ModelResults <- paste0(PATH_Main,"/ModelResults/")
+
+
+# Specify default for parallel estimation of mcmc chains
+options(mc.cores=parallel::detectCores())
+
+
+
+library(dplyr)
+dataIR_agg<-dataIR %>% 
+  group_by(ID, WMload, LTMload) %>% 
+  summarise(hits = sum(ACC),
+            nRet = n())%>%
+  ungroup()
+
+dataIR_agg$WMload<-as.factor(dataIR_agg$WMload)
+dataIR_agg$WMload<-relevel(dataIR_agg$WMload,"6")
+
+dataIR_agg$LTMload<-as.factor(dataIR_agg$LTMload)
+
+library(bayestestR)
+
+contrasts(dataIR_agg$LTMload) <-contr.sum 
+contrasts(dataIR_agg$WMload) <- contr.sum
+
+
+#save(dataIR_agg, file = "dataIR_agg.rda")
+
+
+scales <- c(.5,1) 
+prior <- paste0("normal(0, ", as.character(scales[2]), ")")
+fixefPrior <- c(set_prior(prior, class="b"))
+ranefPrior <- set_prior("gamma(1,0.04)", class="sd")
+
+
+ACC_formula <- bf(hits|trials(nRet) ~ 0 + WMload + WMload:LTMload   
+                  + (0 + WMload + WMload:LTMload||ID))
+
+# fit model to the data
+if(!file.exists(paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_AGG.rda"))){
+  fit_ACC <- brm(ACC_formula, 
+                 data = dataIR_agg,
+                 family = binomial(link = "logit"),
+                 iter = 5000, warmup = 2000, 
+                 chains = 4, cores = 4, 
+                 prior=c(fixefPrior, ranefPrior),
+                 control = list(max_treedepth = 15, adapt_delta = 0.95), 
+                 save_pars = save_pars(all = T),
+                 sample_prior = T)
+  
+  save(fit_ACC, dataIR_agg,
+       file = paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_AGG.rda"), 
+       compress = "xz")
+} else {
+  load( file = paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_AGG.rda"))
+}
+
+
+summary(fit_ACC)
+
+#_________________________________________
+# effect of LTM load and WMload
+#_________________________________________
+hyp_E1_gen<- c(
+  hyp_LTMload = "(WMload6:LTMload1 + WMload0:LTMload1  +WMload2:LTMload1+WMload4:LTMload1)/4 = 0",
+  hyp_WMload = "((WMload0-WMload2)+(WMload0-WMload4)+(WMload0-WMload6)+(WMload2-WMload4)+(WMload2-WMload6)+(WMload4-WMload6))/6 = 0"
+)
+
+h<-hypothesis(fit_ACC, hyp_E1_gen)
+BF10 <-1/h$hypothesis$Evid.Ratio
+names(BF10) <- names(hyp_E1_gen)
+BF10
+
+#_________________________________________
+# effect of LTM load at WMload 4:
+#_________________________________________
+hyp_E1<- c(
+  hyp_LTMload_4 = "WMload4:LTMload1 = 0"
+)
+
+
+h<-hypothesis(fit_ACC, hyp_E1)
+BF10 <-1/h$hypothesis$Evid.Ratio
+names(BF10) <- names(hyp_E1)
+BF10
+print(h, digits = 6)
+
+plot(h)
+
+#_________________________
+# comparison 4+2 vs. 6 +0 : 
+#_________________________
+ACC_formula5 <- bf(hits|trials(nRet) ~ 0 + LTMload   
+                   + (0 + LTMload||ID))
+
+dataIR_agg$setsize<-as.numeric(as.character(dataIR_agg$WMload))+as.numeric(as.character(dataIR_agg$LTMload))
+
+if(!file.exists(paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_SS6effect.rda"))){
+  fit6_ACC_SS6 <- brm(ACC_formula5, 
+                      data = dataIR_agg[dataIR_agg$setsize == 6,],
+                      family = binomial(link = "logit"),
+                      iter = 5000, warmup = 2000, 
+                      chains = 4, cores = 4, 
+                      prior=c(fixefPrior, ranefPrior),
+                      control = list(max_treedepth = 15, adapt_delta = 0.95), 
+                      save_pars = save_pars(all = T),
+                      sample_prior = T)
+  save(fit6_ACC_SS6, 
+       file = paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_SS6effect.rda"), 
+       compress = "xz")
+}else {
+  load( file = paste0(PATH_ModelResults,"brms_WMtask_ACC_fit_SS6effect.rda"))
+}
+
+hyp_E1_pc2<- c(
+  hyp_60vs42 = "(LTMload0+LTMload2)/2 = 0"
+)
+
+
+h<-hypothesis(fit6_ACC_SS6, hyp_E1_pc2)
+BF10 <-abs(1/h$hypothesis$Evid.Ratio)
+names(BF10) <- names(hyp_E1_pc2)
+BF10
+plot(h)
+
+#_______________
+## 2) LTM BRMS ----
+#_______________
+
+load(file = "DataDCR.rda")
+library(dplyr)
+dataDCR_agg<-dataDCR %>% 
+  group_by(ID, setsize, pairtype) %>% 
+  summarise(hits = sum(ACC),
+            nRet = n())%>%
+  ungroup()
+
+dataDCR_agg$setsize<-as.factor(dataDCR_agg$setsize)
+
+dataDCR_agg$pairtype<-as.factor(dataDCR_agg$pairtype)
+str(dataDCR_agg)
+
+
+contrasts(dataDCR_agg$setsize) <-contr.sum 
+contrasts(dataDCR_agg$pairtype) <- contr.sum
+
+
+
+scales <- c(.5,1) 
+prior <- paste0("normal(0, ", as.character(scales[2]), ")")
+fixefPrior <- c(set_prior(prior, class="b"))
+ranefPrior <- set_prior("gamma(1,0.04)", class="sd")
+
+
+ACC_formula <- bf(hits|trials(nRet) ~ 0+ setsize + setsize:pairtype   
+                  + (0 + setsize + setsize:pairtype||ID))
+
+
+# fit model with interaction with a gaussian link funktion to the data
+if(!file.exists(paste0(PATH_ModelResults,"brms_LTMtask_ACC_fit_setsize.rda"))){
+  fit_ACC_DCR <- brm(ACC_formula, 
+                     data = dataDCR_agg,
+                     family = binomial(link = "logit"),
+                     iter = 5000, warmup = 2000, 
+                     chains = 4, cores = 4, 
+                     prior=c(fixefPrior, ranefPrior),
+                     control = list(max_treedepth = 15, adapt_delta = 0.95), save_pars = save_pars(all = T),
+                     sample_prior = T)
+  
+  save(fit_ACC_DCR, dataDCR,
+       file = paste0(PATH_ModelResults,"brms_LTMtask_ACC_fit_setsize.rda"), 
+       compress = "xz")
+} else {
+  load( file = paste0(PATH_ModelResults,"brms_LTMtask_ACC_fit_setsize.rda"))
+}
+
+
+
+summary(fit_ACC_DCR)
+
+hyp_E1_DCR<- c(
+  hyp_pairtype = "(setsize2:pairtype1 + setsize4:pairtype1 +setsize6:pairtype1)/3 = 0",
+  hyp_setsize = "((setsize2-setsize4)+(setsize2-setsize6)+(setsize4-setsize6))/3 = 0"
+)
+
+h_d<-hypothesis(fit_ACC_DCR, hyp_E1_DCR)
+print(h_d, digits = 20)
+
+BF10 <-abs(1/h_d$hypothesis$Evid.Ratio)
+names(BF10) <- names(hyp_E1_DCR)
+BF10
+plot(h_d)
+
