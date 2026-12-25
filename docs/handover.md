@@ -161,6 +161,9 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   stays in use under the old name (joc.177, 24 Dec).
 - `osf:<guid>:/` does not include the components of a project. Their ids: probe
   `https://api.osf.io/v2/nodes/<guid>/children/?page%5Bsize%5D=100` with member raw (components can have components).
+- `data: manual: true` instead of a `url` (joc.344): a file the author downloaded by hand. The GitHub runs skip the spec when the file is absent. To run it: copy the file to
+  studies/<id>/data/ (ignored by git), get R from conda-forge with micromamba (CRAN is blocked in the workspace; take the versions in a recent run_info.json), then
+  `Rscript scripts/dryrun.R <list>` and `Rscript -e "source('R/run_experiment.R'); run_experiment('studies/<id>')"`; commit the results.
 - URLs: `osf:<guid>:/folder` (a folder) and `osf:<guid>:/` (everything) come as one zip; a name may hold
   `*`; a failed lookup prints what the folder holds. OSF download links, `osf:<guid>:/path`, view-only
   `osf:<guid>?view_only=<token>:/path`, figshare `ndownloader` links,

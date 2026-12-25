@@ -1,0 +1,31 @@
+# Tell a high from a low tone (440 / 220 Hz, in noise) whenever a red circle appears in a long sequence of tones.
+# Variability of the intervals between the tones (SD 0 = periodic, 25, 50, 75, 100, 150 ms) within participants, two blocks each.
+id: joc344_e1_acc
+paper:
+  doi: 10.5334/joc.344
+  journal: Journal of Cognition
+  title: "What is a Rhythm for the Brain? The Impact of Contextual Temporal Variability on Auditory Perception"
+experiment: '1'
+data:
+  file: data/researchbox_1539.zip
+  manual: true   # no download address: file saved by hand from https://researchbox.org/1539 (author, 25 Dec 2026)
+  reader: {type: zip, member_type: csv, member: 'data_string[.]csv$'}
+  prepare: prepare.R
+columns:
+  participant: id
+  dv: acc
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Variability, column: sdms, levels: ['sd150', 'sd100', 'sd75', 'sd50', 'sd25', 'sd0']}
+covariates: []
+focal:
+  - {term: 'Variability', type: main, predicted: "fewer correct answers with more variable intervals", family: Temporal prediction}
+exclusions: {standard: true}
+authors_exclusions: "one participant at chance, three with unusual rhythm ratings"
+reported:
+  model: "binomial mixed model, SD continuous"
+  statistic: "chi2(1) = 14.574, p = .0001; 0.6% per 25 ms of SD"
+  p: null
+  n: 19
+notes: "Paper: periodic 4.28 points better than SD 150, SD 25 3.76 points better. Numeric predictor with six manipulated levels, coded as a factor (as in the paper's post-hoc tests); the paper's main test treats it as continuous."

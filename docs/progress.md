@@ -1432,3 +1432,14 @@ JoC: with 215 waiting for its server and 344 for the author, no other paper is l
   259: disruption 8e-23, x pool 3e-8; primacy .014 / .12, x pool 1e-9 / 5e-5: pattern of the paper, primacy main effect weaker on -1000/RT.
   218: Exp 1-3 all hit the 100-minute cap (TIMEOUT). Asked the author for no_item_slopes.
 - 218, 25 Dec (author): start without random slopes for pictures (`random_start: no_item_slopes`), Exp 1-3; TIMEOUT markers removed, rerun started. His message said "joc.215"; read as joc.218, the paper of the question. 215 is unchanged.
+
+## 25 Dec, joc.344 coded from the file the author downloaded
+
+The author downloaded ResearchBox 1539 by hand (zip, sha256 c370d15c...) and gave it to Claude: 2 analyses (RT, accuracy), run in Claude's workspace with the project's runner and the same versions as
+GitHub (R 4.6.2, lme4 2.1.0, lmerTest 3.2.1, from conda-forge). New spec entry `data: manual: true`: no download address; the GitHub runs skip such a spec when the file is absent. The raw data are not committed.
+Variability of the tone intervals (SD 0, 25, 50, 75, 100, 150 ms) is a factor with six levels (as joc.86; the paper's main test is a continuous predictor, its post-hoc tests use the six levels).
+Everybody is used, from the 23 files per person (the paper drops 4: one at chance, three for their rhythm ratings; 17%, so no authors' version). Coding of correct and RT equals the authors' file for their 19 people
+in all 12,762 trials. Four people fall out of the RT analysis by the accuracy limit (not the same four as in the paper).
+- RT 579 / 577 / 580 / 601 / 604 / 599 ms: the jump of about 21 ms between SD 50 and 75 is that of the paper; p = .007 (-1000/RT .004; paper < .0001 for the linear trend): match.
+- Accuracy 78.8 / 78.3 / 78.5 / 76.6 / 77.7 / 75.6%: p = .029 in both models (paper .0001 for the linear trend): match, weaker (omnibus test with 5 df and random slopes).
+Not coded: recent intervals (computed continuous predictors, cluster permutation), rhythm ratings (a check of the manipulation, shared for the 19 people only), targets at 500 ms only (control analysis).

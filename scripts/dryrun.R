@@ -5,6 +5,9 @@
 ## effect (ordinary least squares on participant x cell means) with its sign against the prediction.
 source("R/run_experiment.R")
 dirs <- readLines(commandArgs(TRUE)[1]); dirs <- dirs[nzchar(dirs)]
+## data$manual: no download address, so the file is not here; checked by hand in Claude's workspace
+dirs <- Filter(function(s) { sp <- tryCatch(yaml::read_yaml(file.path(s, "spec.yaml")), error = function(e) list())
+  !(isTRUE(sp$data$manual) && !file.exists(file.path(s, sp$data$file))) }, dirs)
 num <- function(x) formatC(x, digits = 3, format = "g")
 one <- function(s) {
   r <- tryCatch(suppressWarnings(suppressMessages(run_experiment(s, mode = "dry"))),

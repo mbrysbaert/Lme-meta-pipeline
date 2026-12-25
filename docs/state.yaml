@@ -3,16 +3,15 @@ last_checkin: "2026-12-25 01:57"      # UTC, set by scripts/close.sh --checkin; 
 checkins_in_this_chat: 4              # new chat after 3-4 (then set to 0)
 fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
-batch: [215, 344]   # nothing else left to code in JoC: 215 waits for its server, 344 for the author. Results of 225, 255, 256, 259, 317 are checked (25 Dec); 218 rerun without item slopes (author, 25 Dec), check it
+batch: [215]   # nothing else left to code in JoC: 215 waits for its server; 344 is done (25 Dec, file from the author). Results of 225, 255, 256, 259, 317 are checked (25 Dec); 218 rerun without item slopes (author, 25 Dec), check it
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
   215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, push both specs again and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
-  344: "see questions_open; ResearchBox 1539 lists data_perccorr_RT_rating_all_raw.csv; page and its scripts show no download address"
 questions_open:                          # waiting for the author
-  - "joc.344: the data are public on https://researchbox.org/1539, but the files are only offered by a button on the page. Can you copy the address of the download (right-click on the file or look in the browser's download list), or shall the paper be excluded as E5-access? Blocks joc.344 only."
   - "joc.215: the PsychArchives server also times out in the author's browser (25 Dec), so the fault is theirs, not GitHub's. Every check-in tries again. Still to decide by the author: if it stays down, how long to wait before excluding the paper? Blocks joc.215 only."
 later:
   - "RT outliers, when ALL data are collected (author, 24 Dec; no calculations before): choose one final rule and rerun the RT analyses once. Candidates: max(100, median / 4) (trial counts: results/lower_limit_effect.csv); adjusted boxplot, Hubert & Vandervieren (2008, CSDA 52, 5186-5201): for medcouple MC >= 0 the fences are Q1 - 1.5 exp(-4 MC) IQR and Q3 + 1.5 exp(3 MC) IQR (R: robustbase::adjboxStats); the author finds 3 x IQR quite lenient. Tools: scripts/limit_effect.R, scripts/compare_results.py"
   - "Submit the registration on OSF when JoC is complete"
   - "Zenodo deposit at the end, with the fitted models"
   - "Final audit: random structure of the clmm of joc.353"
+  - "joc.344 (data: manual): the GitHub runs cannot rerun it. When the outlier rule changes, and for the fitted models on Zenodo, ask the author for the ResearchBox 1539 zip again; recipe in handover.md, section 4"

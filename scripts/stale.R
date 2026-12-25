@@ -6,6 +6,9 @@ dirs <- sort(dirname(list.files(a[1], "^spec\\.yaml$", recursive = TRUE, full.na
 need <- vapply(dirs, function(s) {
   if (force) return(TRUE)
   if (file.exists(file.path(s, "TIMEOUT"))) return(FALSE)
+  ## data$manual (joc.344): the file has no download address and is analysed by hand in Claude's workspace
+  sp <- tryCatch(yaml::read_yaml(file.path(s, "spec.yaml")), error = function(e) list())
+  if (isTRUE(sp$data$manual) && !file.exists(file.path(s, sp$data$file))) return(FALSE)
   !identical(tryCatch(run_experiment(s, mode = "check"), error = function(e) "stale"), "skipped")
 }, TRUE)
 todo <- dirs[need]
