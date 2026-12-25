@@ -1,0 +1,641 @@
+
+######## Experiment 1/FreePair5_data.rda 
+-- dataDCR 10776 20 
+'data.frame':	10776 obs. of  20 variables:
+ $ ID          : int  1 1 1 1 1 1 1 1 ...
+ $ ones        : int  1 1 1 1 1 1 1 1 ...
+ $ block       : int  1 1 1 1 1 1 1 1 ...
+ $ pair        : int  1 2 3 4 5 6 7 8 ...
+ $ cueWord     : chr  "Fabrik" "Lenkstange" "Schwimmbad" ...
+ $ option1     : chr  "Dieb" "Kerl" "Schanze" ...
+ $ option2     : chr  "Benzin" "Ozean" "Dieb" ...
+ $ option3     : chr  "Yacht" "Heimweg" "Lack" ...
+ $ option4     : chr  "Zeh" "Yacht" "Prämie" ...
+ $ recalledWord: chr  "Yacht" "Yacht" "Lack" ...
+ $ testorder   : int  3 6 14 13 22 5 18 12 ...
+ $ setsize     : int  4 4 4 4 2 2 6 6 ...
+ $ WMload      : int  4 2 0 0 6 2 2 4 ...
+ $ LTMload     : int  0 0 2 2 0 0 2 2 ...
+ $ condition   : int  4 4 4 4 2 2 5 5 ...
+ $ pairtype    : chr  "newpair" "newpair" "newpair" ...
+ $ response    : int  3 2 1 4 2 2 3 3 ...
+ $ respindx    : int  -1 1 0 1 1 -1 0 1 ...
+ $ ACC         : int  0 1 0 1 1 0 0 1 ...
+ $ RT          : num  3.95 5.14 7.9 2.36 ...
+, ,  = LTMpair
+
+   
+       0    2
+  0    0  159
+  2  169  333
+  4  321  479
+  6  519    0
+
+, ,  = newpair
+
+   
+       0    2
+  0    0  739
+  2  729 1463
+  4 1475 2215
+  6 2175    0
+
+   setsize WMload LTMload pairtype     mean.m     mean.n
+1        2      2       0  LTMpair  0.8801282 26.0000000
+2        4      2       0  LTMpair  0.8541667 24.0000000
+3        6      2       0  LTMpair  0.7708333 24.0000000
+4        2      4       0  LTMpair  0.8563218 29.0000000
+5        4      4       0  LTMpair  0.8010582 27.0000000
+6        6      4       0  LTMpair  0.7968391 29.0000000
+7        2      6       0  LTMpair  0.8258621 29.0000000
+8        4      6       0  LTMpair  0.7953065 29.0000000
+9        6      6       0  LTMpair  0.7636401 29.0000000
+10       2      0       2  LTMpair  0.8525000 20.0000000
+11       4      0       2  LTMpair  0.7608696 23.0000000
+12       6      0       2  LTMpair  0.7753333 25.0000000
+13       2      2       2  LTMpair  0.7938272 27.0000000
+14       4      2       2  LTMpair  0.8481293 28.0000000
+15       6      2       2  LTMpair  0.7823755 29.0000000
+16       2      4       2  LTMpair  0.8203283 28.0000000
+17       4      4       2  LTMpair  0.8351332 28.0000000
+18       6      4       2  LTMpair  0.8358702 28.0000000
+19       2      2       0  newpair  0.3695652 23.0000000
+20       4      2       0  newpair  0.5770115 29.0000000
+21       6      2       0  newpair  0.6398038 29.0000000
+22       2      4       0  newpair  0.5645062 27.0000000
+23       4      4       0  newpair  0.6058568 29.0000000
+24       6      4       0  newpair  0.6198037 29.0000000
+25       2      6       0  newpair  0.5489675 29.0000000
+26       4      6       0  newpair  0.5605801 29.0000000
+27       6      6       0  newpair  0.5760232 29.0000000
+28       2      0       2  newpair  0.4126984 21.0000000
+29       4      0       2  newpair  0.5520563 29.0000000
+30       6      0       2  newpair  0.5204861 29.0000000
+31       2      2       2  newpair  0.5248971 27.0000000
+32       4      2       2  newpair  0.5786050 29.0000000
+33       6      2       2  newpair  0.5965529 29.0000000
+34       2      4       2  newpair  0.5513957 29.0000000
+35       4      4       2  newpair  0.5776533 29.0000000
+36       6      4       2  newpair  0.5863084 29.0000000
+-- dataIR 7200 24 
+'data.frame':	7200 obs. of  24 variables:
+ $ ID           : Factor w/ 28 levels "1","2","3","4",..: 1 1 1 1 1 1 1 1 ...
+ $ ones         : int  1 1 1 1 1 1 1 1 ...
+ $ block        : int  1 1 1 1 1 1 1 1 ...
+ $ trial        : int  1 1 1 1 2 2 3 3 ...
+ $ pair         : int  1 2 3 4 1 2 1 2 ...
+ $ setsize      : int  4 4 4 4 2 2 6 6 ...
+ $ cueWord      : chr  "Lenkstange" "Spinne" "Schwimmbad" ...
+ $ target       : chr  "Yacht" "Ozean" "Schanze" ...
+ $ lure         : chr  "Ozean" "Schanze" "Dieb" ...
+ $ npl          : chr  "Kerl" "Sohle" "Lack" ...
+ $ LTMlure      : chr  "Heimweg" "Erde" "Prämie" ...
+ $ recalledWord : chr  "Ozean" "Ozean" "Schanze" ...
+ $ condition    : Factor w/ 6 levels "0+2","2+0","2+2",..: 4 4 4 4 2 2 5 5 ...
+ $ pairtype     : chr  "newpair" "newpair" "newpair" ...
+ $ WMload       : int  4 4 4 4 2 2 4 4 ...
+ $ LTMload      : int  0 0 0 0 0 0 2 2 ...
+ $ WMtestOrder  : int  4 1 3 2 1 2 1 6 ...
+ $ lurePresWM   : int  2 3 4 1 2 1 2 3 ...
+ $ response     : int  3 2 1 1 2 1 4 1 ...
+ $ respindx     : int  -2 1 1 1 1 1 1 1 ...
+ $ ACC          : int  0 1 1 1 1 1 1 1 ...
+ $ RT           : num  2.82 2.44 4.81 2.03 ...
+ $ luretype     : chr  "new" "new" "new" ...
+ $ WMLTMdecision: chr  "pure" "pure" "pure" ...
+, ,  = LTMpair
+
+   
+       0    2
+  0    0  600
+  2    0  600
+  4    0  600
+  6    0    0
+
+, ,  = newpair
+
+   
+       0    2
+  0    0    0
+  2  600  600
+  4 1200 1200
+  6 1800    0
+
+  setsize WMload LTMload pairtype     mean.m     mean.n
+1       2      0       2  LTMpair  0.9838435 28.0000000
+2       4      2       2  LTMpair  0.9137755 28.0000000
+3       6      4       2  LTMpair  0.9028912 28.0000000
+4       2      2       0  newpair  0.9841837 28.0000000
+5       4      4       0  newpair  0.7915816 28.0000000
+6       6      6       0  newpair  0.7777211 28.0000000
+7       4      2       2  newpair  0.8299320 28.0000000
+8       6      4       2  newpair  0.7825680 28.0000000
+-- dataLTMpairs 1994 5 
+'data.frame':	1994 obs. of  5 variables:
+ $ ID    : int  1 1 1 1 1 1 1 1 ...
+ $ block : int  1 1 1 1 1 1 1 1 ...
+ $ threes: int  4 4 4 4 4 4 4 4 ...
+ $ pair1 : chr  "Arbeitsplatz" "Hecke" "Stern" ...
+ $ pair2 : chr  "Mehl" "Schlafwandeln" "Zettel" ...
+
+######## Experiment 2/FreePair5_2_data.rda 
+-- dataDCR 9600 20 
+'data.frame':	9600 obs. of  20 variables:
+ $ ID          : int  1 1 1 1 1 1 1 1 ...
+ $ ones        : int  1 1 1 1 1 1 1 1 ...
+ $ block       : int  1 1 1 1 1 1 1 1 ...
+ $ pair        : int  1 2 3 4 5 6 7 8 ...
+ $ cueWord     : chr  "Panik" "Pfeffer" "Initiative" ...
+ $ option1     : chr  "Wache" "Sohle" "Regierung" ...
+ $ option2     : chr  "Buchstabe" "Bewohner" "Verkehr" ...
+ $ option3     : chr  "Schwan" "Seminar" "Koma" ...
+ $ option4     : chr  "Frau" "Pass" "Zeh" ...
+ $ recalledWord: chr  "Wache" "Bewohner" "Regierung" ...
+ $ testorder   : int  14 1 8 15 16 7 5 2 ...
+ $ setsize     : int  6 6 6 6 6 6 2 2 ...
+ $ WMload      : int  6 4 2 0 0 2 4 4 ...
+ $ LTMload     : int  0 2 0 2 2 0 2 2 ...
+ $ condition   : int  4 4 4 4 4 4 2 2 ...
+ $ pairtype    : chr  "newpair" "newpair" "newpair" ...
+ $ response    : int  2 1 4 4 4 4 1 4 ...
+ $ respindx    : int  1 1 1 1 1 1 1 1 ...
+ $ ACC         : int  1 1 1 1 1 1 1 1 ...
+ $ RT          : num  7.17 10.48 1.82 5.26 ...
+, ,  = LTMpair
+
+   
+       0    2
+  0    0  206
+  2  189    0
+  4  371  587
+  6  567    0
+
+, ,  = newpair
+
+   
+       0    2
+  0    0  754
+  2  771    0
+  4 1549 2293
+  6 2313    0
+
+   setsize WMload LTMload pairtype     mean.m     mean.n
+1        2      2       0  LTMpair  0.8088889 30.0000000
+2        6      2       0  LTMpair  0.7196223 29.0000000
+3        2      4       0  LTMpair  0.7955351 30.0000000
+4        6      4       0  LTMpair  0.8253836 30.0000000
+5        2      6       0  LTMpair  0.8179243 30.0000000
+6        6      6       0  LTMpair  0.8237900 30.0000000
+7        2      0       2  LTMpair  0.8489712 27.0000000
+8        6      0       2  LTMpair  0.8347701 29.0000000
+9        2      4       2  LTMpair  0.7798797 30.0000000
+10       6      4       2  LTMpair  0.8470583 30.0000000
+11       2      2       0  newpair  0.4794444 30.0000000
+12       4      2       0  newpair  0.5914815 30.0000000
+13       6      2       0  newpair  0.5623738 30.0000000
+14       2      4       0  newpair  0.5186376 30.0000000
+15       4      4       0  newpair  0.5924841 30.0000000
+16       6      4       0  newpair  0.5773850 30.0000000
+17       2      6       0  newpair  0.4925168 30.0000000
+18       4      6       0  newpair  0.5700855 30.0000000
+19       6      6       0  newpair  0.5618466 30.0000000
+20       2      0       2  newpair  0.4465517 29.0000000
+21       4      0       2  newpair  0.6194757 30.0000000
+22       6      0       2  newpair  0.5541479 30.0000000
+23       2      4       2  newpair  0.4909187 30.0000000
+24       4      4       2  newpair  0.5735432 30.0000000
+25       6      4       2  newpair  0.5754557 30.0000000
+-- dataIR 9280 24 
+'data.frame':	9280 obs. of  24 variables:
+ $ ID           : Factor w/ 29 levels "1","2","3","4",..: 1 1 1 1 1 1 1 1 ...
+ $ ones         : int  1 1 1 1 1 1 1 1 ...
+ $ block        : int  1 1 1 1 1 1 1 1 ...
+ $ trial        : int  1 1 1 1 1 1 2 2 ...
+ $ pair         : int  1 2 3 4 5 6 1 2 ...
+ $ setsize      : int  6 6 6 6 6 6 2 2 ...
+ $ cueWord      : chr  "Zahnb\xfcrste" "Pfeffer" "Folie" ...
+ $ target       : chr  "Seminar" "Bewohner" "Schwan" ...
+ $ lure         : chr  "Bewohner" "Seminar" "Wache" ...
+ $ npl          : chr  "Kerl" "Sohle" "Lack" ...
+ $ LTMlure      : chr  "Schwan" "Pass" "Tabelle" ...
+ $ recalledWord : chr  "Seminar" "Bewohner" "Schwan" ...
+ $ condition    : Factor w/ 5 levels "0+2","2+0","4+0",..: 4 4 4 4 4 4 2 2 ...
+ $ pairtype     : chr  "LTMpair" "newpair" "LTMpair" ...
+ $ WMload       : int  4 4 4 4 4 4 2 2 ...
+ $ LTMload      : int  2 2 2 2 2 2 0 0 ...
+ $ WMtestOrder  : int  5 2 4 1 3 6 2 1 ...
+ $ lurePresWM   : int  2 1 5 6 3 4 2 1 ...
+ $ response     : int  3 3 4 1 3 4 2 3 ...
+ $ respindx     : int  1 1 1 1 0 1 1 1 ...
+ $ ACC          : int  1 1 1 1 0 1 1 1 ...
+ $ RT           : num  2.85 3.86 1.26 1.47 ...
+ $ luretype     : chr  "new" "LTM" "new" ...
+ $ WMLTMdecision: chr  "mixed" "mixed" "mixed" ...
+, ,  = LTMpair
+
+   
+       0    2
+  0    0  928
+  2    0    0
+  4    0  928
+  6    0    0
+
+, ,  = newpair
+
+   
+       0    2
+  0    0    0
+  2  928    0
+  4 1856 1856
+  6 2784    0
+
+  setsize WMload LTMload pairtype     mean.m     mean.n
+1       2      0       2  LTMpair  0.9838362 29.0000000
+2       6      4       2  LTMpair  0.9062500 29.0000000
+3       2      2       0  newpair  0.9687500 29.0000000
+4       4      4       0  newpair  0.8135776 29.0000000
+5       6      6       0  newpair  0.7568247 29.0000000
+6       6      4       2  newpair  0.7769397 29.0000000
+-- dataLTMpairs 1950 5 
+'data.frame':	1950 obs. of  5 variables:
+ $ ID    : int  1 1 1 1 1 1 1 1 ...
+ $ block : int  1 1 1 1 1 1 1 1 ...
+ $ threes: int  4 4 4 4 4 4 4 4 ...
+ $ pair1 : chr  "Folie" "Hecke" "Wort" ...
+ $ pair2 : chr  "Schwan" "Moor" "Sturz" ...
+
+######## Experiment 1/Analysis_Exp1.R 
+##########################################################
+# FreePair5 Data Analysis
+##########################################################
+
+# Set working directory to source file location
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))
+
+library("stats")
+library("reshape2")
+
+library("ggplot2")
+library("grid")
+library("afex")
+
+source("summarySEwithin.R")
+source("summarySE.R")
+source("normDataWithin.R")
+source("cm.ci.R")
+
+
+library("dplyr")
+
+theme_set(jtools::theme_apa())
+set_sum_contrasts()
+
+#____________________________________________________________________
+#### get data ####
+#____________________________________________________________________
+
+load("FreePair5_data.rda")
+
+length(unique(dataIR$ID))#28
+
+#_____________________##
+#### Working Memory ####
+#_____________________##
+#:::::::::::::::::
+#### Accuracy ####
+#:::::::::::::::::
+dataIR$WMload<-as.factor(dataIR$WMload)
+dataIR$LTMload<-as.factor(dataIR$LTMload)
+
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+### Plotting ####
+
+dataco$newcondition<-as.factor(dataco$newcondition)
+levels(dataco$newcondition)<-c("0+2","2+0","2+2","4+0","4+2","6+0")
+
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+
+png("WMtask_paper.png",width = 20, height = 15,units = "cm", res = 300)
+plotAll <- ggplot(dataco, aes(x=newcondition, y = ACC1,label = label)) + #,col = condition, group = condition
+  geom_point(position=position_dodge(.2),size=3,col = "dodgerblue") + geom_line(group = 1, col = "dodgerblue", size = 1)+
+  geom_errorbar(position=position_dodge(.2), aes(ymin=lower, ymax=upper), width=0.08, size=0.5, col = "dodgerblue") + 
+  geom_text(aes(label = label,y = upper + 0.01),
+            position = position_dodge(0.2),
+            vjust = 0,
+            col = "black") +
+  theme(strip.text.x = element_text(size=20, angle=0),strip.text.y = element_text(size=14, face="bold"))+
+  scale_color_manual(values=c("dodgerblue"))+
+  scale_y_continuous(limits=c(0.7, 1.04))+
+  xlab("\n number of items to recall \n WM load + LTM load")+
+  ylab(paste0("Mean proportion correct", "\n")) +
+  theme_bw() +
+  theme(axis.text.x  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.text.y  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.title.x  = element_text(face = "bold", angle=0, vjust=0.5, size=14))+
+  theme(axis.title.y  = element_text(face = "bold", angle=90, vjust=0.5, size=14))+
+  theme(plot.title = element_text(lineheight=1.2, size=14,face="bold", hjust = 0.5, vjust = 0.5)) +
+  theme(plot.margin=unit(c(1,0.5,0.5,0.5), "cm")) +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(strip.text.x = element_text(size=14))+
+  theme(legend.title=element_blank())
+
+
+plotAll
+dev.off()
+
+## plotting for new and ltm pairs separately ####
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload, pairtype) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload", "pairtype"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload*pairtype, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload, "_", dataco$pairtype)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+dataco$newcondition2 <- paste0(dataco$WMload, "_", dataco$LTMload)
+dataco$newcondition2<-as.factor(dataco$newcondition2)
+levels(dataco$newcondition2)<-c("0+2","2+0","2+2","4+0","4+2","6+0")
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+dataco$grp <- c(1,2,1,2,2,1,2,2)
+
+dataco$label2<-with(dataco,ifelse(LTMload == 0, label,
+                      ifelse(pairtype == "newpair", "", label)))
+
+
+png("WMtask_paper_luretype_pairtype.png",width = 20, height = 15,units = "cm", res = 300)
+
+######## Experiment 2/Analysis_Exp2.R 
+##########################################################
+# Experiment 2 Data Analysis
+##########################################################
+
+# Set working directory to source file location
+setwd(dirname(rstudioapi::getSourceEditorContext()$path))
+
+library("stats")
+
+library("reshape2")
+
+library("ggplot2")
+library("grid")
+library("afex")
+
+source("summarySEwithin.R")
+source("summarySE.R")
+source("normDataWithin.R")
+source("cm.ci.R")
+
+
+library("dplyr")
+
+theme_set(jtools::theme_apa())
+set_sum_contrasts()
+
+#____________________________________________________________________
+#### get data ####
+#____________________________________________________________________
+
+load("FreePair5_2_data.rda")
+length(unique(dataIR$ID)) #29
+
+
+#_____________________##
+#### Working Memory ####
+#_____________________##
+#:::::::::::::::::
+#### Accuracy ####
+#:::::::::::::::::
+dataIR$WMload<-as.factor(dataIR$WMload)
+dataIR$LTMload<-as.factor(dataIR$LTMload)
+
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+### Plotting  factors ####
+
+dataco$newcondition<-as.factor(dataco$newcondition)
+levels(dataco$newcondition)<-c("0+2","2+0","4+0","4+2","6+0")
+
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+
+png("WMtask_paper.png",width = 20, height = 15,units = "cm", res = 300)
+plotAll <- ggplot(dataco, aes(x=newcondition, y = ACC1,label = label)) + #,col = condition, group = condition
+  geom_point(position=position_dodge(.2),size=3,col = "dodgerblue") + geom_line(group = 1, col = "dodgerblue", size = 1)+
+  geom_errorbar(position=position_dodge(.2), aes(ymin=lower, ymax=upper), width=0.08, size=0.5, col = "dodgerblue") + 
+  geom_text(aes(label = label,y = upper + 0.01),
+            position = position_dodge(0.2),
+            vjust = 0,
+            col = "black") +
+  theme(strip.text.x = element_text(size=20, angle=0),strip.text.y = element_text(size=14, face="bold"))+
+  scale_color_manual(values=c("dodgerblue"))+
+  scale_y_continuous(limits=c(0.7, 1.04))+
+  xlab("\n number of items to recall \n WM load + LTM load")+
+  ylab(paste0("Mean proportion correct", "\n")) +
+  theme_bw() +
+  theme(axis.text.x  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.text.y  = element_text(angle=0, vjust=0.5, size=12))+
+  theme(axis.title.x  = element_text(face = "bold", angle=0, vjust=0.5, size=14))+
+  theme(axis.title.y  = element_text(face = "bold", angle=90, vjust=0.5, size=14))+
+  theme(plot.title = element_text(lineheight=1.2, size=14,face="bold", hjust = 0.5, vjust = 0.5)) +
+  theme(plot.margin=unit(c(1,0.5,0.5,0.5), "cm")) +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
+  theme(strip.text.x = element_text(size=14))+
+  theme(legend.title=element_blank())
+plotAll
+dev.off()
+
+## for new and ltm pairs separately ####
+
+library(dplyr)
+ir <- dataIR %>% 
+  group_by(ID, WMload, LTMload, pairtype) %>% #condition, 
+  summarise(ACC1 = mean(ACC)) %>% 
+  ungroup
+ir
+
+library(tidyverse)
+detach("package:dplyr", unload=TRUE)
+library(plyr)
+dataco <- summarySEwithin(ir, measurevar=c("ACC1"), withinvars=c("WMload", "LTMload", "pairtype"), idvar="ID") 
+agg <- dcast(ir, ID ~ WMload*LTMload*pairtype, mean, value.var="ACC1")
+ci_within <- as.data.frame(cm.ci(agg[,-1])) # create the confidence interval
+ci_within$newcondition <- row.names(ci_within) # create a column with the rownames
+
+dataco$newcondition <- paste0(dataco$WMload, "_", dataco$LTMload, "_", dataco$pairtype)
+## merge mean and confidence interval in one data frame
+dataco <- merge(dataco, ci_within, by = c("newcondition")) 
+
+### Plotting  factors ###
+
+# add label 
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+
+
+dataco$newcondition2 <- paste0(dataco$WMload, "_", dataco$LTMload)
+dataco$newcondition2<-as.factor(dataco$newcondition2)
+levels(dataco$newcondition2)<-c("0+2","2+0","4+0","4+2","6+0")
+
+dataco$label<- as.numeric(as.character(dataco$WMload))+as.numeric(as.character(dataco$LTMload))
+dataco$grp <- c(1,2,2,1,2,2)
+
+
+######## 245
+   
+    IFR 0 ISR 0 IFR 1 ISR 0 IFR 1 ISR 1
+  1         646         344        2082
+  2         544         329        2199
+  3         415         280        2377
+  4        1055         711        1306
+  5         959         744        1337
+  6         459         324        1521
+
+ IFR_input Exp 1 
+  f cl       DFR
+1 3  1 0.3088981
+2 6  1 0.3765391
+3 3  2 0.3329613
+4 6  2 0.3733796
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              3.43538513                               0.07668542                               0.09518118                               0.76046792 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.36763799                               0.55023281 
+
+ IFR_input Exp 2 
+  f cl       DFR
+1 3  1 0.3372601
+2 6  1 0.3461798
+3 3  2 0.2906474
+4 6  2 0.2970972
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                             0.127252545                              0.724549789                              4.012609340                              0.057082586 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                             0.003263591                              0.954936763 
+
+ IFR_input Exp 3 
+  f cl       DFR
+1 3  1 0.3631673
+2 6  1 0.3742703
+3 3  2 0.2761066
+4 6  2 0.3365187
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              2.21677380                               0.15010292                               3.70951265                               0.06655172 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.88767021                               0.35590115 
+
+ IFR_input Exp 4 
+  f cl       DFR
+1 1  1 0.2217823
+2 3  1 0.2905764
+3 1  2 0.2033921
+4 3  2 0.2671327
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              6.90800099                               0.01502494                               0.85448818                               0.36488311 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.01205992                               0.91350655 
+
+ IFR_input Exp 5 
+  f cl       DFR
+1 1  1 0.2975293
+2 2  1 0.3236028
+3 1  2 0.3416584
+4 2  2 0.3826970
+
+ ISR Exp 1 
+  f cl       DFR
+1 3  1 0.3184097
+2 6  1 0.3846020
+3 3  2 0.3396171
+4 6  2 0.3746823
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              2.85844671                               0.10440442                               0.02439818                               0.87723894 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.34130881                               0.56476149 
+
+ ISR Exp 2 
+  f cl       DFR
+1 3  1 0.3400246
+2 6  1 0.3492651
+3 3  2 0.2869900
+4 6  2 0.2893636
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              0.06047380                               0.80792990                               4.38803786                               0.04740346 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.02307228                               0.88059381 
+
+ ISR Exp 3 
+  f cl       DFR
+1 3  1 0.3700964
+2 6  1 0.3783085
+3 3  2 0.2986194
+4 6  2 0.3492725
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                               1.1449023                                0.2957199                                2.3067122                                0.1424438 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                               0.5473549                                0.4668856 
+
+ ISR Exp 4 
+  f cl       DFR
+1 1  1 0.2598689
+2 3  1 0.2894864
+3 1  2 0.2586048
+4 3  2 0.3148238
+           Error: factor(id):factor(f).F            Error: factor(id):factor(f).p           Error: factor(id):factor(cl).F           Error: factor(id):factor(cl).p 
+                              0.80184757                               0.37981786                               0.11000799                               0.74313838 
+Error: factor(id):factor(f):factor(cl).F Error: factor(id):factor(f):factor(cl).p 
+                              0.08130221                               0.77809226 
+
+ ISR Exp 5 
+  f cl       DFR
+1 1  1 0.3450012
+2 2  1 0.3622520
+3 1  2 0.3659635
+4 2  2 0.4425306
