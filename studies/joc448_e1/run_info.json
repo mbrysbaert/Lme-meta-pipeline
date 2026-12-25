@@ -1,9 +1,9 @@
 {
   "id": "joc448_e1",
-  "cache_key": "c636db1debb2456fb379bf18d08c3d08d34d28c88a5663fec049a68604907a0c",
+  "cache_key": "5ca2ac20468a1330758bdf3dc78f06be266f7cfb1cf5a528bfdaf55f0fe6257b",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 00:32",
+  "date": "2026-12-25 17:47",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -15,12 +15,15 @@
   "exclusions": {
     "rows_in": 9278,
     "participants_in": 117,
-    "accuracy_cutoff": 0.6,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9875,
     "participants_low_accuracy": 1,
     "accuracy_retained": 0.977,
     "error_trials": 212,
     "rt_median_correct": 575,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 5,
     "rt_outside_range": 5,
     "rows_out": 8981,
     "participants_out": 116
@@ -41,5 +44,6 @@
   },
   "within_participants": ["TimeDirection", "ResponseSide"],
   "within_items": "ResponseSide",
+  "slopes_unidentified": "",
   "n_rows": 10
 }
