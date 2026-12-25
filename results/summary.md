@@ -68,12 +68,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc121_e1_rt1 | gaussian | Compatibility:BlockType | 0.00 | 0.02 | 0.866 | 48/48 | 0.92 |  |  |
 | joc121_e1_rt1 | lmer -1000/RT | Compatibility | 0.19 | 0.77 | 1e-10 | 48/48 | 0.92 |  |  |
 | joc121_e1_rt1 | lmer -1000/RT | Compatibility:BlockType | -0.01 | -0.07 | 0.636 | 48/48 | 0.92 |  |  |
-| joc129_e1_rt | gaussian | Switch | 0.86 | 0.98 | 9e-08 | 9/9 | 0.99 |  |  |
-| joc129_e1_rt | gaussian | Modality | -0.75 | -0.90 | 3e-04 | 9/9 | 0.99 |  |  |
-| joc129_e1_rt | gaussian | Switch:Modality | -0.03 | -0.11 | 0.743 | 9/9 | 0.99 |  |  |
-| joc129_e1_rt | lmer -1000/RT | Switch | 0.85 | 0.97 | 2e-06 | 9/9 | 0.99 |  |  |
-| joc129_e1_rt | lmer -1000/RT | Modality | -0.79 | -0.95 | 2e-05 | 9/9 | 0.99 |  |  |
-| joc129_e1_rt | lmer -1000/RT | Switch:Modality | 0.25 | 0.74 | 0.012 | 9/9 | 0.99 |  |  |
+| joc129_e1_rt | gaussian | Switch | 0.86 | 0.98 | 9e-08 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
+| joc129_e1_rt | gaussian | Modality | -0.75 | -0.90 | 3e-04 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
+| joc129_e1_rt | gaussian | Switch:Modality | -0.03 | -0.11 | 0.743 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
+| joc129_e1_rt | lmer -1000/RT | Switch | 0.85 | 0.97 | 2e-06 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
+| joc129_e1_rt | lmer -1000/RT | Modality | -0.79 | -0.95 | 2e-05 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
+| joc129_e1_rt | lmer -1000/RT | Switch:Modality | 0.25 | 0.74 | 0.012 | 9/9 | 0.99 | switch F(1, 15) = 126.93 (560 / 463 ms); compatibility F(1, 15) = 6.42, p < .05 (523 / 500 |  |
 | joc135_e1_looks | gaussian | Object | 0.66 | 0.75 | 3e-06 | 30/30 |  | object t = -39.21; object x type t = -37.59 (growth-curve model, /t/ > 2) |  |
 | joc135_e1_looks | gaussian | Object:Type | 0.47 | 0.62 | 2e-05 | 30/30 |  | object t = -39.21; object x type t = -37.59 (growth-curve model, /t/ > 2) |  |
 | joc135_e2_looks | gaussian | Object | 0.67 | 0.77 | 5e-75 | 28/28 |  | object t = -53.21; object x type t = -44.20; object x colour t = -5.59; three-way t = 5.28 |  |
@@ -1410,10 +1410,6 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc462_e1b | gaussian | Suffix:SerialPosition | R2 0.002 | R2 0.013 | 0.278 | 99/99 |  | no difference in suffix effect for the last item |  |
 | joc462_e1b | glmer binomial | Suffix | 0.45 | 0.78 | 4e-36 | 99/99 |  | no difference in suffix effect for the last item |  |
 | joc462_e1b | glmer binomial | Suffix:SerialPosition | R2 0.002 | R2 0.013 | 0.306 | 99/99 |  | no difference in suffix effect for the last item |  |
-| joc462_e2 | gaussian | Suffix | 0.16 | 0.54 | 1e-06 | 64/64 |  |  |  |
-| joc462_e2 | gaussian | Suffix:Status | -0.09 | -0.21 | 0.907 | 64/64 |  |  |  |
-| joc462_e2 | glmer binomial | Suffix | 0.07 | 0.50 | 2e-05 | 64/64 |  |  |  |
-| joc462_e2 | glmer binomial | Suffix:Status | -0.04 | -0.14 | 0.914 | 64/64 |  |  |  |
 | joc463_e1 | gaussian | Condition | 0.05 | 0.29 | 0.351 | 10/10 |  | no effect binding (evidence for the null) |  |
 | joc464_e1_acc | gaussian | Refresh | R2 0.090 | R2 0.239 | 2e-06 | 31/31 |  |  |  |
 | joc464_e1_acc | glmer binomial | Refresh | R2 0.091 | R2 0.239 | 2e-06 | 31/31 |  |  |  |
@@ -2171,6 +2167,6 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc93_e1_loadforce | gaussian | Label | 0.05 | 0.16 | 0.352 | 35/36 |  | t(34) = 0.95, p = .352 |  |
 | joc96_e1_pupil | gaussian | Stimulus | 0.21 | 0.75 | 3e-15 | 55/55 |  |  |  |
 | joc96_e1_pupil | gaussian | Proportion:Stimulus | R2 0.014 | R2 0.214 | 3e-05 | 55/55 |  |  |  |
-| joc96_e2_pupil | gaussian | Rare | -0.29 | -0.74 | 1e-05 | 25/25 |  |  |  |
-| joc96_e2_pupil | gaussian | Go | 0.62 | 0.92 | 5e-12 | 25/25 |  |  |  |
-| joc96_e2_pupil | gaussian | Rare:Go | -0.02 | -0.16 | 0.425 | 25/25 |  |  |  |
+| joc96_e2_pupil | gaussian | Rare | -0.29 | -0.74 | 1e-05 | 25/25 |  | target F(1, 24) = 41.014, p < .001; rare > frequent significant; interaction F(1, 24) = 20 |  |
+| joc96_e2_pupil | gaussian | Go | 0.62 | 0.92 | 5e-12 | 25/25 |  | target F(1, 24) = 41.014, p < .001; rare > frequent significant; interaction F(1, 24) = 20 |  |
+| joc96_e2_pupil | gaussian | Rare:Go | -0.02 | -0.16 | 0.425 | 25/25 |  | target F(1, 24) = 41.014, p < .001; rare > frequent significant; interaction F(1, 24) = 20 |  |
