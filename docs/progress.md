@@ -1546,3 +1546,10 @@ Screened in all 620 analyses: accuracy code above 1 (only joc.53). To do in grou
 Fits of 53: stop association Exp 1 2e-7 / 4e-8, Exp 2 3e-13 / 4e-13; x instruction .0003 / .0001 and 1e-5 / 5e-5 (paper both < .001); x distractor .59 / .75 and .45 / .26, three-way .92 / .85 and .65 / .73 (paper .349, .447): match.
 Verdicts: 53, 77, 350 P -> A, 388 P -> L; 167, 250, 261 stay P. Totals now: 100 agree, 40 largely, 13 partly, 0 do not agree, 2 not comparable, 1 waiting. Appendix not yet remade: once, at the end of the check.
 Group A is finished; next: joc.472, then group C.
+
+## 25 Dec, joc.250: lower RT limit 100 ms (author's decision)
+
+Reason (author): articles with many fast outliers are revisited to verify whether the answer required an independent decision, which takes longer than 200 ms. Self-paced reading: always the same key, no decision. Rerun: 2 trials removed instead of 130;
+Training .006 / .12 -> .006 / .20, Training x Spelling .44 / .63 -> .30 / .12. Trained words faster by 56 ms (consistent), 34 (preferred), 19 (unpreferred): the pattern of the paper. Verdict stays P. Rows added to protocol.md and the registration (Part 7).
+Other RT analyses with many fast responses (more than 2% of the correct trials below the limit; results/lower_limit_effect.csv and run_info.json): joc.439 mixed and 471 Exp 3 (already 100 ms), joc.472 (limit is median / 6, long decisions),
+joc.62 initiation times (question to the author). joc.507, also self-paced reading: at most 2 trials per analysis below 200 ms, left as it is.
