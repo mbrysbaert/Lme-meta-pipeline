@@ -1,0 +1,35 @@
+# Picture-word verification online: homographs and synonyms (double mappings) against single-mapping controls,
+# Spanish-Basque bilinguals and Spanish monolinguals. Match trials; every item shown twice.
+id: joc329_e2_rt
+paper:
+  doi: 10.5334/joc.329
+  journal: Journal of Cognition
+  title: "Processing of Synonyms and Homographs in Bilingual and Monolingual Speakers"
+experiment: '2'
+data:
+  file: data/Data_OSF.xlsx
+  url: https://osf.io/download/vb5a8/
+  reader: {type: xlsx, sheet: Experiment2}
+columns:
+  participant: participant
+  item: Item
+  dv: rawrt
+  accuracy: accuracy
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Mapping, column: Mapping, levels: ['Single', 'Double']}
+  - {name: Type, column: Type, levels: ['Synonym', 'Homograph']}
+  - {name: Group, column: Langgroup, levels: ['Bilingual', 'Monolingual']}
+covariates: []
+focal:
+  - {term: 'Mapping', type: main, predicted: "slower verification for double (homograph / synonym) than single mappings", family: lexical ambiguity cost}
+  - {term: 'Mapping:Type', type: interaction, predicted: "the double-mapping cost is larger for homographs (one form, two meanings) than for synonyms"}
+  - {term: 'Mapping:Group', type: interaction, predicted: "bilinguals, used to many-to-one mappings, show a smaller cost (synonyms in particular)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: "lmer"
+  statistic: "Mapping t = 14.26, p < .001; Mapping x Type t = 3.16, p = .002; Mapping x Group t = 1.65, p = .102"
+  p: null
+  n: 81
+notes: "Second sheet of the workbook. Coded in the coding check of 25 Dec 2026 (group E); before, Exp 2 was wrongly thought to be missing. Presentation order (first / second time) is not a factor here."

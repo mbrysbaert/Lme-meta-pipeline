@@ -55,7 +55,12 @@ Everything needed is in the repository: do not download or probe files that alre
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
 - [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)
 - [ ] script: analyses that stack several files: does an item number mean the same item in each file (joc.350)?
-- [ ] script: experiments in the paper that have no spec (joc.196, 448, 463): list them with the logged reason of exclusion, and check reasons of the type "column missing"
+- [x] script: experiments in the paper that have no spec (compared the experiment numbers in the full text with the specs, 110 papers: 10 suspicious). Reason right or no other experiment: 177 (Exp 1 = validation in the supplement), 466 (Study 2 = corpus of names, no trials), 48, 76, 121 (experiments of other papers), 411 (all 4 there). OMISSIONS, coded on 25 Dec:
+  - joc.36 Exp 2 and 3: sheets 2 and 3 of the workbook ("not in this file" was wrong).
+  - joc.329 Exp 2: sheet 2 of the workbook ("not in the shared file" was wrong).
+  - joc.157 Study 1: strategy per person and triplet.
+  - joc.375 Exp 1: omission trials are in the behavioural .mat files ("means only" was wrong). Exp 3: OPEN, question to the author (state.yaml).
+  - joc.122 (whole paper had been excluded: "timing condition not in the files"): the codes are in the authors' Description.txt; coded.
 - [ ] script: accuracy per item and response key: 0 with one key and 1 with the other (joc.448)
 - Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
 

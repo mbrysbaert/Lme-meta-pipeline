@@ -134,7 +134,7 @@ Updated by Claude as the work goes on. The newest status is at the top.
 | joc.16 (2018) | E9-analysis | focal measure is the phase of the pupil oscillation per presentation cycle, computed by Fourier analysis from raw eye-tracker traces, and its classification score (AUC) per person; perceptual dominance is the predictor, no response trials |
 | joc.8 (2018) | E5-request-form | openICPSR E101179: download only after a login |
 | joc.90 (2020) | E6-aggregated | per-participant IAT/evaluation scores only |
-| joc.122 (2020) | E7-unusable | per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
+| joc.122 (2020) | ~~E7-unusable~~ analysed since 25 Dec (coding check) | WRONG REASON, Description.txt gives the codes of the test blocks: per-subject files give the test block, not which stimulus-timing condition it was (order counterbalanced) |
 | joc.436 | E7-unusable | data only in one 650 MB zip; left out (user decision 14 Dec) |
 | joc.441 | E5-not-shared | Dataverse files restricted (access request); authors not contacted |
 | joc.442 | E5-not-shared | only supplementary material and stimulus scripts shared |

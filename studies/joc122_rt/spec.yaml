@@ -1,0 +1,49 @@
+# Visual 2-back task (two buttons) while walking on a treadmill; stimuli at 0, 50 or 75% of the stride, or systematically earlier
+# or later in every next stride (stimulus onset regime, SOR); three walking speeds on three days. All within participants.
+id: joc122_rt
+paper:
+  doi: 10.5334/joc.122
+  journal: Journal of Cognition
+  title: "Prescheduled Interleaving of Processing Reduces Interference in Motor-Cognitive Dual Tasks"
+experiment: '1'
+data:
+  files:   # one file per participant
+    - {file: data/S01.txt, url: https://zenodo.org/api/records/4028441/files/Subject_01_CognitiveTask.txt/content}
+    - {file: data/S02.txt, url: https://zenodo.org/api/records/4028441/files/Subject_02_CognitiveTask.txt/content}
+    - {file: data/S03.txt, url: https://zenodo.org/api/records/4028441/files/Subject_03_CognitiveTask.txt/content}
+    - {file: data/S04.txt, url: https://zenodo.org/api/records/4028441/files/Subject_04_CognitiveTask.txt/content}
+    - {file: data/S05.txt, url: https://zenodo.org/api/records/4028441/files/Subject_05_CognitiveTask.txt/content}
+    - {file: data/S06.txt, url: https://zenodo.org/api/records/4028441/files/Subject_06_CognitiveTask.txt/content}
+    - {file: data/S07.txt, url: https://zenodo.org/api/records/4028441/files/Subject_07_CognitiveTask.txt/content}
+    - {file: data/S08.txt, url: https://zenodo.org/api/records/4028441/files/Subject_08_CognitiveTask.txt/content}
+    - {file: data/S09.txt, url: https://zenodo.org/api/records/4028441/files/Subject_09_CognitiveTask.txt/content}
+    - {file: data/S10.txt, url: https://zenodo.org/api/records/4028441/files/Subject_10_CognitiveTask.txt/content}
+    - {file: data/S11.txt, url: https://zenodo.org/api/records/4028441/files/Subject_11_CognitiveTask.txt/content}
+    - {file: data/S12.txt, url: https://zenodo.org/api/records/4028441/files/Subject_12_CognitiveTask.txt/content}
+    - {file: data/S13.txt, url: https://zenodo.org/api/records/4028441/files/Subject_13_CognitiveTask.txt/content}
+    - {file: data/S14.txt, url: https://zenodo.org/api/records/4028441/files/Subject_14_CognitiveTask.txt/content}
+    - {file: data/S15.txt, url: https://zenodo.org/api/records/4028441/files/Subject_15_CognitiveTask.txt/content}
+  reader: {type: csv, sep: ','}
+  prepare: prepare.R
+  filter: "SOR %in% c('0%', '50%', '75%', 'Earlier', 'Later')"
+columns:
+  participant: .source
+  dv: RT
+  accuracy: Correct
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: SOR, column: SOR, levels: ['Later', '75%', '50%', '0%', 'Earlier']}
+  - {name: Speed, column: Speed, levels: ['v3', 'v4', 'v5']}
+covariates: []
+focal:
+  - {term: 'SOR', type: main, predicted: "performance in the cognitive task depends on when the stimuli come in the walking cycle; worst when systematically earlier", family: motor-cognitive dual-task interference}
+  - {term: 'Speed', type: main, predicted: "more interference at a higher walking speed"}
+  - {term: 'SOR:Speed', type: interaction, predicted: "the effect of stimulus timing depends on walking speed"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+reported:
+  model: "repeated-measures ANOVA on participant means"
+  statistic: "SOR F(2.86, 40.1) = 5.62, p = .003; Walking Speed F(1.40, 19.6) = 0.52, p = .540; interaction F(4.52, 63.2) = 1.03, p = .404"
+  p: null
+  n: 15
+notes: "No item factor in the file. The paper's RT is the residual after removing the learning curve over trials; here the RTs of the file. Coded in the coding check of 25 Dec 2026 (group E); before, the paper was excluded because the files were thought not to give the timing condition; Description.txt gives the codes of the test blocks (1 sitting, 2 0%, 3 50%, 4 75%, 5 earlier, 6 later). The seated blocks are not part of the paper's ANOVA. Stride data (motor task) not analysed."

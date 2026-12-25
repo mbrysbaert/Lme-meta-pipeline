@@ -1,0 +1,32 @@
+# Paper booklet with 56 digit triplets: are they in order, and which strategy was used? Memory retrieval (1) vs the rest.
+# Direction and distance within participants.
+id: joc157_s1_mem
+paper:
+  doi: 10.5334/joc.157
+  journal: Journal of Cognition
+  title: "Symbolic Number Ordering and its Underlying Strategies Examined Through Self-Reports"
+experiment: 'study 1, strategy'
+data:
+  file: data/Study1_data.csv
+  url: https://osf.io/download/2ukc4/?view_only=b95fd149f71645d28999caaf63b300ce
+  prepare: prepare.R
+columns:
+  participant: Subject
+  item: Triplet
+  dv: memory
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Direction, column: Direction, levels: ['Mixed', 'Descending', 'Ascending']}
+  - {name: Distance, column: Distance, levels: ['2', '1']}
+covariates: []
+focal:
+  - {term: 'Direction', type: main, predicted: "memory retrieval used more for ordered (ascending) triplets", family: strategy use in number ordering}
+  - {term: 'Distance', type: main, predicted: "memory retrieval used more for consecutive triplets", family: strategy use in number ordering}
+exclusions: {standard: true}
+reported:
+  model: "logistic regression"
+  statistic: "Wald: ascending vs descending 9.20, p = .002, vs not ordered 59.65, p < .001; consecutive vs not 5.88, p = .015"
+  p: null
+  n: 16
+notes: "dv is the strategy chosen (code 1 = memory retrieval), one column per triplet in the file; direction and distance follow from the digits (distance = range of the triplet / 2). Coded in the coding check of 25 Dec 2026 (group E); before, Study 1 was not coded. Direction has 3 levels (R2)."

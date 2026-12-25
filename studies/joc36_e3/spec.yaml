@@ -1,0 +1,35 @@
+# Naturalness ratings (1-7) of be-passives and get-passives, with or without a by-phrase (as Exp 1, other question).
+id: joc36_e3
+paper:
+  doi: 10.5334/joc.36
+  journal: Journal of Cognition
+  title: "One Step at a Time: Representational Overlap Between Active Voice, Be-passive, and Get-passive Forms in English"
+experiment: '3'
+data:
+  file: data/getbe.xlsx
+  url: https://ndownloader.figshare.com/files/9684046
+  reader: {type: xlsx, sheet: 'Experiment 3'}
+  derive:
+    - {name: rating, expr: "suppressWarnings(as.numeric(Rating))"}
+  filter: "!is.na(rating)"
+columns:
+  participant: Subject
+  item: Item
+  dv: rating
+dv_type: ordinal
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Passive, column: Passive-type, levels: ['get', 'be']}
+  - {name: Adjunct, column: Adjunct-type, levels: ['By', 'no_By']}
+covariates: []
+focal:
+  - {term: 'Passive', type: main, predicted: "be-passives rated more natural than get-passives", family: passive acceptability}
+  - {term: 'Passive:Adjunct', type: interaction, predicted: "a by-phrase affects be- and get-passives differently"}
+exclusions: {standard: true}
+authors_exclusions: "one data set lost through a technical fault"
+reported:
+  model: "bootstrapped confidence intervals"
+  statistic: "be-passives higher; the by-phrase lowers be-passives slightly more (bootstrapped 95% CIs, Table 10)"
+  p: null
+  n: 47
+notes: "Third sheet of the workbook. Coded in the coding check of 25 Dec 2026 (group E); before, the later experiments were wrongly thought to be missing."

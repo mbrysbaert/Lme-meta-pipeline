@@ -1,0 +1,37 @@
+# Value-modulated attentional capture, eye movements: look at the diamond; looking at the coloured circle
+# cancels the reward (omission trial). Before each trial a general warning or valid information on the distractor.
+id: joc375_e1_omission
+paper:
+  doi: 10.5334/joc.375
+  journal: Journal of Cognition
+  title: "Prospective Distractor Information Reduces Reward-Related Attentional Capture"
+experiment: '1'
+data:
+  file: data/exp1_behav.zip
+  url: "osf:w65f2:/Exp1_Eyetracking/Raw behavioural files and processing script"
+  reader: {type: zip, member: '[.]mat$', member_type: mat}   # trial matrix of phase 3 (240 trials), columns V1 to V31
+  derive:
+    - {name: Distractor, expr: "c('high', 'low', 'absent')[V14]"}
+    - {name: Instruction, expr: "c('general', 'informative')[V11]"}
+    - {name: omission, expr: "as.integer(V20 == 1)"}
+  filter: "Distractor %in% c('high', 'low') & V17 != 1 & V19 >= 0.25"
+columns:
+  participant: .source
+  dv: omission
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Distractor, column: Distractor, levels: ['low', 'high']}
+  - {name: Instruction, column: Instruction, levels: ['informative', 'general']}
+covariates: []
+focal:
+  - {term: 'Distractor', type: main, predicted: "more looks at a high-reward distractor (VMAC)", family: value-modulated attentional capture}
+  - {term: 'Distractor:Instruction', type: interaction, predicted: "the VMAC effect is reduced after informative instructions"}
+exclusions: {standard: true}
+authors_exclusions: "first two trials of each block"
+reported:
+  model: "repeated-measures ANOVA on proportions of omission trials"
+  statistic: "Distractor F(1,34) = 8.97, p = .005; Distractor x Instruction F(1,34) = 12.27, p = .001"
+  p: null
+  n: 35
+notes: "Instructed phase. dv = omission trial (gaze on the coloured distractor), glmer binomial. Columns from the authors' processing script (11 instruction, 14 distractor, 17 timeout, 19 proportion of good samples, 20 omission). Timeouts and trials with less than 25% gaze samples have no valid outcome and are left out, as in the paper. Coded in the coding check of 25 Dec 2026 (group E); before, Exp 1 was wrongly logged as means only (E6). Saccade latencies need the raw gaze data: not analysed."
