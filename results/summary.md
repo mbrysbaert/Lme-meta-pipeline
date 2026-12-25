@@ -929,22 +929,30 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc344_e1_acc | glmer binomial | Variability | R2 0.014 | R2 0.074 | 0.029 | 23/23 |  | chi2(1) = 14.574, p = .0001; 0.6% per 25 ms of SD |  |
 | joc344_e1_rt | gaussian | Variability | R2 0.014 | R2 0.116 | 0.007 | 19/23 | 0.81 | chi2(1) = 115.47, p < .0001; 5 ms per 25 ms of SD |  |
 | joc344_e1_rt | lmer -1000/RT | Variability | R2 0.020 | R2 0.140 | 0.003 | 19/23 | 0.81 | chi2(1) = 115.47, p < .0001; 5 ms per 25 ms of SD |  |
-| joc350_l1_acc | gaussian | Relatedness | 0.01 | 0.05 | 0.584 | 126/126 |  | see paper (accuracy glmer) |  |
-| joc350_l1_acc | gaussian | Relatedness:PrimeType | R2 0.000 | R2 0.006 | 0.624 | 126/126 |  | see paper (accuracy glmer) |  |
-| joc350_l1_acc | glmer binomial | Relatedness | 0.02 | 0.07 | 0.444 | 126/126 |  | see paper (accuracy glmer) |  |
-| joc350_l1_acc | glmer binomial | Relatedness:PrimeType | R2 0.001 | R2 0.006 | 0.677 | 126/126 |  | see paper (accuracy glmer) |  |
-| joc350_l1_rt | gaussian | Relatedness | 0.12 | 0.31 | 0.001 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
-| joc350_l1_rt | gaussian | Relatedness:PrimeType | R2 0.003 | R2 0.018 | 0.293 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
-| joc350_l1_rt | lmer -1000/RT | Relatedness | 0.18 | 0.48 | 2e-07 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
-| joc350_l1_rt | lmer -1000/RT | Relatedness:PrimeType | R2 0.003 | R2 0.023 | 0.238 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
-| joc350_l2_acc | gaussian | Relatedness | 0.02 | 0.06 | 0.564 | 125/125 |  | see paper (accuracy glmer) |  |
-| joc350_l2_acc | gaussian | Relatedness:PrimeType | R2 0.000 | R2 0.000 | 0.967 | 125/125 |  | see paper (accuracy glmer) |  |
-| joc350_l2_acc | glmer binomial | Relatedness | 0.04 | 0.08 | 0.436 | 125/125 |  | see paper (accuracy glmer) |  |
-| joc350_l2_acc | glmer binomial | Relatedness:PrimeType | R2 0.000 | R2 0.000 | 0.985 | 125/125 |  | see paper (accuracy glmer) |  |
-| joc350_l2_rt | gaussian | Relatedness | 0.09 | 0.24 | 0.016 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
-| joc350_l2_rt | gaussian | Relatedness:PrimeType | R2 0.000 | R2 0.002 | 0.911 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
-| joc350_l2_rt | lmer -1000/RT | Relatedness | 0.13 | 0.34 | 6e-04 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
-| joc350_l2_rt | lmer -1000/RT | Relatedness:PrimeType | R2 0.000 | R2 0.002 | 0.894 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
+| joc350_l1_acc | gaussian | Relatedness | 0.01 | 0.09 | 0.329 | 126/126 |  | see paper (accuracy glmer) |  |
+| joc350_l1_acc | gaussian | Relatedness:PrimeType | R2 0.001 | NA | 0.258 | 126/126 |  | see paper (accuracy glmer) |  |
+| joc350_l1_acc | glmer binomial | Relatedness | 0.02 | NA | 0.272 | 126/126 |  | see paper (accuracy glmer) |  |
+| joc350_l1_acc | glmer binomial | Relatedness:PrimeType | R2 0.001 | NA | 0.251 | 126/126 |  | see paper (accuracy glmer) |  |
+| joc350_l1_acc_authors | gaussian | Relatedness | 0.02 | 0.13 | 0.220 | 94/94 |  | see paper (accuracy glmer) | authors' sample |
+| joc350_l1_acc_authors | gaussian | Relatedness:PrimeType | R2 0.000 | NA | 0.661 | 94/94 |  | see paper (accuracy glmer) | authors' sample |
+| joc350_l1_acc_authors | glmer binomial | Relatedness | 0.03 | NA | 0.213 | 94/94 |  | see paper (accuracy glmer) | authors' sample |
+| joc350_l1_acc_authors | glmer binomial | Relatedness:PrimeType | R2 0.001 | NA | 0.616 | 94/94 |  | see paper (accuracy glmer) | authors' sample |
+| joc350_l1_rt | gaussian | Relatedness | 0.13 | 0.49 | 6e-09 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
+| joc350_l1_rt | gaussian | Relatedness:PrimeType | R2 0.003 | NA | 0.006 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
+| joc350_l1_rt | lmer -1000/RT | Relatedness | 0.19 | 0.65 | 3e-21 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
+| joc350_l1_rt | lmer -1000/RT | Relatedness:PrimeType | R2 0.003 | NA | 2e-04 | 123/126 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare |  |
+| joc350_l1_rt_authors | gaussian | Relatedness | 0.18 | 0.60 | 8e-11 | 92/94 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare | authors' sample |
+| joc350_l1_rt_authors | gaussian | Relatedness:PrimeType | R2 0.002 | NA | 0.075 | 92/94 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare | authors' sample |
+| joc350_l1_rt_authors | lmer -1000/RT | Relatedness | 0.22 | 0.76 | 6e-19 | 92/94 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare | authors' sample |
+| joc350_l1_rt_authors | lmer -1000/RT | Relatedness:PrimeType | R2 0.004 | NA | 0.001 | 92/94 | 0.97 | prime type x relatedness chi2(2) = 9.83, p < .001 (smaller priming for form than transpare | authors' sample |
+| joc350_l2_acc | gaussian | Relatedness | 0.03 | 0.11 | 0.196 | 125/125 |  | see paper (accuracy glmer) |  |
+| joc350_l2_acc | gaussian | Relatedness:PrimeType | R2 0.000 | NA | 0.865 | 125/125 |  | see paper (accuracy glmer) |  |
+| joc350_l2_acc | glmer binomial | Relatedness | 0.04 | NA | 0.133 | 125/125 |  | see paper (accuracy glmer) |  |
+| joc350_l2_acc | glmer binomial | Relatedness:PrimeType | R2 0.000 | NA | 0.886 | 125/125 |  | see paper (accuracy glmer) |  |
+| joc350_l2_rt | gaussian | Relatedness | 0.10 | 0.50 | 2e-09 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
+| joc350_l2_rt | gaussian | Relatedness:PrimeType | R2 0.000 | NA | 0.454 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
+| joc350_l2_rt | lmer -1000/RT | Relatedness | 0.14 | 0.69 | 1e-19 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
+| joc350_l2_rt | lmer -1000/RT | Relatedness:PrimeType | R2 0.000 | NA | 0.341 | 117/125 | 0.94 | relatedness chi2(1) = 88.53, p < .0001; relatedness x prime type n.s. |  |
 | joc351_e1 | gaussian | Condition | 0.24 | NA | 1e-06 | 186/186 |  | Condition Z = 3.93, chi2(1) = 15.45, p < .001; Group x Condition Z = -2.91, chi2(1) = 8.48 |  |
 | joc351_e1 | gaussian | Condition:Group | 0.05 | NA | 0.271 | 186/186 |  | Condition Z = 3.93, chi2(1) = 15.45, p < .001; Group x Condition Z = -2.91, chi2(1) = 8.48 |  |
 | joc351_e1 | glmer binomial | Condition | 0.24 | NA | 4e-07 | 186/186 |  | Condition Z = 3.93, chi2(1) = 15.45, p < .001; Group x Condition Z = -2.91, chi2(1) = 8.48 |  |
@@ -1081,8 +1089,8 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc386_rt | gaussian | Congruency:Colours | R2 0.006 | R2 0.017 | 0.097 | 54/54 | 0.95 | Congruency F(3,138) = 59.6, p < .001; Congruency x Colours F(3,138) = 12.71, p < .001 |  |
 | joc386_rt | lmer -1000/RT | Congruency | R2 0.032 | R2 0.096 | 3e-13 | 54/54 | 0.95 | Congruency F(3,138) = 59.6, p < .001; Congruency x Colours F(3,138) = 12.71, p < .001 |  |
 | joc386_rt | lmer -1000/RT | Congruency:Colours | R2 0.008 | R2 0.025 | 0.033 | 54/54 | 0.95 | Congruency F(3,138) = 59.6, p < .001; Congruency x Colours F(3,138) = 12.71, p < .001 |  |
-| joc388_e1_checks | gaussian | Block:Clock | 0.06 | 0.08 | 0.467 | 80/80 |  | checks: Block x Clock-speed F(1,63) = 7.86, p = .007; Time x Block x Clock-speed F(2.41,15 |  |
-| joc388_e1_checks | gaussian | Block:Clock:Minute | R2 0.003 | R2 0.047 | 0.020 | 80/80 |  | checks: Block x Clock-speed F(1,63) = 7.86, p = .007; Time x Block x Clock-speed F(2.41,15 |  |
+| joc388_e1_checks | gaussian | Block:Clock | 0.08 | 0.36 | 9e-04 | 80/80 |  | checks: Block x Clock-speed F(1,63) = 7.86, p = .007; Time x Block x Clock-speed F(2.41,15 |  |
+| joc388_e1_checks | gaussian | Block:Clock:Minute | R2 0.002 | R2 0.056 | 0.003 | 80/80 |  | checks: Block x Clock-speed F(1,63) = 7.86, p = .007; Time x Block x Clock-speed F(2.41,15 |  |
 | joc388_e1_done | gaussian | Block:Clock | 0.21 | 0.33 | 0.002 | 80/80 |  | completion rate: Block x Clock-speed F(1,63) = 4.70, p = .034 |  |
 | joc388_e1_done | glmer binomial | Block:Clock | 0.21 | 0.32 | 0.002 | 80/80 |  | completion rate: Block x Clock-speed F(1,63) = 4.70, p = .034 |  |
 | joc388_e1_timing | gaussian | Block:Clock | 0.16 | 0.26 | 0.017 | 80/80 |  | timing error: Block x Clock-speed p = .065; Clock-speed F(1,63) = 9.09, p = .004 |  |
@@ -1969,18 +1977,22 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc523_e2b_rt | lmer -1000/RT | Topology | 0.60 | 0.97 | 2e-12 | 18/18 | 0.95 | stimulus pair F(4, 68) = 53.37, p < .001; all contrasts of pairs 2 and 4 with their neighb |  |
 | joc523_e2c_rt | gaussian | Topology | 0.60 | 0.91 | 3e-08 | 18/18 | 0.97 | stimulus pair F(4, 68) = 45.17, p < .001; all contrasts of pairs 2 and 4 with their neighb |  |
 | joc523_e2c_rt | lmer -1000/RT | Topology | 0.61 | 0.95 | 2e-10 | 18/18 | 0.97 | stimulus pair F(4, 68) = 45.17, p < .001; all contrasts of pairs 2 and 4 with their neighb |  |
-| joc53_e1_rt | gaussian | StopAssociation | 0.06 | 0.15 | 0.068 | 48/48 | 1.91 |  |  |
-| joc53_e1_rt | gaussian | StopAssociation:Distractor | 0.05 | 0.17 | 0.149 | 48/48 | 1.91 |  |  |
-| joc53_e1_rt | gaussian | StopAssociation:Instruction | -0.04 | -0.11 | 0.187 | 48/48 | 1.91 |  |  |
-| joc53_e1_rt | lmer -1000/RT | StopAssociation | 0.05 | 0.12 | 0.130 | 48/48 | 1.91 |  |  |
-| joc53_e1_rt | lmer -1000/RT | StopAssociation:Distractor | 0.02 | 0.08 | 0.512 | 48/48 | 1.91 |  |  |
-| joc53_e1_rt | lmer -1000/RT | StopAssociation:Instruction | -0.03 | -0.10 | 0.259 | 48/48 | 1.91 |  |  |
-| joc53_e2_rt | gaussian | StopAssociation | 0.06 | 0.12 | 0.100 | 72/72 | 1.94 |  |  |
-| joc53_e2_rt | gaussian | StopAssociation:Distractor | -0.02 | -0.06 | 0.526 | 72/72 | 1.94 |  |  |
-| joc53_e2_rt | gaussian | StopAssociation:Instruction | 0.00 | 0.00 | 0.985 | 72/72 | 1.94 |  |  |
-| joc53_e2_rt | lmer -1000/RT | StopAssociation | 0.08 | 0.17 | 0.040 | 72/72 | 1.94 |  |  |
-| joc53_e2_rt | lmer -1000/RT | StopAssociation:Distractor | -0.03 | -0.09 | 0.398 | 72/72 | 1.94 |  |  |
-| joc53_e2_rt | lmer -1000/RT | StopAssociation:Instruction | 0.03 | 0.07 | 0.460 | 72/72 | 1.94 |  |  |
+| joc53_e1_rt | gaussian | StopAssociation | 0.17 | 0.46 | 2e-07 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | gaussian | StopAssociation:Distractor | 0.01 | 0.08 | 0.591 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | gaussian | StopAssociation:Instruction | 0.11 | 0.30 | 3e-04 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | gaussian | StopAssociation:Distractor:Instruction | 0.00 | 0.01 | 0.922 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | lmer -1000/RT | StopAssociation | 0.17 | 0.45 | 4e-08 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | lmer -1000/RT | StopAssociation:Distractor | -0.01 | -0.04 | 0.754 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | lmer -1000/RT | StopAssociation:Instruction | 0.10 | 0.31 | 1e-04 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e1_rt | lmer -1000/RT | StopAssociation:Distractor:Instruction | -0.00 | -0.03 | 0.852 | 46/48 | 0.92 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | gaussian | StopAssociation | 0.11 | 0.44 | 3e-13 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | gaussian | StopAssociation:Distractor | -0.01 | -0.09 | 0.455 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | gaussian | StopAssociation:Instruction | 0.06 | 0.28 | 1e-05 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | gaussian | StopAssociation:Distractor:Instruction | -0.01 | -0.05 | 0.651 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | lmer -1000/RT | StopAssociation | 0.11 | 0.47 | 4e-13 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | lmer -1000/RT | StopAssociation:Distractor | -0.01 | -0.13 | 0.256 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | lmer -1000/RT | StopAssociation:Instruction | 0.06 | 0.28 | 5e-05 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
+| joc53_e2_rt | lmer -1000/RT | StopAssociation:Distractor:Instruction | -0.00 | -0.04 | 0.732 | 72/72 | 0.94 | both experiments pooled: word type p < .001; condition x word type p < .001; word type x d |  |
 | joc56_e1_acc | gaussian | Relation | 0.20 | 0.24 | 0.047 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
 | joc56_e1_acc | gaussian | Strength | 0.25 | 0.32 | 0.009 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
 | joc56_e1_acc | gaussian | Relation:Strength | -0.08 | -0.12 | 0.370 | 60/60 |  | relation b = 0.202, p = .11; strength b = 0.422, p = .003; interaction b = -0.124, p = .44 |  |
@@ -2133,12 +2145,18 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc76_e2_two | lmer -1000/RT | TimeSequence | 0.04 | 0.37 | 0.040 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
 | joc76_e2_two | lmer -1000/RT | SOA | 0.46 | 0.75 | 5e-07 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
 | joc76_e2_two | lmer -1000/RT | StimSequence:TimeSequence | 0.02 | 0.14 | 0.544 | 31/31 | 0.98 | timing sequence F(1, 29) = 7.82, p = .009; position sequence F(1, 29) = 1.37, p = .25; SOA |  |
-| joc77_e1_rt | gaussian | Breathing | R2 0.020 | R2 0.129 | 0.091 | 15/15 | 0.97 |  |  |
-| joc77_e1_rt | gaussian | Breathing:SetSize | R2 0.000 | R2 0.004 | 0.759 | 15/15 | 0.97 |  |  |
-| joc77_e1_rt | gaussian | Breathing:Feature | R2 0.005 | R2 0.091 | 0.166 | 15/15 | 0.97 |  |  |
-| joc77_e1_rt | lmer -1000/RT | Breathing | R2 0.011 | R2 0.095 | 0.055 | 15/15 | 0.97 |  |  |
-| joc77_e1_rt | lmer -1000/RT | Breathing:SetSize | R2 0.001 | R2 0.039 | 0.999 | 15/15 | 0.97 |  |  |
-| joc77_e1_rt | lmer -1000/RT | Breathing:Feature | R2 0.005 | R2 0.104 | 0.017 | 15/15 | 0.97 |  |  |
+| joc77_e1_rt | gaussian | Breathing | R2 0.020 | R2 0.129 | 0.248 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e1_rt | gaussian | Breathing:SetSize | R2 0.000 | R2 0.004 | 0.974 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e1_rt | gaussian | Breathing:Feature | R2 0.005 | R2 0.075 | 0.274 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e1_rt | lmer -1000/RT | Breathing | R2 0.011 | R2 0.095 | 0.299 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e1_rt | lmer -1000/RT | Breathing:SetSize | R2 0.001 | R2 0.039 | 0.592 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e1_rt | lmer -1000/RT | Breathing:Feature | R2 0.005 | R2 0.088 | 0.036 | 15/15 | 0.97 | log RT, target present / absent: breathing F(2, 28) = 1.79, p = .19 (both); breathing x fe |  |
+| joc77_e2_rt | gaussian | Breathing | R2 0.001 | R2 0.011 | 0.460 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
+| joc77_e2_rt | gaussian | Breathing:SetSize | R2 0.000 | R2 0.029 | 0.248 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
+| joc77_e2_rt | gaussian | Breathing:Contrast | R2 0.010 | R2 0.141 | 7e-04 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
+| joc77_e2_rt | lmer -1000/RT | Breathing | R2 0.002 | R2 0.013 | 0.492 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
+| joc77_e2_rt | lmer -1000/RT | Breathing:SetSize | R2 0.000 | R2 0.041 | 0.201 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
+| joc77_e2_rt | lmer -1000/RT | Breathing:Contrast | R2 0.010 | R2 0.154 | 6e-04 | 36/36 | 0.94 | target present: breathing F(2, 70) = .87, p = .42; breathing x contrast p < .001; target a |  |
 | joc78_e1_rt | gaussian | Compatibility | 0.08 | 0.63 | 0.007 | 15/15 | 0.95 |  |  |
 | joc78_e1_rt | lmer -1000/RT | Compatibility | 0.05 | 0.57 | 0.007 | 15/15 | 0.95 |  |  |
 | joc78_e2_rt | gaussian | Compatibility | 0.05 | 0.47 | 0.022 | 22/22 | 0.95 |  |  |
