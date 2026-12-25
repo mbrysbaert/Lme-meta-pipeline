@@ -1585,3 +1585,5 @@ ERRORS and OMISSIONS, corrected (10 analyses run, all ok):
 - 463: joc463_e1 is Exp 2 of the paper. Replay trials with sacNumber > 0 dropped (authors: df_fin); p .35 -> .23. Exp 1 added from osf t27kb: joc463_exp1_intended (.85), joc463_exp1_unintended (.69; the authors leave out 3 people with few active trials, we do not).
 Verdicts: 196, 448, 463 stay A, 271 and 324 stay L (findings reworded). Totals: 100 agree, 41 largely, 12 partly, 0 do not agree, 2 not comparable, 1 waiting.
 Two checks added to group E: experiments without a spec; accuracy per item and response key.
+
+Author, 25 Dec: agrees that joc.448 Exp 3 is scored with the right key (a decision for this paper, not a general rule), and leaves the way of reporting to us: discussion_notes.md, section 8. The paper's own accuracy model confirms it (check_codes13): z = 15.4 with the key of the file, -0.2 with the right key.

@@ -83,3 +83,14 @@ about 40-50% of main-effect medians.
   participants address. Final analysis: C4 vs C4_100 per effect against the original trials per
   condition (author's point: averaging is relied on but rarely taken into account; the reason
   C4_100 was proposed).
+
+## 8. An error in shared data that changes a reported effect: joc.448 Exp 3 (25 Dec 2026)
+
+Way of reporting (proposed by Claude at the author's request):
+- Verdict stays "Agrees": it concerns the effects we analyse, here the congruency effect in RT, which does not depend on the error. The accuracy effect was not among our analyses, so it is not counted as a disagreement.
+- The facts are in the appendix line of the paper (docs/verdicts.tsv). In the article one neutral sentence, without judging the paper as a whole, for instance:
+  "Reanalysis also brought a scoring error to light: in one experiment (joc.448, Exp 3) the shared data file has the wrong answer key for three words in one block. With the correct key the reported interaction in accuracy is no longer present (OR = 0.99 instead of 1.88), whereas the interaction in reaction times is unaffected."
+- The point for the discussion: such errors can be found only because the authors shared trial-level data; it is an argument for sharing, not against these authors.
+- Say "shared file": we cannot see whether the experiment program had the same error, but the paper's statistic is reproduced with the wrong key.
+Evidence: 350 trials (EHEMALS, EINST, EINSTMALS, block B). Time position x side in accuracy, 113 people, 40 words, 8760 trials (paper 8751), random intercepts, without the paper's covariates: key of the file OR = 1.907, z = 15.37 (paper 1.879, 15.26);
+right key OR = 0.992, z = -0.21; key of the file without the 3 words OR = 0.979, z = -0.43. Script and log: check_codes12, check_codes13.
