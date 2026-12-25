@@ -57,7 +57,7 @@ Everything needed is in the repository: do not download or probe files that alre
   - OPEN: joc.39 Exp 2: 97 people in the file, 80 in the paper, "no participants excluded"; reason not known, all kept.
 - [ ] script: conditions with accuracy below chance in one cell only (joc.420: accuracy column reversed for one condition)
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
-- [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)
+- [x] script: workbooks read without a sheet name: outside groups A to D 9 workbooks from 6 papers (20, 36, 48, 148, 329, 435). All have one sheet, except joc.36 (Exp 2 and 3) and joc.329 (Exp 2), coded on 25 Dec (see below). Workbooks inside zips: joc.359 only, one file per analysis.
 - [ ] script: analyses that stack several files: does an item number mean the same item in each file (joc.350)?
 - [x] script: experiments in the paper that have no spec (compared the experiment numbers in the full text with the specs, 110 papers: 10 suspicious). Reason right or no other experiment: 177 (Exp 1 = validation in the supplement), 466 (Study 2 = corpus of names, no trials), 48, 76, 121 (experiments of other papers), 411 (all 4 there). OMISSIONS, coded on 25 Dec:
   - joc.36 Exp 2 and 3: sheets 2 and 3 of the workbook ("not in this file" was wrong).

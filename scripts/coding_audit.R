@@ -1,6 +1,6 @@
 ## Coding check, group E (25 Dec 2026): screens all specs for signs of a coding error, without fitting.
 ## Usage: Rscript scripts/coding_audit.R todo.txt   (dryrun.yml, input script = coding_audit)
-## Writes counts only: results/audit_cells.csv (dv and accuracy per design cell), results/audit_flags.csv:
+## Writes counts only: results/audit_cells.csv (dv and accuracy per design cell), audit_flags.csv (NOT in results/: details may hold file names with participant ids; author, 24 Dec):
 ##   level   accuracy below .4 at one level of a column while the rest is above .7 (joc.420)
 ##   key     items with accuracy <= .1 at one level of a column and >= .9 at another (joc.448)
 ##   item    items with accuracy <= .1 while the median item is above .7
@@ -12,7 +12,7 @@ k <- grep(".diag$rows_after_filter <- nrow(raw)", x, fixed = TRUE); stopifnot(le
 x <- append(x, "    options(audit_raw = raw)", k)
 eval(parse(text = x), envir = globalenv())
 dirs <- readLines(commandArgs(TRUE)[1]); dirs <- dirs[nzchar(dirs)]
-cells <- "results/audit_cells.csv"; flags <- "results/audit_flags.csv"
+cells <- "results/audit_cells.csv"; flags <- "audit_flags.csv"   # printed in the run log only after masking; never committed
 cat("id,dv_type,cell,n,dv,accuracy\n", file = cells); cat("id,check,column,detail\n", file = flags)
 q <- function(s) paste0('"', gsub('"', "'", s), '"')
 flag <- function(id, c, col, det) cat(id, c, q(col), q(det), sep = ",", file = flags, append = TRUE, fill = FALSE) + cat("\n", file = flags, append = TRUE)
@@ -40,7 +40,8 @@ audit <- function(s) {
     p <- tapply(acc, as.character(raw[[cm$participant]]), mean, na.rm = TRUE)
     if (stats::median(p, na.rm = TRUE) > .75 && any(p <= .25, na.rm = TRUE)) flag(id, "person", cm$participant, sprintf("%d of %d people <= .25", sum(p <= .25, na.rm = TRUE), length(p)))
     its <- unique(c(cm$item, names(raw)[nds >= 4 & nds <= 1000 & vapply(raw, is.character, TRUE)]))
-    for (it in setdiff(its, c(cm$participant, cm$dv, acc_col, low))) {
+    its <- its[!vapply(its, function(v) max(tapply(as.character(raw[[cm$participant]]), as.character(raw[[v]]), nd)) < 2, TRUE)]   # file names, dates: one person each
+    for (it in setdiff(its, c(cm$participant, ".source", cm$dv, acc_col, low))) {
       i <- as.character(raw[[it]]); t <- tapply(acc, i, mean, na.rm = TRUE); n <- tapply(!is.na(acc), i, sum)
       if (identical(it, cm$item) || nd(raw[[cm$participant]]) > 3) {
         b <- which(t <= .1 & n >= 8); if (length(b) && stats::median(t, na.rm = TRUE) > .7) flag(id, "item", it, paste0(length(b), " of ", length(t), ": ", paste(utils::head(names(b), 8), collapse = "; ")))
