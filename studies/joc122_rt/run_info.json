@@ -1,9 +1,9 @@
 {
   "id": "joc122_rt",
-  "cache_key": "363cb1aa1595284cadfc7aaab2ec80bb31487860b7a09247f228f7fff2ccfcbe",
+  "cache_key": "d6d27735027adf0b1944d9e8e37bd2e8277b4fe51bdcb8f62480f99c76918aa5",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-25 18:18",
+  "date": "2026-12-25 18:24",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -11,9 +11,39 @@
     "ordinal": "2026.7.26"
   },
   "data_sha256": ["f36c74f66051bdc0ecb29fcbd424cc587718d69ffbfebd7eadb84e23299b220b", "e9dcdcf9f6da45972bd89924de0e63e11c48881f9a2c0037707692201e4f8ecf", "91ef0688120de2b644b0bb66e5ae228a10f9942771663954a42cd366f6f4e1a6", "87fa24adeef576a96cb36648cee5058afea4c9fcddc020828db71b023fce6f2d", "23147edb1942fc5cb37773dec3fedbfb4e0215138a307c5da8165049f978f23b", "fa0e92017be6ff442cb86efda6995df1b7624c2e09dd75cda31f5228c73f3f05", "829e12f63dd1b1a454cd0d704c987f0ec8ba4cabd7455bcf54ad086f787e0eff", "1dfa42a52edb3159c60977d05da458112576fab081b6dc8165c1591c553216c4", "385f52f163d896a380ce1596fbfc3327d8ab2b4f13a8e0a6c11e0826ff3cd1fe", "d9cb9d7a94a41230ad8ac883f20d18c3635d2b7aca106bcf1514dfde793c84f7", "86ef4281578f94206898b4d03eac18073622c3cc70c61ba0a54cf4bf1dfb23d4", "4ec050c3f355109e910c7c5f6dc56768f789227da930ccfc3a55af1d129549ba", "10d546f8bb2d3cbf4bedf3f689ef70da84b47278ab0e1477a0d558800cd4d3d8", "9160dbdcbea8af88ee8746f6316ebc840dfc2a14ffbfeda62d3d4aee601497aa", "a35612e473d324554382ea36206a4e9a274502a2a52f791727fe988398879cc6"],
-  "status": "error",
-  "error": "'names' attribute [8] must be the same length as the vector [2] [stage: prepare script; in: tryCatchOne < doTryCatch < withCallingHandlers < sys.source < eval < eval < .handleSimpleError < h]",
-  "diagnostics": {
-    "rows_read": 22581
-  }
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 16050,
+    "participants_in": 15,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.937,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9326,
+    "error_trials": 1081,
+    "rt_median_correct": 416.6,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 33,
+    "rt_outside_range": 33,
+    "rows_out": 14935,
+    "participants_out": 15
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ SOR * Speed + (1 + re_SOR_1 + re_SOR_2 + re_SOR_3 + re_SOR_4 + re_Speed_1 + re_Speed_2 + re_SOR_x_Speed_1 + re_SOR_x_Speed_2 + re_SOR_x_Speed_3 + re_SOR_x_Speed_4 + re_SOR_x_Speed_5 + re_SOR_x_Speed_6 + re_SOR_x_Speed_7 + re_SOR_x_Speed_8 || participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ SOR * Speed + (1 + re_SOR_1 + re_SOR_2 + re_SOR_3 + re_SOR_4 + re_Speed_1 + re_Speed_2 + re_SOR_x_Speed_1 + re_SOR_x_Speed_2 + re_SOR_x_Speed_3 + re_SOR_x_Speed_4 + re_SOR_x_Speed_5 + re_SOR_x_Speed_6 + re_SOR_x_Speed_7 + re_SOR_x_Speed_8 || participant)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["SOR", "Speed"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
 }
