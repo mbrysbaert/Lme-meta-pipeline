@@ -1,0 +1,630 @@
+
+######## 196 Exp 1 
+   
+       1    2
+  1 1380    0
+  2 1380  250
+46 people; trials per person 60 60 
+  nChances chance correctness grade passed
+1        1      1       0.770 0.770  0.085
+2        2      1       0.746 0.746  0.082
+3        2      2       0.668 0.668  0.064
+$statistic
+       t 
+1.153019 
+
+$p.value
+[1] 0.2549904
+
+
+######## 196 Exp 2 
+   
+       1    2
+  1 1170    0
+  2 1170  270
+39 people; trials per person 60 60 
+  nChances chance correctness grade passed
+1        1      1       0.713 0.713  0.074
+2        2      1       0.716 0.716  0.077
+3        2      2       0.644 0.644  0.074
+$statistic
+         t 
+-0.1887495 
+
+$p.value
+[1] 0.8512936
+
+
+######## 196 study time Exp 1 
+  nChances currLearningTime.1 currLearningTime.2 currLearningTime.3
+1        1          181.22714           68.63518           46.00000
+2        2          175.20352           69.38663           46.00000
+  nChances itemTime
+1        1 4.347939
+2        2 4.527731
+
+######## 271 
+, ,  = 1
+
+       
+            m     n
+  FALSE     0 11177
+  TRUE  11182     0
+
+, ,  = 2
+
+       
+            m     n
+  FALSE     0 10745
+  TRUE  10761     0
+
+   same Experiment accuracy    RT
+1 FALSE          1    0.694 3.530
+2  TRUE          1    0.775 3.551
+3 FALSE          2    0.647 2.525
+4  TRUE          2    0.787 2.530
+    1     2 
+1.563 0.902 
+[1] 190 260
+key pressed agrees with accuracy 1 
+people only
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    1.023      0.032  31.815    0.000
+P              0.080      0.064   1.237    0.216
+S              0.576      0.022  26.073    0.000
+P:S           -0.289      0.044  -6.533    0.000
+people + pairs
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)    1.128      0.111  10.156    0.000
+P              0.101      0.072   1.399    0.162
+S              0.445      0.211   2.104    0.035
+P:S           -0.333      0.046  -7.214    0.000
+by person
+$statistic
+       t 
+1.998949 
+
+$p.value
+[1] 0.04722483
+
+$estimate
+mean in group -0.5  mean in group 0.5 
+        0.13779397         0.08067473 
+
+
+######## 324 
+ badnewsbears fakenewsdudes      phackers     teambikes 
+           90            87            86            84 
+       
+        False True
+  con    2776    0
+  dis    2776    0
+  emo    2776    0
+  imo      84    0
+  imp    2692    0
+  pol    2776    0
+  real      0 5552
+  trol    864    0
+  troll  1912    0
+               
+                post  pre
+  badnewsbears  2880 2880
+  fakenewsdudes 2784 2784
+  phackers      2752 2752
+  teambikes     2688 2688
+ badnewsbears fakenewsdudes      phackers     teambikes 
+           32            33            32            34 
+tweets seen both before and after by one person: 10849 | rows per person 64 64 
+rows per person, time and type
+
+  8  24 
+694 694 
+, , type = False
+
+             Time
+Condition      post   pre
+  Control     3.154 3.255
+  Inoculation 2.732 3.299
+
+, , type = True
+
+             Time
+Condition      post   pre
+  Control     3.744 3.909
+  Inoculation 3.413 3.986
+
+badnewsbears 90 three-way F = 0.27 p = 0.605 
+, , type = False
+
+             Time
+Condition      post   pre
+  Control     2.752 2.834
+  Inoculation 2.294 2.700
+
+, , type = True
+
+             Time
+Condition      post  pre
+  Control     3.927 4.00
+  Inoculation 3.605 4.17
+
+fakenewsdudes 87 three-way F = 2.792 p = 0.098 
+, , type = False
+
+             Time
+Condition      post   pre
+  Control     2.682 2.776
+  Inoculation 2.463 2.770
+
+, , type = True
+
+             Time
+Condition      post   pre
+  Control     2.901 3.049
+  Inoculation 2.515 2.919
+
+phackers 86 three-way F = 0.218 p = 0.642 
+, , type = False
+
+             Time
+Condition      post   pre
+  Control     3.571 3.638
+  Inoculation 2.871 3.646
+
+, , type = True
+
+             Time
+Condition      post   pre
+  Control     4.009 4.054
+  Inoculation 3.479 3.985
+
+teambikes 84 three-way F = 3.76 p = 0.056 
+bikes raw 88 not in the item file 4 
+their missing values per row 6 7 6 6 | others 6 7 
+ [1] "Emo.Wildlife.Pre_1"         "Troll.Comedy.Pre_1"         "Real.Montreal.Pre_1"        "Pol.EqualIQ.Pre_1"          "Dis.IntlPost.Pre_1"        
+ [6] "Con.Cancer.Pre_1"           "Real.Psych.Pre_1"           "Imp.HBO.Pre_1"              "Emo.Animals.Pre_1"          "Troll.Trudeau.Pre_1"       
+[11] "Real.Wash.Pre_1"            "Dis.PoliToday.Pre_1"        "Troll.James.Pre_1"          "Emo.PetNewsPre_1"           "Real.Sun.Pre_1"            
+[16] "Pol.Globe.Pre_1"            "Con.Bitcoin.Pre_1"          "Imp.Elon.Pre_1"             "Real.Jane.Pre_1"            "Emo.morning.pre_1"         
+[21] "Pol.Daily.Pre_1"            "Con.Livenew.Pre_1"          "Real.JohnR.Pre_1"           "Imp.TomLee.Pre_1"           "Dis.Can.Pre_1"             
+[26] "Trol.Earth.Pre_1"           "Tetris_timing_First.Click"  "Tetris_timing_Last.Click"   "Tetris_timing_Page.Submit"  "Tetris_timing_Click.Count" 
+[31] "BadNews_timing_First.Click" "BadNews_timing_Last.Click"  "BadNews_timing_Page.Submit" "BadNews_timing_Click.Count" "BadNews"                   
+[36] "Real.Guardian.Post_1"       "Imp.Joe.Post_1"             "Pol.Ch11.Post_1"            "Con.Genetics.Post_1"        "Real.BBC.post_1"           
+[41] "Dis.SusanP.Post_1"          "Emo.Wildlife.Post_1"        "Troll.Comedy.Post_1"        "Real.Montreal.Post_1"       "Pol.Rapidup.Post_1"        
+[46] "Dis.IntlPost.Post_1"        "Con.Cancer.Post_1"          "Real.Psych.Post_1"          "Imp.HBO.post_1"             "Emo.Animals.post_1"        
+[51] "Troll.Trudeau.post_1"       "Real.Wash.post_1"           "Dis.PoliToday.post_1"       "Troll.James.post_1"         "Emo.PetNews.post_1"        
+[56] "Real.Sun.Post_1"            "Pol.Globe.post_1"           "Con.Bitcoin.post_1"         "Imp.Elon.post_1"            "Real.Jane.post_1"          
+[61] "Emo.Morning.post_1"         "Pol.Daily.Post_1"           "Con.Livenew.Post_1"         "Real.JohnR.post_1"          "Imo.TomLee.post_1"         
+[66] "Dis.Can.Post_1"             "Trol.Earth.post_1"          "Gender"                     "Gender_5_TEXT"              "Age"                       
+[71] "SDS_1"                      "SDS_2"                      "SDS_3"                      "SDS_4"                      "SDS_5"                     
+[76] "SDS_6"                      "SDS_7"                      "SDS_8"                      "SDS_9"                      "SDS_10"                    
+[81] "SDS_11"                     "SDS_12"                     "SDS_13"                     "PROLIFIC_PID"               "Condition"                 
+ [1] "team"                "ResponseId"          "Condition"           "tweet_status"        "test"                "mean_rating_7pt"     "Duration_in_seconds"
+ [8] "Gender"              "GenderText"          "SocialMedia"         "BirthYear"           "SocialMediaFreq_1"   "SocialMediaFreq_2"  
+ [1] "team"                "ResponseId"          "Condition"           "real_pre_mean"       "real_post_mean"      "fake_pre_mean"       "fake_post_mean"     
+ [8] "Duration_in_seconds" "Gender"              "GenderText"          "SocialMedia"         "BirthYear"           "SDS_1"               "SDS_2"              
+[15] "SDS_3"               "SDS_4"               "SDS_5"               "SDS_6"               "SDS_7"               "SDS_8"               "SDS_9"              
+[22] "SDS_10"              "SDS_11"              "SDS_12"              "SDS_13"              "SocialMediaFreq_1"   "SocialMediaFreq_2"   "Education"          
+1: library(tidyverse)
+2: library(here)
+4: setwd(here::here("./Data")) # Might need to adjust working directory
+6: # Read in the raw data files, standardize columns, and where necessary, rescale the ratings ----
+7: ## Bad News Bears (No rescaling) ----
+8: badnewsbears = read.csv("./Raw data/raw_data-badnewsbears.csv") %>%
+9: slice(-c(1:2)) %>%
+10: select(ResponseId,
+11: contains("Pre"),
+12: contains("Post"),
+13: Condition) %>%
+14: gather(key = "item",
+15: value = "rating",
+16: -c(ResponseId, Condition)) %>%
+17: mutate(group = "badnewsbears",
+18: rating = as.numeric(rating),
+19: rating_rescaled = rating)
+21: ## Fake News Dudes (Rescaling) ----
+22: fakenewsdudes = read.csv("./Raw data/raw_data-fakenewsdudes.csv") %>%
+23: slice(-c(1:2)) %>%
+24: select(ResponseId,
+25: contains("Pre"),
+26: contains("Post"),
+27: Condition) %>%
+28: gather(key = "item",
+29: value = "rating",
+30: -c(ResponseId, Condition)) %>%
+31: filter(!grepl("_2", item)) %>% # Removes reliability items
+32: mutate(group = "fakenewsdudes",
+33: rating = as.numeric(rating)) %>%
+34: rowwise() %>%
+35: mutate(rating_rescaled = (rating-1)*(6/5)+1)
+37: ## P-Hackers (Rescaling) ----
+38: phackers = read.csv("./Raw data/raw_data-phackers.csv") %>%
+39: slice(-c(1:2)) %>%
+40: select(ResponseId,
+41: contains("Pre"),
+42: contains("Post"),
+43: Condition) %>%
+44: gather(key = "item",
+
+######## 342 3ky98 
+68 people 544 trials
+  object_type retention_accuracy.1 retention_accuracy.2
+1     nonpred                0.662              272.000
+2        pred                0.651              272.000
+boundary (singular) fit: see help('isSingular')
+                Estimate Std. Error z value Pr(>|z|)
+(Intercept)        0.754      0.160   4.727    0.000
+object_typepred   -0.055      0.186  -0.293    0.769
+
+######## 342 ka3gz 
+58 people 464 trials
+  object_type retention_accuracy.1 retention_accuracy.2
+1     nonpred                0.711              232.000
+2        pred                0.728              232.000
+boundary (singular) fit: see help('isSingular')
+                Estimate Std. Error z value Pr(>|z|)
+(Intercept)        0.958      0.162   5.907    0.000
+object_typepred    0.090      0.210   0.430    0.668
+
+######## 342 tgdhr 
+107 people 856 trials
+  object_type retention_accuracy.1 retention_accuracy.2
+1     nonpred                0.565              428.000
+2        pred                0.582              428.000
+                Estimate Std. Error z value Pr(>|z|)
+(Intercept)        0.266      0.103   2.591    0.010
+object_typepred    0.066      0.139   0.477    0.634
+
+######## 357 
+[1] "Sheet1"
+museum response = museum agrees with accuracy 1 
+
+ 16 
+104 
+           M
+Perspective allo   ego
+          1 0.34 0.381
+          3 0.31 0.359
+    1     3 
+0.361 0.335 
+ allo   ego 
+0.325 0.370 
+[1] 1 1
+
+######## 448 Exp 1 
+117 people 9278 trials; per person 71 80 
+   
+    future past
+  p   2327 2309
+  q   2314 2328
+future   past 
+    20     20 
+ [1] "Stimulus"      "ppt_id"        "Reaction.Time" "Trial.Number"  "Response"      "lgSUBTLEX"     "length"        "time_category" "mean_RT"       "z_score"      
+[11] "time_position" "response_side" "exp_across"   
+authors' people in ours 1 
+same people, correct, > 200: 8357 
+  time_category Response Reaction.Time
+1        future        p       605.680
+2          past        p       609.174
+3        future        q       609.386
+4          past        q       609.779
+words 40 
+     cat Response      x.1      x.2
+1 future        p  596.535 2065.000
+2   past        p  600.739 2051.000
+3 future        q  602.284 2056.000
+4   past        q  601.104 2056.000
+Exp 2 6767 13 people 105 
+ [1] "Stimulus"      "ppt_id"        "Reaction.Time" "Trial.Number"  "Response"      "lgSUBTLEX"     "Length"        "TimeType"      "mean_RT"       "z_score"      
+[11] "time_position" "response_side" "exp_across"   
+words also in Exp 1 0.7 of 40 
+
+future   past   <NA> 
+  1854   2699   2214 
+     cat Response      x.1      x.2
+1 future        p  797.523  928.000
+2   past        p  789.808 1331.000
+3 future        q  802.640  926.000
+4   past        q  781.225 1368.000
+Exp 3 5233 13 people 113 
+ [1] "Stimulus"      "ppt_id"        "Reaction.Time" "Trial.Number"  "Response"      "lgSUBTLEX"     "Length"        "TimeType"      "mean_RT"       "z_score"      
+[11] "time_position" "response_side" "exp_across"   
+words also in Exp 1 1 of 28 
+
+future   past 
+  2241   2992 
+     cat Response      x.1      x.2
+1 future        p  711.473 1114.000
+2   past        p  713.876 1328.000
+3 future        q  720.817 1127.000
+4   past        q  718.200 1664.000
+
+######## 463 
+56 files
+#### nzjtw 10 people 36172 rows; same tID twice 0 
+                        estimate FALSE  TRUE
+                   seen                     
+spontaneous active 0               197  1216
+                   1             13035     0
+            noStim 0                59     0
+                   1              7132     0
+            replay 0                 0  6271
+                   1              8262     0
+                                1_MS
+                                    
+spontaneous spontaneous active  1216
+                        replay  6271
+       0%        1%        5%       50%       95%       99%      100% 
+-499.6389 -468.1236 -361.1000   30.5300  364.5874  469.4438  499.9744 
+spontaneous 
+  conditionStimulus timeIntervals.1 timeIntervals.2 timeIntervals.3
+1            active          21.957          92.686          10.000
+2            replay          25.666          80.425          10.000
+                        Estimate Std. Error t value
+(Intercept)               16.894     28.667   0.589
+conditionStimulusreplay    9.173      9.330   0.983
+50 files
+#### t27kb 10 people 24151 rows; same tID twice 0 
+                       estimate FALSE TRUE
+                  seen                    
+intended   active 0                88 1110
+                  1              3000    0
+           noStim 0                43    0
+                  1              2028    0
+           replay 0                 0 2510
+                  1              1751    0
+unintended active 0               116  245
+                  1              5058    0
+           noStim 0                58    0
+                  1              2655    0
+           replay 0                 0 2501
+                  1              2988    0
+                              1_MS
+                                  
+intended   intended   active  1110
+                      replay  1882
+           unintended active     0
+                      replay   475
+unintended intended   active     0
+                      replay  1856
+           unintended active   245
+                      replay   485
+       0%        1%        5%       50%       95%       99%      100% 
+-499.9989 -478.0172 -412.3306   58.3200  416.2178  484.2640  499.9989 
+unintended 
+  conditionStimulus timeIntervals.1 timeIntervals.2 timeIntervals.3
+1            active           7.360         181.282           9.000
+2            replay          27.380          77.906          10.000
+boundary (singular) fit: see help('isSingular')
+                        Estimate Std. Error t value
+(Intercept)               30.278     24.734   1.224
+conditionStimulusreplay   -3.443     16.386  -0.210
+intended 
+  conditionStimulus timeIntervals.1 timeIntervals.2 timeIntervals.3
+1            active          35.802         104.068          10.000
+2            replay          42.552          72.188          10.000
+                        Estimate Std. Error t value
+(Intercept)               40.990     32.585   1.258
+conditionStimulusreplay    1.079     16.125   0.067
+148: filter( df_prep, !( conditionStimulus == 'replay' & sacNumber > 0 ) ) -> df_fin
+158: filter( str_detect( conditionGen, 'Success' ) ) %>%
+193: filter( str_detect( conditionGen, 'Success' ) ) %>%
+206: filter( str_detect( conditionGen, 'Success' ), Experiment == 'TPVI' ) %>%
+217: filter( df_indSacFreq, eyeMovementType == 'intended' ) %>%
+237: filter( df_prep,  sacNumber > 0 ) %>%
+269: filter( df_prep,  sacNumber > 0 ) %>%
+280: filter( df_prep,  sacNumber > 0, Experiment == 'TPVI' ) %>%
+292: filter( df_indSacPrec, eyeMovementType == 'intended' ) %>%
+299: filter( df_prep,  sacNumber > 0,  str_detect( eyeMovementType, 'intended' ) ) %>%
+304: model_sacTarAmp <- lmerTest::lmer( sacAmp ~ tarAmp + ( 1 | vpno ), data= df_amp )
+315: filter( df_prep,  sacNumber > 0 ) %>%
+332: filter( df_fin, !is.na( eyeMovementType_replay ) ) -> df_prepSDT
+335: filter( df_prepSDT, sacNumber <= 1, conditionStimulus != 'noStim' ) %>%
+346: filter( df_prepSDT, sacNumber <= 1, conditionStimulus == 'noStim' ) %>%
+379: ( filter( df_sumDprm, measure %in% 'dprm' ) %>%
+397: filter( df_indDprm, cmbSacN == '0_MS' ) %>%
+407: filter( df_indDprm, Experiment == 'TPVI', cmbSacN == '0_MS' ) %>%
+414: filter( df_indDprm, cmbSacN == '0_MS' ) %>%
+425: filter( df_indDprm, Experiment == 'TPVI', cmbSacN == '1_MS' ) %>%
+435: filter( df_indDprm, Experiment == 'TPVI', cmbSacN == '1_MS' ) %>%
+442: filter( df_indDprm, Experiment == 'TPVI', cmbSacN == '1_MS' ) %>%
+452: filter( df_indDprm, Experiment == 'TPVI', cmbSacN == '1_MS' ) %>%
+461: filter( df_indDprm, Experiment == 'PSSR', cmbSacN == '1_MS' ) %>%
+471: filter( df_indDprm, cmbSacN == '1_MS' ) %>%
+483: filter( df_prepSDT, !is.na( retinalVelos ), conditionStimulus != 'noStim' ) %>%
+518: ( filter( df_sumDprm_velos, measure %in% 'dprm' ) %>%
+539: filter( df_indDprm_velos, Experiment == 'TPVI', str_detect( retinalVelos, 'vel' ) ) %>%
+546: filter( df_indDprm_velos, Experiment == 'TPVI' ) %>%
+556: filter( df_indDprm_velos, Experiment == 'TPVI') %>%
+566: filter( df_indDprm_velos, Experiment == 'TPVI' ) %>%
+577: filter( df_indDprm_velos, Experiment == 'PSSR' ) %>%
+584: filter( df_indDprm_velos, Experiment == 'PSSR' ) %>%
+594: filter( df_indDprm_velos, Experiment == 'PSSR' ) %>%
+604: filter( df_indDprm_velos, ) %>%
+632: filter( !is.na( timeIntervals ), eyeMovementType == 'intended', conditionStimulus != 'noStim' ) %>%
+637: model_int <- lmerTest::lmer( timeIntervals ~ conditionStimulus + ( 1 + conditionStimulus | subj ), data= df_lmer_int )
+638: print( broom::tidy( model_int ) %>% filter( effect == 'fixed' ) %>%
+650: filter( !is.na( timeIntervals ), eyeMovementType == 'intended', conditionStimulus != 'noStim' ) %>%
+653: BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_int )
+656: ( bf_narrow_int  <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_int, rscaleFixed = 0.25 ) )
+657: ( bf_medium_int  <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_int, rscaleFixed = 0.5 ) )
+658: ( bf_wide_int    <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_int, rscaleFixed = 1 ) )
+664: filter( !is.na( timeIntervals ), conditionStimulus != 'noStim', eyeMovementType == 'unintended', !( vpno %in% c( 'al', 'as', 'am' ) ) ) %>%
+668: model_unint <- lmerTest::lmer( timeIntervals ~ conditionStimulus + ( 1 | subj  ), data= df_lmer_unint )
+669: print( broom::tidy( model_unint ) %>% filter( effect == 'fixed' ) %>%
+681: filter( !is.na( timeIntervals ), eyeMovementType == 'unintended', conditionStimulus != 'noStim', !( vpno %in% c( 'al', 'as', 'am' ) ) ) %>%
+683: BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_unint )
+686: ( bf_narrow_unint <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_unint, rscaleFixed = 0.25 ) )
+687: ( bf_medium_unint <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_unint, rscaleFixed = 0.5 ) )
+688: ( bf_wide_unint   <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_unint, rscaleFixed = 1 ) )
+694: filter( !is.na( timeIntervals ), eyeMovementType == 'spontaneous' ) %>%
+699: model_spont <- lmerTest::lmer( timeIntervals ~ conditionStimulus + ( 1 + conditionStimulus | subj ), data= df_lmer_spont )
+700: print( broom::tidy( model_spont ) %>% filter( effect == 'fixed' ) %>%
+714: filter( !is.na( timeIntervals ), eyeMovementType == 'spontaneous', conditionStimulus != 'noStim' ) %>%
+716: BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus  + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_spont )
+719: ( bf_narrow_spont  <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_spont, rscaleFixed = 0.25 ) )
+720: ( bf_medium_spont  <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_spont, rscaleFixed = 0.5 ) )
+721: ( bf_wide_spont    <- BayesFactor::anovaBF( formula= timeIntervals ~ conditionStimulus + subj, whichRandom= 'subj', progress= F, method= 'simple', data= df_bayes_spont, rscaleFixed = 1 ) )
+731: filter( df_fin, conditionStimulus != 'noStim', !is.na( timeIntervals ), !( Experiment == 'TPVI' & eyeMovementType == 'unintended' & vpno %in% c( 'al', 'as', 'am' ) ) ) %>%
+736: ggplot( df_plot, mapping= aes( x= timeIntervals, group= conditionStimulus:eyeMovementType:vpno, # y = ..density.., # y= ..count../sum(..count..),
+739: geom_density( data= filter( df_plot, conditionStimulus == 'active' ), position= 'stack', alpha= .5, bounds= c( -500, 500 ) ) +
+747: ggplot( df_plot, mapping= aes( x= timeIntervals, y= conditionStimulus, color= conditionStimulus:eyeMovementType, fill= conditionStimulus:eyeMovementType  ) ) +
+758: ggplot( df_plot, mapping= aes( x= timeIntervals, group= conditionStimulus:eyeMovementType:vpno, # y = ..density.., # y= ..count../sum(..count..),
+761: geom_density( data= filter( df_plot, conditionStimulus == 'replay' ), position= 'stack', alpha= .5, bounds= c( -500, 500 ) ) +
+783: filter( !is.na( timeIntervals ), conditionStimulus != 'noStim', eyeMovementType == 'intended', tarAmp == i ) %>%
+787: model_dist <- lmerTest::lmer( timeIntervals ~  conditionStimulus + ( 1 + conditionStimulus | subj ), data= df_lmer_dist )
+789: model_dist <- lmerTest::lmer( timeIntervals ~  conditionStimulus + ( 1 | subj ), data= df_lmer_dist )
+792: broom::tidy( model_dist ) %>% filter( effect == 'fixed' ) %>%
+808: BayesFactor::anovaBF( formula = timeIntervals ~ conditionStimulus  + subj, whichRandom = 'subj', data= df_lmer_dist ) %>%
+812: filter( model_dist_sum, term != '(Intercept)' )
+817: filter( df_fin, eyeMovementType == 'intended', conditionStimulus != 'noStim' ) %>%
+821: ggplot( df_plot2, mapping= aes( x= timeIntervals, group= conditionStimulus:tarAmp:vpno, # y = ..density.., # y= ..count../sum(..count..),
+824: geom_density( data= filter( df_plot2, conditionStimulus == 'active' ), position= 'stack', alpha= .5, bounds= c( -500, 500 ), na.rm= T ) +
+832: ggplot( df_plot2, mapping= aes( x= timeIntervals, y= conditionStimulus, color= conditionStimulus, fill= conditionStimulus  ) ) +
+843: ggplot( df_plot2, mapping= aes( x= timeIntervals, group= conditionStimulus:tarAmp:vpno, # y = ..density.., # y= ..count../sum(..count..),
+846: geom_density( data= filter( df_plot2, conditionStimulus == 'replay' ), position= 'stack', alpha= .5, bounds= c( -500, 500 ) ) +
+877: filter( df_fin, conditionStimulus == 'active', sacNumber == 1 ) %>%
+878: bind_rows( filter( df_fin, conditionStimulus == 'replay', sacNumber == 0, !is.na( eyeMovementType_replay ) ) %>%
+888: filter( df_fin, conditionStimulus == 'replay', sacNumber == 0, !is.na( eyeMovementType_replay ) ) %>%
+894: filter( df, sacPar == sPar ) %>% arrange( meanVP ) -> df
+928: filter( df_ms_params, conditionStimulus == 'active' ) %>%
+935: filter( df_ms_params, Experiment == 'TPVI', conditionStimulus == 'active' ) %>%
+942: filter( df_ms_params,conditionStimulus == 'active', eyeMovementType_replay != 'intended' ) %>%
+949: filter( df_ms_params, sacPar == 'sacOnset', conditionStimulus == 'active', eyeMovementType_replay != 'unintended' ) %>%
+956: filter( df_ms_params, conditionStimulus == 'replay' ) %>%
+964: filter( df_ms_params, Experiment == 'TPVI', conditionStimulus == 'replay' ) %>%
+971: filter( df_ms_params,  eyeMovementType_replay != 'unintended', conditionStimulus == 'replay' ) %>%
+978: filter( df_ms_params,  eyeMovementType_replay != 'intended', sacPar == 'sacDur', conditionStimulus == 'replay' ) %>%
+984: filter( df_ms_params,  eyeMovementType_replay != 'intended', sacPar == 'sacOnset', conditionStimulus == 'replay' ) %>%
+
+######## 494 
+
+   negativ wg. falscher Person negativ wg. falscher Ruhetaste     negativ wg. falscher Taste                        positiv             reagiere schneller 
+                           104                            525                             83                           5329                           5799 
+74 people 11632 rows; per person 142 160 
+       
+        green  red
+           34   41
+  green  2892 2880
+  red    2895 2890
+          
+             RC   RR
+  baseline 2919 2899
+  ID       2931 2883
+correct = response equals colour: 0.9662139 
+         F  priming RespRel      rt
+1 negative baseline      RC 456.262
+2 positive baseline      RC 450.210
+3 negative       ID      RC 454.646
+4 positive       ID      RC 450.748
+5 negative baseline      RR 453.522
+6 positive baseline      RR 449.589
+7 negative       ID      RR 455.905
+8 positive       ID      RR 438.977
+         F  priming RespRel 1 - acc
+1 negative baseline      RC   3.856
+2 positive baseline      RC   3.889
+3 negative       ID      RC   5.749
+4 positive       ID      RC   5.564
+5 negative baseline      RR   5.510
+6 positive baseline      RR   5.682
+7 negative       ID      RR   6.085
+8 positive       ID      RR   5.120
+ [1] "Subject"                 "vp_probe"                "ExperimentName"          "Session"                 "RandomSeed"              "RuntimeCapabilities"    
+ [7] "RuntimeVersion"          "RuntimeVersionExpected"  "SessionDate"             "SessionStartDateTimeUtc" "SessionTime"             "sexA"                   
+[13] "sexB"                    "slow_percentage_part_a"  "slow_percentage_part_b"  "studienfachA"            "studienfachB"            "StudioVersion"          
+[19] "trainmain.Session."      "vpnrb"                   "Block"                   "bedingung"               "catch"                   "catch.ACC"              
+[25] "catch.RESP"              "lstBloecke"              "lstBloecke.Cycle"        "lstBloecke.Sample"       "lstMain"                 "lstUebung.Block."       
+[31] "prime"                   "prime.ACC"               "prime.RESP"              "prime_farbe"             "prime_feedback"          "prime_quartil"          
+[37] "PrimeHitRt"              "PrimeReleaseRt"          "priming"                 "probe"                   "probe.ACC"               "probe.RESP"             
+[43] "probe_farbe"             "probe_feedback"          "probe_quartil"           "probeHitRt"              "probeReleaseRt"          "Procedure"              
+[49] "reaktionsrelation"       "Running"                 "tdPrimeA.Onset"          "tdPrimeB.Onset"          "tdprobeA.Onset"          "tdprobeB.Onset"         
+[55] "trainmain.Block."        "vp_prime"                "Wdh"                     "age"                     "percent.err"             "slow.RT"                
+
+######## 514 
+[1] "DATA"
+, ,  = 0
+
+       
+        left   na right
+  left     0   45   168
+  right  183   43     0
+
+, ,  = 1
+
+       
+        left   na right
+  left  4299    0     0
+  right    0    0  4286
+
+errors 0.049 
+  Word_type Response_key RT_raw.1 RT_raw.2
+1    future         left  825.780 1040.000
+2   neutral         left  777.731 2186.000
+3      past         left  816.137 1073.000
+4    future        right  780.707 1037.000
+5   neutral        right  817.455 2170.000
+6      past        right  794.563 1079.000
+paper: b = -0.0043, t = -0.73
+            Estimate Std. Error t value
+(Intercept)    2.887      0.009 306.184
+W              0.002      0.009   0.231
+K              0.001      0.001   0.928
+A              0.002      0.000   6.000
+P              0.006      0.005   1.282
+W:K           -0.002      0.002  -1.206
+W:A            0.000      0.000   2.671
+K:A            0.000      0.000   1.873
+W:P            0.000      0.001  -0.247
+K:P           -0.002      0.001  -2.044
+A:P            0.000      0.000  -1.215
+W:K:A          0.000      0.000   0.269
+W:K:P          0.000      0.001  -0.057
+W:A:P          0.000      0.000  -2.592
+K:A:P          0.000      0.000  -0.572
+W:K:A:P        0.000      0.000  -2.676
+past / future only
+            Estimate Std. Error t value
+(Intercept)    2.888      0.012 232.267
+W              0.001      0.009   0.113
+K             -0.009      0.002  -6.121
+W:K           -0.003      0.002  -2.011
+45: mutate(Part = as.factor(Part)) %>%
+46: mutate(Stim = as.factor(Stim)) %>%
+47: mutate(Trial_real = as.numeric(Trial_real))
+70: # setting up sum contrasts:
+71: contrasts(data_full_design$Response_Key) <- matrix(dimnames=list(levels
+78: mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0,
+83: c.  <- function(x) {scale(as.numeric(x), scale=F)}
+88: c.  <- function(x) {scale(as.numeric(x), scale=F)}
+99: Word_Type * Response_Key * age * Physical_Activity +
+100: (1 + Word_Type + Response_Key | Part) +
+101: (1 + Response_Key | Stim),
+192: Word_Type * Response_Key * Age * Physical_activity +
+193: (1 + Word_Type + Response_Key | Part) +
+194: (1 + Response_Key | Stim),
+264: mutate(Word_type = factor(Word_type,
+307: # setting up sum contrasts:
+308: contrasts(data_physical_activity_binary$Response_Key) <- matrix(dimnames=list(levels
+315: mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0,
+320: c.  <- function(x) {scale(as.numeric(x), scale=F)}
+326: # setting up sum contrasts:
+327: contrasts(data_physical_activity_binary$Physical_Activity_Binary) <- matrix(dimnames=list(levels
+345: Word_Type * Response_Key * age * Physical_Activity_Binary +
+346: (1 + Response_Key | Part) +
+347: (1 + Response_Key | Stim),
+376: Word_Type * Response_Key * age * Physical_Activity_Binary +
+377: (1 + Response_Key | Part) +
+378: (1 + Response_Key | Stim),
+418: # setting up sum contrasts:
+419: contrasts(data_age_binary$Response_Key) <- matrix(dimnames=list(levels
+426: mutate(Word_Type = case_when(Word_type == "past" ~ -1, Word_type == "neutral" ~ 0,
+432: # setting up sum contrasts:
+433: contrasts(data_age_binary$age_Binary) <- matrix(dimnames=list(levels
+440: c.  <- function(x) {scale(as.numeric(x), scale=F)}
+456: Word_Type * Response_Key * age_Binary * Physical_Activity +
+457: (1 + Word_Type + Response_Key | Part) +
+458: (1 + Response_Key | Stim),
+487: Word_Type * Response_Key * age_Binary * Physical_Activity +
+488: (1 + Word_Type + Response_Key | Part) +
+489: (1 + Response_Key | Stim),
+531: # setting up sum contrasts:
