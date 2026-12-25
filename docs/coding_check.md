@@ -63,13 +63,13 @@ Everything needed is in the repository: do not download or probe files that alre
   - joc.36 Exp 2 and 3: sheets 2 and 3 of the workbook ("not in this file" was wrong).
   - joc.329 Exp 2: sheet 2 of the workbook ("not in the shared file" was wrong).
   - joc.157 Study 1: strategy per person and triplet.
-  - joc.375 Exp 1: omission trials are in the behavioural .mat files ("means only" was wrong). Exp 3: OPEN, question to the author (state.yaml).
+  - joc.375 Exp 1: omission trials are in the behavioural .mat files ("means only" was wrong). Exp 3: coded with the 30 people of the authors' final table (decision of the author, 25 Dec): joc375_e3_learn, _distractor, _target, flagged as half of the sample.
   - joc.122 (whole paper had been excluded: "timing condition not in the files"): the codes are in the authors' Description.txt; coded.
 - [x] script: accuracy per item and response key (all columns with 2 to 8 values): no other case like joc.448. Single items below .1: joc.273 one sentence, joc.446 "fern" (1 of 180): left.
 - Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
 
 Results after the corrections (25 Dec), all in line with the paper: joc.78 p = 2e-9, 5e-9, 3e-11, .009; joc.501 Group x Knowledge 2e-20 and 3e-25; joc.459 p = .008 / .003 (was 2e-6; paper .005); joc.329 Exp 2 Mapping 2e-23, x Type .001, x Group .19 (paper < .001, .002, .102); joc.375 Exp 1 .005 and .001 (paper .005 and .001); joc.157 Study 1 cell percentages identical; joc.36 Exp 2 and 3 be > get. joc.122: RT as reported on -1000/RT, small effects in errors that the paper does not have.
-Still open after group E: joc.375 Exp 3 (question in state.yaml), joc.39 Exp 2 (97 people, paper 80).
+Still open after group E: joc.39 Exp 2 (97 people, paper 80).
 
 ## Step 1 for each paper of A to D (cheap; usually enough)
 1. `sed -n '/^data:/,$p' studies/<id>/spec.yaml` (without long file lists), prepare.R, and `python3 scripts/check_results.py joc.N`.

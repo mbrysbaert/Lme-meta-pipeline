@@ -1597,3 +1597,8 @@ Screened with scripts (experiments, people, workbooks, scripts/coding_audit.R); 
 - Not coded: joc.375 Exp 3 (raw file does not match the authors' final table; question to the author).
 - Verdicts updated: 36, 78, 122 (new, P), 157, 329, 375, 459, 501. No existing verdict changed category.
 - Mistake of this session: a results file with participant ids in file names was committed by the workflow and removed again; the script now keeps that list on the runner.
+
+## 25 Dec, evening: two decisions of the author carried out
+
+- joc.375 Exp 3: coded with only the 30 people who are also in the authors' final table (60 people); the 63 others in the raw file are left out (faulty first version). Three analyses, the ANOVAs of the paper: phase without instructions p = 3e-5 / 3e-5 (high > low > baseline), instructed phase, distractor 6e-9 / 1e-6 (paper p < .001), instructed phase, coloured target .22 / .21 (paper p < .001; same direction, faster for the high-reward colour). 27 people after our exclusions.
+- Git history rewritten (force push) to take results/audit_flags.csv, with participant ids, out of all commits. Commits from 25 Dec 18:35 UTC on have new hashes. Older clones: do not push from them, clone again.
