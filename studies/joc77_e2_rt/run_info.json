@@ -1,0 +1,49 @@
+{
+  "id": "joc77_e2_rt",
+  "cache_key": "4564b78bbaa1171236fd5069c85551848cc391dd1b240456e6647308c24e6e7a",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 10:41",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "9de8647f7c27f8101fc1f0b90361fa1fd3d8a50792aca0c384043a437001cbc6",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 46656,
+    "participants_in": 36,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9491,
+    "participants_low_accuracy": 0,
+    "accuracy_retained": 0.9414,
+    "error_trials": 2734,
+    "rt_median_correct": 603.5,
+    "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 39,
+    "rt_outside_range": 290,
+    "rows_out": 43632,
+    "participants_out": 36
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Breathing * SetSize * Contrast + (1 + re_Breathing_1 + re_Breathing_2 + re_SetSize_1 + re_Contrast_1 + re_Contrast_2 + re_Breathing_x_SetSize_1 + re_Breathing_x_SetSize_2 + re_Breathing_x_Contrast_1 + re_Breathing_x_Contrast_2 + re_Breathing_x_Contrast_3 + re_Breathing_x_Contrast_4 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv_inv ~ Breathing * SetSize * Contrast + (1 + re_Breathing_1 + re_Breathing_2 + re_SetSize_1 + re_Contrast_1 + re_Contrast_2 + re_Breathing_x_SetSize_1 + re_Breathing_x_SetSize_2 + re_Breathing_x_Contrast_1 + re_Breathing_x_Contrast_2 + re_Breathing_x_Contrast_3 + re_Breathing_x_Contrast_4 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Breathing", "SetSize", "Contrast"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 30
+}
