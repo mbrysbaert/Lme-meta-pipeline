@@ -12,7 +12,7 @@ k <- grep(".diag$rows_after_filter <- nrow(raw)", x, fixed = TRUE); stopifnot(le
 x <- append(x, "    options(audit_raw = raw)", k)
 eval(parse(text = x), envir = globalenv())
 dirs <- readLines(commandArgs(TRUE)[1]); dirs <- dirs[nzchar(dirs)]
-cells <- "results/audit_cells.csv"; flags <- "audit_flags.csv"   # printed in the run log only after masking; never committed
+cells <- "results/audit_cells.csv"; flags <- "audit_flags.csv"   # stays on the runner, never committed or printed
 cat("id,dv_type,cell,n,dv,accuracy\n", file = cells); cat("id,check,column,detail\n", file = flags)
 q <- function(s) paste0('"', gsub('"', "'", s), '"')
 flag <- function(id, c, col, det) cat(id, c, q(col), q(det), sep = ",", file = flags, append = TRUE, fill = FALSE) + cat("\n", file = flags, append = TRUE)
