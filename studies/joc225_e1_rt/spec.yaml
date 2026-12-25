@@ -1,0 +1,39 @@
+# Pinch a force sensor on a go signal; the pinch makes a tone (prime), a second pinch follows (probe).
+# Tone of the probe go signal same as (congruent) or different from the prime tone, within participants.
+# Outcome: probe reaction time.
+id: joc225_e1_rt
+paper:
+  doi: 10.5334/joc.225
+  journal: Journal of Cognition
+  title: "Binding of Task-Irrelevant Action Features and Auditory Action Effects"
+experiment: '1'
+data:
+  file: data/FB2019.txt
+  url: https://osf.io/download/aqts2/
+  reader: {type: txt, sep: "", header: false, na: ['-', 'NA', ''], col_names: [subject, trial, prime_auc, prime_sound, probe_auc, probe_sound, prime_auc2, prime_pinch_end, prime_auc_accepted, probe_auc2, probe_pinch_end, probe_auc_accepted, prime_peak, probe_peak, rt]}
+  derive:
+    - {name: Congruency, expr: "ifelse(prime_sound == probe_sound, 'congruent', 'incongruent')"}
+    - {name: auc_diff, expr: "abs(as.numeric(probe_auc2) - as.numeric(prime_auc2))"}
+    - {name: peak_diff, expr: "abs(as.numeric(probe_peak) - as.numeric(prime_peak))"}
+  filter: "prime_sound %in% c(2, 4) & probe_sound %in% c(2, 4) & !is.na(prime_auc2) & !is.na(probe_auc2)"
+columns:
+  participant: subject
+  item: null
+  dv: rt
+  accuracy: null
+dv_type: rt
+rt_unit: s
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Congruency, column: Congruency, levels: ['congruent', 'incongruent']}
+covariates: []
+focal:
+  - {term: 'Congruency', type: main, predicted: "faster when the tone repeats", family: action-effect binding (response-effect retrieval)}
+exclusions: {standard: true, rt_min: 100, rt_max: 3000}
+authors_exclusions: "RT and force beyond 2.5 SD per participant and condition"
+reported:
+  model: "paired t-test"
+  statistic: "t(18) = 2.08, p = .053 (316 / 332 ms)"
+  p: null
+  n: 19
+notes: "Column names from the authors' scripts. Only one response is possible, so it is known before the signal: lower limit 100 ms. Pinch duration was a post-hoc exploratory analysis: not coded."

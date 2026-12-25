@@ -1,0 +1,36 @@
+# Remember four letters over arithmetic problems, then judge a probe letter at each of the four positions.
+# Tested as students in the lab or online, on Prolific, or on MTurk (between participants).
+# Regular trials or saying 'mamma mia' during the retention interval, within participants. Outcome: accuracy of the memory probes.
+id: joc259_disruption
+paper:
+  doi: 10.5334/joc.259
+  journal: Journal of Cognition
+  title: "From Lab-Testing to Web-Testing in Cognitive Research: Who You Test is More Important than how You Test"
+experiment: '1'
+data:
+  file: data/OSF_data_quality.zip
+  url: https://osf.io/download/f7kqs/?view_only=3f19ab8982cc412cba388405135870da
+  reader: {type: zip, member: '(^|/)Task_data/[^._][^/]*[.]xlsx$', member_type: xlsx}
+  prepare: prepare.R
+columns:
+  participant: person
+  item: probe
+  dv: acc
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Instruction, column: Instruction, levels: ['disruption', 'regular']}
+  - {name: Pool, column: Pool, levels: ['mturk', 'prolific', 'student_web', 'student_lab']}
+covariates: []
+focal:
+  - {term: 'Instruction', type: main, predicted: "lower accuracy with verbal disruption", family: articulatory suppression}
+  - {term: 'Instruction:Pool', type: interaction, predicted: "disruption effect depends on who is tested and how (largest in the lab, smallest on MTurk)"}
+exclusions: {standard: true}
+authors_exclusions: "anomalous data patterns by clustering"
+reported:
+  model: "Fisher exact tests on proportions of participants"
+  statistic: "effect shown by 100% (lab), 83.8% (web students), 83.1% (Prolific), 58% (MTurk) of participants; MTurk vs Prolific p < .001, lab vs web p < .05"
+  p: null
+  n: 751
+notes: "Re-operationalised (flagged): the paper classifies each participant as showing the benchmark effect or not and compares the proportions of the pools with Fisher tests; here the effect itself and its interaction with the pool are tested on the trials."

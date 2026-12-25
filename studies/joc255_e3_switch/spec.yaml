@@ -1,0 +1,34 @@
+# Voluntary task switching: classify a letter or a colour, own choice.
+# Tasks mapped to the hands or to the fingers of both hands, within participants (blocks).
+# Outcome: switch (1) or repetition (0) of the task.
+id: joc255_e3_switch
+paper:
+  doi: 10.5334/joc.255
+  journal: Journal of Cognition
+  title: "The Role of Effector-Specific Task Representations in Voluntary Task Switching"
+experiment: '3'
+data:
+  file: data/dataExp3all.zip
+  url: "osf:aeq6y:/dataExp3all.zip"
+  reader: {type: zip, member: 'vts_effector[^/]*[.]csv$', member_type: csv}
+  prepare: prepare.R
+columns:
+  participant: .source
+  item: null
+  dv: switched
+  accuracy: null
+dv_type: accuracy
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Mapping, column: mapping, levels: ['hand', 'finger']}
+covariates: []
+focal:
+  - {term: 'Mapping', type: main, predicted: "more switches with the task-to-finger mapping", family: voluntary task selection}
+exclusions: {standard: true}
+authors_exclusions: "RT < 200 or > 2000 ms; fewer than 10 valid trials in a cell"
+reported:
+  model: "paired t-test on switch rates"
+  statistic: "t(51) = 0.33, p = .743 (.39 / .40)"
+  p: null
+  n: 52
+notes: "Selection of trials as in the paper (correct, not after an error). RT and errors were called exploratory: not coded."

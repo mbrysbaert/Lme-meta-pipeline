@@ -1,0 +1,34 @@
+# Go/no-go training with food images; liking ratings (-100 to 100) of the images before and after training.
+# Food trained as go, no-go or untrained, within participants. Outcome: change in liking per image (post - pre).
+id: joc256_e2_h1a
+paper:
+  doi: 10.5334/joc.256
+  journal: Journal of Cognition
+  title: "Explicit and Implicit Devaluation Effects of Food-Specific Response Inhibition Training"
+experiment: '2'
+data:
+  file: data/osf_expt2.zip
+  url: https://osf.io/download/gne4t/
+  reader: {type: zip, member: 'osf_2/[0-9]+[.]csv$', member_type: csv}
+  prepare: prepare.R
+  filter: "Training %in% c('nogo', 'go')"
+columns:
+  participant: subject
+  item: stimulusitem1
+  dv: change
+  accuracy: null
+dv_type: continuous
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Training, column: Training, levels: ['nogo', 'go']}
+covariates: []
+focal:
+  - {term: 'Training', type: main, predicted: "liking drops more for no-go than for go foods", family: go/no-go devaluation}
+exclusions: {standard: false}
+authors_exclusions: "preregistered exclusions (accuracy, attention checks; see S1)"
+reported:
+  model: "one-sided paired t-test / Bayes factor"
+  statistic: "T(189) = -4.70, p < .001 (-17.9 / -11.6)"
+  p: null
+  n: 190
+notes: "Change score as in the paper, computed per image."

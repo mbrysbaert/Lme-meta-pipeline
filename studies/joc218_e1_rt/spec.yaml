@@ -1,0 +1,37 @@
+# Classify pictures with one of two cued tasks; each picture appears once as prime and once later as probe.
+# Delay of 0.5-7 minutes filled with another task-switching task.
+# Task switch or repeat at the prime, and at the probe, within participants.
+id: joc218_e1_rt
+paper:
+  doi: 10.5334/joc.218
+  journal: Journal of Cognition
+  title: "Assessing the Durability of One-Shot Stimulus-Control Bindings"
+experiment: '1'
+data:
+  file: data/joc218_e1.zip
+  url: "osf:fc3pd:/Experiment 1/RawData"
+  reader: {type: zip, member: '_tstask[.]csv$', member_type: csv}
+  prepare: prepare.R
+columns:
+  participant: .source
+  item: picture
+  dv: RT
+  accuracy: corr
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Probe, column: Probe, levels: ['repeat', 'switch']}
+  - {name: Prime, column: Prime, levels: ['switch', 'repeat']}
+  - {name: Delay, column: Delay, levels: ['m0.5', 'm1', 'm3', 'm5', 'm7']}
+covariates: []
+focal:
+  - {term: 'Probe:Prime', type: interaction, predicted: "switch costs at the probe smaller for pictures first seen on a switch trial", family: item-specific control (one-shot stimulus-control binding)}
+  - {term: 'Probe:Prime:Delay', type: interaction, predicted: "the binding effect fades with the delay between prime and probe"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "participants < 50% (Exp 2: < 70%) correct; RT 200-2000 ms"
+reported:
+  model: "lmer with random intercepts for participants and pictures, hierarchical comparison"
+  statistic: "Probe x Prime ns at any delay (p = .755 in the model comparison); three-way p = .376; probe task sequence p < .001"
+  p: null
+  n: 232
+notes: "Coding 1 = repeat, 0 = switch (authors' figure labels). Only probes whose prime was answered correctly, as in the paper. Delay bins of the authors' script."

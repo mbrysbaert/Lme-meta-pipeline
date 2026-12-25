@@ -1,0 +1,37 @@
+# Remember four letters over arithmetic problems, then judge a probe letter at each of the four positions.
+# Tested as students in the lab or online, on Prolific, or on MTurk (between participants).
+# Letter presented first or later in the list, within participants. Outcome: RT of the probes that were in the list, regular trials.
+id: joc259_primacy
+paper:
+  doi: 10.5334/joc.259
+  journal: Journal of Cognition
+  title: "From Lab-Testing to Web-Testing in Cognitive Research: Who You Test is More Important than how You Test"
+experiment: '1'
+data:
+  file: data/OSF_data_quality.zip
+  url: https://osf.io/download/f7kqs/?view_only=3f19ab8982cc412cba388405135870da
+  reader: {type: zip, member: '(^|/)Task_data/[^._][^/]*[.]xlsx$', member_type: xlsx}
+  prepare: prepare.R
+  filter: "Instruction == 'regular' & as.character(Rescode) == '1'"
+columns:
+  participant: person
+  item: probe
+  dv: rt
+  accuracy: acc
+dv_type: rt
+factors:
+  # levels: the level predicted to score higher comes LAST (coded +0.5)
+  - {name: Position, column: Position, levels: ['first', 'later']}
+  - {name: Pool, column: Pool, levels: ['mturk', 'prolific', 'student_web', 'student_lab']}
+covariates: []
+focal:
+  - {term: 'Position', type: main, predicted: "faster for the first letter", family: rehearsal primacy effect}
+  - {term: 'Position:Pool', type: interaction, predicted: "primacy effect depends on who is tested and how (smallest on MTurk)"}
+exclusions: {standard: true, rt_min: 200, rt_max: 3000, chance: 0.5}
+authors_exclusions: "anomalous data patterns; participants without a verbal disruption effect"
+reported:
+  model: "Fisher exact tests on proportions of participants"
+  statistic: "effect shown by 94.6% (lab), 94.5% (web students), 94.7% (Prolific), 72.3% (MTurk) of participants; MTurk p < .001"
+  p: null
+  n: 751
+notes: "Re-operationalised (flagged): the paper classifies each participant as showing the benchmark effect or not and compares the proportions of the pools with Fisher tests; here the effect itself and its interaction with the pool are tested on the trials. Rescode 1 = probe was in the list."
