@@ -1,0 +1,39 @@
+{
+  "id": "joc375_e1_omission",
+  "cache_key": "99b104c4bbb979a4ea647f3911dbe145b5bbd283d9eb4b20e4d7853c90cfd728",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 18:18",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "d159e853e5e8952c227e7c3a2f0af19e6fa2b121d1ad90824ae8c14e2f727a5d",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 6282,
+    "participants_in": 33,
+    "rows_out": 6282,
+    "participants_out": 33
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Distractor * Instruction + (1 + re_Distractor_1 + re_Instruction_1 + re_Distractor_x_Instruction_1 || participant)",
+      "fallback_step": 2,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Distractor * Instruction + (1 + re_Distractor_1 + re_Distractor_x_Instruction_1 || participant)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": ["Distractor", "Instruction"],
+  "within_items": [],
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
