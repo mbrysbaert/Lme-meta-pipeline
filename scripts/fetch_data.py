@@ -41,6 +41,7 @@ def resolve(url):
 UA = "lme-meta-pipeline/0.1 (https://github.com/mbrysbaert/lme-meta-pipeline)"
 import time, shutil
 fetched = {}   # url -> local path already downloaded in this run (same file used by several specs)
+gave_up = set()   # urls that failed in this run: a second spec with the same file does not wait again
 
 
 def get(url):
@@ -102,6 +103,10 @@ for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursi
             shutil.copyfile(fetched[url], target)
             print(f"copied {target}")
             continue
+        if url in gave_up:
+            failed += 1
+            print(f"FAILED {spec_file}: {url}: failed before in this run", file=sys.stderr)
+            continue
         try:
             raw = get(url)
             if raw.lstrip()[:14].lower() == b"<!doctype html" and not name.lower().endswith((".html", ".htm")):
@@ -114,5 +119,6 @@ for spec_file in sorted(glob.glob(os.path.join(base, "**", "spec.yaml"), recursi
             print(f"downloaded {target} ({os.path.getsize(target)} bytes)")
         except Exception as e:  # noqa: BLE001
             failed += 1
+            gave_up.add(url)
             print(f"FAILED {spec_file}: {url}: {e}", file=sys.stderr)
 print(f"done, {failed} failed")
