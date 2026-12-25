@@ -16,7 +16,7 @@ data:
   filter: "filter == 'included' & sender == 'Feedback Test' & feedback %in% c('True', 'False') & fbResp %in% c('True', 'False')"   # the feedback test follows an 'old' response
 columns:
   participant: id
-  item: statementId
+  item: statement                 # statementId is a slot in the list: 12 statements per id across people
   dv: fb_correct
   accuracy: null                  # attribution accuracy is the outcome
 dv_type: accuracy
@@ -35,4 +35,4 @@ reported:
   statistic: "F(1, 327) = 7.94"
   p: ".005"
   n: 328
-notes: The authors' main analysis is a multinomial processing tree model; the observed-level SIM analysis is the one reproduced here. Check that each test trial appears once with sender 'Feedback Test'.
+notes: "The authors' main analysis is a multinomial processing tree model; the observed-level SIM analysis is the one reproduced here. Check that each test trial appears once with sender 'Feedback Test'. Coding check 25 Dec 2026, ERROR corrected: the item was statementId, which stands for another statement of the same type for each list."
