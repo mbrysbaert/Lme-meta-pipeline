@@ -20,7 +20,7 @@ Everything needed is in the repository: do not download or probe files that alre
 ### B. Unexplained, second
 
 - [ ] joc.53 (2 analyses): Slowing for stop-associated words is weak here (p = .07 and .10); no effects of instruction or distractors, as reported.
-- [ ] joc.77 (1 analyses): Effect of breathing style on search is not reliable on raw RT (p = .09); interaction with difficulty only on −1000/RT (p = .017).
+- [x] joc.77 (now 2 analyses): ERROR, corrected: the workbook has a second sheet with Exp 2, never coded; and in Exp 1 the same search is called orientation (control) and shape (other conditions), so terms were dropped. Exp 1 no effect of breathing, Exp 2 breathing x difficulty p = .0007 / .0006, both as in the paper.
 - [x] joc.250 (1 analyses): coding correct: with the paper's own model and limits its statistics are reproduced exactly (t = 2.24 and -2.05). The interaction disappears with our lower RT limit (130 of 2208 reading times are below 200 ms).
 - [x] joc.261 (4 analyses): coding correct: counts and means right, the authors' fitted models give their statistics. Their model for Exp 1 has no random slopes, that for Exp 2 none for the interaction; with them p = .065 and .19. (The z = 7.25 for compatibility in Exp 2 in the text is that of the intercept; the effect has z = 5.01.)
 - [ ] joc.350 (4 analyses): Priming in both groups; the difference between compound types in native speakers (paper p < .001) is not found (p = .29).
@@ -51,6 +51,8 @@ Everything needed is in the repository: do not download or probe files that alre
 ### E. All other coded papers: numbers and means
 - [ ] script: people in the file against the paper (`reported: n`; 176 analyses have none: take the number from the full text with a regular expression, read only what is unclear)
 - [ ] script: cell means against the paper where the paper has a table or gives M = in the text
+- [ ] script: workbooks read without a sheet name (31 analyses from 11 papers): do they have more sheets with data (joc.77)? The inventories show the first sheet only (`xlsx_sheets`, adhoc.yml)
+- [ ] script: analyses that stack several files: does an item number mean the same item in each file (joc.350)?
 - Already explained, skip: joc.20 Exp 1 (17 of 26 people shared), joc.323. Checked on 25 Dec: 21, 96, 108, 129, 182, 218, 227, 235, 462, 225, 255, 256, 259, 317, 344.
 
 ## Step 1 for each paper of A to D (cheap; usually enough)
@@ -72,6 +74,12 @@ Added after group A (joc.17, 145, 245, 368):
 - The wrong table or test of the same experiment (delayed instead of immediate test): compare the overall level of performance with the paper.
 - The wrong focal term: read which effect the paper calls its hypothesis (main effect or interaction).
 - A conditional score defined differently from the authors' script.
+
+Added after part 2 (joc.53, 77, 350, 388):
+- An accuracy code other than 0/1 (joc.53: 2 = correct, 1 = wrong key). Sign: `accuracy_retained` above 1 or a small `rows_out` in run_info.json. All 620 analyses screened on 25 Dec: only joc.53.
+- A second sheet in the workbook; one condition with two names (joc.77).
+- Item numbers that differ between two stacked files: item effects too weak or strange (joc.350).
+- A raw log that does not agree with the authors' own summary table (joc.388): compare the two.
 
 ## Step 2, only where step 1 finds an error
 Correct the spec (scripts/specgen.py), push, read results/dryrun.md, compare the means, wait for the fit. Then: line in docs/verdicts.tsv, short entry in docs/progress.md (error or not, with the reason).

@@ -1521,3 +1521,25 @@ Verdicts: 17 D -> P, 143 P -> A, 145 P -> L, 245 P -> A, 368 P -> A; 11 and 85 s
 Found on the way, not changed (question to the author): confidence intervals of r that are far too wide in 8 analyses, see state.yaml.
 
 Author (25 Dec, after the report on group A part 1): keep things as they are for the time being. So the corrections stand (joc.368 with all tested pairs, joc.17 Exp 2 without item 0) and lme_eff_sizes is not changed; he has noted the confidence intervals.
+
+## 25 Dec, coding check, part 2 (Claude Opus 5.6): joc.388, 53, 77, 250, 261, 350, 167
+
+Counts and means from the raw data: results/adhoc/check_codes5, check_codes6. Corrected specs rerun, dry run and fits compared with the papers.
+CODING CORRECT:
+- 250: the paper's model with its limits (100-2500 ms, residuals < 3) gives its statistics exactly: Training t = 2.24, Training x ConsistentVsUnpreferred t = -2.05. With our limits t = 2.37 and -.97: 130 of the 2208
+  self-paced reading times are below 200 ms. An example for the later comparison of outlier rules (state.yaml, later); nothing changed.
+- 261: we analyse the model frames of the authors' own fits. Exp 1: their final model has random intercepts only (the text says slopes too), z = 3.51; with slopes .065 / .052. Exp 2: no random slope for the interaction, z = 2.66;
+  with it z = -1.30, p = .19. The text gives z = 7.25 for compatibility in Exp 2; that is the intercept, the effect has z = 5.01.
+- 167: simon = none, cozmo = one-time, long = repeated; chose.yes.no agrees with the running count of good choices on all trials. In a model with learning rate x group and random intercepts of people only (as far as the paper describes it)
+  repeated vs one-time is b = -.39, z = -1.69 (paper -.44, -2.65): the difference on trial 1, not over all trials. Over all trials the repeated group is better than the one-time group (.74 and .71; none .79); participant means F(2, 49) = 1.61, p = .21.
+ERRORS, corrected:
+- 53, both experiments: correct = 2 is the correct response, 1 the wrong key, 0 a miss (authors' scripts). We had analysed the 1509 and 1532 errors instead of the correct responses. Condition 1 = instructed (label now known, levels turned);
+  three-way interaction with distractor, predicted in the paper, added as focal.
+- 77: the workbook has two sheets, exp1 and exp2; Exp 2 (36 people, 46656 trials) had never been coded. In Exp 1 the orientation search is called orientation in the control condition and shape in the two others: empty combinations, terms dropped.
+  Exp 1 now breathing .25 / .30, x set size .97 / .59, x feature .27 / .036 (paper: ns with target present, p < .05 with target absent). Exp 2 breathing .46 / .49, x set size .25 / .20, x contrast .0007 / .0006 (paper p < .001 and < .01).
+- 350, all 4 analyses: itemN 1-96 is another target in the online and in the lab file, so two targets shared every item effect. Item is now the target word. L1 relatedness 6e-9 / 3e-21, x prime type .006 / .0002 (was .29 / .24);
+  L2 relatedness 2e-9 / 1e-19, x prime type .45 / .34 (paper ns). The authors dropped 32 of 126 L1 people (25%): authors' sample added (rule of 22 Dec), list of IDs in their script; online ID = subj + 999, which gives
+  their 94 people, 17 responses outside 300-3000 ms and 2.5% trimmed. Interaction there .075 / .001. L2: 20 of 125 dropped (16%), below our limit.
+- 388 Exp 1, checks: in the raw log of block 1 the checks belong to the wrong person and minute after the first people (59 of the 120 participant totals differ by more than 10 checks from the authors' table; block 2 agrees). We now use the tables LAB_tm1 and LAB_tm2,
+  as the authors do: slower clock 1.27 -> 1.57, faster 1.18 -> 1.04 checks per minute (paper slower 1.29 -> 1.60). Block x clock .47 -> .0009, with minute .02 -> .003. The other 5 analyses do not use this log.
+Screened in all 620 analyses: accuracy code above 1 (only joc.53). To do in group E: workbooks with more sheets; item numbers across stacked files.
