@@ -1,9 +1,9 @@
 {
   "id": "joc21_e3a",
-  "cache_key": "2e1abb595b1d6482fc916b5e2d8f4fde468d09ad1e3a485d83f545b917a6d870",
+  "cache_key": "d385880d19f078f082e5c48c16060f6fb394cd6ad173088bd59d9b3a81740306",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:19",
+  "date": "2026-12-25 09:33",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -13,33 +13,37 @@
   "data_sha256": "fb93b26770faeb02c182a3a686a7ac25e4e5ee413c51a3a1965e3d29e84fed34",
   "status": "ok",
   "exclusions": {
-    "rows_in": 4608,
+    "rows_in": 2304,
     "participants_in": 24,
-    "accuracy_cutoff": 0.6,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9201,
     "participants_low_accuracy": 1,
-    "accuracy_retained": 0.9022,
-    "error_trials": 432,
-    "rt_median_correct": 994,
+    "accuracy_retained": 0.9235,
+    "error_trials": 169,
+    "rt_median_correct": 949,
     "rt_max_used": 3000,
-    "rt_outside_range": 49,
-    "rows_out": 3935,
+    "rt_min_used": 200,
+    "rt_below_min": 2,
+    "rt_outside_range": 20,
+    "rows_out": 2019,
     "participants_out": 23
   },
   "models": {
     "gaussian": {
-      "formula": "dv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",
-      "fallback_step": 5,
+      "formula": "dv ~ Probe * SOA + (1 + re_Probe_1 || participant)",
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     },
     "route": {
-      "formula": "dv_inv ~ Probe * SOA * Context + (1 + re_Probe_1 || participant)",
-      "fallback_step": 5,
+      "formula": "dv_inv ~ Probe * SOA + (1 + re_Probe_1 || participant)",
+      "fallback_step": 4,
       "converged": true,
       "note": ""
     }
   },
-  "within_participants": ["Probe", "SOA", "Context"],
+  "within_participants": ["Probe", "SOA"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
