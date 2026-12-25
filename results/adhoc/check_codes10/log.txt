@@ -1,0 +1,317 @@
+
+######## 494 errors 
+ [1] "data/data.csv"                                     "input/agg_Err.csv"                                 "input/agg_MemErr.csv"                             
+ [4] "input/agg_RT.csv"                                  "input/data.csv"                                    "input/FBDateneingabe2.csv"                        
+ [7] "input/meanErr.csv"                                 "input/PC_mean.csv"                                 "input/raw_data_all.csv"                           
+[10] "input/VPInfo.csv"                                  "plots/ANOVA.BIS1.doc"                              "plots/ANOVA.ERR.doc"                              
+[13] "plots/ANOVA.RT.doc"                                "plots/ERR_results.bmp"                             "plots/ERRmeans.csv"                               
+[16] "plots/memorytest_results.bmp"                      "plots/RT_results.bmp"                              "plots/SxRxFeedback_BIS.bmp"                       
+[19] "script/01_Exp02_Feedback_prepareDataForAnalysis.R" "script/02_Exp02_Feedback_Analyses.R"               "script/03_Exp02_Feedback_Questionnaire.R"         
+ERRmeans.csv 
+"StimulusRelation";"rcomp";"prime_feedback";"N";"Mean";"SD";"FLSD"
+"Wort-Wdh";"compatible";"negativ";68;0,0585040228295941;0,0614520241087096;0,0204648406764324
+"Wort-Wdh";"compatible";"positiv";68;0,0546181625246033;0,0856680292118784;0,0204648406764324
+"Wort-Wdh";"incompatible";"negativ";68;0,0626287297498044;0,0791643269727028;0,0204648406764324
+"Wort-Wdh";"incompatible";"positiv";68;0,049969114764917;0,0660399083657073;0,0204648406764324
+"Wort-Wechsel";"compatible";"negativ";68;0,0539267923277973;0,063724507605806;0,0204648406764324
+"Wort-Wechsel";"compatible";"positiv";68;0,0425753444998524;0,0560351532500235;0,0204648406764324
+"Wort-Wechsel";"incompatible";"negativ";68;0,0387144118127427;0,0680251272634804;0,0204648406764324
+"Wort-Wechsel";"incompatible";"positiv";68;0,0377902136285172;0,0618656663014903;0,0204648406764324
+[1] "priming"           "reaktionsrelation" "prime_feedback"    "Subject"           "ProbeERR"         
+[1] 568   5
+71 people in the authors' file
+    
+       RC   RR
+  RC 5876   44
+  RR  127 5793
+, ,  = 0
+
+                
+                 green  red
+                    62   39
+  falsche Person    37   67
+  green            203   54
+  red               57  194
+
+, ,  = 1
+
+                
+                 green  red
+                     0    0
+  falsche Person     0    0
+  green           5561    0
+  red                0 5566
+
+
+    0     1 99999  <NA> 
+  117  2796    47  8880 
+74 people; binding in errors 1.593 %, F = 3.56 p = 0.063 
+71 people; binding in errors 1.04 %, F = 1.729 p = 0.193 
+71 people; binding in errors 1.038 %, F = 1.643 p = 0.204 
+24: #exclude practice trials####
+25: data<-subset(data, subset=(data$trainmain.Block.!="train" ))
+26: data<-subset(data, subset=Procedure=="prcPrc")
+48: data.A <- subset(data.A, subset=(vp_probe=="A"))
+71: data.B <- subset(data.B, subset=(vp_probe=="B"))
+104: #exclude redundant vars
+131: data$ProbeACC<-data$probe.ACC
+135: summary(data$ProbeACC)
+136: table(data$ProbeACC)
+141: data$ProbeERR<-1-data$ProbeACC
+149: #exclude probe errors from probe RT
+152: #713 Probes excluded due to categorization errors
+154: #exclude errors in memorytrials
+155: table(data$catch.ACC)
+158: data$ProbeRT[data$catch.ACC!=1]<-NA
+159: data$ProbeERR[data$catch.ACC!=1]<-NA
+161: data$memErr<-1-data$catch.ACC
+162: data$memErr[data$catch.ACC==99999]<-NA
+164: table(data$catch.ACC)
+170: ## exclude RT and ERR if wrong person responded (Prime & Probe)
+179: summary(data$ProbeRT) #938 NA (previously excluded because of ACC=0)
+185: #exclude tukeys####
+198: #exclude outlier and RT below 200 ms#
+227: #exclude participants with high error rates
+229: data <- subset(data, data$meanProbeErr < .25 & data$meanMemErr < .25 & data$meanSlowRT < .25)
+244: data$prime_feedback <- ifelse(data$prime_feedback != "positiv", "negativ", "positiv")
+258: table(data$probe.ACC)
+260: # exclude trials excluded in error rates also for ACC
+261: data$probe.ACC[is.na(data$ProbeERR)==TRUE] <- NA
+262: table(data$probe.ACC)
+264: PC_mean <- aggregate(data$probe.ACC~data$prime_feedback + data$reaktionsrelation + data$priming + data$Subject, FUN = mean)
+265: colnames(PC_mean) <- c("prime_feedback", "reaktionsrelation", "priming", "Subject", "probe.ACC")
+267: #Mean and SD for ACC
+268: mean(data$probe.ACC, na.rm = TRUE) #0.9535152
+269: sd(data$probe.ACC, na.rm = TRUE) #0.2105427
+271: #exclude subjects who do not speak German as their native language
+272: PC_mean <- subset(PC_mean, PC_mean$Subject != "2" & PC_mean$Subject != "126" & PC_mean$Subject != "128")
+
+######## 324 raw files 
+9tvbj 88 rows, 64 ratings; complete 85 
+
+    Control Inoculation 
+         43          45 
+
+False  True 
+    1    87 
+only before:  | only after:  
+[1] 1 5
+j43fm 88 rows, 64 ratings; complete 88 
+
+    Control Inoculation 
+         43          45 
+
+True 
+  88 
+only before: pol.equaliq imp.tomlee | only after: pol.rapidup imo.tomlee 
+[1] 1 7
+
+######## 324 item names, fake news dudes 
+badnewsbears | only before:  | only after:  
+fakenewsdudes | only before: emo.mask | only after: emo.masks 
+phackers | only before:  | only after:  
+teambikes | only before: pol.equaliq imp.tomlee | only after: pol.rapidup imo.tomlee 
+
+######## 448 Exp 2 
+words 40 
+             s      t     p
+         EINST   past 1.500
+     EINSTMALS   past 1.575
+        DAMALS   past 1.750
+       FRUEHER   past 1.825
+    SEINERZEIT   past 1.900
+       EHEMALS   past 2.125
+     VERGANGEN   past 2.450
+       VORJAHR   past 2.600
+      LETZTENS   past 3.500
+    VORGESTERN   past 3.575
+       NEULICH   past 3.600
+      VORHERIG   past 3.750
+     UNLAENGST   past 3.775
+       GESTERN   past 3.800
+       JUENGST   past 3.800
+        VORHER   past 3.875
+     KUERZLICH   past 3.900
+         ZUVOR   past 3.900
+         DAVOR   past 4.050
+        VORHIN   past 4.050
+        SOFORT future 5.175
+     ZUNAECHST future 5.450
+        DANACH future 5.750
+ ANSCHLIESSEND future 5.950
+       NACHHER future 6.000
+       SPAETER future 6.225
+        MORGEN future 6.300
+       FOLGEND future 6.375
+        NAHEND future 6.475
+    NAECHSTENS future 6.525
+      ABSEHBAR future 6.550
+  BEVORSTEHEND future 6.550
+     ANSTEHEND future 6.575
+    DEMNAECHST future 6.675
+   UEBERMORGEN future 6.675
+          BALD future 6.875
+       KOMMEND future 6.875
+      KUENFTIG future 7.125
+    ZUKUENFTIG future 7.900
+       ZUKUNFT future 8.400
+ [1] "UTC.Timestamp"           "Local.Timestamp"         "Local.Timezone"          "Participant.Device.Type" "Zone.Type"               "Reaction.Time"          
+ [7] "Response.Type"           "Timed.Out"               "randomise_blocks"        "randomise_trials"        "TypeOurPreselection"     "SpaceType"              
+[13] "TimeType"                "Block"                  
+116 people 9080 trials; per person 66 80 accuracy 0.824 
+        
+            p    q
+  future 2269 2259
+  past   2214 2338
+           p     q
+future 0.816 0.819
+past   0.839 0.822
+other words of the list of Exp 1 in this file:  
+words with their number of rows, all others
+120 other words
+same people, correct, > 200: 6905 | authors 6767 
+       t Response Reaction.Time
+1 future        p       795.189
+2   past        p       790.398
+3 future        q       806.097
+4   past        q       786.266
+authors' data, position x side
+            Estimate Std. Error t value
+(Intercept)  792.129     11.837  66.917
+tp             2.173      3.868   0.562
+s             -2.180      3.768  -0.578
+tp:s          -5.018      1.892  -2.652
+past / future x side
+            Estimate Std. Error t value
+(Intercept)  792.286     11.837  66.931
+c              8.291     14.915   0.556
+s             -2.301      3.768  -0.611
+c:s          -19.115      7.531  -2.538
+215: TimeType,
+236: 'TimeType',
+256: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+259: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+263: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+266: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+270: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+273: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+277: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+280: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+292: data_cleaned$time_position.c <- c.(data_cleaned$time_position)
+301: LMM = lmer(log(Reaction.Time) ~ 1 +
+306: time_position.c +
+310: response_side*time_position.c +
+317: control=lmerControl(optimizer="bobyqa",
+355: ggemmeans(LMM, terms = c("time_position.c","response_side")) %>%
+
+######## 448 Exp 3 
+words 28 
+            s      t     p
+        EINST   past 1.500
+    EINSTMALS   past 1.575
+       DAMALS   past 1.750
+   SEINERZEIT   past 1.900
+      EHEMALS   past 2.125
+    VERGANGEN   past 2.450
+      VORJAHR   past 2.600
+     LETZTENS   past 3.500
+   VORGESTERN   past 3.575
+      NEULICH   past 3.600
+     VORHERIG   past 3.750
+      GESTERN   past 3.800
+       VORHER   past 3.875
+        ZUVOR   past 3.900
+        DAVOR   past 4.050
+       VORHIN   past 4.050
+       SOFORT future 5.175
+       DANACH future 5.750
+      NACHHER future 6.000
+       MORGEN future 6.300
+      FOLGEND future 6.375
+       NAHEND future 6.475
+     ABSEHBAR future 6.550
+ BEVORSTEHEND future 6.550
+    ANSTEHEND future 6.575
+         BALD future 6.875
+      KOMMEND future 6.875
+      ZUKUNFT future 8.400
+ [1] "UTC.Timestamp"           "Local.Timestamp"         "Local.Timezone"          "Participant.Device.Type" "Zone.Type"               "Reaction.Time"          
+ [7] "Response.Type"           "Timed.Out"               "randomise_blocks"        "randomise_trials"        "TypeOurPreselection"     "SpaceType"              
+[13] "TimeType"                "Block"                  
+120 people 6593 trials; per person 43 56 accuracy 0.849 
+        
+            p    q
+  future 1392 1432
+  past   1868 1901
+           p     q
+future 0.856 0.848
+past   0.756 0.937
+other words of the list of Exp 1 in this file: KÜNFTIG JÜNGST DEMNÄCHST KÜRZLICH ÜBERMORGEN ZUKÜNFTIG ZUNÄCHST FRÜHER ANSCHLIEßEND SPÄTER UNLÄNGST NÄCHSTENS 
+words with their number of rows, all others
+52 other words
+same people, correct, > 200: 5297 | authors 5233 
+       t Response Reaction.Time
+1 future        p       718.197
+2   past        p       717.744
+3 future        q       730.130
+4   past        q       724.408
+authors' data, position x side
+            Estimate Std. Error t value
+(Intercept)  725.779     13.868  52.335
+tp            -5.216      6.353  -0.821
+s              3.429      4.005   0.856
+tp:s          -2.775      2.248  -1.234
+past / future x side
+            Estimate Std. Error t value
+(Intercept)  726.393     14.097  51.528
+c              3.498     25.017   0.140
+s              2.097      3.999   0.524
+c:s          -16.846      7.998  -2.106
+211: TimeType,
+232: 'TimeType',
+252: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+255: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+259: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+262: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'past' &
+266: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+269: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+273: round(mean(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+276: round(sd(data_cleaned$Reaction.Time[data_cleaned$TimeType == 'future' &
+288: data_cleaned$time_position.c <- c.(data_cleaned$time_position)
+295: data_cleaned$TimeType <- factor(data_cleaned$TimeType, levels=c("past", "future"))
+296: (contrasts(data_cleaned$TimeType) <- matrix(dimnames=list(levels(data_cleaned$TimeType), c(".sum.TimeType")), c(-0.5, 0.5), nrow=2))
+300: LMM = lmer(log(Reaction.Time) ~ 1 +
+305: time_position.c +
+309: response_side*time_position.c +
+316: control=lmerControl(optimizer="bobyqa",
+354: ggemmeans(LMM, terms = c("time_position.c","response_side")) %>%
+
+######## 196 Exp 3 
+65 people; trials 120 123 
+   
+       0    1
+  0 1950 1953
+  1 1950 1950
+    0%     1%     5%    50%    95%    99%   100% 
+ 0.050  3.102  4.600  6.050  8.000  9.350 12.000 
+[1] 0
+  resit_possib realTime rt1.1 rt1.2
+1            0        0 6.398 0.811
+2            1        0 5.947 0.754
+3            0        1 6.231 0.828
+4            1        1 5.932 0.856
+  resit_possib  rt1.1  rt1.2  rt1.3
+1            0  6.315  0.775 65.000
+2            1  5.940  0.754 65.000
+       t 
+6.173677 
+  resit_possib realTime rt1.1 rt1.2
+1            0        0 6.399 0.792
+2            1        0 5.956 0.752
+3            0        1 6.261 0.801
+4            1        1 5.978 0.812
+  resit_possib  rt1.1  rt1.2  rt1.3
+1            0  6.330  0.755 65.000
+2            1  5.967  0.738 65.000
+       t 
+6.125476 
