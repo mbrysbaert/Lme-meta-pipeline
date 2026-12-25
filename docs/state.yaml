@@ -1,13 +1,15 @@
 # Live state, read by scripts/status.py. Keep it short; history belongs in progress.md.
-last_checkin: "2026-12-25 01:57"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
-checkins_in_this_chat: 4              # new chat after 3-4 (then set to 0)
-fresh_chats: "on"                     # locked | on | off. "on" = every check-in is a new chat started by the repeating task
+last_checkin: "2026-12-25 09:38"      # UTC, set by scripts/close.sh --checkin; newer results are still to be checked
+checkins_in_this_chat: 5              # new chat after 3-4 (then set to 0)
+fresh_chats: "off"                    # locked | on | off. Off since 25 Dec, 10:07 run: JoC work list empty, repeating task turned off
 batch_size: 8-10                      # papers per check-in; the author says when to change it (6 tight, 12 roomy)
 batch: []   # JoC coding is finished (25 Dec). 218 and the corrected papers (21, 96, 108, 129, 227, 462) are checked; next: analyses of the complete JoC sample
 order: "rest of JoC 2024, then 2026, then the 29 leftovers of 2018-2023 (author, 22 Dec)"
 paper_notes:                          # what the next session must know about an open paper
   215: "specs written from the authors' script, data never read: the PsychArchives server gives 504 since 24 Dec. Repeat probe joc215_l1 (delete its output, touch probes/queue.tsv); when it works, put the url back in both specs (line manual: true), push and read the dry run: 2 or 8 contexts per person, about 90 online people, see whether the 10 offline files fit"
 questions_open:                          # waiting for the author
+  - "joc.21, verdict in the appendix (now Agrees): Exp 3B, the paper has the control over familiarity mainly in RT (condition x probe BF = 10.6; accuracy only 1.8), we find it in accuracy (p = .004), not in RT (p = .47). Change to Largely agrees (verdicts.tsv, appendix, registration tab)?"
+  - "Independent recoding of a random sample of specs, to find coding errors that agree with the predictions: yes or no, and how many?"
   - "joc.215: set aside by the author (25 Dec): PsychArchives unreachable, probably into January. Not excluded; try again before the registration is submitted."
   - "Registration, Part 6: sampling rule (A, B or C), next journal, year range."
 later:

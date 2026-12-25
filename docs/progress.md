@@ -1481,3 +1481,14 @@ Exp 2 switch x compatibility 4e-5: match, compatibility x frequency .26 (paper <
 and 8e-7: match. 21 control over familiarity: Exp 3A .99 / .76, Exp 3B errors .004, RT .47: match. 462 cue 6e-8, reward .93: match. 108 authors' sample .77 and .25: match with the paper's null.
 218 without item slopes: Exp 1 .63 (ns), Exp 2 .035 / .16 (.011), Exp 3 4e-5 (< .001), three-way ns everywhere: match, Exp 2 weaker on -1000/RT.
 Appendix and registration updated: 95 agree, 37 largely, 20 partly, 1 does not (17), 2 not comparable, 1 waiting (215). joc.215: downloads paused with `manual: true` (each run lost 15 to 20 minutes on it).
+
+## 25 Dec, 10:07 check-in (Claude Opus 5.6; new chat): last run of the repeating task
+
+Work list empty: no papers coded or excluded, no probes queued. The author's chat was checking the same corrected analyses at the same time; this is a second, independent look.
+- Dry run (18 specs, no errors) and all fits compared with the papers' own numbers. Same conclusions for 96, 108, 129, 218, 227, 462. Added detail: 129 Exp 2 three-way interaction (larger influence of
+  compatibility on switch costs for the FREQUENT task, crude 147 / 71 ms, paper 121 / 52) has the direction of the paper, which calls it contrary to its own hypothesis: match, not an error.
+  227 Exp 1: validity effect salient 17 ms and 5% (paper 17 ms, 5%), non-salient -16 ms and -1% (paper -5 ms, -1%): match.
+- 21 Exp 3B: PARTIAL rather than match. The paper finds the control over familiarity in RT (condition x probe BF = 10.6) and only weakly in accuracy (BF = 1.8); we find it in accuracy (.004), not in RT (.47).
+  Our test is the condition effect on intrusion probes only, not the paper's interaction. Verdict not changed (it is also in the registration): question to the author.
+- fetch_data.py: a file that failed is not tried again for a second spec in the same run (joc.215 cost 18 minutes per run).
+- fresh_chats off and the repeating task turned off, as agreed for an empty work list.

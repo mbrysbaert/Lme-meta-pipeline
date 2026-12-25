@@ -262,7 +262,7 @@ Token rules (reading is the main cost, not writing):
 
 The repeating scheduled task "lme-meta-pipeline check-in (new chat)" (trig_013anx56nPzFy1a1HajGX86i,
 02:07, 10:07, 18:07 Berlin, runs without asking for approval, created 22 Dec) starts a new chat for each check-in. It is
-unlocked since 23 Dec by `fresh_chats: on` in docs/state.yaml: a run that finds "locked" or "off", or a
+unlocked from 23 to 25 Dec (now OFF: work list empty, task disabled; to resume, enable the task and set `fresh_chats: on`) by `fresh_chats: on` in docs/state.yaml: a run that finds "locked" or "off", or a
 last check-in less than 5 hours ago, stops at once and changes nothing.
 
 Decision at the check-in of 22 Dec, 18:06 (old chat; the author may be away, so decide without him).
