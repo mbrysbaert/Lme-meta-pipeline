@@ -1431,3 +1431,4 @@ JoC: with 215 waiting for its server and 344 for the author, no other paper is l
   256: Exp 1 .0003 and .00006, Exp 2 .0003: match. 317: accuracy .022 / .056 (.02) and .002 / .021 (< .01), RT 7e-10 and 4e-10 (< .001): match (accuracy weaker in the glmer).
   259: disruption 8e-23, x pool 3e-8; primacy .014 / .12, x pool 1e-9 / 5e-5: pattern of the paper, primacy main effect weaker on -1000/RT.
   218: Exp 1-3 all hit the 100-minute cap (TIMEOUT). Asked the author for no_item_slopes.
+- 218, 25 Dec (author): start without random slopes for pictures (`random_start: no_item_slopes`), Exp 1-3; TIMEOUT markers removed, rerun started. His message said "joc.215"; read as joc.218, the paper of the question. 215 is unchanged.
