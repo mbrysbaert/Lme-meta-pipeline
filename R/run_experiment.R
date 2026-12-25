@@ -61,10 +61,11 @@ read_study_data <- function(path, reader = list()) {
   d <- switch(type,
     csv  = , tsv  = , txt = {
       ## reader$skip: lines before the header (E-Prime exports: 2);
+      ## reader$quote: '' when a text column holds stray quotation marks (joc.255 pilot)
       ## reader$header: FALSE for files without one, then reader$col_names names the columns
       x <- utils::read.table(path, sep = reader$sep %||% guess_sep(path, NULL, reader$encoding),
                              header = reader$header %||% TRUE, skip = reader$skip %||% 0,
-                             quote = "\"", comment.char = "", fill = TRUE,
+                             quote = reader$quote %||% "\"", comment.char = "", fill = TRUE,
                              stringsAsFactors = FALSE, fileEncoding = reader$encoding %||% "",
                              dec = reader$dec %||% ".", check.names = FALSE,
                              na.strings = reader$na %||% NA_STRINGS)
