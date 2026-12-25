@@ -1,0 +1,39 @@
+{
+  "id": "joc259_disruption",
+  "cache_key": "bfc078c45c0d097083a44e6320f3d8ff5f31ce97c843dfe55e6d09772c1f6513",
+  "runner": "0.4.0",
+  "lme_eff_sizes": "Version 2.0",
+  "date": "2026-12-25 03:15",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "packages": {
+    "lme4": "2.1.0",
+    "lmerTest": "3.2.1",
+    "ordinal": "2026.7.26"
+  },
+  "data_sha256": "c898b54430255528b371b57622f297e586ea399041abafa23ef695ddec2370b1",
+  "status": "ok",
+  "exclusions": {
+    "rows_in": 210000,
+    "participants_in": 750,
+    "rows_out": 210000,
+    "participants_out": 750
+  },
+  "models": {
+    "gaussian": {
+      "formula": "dv ~ Instruction * Pool + (1 + re_Instruction_1 | participant) + (1 + re_Pool_1 + re_Pool_2 + re_Pool_3 | item)",
+      "fallback_step": 1,
+      "converged": true,
+      "note": ""
+    },
+    "route": {
+      "formula": "dv ~ Instruction * Pool + (1 + re_Instruction_1 || participant) + (1 | item)",
+      "fallback_step": 3,
+      "converged": true,
+      "note": ""
+    }
+  },
+  "within_participants": "Instruction",
+  "within_items": "Pool",
+  "slopes_unidentified": "",
+  "n_rows": 20
+}
