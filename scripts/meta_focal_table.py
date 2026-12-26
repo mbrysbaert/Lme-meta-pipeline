@@ -114,3 +114,15 @@ for ty, de, co, g in [("main", "between", "C3", 2), ("main", "within", "C4", 1),
         significant=(D.p < .05).mean(), N80=need(r, g), median_r_adjusted=ra, N80_adjusted=need(ra, g)))
 S = pd.DataFrame(rows); S.to_csv("results/meta/section8_power.csv", index=False, float_format="%.4g"); print(S.round(3).to_string())
 for f in ("c4_100_vs_c4", "c4_100_missing", "variance_shares"): print(open(f"results/meta/section8_{f}.csv").read())
+
+# 5. Table 2 of the article (layout: author, 26 Dec): coefficients in rows, two panels
+rows = []; md = ["| Coefficient | Articles | Experiments | Effects | .25 | .50 | .75 |", "|:---|---:|---:|---:|---:|---:|---:|"]
+f3 = lambda x: f"{x:.3f}"[1:]
+for ty, lab in [("main", "Main effects"), ("interaction", "Interaction effects")]:
+    md.append(f"| **{lab}** | | | | | | |")
+    for c in C:
+        D = P[(P.type == ty) & P[c].notna()]; q = D[c].quantile([.25, .5, .75]).tolist()
+        n = [D.paper.nunique(), D.groupby(["paper", "experiment"], dropna=False).ngroups, len(D)]
+        rows.append([ty, c] + n + q); md.append("| " + " | ".join([c] + [str(x) for x in n] + [f3(x) for x in q]) + " |")
+pd.DataFrame(rows, columns=["type", "coefficient", "articles", "experiments", "effects", "q25", "q50", "q75"]).to_csv("results/meta/section8_table2.csv", index=False, float_format="%.4g")
+open("results/meta/section8_table2.md", "w").write("\n".join(md) + "\n")

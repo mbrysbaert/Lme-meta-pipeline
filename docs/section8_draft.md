@@ -6,19 +6,26 @@ The best way to understand the new coefficients is to calibrate them and observe
 
 A total of **156** articles containing **1,143** focal tests, which the authors defined as the target of their study, could be analyzed **(343 experiments)**. A distinction was made between focal tests of main effects **(694 tests, 146 articles)** and focal tests of interaction effects **(449 tests, 117 articles)**. Figure 13 shows the distributions of the absolute r indices derived from the R² indices, which could be calculated for all effects, including main effects with more than two levels and interaction effects. C-values are based on the route-specific tests (lmer for symmetric distributions and -1000/RT, glmer for accuracy, and clmm for Likert ratings).
 
-![Figure 13](../results/meta/figure13_r_distributions.png)
+![](../results/meta/figure13_r_distributions.png)
 
 *Figure 13. Distributions of the absolute effect sizes |r| of the focal tests, for the five coefficients. Markers: medians; thick bars: middle 50% of the effects; numbers below the coefficients: main effects | interactions. Effects are not weighted; articles contribute 1 to 34 effects (median 6).*
 
-*Table 2. Quartiles of |r|. C2, C4 and C4_100 are not defined for effects purely between participants; C4 and C4_100 are also missing when the variation of the effect over participants or items could not be estimated, and C4_100 when there were too few observations (see text).*
+*Table 2. Observed effect sizes |r| of the focal tests: first quartile (.25), median (.50) and third quartile (.75). C2, C4 and C4_100 are not defined for effects purely between participants; C4 and C4_100 are also missing when the variation of the effect over participants or items could not be estimated, and C4_100 when there were too few observations (see text).*
 
-| Coefficient | Main: k (articles) | Q1 | Median | Q3 | Interaction: k (articles) | Q1 | Median | Q3 |
-|---|---|---|---|---|---|---|---|---|
-| C1 | 694 (146) | .024 | .054 | .120 | 449 (117) | .008 | .021 | .047 |
-| C2 | 663 (142) | .026 | .059 | .135 | 443 (116) | .010 | .024 | .054 |
-| C3 | 694 (146) | .054 | .131 | .285 | 449 (117) | .017 | .048 | .099 |
-| C4 | 525 (127) | .224 | .430 | .684 | 292 (87) | .087 | .200 | .361 |
-| C4_100 | 392 (101) | .248 | .454 | .691 | 139 (46) | .089 | .210 | .425 |
+| Coefficient | Articles | Experiments | Effects | .25 | .50 | .75 |
+|:---|---:|---:|---:|---:|---:|---:|
+| **Main effects** | | | | | | |
+| C1 | 146 | 319 | 694 | .024 | .054 | .120 |
+| C2 | 142 | 311 | 663 | .026 | .059 | .135 |
+| C3 | 146 | 319 | 694 | .054 | .131 | .285 |
+| C4 | 127 | 267 | 525 | .224 | .430 | .684 |
+| C4_100 | 101 | 208 | 392 | .248 | .454 | .691 |
+| **Interaction effects** | | | | | | |
+| C1 | 117 | 219 | 449 | .008 | .021 | .047 |
+| C2 | 116 | 217 | 443 | .010 | .024 | .054 |
+| C3 | 117 | 219 | 449 | .017 | .048 | .099 |
+| C4 | 87 | 152 | 292 | .087 | .200 | .361 |
+| C4_100 | 46 | 75 | 139 | .089 | .210 | .425 |
 
 Table 2 summarizes the findings and provides the quartiles of the observed coefficients. Coefficients C1 and C2 are very small, confirming that the investigated effects are minute relative to the total variance present in each study. The fact that C2 is not much larger than C1 shows that differences in participant intercepts are not the primary source of **trial-level** variability. The residual variance due to trial-by-trial variation accounted for **66%** of the total variance **on average**. The next main contribution was participant intercepts (**22%**), followed by **participant slopes (8%), item intercepts (3%)** and item slopes (**1%**).
 
