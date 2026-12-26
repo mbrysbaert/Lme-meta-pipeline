@@ -1668,3 +1668,6 @@ Corrected: "all other journals are unseen" was wrong: 194 papers of 2025 (Open M
 Conclusion added to section 8 (author: OK for the message); support for its numbers in the supplement, A11, and scripts/adhoc/interaction_predictions.py.
 Prediction on the null component reworded (author: OK). The registration goes into the supplementary materials, no OSF submission. The supplement goes into this
 repository, and later to Zenodo, after the author has read everything: the Word file is not added yet. joc.215: nothing expected before 15 January 2027.
+
+26 Dec: start document for the work on lme_eff_sizes in a new session: docs/lme_eff_sizes_start.md. No code changed. New: the header of the function promises equal
+weights for all cells, the code averages the other factors by trials.
