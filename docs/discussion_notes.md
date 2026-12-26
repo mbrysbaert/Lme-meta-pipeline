@@ -106,6 +106,14 @@ right key OR = 0.992, z = -0.21; key of the file without the 3 words OR = 0.979,
 - Conclusion for the article: the problem of underpowered interactions here is mainly missed or undecided effects, less false significant ones.
   This does not support "the replication crisis is primarily an interaction replication crisis" as strongly as the text says.
 - ERR = exact replication: same N, trials, population; the .74 is an average (interval .63 to .86) and is too high for p just below .05.
-Proposed sentence (not yet in section8_draft.md): "The expected replication rate is higher than the power, because it concerns only the significant
+Sentence (author: yes, 26 Dec; in section8_draft.md, and the sentence on the replication crisis softened): "The expected replication rate is higher than the power, because it concerns only the significant
 effects, which tend to be the large ones: 57% of the significant interactions had p < .001. Low power for interactions therefore mainly means that
 many of them are missed, rather than that the significant ones do not replicate."
+
+## 10. Do authors test more participants when the interaction matters? (author's question, 26 Dec 2026; scripts/adhoc/n_interactions.py)
+
+- Median N 59 in 219 experiments with a focal interaction, 39.5 in 124 with main effects only: ratio 1.49, 95% CI [1.05, 2.27] (bootstrap over
+  articles). Focal terms all within participants: 48 against 36.5, ratio 1.32 [0.92, 1.96]. The 18 articles with both kinds: ratio 1.52 [1.26, 1.85].
+- Trials per condition are halved: 35 for within interactions, 75 for within main effects.
+- Needed for a median effect: 230 against 37 participants, a factor 6. 4% of the experiments with a within interaction have N >= 230.
+- Limits: association, not intention; whether an interaction mattered more to the authors than the main effects is not coded.
