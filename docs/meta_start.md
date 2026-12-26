@@ -27,6 +27,13 @@ Read this file instead of protocol.md and progress.md. No policy is set here; se
 - Flagged analyses: half samples (joc375_e3_*), `random_start` = no item slopes, models without random slopes (run_info.json).
 - Focal effects were tested because the authors expected them: averages describe published effects, not all effects.
 
+- FOUND 26 Dec, corrects the point on the intervals: r and p can describe different differences. r is computed from cell means
+  weighted by the numbers of trials, p tests the +-0.5 coefficient; in unbalanced designs these differ, and then not only the interval
+  but r itself is off (joc62_e2_mt Current:Proportion r = .11, p = .97; joc62_e1_mt the same term r = .01, p < .001). The wide interval
+  is the symptom (se x |r / b|), not an effect of t being near 0. Screen: scripts/adhoc/screen_r_vs_p.py, results/adhoc/r_vs_p_screen.csv:
+  of the 903 focal effects with a signed C3, 37 (21 papers) are off by more than a factor 2, 9 by more than 5. Approximate: small samples
+  are flagged too. Effects with more than 1 df were not screened. Nothing changed in results or in lme_eff_sizes; the author decides.
+
 ## 4. Questions for the author before the first model
 1. The question: overall distribution (size, main effects against interactions, power, RT against -1000/RT, z-curve; his plan
    of 25 Dec) or pooled effects per `family` (Stroop-like, priming, ...)? The families are free text and need grouping first.

@@ -1612,3 +1612,8 @@ Appendix tab remade from docs/appendix_papers.md: 100 agree, 41 largely, 13 part
 
 New tab "Corrections in the coding check" in the registration, text in docs/corrections_coding_check.md: 23 papers, what was wrong, what was done, p before and after, agreement before and after.
 Totals before the check corrected in the registration and protocol.md: 94 agree, 38 largely (not 95 and 37; joc.21 had been re-rated before the check). joc463_e1: field experiment set to 2 (it is Exp 2 of the paper); results do not change.
+
+## 26 Dec, start of the meta-analysis: preparation, no model fitted
+
+Read meta_start.md; its section 4 put to the author with recommendations, waiting for the answers. Screen of r against p (meta_start.md,
+section 3, last point): the wide intervals come from unbalanced designs, where r and p refer to different differences. No result changed.
