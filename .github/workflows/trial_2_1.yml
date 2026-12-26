@@ -1,0 +1,46 @@
+name: Trial of lme_eff_sizes 2.1
+
+# Runs 2.0 and 2.1 on the same fitted models of the test cases (docs/lme_eff_sizes_start.md, section 2),
+# in a temporary copy: nothing in studies/ changes. Commits summary tables to results/adhoc/trial_2_1/.
+on:
+  workflow_dispatch:
+    inputs:
+      studies:
+        description: Names of the folders in studies/, separated by spaces
+        default: joc62_e2_mt joc62_e1_mt joc501_e2 joc59_e1_liking joc143_offline_rt
+  push:
+    branches: [main]
+    paths: [".github/workflows/trial_2_1.yml"]
+permissions:
+  contents: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      STUDIES: ${{ inputs.studies || 'joc62_e2_mt joc62_e1_mt joc501_e2 joc59_e1_liking joc143_offline_rt' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml pandas
+      - uses: r-lib/actions/setup-r@v2
+        with: {use-public-rspm: true}
+      - run: Rscript -e 'install.packages(c("lme4","lmerTest","ordinal","yaml","jsonlite","digest","readxl","haven","R.matlab"))'
+      - name: Temporary copy with the test cases only, and their data
+        run: |
+          T="$RUNNER_TEMP/trial"; mkdir -p "$T/studies"; cp -r R scripts "$T/"
+          for s in $STUDIES; do [[ "$s" =~ ^[A-Za-z0-9_]+$ ]] || exit 1; cp -r "studies/$s" "$T/studies/"; rm -f "$T/studies/$s"/es_*.rds; done
+          cd "$T" && python scripts/fetch_data.py studies
+      - name: Both versions on the same models
+        run: |
+          O="$PWD/results/adhoc/trial_2_1"; mkdir -p "$O"
+          Rscript scripts/adhoc/trial_2_1.R "$PWD" "$RUNNER_TEMP/trial" "$O"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/mask_ids.py results/adhoc
+          git add results/adhoc/trial_2_1; git commit -q -m "Trial of lme_eff_sizes 2.1" || exit 0
+          for k in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((k*4)); done
