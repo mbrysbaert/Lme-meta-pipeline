@@ -1638,3 +1638,6 @@ significant. p was missing for 3 ordinal effects (joc.73 twice, joc.393: clmm wi
 
 Author, 26 Dec: sentence on replication rate against power added to section 8, sentence on the replication crisis softened. N of experiments with
 interactions: discussion_notes.md, section 10.
+
+Author, 26 Dec: OK for two more changes in section 8 (power "considerably better for main effects than for interactions"; participants in experiments
+with interactions). Both made.
