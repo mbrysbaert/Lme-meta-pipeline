@@ -1,6 +1,29 @@
 ## lme_eff_sizes.R -------------------------------------------------------------
-## Version 2.0 (2026-12-12). Standardized effect sizes (r and R^2) for
-## mixed-effects models, based on the variance decomposition of the model.
+## Version 2.1 (December 2026, in development). Standardized effect sizes (r
+## and R^2) for mixed-effects models, based on the variance decomposition of
+## the model.
+##
+## Changes from Version 2.0 (2026-12-12). In balanced designs the numbers of
+## Version 2.0 do not change; output that is new is added to them.
+##   1. Unbalanced designs: equal weights for all cells of the design. 2.0
+##      averaged the other factors by their numbers of trials, so that their
+##      effects leaked into e, r, d and the intervals of a term, and into r
+##      AND p of simple effects and pairwise comparisons. Now the difference
+##      behind r is the one that p tests. The same weights are used for the
+##      variance pools and the trial noise, on all routes; covariates are
+##      held at their mean. If a combination of factor levels does not occur
+##      (empty cells), the calculation of 2.0 is kept, with a warning.
+##   2. Confidence intervals for terms with more than 1 df: for R^2, from
+##      the noncentral F (or chi-square) distribution and the uncertainty of
+##      the variance pools. In ci_low / ci_high, as with the bootstrap.
+##   3. clmm with a single predictor: p and interval are now given (2.0 lost
+##      the standard error). Warning when a model gives no standard errors.
+##   4. Planning: 2 x 2 interactions between x within are planned too;
+##      r_bound = the safeguard before the floor (sesoi) is applied.
+##   5. New columns: R2_adj / r_adj (corrected for the noise in the effect,
+##      as omega squared beside eta squared) and flag (C4 when the
+##      participants' variation in the effect is estimated as 0).
+##
 ## Version 2 replaces Version 1 and keeps the name lme_eff_sizes: if both
 ## files are sourced in one session, the one sourced last wins. Arguments
 ## of lme_eff_sizes (version 1) are accepted for compatibility.
@@ -62,7 +85,8 @@
 ##                     (d_av analogue)                C4_100: C4 with K at 100 trials
 ##
 ##   e   effect variance of the term, on the plane of the design's cells,
-##       every cell weighted equally (so trial imbalance does not change e)
+##       every cell weighted equally (so trial imbalance does not change e;
+##       in 2.0 this held only for the cells of the term itself)
 ##   T   sum over ALL random factors (participants AND items) of the variance
 ##       of a unit's cell mean (its level plus its slopes), cell-averaged
 ##   W   sum over all random factors of the term's ERROR STRATUM for that
@@ -104,6 +128,7 @@
 ## pair of levels) and pairwise comparisons between the levels of factors
 ## with more than two levels; each gets C3, C4 and C4_100 with r (and d
 ## where it is the classical one), from the full model's components.
+## Terms with more than 1 df: interval for R^2 (it cannot go below 0).
 ## Limits: covariates get C1 only; no three-way slices.
 ## Requires sum/deviation coding of factors; continuous covariates are centred
 ## automatically (exact reparameterization).
@@ -260,6 +285,20 @@
   list(n = n, inv = inv, rho = rho, rp = rp, own = own, ind = ind, J = J,
        comb = comb, cells = cells, mean = function(v) comb(cells(v)))
 }
+## limits of the noncentrality of an F test (chi-square / df1 when df2 = Inf)
+.es2_ncp <- function(Fv, df1, df2, level = 0.95) {
+  a <- (1 - level) / 2
+  if (!is.finite(df2) || df2 > 1e5) df2 <- Inf
+  cdf <- function(l) if (is.finite(df2)) suppressWarnings(stats::pf(Fv, df1, df2, ncp = l)) else
+    stats::pchisq(Fv * df1, df1, ncp = l)
+  sol <- function(target) {
+    if (cdf(0) <= target) return(0)
+    up <- Fv * df1 + 10
+    while (is.finite(up) && cdf(up) > target) up <- up * 1.5
+    stats::uniroot(function(l) cdf(l) - target, c(0, up), tol = 1e-8 * up)$root
+  }
+  tryCatch(c(sol(1 - a), sol(a)), error = function(e) c(NA_real_, NA_real_))
+}
 ## weighted means that skip missing values (weights all 1: the plain means)
 .es2_wcol <- function(M, w) vapply(seq_len(ncol(M)), function(j) {
   k <- is.finite(M[, j]) & is.finite(w[, j])
@@ -327,7 +366,7 @@
     sig2 <- pi^2 / 3
     fitted_p <- NULL
     V <- tryCatch({
-      vc <- stats::vcov(fit); vc[names(fit$beta), names(fit$beta)]
+      vc <- stats::vcov(fit); vc[names(fit$beta), names(fit$beta), drop = FALSE]
     }, error = function(e) NULL)
     y <- NULL
   } else stop("lme_eff_sizes: unsupported model class ", class(fit)[1])
@@ -738,7 +777,7 @@
   pw_ <- round(100 * power)
   out <- data.frame(effect = cd$label, type = cd$type, kind = cd$kind,
     coefficient = cd$row$coefficient, r = r, ci_low = lo, ci_high = hi, p = cd$p,
-    main = cd$type == "main", r_safeguard = NA_real_, floor_used = NA,
+    main = cd$type == "main", r_bound = NA_real_, r_safeguard = NA_real_, floor_used = NA,
     dir0 = NA, capped = FALSE, r_used = NA_real_, trials = NA_real_, items = NA_real_,
     stringsAsFactors = FALSE)
   for (nm in c("N_", "N100_", "Nnew_within_", "Nnew_between_"))
@@ -754,6 +793,7 @@
   se <- if (r >= 0) (r - lo) / zc else (hi - r) / zc
   bound <- abs(r) - stats::qnorm(conf) * se
   rs <- max(bound, sesoi); out$floor_used <- bound < sesoi
+  out$r_bound <- sign(r) * max(bound, 0)       # the safeguard before the floor
   out$r_safeguard <- sign(r) * rs
   ## the interval crosses zero: the direction of the effect is not
   ## established. The safeguard never crosses zero (the SESOI floor sees
@@ -795,11 +835,13 @@
       if (pow(mid, kk, MM, mp, mi, ng) >= target) hi_ <- mid else lo_ <- mid }
     ceiling(hi_ / step) * step
   }
-  ng0 <- if (cd$kind == "between") 2 else 1
+  ## within x between interaction: a comparison of two groups on the
+  ## participants' within contrast, so the same formula with N - 2 df
+  ng0 <- if (cd$kind == "between" || isTRUE(cd$mixed)) 2 else 1
   for (p in seq_along(power))
     out[[paste0("N_", pw_[p])]] <- solveN(power[p], k, M, ng = ng0)
   if (cd$kind == "within" && isTRUE(pp[["gate"]] == 1))
-    for (p in seq_along(power)) out[[paste0("N100_", pw_[p])]] <- solveN(power[p], 100, M)
+    for (p in seq_along(power)) out[[paste0("N100_", pw_[p])]] <- solveN(power[p], 100, M, ng = ng0)
   ## new factor with mod_levels conditions, effect present in only one of them
   ## (focused contrast, weights 1, -1/(m-1), ...): variance x m/(m-1); with the
   ## new factor between participants the participants are split over m groups.
@@ -977,7 +1019,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## random-effect columns hold the covariates at their mean (X stays as it is)
   gd <- .es2_grid(m, groups, tcols, toks, factorish)
   m$X <- gd$X; m$dc <- gd$dc; m$bk <- gd$bk; groups <- gd$groups
-  leak <- character(0)
+  leak <- zero_t <- character(0)
   out <- list(); notes <- list(); parts <- list(); info <- list()
   for (t in terms) {
     cols <- tcols[[t]]; T <- toks[[t]]
@@ -1275,6 +1317,13 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         "C4 use the participants' variation in the within part, within ",
         "groups (the F1 error term)."))
 
+    ## participants' variation in the effect estimated as 0: C4 holds trial
+    ## noise only and is probably too high
+    w0 <- typ[id] != "between" && is.finite(R2[4]) && is.finite(Wg[id]) && Wg[id] < 1e-4 * K4
+    if (w0) nt <- c(nt, paste0("The participants' variation in the effect is estimated as 0, ",
+      "so the pool of C4 holds trial noise only", if (length(items)) " (plus the items' part)" else "",
+      ": C4 and C4_100 are probably too high."))
+
     ## d only when it IS the classical value
     d <- rep(NA_real_, 5); das <- rep(NA_character_, 5)
     ## an item share below 0.1% of the pool counts as no item variance
@@ -1295,6 +1344,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     }
     out[[t]] <- data.frame(term = t, coefficient = c("C1", "C2", "C3", "C4",
       "C4_100"), R2 = R2, r = r, d = d, d_as = das, stringsAsFactors = FALSE)
+    if (w0) zero_t <- c(zero_t, t)
     ## extra information for the reports
     lo_lab <- hi_lab <- NA_character_; diff_raw <- NA_real_
     if (length(cols) == 1L && K == 2L) {
@@ -1323,7 +1373,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
                    p_moments = !is.null(p_added),
                    p_zero = isTRUE(p_added == 0),
                    i_missing = length(miss_i) > 0,
-                   leak = t %in% leak,
+                   leak = t %in% leak, w_zero = w0,
                    gate = gate, between = typ[id] == "between",
                    mixed = typ[id] == "mixed"))
     parts[[t]] <- c(e = e, T = Tt, W = Ww, T3 = T3, s2 = s2, K3 = K3, K4 = K4,
@@ -1343,6 +1393,9 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     notes[[t]] <- nt
   }
   es <- do.call(rbind, out); rownames(es) <- NULL
+  c4s <- c("C4", "C4_100")
+  es$flag <- ifelse(es$term %in% zero_t & es$coefficient %in% c4s & is.finite(es$R2),
+                    .es2_zero_txt, "")
 
   ## ---- two-level comparisons: simple effects and pairwise contrasts -------
   pl <- list()
@@ -1385,7 +1438,10 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       source = z$source, contrast = z$label,
       coefficient = c("C3", "C4", "C4_100"), R2 = z$pr$R2, r = z$pr$r,
       d = z$pr$d, d_as = z$pr$d_as, n_persons = z$pr$n_persons,
-      note = z$pr$note, stringsAsFactors = FALSE)))
+      note = z$pr$note,
+      flag = ifelse(c(FALSE, TRUE, TRUE) & is.finite(z$pr$R2) & z$pr$ptype != "between" &
+        z$pr$parts[["Wid"]] < 1e-4 * z$pr$parts[["K4"]], .es2_zero_txt, ""),
+      stringsAsFactors = FALSE)))
     ct$ci_low <- ct$ci_high <- NA_real_; ct$wald_ratio <- NA_real_
   }
   ## significance. Gaussian lmer: Satterthwaite t / F tests (lmerTest), the
@@ -1404,36 +1460,67 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     if (!is.null(m$A)) full <- as.numeric(t(m$A[pnames, pnames, drop = FALSE]) %*% full)
     matrix(full, nrow = 1)
   }
-  sat_p <- function(Lmat) tryCatch({
-    r <- if (nrow(Lmat) == 1L) lmerTest::contest(sat, Lmat, joint = FALSE)
-         else lmerTest::contest(sat, Lmat, joint = TRUE)
-    as.numeric(r[1, ncol(r)])
-  }, error = function(e) NA_real_)
+  ## c(p, F, df1, df2); one row: F = t^2
+  sat_t <- function(Lmat) tryCatch({
+    if (nrow(Lmat) == 1L) {
+      r <- lmerTest::contest(sat, Lmat, joint = FALSE)
+      c(as.numeric(r[1, ncol(r)]), r[1, "t value"]^2, 1, r[1, "df"])
+    } else {
+      r <- lmerTest::contest(sat, Lmat, joint = TRUE)
+      c(as.numeric(r[1, ncol(r)]), r[1, "F value"], r[1, "NumDF"], r[1, "DenDF"])
+    }
+  }, error = function(e) rep(NA_real_, 4))
+  tst <- list(); no_p <- character(0)
   p_test <- if (!is.null(sat)) "Satterthwaite t/F tests (lmerTest)" else
     "Wald z / chi-square tests (large-sample)"
   es$p <- NA_real_
   for (t in terms) {
-    cc <- intersect(tcols[[t]], vnm); if (!length(cc)) next
+    cc <- intersect(tcols[[t]], vnm); if (!length(cc)) { no_p <- c(no_p, t); next }
     b <- beta[cc]; V <- m$V[cc, cc, drop = FALSE]
-    pw <- if (length(cc) == 1L) 2 * stats::pnorm(-abs(b) / sqrt(V[1, 1])) else
-      tryCatch(stats::pchisq(as.numeric(t(b) %*% solve(V, b)), length(cc),
-                             lower.tail = FALSE), error = function(e) NA_real_)
+    okV <- all(is.finite(V)) && all(diag(V) > 0)
+    x2 <- if (!okV) NA_real_ else if (length(cc) == 1L) b^2 / V[1, 1] else
+      tryCatch(as.numeric(t(b) %*% solve(V, b)), error = function(e) NA_real_)
+    pw <- if (!is.finite(x2)) NA_real_ else if (length(cc) == 1L)
+      2 * stats::pnorm(-abs(b) / sqrt(V[1, 1])) else
+      stats::pchisq(x2, length(cc), lower.tail = FALSE)
+    tst[[t]] <- c(x2 / length(cc), length(cc), Inf)
     if (!is.null(sat)) {
       Lm <- do.call(rbind, lapply(cc, function(c1) to_fit(setNames(1, c1))))
-      ps <- sat_p(Lm); if (is.finite(ps)) pw <- ps
+      ps <- sat_t(Lm); if (is.finite(ps[1])) { pw <- ps[1]; tst[[t]] <- ps[-1] }
     }
+    if (!is.finite(pw)) no_p <- c(no_p, t)
     es$p[es$term == t] <- pw
   }
+  if (length(no_p)) {
+    se_txt <- paste0("No p value and no confidence interval for ", paste(no_p, collapse = ", "),
+      ": the fitted model gives no (valid) standard error",
+      if (m$family == "clmm") paste0(". For a clmm this happens when the Hessian is singular or was ",
+        "not computed; check the convergence of the model, refit it with Hess = TRUE, merge rare ",
+        "response categories, or simplify the model") else "", ".")
+    for (t in no_p) notes[[t]] <- c(notes[[t]], paste0("No p value and no confidence interval: ",
+      "the fitted model gives no (valid) standard error for this effect."))
+    if (!quiet) message("lme_eff_sizes: ", se_txt)
+  } else se_txt <- NULL
   if (!is.null(ct)) {
-    ct$p <- NA_real_
+    ct$p <- NA_real_; ctF <- rep(NA_real_, length(pl))
     for (k in seq_along(pl)) {
       Lk <- pl[[k]]$pr$L[vnm]
       se <- sqrt(as.numeric(t(Lk) %*% m$V[vnm, vnm, drop = FALSE] %*% Lk))
       est <- sum(Lk * beta[vnm])
       pw <- if (is.finite(se) && se > 0) 2 * stats::pnorm(-abs(est) / se) else NA_real_
-      if (!is.null(sat)) { ps <- sat_p(to_fit(Lk)); if (is.finite(ps)) pw <- ps }
+      ctF[k] <- if (is.finite(se) && se > 0) (est / se)^2 else NA_real_
+      if (!is.null(sat)) { ps <- sat_t(to_fit(Lk)); if (is.finite(ps[1])) pw <- ps[1] }
       ct$p[(k - 1L) * 3L + 1:3] <- pw
     }
+  }
+  ## R2 corrected for the noise in the effect itself (as omega squared beside
+  ## eta squared): e contains, on average, the sampling variance of the
+  ## effect, e / F; e_adj = e (1 - 1 / F), not below 0
+  adj <- function(R2, Fv) { k <- pmax(0, 1 - 1 / Fv); R2 * k / (R2 * k + 1 - R2) }
+  Fs <- vapply(es$term, function(t) if (is.null(tst[[t]])) NA_real_ else unname(tst[[t]][1]), numeric(1))
+  es$R2_adj <- unname(adj(es$R2, Fs)); es$r_adj <- sign(es$r) * sqrt(es$R2_adj)
+  if (!is.null(ct)) {
+    ct$R2_adj <- adj(ct$R2, rep(ctF, each = 3L)); ct$r_adj <- sign(ct$r) * sqrt(ct$R2_adj)
   }
 
   ## ---- confidence intervals ---------------------------------------------
@@ -1448,11 +1535,40 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   if (!isFALSE(ci) && ci_method == "wald" && !is.null(m$V)) {
     ci <- if (isTRUE(ci)) 0.95 else ci
     z <- stats::qnorm(1 - (1 - ci) / 2)
+    multi_ci <- FALSE
+    ## standard error of R2 due to the estimated variance pool
+    pool_se <- function(p, coefficient, e, D) {
+      vp <- switch(coefficient,
+        C1 = c(p[["Tid"]], p[["ItT"]]), C2 = c(p[["Wid"]], p[["ItW"]]),
+        C3 = c(p[["Tid"]] + p[["K3"]], p[["ItW"]]),
+        C4 = c(p[["Wid"]] + p[["K4"]], p[["ItW"]]),
+        C4_100 = c(p[["Wid"]] + p[["K4"]], p[["ItW"]]))
+      varD <- 2 * vp[1]^2 / max(p[["N"]] - 1, 1) +
+        if (is.finite(p[["M"]])) 2 * vp[2]^2 / max(p[["M"]] - 1, 1) else 0
+      e / (e + D)^2 * sqrt(varD)
+    }
     for (i in seq_len(nrow(es))) {
       cc <- tcols[[es$term[i]]]
+      if (length(cc) > 1L) {
+        ## several contrast columns: interval for R2 (no direction). Limits
+        ## of the noncentrality of the term's F test, converted to e; the
+        ## uncertainty of the pool is added as for the other intervals.
+        Fv <- tst[[es$term[i]]]; p <- parts[[es$term[i]]]; R2 <- es$R2[i]
+        if (is.null(p) || is.null(Fv) || !is.finite(Fv[1]) || Fv[1] <= 0 ||
+            !is.finite(R2) || R2 <= 0) next
+        nl <- .es2_ncp(Fv[1], Fv[2], Fv[3], ci); if (anyNA(nl)) next
+        e <- p[["e"]]; D <- e * (1 - R2) / R2; el <- e * nl / (Fv[1] * Fv[2])
+        lim <- el / (el + D); sp <- z * pool_se(p, es$coefficient[i], e, D)
+        es$ci_low[i] <- max(0, R2 - sqrt(max(0, R2 - lim[1])^2 + sp^2))
+        es$ci_high[i] <- min(1, R2 + sqrt(max(0, lim[2] - R2)^2 + sp^2))
+        multi_ci <- TRUE
+        next
+      }
       if (length(cc) != 1L || is.na(es$r[i]) || !(cc %in% colnames(m$V))) next
       p <- parts[[es$term[i]]]
-      b <- beta[cc]; se <- sqrt(m$V[cc, cc]); r <- es$r[i]; R2 <- es$R2[i]
+      b <- beta[cc]; r <- es$r[i]; R2 <- es$R2[i]
+      if (!is.finite(m$V[cc, cc]) || m$V[cc, cc] <= 0) next
+      se <- sqrt(m$V[cc, cc])
       if (is.null(p)) {          # covariate: Wald part only
         se_r_w <- se * abs(r / b) * (1 - r^2)
         es$wald_ratio[i] <- 1
@@ -1461,14 +1577,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       }
       se_r_w <- se * abs(r / b) * (1 - r^2)
       e <- p[["e"]]; D <- e * (1 - R2) / R2
-      vp <- switch(es$coefficient[i],
-        C1 = c(p[["Tid"]], p[["ItT"]]), C2 = c(p[["Wid"]], p[["ItW"]]),
-        C3 = c(p[["Tid"]] + p[["K3"]], p[["ItW"]]),
-        C4 = c(p[["Wid"]] + p[["K4"]], p[["ItW"]]),
-        C4_100 = c(p[["Wid"]] + p[["K4"]], p[["ItW"]]))
-      varD <- 2 * vp[1]^2 / max(p[["N"]] - 1, 1) +
-        if (is.finite(p[["M"]])) 2 * vp[2]^2 / max(p[["M"]] - 1, 1) else 0
-      se_R2_d <- e / (e + D)^2 * sqrt(varD)
+      se_R2_d <- pool_se(p, es$coefficient[i], e, D)
       se_r <- sqrt(se_r_w^2 + (se_R2_d / (2 * abs(r)))^2)
       es$wald_ratio[i] <- se_r / se_r_w
       es$ci_low[i] <- max(-1, r - z * se_r)
@@ -1506,7 +1615,12 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       else paste0("Here the variance pools widen the plain Wald intervals by ",
         "at most ", round(100 * (mx - 1)), "%, so the approximate intervals ",
         "should be adequate; the bootstrap (ci_method = \"boot\") remains ",
-        "the reference."))
+        "the reference."),
+      if (multi_ci) paste0(" For terms with several contrast columns the interval is for R^2: ",
+        "limits of the noncentral F (or chi-square) distribution of the term's test, plus the ",
+        "uncertainty of the pools. It cannot go below 0, so a lower limit of 0 means that the ",
+        "effect may be absent; it always contains the printed R^2, which is itself too high in ",
+        "small samples (see R2_adj).") else "")
   }
   if (!isFALSE(ci) && ci_method == "boot") {
     if (m$family == "clmm")
@@ -1575,6 +1689,13 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## general caveats (console and HTML)
   caveats <- c(
     ci_note,
+    se_txt,
+    if (length(zero_t)) paste0("The participants' variation in the effect was estimated as 0 for ",
+      paste(zero_t, collapse = ", "), ": C4 and C4_100 of these effects are probably too high ",
+      "(marked in the output)."),
+    paste0("R2_adj and r_adj are corrected for the noise in the effect itself (e reduced by e / F, ",
+      "as omega squared beside eta squared); r and R2 are too high in small samples, most of all ",
+      "for small effects and terms with several contrast columns. The intervals belong to r and R2."),
     if (!gd$complete) paste0("The design has empty cells: ", gd$n_cells, " of the ",
       gd$n_comb, " combinations of the factor levels occur. The cells cannot be weighted ",
       "equally; the other factors are averaged by their numbers of trials (as in Version ",
@@ -1657,16 +1778,17 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     ints <- character(0)
     for (t in names(info)) {
       inf <- info[[t]]; p <- parts[[t]]
-      if (is.null(p) || length(inf$cols) != 1L || isTRUE(inf$flags$mixed)) next
+      if (is.null(p) || length(inf$cols) != 1L) next
       typ <- if (inf$n_cells == 2L) "main" else if (inf$n_cells == 4L &&
                length(toks[[t]]) == 2L) "interaction" else next
+      mixed <- isTRUE(inf$flags$mixed)
       kind <- if (isTRUE(inf$flags$between)) "between" else "within"
       row <- es[es$term == t & es$coefficient == if (kind == "within") "C4" else "C3", ]
       lab <- if (typ == "main" && !is.na(inf$hi)) paste0(t, ": ", inf$hi, " - ", inf$lo)
              else if (typ == "interaction") paste0("interaction ",
                paste(toks[[t]], collapse = " x ")) else t
       cand[[length(cand) + 1L]] <- list(label = lab, type = typ, kind = kind, row = row,
-        pp = ppx(p, inf), p = row$p[1], term = t)
+        pp = ppx(p, inf), p = row$p[1], term = t, mixed = mixed)
       if (typ == "interaction") ints <- c(ints, t)
     }
     if (!is.null(ct)) for (k in seq_along(pl)) {
@@ -1772,6 +1894,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   invisible(res)
 }
 
+.es2_zero_txt <- "slope variance 0: probably too high"
 .es2_lab <- c(C1 = "trial level, total", C2 = "trial level, within",
               C3 = "cell means, with participants' level", C4 = "cell means, within",
               C4_100 = "C4 at 100 trials per condition")
@@ -1793,6 +1916,11 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
                       r = round(s$r, digits), `CI low` = round(s$ci_low, digits),
                       `CI high` = round(s$ci_high, digits),
                       R2 = round(s$R2, digits), check.names = FALSE)
+    if (all(is.na(s$r)) && any(is.finite(s$ci_low)))
+      names(tab)[4:5] <- c("R2 CI low", "R2 CI high")
+    if (!is.null(s$r_adj)) if (all(is.na(s$r))) tab$R2_adj <- round(s$R2_adj, digits) else
+      tab$r_adj <- round(s$r_adj, digits)
+    if (any(nzchar(s$flag))) tab$flag <- s$flag
     if (any(!is.na(s$d))) {
       tab$d <- round(s$d, digits)
       tab[["d as"]] <- ifelse(is.na(s$d_as), "", s$d_as)
@@ -1821,6 +1949,7 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
                         d = round(s$d, digits),
                         `d as` = ifelse(is.na(s$d_as), "", s$d_as),
                         note = s$note, check.names = FALSE)
+      if (any(nzchar(s$flag))) tab$flag <- s$flag
       tab$contrast[duplicated(tab$contrast)] <- ""
       if (all(!nzchar(tab$note))) tab$note <- NULL
       print(tab, row.names = FALSE)
@@ -2071,8 +2200,12 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
   if (is.na(c3$r)) {
     txt <- paste0(head, " It had R² = ", .es2_fr(c3$R2, 3), " relative to the variability of ",
                   "the condition means (C3)")
+    ci2 <- function(w) if (is.finite(w$ci_low)) paste0(", ", round(100 * x$ci_level), "% CI [",
+      .es2_fr(w$ci_low, 3), ", ", .es2_fr(w$ci_high, 3), "]") else ""
+    txt <- paste0(txt, ci2(c3))
     if (!is.na(c4$R2)) txt <- paste0(txt, " and R² = ", .es2_fr(c4$R2, 3),
-                                     " relative to the participants' variation in the effect (C4)")
+                                     " relative to the participants' variation in the effect (C4",
+                                     ci2(c4), ")")
     return(paste0(txt, "."))
   }
   txt <- paste0(head, " Relative to the variability of the participants'", if (it) " and items'" else "",
@@ -2195,6 +2328,13 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
         "and how much participants differ in the effect could not be estimated from the data. ",
         "C4 and C4_100 are therefore not given: they would have to assume that all participants ",
         "show the same effect, and would be too high if they do not. Refit the model with this slope."))
+    if (isTRUE(f$w_zero))
+      w <- c(w, paste0(t, ": the variation of the participants in this effect was estimated as 0. ",
+        "C4 and C4_100 then hold trial noise only and are probably too high; rely on C3."))
+    if (isTRUE(f$leak))
+      w <- c(w, paste0(t, ": some combinations of the conditions do not occur in the data, and the ",
+        "other variables are not balanced over the levels of this one. Their effects are partly ",
+        "in this effect size (not in its p value)."))
     if (isTRUE(f$i_missing))
       w <- c(w, paste0(t, ": your model has no random slope for this effect over items, ",
         "and how much items differ in the effect could not be estimated from the data. ",
@@ -2273,7 +2413,9 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
 }
 .es2_plan_notes <- function(z, ps) {
   c(if (isTRUE(z$floor_used)) paste0("safeguard below r = ", .es2_fr(ps$sesoi),
-      "; the smallest effect of interest was used"),
+      "; the smallest effect of interest was used",
+      if (!is.null(z$r_bound) && is.finite(z$r_bound)) paste0(" (the safeguard itself was ",
+        .es2_fr(z$r_bound), "), so N is the number for any effect of that size, not for this one") else ""),
     if (isTRUE(z$capped)) paste0("capped: safeguard r was ", .es2_fr(z$r_safeguard)),
     if (isTRUE(z$dir0)) paste0("the 95% interval crosses zero: the direction of ",
       "the effect is not established; the numbers are planned for an effect of ",
@@ -2585,7 +2727,7 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
   es <- x$effect_sizes
   term_html <- vapply(unique(es$term), function(t) {
     s <- es[es$term == t, intersect(c("coefficient", "R2", "r", "ci_low", "ci_high", "d", "d_as",
-                            "wald_ratio", "p"), names(es))]
+                            "wald_ratio", "p", "R2_adj", "r_adj", "flag"), names(es))]
     p <- x$parts[[t]]; inf <- x$info[[t]]
     paste0("<h3>", .es2_esc(t), "</h3>", tab(s),
       if (!is.null(p)) paste0("<p><strong>Pool components</strong> (analysis scale): ",
@@ -2624,7 +2766,7 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
     "<li><strong>s2</strong>: trial noise of one observation (sigma^2; pi^2/3 on latent ",
     "logit scales; mean p(1-p) on the probability scale).</li>",
     "<li><strong>K3, K4, K100</strong>: trial noise kept in the participants' cell means ",
-    "(each participant's own counts; K4 and K100 projected on the term's pattern; K100 at 100 ",
+    "(each participant's own counts, design cells weighted equally; K4 and K100 projected on the term's pattern; K100 at 100 ",
     "trials per cell), plus item noise that does not cancel (items seen by a participant in ",
     "one cell only).</li>",
     "<li>Single-effect rule: no other fixed effect enters any pool. Missing random slopes: ",
@@ -2638,7 +2780,13 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
     "participants.</li>",
     "<li>Intervals (default): Wald SE of the effect plus the pool's sampling variance ",
     "2 v^2 / (N - 1) per random factor (delta method); wald_ratio = this SE / plain Wald SE. ",
-    "Bootstrap: lme4::bootMer, percentile.</li></ul>")
+    "Bootstrap: lme4::bootMer, percentile. Terms with several contrast columns: interval for R2 from ",
+    "the noncentrality limits of the term's F (or chi-square) test, plus the pool part.</li>",
+    "<li>R2_adj, r_adj: e replaced by e (1 - 1/F), not below 0.</li>",
+    "<li>Equal weights: the other factors of the design are averaged with equal weights for the ",
+    "design's cells, covariates are held at their mean, and the noise of an equally weighted cell ",
+    "mean is s2 sum(1/n) / J^2 over the J design cells of a participant. With empty cells the ",
+    "trials are averaged instead.</li></ul>")
   json <- .es2_json(list(version = x$version, family = x$family, scale = x$scale,
     call = x$call, participant_factor = x$id, item_factors = as.list(x$items),
     n_obs = x$n_obs, n_participants = x$n_participants, n_items = as.list(x$n_items),
@@ -2687,8 +2835,9 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
     "capped at 2x the safeguard main effect (smallest cap over the non-reversing factors; column capped, ",
     "r_used). With full attenuation and independent simple effects the interaction has the same power as ",
     "the main effect; partial attenuation (e.g. effect half as large in one condition) halves the ",
-    "difference and needs about 4x the participants. Mixed (between x within) and multi-df interactions ",
-    "are not planned here.</p>",
+    "difference and needs about 4x the participants. In a mixed interaction (between x within) the participants' within ",
+    "contrasts of two groups are compared: same formula, N - 2 df, N = total over the two groups. ",
+    "Multi-df interactions are not planned here.</p>",
     "<p><b>New factor</b> (columns Nnew_*): a new factor with m = ",
     if (!is.null(x$plan_settings)) x$plan_settings$new_levels else 2,
     " levels, effect present in one level only, tested with the focused contrast (1, -1/(m-1), ...). ",
