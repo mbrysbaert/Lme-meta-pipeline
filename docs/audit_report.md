@@ -188,9 +188,9 @@ Power was calculated for the effects with one degree of freedom, from r and the 
 - **Power for the median effect:** the power of each study to detect an effect of the median size of its group; the table gives the median over the studies.
 - **Mean power:** each effect has its own size, corrected for chance by subtracting 1/N from r²/(1 − r²).
 
-*Table 9. Power and the share of tests that were significant.*
+*Table 9. Power and the share of tests that were significant. N and r are medians.*
 
-| Effect | Effects | Median N | Coefficient | Median r | Power for the median effect | Mean power | Significant |
+| Effect | Effects | N | Coefficient | r | Power for the median effect | Mean power | Significant |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | Main, between | 29 | 134 | C3 | .219 | .73 | .58 | .59 |
 | Main, within | 439 | 48 | C4 | .432 | .90 | .66 | .68 |
