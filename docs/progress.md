@@ -1674,3 +1674,5 @@ weights for all cells, the code averages the other factors by trials.
 
 26 Dec: lme_eff_sizes, problem A confirmed by simulation (R/dev/sim_problem_A.R; results in docs/lme_eff_sizes_start.md, section 8). New: the p values of pairwise comparisons
 leak too. Questions of section 5 put to the author; no code of a new version yet.
+
+26 Dec: author answered the questions on lme_eff_sizes 2.1 (equal weights everywhere, all extra points, one rerun later): docs/lme_eff_sizes_start.md, section 8.

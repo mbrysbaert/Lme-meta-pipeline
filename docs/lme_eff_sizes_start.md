@@ -65,8 +65,8 @@ audit_template.md, registration) must be changed by hand.
 | condition | true A | mean coefficient | mean difference in 2.0 | p < .05 | median abs. C4 r in 2.0 | same with equal weights | median CI width |
 |---|---|---|---|---|---|---|---|
 | balanced, B = 50 | 0 | 0.5 | 0.5 | 7.5% | .13 | .13 | 0.70 |
-| 25 against 23 trials, B = 50 | 0 | -0.7 | 1.4 | 4.5% | .12 | .12 | 0.61 (32% wider than 1) |
-| 3:1, B = 50 | 0 | -0.4 | 24.9 | 4% | .61 | .14 | 1.42 (76% wider than 1) |
+| 25 against 23 trials, B = 50 | 0 | -0.7 | 1.4 | 4.5% | .12 | .12 | 0.61 (32% of the intervals are wider than 1) |
+| 3:1, B = 50 | 0 | -0.4 | 24.9 | 4% | .61 | .14 | 1.42 (76% of the intervals are wider than 1) |
 | 3:1, B = -50 | 25 | 24.7 | -0.3 | 96.5% | .12 | .59 | 0.14 |
 | 3:1, B = 0 | 25 | 25.5 | 25.4 | 99% | .63 | .62 | 0.41 |
 
@@ -81,4 +81,9 @@ audit_template.md, registration) must be changed by hand.
 - Small side effect: the participants' variation W is also too large (119 to 134 against 105 when balanced), because their slopes for B leak in.
 
 ### Decisions of the author
-(waiting for the answers to section 5; no code of 2.1 written yet)
+26 Dec 2026, answers to section 5:
+1. Equal weights for all cells of the design. With empty cells: the calculation of 2.0 and a warning. The p values of pairwise comparisons and simple effects follow the equal weights too.
+2. The same weights for all coefficients (C1-C4_100), for the variance pools and for the trial noise: one effect has one e.
+3. All points of sections 3 and 4 are included: interval for terms with more than 1 df, warning for clmm without standard errors, planning, small-sample points for C4.
+4. Name 2.1. There is no master copy outside this repository.
+5. JoC sample: one rerun, later, together with joc.215 (not before 15 January 2027) and any change of the RT outlier rule. Nothing is rerun now.
