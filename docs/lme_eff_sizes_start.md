@@ -124,3 +124,14 @@ D. Binomial, probability scale: interval from the standard error of the differen
    r then has the sign of the difference in proportions; a note appears when the log-odds coefficient has the other sign.
 B, C and D change results of balanced designs; everything else in balanced designs is still equal to 2.0 (test_balanced.R).
 E. Trial on the test cases of section 2 allowed: workflow trial_2_1.yml, output in results/adhoc/trial_2_1/. Nothing in studies/ is changed.
+
+### 26 Dec 2026: trial on the five test cases (results/adhoc/trial_2_1/<study>/terms.csv, workflow trial_2_1.yml)
+2.0 reproduces the stored r (largest difference 3e-6); no p of a term changes; no interval wider than 1 is left. C3, Gaussian, 2.0 -> 2.1:
+joc62_e2_mt Current:Proportion .11 [-1, 1] -> .00 [-.03, .03] (p .97); joc62_e1_mt the same term .01 -> .04 [.02, .07] (p < .001; C4 .13 -> .43); joc501_e2 Group .07 [-1, 1] -> .00 [-.09, .10];
+joc59_e1_liking CSType:Contingency -.01 [-1, 1] -> .00 [-.09, .09]; joc143_offline_rt Congruency:PrevCongruency .00 [-.39, .39] -> .00 [-.02, .02].
+The work on 2.1 is finished. Report for the author (Claude doc): https://claude.ai/artifact/GRkN7gFDfgosQcZdtzuMdz
+
+### At the rerun (one time; decision 5)
+1. Copy R/dev/lme_eff_sizes_2.1.R over R/lme_eff_sizes.R (this makes all analyses rerun). 2. R/run_experiment.R writes lme_eff_sizes = "Version 2.0" in run_info.json: change to 2.1.
+3. New columns in effect_sizes (R2_adj, r_adj, flag) and intervals for R2 in ci_low / ci_high of terms with more than 1 df (r is NA there): check that the scripts of section 7 do not take them for intervals of r.
+4. Then section 7.

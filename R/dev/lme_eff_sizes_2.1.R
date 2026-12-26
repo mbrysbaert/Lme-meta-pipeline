@@ -1,5 +1,5 @@
 ## lme_eff_sizes.R -------------------------------------------------------------
-## Version 2.1 (December 2026, in development). Standardized effect sizes (r
+## Version 2.1 (2026-12-26). Standardized effect sizes (r
 ## and R^2) for mixed-effects models, based on the variance decomposition of
 ## the model.
 ##
