@@ -1617,3 +1617,9 @@ Totals before the check corrected in the registration and protocol.md: 94 agree,
 
 Read meta_start.md; its section 4 put to the author with recommendations, waiting for the answers. Screen of r against p (meta_start.md,
 section 3, last point): the wide intervals come from unbalanced designs, where r and p refer to different differences. No result changed.
+
+## 26 Dec: focal-effects table and numbers for section 8 of the article (no model fitted)
+
+Author sent the text of section 8; answers to the questions in meta_start.md, section 4. scripts/meta_focal_table.py makes results/meta/:
+1143 focal effects (694 main, 449 interactions), 156 papers, 343 experiments, 608 analyses. Medians main / interaction: C3 .131 / .048,
+C4 .430 / .200. Filled-in text with Table 2 and Figure 13: docs/section8_draft.md. Waiting for the author before the z-curve.

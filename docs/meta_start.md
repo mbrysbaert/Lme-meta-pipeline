@@ -42,5 +42,14 @@ Read this file instead of protocol.md and progress.md. No policy is set here; se
 4. How to weight, given the intervals in section 3?
 5. The registration is not submitted yet: report these analyses as descriptive / pilot, as its Part 1?
 
+### Answers (author, 26 Dec, through his text of section 8 of the article: docs/section8_draft.md)
+1. Overall distributions of the C values, main effects apart from interactions. Purely descriptive: the focus is the method, not theory.
+2. |r| = sqrt(R2), terms with more than 1 df included. Route-specific models (not the Gaussian ones); Gaussian for continuous outcomes.
+3. All focal effects. 4. No pooling, so no weights: quartiles. 5. Descriptive.
+Not answered yet: the 37 effects where r and p do not fit (kept; medians are the same without them); how z-curve handles dependence.
+Choices of Claude, to be confirmed: definition of power and required N (end of section8_draft.md). The N_80 of lme_eff_sizes (plan of
+18 Dec) cannot be used: its floor of r = .10 puts 61% of the within interactions at that floor, and it skips between x within interactions.
+Match of focal terms: by factors in any order, 1143 of 1149 (the 6 others are joc.215).
+
 ## 5. Finished
 The closing steps of the coding check (appendix, decision log, counts of the registration) were done on 25 Dec.
