@@ -190,12 +190,12 @@ Power was calculated for the effects with one degree of freedom, from r and the 
 
 *Table 9. Power and the share of tests that were significant.*
 
-| Effect | Effects | Median N | Median r | Power for the median effect | Mean power | Significant |
-|:---|---:|---:|---:|---:|---:|---:|
-| Main, between | 29 | 134 | .219 (C3) | .73 | .58 | .59 |
-| Main, within | 439 | 48 | .432 (C4) | .90 | .66 | .68 |
-| Interaction, between × within | 52 | 90 | .184 (C4) | .42 | .40 | .46 |
-| Interaction, within | 167 | 60 | .183 (C4) | .29 | .42 | .46 |
+| Effect | Effects | Median N | Coefficient | Median r | Power for the median effect | Mean power | Significant |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| Main, between | 29 | 134 | C3 | .219 | .73 | .58 | .59 |
+| Main, within | 439 | 48 | C4 | .432 | .90 | .66 | .68 |
+| Interaction, between × within | 52 | 90 | C4 | .184 | .42 | .40 | .46 |
+| Interaction, within | 167 | 60 | C4 | .183 | .29 | .42 | .46 |
 
 The mean power is close to the share of significant tests. The coefficients and the p values thus fit together, although they do not constitute independent evidence. The power for the median effect shows a larger contrast between main effects and interactions, because the sizes of the effects differ much within each group.
 
