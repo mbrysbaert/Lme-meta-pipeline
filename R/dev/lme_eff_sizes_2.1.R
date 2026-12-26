@@ -18,6 +18,8 @@
 ##      the variance pools. In ci_low / ci_high, as with the bootstrap.
 ##   3. clmm with a single predictor: p and interval are now given (2.0 lost
 ##      the standard error). Warning when a model gives no standard errors.
+##      Models with uncorrelated slopes (||) and more items than participants
+##      no longer stop with "subscript out of bounds".
 ##   4. Planning: 2 x 2 interactions between x within are planned too;
 ##      r_bound = the safeguard before the floor (sesoi) is applied.
 ##   5. New columns: R2_adj / r_adj (corrected for the noise in the effect,
@@ -331,9 +333,19 @@
     vcl <- lme4::VarCorr(fit)
     mml <- lme4::getME(fit, "mmList")
     fl <- lme4::getME(fit, "flist")
+    ## lme4 can sort cnms (by number of levels) differently from mmList:
+    ## match them by grouping factor and column names, not by position
+    mg <- sub("^.*\\|\\s*", "", names(mml)); used <- rep(FALSE, length(mml))
+    pos <- integer(length(cnms))
+    for (i in seq_along(cnms)) {
+      same <- !used & vapply(mml, function(M) identical(colnames(M), cnms[[i]]), logical(1))
+      j <- which(same & mg == names(cnms)[i]); if (!length(j)) j <- which(same)
+      pos[i] <- if (length(j)) j[1] else i
+      used[pos[i]] <- TRUE
+    }
     blocks <- lapply(seq_along(cnms), function(i) {
       g <- names(cnms)[i]
-      Z <- as.matrix(mml[[i]])[, cnms[[i]], drop = FALSE]
+      Z <- as.matrix(mml[[pos[i]]])[, cnms[[i]], drop = FALSE]
       list(g = g, f = fl[[g]], S = as.matrix(vcl[[i]]), Z = Z)
     })
     sig2 <- if (family == "gaussian") stats::sigma(fit)^2 else pi^2 / 3
@@ -1678,7 +1690,9 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     ci_note <- paste0(round(100 * lev), "% percentile intervals from a ",
       "parametric bootstrap (lme4::bootMer, ", nsim, " refits, seed ", seed,
       ", ", nfail, " failed; ", formatC(tt, format = "f", digits = 1),
-      " min). For terms with several contrast columns the interval is for R^2. ",
+      " min). For terms with several contrast columns the interval is for R^2; it lies too high ",
+      "when the effect is small (R^2 of simulated data is itself too high, so the lower limit is ",
+      "never 0): judge by p or by the default interval whether there is an effect. ",
       "Note: when a slope was estimated from the data (method of moments), ",
       "the simulated data come from the model without that slope, so its ",
       "share of the uncertainty is understated.",

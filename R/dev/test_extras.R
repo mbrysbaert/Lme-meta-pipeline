@@ -53,6 +53,10 @@ f <- q(lme4::lmer(y ~ A + B + (1 | P), d, control = ctl)); a <- run(f, d, e = v2
 ok("empty cell: r as in 2.0", max(abs(a$effect_sizes$r - b$effect_sizes$r), na.rm = TRUE) < 1e-12)
 ok("   warning", any(grepl("empty cells", b$notes$A)) && any(grepl("empty cells", b$caveats)))
 
+set.seed(4); d <- expand.grid(P = 1:10, I = 1:30, A = h, r = 1:2); d$y <- rnorm(10)[d$P] + rnorm(10)[d$P] * d$A + rnorm(30)[d$I] + rnorm(nrow(d))
+d$P <- factor(d$P); d$I <- factor(d$I); b <- run(q(lme4::lmer(y ~ A + (1 + A || P) + (1 | I), d)), d); a <- run(q(lme4::lmer(y ~ A + (1 | I) + (1 + A || P), d)), d, e = v20)
+ok("more items than participants with ||: runs, same as 2.0 with the items first", max(abs(a$effect_sizes$r - b$effect_sizes$r), na.rm = TRUE) < 1e-3)
+
 ## ---- 4. slope variance 0, adjusted values, more than 1 df, reports ---------------
 set.seed(5); d <- expand.grid(P = 1:30, A = 1:3, B = h, r = 1:10)
 d$y <- 600 + c(0, 15, 30)[d$A] + 20 * d$B + rnorm(30, 0, 60)[d$P] + rnorm(nrow(d), 0, 100); d$P <- factor(d$P); d$A <- factor(d$A); contrasts(d$A) <- contr.sum(3)

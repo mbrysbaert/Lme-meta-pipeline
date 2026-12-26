@@ -87,3 +87,41 @@ audit_template.md, registration) must be changed by hand.
 3. All points of sections 3 and 4 are included: interval for terms with more than 1 df, warning for clmm without standard errors, planning, small-sample points for C4.
 4. Name 2.1. There is no master copy outside this repository.
 5. JoC sample: one rerun, later, together with joc.215 (not before 15 January 2027) and any change of the RT outlier rule. Nothing is rerun now.
+
+### 26 Dec 2026: version 2.1 written and tested (R/dev/lme_eff_sizes_2.1.R)
+R/lme_eff_sizes.R is unchanged (md5 300f83f48b7d95730fdb96d73a81c1dd). Only simulated data and the example sets were used; no article was reanalysed. 2.1 has not been
+tried on real JoC data: that is test 5 of section 6 and needs his yes.
+
+Tests (run from the root; output in R/dev/out/):
+- `test_balanced.R`: 17 designs (Gaussian, binomial on both scales, clmm; within, between, mixed; counterbalanced lists; also single-factor designs with unequal numbers).
+  All numbers equal to 2.0, largest deviation 1.4e-12.
+- `test_unbalanced.R`: difference behind r = coefficient that p tests, also with covariates; p of pairwise comparisons and simple effects = test with equal weights.
+  Simulation with known effects, 200 data sets per condition (coverage of the 95% interval, median width):
+  3:1, A = 0, B = 50: 2.0 82%, 1.53; 2.1 93%, 0.70. A = 25, B = -50: 2.0 4%; 2.1 94%. A = 25, B = 50: 2.0 16%; 2.1 96%.
+  Binomial A = 0: 2.0 79%, 1.66; 2.1 98%, 0.65; A = .5: 2.0 2%; 2.1 94%. Between participants A = 40: 2.0 19%; 2.1 94%.
+- `sim_multidf_ci.R`: interval for R2, 300 data sets in each of 12 conditions: coverage 96-100% (slightly wide). `test_multidf_boot.R`: upper limits as in the bootstrap; the lower limits
+  of the bootstrap are higher and never 0, because R2 of simulated data is itself too high. The default interval is the better one here (said in the output).
+- `test_extras.R`: planning of mixed interactions (N for 80%: simulated power .82), models without standard errors, empty cells, flag, reports.
+- `test_examples.R`: the unchanged runner works with 2.1. The results stored in examples/sim_2x2 are older than the present exclusion rule (n = 1604 and 1776, now 1546 and 1920).
+
+Choices made while coding (tell the author if one must change):
+- Noise of an equally weighted cell mean: s2 * sum(1/n) / J^2 over the J design cells of a participant. A participant who misses a design cell: mean corrected for the average difference.
+- Covariates are held at their mean, so a covariate that differs between conditions no longer leaks into r.
+- The interval for R2 is in ci_low / ci_high (as with the bootstrap) and always contains the printed R2. It is an interval for R2, not for sqrt(R2).
+- New columns R2_adj, r_adj (e reduced by e / F) and flag. r and R2 themselves are not changed, and the intervals belong to them.
+- Planning: the floor of .10 (argument sesoi) was NOT changed; r_bound gives the safeguard before the floor, and the note says that N then holds for any effect of that size.
+
+Errors of 2.0 repaired on the way:
+- clmm with a single predictor: p and interval were lost (a matrix became a number). This explains exactly the 3 effects without p: joc73_e1_expect, joc73_e2_expect, joc393_e1.
+- Uncorrelated slopes (||) with more items than participants: "subscript out of bounds". The runner avoids it (items first in the formula): no stored result is affected.
+
+### OPEN: questions for the author (R/dev/check_open_points.R; nothing changed for them)
+A. Empty cells. The rule of 26 Dec (keep 2.0, warn) rested on "equal weights cannot be estimated". That is too strict: when the model has no term that needs the empty cell
+   (e.g. A + B), equal weights can be computed from the model, and p tests exactly that. Example: true effect 0, r = -.55 [-1, 1], p = .81. Recommended: equal weights from the
+   model whenever all its coefficients can be estimated; 2.0 with a warning only otherwise.
+B. Balanced designs, model WITHOUT a by-participant slope: the moments estimate of the participants' variation is too small when another factor has a large effect, because that
+   effect is counted as trial noise. True W = 100: estimate 109, 57 and 3 with an effect of B of 0, 100 and 200 ms (noise SD 100); C4 .43, .45, .48. Recommended: repair (changes balanced results).
+C. Balanced designs, binomial route, probability scale: the effect of another BETWEEN-participants factor enters the pool (against the single-effect rule). r of G: .25, .20 and .12
+   with an effect of K of 0, 1.5 and 3 logits. Recommended: repair (changes balanced results).
+D. Binomial route: about 10-14% of the null effects still get an interval wider than 1, also in balanced designs (as in 2.0): the difference in probabilities is not exactly 0 when the
+   coefficient is. Recommended: compute the standard error on the probability scale (changes balanced results).

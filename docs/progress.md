@@ -1676,3 +1676,5 @@ weights for all cells, the code averages the other factors by trials.
 leak too. Questions of section 5 put to the author; no code of a new version yet.
 
 26 Dec: author answered the questions on lme_eff_sizes 2.1 (equal weights everywhere, all extra points, one rerun later): docs/lme_eff_sizes_start.md, section 8.
+
+26 Dec: lme_eff_sizes 2.1 written and tested in R/dev/ (balanced designs: same as 2.0; unbalanced: no leak). Cause of the 3 clmm effects without p found (single predictor). Four open points for the author: end of docs/lme_eff_sizes_start.md. Nothing rerun.
