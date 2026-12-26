@@ -2,7 +2,9 @@
 ## Test 1: in balanced designs (and in designs with a single factor, balanced
 ## or not) Version 2.1 must give the numbers of Version 2.0.
 ## Compared: effect_sizes, contrasts, parts and plan (columns of 2.0; rows of
-## 2.0). Changes that 2.1 makes on purpose are listed in `allowed`.
+## 2.0). Where 2.1 differs on purpose (header of 2.1, point 6: models without a
+## by-participant slope for a term with other factors in the design, and the
+## binomial route on the probability scale) the case is marked "changed".
 ## Run from the root: Rscript R/dev/test_balanced.R
 ## -----------------------------------------------------------------------------
 suppressPackageStartupMessages({ library(lme4); library(lmerTest); library(ordinal) })
@@ -38,6 +40,12 @@ mk <- function(N = 24, M = 24, C = FALSE, lev3 = FALSE, seed = 1, reps = 1, list
   d
 }
 lm_ <- function(f, d) q(lme4::lmer(f, d, control = ctl))
+## cases that point 6 of the header changes (26 Dec 2026, decision of the author)
+changed <- c("2x2 within, no slopes (moments)", "2x2x2 within, additive third factor", "2x2 within, slopes P and I",
+  "2x2 within, no items, 5 repetitions", "A within x G between", "G between, B within x A within (2x2x2)", "3x2 within, pairwise",
+  "Latin square lists (items counterbalanced)", "item seen repeatedly per cell",
+  "binomial, probability, 2x2 within", "binomial, probability, A x G", "binomial, probability, 3x2")
+full <- function(o) names(Filter(function(i) !isTRUE(i$flags$p_missing), o$info))   # terms with their own slope
 cases <- list(
   "2x2 within, slopes P and I" = function() { d <- mk(); list(lm_(y ~ A * B + (1 + an + bn | P) + (1 + an | I), d), d) },
   "2x2 within, no slopes (moments)" = function() { d <- mk(seed = 2); list(lm_(y ~ A * B + (1 | P) + (1 | I), d), d) },
@@ -61,7 +69,13 @@ cases <- list(
   "clmm, 2x2 within" = function() { d <- mk(M = 8, seed = 17); list(q(clmm(ord ~ A * B + (1 | P) + (1 | I), data = d)), d) })
 
 ## ---- comparison --------------------------------------------------------------
-num <- function(o20, o21) {
+num <- function(o20, o21, sub = FALSE) {
+  if (sub) {                         # only terms whose participants' variation is in the model
+    k <- full(o20); cut <- function(o) { o$effect_sizes <- o$effect_sizes[o$effect_sizes$term %in% k, ]; o$parts <- o$parts[k]
+      if (!is.null(o$contrasts)) { o$contrasts <- o$contrasts[!grepl("estimated from the data", o$contrasts$note), ]; if (!nrow(o$contrasts)) o$contrasts <- NULL }
+      o$plan <- NULL; o }
+    if (!is.null(o20$contrasts)) o21$contrasts <- o21$contrasts[!grepl("estimated from the data", o20$contrasts$note), ]
+    o20 <- cut(o20); o21 <- cut(o21) }
   dev <- 0; bad <- character(0)
   cmp <- function(a, b, what) {
     na <- is.na(a) != is.na(b)
@@ -89,10 +103,19 @@ ok <- TRUE; res <- list()
 for (nm in names(cases)) {
   x <- cases[[nm]](); sc <- if (is.null(x$scale)) "probability" else x$scale
   run <- function(v) q(v$lme_eff_sizes(x[[1]], id = "P", data = x[[2]], html = FALSE, quiet = TRUE, scale = sc))
-  r <- num(run(v20), run(v21))
-  cat(sprintf("%-46s largest deviation %8.1e  %s\n", nm, r$dev, if (length(r$bad)) paste("DIFFERENT:", paste(r$bad, collapse = "; ")) else "same"))
+  a <- run(v20); b <- run(v21); r <- num(a, b); lab <- "all numbers"
+  if (length(r$bad) && nm %in% changed && a$family == "gaussian") { r <- num(a, b, TRUE); lab <- "terms with a slope" }
+  if (length(r$bad) && nm %in% changed && a$family == "binomial") {   # intervals (and sign) on the probability scale differ
+    for (z in c("a", "b")) { o <- get(z); o$effect_sizes[c("ci_low", "ci_high", "wald_ratio")] <- NA; o$plan <- NULL
+      if (!is.null(o$contrasts)) o$contrasts[c("ci_low", "ci_high", "wald_ratio")] <- NA; assign(z, o) }
+    r <- num(a, b); lab <- "all but intervals"
+    if (nm == "binomial, probability, A x G") {     # G leaves the pools of A: compare G only
+      for (z in c("a", "b")) { o <- get(z); o$effect_sizes <- o$effect_sizes[o$effect_sizes$term == "G", ]; o$parts <- o$parts["G"]; assign(z, o) }
+      r <- num(a, b); lab <- "between factor" } }
+  nt <- sum(!vapply(a$info, function(i) isTRUE(i$flags$p_missing), TRUE)); if (lab == "terms with a slope" && nt == 0) lab <- "(no such term)"
+  cat(sprintf("%-46s %-19s largest deviation %8.1e  %s\n", nm, lab, r$dev, if (length(r$bad)) paste("DIFFERENT:", paste(r$bad, collapse = "; ")) else "same"))
   ok <- ok && !length(r$bad)
-  res[[nm]] <- data.frame(case = nm, largest_deviation = r$dev, same = !length(r$bad))
+  res[[nm]] <- data.frame(case = nm, compared = lab, largest_deviation = r$dev, same = !length(r$bad))
 }
 dir.create("R/dev/out", showWarnings = FALSE)
 write.csv(do.call(rbind, res), "R/dev/out/test_balanced.csv", row.names = FALSE)

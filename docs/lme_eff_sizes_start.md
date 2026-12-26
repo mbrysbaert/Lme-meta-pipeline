@@ -115,13 +115,12 @@ Errors of 2.0 repaired on the way:
 - clmm with a single predictor: p and interval were lost (a matrix became a number). This explains exactly the 3 effects without p: joc73_e1_expect, joc73_e2_expect, joc393_e1.
 - Uncorrelated slopes (||) with more items than participants: "subscript out of bounds". The runner avoids it (items first in the formula): no stored result is affected.
 
-### OPEN: questions for the author (R/dev/check_open_points.R; nothing changed for them)
-A. Empty cells. The rule of 26 Dec (keep 2.0, warn) rested on "equal weights cannot be estimated". That is too strict: when the model has no term that needs the empty cell
-   (e.g. A + B), equal weights can be computed from the model, and p tests exactly that. Example: true effect 0, r = -.55 [-1, 1], p = .81. Recommended: equal weights from the
-   model whenever all its coefficients can be estimated; 2.0 with a warning only otherwise.
-B. Balanced designs, model WITHOUT a by-participant slope: the moments estimate of the participants' variation is too small when another factor has a large effect, because that
-   effect is counted as trial noise. True W = 100: estimate 109, 57 and 3 with an effect of B of 0, 100 and 200 ms (noise SD 100); C4 .43, .45, .48. Recommended: repair (changes balanced results).
-C. Balanced designs, binomial route, probability scale: the effect of another BETWEEN-participants factor enters the pool (against the single-effect rule). r of G: .25, .20 and .12
-   with an effect of K of 0, 1.5 and 3 logits. Recommended: repair (changes balanced results).
-D. Binomial route: about 10-14% of the null effects still get an interval wider than 1, also in balanced designs (as in 2.0): the difference in probabilities is not exactly 0 when the
-   coefficient is. Recommended: compute the standard error on the probability scale (changes balanced results).
+### 26 Dec 2026: further decisions of the author ("yes to all") and their result
+A. Empty cells: equal weights from the model when it can estimate all its coefficients; 2.0 with a warning only otherwise. Done: true effect 0, p = .81: 2.0 r = -.55 [-1, 1], 2.1 -.04 [-.38, .29].
+   In the binomial route the other factors are then held at their average on the log-odds scale.
+B. Method of moments (model without by-participant slope): effects of other factors no longer count as trial noise. True W = 100, effect of B 0 / 100 / 200 ms: 2.0 gave 109 / 57 / 3, 2.1 gives 108 / 108 / 108.
+C. Binomial, probability scale: the effect of another between-participants factor no longer enters the pools. r of G with an effect of K of 0 / 1.5 / 3: 2.0 .25 / .20 / .12, 2.1 .25 / .29 / .30.
+D. Binomial, probability scale: interval from the standard error of the difference in proportions. Null effects with an interval wider than 1: 14% -> 0% (balanced), 79% -> 0% (3:1).
+   r then has the sign of the difference in proportions; a note appears when the log-odds coefficient has the other sign.
+B, C and D change results of balanced designs; everything else in balanced designs is still equal to 2.0 (test_balanced.R).
+E. Trial on the test cases of section 2 allowed: workflow trial_2_1.yml, output in results/adhoc/trial_2_1/. Nothing in studies/ is changed.

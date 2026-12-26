@@ -46,12 +46,19 @@ msg <- character(0); invisible(capture.output(withCallingHandlers(v$lme_eff_size
 ok("   message on the console", any(grepl("standard error", msg)))
 f <- q(clmm(o ~ A + (1 | P), data = d)); ok("clmm with Hessian: p present, no such warning", { o <- run(f, d); is.finite(o$effect_sizes$p[1]) && !any(grepl("standard error", unlist(o$notes))) })
 
-## ---- 3. empty cells: the numbers of 2.0, with a warning ---------------------------
+## ---- 3. empty cells ----------------------------------------------------------------
 set.seed(3); d <- expand.grid(P = 1:30, A = h, B = 1:3, r = 1:10); d <- d[!(d$A > 0 & d$B == 3), ]
 d$y <- 600 + 40 * d$B + rnorm(30, 0, 60)[d$P] + rnorm(nrow(d), 0, 100); d$P <- factor(d$P); d$B <- factor(d$B); contrasts(d$B) <- contr.sum(3)
 f <- q(lme4::lmer(y ~ A + B + (1 | P), d, control = ctl)); a <- run(f, d, e = v20); b <- run(f, d)
-ok("empty cell: r as in 2.0", max(abs(a$effect_sizes$r - b$effect_sizes$r), na.rm = TRUE) < 1e-12)
-ok("   warning", any(grepl("empty cells", b$notes$A)) && any(grepl("empty cells", b$caveats)))
+ok("empty cell, additive model: difference behind r = coefficient", abs(b$info$A$diff - fixef(f)[["A"]]) < 1e-9)
+z <- function(o) o$effect_sizes[o$effect_sizes$term == "A" & o$effect_sizes$coefficient == "C4", ]
+cat(sprintf("   true effect 0, p = %.2f: 2.0 r = %.2f [%.2f, %.2f]; 2.1 r = %.2f [%.2f, %.2f]\n", z(b)$p, z(a)$r, z(a)$ci_low, z(a)$ci_high, z(b)$r, z(b)$ci_low, z(b)$ci_high))
+k <- which(b$contrasts$contrast == "B: 3 - 2")[1]; L <- c(0, 0, -1, -2)
+ok("   pairwise comparison tests the model's contrast", abs(b$contrasts$p[k] - lmerTest::contest(lmerTest::as_lmerModLmerTest(f), L, joint = FALSE)[1, "Pr(>|t|)"]) < 1e-8)
+f <- q(lme4::lmer(y ~ A * B + (1 | P), d, control = ctl)); a <- run(f, d, e = v20); b <- run(f, d)
+ok("empty cell, interaction not estimable: r as in 2.0, with a warning", max(abs(a$effect_sizes$r - b$effect_sizes$r)[a$effect_sizes$coefficient %in% c("C1", "C3")], na.rm = TRUE) < .02 && any(grepl("cannot estimate all effects", b$caveats)))
+d$acc <- rbinom(nrow(d), 1, plogis(as.integer(d$B) - 1.5)); f <- q(glmer(acc ~ A + B + (1 | P), d, family = binomial, nAGQ = 0)); a <- run(f, d, e = v20); b <- run(f, d)
+cat(sprintf("   binomial, true effect 0, p = %.2f: 2.0 C3 r = %.2f; 2.1 C3 r = %.2f\n", b$effect_sizes$p[1], a$effect_sizes$r[3], b$effect_sizes$r[3]))
 
 set.seed(4); d <- expand.grid(P = 1:10, I = 1:30, A = h, r = 1:2); d$y <- rnorm(10)[d$P] + rnorm(10)[d$P] * d$A + rnorm(30)[d$I] + rnorm(nrow(d))
 d$P <- factor(d$P); d$I <- factor(d$I); b <- run(q(lme4::lmer(y ~ A + (1 + A || P) + (1 | I), d)), d); a <- run(q(lme4::lmer(y ~ A + (1 | I) + (1 + A || P), d)), d, e = v20)

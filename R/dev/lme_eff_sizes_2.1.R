@@ -4,15 +4,17 @@
 ## the model.
 ##
 ## Changes from Version 2.0 (2026-12-12). In balanced designs the numbers of
-## Version 2.0 do not change; output that is new is added to them.
+## Version 2.0 change only in the three cases of point 6.
 ##   1. Unbalanced designs: equal weights for all cells of the design. 2.0
 ##      averaged the other factors by their numbers of trials, so that their
 ##      effects leaked into e, r, d and the intervals of a term, and into r
 ##      AND p of simple effects and pairwise comparisons. Now the difference
 ##      behind r is the one that p tests. The same weights are used for the
 ##      variance pools and the trial noise, on all routes; covariates are
-##      held at their mean. If a combination of factor levels does not occur
-##      (empty cells), the calculation of 2.0 is kept, with a warning.
+##      held at their mean. With empty cells (combinations of factor levels
+##      that do not occur) the equal weights are computed from the model; if
+##      the model cannot estimate all its coefficients, the calculation of
+##      2.0 is kept, with a warning.
 ##   2. Confidence intervals for terms with more than 1 df: for R^2, from
 ##      the noncentral F (or chi-square) distribution and the uncertainty of
 ##      the variance pools. In ci_low / ci_high, as with the bootstrap.
@@ -25,6 +27,13 @@
 ##   5. New columns: R2_adj / r_adj (corrected for the noise in the effect,
 ##      as omega squared beside eta squared) and flag (C4 when the
 ##      participants' variation in the effect is estimated as 0).
+##   6. Repairs that also change balanced designs: (a) method of moments
+##      (model without by-participant slope): the effects of other factors no
+##      longer count as trial noise, which made C4 too high; (b) probability
+##      scale: the effects of other between-participants factors no longer
+##      enter the pools of an effect; (c) probability scale: r has the sign
+##      and its interval the standard error of the difference in proportions
+##      (the interval exploded when the log-odds coefficient was near 0).
 ##
 ## Version 2 replaces Version 1 and keeps the name lme_eff_sizes: if both
 ## files are sourced in one session, the one sourced last wins. Arguments
@@ -190,7 +199,7 @@
       if (!is.null(m$mf) && k %in% names(m$mf)) length(unique(m$mf[[k]])) else NA_integer_
   }, integer(1))
   complete <- !anyNA(nl) && max(dc) == prod(nl)
-  out <- list(complete = complete, dc = NULL, X = X, groups = groups, bk = NULL,
+  out <- list(complete = complete, dc = NULL, dc0 = dc, X = X, groups = groups, bk = NULL,
               n_cells = max(dc), n_comb = prod(nl))
   if (!complete) return(out)
   ## covariates at their mean (0 after centring)
@@ -222,6 +231,31 @@
       k <- keyof(Xf[, con, drop = FALSE]); match(k, unique(k)) }
   })
   out
+}
+## can the model estimate all its coefficients (no column dropped)? Then
+## equal weights can be computed from the model although cells are empty.
+.es2_estimable <- function(m, tcols, toks) {
+  if (!all(m$keep)) return(FALSE)
+  nc <- vapply(names(tcols), function(k) length(tcols[[k]]), integer(1))
+  all(vapply(m$tl, function(k) {
+    tk <- strsplit(k, ":", fixed = TRUE)[[1]]
+    all(tk %in% names(nc)) && k %in% names(nc) && nc[[k]] == prod(nc[tk])
+  }, logical(1)))
+}
+## design with empty cells, all coefficients estimable: with sum-to-zero codes
+## the equally weighted mean over the levels of the other factors is 0 for
+## every column that involves a factor outside the term, so those columns of
+## X and Z are set to 0
+.es2_mask <- function(m, groups, T) {
+  inT <- vapply(m$coef_term, function(k) k == "(Intercept)" ||
+    all(strsplit(k, ":", fixed = TRUE)[[1]] %in% T), logical(1))
+  m$X[, !inT] <- 0
+  for (g in names(groups)) {
+    xm <- groups[[g]]$xmap
+    out <- which(!is.na(xm) & !(xm %in% colnames(m$X)[inT]))
+    if (length(out)) groups[[g]]$Z[, out] <- 0
+  }
+  list(m = m, groups = groups)
 }
 ## the design cells nested in the cells of one term (dc NULL: none)
 .es2_nest <- function(cell, dc) {
@@ -284,7 +318,9 @@
     s[n == 0L] <- NA
     s
   }
-  list(n = n, inv = inv, rho = rho, rp = rp, own = own, ind = ind, J = J,
+  ## expected cell means of every unit: the design cells it belongs to
+  expect <- function(md) (ref %*% (ind * md)) / Jr
+  list(n = n, inv = inv, expect = expect, rho = rho, rp = rp, own = own, ind = ind, J = J,
        comb = comb, cells = cells, mean = function(v) comb(cells(v)))
 }
 ## limits of the noncentrality of an F test (chi-square / df1 when df2 = Inf)
@@ -300,6 +336,16 @@
     stats::uniroot(function(l) cdf(l) - target, c(0, up), tol = 1e-8 * up)$root
   }
   tryCatch(c(sol(1 - a), sol(a)), error = function(e) c(NA_real_, NA_real_))
+}
+## 1-df effect on the probability scale: s with e = s^2 (sign: direction of
+## the contrast) and its standard error by the delta method
+.es2_probeff <- function(sim, Q, dir, V) {
+  ev <- eigen((Q + t(Q)) / 2, symmetric = TRUE)
+  w <- sqrt(max(ev$values[1], 0)) * ev$vectors[, 1]
+  if (sum(w * dir) < 0) w <- -w
+  g <- as.numeric(t(w) %*% sim$grad); names(g) <- colnames(sim$grad)
+  nm <- intersect(names(g), colnames(V))
+  c(s = sum(w * sim$mu), se = if (length(nm)) sqrt(as.numeric(t(g[nm]) %*% V[nm, nm] %*% g[nm])) else NA_real_)
 }
 ## weighted means that skip missing values (weights all 1: the plain means)
 .es2_wcol <- function(M, w) vapply(seq_len(ncol(M)), function(j) {
@@ -478,7 +524,7 @@
     }, character(1))
     groups[[g]] <- G
   }
-  list(family = family, X = X, beta = beta, keep = keep, mf = mf,
+  list(family = family, X = X, beta = beta, keep = keep, mf = mf, tl = tl,
        coef_term = coef_term, terms = setdiff(unique(coef_term[keep]),
                                               "(Intercept)"),
        groups = groups, sig2 = sig2, fitted_p = fitted_p, V = V, y = y,
@@ -556,7 +602,14 @@
   mp <- un$comb(Md)
   mu <- as.vector(colMeans(Md, na.rm = TRUE) %*% un$ind) / colSums(un$ind)
   e <- as.numeric(t(mu) %*% Q %*% mu)
-  dev <- sweep(mp, 2L, mu)
+  ## deviations from the mean of the participant's own design cells, so that
+  ## the effects of other between-participants factors stay out of the pools
+  md <- colMeans(Md, na.rm = TRUE)
+  dev <- mp - un$expect(md)[rr, , drop = FALSE]
+  ## gradient of the cell means to the coefficients (for the standard error)
+  v1 <- colMeans(Vd, na.rm = TRUE)
+  Xd <- rowsum(m$X[, m$keep, drop = FALSE], dc, reorder = TRUE) / tabulate(dc)
+  grad <- (t(un$ind) %*% (Xd * v1)) / colSums(un$ind)
   T <- mean(.es2_wcol(dev^2, rho))
   if (ptype == "within") {
     ok <- rowSums(is.na(dev)) == 0L
@@ -576,7 +629,7 @@
   Kd <- Vd / nd; Kd[nd == 0L] <- NA
   k_pc <- un$comb(Kd, adjust = FALSE) / un$J[rr, , drop = FALSE]   # Bernoulli noise of a cell proportion
   K3 <- .es2_wvec(rowMeans(k_pc, na.rm = TRUE), rp)
-  list(e = e, mu = mu, T = T, W = W, K3 = K3,
+  list(e = e, mu = mu, T = T, W = W, K3 = K3, grad = grad,
        k_cell = .es2_wcol(k_pc, rho),
        t_cell = .es2_wcol(vp, rho),
        s2 = .es2_wvec(as.vector(vp), as.vector(rho)))
@@ -590,14 +643,21 @@
   D <- sweep(Y[ok, , drop = FALSE], 2L, colMeans(Y[ok, , drop = FALSE]))
   mean(rowSums((D %*% Qm) * D))
 }
-## pooled variance within participant cells, minus the item intercept
-## variance it contains (trial noise free of any absorbed slope variance)
-.es2_s2within <- function(y, idx, groups, items) {
-  mu <- rowsum(y, idx)[as.character(idx), 1] / tabulate(idx)[idx]
-  ss <- rowsum((y - mu)^2, idx)[, 1]
-  nn <- tabulate(idx)[as.integer(names(ss))]
-  s2w <- sum(ss[nn > 1L]) / sum(nn[nn > 1L] - 1L)
-  s2w - sum(vapply(items, function(g) {
+## trial noise for the method of moments (free of any absorbed slope
+## variance): pooled variance within the participants' DESIGN cells, of the
+## data without the fixed effects, minus the item intercept variance it
+## contains. (2.0 took the cells of the term, so that the effects of the
+## other factors counted as trial noise.) With hardly any replication within
+## the design cells: the cells of the term.
+.es2_s2within <- function(y0, u, cell, dc, groups, items) {
+  pool <- function(cc) {
+    k <- (as.integer(u) - 1L) * max(cc) + cc; k <- match(k, unique(k)); n <- tabulate(k)
+    mu <- rowsum(y0, k)[, 1] / n
+    c(ss = sum((y0 - mu[k])^2), df = sum(n - 1L))
+  }
+  p <- pool(if (is.null(dc)) cell else dc)
+  if (p[["df"]] < max(30, nlevels(u))) p <- pool(cell)
+  p[["ss"]] / p[["df"]] - sum(vapply(items, function(g) {
     G <- groups[[g]]; ic <- colnames(G$Z) == "(Intercept)"
     if (any(ic)) sum(diag(G$S)[ic]) else 0 }, numeric(1)))
 }
@@ -709,10 +769,10 @@
   gate <- min(colSums(npc)) >= gate_cell && min(pp_mean) >= gate_pp
   note <- character(0); p_added <- NULL
   if (id %in% miss && !is.null(m$y) && (m$family == "gaussian" || prob)) {
-    yb <- un$mean(m$y[rows])
+    yb <- un$mean(m$yt[rows])
     K4m <- K4
     if (m$family == "gaussian") {
-      s2w <- .es2_s2within(m$y[rows], idx, gr, items)
+      s2w <- .es2_s2within(m$y0[rows], pf, cell2, m$dc0[rows], gr, items)
       if (is.finite(s2w) && s2w > 0)
         K4m <- sum(qd_id * (s2w + itm) * inv_c)
     }
@@ -730,7 +790,7 @@
   for (g in intersect(setdiff(miss, id), items)) {
     if (is.null(m$y) || m$family != "gaussian" || typ[g] != "within" ||
         nlevels(gr[[g]]$f) < 10L || is.null(C_id)) next
-    im <- .es2_item_mom(m$y[rows], gr[[g]]$f, cell2, 2L, Q, gr[[id]]$f, C_id, s2, Wg[g],
+    im <- .es2_item_mom(m$yt[rows], gr[[g]]$f, cell2, 2L, Q, gr[[id]]$f, C_id, s2, Wg[g],
                        dc, bkr[[g]])
     if (!is.finite(im$est)) next
     Wg[g] <- Wg[g] + im$add; Tg[g] <- Tg[g] + im$add
@@ -761,6 +821,7 @@
     if (!is.na(R2[3])) { d[3] <- sg * dmu / sqrt(4 * (Ww + K100)); das[3] <- "d_z" }
   }
   list(R2 = R2, r = sg * sqrt(R2), d = d, d_as = das, note = paste(note, collapse = "; "),
+       s_p = if (is.null(sim)) NULL else .es2_probeff(sim, Q, c(-1, 1), m$V),
        L = L, est = sum(L[m$keep] * m$beta[m$keep]),
        parts = c(e = e, Tid = unname(Tg[id]), Wid = unname(Wg[id]),
                  ItT = sum(Tg[items]), ItW = sum(Wg[items]), K3 = K3, K4 = K4,
@@ -1031,6 +1092,17 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## random-effect columns hold the covariates at their mean (X stays as it is)
   gd <- .es2_grid(m, groups, tcols, toks, factorish)
   m$X <- gd$X; m$dc <- gd$dc; m$bk <- gd$bk; groups <- gd$groups
+  m$dc0 <- gd$dc0
+  by_model <- !gd$complete && .es2_estimable(m, tcols, toks)
+  ## model, random effects and data as one term sees them: yt = y without the
+  ## fixed effects that the equal weights take out, y0 = y without all of them
+  if (!is.null(m$y)) m$y0 <- m$y - as.numeric(X[, keep, drop = FALSE] %*% beta[keep])
+  view <- function(T) {
+    v <- if (by_model) .es2_mask(m, groups, T) else list(m = m, groups = groups)
+    if (!is.null(m$y)) v$m$yt <- m$y0 + as.numeric(v$m$X[, keep, drop = FALSE] %*% beta[keep])
+    if (!is.null(m$y) && !gd$complete && !by_model) v$m$yt <- m$y
+    v
+  }
   leak <- zero_t <- character(0)
   out <- list(); notes <- list(); parts <- list(); info <- list()
   for (t in terms) {
@@ -1045,6 +1117,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       notes[[t]] <- "covariate: C1 only (a covariate has no cells for C2-C4)"
       next
     }
+    vw_ <- view(T); mt <- vw_$m; gt <- vw_$groups
     marg <- margins_of(T)
     kc <- unique(c(cols, marg))
     key <- do.call(paste, c(lapply(kc, function(cc)
@@ -1056,9 +1129,9 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       cm(X[, mm]), numeric(K)) else NULL), K)
     Zc2 <- matrix(vapply(cols, function(cc) cm(X[, cc]), numeric(K)), K)
     Q <- .es2_Q(Bc, Zc2)
-    mu <- cm(m$X[, keep, drop = FALSE] %*% beta[keep])
+    mu <- cm(mt$X[, keep, drop = FALSE] %*% beta[keep])
     e <- cf2 * as.numeric(t(mu) %*% Q %*% mu)
-    if (!gd$complete) {
+    if (!gd$complete && !by_model) {
       ## design with empty cells: do the other factors reach this effect?
       own <- cm(X[, kc, drop = FALSE] %*% beta[kc])
       e0 <- cf2 * as.numeric(t(own) %*% Q %*% own)
@@ -1080,7 +1153,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     miss_p <- miss_i <- character(0)
     qd_id <- diag(Q)
     for (g in gnames) {
-      G <- groups[[g]]
+      G <- gt[[g]]
       Zc <- matrix(apply(G$Z, 2L, cm), K)
       U <- lapply(seq_len(K), function(c) unique(as.integer(G$f[cell == c])))
       ov <- outer(seq_len(K), seq_len(K), Vectorize(function(a, b)
@@ -1139,7 +1212,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     ## T/W parts and K. A single delta-method factor understates the
     ## between-participant spread near ceiling. Item parts stay linearized.
     sim <- NULL
-    if (prob) sim <- .es2_binsim(m, groups, id, cell, K, Q, typ[id],
+    if (prob) sim <- .es2_binsim(mt, gt, id, cell, K, Q, typ[id],
                                  if (typ[id] == "mixed") blk_info else NULL,
                                  ref_trials, seed = 1, target = .sim_target,
                                  dc = dc, bk = m$bk[[id]])
@@ -1189,20 +1262,14 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       mean(rowSums((D %*% Qm) * D))
     }
     if (length(miss_p) && typ[id] != "between" && can_mom) {
-      yb <- un$mean(m$y)
+      yb <- un$mean(mt$yt)
       ## trial noise WITHOUT the absorbed slope variance (Gaussian): the
       ## pooled variance within participants' cells, minus the item
       ## intercept variance it contains; the model's sigma^2 holds the
       ## missing slope variance and would make the estimate too small
       K4m <- K4
       if (m$family == "gaussian") {
-        ss <- rowsum((m$y - (rowsum(m$y, idx)[as.character(idx), 1] /
-                               tabulate(idx)[idx]))^2, idx)[, 1]
-        nn <- tabulate(idx)[as.integer(names(ss))]
-        s2w <- sum(ss[nn > 1L]) / sum(nn[nn > 1L] - 1L)
-        s2w <- s2w - sum(vapply(items, function(g) {
-          G <- groups[[g]]; ic <- colnames(G$Z) == "(Intercept)"
-          if (any(ic)) sum(diag(G$S)[ic]) else 0 }, numeric(1)))
+        s2w <- .es2_s2within(m$y0, pf, cell, m$dc0, groups, items)
         if (is.finite(s2w) && s2w > 0)
           K4m <- sum(qd_id * (s2w + itm) * inv_c)
       }
@@ -1223,7 +1290,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       G <- groups[[g]]
       if (!can_mom || m$family != "gaussian" || typ[g] != "within" ||
           nlevels(G$f) < 10L) next
-      im <- .es2_item_mom(m$y, G$f, cell, K, Q, pf, C_id, s2, Wg[g], dc, m$bk[[g]])
+      im <- .es2_item_mom(mt$yt, G$f, cell, K, Q, pf, C_id, s2, Wg[g], dc, m$bk[[g]])
       est <- im$est; se_W <- im$se
       if (is.finite(est)) {
         ## item contrasts are noisy (few observations per item and cell):
@@ -1261,6 +1328,16 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     ## within-participant coefficients are not defined
     if (typ[id] == "between") R2[c(2, 4, 5)] <- NA_real_
     sg <- if (length(cols) == 1L) sign(beta[cols]) else NA_real_
+    s_p <- NULL
+    if (!is.null(sim) && length(cols) == 1L) {
+      s_p <- .es2_probeff(sim, Q, Zc2[, 1], m$V)
+      if (s_p[["s"]] != 0 && sign(s_p[["s"]]) != sg) {
+        sg <- sign(s_p[["s"]])
+        nt <- c(nt, paste0("The difference in proportions has the opposite sign of the log-odds ",
+          "coefficient (possible for small effects and interactions); r follows the proportions, ",
+          "p tests the coefficient."))
+      }
+    }
     r <- sg * sqrt(R2)
 
     ## warnings about missing random effects (computed with variance 0)
@@ -1401,7 +1478,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
                     M = if (length(items)) min(vapply(items, function(g)
                       nlevels(groups[[g]]$f), numeric(1))) else NA,
                     Tid = unname(Tg[id]), Wid = unname(Wg[id]),
-                    ItT = sum(Tg[items]), ItW = sum(Wg[items]))
+                    ItT = sum(Tg[items]), ItW = sum(Wg[items]),
+                    if (!is.null(s_p)) c(s_p = s_p[["s"]], se_p = s_p[["se"]]))
     notes[[t]] <- nt
   }
   es <- do.call(rbind, out); rownames(es) <- NULL
@@ -1412,7 +1490,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## ---- two-level comparisons: simple effects and pairwise contrasts -------
   pl <- list()
   add_pair <- function(source, label, rows, cell2) {
-    pr <- tryCatch(.es2_pair(m, groups, id, items, rows, cell2[rows], s2,
+    vp <- view(toks[[source]])
+    pr <- tryCatch(.es2_pair(vp$m, vp$groups, id, items, rows, cell2[rows], s2,
                              prob, cf2, ref_trials, gate_cell, gate_pp,
                              min(.sim_target, if (.inner) 5000 else 20000)),
                    error = function(e) NULL)
@@ -1530,8 +1609,13 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## effect, e / F; e_adj = e (1 - 1 / F), not below 0
   adj <- function(R2, Fv) { k <- pmax(0, 1 - 1 / Fv); R2 * k / (R2 * k + 1 - R2) }
   Fs <- vapply(es$term, function(t) if (is.null(tst[[t]])) NA_real_ else unname(tst[[t]][1]), numeric(1))
+  Fp <- vapply(es$term, function(t) { p <- parts[[t]]
+    if (is.null(p) || !("se_p" %in% names(p))) NA_real_ else (p[["s_p"]] / p[["se_p"]])^2 }, numeric(1))
+  Fs <- ifelse(is.finite(Fp), Fp, Fs)
   es$R2_adj <- unname(adj(es$R2, Fs)); es$r_adj <- sign(es$r) * sqrt(es$R2_adj)
   if (!is.null(ct)) {
+    for (k in seq_along(pl)) if (!is.null(pl[[k]]$pr$s_p) && is.finite(pl[[k]]$pr$s_p[["se"]]))
+      ctF[k] <- (pl[[k]]$pr$s_p[["s"]] / pl[[k]]$pr$s_p[["se"]])^2
     ct$R2_adj <- adj(ct$R2, rep(ctF, each = 3L)); ct$r_adj <- sign(ct$r) * sqrt(ct$R2_adj)
   }
 
@@ -1587,8 +1671,11 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         es$ci_low[i] <- max(-1, r - z * se_r_w); es$ci_high[i] <- min(1, r + z * se_r_w)
         next
       }
-      se_r_w <- se * abs(r / b) * (1 - r^2)
       e <- p[["e"]]; D <- e * (1 - R2) / R2
+      ## probability scale: standard error of the difference in proportions
+      ## (se * |r / b| explodes when b is near 0 but the difference is not)
+      se_r_w <- if ("se_p" %in% names(p) && is.finite(p[["se_p"]]) && D > 0)
+        p[["se_p"]] * (1 - r^2)^1.5 / sqrt(D) else se * abs(r / b) * (1 - r^2)
       se_R2_d <- pool_se(p, es$coefficient[i], e, D)
       se_r <- sqrt(se_r_w^2 + (se_R2_d / (2 * abs(r)))^2)
       es$wald_ratio[i] <- se_r / se_r_w
@@ -1603,8 +1690,10 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         i <- (k - 1L) * 3L + qq
         r <- ct$r[i]; R2 <- ct$R2[i]
         if (!is.finite(r) || r == 0 || !is.finite(se_est) || pr$est == 0) next
-        se_r_w <- se_est * abs(r / pr$est) * (1 - r^2)
         e <- p[["e"]]; D <- e * (1 - R2) / R2
+        se_r_w <- if (!is.null(pr$s_p) && is.finite(pr$s_p[["se"]]) && D > 0)
+          pr$s_p[["se"]] * (1 - r^2)^1.5 / sqrt(D) else
+          se_est * abs(r / pr$est) * (1 - r^2)
         vp <- if (qq == 1) c(p[["Tid"]] + p[["K3"]], p[["ItW"]]) else
           c(p[["Wid"]] + p[["K4"]], p[["ItW"]])
         varD <- 2 * vp[1]^2 / max(p[["N"]] - 1, 1) +
@@ -1710,8 +1799,11 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
     paste0("R2_adj and r_adj are corrected for the noise in the effect itself (e reduced by e / F, ",
       "as omega squared beside eta squared); r and R2 are too high in small samples, most of all ",
       "for small effects and terms with several contrast columns. The intervals belong to r and R2."),
-    if (!gd$complete) paste0("The design has empty cells: ", gd$n_cells, " of the ",
-      gd$n_comb, " combinations of the factor levels occur. The cells cannot be weighted ",
+    if (by_model) paste0("The design has empty cells: ", gd$n_cells, " of the ", gd$n_comb,
+      " combinations of the factor levels occur. The model can estimate all its coefficients, so ",
+      "the equal weights for the other factors were computed from the model."),
+    if (!gd$complete && !by_model) paste0("The design has empty cells: ", gd$n_cells, " of the ",
+      gd$n_comb, " combinations of the factor levels occur. The model cannot estimate all effects, so the cells cannot be weighted ",
       "equally; the other factors are averaged by their numbers of trials (as in Version ",
       "2.0), also in the simple effects and pairwise comparisons.",
       if (length(leak)) paste0(" This changes the effect sizes of: ",
