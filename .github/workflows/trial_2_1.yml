@@ -14,11 +14,21 @@ on:
 permissions:
   contents: write
 jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: {all: "${{ steps.l.outputs.all }}"}
+    env:
+      STUDIES: ${{ inputs.studies || 'joc62_e2_mt joc62_e1_mt joc501_e2 joc59_e1_liking joc143_offline_rt' }}
+    steps:
+      - id: l
+        run: python3 -c "import os,json;print('all='+json.dumps(os.environ['STUDIES'].split()))" >> "$GITHUB_OUTPUT"
   trial:
+    needs: list
+    strategy: {fail-fast: false, matrix: {study: "${{ fromJSON(needs.list.outputs.all) }}"}}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      STUDIES: ${{ inputs.studies || 'joc62_e2_mt joc62_e1_mt joc501_e2 joc59_e1_liking joc143_offline_rt' }}
+      STUDIES: ${{ matrix.study }}
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
@@ -35,7 +45,7 @@ jobs:
           cd "$T" && python scripts/fetch_data.py studies
       - name: Both versions on the same models
         run: |
-          O="$PWD/results/adhoc/trial_2_1"; mkdir -p "$O"
+          O="$PWD/results/adhoc/trial_2_1/$STUDIES"; mkdir -p "$O"
           Rscript scripts/adhoc/trial_2_1.R "$PWD" "$RUNNER_TEMP/trial" "$O"
       - name: Commit
         run: |
