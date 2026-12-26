@@ -158,6 +158,8 @@ All 1,143 focal p values were used, converted to |z|. They come from our reanaly
 
 **Replication rate and power.** The expected replication rate of the interactions (.74) is much higher than their mean power (about .42), because it concerns only the significant interactions. Power differs greatly between interactions: in the 219 interactions with an estimate from C4, it was below .20 for 47% and at least .80 for 28%. The significant ones had a median C4 of .42 and the others of .08, with similar numbers of participants (medians of 74 and 66). Low power for interactions thus mainly means that many of them are missed. The power calculations of A10 predict replication rates of .89 for main effects within participants, .74 for interactions with a between-participants variable and .81 for interactions within participants, in line with Table 12.
 
+**Were the interactions expected?** For each focal effect the coding contains the authors' prediction in words. For 419 of the 449 interactions the authors expected a pattern; 46% of these were significant. For the other 30 they expected no interaction, gave no direction or compared rival accounts; 10% of these were significant. More than half of the expected interactions were thus not found. Some expectations were vague (“depends on”), and we did not code whether the interaction was the main point of the article.
+
 *Table 14. Point estimates of the z-curve for other selections and models.*
 
 {{T13}}
@@ -216,6 +218,7 @@ All specification files, scripts and results are in the repository github.com/mb
 - `results/meta/focal_effects.csv`: one row per focal effect and model, with all coefficients, the design and the numbers of participants, items and trials.
 - `results/meta/focal_effects_ci.csv`: the same effects with 95% confidence intervals, for forest plots and meta-analyses. Only effects with one degree of freedom have an interval.
 - `results/meta_table_studies.csv`: all effects of all models, focal or not.
+- `results/meta/interaction_predictions.csv`: the predictions for the interactions, in words.
 - `scripts/`: `meta_focal_table.py`, `zcurve_focal.R`, `zcurve_robustness.R`, `power_vs_zcurve.py` and `audit_extras.py` make the numbers in this text; `audit_report.py` makes the tables.
 
 ## References

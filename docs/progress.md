@@ -1662,3 +1662,9 @@ Section 8 now refers to "Supplementary materials".
 Registration Part 6 rewritten ("Possible extensions"), with the sentences that depended on it (Status, Parts 1, 2, 4, 7), in the document and in the Word copy.
 Corrected: "all other journals are unseen" was wrong: 194 papers of 2025 (Open Mind 89, CR:PI 86, J. of Numerical Cognition 19) went through stage 1 on 13 Dec
 (98 passed, 79 excluded, 17 without text); no data opened. The statement of integrity refers to this. Sentence on the route models added to section 8.
+
+## 26 Dec: conclusion of section 8; last decisions (author)
+
+Conclusion added to section 8 (author: OK for the message); support for its numbers in the supplement, A11, and scripts/adhoc/interaction_predictions.py.
+Prediction on the null component reworded (author: OK). The registration goes into the supplementary materials, no OSF submission. The supplement goes into this
+repository, and later to Zenodo, after the author has read everything: the Word file is not added yet. joc.215: nothing expected before 15 January 2027.

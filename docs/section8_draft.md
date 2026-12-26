@@ -49,6 +49,8 @@ The power to find **an effect of the median size was .73 for main effects betwee
 
 The required numbers of participants for 80% power are **158** for main effects between participants, **37** for main effects within participants, **226** for interactions with a between-participants variable, and **230** for interactions of within-participants variables, **for an effect of the median size and at the numbers of trials of the original studies. The studies had medians of 134, 48, 90 and 60 participants.**
 
+**In conclusion, interactions in cognitive psychology are typically less than half the size of main effects (median C3 of .048 against .131, median C4 of .200 against .430). The authors expected a pattern for 419 of the 449 interactions they tested, but only 46% of these were significant. The interactions that were found were mostly large, with a median C4 of .42, against .08 for the interactions that were not significant. Researchers who care about an interaction should therefore plan for its likely size, and C3 and C4 give them the values to do so.**
+
 ---
 **How power and N were computed.** Tests with 1 df only (29, 439, 52 and 167 effects). Median |r| of the group (.219, .432, .184, .183); two-sided t test, alpha .05, ncp = sqrt(N) r / sqrt(1 - r²), N = all participants; power = median over the studies, each with its own N.
 Item variation is taken as part of the noise over participants. The six interactions purely between participants (2 articles) are left out. Observed |r| is too large in small samples; after subtracting the noise expected by chance (1/N from r²/(1-r²)) the four Ns are 206, 42, 374 and 363.
