@@ -1626,3 +1626,6 @@ C4 .430 / .200. Filled-in text with Table 2 and Figure 13: docs/section8_draft.m
 
 Author, 26 Dec: Table 2 shows .25, .50 and .75 for each coefficient, coefficients in rows, columns for the numbers of studies and effects,
 main effects and interactions apart. Made as one table with two panels (suggestion of Claude, to be confirmed); results/meta/section8_table2.md.
+
+Author, 26 Dec: definition of power yes; z-curve later (all p values); the 37 effects stay in; name lme_eff_sizes. New: results/meta/focal_effects_ci.csv,
+one row per effect and coefficient with signed r and 95% interval, flags at_limit and r_vs_p_flag. No result changed.

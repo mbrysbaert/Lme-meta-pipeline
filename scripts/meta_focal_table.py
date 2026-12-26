@@ -126,3 +126,13 @@ for ty, lab in [("main", "Main effects"), ("interaction", "Interaction effects")
         rows.append([ty, c] + n + q); md.append("| " + " | ".join([c] + [str(x) for x in n] + [f3(x) for x in q]) + " |")
 pd.DataFrame(rows, columns=["type", "coefficient", "articles", "experiments", "effects", "q25", "q50", "q75"]).to_csv("results/meta/section8_table2.csv", index=False, float_format="%.4g")
 open("results/meta/section8_table2.md", "w").write("\n".join(md) + "\n")
+
+# 6. Long table with the 95% confidence intervals, for forest plots and meta-analyses (author, 26 Dec)
+# r is signed, terms with 1 df only (more df: abs_r without interval). at_limit: interval cut off at -1 or 1.
+# r_vs_p_flag: r and p do not fit by more than a factor 2 in the Gaussian model (scripts/adhoc/screen_r_vs_p.py): do not use the interval as a weight.
+L = d[["id", "key", "model", "coefficient", "abs_r", "r", "ci_low", "ci_high"]]
+K = P[["paper", "doi", "experiment", "id", "focal_term", "type", "design", "dv_type", "model", "analysis", "n_participants", "n_items", "p", "r_vs_p_k"]].assign(key=P.focal_term.map(key))
+L = K.merge(L, on=["id", "key", "model"]).dropna(subset=["abs_r"])
+L["at_limit"] = (L.ci_low <= -1) | (L.ci_high >= 1)
+L["r_vs_p_flag"] = (L.r_vs_p_k > 2) | (L.r_vs_p_k < .5)
+L.drop(columns=["key", "r_vs_p_k"]).to_csv("results/meta/focal_effects_ci.csv", index=False, float_format="%.5g")

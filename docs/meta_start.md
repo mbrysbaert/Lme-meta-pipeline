@@ -46,9 +46,14 @@ Read this file instead of protocol.md and progress.md. No policy is set here; se
 1. Overall distributions of the C values, main effects apart from interactions. Purely descriptive: the focus is the method, not theory.
 2. |r| = sqrt(R2), terms with more than 1 df included. Route-specific models (not the Gaussian ones); Gaussian for continuous outcomes.
 3. All focal effects. 4. No pooling, so no weights: quartiles. 5. Descriptive.
-Not answered yet: the 37 effects where r and p do not fit (kept; medians are the same without them); how z-curve handles dependence.
-Choices of Claude, to be confirmed: definition of power and required N (end of section8_draft.md). The N_80 of lme_eff_sizes (plan of
-18 Dec) cannot be used: its floor of r = .10 puts 61% of the within interactions at that floor, and it skips between x within interactions.
+Second round (author, 26 Dec): power = power of each study, with its own N, for the median effect of its group, then the median (yes).
+The 37 effects where r and p do not fit stay in. The function is called lme_eff_sizes. z-curve: later; the author's view is that all
+p values are used. Do not run it or ask again until he returns to it. Table 2: coefficients in rows, .25 / .50 / .75.
+The N_80 of lme_eff_sizes (plan of 18 Dec) cannot be used: its floor of r = .10 puts 61% of the within interactions at that floor, and
+it skips between x within interactions; N follows from the median r instead (end of section8_draft.md).
+Confidence intervals: the author asked whether to include them in the csv files. Made results/meta/focal_effects_ci.csv (909 of 1143
+effects have an interval for C3; the others are nearly all terms with more than 1 df). Not decided: intervals for terms with more than 1 df and
+a correction for unbalanced designs, both changes of lme_eff_sizes.
 Match of focal terms: by factors in any order, 1143 of 1149 (the 6 others are joc.215).
 
 ## 5. Finished
