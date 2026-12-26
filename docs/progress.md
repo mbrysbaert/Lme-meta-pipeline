@@ -1671,3 +1671,6 @@ repository, and later to Zenodo, after the author has read everything: the Word 
 
 26 Dec: start document for the work on lme_eff_sizes in a new session: docs/lme_eff_sizes_start.md. No code changed. New: the header of the function promises equal
 weights for all cells, the code averages the other factors by trials.
+
+26 Dec: lme_eff_sizes, problem A confirmed by simulation (R/dev/sim_problem_A.R; results in docs/lme_eff_sizes_start.md, section 8). New: the p values of pairwise comparisons
+leak too. Questions of section 5 put to the author; no code of a new version yet.

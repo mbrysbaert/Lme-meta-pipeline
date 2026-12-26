@@ -57,3 +57,28 @@ Read this file instead of progress.md, protocol.md and the supplement. Goal: a n
 meta_focal_table.py, adhoc/screen_r_vs_p.py, meta_focal_table.py again (it reads the screen), zcurve_focal.R, zcurve_robustness.R, power_vs_zcurve.py, zcurve_figures.py,
 route_vs_gaussian.py, registration_values.py, audit_extras.py, prisma_figure.py, figure13.py, audit_report.py. Numbers inside running text (section8_draft.md,
 audit_template.md, registration) must be changed by hand.
+
+## 8. Results and decisions
+### 26 Dec 2026: problem A confirmed by simulation (R/dev/sim_problem_A.R, Version 2.0 unchanged, simulated data only)
+2 x 2 within participants, 30 participants, 96 trials each, 200 data sets per condition; term A. "Difference" = the difference between the levels of A that 2.0 uses for e.
+
+| condition | true A | mean coefficient | mean difference in 2.0 | p < .05 | median abs. C4 r in 2.0 | same with equal weights | median CI width |
+|---|---|---|---|---|---|---|---|
+| balanced, B = 50 | 0 | 0.5 | 0.5 | 7.5% | .13 | .13 | 0.70 |
+| 25 against 23 trials, B = 50 | 0 | -0.7 | 1.4 | 4.5% | .12 | .12 | 0.61 (32% wider than 1) |
+| 3:1, B = 50 | 0 | -0.4 | 24.9 | 4% | .61 | .14 | 1.42 (76% wider than 1) |
+| 3:1, B = -50 | 25 | 24.7 | -0.3 | 96.5% | .12 | .59 | 0.14 |
+| 3:1, B = 0 | 25 | 25.5 | 25.4 | 99% | .63 | .62 | 0.41 |
+
+- The leak is (effect of B) x (difference in the share of B2 between the levels of A): 50 x .5 = 25. It creates an r (row 3) and it can hide one (row 4). No leak without an effect of B (row 5).
+- r keeps the sign of the coefficient, so the leaked r has a random sign when the coefficient is near 0.
+- The intervals are wrong, not only wide: in row 3, 20% exclude 0 while p < .05 in 4%. A slight imbalance (error trials removed) is enough to make single intervals explode.
+- Balanced: difference = coefficient, and equal weights give the r of 2.0 (largest deviation 2e-12).
+- One data set each: also a between-participants term, the binomial route (.es2_binsim) and clmm leak.
+- NEW, not in section 2: in the pairwise comparisons (.es2_pair) the P VALUE leaks too. The contrast L is made of the trial-weighted cell means, so r and p agree with each
+  other but both describe the weighted difference: A without effect, level 3 - level 1: r = .72, p = 1e-12; test with equal weights p = .84. The same code makes the simple effects
+  (they can leak only when the design has a third factor). The p values of pairwise comparisons in unbalanced designs would therefore change in 2.1, those of the terms not.
+- Small side effect: the participants' variation W is also too large (119 to 134 against 105 when balanced), because their slopes for B leak in.
+
+### Decisions of the author
+(waiting for the answers to section 5; no code of 2.1 written yet)
