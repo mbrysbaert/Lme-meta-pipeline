@@ -94,3 +94,18 @@ Way of reporting (proposed by Claude at the author's request):
 - Say "shared file": we cannot see whether the experiment program had the same error, but the paper's statistic is reproduced with the wrong key.
 Evidence: 350 trials (EHEMALS, EINST, EINSTMALS, block B). Time position x side in accuracy, 113 people, 40 words, 8760 trials (paper 8751), random intercepts, without the paper's covariates: key of the file OR = 1.907, z = 15.37 (paper 1.879, 15.26);
 right key OR = 0.992, z = -0.21; key of the file without the 3 words OR = 0.979, z = -0.43. Script and log: check_codes12, check_codes13.
+
+## 9. Why the expected replication rate of interactions is .74 although their power is low (author's question, 26 Dec 2026)
+
+- Power is an average over all interactions tested, the ERR only over the 44% that were significant. Power differs much between interactions, and
+  significance selects the well-powered ones. Without differences in power the ERR would equal the mean power (about .42).
+- 219 interactions (1 df, C4, not purely between): estimated power < .20 for 47%, .20-.80 for 25%, >= .80 for 28%; mean .42, median .24.
+  Significant ones (101): median C4 .42, median N 74; not significant (118): .08, N 66. So it is the size of the effect, not N, that differs.
+  The spread of these estimates is too large, because they contain chance.
+- All 196 significant interactions: 57% p < .001, 17% p .001-.01, 26% p .01-.05 (main effects, 457: 76%, 12%, 12%).
+- Conclusion for the article: the problem of underpowered interactions here is mainly missed or undecided effects, less false significant ones.
+  This does not support "the replication crisis is primarily an interaction replication crisis" as strongly as the text says.
+- ERR = exact replication: same N, trials, population; the .74 is an average (interval .63 to .86) and is too high for p just below .05.
+Proposed sentence (not yet in section8_draft.md): "The expected replication rate is higher than the power, because it concerns only the significant
+effects, which tend to be the large ones: 57% of the significant interactions had p < .001. Low power for interactions therefore mainly means that
+many of them are missed, rather than that the significant ones do not replicate."
