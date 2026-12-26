@@ -8,7 +8,7 @@ A total of **156** articles containing **1,143** focal tests, which the authors 
 
 ![Figure 13](../results/meta/figure13_r_distributions.png)
 
-*Figure 13. Distributions of the absolute effect sizes |r| of the focal tests, for the five coefficients. Markers: medians; thick bars: middle 50% of the effects; numbers below the coefficients: main effects | interactions. Effects are not weighted; articles contribute 1 to 34 effects.*
+*Figure 13. Distributions of the absolute effect sizes |r| of the focal tests, for the five coefficients. Markers: medians; thick bars: middle 50% of the effects; numbers below the coefficients: main effects | interactions. Effects are not weighted; articles contribute 1 to 34 effects (median 6).*
 
 *Table 2. Quartiles of |r|. C2, C4 and C4_100 are not defined for effects purely between participants; C4 and C4_100 are also missing when the variation of the effect over participants or items could not be estimated, and C4_100 when there were too few observations (see text).*
 
