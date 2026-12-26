@@ -135,3 +135,7 @@ The work on 2.1 is finished. Report for the author (Claude doc): https://claude.
 1. Copy R/dev/lme_eff_sizes_2.1.R over R/lme_eff_sizes.R (this makes all analyses rerun). 2. R/run_experiment.R writes lme_eff_sizes = "Version 2.0" in run_info.json: change to 2.1.
 3. New columns in effect_sizes (R2_adj, r_adj, flag) and intervals for R2 in ci_low / ci_high of terms with more than 1 df (r is NA there): check that the scripts of section 7 do not take them for intervals of r.
 4. Then section 7.
+
+### 26 Dec 2026: floor of the planning (decision of the author)
+The floor (argument sesoi) stays r = .10, also for interactions. Reason: the crud factor. Correlations of exactly zero are rare, even between unrelated variables, so .10 is a fence.
+A lower value needs good theoretical reasons to expect a low correlation that cannot be raised by making the variables more reliable. No change in the code.

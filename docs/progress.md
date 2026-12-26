@@ -1680,3 +1680,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 26 Dec: lme_eff_sizes 2.1 written and tested in R/dev/ (balanced designs: same as 2.0; unbalanced: no leak). Cause of the 3 clmm effects without p found (single predictor). Four open points for the author: end of docs/lme_eff_sizes_start.md. Nothing rerun.
 
 26 Dec: author said yes to the four open points and the trial. lme_eff_sizes 2.1 finished: empty cells, moments estimate, binomial pools and intervals repaired; trial on joc62, joc501, joc59, joc143 successful (stored results untouched). Report: Claude doc, link in docs/lme_eff_sizes_start.md.
+
+26 Dec: author: floor of .10 in the planning stays, also for interactions (crud factor); docs/lme_eff_sizes_start.md.
