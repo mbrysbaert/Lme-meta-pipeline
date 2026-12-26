@@ -1641,3 +1641,9 @@ interactions: discussion_notes.md, section 10.
 
 Author, 26 Dec: OK for two more changes in section 8 (power "considerably better for main effects than for interactions"; participants in experiments
 with interactions). Both made.
+
+## 26 Dec: text of the audit (author: text before the registration, with a PRISMA figure and all analyses of today)
+
+docs/audit_template.md + scripts/audit_report.py -> docs/audit_report.md and Word. Flow over the nine steps (results/meta/audit_flow.csv): 472 articles, minus
+135, 36, 5, 16, 25, 45, 15, 0, 38 = 157 included. Added: medians for other selections and models, z-curve for other selections (scripts/zcurve_robustness.R),
+authors' samples (61 focal effects: 55 same verdict), agreement with the articles, limitations. Not yet inserted in the registration document.
