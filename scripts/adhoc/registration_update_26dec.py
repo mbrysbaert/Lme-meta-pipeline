@@ -30,11 +30,38 @@ A4 = ["26 Dec 2026", "complete JoC sample: 156 papers, 1,143 focal effects", "qu
 W6 = ["complete JoC sample (observed)", "width .12 (127 papers)", "width .08 (87 papers)"]
 LOG = [["26 Dec 2026", "Predictions in Part 1 replaced by the values of the complete JoC sample. In the last row, “near-null spike” is now also larger than zero for main effects, but much smaller than for interactions", "Planned in Part 6. The complete sample has more precise values"],
        ["26 Dec 2026", "Audit of the complete JoC sample: purely descriptive; |r| = √R² of all focal effects, unweighted; route-specific models as the main analysis (Gaussian for continuous scores), Gaussian models for comparison; z-curve on all focal p values, main effects and interactions apart. The 37 effects for which r and p do not fit (unbalanced designs) are kept and flagged", "The audit calibrates the coefficients for the description of lme_eff_sizes; the focus is on the method. Decided with the results of the earlier audits known"]]
+def one(k):
+    h = [p for p in d.paragraphs if p.text.startswith(k)]; assert len(h) == 1, (len(h), k); return h[0]
+def text(p, parts):   # parts = run texts; further runs are removed
+    for r, x in zip(p.runs, parts): r.text = x
+    for r in p.runs[len(parts):]: r._r.getparent().remove(r._r)
+def open_future():   # author, 26 Dec: the extension to other journals is left open
+    para("It is to be submitted on OSF once the Journal of Cognition (JoC) sample is complete, before any other journal is screened.", "It is to be submitted on OSF now that the Journal of Cognition (JoC) sample is complete, before any extension to other journals.")
+    text(one("Plan for what follows"), ["Possible extensions (left open):", " the same analysis can be repeated with other journals. The models and the values in Part 1 are available for that purpose; journals, years and sampling rule have not been chosen (Part 6)."])
+    para("its estimates set the predictions for the next journal, which is unseen.", "its estimates can serve as predictions if the analysis is repeated with other journals."); cell(1, 0, 0, "Prediction for other journals")
+    p = one("Datasets."); x = [r.text for r in p.runs]; i = x[3].index("The next journal is to be fixed"); text(p, x[:3] + [x[3][:i] + "Other journals can follow (Part 6)."])
+    p = one("Unseen at registration"); x = p.runs[1].text; i = x.index("all other journals are unseen."); text(p, [p.runs[0].text, x[:i] + UNSEEN])
+    one("Part 6. Decisions to settle").runs[0].text = "Part 6. Possible extensions"
+    p = one("Sampling rule per journal.")
+    for b, x in PART6:
+        q = copy.deepcopy(p._p); p._p.addprevious(q); text(docx.text.paragraph.Paragraph(q, p._parent), [b, x])
+    d.tables[4]._tbl.getparent().remove(d.tables[4]._tbl)
+    for q in [p, one("Options:"), one("Next journal."), one("Final predictions."), one("Year range per journal.")] + [q for q in d.paragraphs if q.text[:5] in ("☐ A. ", "☐ B. ", "☐ C. ")]: q._p.getparent().remove(q._p)
+    para("A systematic comparison of rules follows once more data are available (Part 3).", "A systematic comparison of rules can follow if more data become available (Part 3).")
+    para("and that no paper of the next journal was screened before submission.", "and that the screening of papers from other journals before submission is disclosed in Part 4.")
+    add(4, 0, LOG3)
+UNSEEN = "no data of any other journal have been opened or analysed. On 13 December 2026, when four journals were still planned, 194 papers of 2025 from three other journals went through stage 1 (steps 1-4, on the text of the paper only): Open Mind (89), Cognitive Research: Principles and Implications (86) and Journal of Numerical Cognition (19). Of these, 98 passed, 79 were excluded and 17 had no text available. The other papers of these journals, and all other journals, have not been screened."
+PART6 = [("Status.", " The JoC phase is complete, except for joc.215. No further journal is planned at present."),
+         ("Other journals.", " This type of analysis can be repeated with other journals, other years or a selected topic, by the author or by others: the rules, the code and the format of the spec files are public. Journals that publish much experimental cognitive psychology are the most obvious choice, for instance those of the Psychonomic Society. No journal, sampling rule, year range or date has been chosen."),
+         ("Before an extension starts,", " its journals, years, sampling rule and predictions should be fixed and registered. The values in Part 1 can serve as predictions."),
+         ("Precision.", " In the complete JoC sample the 95% CI of the median C4 r is .12 wide for main effects (127 papers) and .08 for interactions (87 papers). Widths fall roughly with 1/√(papers), so that halving them takes about four times as many papers.")]
+LOG3 = ["26 Dec 2026", "The extension to other journals is left open: no journal, sampling rule or year range is chosen (Part 6). Journal of Vision is no longer the candidate for a next journal. Part 4 now states that 194 papers of 2025 from three other journals went through stage 1 on 13 December; earlier versions said that all other journals were unseen",
+        "The procedure is long and intensive, and the topics of Journal of Vision are too far from the experiments studied here. The statement about the other journals was wrong"]
 if __name__ == "__main__":
     for a, b in EDITS: para(a, b)
     for i, x in enumerate(PRED): cell(1, i, 1, x)
     add(2, 0, A4); add(5, 0, LOG[1]); add(5, 0, LOG[0]); [cell(4, 3, c, x) for c, x in enumerate(W6)]
-    d.save(o1)
+    open_future(); d.save(o1)
     d = docx.Document(o1); a = docx.Document(aud)
     first = d.paragraphs[0]
     q = first.insert_paragraph_before("Part B. Registration of the project", style="Heading 1"); q.paragraph_format.page_break_before = True

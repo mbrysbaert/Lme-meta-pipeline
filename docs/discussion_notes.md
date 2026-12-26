@@ -117,3 +117,12 @@ many of them are missed, rather than that the significant ones do not replicate.
 - Trials per condition are halved: 35 for within interactions, 75 for within main effects.
 - Needed for a median effect: 230 against 37 participants, a factor 6. 4% of the experiments with a within interaction have N >= 230.
 - Limits: association, not intention; whether an interaction mattered more to the authors than the main effects is not coded.
+
+## 11. The message (author, 26 Dec 2026)
+
+- The author no longer sees evidence for "low-power interactions fail to replicate". Alternative: without attention to power an interaction is likely to be missed;
+  this supposes that the authors wanted to find it, which may not always hold.
+- Check: focal interactions by the `predicted` text of the specs. 419 of 449 have an expected pattern (some only "depends on"); 46% of these are significant.
+  30 are coded as no interaction or no direction expected; 10% significant. So most were expected, and more than half of those were not found. Whether an
+  interaction was the main point of the paper is not coded, and our specs list hypothesised effects only.
+- Other journals: paused. If continued, perhaps first the Psychonomic Society journals (CR:PI, APP, M&C, PBR); Journal of Vision no longer.

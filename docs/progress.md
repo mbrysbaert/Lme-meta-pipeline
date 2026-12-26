@@ -1656,3 +1656,9 @@ Registration updated, in the document and in the author's Word copy (scripts/adh
 (scripts/registration_values.py), Part 3 (29 analyses in 11 papers), Part 4 (audit of 26 Dec), Part 6 (final predictions done, observed CI widths), Part 7 (two rows).
 The spike of null effects in main effects is now 7% [0, 14] with LR 7.1, so "not needed for main effects" is no longer certain: wording of that prediction left to the author.
 Section 8 now refers to "Supplementary materials".
+
+## 26 Dec: extension to other journals left open (author)
+
+Registration Part 6 rewritten ("Possible extensions"), with the sentences that depended on it (Status, Parts 1, 2, 4, 7), in the document and in the Word copy.
+Corrected: "all other journals are unseen" was wrong: 194 papers of 2025 (Open Mind 89, CR:PI 86, J. of Numerical Cognition 19) went through stage 1 on 13 Dec
+(98 passed, 79 excluded, 17 without text); no data opened. The statement of integrity refers to this. Sentence on the route models added to section 8.
