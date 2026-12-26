@@ -47,8 +47,8 @@ Read this file instead of protocol.md and progress.md. No policy is set here; se
 2. |r| = sqrt(R2), terms with more than 1 df included. Route-specific models (not the Gaussian ones); Gaussian for continuous outcomes.
 3. All focal effects. 4. No pooling, so no weights: quartiles. 5. Descriptive.
 Second round (author, 26 Dec): power = power of each study, with its own N, for the median effect of its group, then the median (yes).
-The 37 effects where r and p do not fit stay in. The function is called lme_eff_sizes. z-curve: later; the author's view is that all
-p values are used. Do not run it or ask again until he returns to it. Table 2: coefficients in rows, .25 / .50 / .75.
+The 37 effects where r and p do not fit stay in. The function is called lme_eff_sizes. z-curve (author, 26 Dec): all focal
+p values of the reanalysis, separate figures for main effects and interactions; done, results/meta/section8_zcurve.csv. Table 2: coefficients in rows, .25 / .50 / .75.
 The N_80 of lme_eff_sizes (plan of 18 Dec) cannot be used: its floor of r = .10 puts 61% of the within interactions at that floor, and
 it skips between x within interactions; N follows from the median r instead (end of section8_draft.md).
 Confidence intervals: the author asked whether to include them in the csv files. Made results/meta/focal_effects_ci.csv (909 of 1143

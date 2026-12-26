@@ -1629,3 +1629,9 @@ main effects and interactions apart. Made as one table with two panels (suggesti
 
 Author, 26 Dec: definition of power yes; z-curve later (all p values); the 37 effects stay in; name lme_eff_sizes. New: results/meta/focal_effects_ci.csv,
 one row per effect and coefficient with signed r and 95% interval, flags at_limit and r_vs_p_flag. No result changed.
+
+## 26 Dec: z-curves (author: all focal p values, main effects and interactions apart)
+
+scripts/zcurve_focal.R (zcurve 2.6.0, bootstrap over articles). Main: ODR .66, EDR .34 [.20, .85], ERR .88 [.80, .95]; interactions: .44, .48 [.13, .78],
+.74 [.63, .86]. No surplus just above 1.96. Mean power from C and N (scripts/power_vs_zcurve.py) .58 / .66 / .40 / .42 against .59 / .68 / .46 / .46
+significant. p was missing for 3 ordinal effects (joc.73 twice, joc.393: clmm without standard error); Gaussian p used.

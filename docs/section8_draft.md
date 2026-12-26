@@ -1,6 +1,6 @@
 # 8. Calibrating the coefficients
 
-*Working draft, 26 Dec 2026: the author's text with the numbers filled in. **Bold** = number filled in or wording changed because of the data. [Z-CURVE] = still to be computed.*
+*Working draft, 26 Dec 2026: the author's text with the numbers filled in. **Bold** = number filled in or wording changed because of the data.*
 
 The best way to understand the new coefficients is to calibrate them and observe how the values are distributed in typical research. There are various possible ways of doing so. Ultimately, a simple and straightforward test was chosen. All articles in the Journal of Cognition from 2018 to 2026 were automatically screened and analyzed if they investigated categorical variables and provided open access to behavioral data that could be processed with the **lme_eff_sizes** function (Version 2; Brysbaert, 2026). A full audit is provided in Appendix B.
 
@@ -35,9 +35,22 @@ Figure 13 and Table 2 reveal a further feature of current research in cognitive 
 
 The fact that not enough items were presented per condition can be seen **in the studies with few trials: for interactions with at most 50 trials per condition, C4_100 was typically 31% higher than the observed C4 (k = 38), against 5% with 51 to 100 trials (k = 63) and no gain with more than 100 trials (k = 38). For main effects the corresponding value with at most 50 trials was 12% (k = 51).** Furthermore, **36% of the interactions with a within-participants variable had fewer than 20 observations per participant per condition, against 20% of the main effects. Because lme_eff_sizes also requires 1,600 observations per condition over all participants, C4_100 was out of reach for 57% of these interactions and 32% of the main effects.**
 
-The power to find **an effect of the median size was .73 for main effects between participants (C3) and .90 for main effects within participants (C4). It was only .42 for interactions of a between- and a within-participants variable and .29 for interactions of within-participants variables (both C4).** This agrees with a z-curve analysis (Bruner & Schimmack, ), where the expected replication rate was [Z-CURVE] for main effects, [Z-CURVE] for interactions involving a between-participants variable, and [Z-CURVE] for interactions of within-participants variables. The required numbers of participants for 80% power are **158** for main effects between participants, **37** for main effects within participants, **226** for interactions with a between-participants variable, and **230** for interactions of within-participants variables, **at the numbers of trials of the original studies. The studies had medians of 134, 48, 90 and 60 participants.**
+The power to find **an effect of the median size was .73 for main effects between participants (C3) and .90 for main effects within participants (C4). It was only .42 for interactions of a between- and a within-participants variable and .29 for interactions of within-participants variables (both C4). Effects differ much in size, however. If each effect gets its own size (corrected for chance), the mean power is .58, .66, .40 and .42, respectively. This is close to the percentages of tests that were significant: 59%, 68%, 46% and 46%.**
+
+**We also ran z-curve analyses on the p values of all focal tests (Brunner & Schimmack, 2020; Bartoš & Schimmack, 2022), separately for main effects (Figure 14) and interactions (Figure 15). Of the main effects, 66% were significant, against 44% of the interactions. There was no surplus of p values just below .05: 49 main effects had a z value in the .50 above 1.96 and 59 in the .50 below it; for interactions, the numbers were 40 and 48. The expected discovery rate was .34, 95% CI [.20, .85], for main effects and .48 [.13, .78] for interactions. These intervals include the observed rates, but they are too wide to exclude a bias.** The expected replication rate, **the chance that an exact replication of a significant effect is significant again, was .88 [.80, .95]** for main effects, **.80 [.56, .95]** for interactions involving a between-participants variable, and **.74 [.62, .85]** for interactions of within-participants variables. **The power calculations predict .89 for main effects within participants, .74 for interactions with a between-participants variable and .81 for interactions of within-participants variables.**
+
+![](../results/meta/zcurve_main_effects.png)
+
+*Figure 14. z-curve of the 694 focal tests of main effects. The curve is fitted to the significant tests with z between 1.96 and 6; the dashed part is its prediction for the non-significant tests. Values between brackets: 95% intervals from a bootstrap over articles.*
+
+![](../results/meta/zcurve_interaction_effects.png)
+
+*Figure 15. z-curve of the 449 focal tests of interactions. See Figure 14.*
+
+The required numbers of participants for 80% power are **158** for main effects between participants, **37** for main effects within participants, **226** for interactions with a between-participants variable, and **230** for interactions of within-participants variables, **for an effect of the median size and at the numbers of trials of the original studies. The studies had medians of 134, 48, 90 and 60 participants.**
 
 ---
 **How power and N were computed.** Tests with 1 df only (29, 439, 52 and 167 effects). Median |r| of the group (.219, .432, .184, .183); two-sided t test, alpha .05, ncp = sqrt(N) r / sqrt(1 - r²), N = all participants; power = median over the studies, each with its own N.
 Item variation is taken as part of the noise over participants. The six interactions purely between participants (2 articles) are left out. Observed |r| is too large in small samples; after subtracting the noise expected by chance (1/N from r²/(1-r²)) the four Ns are 206, 42, 374 and 363.
-**Files:** results/meta/focal_effects.csv (one row per effect), section8_*.csv, scripts/meta_focal_table.py.
+z-curve: package zcurve 2.6.0, all p values, route-specific models (Gaussian p for 3 ordinal effects without a standard error), 1,000 bootstrap samples of articles.
+**Files:** results/meta/focal_effects.csv (one row per effect), section8_*.csv, scripts/meta_focal_table.py, zcurve_focal.R, zcurve_figures.py, power_vs_zcurve.py.
