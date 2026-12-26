@@ -139,3 +139,5 @@ The work on 2.1 is finished. Report for the author (Claude doc): https://claude.
 ### 26 Dec 2026: floor of the planning (decision of the author)
 The floor (argument sesoi) stays r = .10, also for interactions. Reason: the crud factor. Correlations of exactly zero are rare, even between unrelated variables, so .10 is a fence.
 A lower value needs good theoretical reasons to expect a low correlation that cannot be raised by making the variables more reliable. No change in the code.
+Practical reason (author): hardly anybody tests the 780 participants needed for r = .10, so a floor of .05 (about 4 x 780) would make no difference. Large differences between people are
+better avoided by making the variable within participants; if that is impossible, one needs very good reasons to study such a small effect.
