@@ -4,7 +4,7 @@ import os, subprocess, sys
 import numpy as np, pandas as pd
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); M = "results/meta/"
-f = lambda x, d=3: "–" if pd.isna(x) else f"{x:.{d}f}".replace("0.", ".", 1) if abs(x) < 1 else f"{x:.{d}f}"
+f = lambda x, d=3: "–" if pd.isna(x) else (f"{x:.{d}f}".replace("0.", ".", 1) if abs(x) < 1 else f"{x:.{d}f}").replace("-", "−")
 pc = lambda x: f"{100 * x:.0f}%"
 def tab(head, rows, n=1): return "\n".join(["| " + " | ".join(map(str, head)) + " |", "|" + "|".join([":---"] * n + ["---:"] * (len(head) - n)) + "|"] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
 R = lambda n: pd.read_csv(M + n + ".csv")
@@ -26,7 +26,7 @@ g = R("section8_c4_100_missing").set_index("type"); T8 = tab(["Effects with a wi
 s = R("section8_power"); q = R("section8_power_vs_zcurve"); L = [DN[(a, b)] for a, b in zip(s.type, s.design)]
 T9 = tab(["Effect", "Effects", "N", "Coefficient", "r", "Power for the median effect", "Mean power", "Significant"], [[l, int(a.k), f(a.median_n, 0), a.coefficient, f(a.median_r), f(a.median_power, 2), f(b.mean_power, 2), f(b.observed_significant, 2)] for l, (_, a), (_, b) in zip(L, s.iterrows(), q.iterrows())])
 T10 = tab(["Effect", "Median N in the studies", "N for 80% power", "Median r corrected for chance", "N for 80% power, corrected"], [[l, f(a.median_n, 0), int(a.N80), f(a.median_r_adjusted), int(a.N80_adjusted)] for l, (_, a) in zip(L, s.iterrows())])
-zc = R("section8_zcurve").set_index("group"); ci = lambda r, k: f"{f(r[k], 2)} [{f(r[k + '_low'], 2)}, {f(r[k + '_high'], 2)}]"
+zc = R("section8_zcurve").set_index("group"); ci = lambda r, k: f"{f(r[k], 2)} [{f(r[k + '_low'], 2)}, {f(r[k + '_high'], 2)}]".replace(" ", "\u00a0")
 T11 = tab(["Focal tests", "Articles", "Tests", "Significant", "Observed discovery rate", "Expected discovery rate", "Expected replication rate"], [[l, int(zc.loc[k].articles), int(zc.loc[k].effects), int(zc.loc[k].significant)] + [ci(zc.loc[k], c) for c in ("ODR", "EDR", "ERR")] for k, l in [("main", "Main effects"), ("interaction", "Interactions"), ("interaction_between", "– with a between variable"), ("interaction_within", "– within only")]])
 I = R("zcurve_input"); bins = [(0, 1, "0 to 1", "> .32"), (1, 1.95996, "1 to 1.96", ".05 to .32"), (1.95996, 2.5758, "1.96 to 2.58", ".01 to .05"), (2.5758, 3.2905, "2.58 to 3.29", ".001 to .01"), (3.2905, 6, "3.29 to 6", "< .001"), (6, 1e9, "above 6", "< .000000002")]
 def cell(y, a, b): z = I[I.type == y].z; n = ((z > a) & (z <= b)).sum(); return f"{n} ({pc(n / len(z))})"
@@ -34,9 +34,11 @@ T12 = tab(["z", "p", "Main effects", "Interactions"], [[l, p] + [cell(y, a, b) f
 zr = R("audit_zcurve_robustness"); T13 = tab(["Selection", "Type", "Tests", "Observed discovery rate", "Expected discovery rate", "Expected replication rate"], [[r["set"] if r.type == "main" else "", dict(TY)[r.type], r.k, f(r.ODR, 2), f(r.EDR, 2), f(r.ERR, 2)] for _, r in zr.iterrows()], 2)
 w = R("audit_zcurve_weights"); T14 = tab(["Mean of the component"] + list(range(7)) + ["Share of significant tests with z > 6"], [[l] + [f(x, 2) for x in w[w.type == y].weight] + [f(w[w.type == y].share_over_6.iloc[0], 2)] for y, l in TY])
 T15 = tab(["", "Main effects only", "With a focal interaction"], [["Experiments", 124, 219], ["Median participants, all experiments", 40, 59], ["Median participants, focal terms all within participants", 37, 48]])
-T16 = tab(["Agreement with the conclusions of the article", "Articles"], [["Agrees", 100], ["Largely agrees: same main conclusion, a secondary effect differs or depends on the scale", 41], ["Partly agrees: at least one main effect is not found, is reversed or depends on the sample", 13], ["Does not agree: the main conclusion is not supported", 0], ["Not comparable", 2], ["Waiting for data", 1]])
+T17 = tab(["Agreement with the conclusions of the article", "Articles"], [["Agrees", 100], ["Largely agrees: same main conclusion, a secondary effect differs or depends on the scale", 41], ["Partly agrees: at least one main effect is not found, is reversed or depends on the sample", 13], ["Does not agree: the main conclusion is not supported", 0], ["Not comparable", 2], ["Waiting for data", 1]])
+rg = R("audit_route_vs_gaussian"); rg = rg[(rg.structure == "all") & (rg.type != "all")]
+T16 = tab(["Route", "Effects", "Tests", "Gaussian significant", "Route significant", "Only route", "Only Gaussian", "Difference in z"], [[{"rt": "−1000/RT", "accuracy": "Binomial", "ordinal": "Ordinal"}[x.route] if x.type == "main" else "", dict(TY)[x.type], x.effects, pc(x.sig_g), pc(x.sig_r), x.only_route, x.only_gaussian, f"{f(x.dz, 2)} [{f(x.dz_low, 2)}, {f(x.dz_high, 2)}]".replace(" ", "\u00a0")] for _, x in rg.iterrows()], 2)
 md = open("docs/audit_template.md", encoding="utf-8").read()
-for i in range(16, 0, -1): md = md.replace("{{T%d}}" % i, globals()["T%d" % i])
+for i in range(17, 0, -1): md = md.replace("{{T%d}}" % i, globals()["T%d" % i])
 assert "{{" not in md; open("docs/audit_report.md", "w", encoding="utf-8").write(md)
 if OUT:
     subprocess.run(["pandoc", "audit_report.md", "-o", OUT], check=True, cwd="docs")
@@ -48,7 +50,7 @@ if OUT:
     for x in d.sections: x.page_width, x.page_height = Cm(21), Cm(29.7); x.left_margin = x.right_margin = Cm(2.5); x.top_margin = x.bottom_margin = Cm(2.3)
     for tb in d.tables:
         rows = [[c.text for c in r.cells] for r in tb.rows]; n = len(rows[0])
-        need = [max(max((len(w_) for w_ in x[j].split()), default=1) for x in rows) for j in range(n)]; full = [max(len(x[j]) for x in rows if x[j] and any(x[1:])) if any(any(x[1:]) for x in rows) else 5 for j in range(n)]
+        need = [max(max((len(w_) for w_ in x[j].split(' ')), default=1) for x in rows) for j in range(n)]; full = [max(len(x[j]) for x in rows if x[j] and any(x[1:])) if any(any(x[1:]) for x in rows) else 5 for j in range(n)]
         want = [max(a + 3, min(b, 40) ** .8 * 1.5) for a, b in zip(need, full)]; W = [total * a / sum(want) for a in want]; tb.autofit = False
         for c, a in zip(tb._tbl.tblGrid.gridCol_lst, W): c.w = Cm(a)
         for k, r in enumerate(tb.rows):

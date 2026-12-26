@@ -1647,3 +1647,12 @@ with interactions). Both made.
 docs/audit_template.md + scripts/audit_report.py -> docs/audit_report.md and Word. Flow over the nine steps (results/meta/audit_flow.csv): 472 articles, minus
 135, 36, 5, 16, 25, 45, 15, 0, 38 = 157 included. Added: medians for other selections and models, z-curve for other selections (scripts/zcurve_robustness.R),
 authors' samples (61 focal effects: 55 same verdict), agreement with the articles, limitations. Not yet inserted in the registration document.
+
+## 26 Dec: route-specific against Gaussian models; supplement put together (author: agrees with all suggestions)
+
+scripts/route_vs_gaussian.py, same focal effects and trials: -1000/RT 497 effects, significant 62% -> 65%, r2/(1-r2) of C4 x 1.13 [1.06, 1.24] (about 12% fewer
+participants); binomial 485 effects, 48% -> 49%, C4 equal; ordinal 30 effects of 11 papers, undecided (clmm has no random slopes). New section A12 of the audit text.
+Registration updated, in the document and in the author's Word copy (scripts/adhoc/registration_update_26dec.py): predictions of Part 1 from the complete sample
+(scripts/registration_values.py), Part 3 (29 analyses in 11 papers), Part 4 (audit of 26 Dec), Part 6 (final predictions done, observed CI widths), Part 7 (two rows).
+The spike of null effects in main effects is now 7% [0, 14] with LR 7.1, so "not needed for main effects" is no longer certain: wording of that prediction left to the author.
+Section 8 now refers to "Supplementary materials".

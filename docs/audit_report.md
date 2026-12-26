@@ -1,6 +1,6 @@
-# Audit of the Journal of Cognition, 2018–2026
+# Part A. Audit of the Journal of Cognition, 2018–2026
 
-*Supplementary materials to Section 8. Part A describes the audit and its results. Part B, which follows, is the registration of the project, with the decision log, the list of all 472 articles and the table of corrections.*
+*Supplementary materials to Section 8 of the article on `lme_eff_sizes`. Part A describes the audit and its results. Part B, which follows, is the registration of the project, with the decision log, the list of all 472 articles and the table of corrections.*
 
 ## A1. Purpose
 
@@ -39,7 +39,7 @@ For each experiment, a specification file states which columns hold the particip
 
 The screening of the articles, the coding of the experiments and the comparison with the articles were done by an AI assistant (Claude, Anthropic). The author set the rules and decided in cases of doubt. The coding was not repeated by a second, independent coder.
 
-**Coding check.** When the coding was complete, it was checked. Thirty articles were examined one by one, because the results disagreed with the article (20) or because all effects were null results (10). Scripts screened all other articles for missing experiments, wrong numbers of participants, reversed columns and wrong item codes. In 23 of the 157 articles the analyses were changed: errors were corrected, or missing experiments, effects or sensitivity analyses were added. All changes are listed in Part B. Because disagreements were checked more closely than agreements, the check can only have raised the agreement in Table 16.
+**Coding check.** When the coding was complete, it was checked. Thirty articles were examined one by one, because the results disagreed with the article (20) or because all effects were null results (10). Scripts screened all other articles for missing experiments, wrong numbers of participants, reversed columns and wrong item codes. In 23 of the 157 articles the analyses were changed: errors were corrected, or missing experiments, effects or sensitivity analyses were added. All changes are listed in Part B. Because disagreements were checked more closely than agreements, the check can only have raised the agreement in Table 17.
 
 ## A4. Preparation of the data
 
@@ -48,13 +48,13 @@ The same exclusion rules were used for every experiment; additional exclusions b
 - **Accuracy as outcome:** no participants or trials were excluded.
 - **Response time as outcome, participants:** participants were excluded if their accuracy did not exceed chance plus 40% of the distance to perfect performance (70% with two response options, 60% with three, 55% with four). No response-time analysis was run if the median participant did not exceed chance plus 50% of this distance.
 - **Response time as outcome, trials:** errors were removed, as were response times below 200 ms or one sixth of the median correct response time (whichever is larger), and above 3,000 ms or 2.5 times this median (whichever is larger). The lower limit was 100 ms in the few tasks in which the response was known before the stimulus.
-- **Authors' samples:** if the authors had excluded more than 20% of the participants and their selection could be rebuilt, the analysis was repeated on their sample. This is a sensitivity analysis (A12) and is not part of the other results.
+- **Authors' samples:** if the authors had excluded more than 20% of the participants and their selection could be rebuilt, the analysis was repeated on their sample. This is a sensitivity analysis (A13) and is not part of the other results.
 
 ## A5. Models
 
 The fixed part of each model is the full design of the experiment. The random part starts with intercepts for participants and items and with slopes for all effects that vary within them. If the model does not converge or is singular, it is simplified in a fixed order: first the correlations between random effects are dropped, then the slopes over items, then the slopes over participants, those of the focal effects last. A slope is only included if the data can identify it. Of the 608 analyses, 317 have items as a random factor; in the others, the data have no items or do not identify them.
 
-Every outcome was analysed with a Gaussian model (`lmer`). Three types of outcome also had a model suited to the scale: −1000/RT for response times (`lmer`), a binomial model for accuracy (`glmer`) and a cumulative link model for ratings (`clmm`, random intercepts only). **The results below are based on these route-specific models**, and on the Gaussian model for continuous scores. The Gaussian results are given for comparison. One analysis of ratings (joc.499) has only a Gaussian model, because the ordinal model did not converge.
+Every outcome was analysed with a Gaussian model (`lmer`). Three types of outcome also had a model suited to the scale: −1000/RT for response times (`lmer`), a binomial model for accuracy (`glmer`) and a cumulative link model for ratings (`clmm`, random intercepts only). **The results below are based on these route-specific models**, and on the Gaussian model for continuous scores. The two are compared in A12. One analysis of ratings (joc.499) has only a Gaussian model, because the ordinal model did not converge.
 
 Of the 608 Gaussian models, 589 converged without a singular fit; of the 515 route-specific models for response times and accuracy, 499 did. For the others, the last model of the sequence was kept. The analyses were run with R 4.6.2, lme4 2.1.0, lmerTest 3.2.1, ordinal 2026.7.26 and `lme_eff_sizes` Version 2.0.
 
@@ -228,10 +228,10 @@ All 1,143 focal p values were used, converted to |z|. They come from our reanaly
 
 | Focal tests | Articles | Tests | Significant | Observed discovery rate | Expected discovery rate | Expected replication rate |
 |:---|---:|---:|---:|---:|---:|---:|
-| Main effects | 146 | 694 | 457 | .66 [.60, .71] | .34 [.20, .85] | .88 [.80, .95] |
-| Interactions | 117 | 449 | 196 | .44 [.37, .50] | .48 [.13, .78] | .74 [.63, .86] |
-| – with a between variable | 37 | 119 | 47 | .39 [.27, .52] | .73 [.10, .96] | .80 [.56, .95] |
-| – within only | 92 | 330 | 149 | .45 [.38, .53] | .30 [.11, .75] | .74 [.62, .85] |
+| Main effects | 146 | 694 | 457 | .66 [.60, .71] | .34 [.20, .85] | .88 [.80, .95] |
+| Interactions | 117 | 449 | 196 | .44 [.37, .50] | .48 [.13, .78] | .74 [.63, .86] |
+| – with a between variable | 37 | 119 | 47 | .39 [.27, .52] | .73 [.10, .96] | .80 [.56, .95] |
+| – within only | 92 | 330 | 149 | .45 [.38, .53] | .30 [.11, .75] | .74 [.62, .85] |
 
 ![](../results/meta/zcurve_main_effects.png)
 
@@ -278,11 +278,38 @@ All 1,143 focal p values were used, converted to |z|. They come from our reanaly
 | Main effects | .16 | .00 | .00 | .18 | .48 | .01 | .17 | .37 |
 | Interactions | .00 | .23 | .27 | .00 | .48 | .00 | .02 | .20 |
 
-## A12. Agreement with the articles
+## A12. Does the route-specific model increase power?
+
+Response times, accuracy and ratings were analysed twice, on the same trials: with a Gaussian model on the raw scale and with the route-specific model. All focal effects with a p value in both models are compared here (1,012 effects). As a model is not more powerful simply because it gives more significant results, three measures are used: the share of significant tests, the difference in |z|, and the change in C4, expressed as the number of participants needed.
+
+*Table 16. Route-specific model against Gaussian model, for the same focal effects. “Only route” and “Only Gaussian” are the numbers of effects significant in one model only. Difference in |z|: median of route minus Gaussian, with the 95% interval of a bootstrap over articles.*
+
+| Route | Effects | Tests | Gaussian significant | Route significant | Only route | Only Gaussian | Difference in z |
+|:---|:---|---:|---:|---:|---:|---:|---:|
+| −1000/RT | Main effects | 287 | 74% | 76% | 17 | 11 | .17 [.04, .28] |
+|  | Interactions | 210 | 45% | 50% | 20 | 10 | .14 [.01, .31] |
+| Binomial | Main effects | 312 | 56% | 57% | 14 | 11 | .10 [.02, .16] |
+|  | Interactions | 173 | 32% | 34% | 14 | 11 | .01 [−.03, .07] |
+| Ordinal | Main effects | 17 | 82% | 76% | 0 | 1 | .61 [−.17, 7.52] |
+|  | Interactions | 13 | 46% | 46% | 0 | 0 | .02 [−.04, 1.19] |
+
+![](../results/meta/route_vs_gaussian.png)
+
+*Figure A5. |z| of the same focal effects in both models. Points above the diagonal have a larger |z| in the route-specific model. Dotted lines: the criterion of .05.*
+
+- **Response times (−1000/RT): a small gain.** The share of significant tests rises from 62% to 65% (difference 95% CI [0, 6] percentage points), and |z| is larger for 60% of the effects. In the 354 effects with C4 above .10 in both models, r²/(1 − r²) is typically 13% larger [6%, 24%], so that about 12% fewer participants are needed for the same power. The gain is about equal for main effects (14%) and interactions (12%), but uncertain for the latter [−1%, 25%]. It is an average: 21 effects are significant only with raw response times, against 37 only with −1000/RT.
+- **Accuracy (binomial): no gain of importance.** The share of significant tests is 48% and 49%, and C4 is the same in both models (ratio of r²/(1 − r²) 1.00 [0.98, 1.01]). |z| is slightly larger in the binomial model, but part of this can come from the way p values are computed: the binomial model uses large-sample z tests, the Gaussian model t tests with estimated degrees of freedom.
+- **Ratings (ordinal): cannot be decided.** There are only 30 effects from 11 articles. One is significant only in the Gaussian model and none only in the ordinal model. The much larger |z| of some ordinal effects is no evidence of more power: these models have random intercepts only, and leaving out random slopes makes the tests too optimistic. Only 5 effects come from two models with the same random part, and there |z| is not larger.
+
+The random part of the two models is not always the same, because each model is simplified separately when it does not converge. If only effects from models with the same random part are used, the results are the same: the difference in |z| is 0.15 [0.06, 0.25] for response times (343 effects) and 0.04 [0.01, 0.10] for accuracy (391 effects).
+
+A route-specific model is thus mainly a matter of the right scale, not of power. The choice of scale does affect single effects: 109 of the 1,012 are significant in one model only. This concerns interactions in particular, because an interaction can depend on the scale. Researchers should therefore choose the model before they see the results.
+
+## A13. Agreement with the articles
 
 For each article, the conclusions from our reanalysis were compared with those of the authors.
 
-*Table 16. Agreement with the conclusions of the articles. A null result that the article also reports counts as agreement.*
+*Table 17. Agreement with the conclusions of the articles. A null result that the article also reports counts as agreement.*
 
 | Agreement with the conclusions of the article | Articles |
 |:---|---:|
@@ -297,7 +324,7 @@ These judgments were made by the AI assistant and not checked by a second person
 
 **Authors' samples.** In 11 articles the analysis was repeated on the authors' own selection of participants (29 analyses, 61 focal effects). The median C3 was .054 in both samples. The verdict on significance was the same for 55 of the 61 effects; three were significant only in the authors' sample and three only in ours.
 
-## A13. Limitations
+## A14. Limitations
 
 - **One journal.** The Journal of Cognition is open access and has many articles with shared data. Other journals may differ.
 - **Selection by sharing.** Of the 296 articles with a suitable design, 16 had no link to data, and a further 85 had data that were not accessible, not per trial or not usable.
@@ -308,7 +335,7 @@ These judgments were made by the AI assistant and not checked by a second person
 - **Coding.** Coding and judgments were made by one AI assistant. The coding check found errors in our coding, and some will have remained.
 - **Rules changed during the work.** The limits for response times and the accuracy criterion were changed after the first results had been seen (decision log, Part B).
 
-## A14. Data and code
+## A15. Data and code
 
 All specification files, scripts and results are in the repository github.com/mbrysbaert/lme-meta-pipeline. The raw data stay with the original authors; the specification files contain the addresses.
 
