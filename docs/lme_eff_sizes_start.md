@@ -176,3 +176,8 @@ R/dev/lme_eff_sizes_2.3.R replaces 2.1 as the working version. Tests: R/dev/test
   Lowest coverage (91-93%): participants AND items without slopes, because the items' variation is only added when it exceeds twice its standard error.
 - Repaired: a binomial effect of exactly 0 (equal numbers correct) stopped the function (also in 2.1).
 - For the final run: 766 of the 1872 within-participant terms in JoC have no by-participant slope. Their p values are too small; analyses that use p (share of significant effects, z-curve) are affected. Author to decide how to treat them.
+
+### 27 Dec 2026: column p_ci, documents
+- Column p_ci: the p value of the wider standard error (= p when the slopes are in the model). Simulated null effects: p_ci < .05 in 2-10%.
+- Exact count for the FOCAL effects (primary models): 1106 within participants, 395 without a by-participant slope, estimated variation > 0 for 151, of which 86 with p < .05. (The 766 of 1872 above are all terms of the Gaussian models.)
+- Registration (Parts 1, 4, 5, 6, 7), protocol.md and the report on the function updated. **The final run: docs/final_run_start.md** (replaces "At the rerun" above).

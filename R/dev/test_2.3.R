@@ -36,3 +36,6 @@ tm <- tempfile(); x <- cases[["binomial, probability, 3x2"]](); q(v21$lme_eff_si
 d0 <- expand.grid(r = 1:20, A = h, P = 1:20); d0$y <- as.integer(d0$r <= 12 + d0$P %% 5); d0$P <- factor(d0$P)
 o <- tryCatch(run(v21, q(glmer(y ~ A + (1 | P), d0, family = binomial)), d0), error = function(e) NULL); e <- o$effect_sizes[o$effect_sizes$coefficient == "C4", ]
 ok("binomial effect of exactly 0: no error, interval around 0", !is.null(o) && abs(e$r) < 1e-6 && e$ci_low < 0 && e$ci_high > 0)
+x <- cases[["2x2 within, no slopes (moments)"]](); o <- run(v21, x[[1]], x[[2]]); e <- o$effect_sizes[o$effect_sizes$term == "A", ]
+ok("p_ci: one value per term, larger than p without slope", max(abs(diff(e$p_ci[3:4]))) < 1e-10 && all(e$p_ci[3:4] >= e$p[3:4]))
+x <- cases[["2x2 within, slopes P and I"]](); o <- run(v21, x[[1]], x[[2]]); ok("p_ci = p with the slopes in the model", { e <- o$effect_sizes[o$effect_sizes$term == "A", ]; all(e$p_ci == e$p) })

@@ -107,6 +107,7 @@ read a section when you need it, e.g. `sed -n '/^## 4/,/^## 5/p' docs/handover.m
   E5-request-form, E6-aggregated, E7 (dropped by decision), E9-analysis
   (focal claim not a trial-level effect: model parameters, reliability,
   test development), E9-not-categorical.
+- Final run of JoC with lme_eff_sizes 2.3: docs/final_run_start.md (only when the author says so).
 - The project was not preregistered (only a protocol). A registration draft
   following the OSF Secondary Data Preregistration template exists as a
   Claude doc (id 04f06a48-2954-4ecb-a905-d6b28055819c, node b81cbe3f-d97e,

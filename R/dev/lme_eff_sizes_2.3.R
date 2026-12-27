@@ -46,7 +46,9 @@
 ##      is estimated from the data (method of moments) is added to the standard
 ##      error of the interval, with the df of the participants (and items). The
 ##      model's p value does not contain it and is too small, so the interval
-##      can include 0 although p < .05; a note says so. Not possible for clmm
+##      can include 0 although p < .05; a note says so. Column p_ci: the p
+##      value of the wider standard error (= p when the model has the slopes).
+##      Not possible for clmm
 ##      and log-odds, where this variation cannot be estimated.
 ##   8. Empty cells, model with coefficients that cannot be estimated: r, R2
 ##      and d are not given (NA) when another factor is not balanced over the
@@ -1719,6 +1721,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   es$ci_low <- es$ci_high <- NA_real_; es$wald_ratio <- NA_real_
   dfs <- vapply(es$term, function(t) if (is.null(tst[[t]])) NA_real_ else unname(tst[[t]][3]), numeric(1))
   es$df <- es$ci_df <- unname(dfs); if (!is.null(ct)) ct$df <- ct$ci_df <- rep(ctdf, each = 3L)
+  es$p_ci <- es$p; if (!is.null(ct)) ct$p_ci <- ct$p
   wide <- numeric(0)                         # terms whose interval was widened
   ci_note <- NULL
   if (!isFALSE(ci) && ci_method == "wald" && !is.null(m$V)) {
@@ -1748,7 +1751,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         ## missing slope: the noise in e (e / F) plus the units' variation
         av <- .es2_addvar(p, Fv[3]); F0 <- Fv[1]
         Fv[1] <- p[["e"]] / (p[["e"]] / F0 + av$v / Fv[2]); Fv[3] <- av$df; es$ci_df[i] <- av$df
-        if (av$used) wide[es$term[i]] <- sqrt(F0 / Fv[1])
+        if (av$used) { wide[es$term[i]] <- sqrt(F0 / Fv[1])
+          es$p_ci[i] <- stats::pf(Fv[1], Fv[2], min(Fv[3], 1e8), lower.tail = FALSE) }
         nl <- .es2_ncp(Fv[1], Fv[2], Fv[3], ci); if (anyNA(nl)) next
         e <- p[["e"]]; D <- e * (1 - R2) / R2; el <- e * nl / (Fv[1] * Fv[2])
         lim <- el / (el + D); sp <- z * pool_se(p, es$coefficient[i], e, D)
@@ -1776,7 +1780,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
           p[["se_p"]] / sqrt(D) else se * abs(.es2_rt(r) / b)
         av <- .es2_addvar(p, es$df[i])
         if (av$used) { wide[es$term[i]] <- sqrt(1 + av$v / D / se_w^2)
-          se_w <- sqrt(se_w^2 + av$v / D); es$ci_df[i] <- av$df; qd <- .es2_q(1 - (1 - ci) / 2, av$df) }
+          se_w <- sqrt(se_w^2 + av$v / D); es$ci_df[i] <- av$df
+          es$p_ci[i] <- 2 * stats::pt(-abs(.es2_rt(r)) / se_w, av$df); qd <- .es2_q(1 - (1 - ci) / 2, av$df) }
         x <- .es2_tci(r, se_w, if (e > 0) pool_se(p, es$coefficient[i], e, D) * (e + D)^2 / (e * D) else 0, qd)
         if (anyNA(x)) next
       }
@@ -1794,7 +1799,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         se_w <- if (!is.null(pr$s_p) && is.finite(pr$s_p[["se"]]) && D > 0)
           pr$s_p[["se"]] / sqrt(D) else se_est * abs(.es2_rt(r) / pr$est)
         av <- .es2_addvar(p, ct$df[i])
-        if (av$used) { se_w <- sqrt(se_w^2 + av$v / D); ct$ci_df[i] <- av$df }
+        if (av$used) { se_w <- sqrt(se_w^2 + av$v / D); ct$ci_df[i] <- av$df
+          ct$p_ci[i] <- 2 * stats::pt(-abs(.es2_rt(r)) / se_w, av$df) }
         vp <- if (qq == 1) c(p[["Tid"]] + p[["K3"]], p[["ItW"]]) else
           c(p[["Wid"]] + p[["K4"]], p[["ItW"]])
         varD <- 2 * vp[1]^2 / max(p[["N"]] - 1, 1) +
@@ -1811,7 +1817,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       notes[[t]] <- c(notes[[t]], if (wide[[t]] > 1.01) paste0("The model's standard error, and so the p value, ",
         "leaves out that participants (or items) differ in this effect: p is too small. The confidence interval ",
         "does include it (standard error ", formatC(wide[[t]], format = "f", digits = 2), " times that of the ",
-        "model). The interval can therefore include 0 although p < .05; trust the interval more than p.") else
+        "model). The interval can therefore include 0 although p < .05; trust the interval more than p. The p value ",
+        "of the wider standard error is in the column p_ci.") else
         paste0("The confidence interval was not widened for the missing slope, because the estimated variation is ",
           "0 or negligible."))
     }
@@ -2952,7 +2959,7 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
   es <- x$effect_sizes
   term_html <- vapply(unique(es$term), function(t) {
     s <- es[es$term == t, intersect(c("coefficient", "R2", "r", "ci_low", "ci_high", "d", "d_as",
-                            "wald_ratio", "p", "df", "ci_df", "R2_adj", "r_adj", "flag"), names(es))]
+                            "wald_ratio", "p", "df", "ci_df", "p_ci", "R2_adj", "r_adj", "flag"), names(es))]
     p <- x$parts[[t]]; inf <- x$info[[t]]
     paste0("<h3>", .es2_esc(t), "</h3>", tab(s),
       if (!is.null(p)) paste0("<p><strong>Pool components</strong> (analysis scale): ",

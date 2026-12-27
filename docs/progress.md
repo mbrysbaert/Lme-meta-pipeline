@@ -1690,3 +1690,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 27 Dec: lme_eff_sizes 2.3 tested (coverage 93-98%; models without slope 91-93%). Waiting for more evidence and joc.215 before the final run.
 
 27 Dec: lme_eff_sizes 2.3: interval widened for models without random slopes, with a note (author); effect of exactly 0 repaired. File sent to the author.
+
+27 Dec: registration (Parts 1, 4, 5, 6, 7), protocol.md and the report on lme_eff_sizes brought up to 2.3; column p_ci added; instructions for the final run in docs/final_run_start.md. Nothing rerun.
