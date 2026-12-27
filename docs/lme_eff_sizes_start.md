@@ -168,3 +168,11 @@ R/dev/lme_eff_sizes_2.3.R replaces 2.1 as the working version. Tests: R/dev/test
 - OPEN (author): models without a by-participant slope: p itself is too small (p < .05 in 10% of the null effects), and the interval follows p. The interval could include the participants' variation that is
   estimated by the method of moments; it would then be wider than p suggests. Not done.
 - At the rerun: copy lme_eff_sizes_2.3.R (not 2.1) over R/lme_eff_sizes.R and write "Version 2.3" in R/run_experiment.R. New column df.
+
+### 27 Dec 2026: 2.3, models without a random slope (decision of the author: widen the interval, with a note)
+- The variation estimated by the method of moments (participants, items) is added to the standard error of the interval of r and R2, with the df of the participants and items (column ci_df). r and p do not change.
+  A note says that p is too small and that the interval is to be trusted more. The planning (safeguard r) uses the wider interval. If the estimate is 0 only the df change. Not possible for clmm and log-odds.
+- sim_2.3_noslope.R (9 designs without slopes, 400 data sets each, with and without an effect): coverage 2.1 72-97%, 2.3 91-100%. Null effects: p < .05 in 4-27% of the data sets; the interval excludes 0 in 0-7%.
+  Lowest coverage (91-93%): participants AND items without slopes, because the items' variation is only added when it exceeds twice its standard error.
+- Repaired: a binomial effect of exactly 0 (equal numbers correct) stopped the function (also in 2.1).
+- For the final run: 766 of the 1872 within-participant terms in JoC have no by-participant slope. Their p values are too small; analyses that use p (share of significant effects, z-curve) are affected. Author to decide how to treat them.

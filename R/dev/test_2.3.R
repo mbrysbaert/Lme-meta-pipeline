@@ -8,7 +8,7 @@ mx <- 0; con <- 0; nn <- 0
 for (nm in names(cases)) { x <- cases[[nm]](); a <- run(v20, x[[1]], x[[2]]); b <- run(v21, x[[1]], x[[2]])
   for (w in c("effect_sizes", "contrasts")) if (!is.null(a[[w]])) { for (k in c("r", "R2", "d", "p", "R2_adj")) mx <- max(mx, abs(a[[w]][[k]] - b[[w]][[k]]), na.rm = TRUE)
     stopifnot(identical(is.na(a[[w]]$r), is.na(b[[w]]$r)))
-    s <- b[[w]][is.finite(b[[w]]$r) & is.finite(b[[w]]$ci_low), ]; ex <- s$ci_low > 0 | s$ci_high < 0; nn <- nn + nrow(s); con <- con + sum(ex & s$p > .05) } }
+    s <- b[[w]][is.finite(b[[w]]$r) & is.finite(b[[w]]$ci_low), ]; if (any(s$ci_low >= s$r | s$ci_high <= s$r)) stop("interval without r"); ex <- s$ci_low > 0 | s$ci_high < 0; nn <- nn + nrow(s); con <- con + sum(ex & s$p > .05) } }
 ok(paste0("17 designs: r, R2, d, p, R2_adj as in 2.1 (largest difference ", signif(mx, 2), ")"), mx < 1e-8)
 ok(paste0("no interval excludes 0 while p > .05 (", con, " of ", nn, " intervals)"), con == 0)
 ## empty cells: the rule depends on the design only
@@ -27,3 +27,12 @@ x <- paste(readLines(paste0(tm, "_expert.html"), warn = FALSE), collapse = "\n")
 ok("expert report without items: valid JSON", jsonlite::validate(x)[1])
 ok("bootstrap, first term 2 df: 0 failed", grepl(" 0 failed", run(v21, f3, d3, ci_method = "boot", nsim = 25)$caveats[1]))
 x <- cases[["clmm, 2x2 within"]](); o <- run(v21, x[[1]], x[[2]]); ok("clmm: no advice to bootstrap", !any(grepl("bootstrap|\"boot\"", c(o$caveats, v21$.es2_plain_warnings(o)))))
+## missing slopes: note, unchanged p, wider interval; slope in the model: nothing changes
+x <- cases[["2x2 within, no slopes (moments)"]](); o <- run(v21, x[[1]], x[[2]]); w <- vapply(o$info, function(i) isTRUE(i$flags$ci_wide), TRUE)
+ok(paste("no slope: note for the widened terms:", paste(names(w)[w], collapse = ", ")), any(w) && all(vapply(names(w)[w], function(t) any(grepl("trust the interval more than p", o$notes[[t]])), TRUE)) && any(grepl("Trust the interval more", v21$.es2_plain_warnings(o))))
+x <- cases[["2x2 within, slopes P and I"]](); o <- run(v21, x[[1]], x[[2]]); a <- o$parts$A
+ok("slope of participants and items in the model: df of the interval = df of the test", is.na(a[["add_p"]]) && is.na(a[["add_i"]]) && with(o$effect_sizes[o$effect_sizes$term == "A", ], all(df == ci_df)))
+tm <- tempfile(); x <- cases[["binomial, probability, 3x2"]](); q(v21$lme_eff_sizes(x[[1]], id = "P", data = x[[2]], html = tm, quiet = TRUE)); ok("reports, binomial, terms with 2 df without slope", all(file.size(paste0(tm, c("_report.html", "_expert.html"))) > 5000))
+d0 <- expand.grid(r = 1:20, A = h, P = 1:20); d0$y <- as.integer(d0$r <= 12 + d0$P %% 5); d0$P <- factor(d0$P)
+o <- tryCatch(run(v21, q(glmer(y ~ A + (1 | P), d0, family = binomial)), d0), error = function(e) NULL); e <- o$effect_sizes[o$effect_sizes$coefficient == "C4", ]
+ok("binomial effect of exactly 0: no error, interval around 0", !is.null(o) && abs(e$r) < 1e-6 && e$ci_low < 0 && e$ci_high > 0)

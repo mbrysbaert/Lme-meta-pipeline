@@ -40,15 +40,23 @@
 ##      effect in units of its pool's SD), with the df of the test, and
 ##      converted back to r. Symmetric intervals around r excluded 0 more
 ##      often than p < .05, and were too narrow with few participants. The
-##      safeguard r of the planning uses the same scale. New column df.
+##      safeguard r of the planning uses the same scale. New columns df (of
+##      the test) and ci_df (of the interval).
+##      Models WITHOUT a by-participant (or by-item) slope: the variation that
+##      is estimated from the data (method of moments) is added to the standard
+##      error of the interval, with the df of the participants (and items). The
+##      model's p value does not contain it and is too small, so the interval
+##      can include 0 although p < .05; a note says so. Not possible for clmm
+##      and log-odds, where this variation cannot be estimated.
 ##   8. Empty cells, model with coefficients that cannot be estimated: r, R2
 ##      and d are not given (NA) when another factor is not balanced over the
 ##      levels compared (share of a level differs by more than .05). The rule
 ##      depends on the design only, never on the size of an effect.
 ##      Covariates are held at their mean in these designs too.
 ##   9. Repairs: valid JSON in the expert report for models without items;
-##      number of failed bootstrap refits when the first term has > 1 df.
-##      (Both found in Version 2.2.1.) No advice to bootstrap for clmm models,
+##      number of failed bootstrap refits when the first term has > 1 df;
+##      binomial effect of exactly 0 (the function stopped).
+##      (The first two found in Version 2.2.1.) No advice to bootstrap for clmm models,
 ##      for which no bootstrap exists.
 ##
 ## Version 2 replaces Version 1 and keeps the name lme_eff_sizes: if both
@@ -384,6 +392,20 @@
   c(.es2_tr(t - q * se), .es2_tr(t + q * se), se / se_w)
 }
 .es2_q <- function(p, df) if (is.finite(df)) stats::qt(p, max(df, 1)) else stats::qnorm(p)
+## the model lacks a random slope and the units' variation in the effect was
+## estimated from the data: its share of the sampling variance of the effect
+## (on the scale of e), which the model's standard error does not contain, and
+## the df (Satterthwaite) of the participants' and items' parts together
+.es2_addvar <- function(p, df) {
+  if (!("add_p" %in% names(p)) || !(is.finite(p[["add_p"]]) || is.finite(p[["add_i"]])))
+    return(list(v = 0, df = df, used = FALSE))
+  z <- function(x) if (is.finite(x)) x else 0
+  hasM <- is.finite(p[["M"]]) && p[["ItW"]] > 0
+  a <- (p[["Wid"]] + p[["K4"]]) / p[["N"]]; b <- if (hasM) p[["ItW"]] / p[["M"]] else 0
+  d <- (a + b)^2 / (a^2 / max(p[["N"]] - p[["ng"]], 1) + if (hasM) b^2 / max(p[["M"]] - 1, 1) else 0)
+  list(v = z(p[["add_p"]]) / p[["N"]] + if (hasM) z(p[["add_i"]]) / p[["M"]] else 0,
+       df = min(d, if (is.finite(df)) df else Inf), used = TRUE)
+}
 ## weighted means that skip missing values (weights all 1: the plain means)
 .es2_wcol <- function(M, w) vapply(seq_len(ncol(M)), function(j) {
   k <- is.finite(M[, j]) & is.finite(w[, j])
@@ -804,7 +826,7 @@
   k4_itm <- itm * sum(qd_id * inv_c)
   pp_mean <- vapply(1:2, function(c) mean(npc[npc[, c] > 0L, c]), numeric(1))
   gate <- min(colSums(npc)) >= gate_cell && min(pp_mean) >= gate_pp
-  note <- character(0); p_added <- NULL
+  note <- character(0); p_added <- NULL; i_added <- NA_real_
   if (id %in% miss && !is.null(m$y) && (m$family == "gaussian" || prob)) {
     yb <- un$mean(m$yt[rows])
     K4m <- K4
@@ -831,6 +853,7 @@
                        dc, bkr[[g]])
     if (!is.finite(im$est)) next
     Wg[g] <- Wg[g] + im$add; Tg[g] <- Tg[g] + im$add
+    i_added <- sum(i_added, im$add, na.rm = TRUE)
     if (!(im$add > 0)) imom0 <- TRUE
     note <- c(note, paste0(g, "'s variation estimated from the data (no slope in the model)"))
     miss <- setdiff(miss, g)
@@ -862,6 +885,7 @@
        L = L, est = sum(L[m$keep] * m$beta[m$keep]),
        parts = c(e = e, Tid = unname(Tg[id]), Wid = unname(Wg[id]),
                  ItT = sum(Tg[items]), ItW = sum(Wg[items]), K3 = K3, K4 = K4,
+                 add_p = if (is.null(p_added)) NA_real_ else unname(p_added), add_i = i_added, ng = 1,
                  K100 = K100, k = mean(pp_mean), gate = as.numeric(gate),
                  N = length(pres), M = if (length(items)) min(vapply(items,
                    function(g) nlevels(gr[[g]]$f), numeric(1))) else NA),
@@ -901,7 +925,7 @@
   }
   zc <- stats::qnorm(1 - (1 - cl) / 2)
   ## on the scale of the interval (t = r / sqrt(1 - r^2)); df: of the test
-  df0 <- if (is.null(cd$row$df) || is.na(cd$row$df)) Inf else cd$row$df
+  df0 <- if (is.null(cd$row$ci_df) || is.na(cd$row$ci_df)) Inf else cd$row$ci_df
   zc <- .es2_q(1 - (1 - cl) / 2, df0)
   se <- (.es2_rt(abs(r)) - .es2_rt(max(if (r >= 0) lo else -hi, -1 + 1e-9))) / zc
   bound <- .es2_tr(.es2_rt(abs(r)) - .es2_q(conf, df0) * se)
@@ -1522,6 +1546,9 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
                     N = nlevels(pf),
                     M = if (length(items)) min(vapply(items, function(g)
                       nlevels(groups[[g]]$f), numeric(1))) else NA,
+                    add_p = if (id %in% names(madd)) madd[[id]] else NA_real_,
+                    add_i = if (any(items %in% names(madd))) sum(madd[intersect(items, names(madd))]) else NA_real_,
+                    ng = if (typ[id] == "mixed" && !is.null(blk_info)) length(unique(blk_info$blk)) else 1,
                     Tid = unname(Tg[id]), Wid = unname(Wg[id]),
                     ItT = sum(Tg[items]), ItW = sum(Wg[items]),
                     if (!is.null(s_p)) c(s_p = s_p[["s"]], se_p = s_p[["se"]]))
@@ -1691,7 +1718,8 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   ## plain Wald interval is the most optimistic.
   es$ci_low <- es$ci_high <- NA_real_; es$wald_ratio <- NA_real_
   dfs <- vapply(es$term, function(t) if (is.null(tst[[t]])) NA_real_ else unname(tst[[t]][3]), numeric(1))
-  es$df <- unname(dfs); if (!is.null(ct)) ct$df <- rep(ctdf, each = 3L)
+  es$df <- es$ci_df <- unname(dfs); if (!is.null(ct)) ct$df <- ct$ci_df <- rep(ctdf, each = 3L)
+  wide <- character(0)                       # terms whose interval was widened
   ci_note <- NULL
   if (!isFALSE(ci) && ci_method == "wald" && !is.null(m$V)) {
     ci <- if (isTRUE(ci)) 0.95 else ci
@@ -1717,6 +1745,10 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         Fv <- tst[[es$term[i]]]; p <- parts[[es$term[i]]]; R2 <- es$R2[i]
         if (is.null(p) || is.null(Fv) || !is.finite(Fv[1]) || Fv[1] <= 0 ||
             !is.finite(R2) || R2 <= 0) next
+        ## missing slope: the noise in e (e / F) plus the units' variation
+        av <- .es2_addvar(p, Fv[3]); F0 <- Fv[1]
+        Fv[1] <- p[["e"]] / (p[["e"]] / F0 + av$v / Fv[2]); Fv[3] <- av$df; es$ci_df[i] <- av$df
+        if (av$used) wide[es$term[i]] <- sqrt(F0 / Fv[1])
         nl <- .es2_ncp(Fv[1], Fv[2], Fv[3], ci); if (anyNA(nl)) next
         e <- p[["e"]]; D <- e * (1 - R2) / R2; el <- e * nl / (Fv[1] * Fv[2])
         lim <- el / (el + D); sp <- z * pool_se(p, es$coefficient[i], e, D)
@@ -1734,12 +1766,19 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       if (is.null(p)) {          # covariate: uncertainty of the effect only
         x <- .es2_tci(r, se * abs(.es2_rt(r) / b), 0, qd)
       } else {
-        e <- p[["e"]]; D <- e * (1 - R2) / R2
+        ## an effect of exactly 0 (e.g. equal numbers correct): pool from its parts
+        e <- p[["e"]]; D <- if (R2 > 0) e * (1 - R2) / R2 else switch(es$coefficient[i],
+          C3 = p[["T3"]] + p[["K3"]], C4 = p[["W"]] + p[["K4"]], C4_100 = p[["W"]] + p[["K100"]], NA_real_)
+        if (!is.finite(D) || D <= 0) next
         ## probability scale: standard error of the difference in proportions
         ## (se * |t / b| explodes when b is near 0 but the difference is not)
         se_w <- if ("se_p" %in% names(p) && is.finite(p[["se_p"]]) && D > 0)
           p[["se_p"]] / sqrt(D) else se * abs(.es2_rt(r) / b)
-        x <- .es2_tci(r, se_w, pool_se(p, es$coefficient[i], e, D) * (e + D)^2 / (e * D), qd)
+        av <- .es2_addvar(p, es$df[i])
+        if (av$used) { wide[es$term[i]] <- sqrt(1 + av$v / D / se_w^2)
+          se_w <- sqrt(se_w^2 + av$v / D); es$ci_df[i] <- av$df; qd <- .es2_q(1 - (1 - ci) / 2, av$df) }
+        x <- .es2_tci(r, se_w, if (e > 0) pool_se(p, es$coefficient[i], e, D) * (e + D)^2 / (e * D) else 0, qd)
+        if (anyNA(x)) next
       }
       es$ci_low[i] <- x[1]; es$ci_high[i] <- x[2]; es$wald_ratio[i] <- x[3]
     }
@@ -1754,21 +1793,35 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
         e <- p[["e"]]; D <- e * (1 - R2) / R2
         se_w <- if (!is.null(pr$s_p) && is.finite(pr$s_p[["se"]]) && D > 0)
           pr$s_p[["se"]] / sqrt(D) else se_est * abs(.es2_rt(r) / pr$est)
+        av <- .es2_addvar(p, ct$df[i])
+        if (av$used) { se_w <- sqrt(se_w^2 + av$v / D); ct$ci_df[i] <- av$df }
         vp <- if (qq == 1) c(p[["Tid"]] + p[["K3"]], p[["ItW"]]) else
           c(p[["Wid"]] + p[["K4"]], p[["ItW"]])
         varD <- 2 * vp[1]^2 / max(p[["N"]] - 1, 1) +
           if (is.finite(p[["M"]])) 2 * vp[2]^2 / max(p[["M"]] - 1, 1) else 0
-        x <- .es2_tci(r, se_w, sqrt(varD) / D, .es2_q(1 - (1 - ci) / 2, ct$df[i]))
+        x <- .es2_tci(r, se_w, sqrt(varD) / D, .es2_q(1 - (1 - ci) / 2, ct$ci_df[i]))
         ct$ci_low[i] <- x[1]; ct$ci_high[i] <- x[2]; ct$wald_ratio[i] <- x[3]
       }
     }
     wr <- es$wald_ratio[es$coefficient %in% c("C3", "C4", "C4_100")]
     wr <- wr[is.finite(wr)]
     mx <- if (length(wr)) max(wr) else 1
+    for (t in names(wide)) {
+      info[[t]]$flags$ci_wide <- wide[[t]] > 1.01
+      notes[[t]] <- c(notes[[t]], if (wide[[t]] > 1.01) paste0("The model's standard error, and so the p value, ",
+        "leaves out that participants (or items) differ in this effect: p is too small. The confidence interval ",
+        "does include it (standard error ", formatC(wide[[t]], format = "f", digits = 2), " times that of the ",
+        "model). The interval can therefore include 0 although p < .05; trust the interval more than p.") else
+        paste0("The confidence interval was not widened for the missing slope, because the estimated variation is ",
+          "0 or negligible."))
+    }
     ci_note <- paste0(round(100 * ci), "% approximate intervals: the uncertainty ",
       "of the effect (with the df of its test) plus the sampling uncertainty of the ",
       "variance pools (normal theory), computed for r / sqrt(1 - r^2) and converted to r. ",
       "The variance pools widen the intervals by up to ", round(100 * (mx - 1)), "%. ",
+      if (any(wide > 1.01)) paste0("The model has no random slope for ", paste(names(wide)[wide > 1.01],
+        collapse = ", "), ": the variation estimated from the data was added to the standard error of the ",
+        "interval (also for the comparisons within these terms), but not to the p value, which is too small. ") else "",
       if (mx > 1.25 && m$family != "clmm") paste0("The bootstrap (ci_method = \"boot\"; each draw ",
         "refits the model) can serve as a check.") else "",
       if (multi_ci) paste0(" For terms with several contrast columns the interval is for R^2: ",
@@ -1948,7 +2001,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       mixed <- isTRUE(inf$flags$mixed)
       kind <- if (isTRUE(inf$flags$between)) "between" else "within"
       row <- es[es$term == t & es$coefficient == if (kind == "within") "C4" else "C3", ]
-      if (boot0) row$df <- Inf
+      if (boot0) row$ci_df <- Inf
       lab <- if (typ == "main" && !is.na(inf$hi)) paste0(t, ": ", inf$hi, " - ", inf$lo)
              else if (typ == "interaction") paste0("interaction ",
                paste(toks[[t]], collapse = " x ")) else t
@@ -1961,7 +2014,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
       kind <- if (identical(pr$ptype, "between")) "between" else "within"
       row <- ct[(k - 1L) * 3L + if (kind == "within") 2L else 1L, ]
       row$coefficient <- if (kind == "within") "C4" else "C3"
-      if (boot0) row$df <- Inf
+      if (boot0) row$ci_df <- Inf
       cand[[length(cand) + 1L]] <- list(label = pl[[k]]$label,
         type = if (length(toks[[pl[[k]]$source]]) == 1L) "pairwise" else "contrast",
         kind = kind, row = row, pp = pr$parts, p = row$p, term = pl[[k]]$source)
@@ -2491,7 +2544,9 @@ print.lme_eff_sizes <- function(x, digits = 3, ...) {
       w <- c(w, paste0(t, ": your model has no random slope for this effect over participants. ",
         "The program estimated from the data how much participants differ in the effect",
         if (isTRUE(f$p_zero)) " (the estimate is 0; with few trials per condition this estimate is imprecise)" else "",
-        ". If you can, report a model that includes this slope."))
+        ". ", if (isTRUE(f$ci_wide)) paste0("The p value does not take these differences into account and is too ",
+          "small; the confidence interval does, so it can include 0 although p < .05. Trust the interval more ",
+          "than the p value. ") else "", "If you can, report a model that includes this slope."))
     else if (isTRUE(f$p_missing))
       w <- c(w, paste0(t, ": your model has no random slope for this effect over participants, ",
         "and how much participants differ in the effect could not be estimated from the data. ",
@@ -2897,7 +2952,7 @@ lme_eff_sizes_expert <- function(x, file, digits = 3) {
   es <- x$effect_sizes
   term_html <- vapply(unique(es$term), function(t) {
     s <- es[es$term == t, intersect(c("coefficient", "R2", "r", "ci_low", "ci_high", "d", "d_as",
-                            "wald_ratio", "p", "df", "R2_adj", "r_adj", "flag"), names(es))]
+                            "wald_ratio", "p", "df", "ci_df", "R2_adj", "r_adj", "flag"), names(es))]
     p <- x$parts[[t]]; inf <- x$info[[t]]
     paste0("<h3>", .es2_esc(t), "</h3>", tab(s),
       if (!is.null(p)) paste0("<p><strong>Pool components</strong> (analysis scale): ",
