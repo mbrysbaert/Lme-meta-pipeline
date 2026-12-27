@@ -1719,7 +1719,7 @@ lme_eff_sizes <- function(fit, id = NULL, data = NULL, ci = 0.95,
   es$ci_low <- es$ci_high <- NA_real_; es$wald_ratio <- NA_real_
   dfs <- vapply(es$term, function(t) if (is.null(tst[[t]])) NA_real_ else unname(tst[[t]][3]), numeric(1))
   es$df <- es$ci_df <- unname(dfs); if (!is.null(ct)) ct$df <- ct$ci_df <- rep(ctdf, each = 3L)
-  wide <- character(0)                       # terms whose interval was widened
+  wide <- numeric(0)                         # terms whose interval was widened
   ci_note <- NULL
   if (!isFALSE(ci) && ci_method == "wald" && !is.null(m$V)) {
     ci <- if (isTRUE(ci)) 0.95 else ci
