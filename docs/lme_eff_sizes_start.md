@@ -155,3 +155,7 @@ BETTER: the interval itself. It is symmetric around r, so it excludes 0 when z /
 coverage of C4 95-97% in all 12 conditions (now 87-96%), about the same width (sim_flag_interval.R). Not yet tested: C3, items, method of moments, pairwise comparisons.
 ### OPEN (author): make version 2.3 = 2.2.1 with (1) the two repairs, (2) the interval on the t scale, (3) flag only for variance 0 (and C4_100), (4) design-based rule for empty cells, (5) no advice to bootstrap
 for clmm, binomial or flagged terms as such? (2) changes the intervals (not r or p) of all effects, also in balanced designs.
+
+### 27 Dec 2026: decisions of the author on 2.3
+OK to all five points above. The JoC rerun is NOT done yet: evidence is collected before one final run, which also waits for the missing data set (joc.215; server not to be tried before 15 January 2027).
+R/dev/lme_eff_sizes_2.3.R replaces 2.1 as the working version. Tests: R/dev/test_2.3.R (exact), R/dev/sim_2.3.R (coverage).
