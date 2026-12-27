@@ -1686,3 +1686,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 27 Dec: reviewed lme_eff_sizes 2.2.1 of another agent: two repairs accepted, three additions not as they are; proposal for 2.3 in docs/lme_eff_sizes_start.md. Nothing rerun.
 
 27 Dec: author OK to lme_eff_sizes 2.3 (t-scale intervals, design-based rule for empty cells); JoC rerun waits for more evidence and joc.215. Built in R/dev/.
+
+27 Dec: lme_eff_sizes 2.3 tested (coverage 93-98%; models without slope 91-93%). Waiting for more evidence and joc.215 before the final run.

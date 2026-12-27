@@ -159,3 +159,12 @@ for clmm, binomial or flagged terms as such? (2) changes the intervals (not r or
 ### 27 Dec 2026: decisions of the author on 2.3
 OK to all five points above. The JoC rerun is NOT done yet: evidence is collected before one final run, which also waits for the missing data set (joc.215; server not to be tried before 15 January 2027).
 R/dev/lme_eff_sizes_2.3.R replaces 2.1 as the working version. Tests: R/dev/test_2.3.R (exact), R/dev/sim_2.3.R (coverage).
+
+### 27 Dec 2026: version 2.3 tested
+- test_2.3.R: r, R2, d and p equal to 2.1 in 17 designs (largest difference 0); none of 307 intervals excludes 0 while p > .05; with empty cells r is left out in all or in none of the data sets, whatever the effect.
+- sim_2.3.R (8 designs with and without an effect, 400 data sets each, same fits): coverage of the 95% intervals 2.1: 88-96%; 2.3: 93-98%, except models WITHOUT a by-participant slope (91-93%).
+  Widths are about the same. The planning (safeguard r) uses the same scale.
+- C4_100 needs no flag of its own: coverage 95 and 97% with 20 trials per condition and 80 participants. The flag for an estimate of 0 stays, for C4 and C4_100.
+- OPEN (author): models without a by-participant slope: p itself is too small (p < .05 in 10% of the null effects), and the interval follows p. The interval could include the participants' variation that is
+  estimated by the method of moments; it would then be wider than p suggests. Not done.
+- At the rerun: copy lme_eff_sizes_2.3.R (not 2.1) over R/lme_eff_sizes.R and write "Version 2.3" in R/run_experiment.R. New column df.
