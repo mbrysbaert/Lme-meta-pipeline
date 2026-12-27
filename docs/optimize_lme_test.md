@@ -1,15 +1,18 @@
 # Stress test of optimize_lme on the JoC sample (set up 27 Dec 2026)
 
-Question: is the author's function `optimize_lme` (v2.0.2, 18 Dec 2026, sha256 ea92b57f88e4...) robust on real data? Separate from
+Question: is the author's function `optimize_lme` (v2.0.3, 27 Dec 2026, sha256 41802dc55456...; v2.0.2 as sent by the author is the commit before) robust on real data? Separate from
 the final JoC run (final_run_start.md): nothing in studies/ or in the results of the pipeline changes, and no result from here
 is used for the JoC analyses unless the author decides that before he sees how it changes them.
 The function chooses the random structure (maximal, then pruned while singular), the family and shift, and for RT files with an accuracy column also an accuracy model.
 
 ## State
 - Harness ready and tested on examples/ (R 4.3, lme4 1.1-35). Never run on JoC data yet.
-- WAITING: the repository is public, so the author must agree before the function goes into it (`R/dev/optimize_lme.R`).
-  He sent the file in the chat of 27 Dec; a new session has to ask for it again.
-- Pushing `R/dev/optimize_lme.R` starts the pilot by itself.
+- 27 Dec: the author agreed to everything being public; function pushed as `R/dev/optimize_lme.R`, pilot started.
+- Every push of `R/dev/optimize_lme.R` starts the pilot by itself.
+- Outliers (author, 27 Dec: "the same outlier rules as in our previous analysis"): v2.0.3 applies max(200, median / 6) and max(3000, 2.5 x median) to the correct trials
+  and nothing else (outlier_rule = "median", new default; "adjbox" still there). v2.0.2 had 200-3000 only for medians of 450-1000 ms: 78 of our 267 RT analyses would have had no limits.
+  New argument dv_is_rt; "auto" needs an RT-like title or an accuracy column outside 450-1000 ms, because scores such as the area under the curve have the same size.
+  Checked against the pipeline: scripts/optimize_lme/check_limits.R.
 
 ## Steps
 1. Pilot: 31 analyses (scripts/optimize_lme/pilot.tsv, made by pick.py with fixed rules). The 39 problem models are in 26 analyses;
@@ -25,7 +28,7 @@ joc.344 (no data on GitHub) and joc.215 (no results) are left out.
 | --- | --- | --- |
 | raw | the pipeline's own trials, no trimming, gaussian; accuracy as 0/1 and in the same call the binomial model; ordinal ratings gaussian only | our final model, refitted on the same trials |
 | inverse | the same for -1000/RT | idem |
-| default | RT only: all trials with errors, the function's own trimming, family and shift | stored p values (other trials, so only the conclusions) |
+| default | RT only: all trials with errors, the function's own limits, family and shift; participants with low accuracy removed as in the pipeline | stored p values. The trials should be ours (same_n), so a difference comes from the family or the random structure |
 
 Outside the function's defaults in raw / inverse: ceiling skip off, covariates additive, companion model off. Never: Bayesian arbiter.
 A design refused as "ambiguous" is recorded (column refused_first) and run again with pair_hi = pair_lo = .5, so that the fitting is tested too.
@@ -38,7 +41,7 @@ A design refused as "ambiguous" is recorded (column refused_first) and run again
 - slope_optimize / slope_pipeline: by-participant slope of the focal effect in the final model.
 - Limits: 20 minutes per fit in the function, 25 per comparison fit, 100 per analysis and arm.
 
-## Found before the pilot (reading the code and examples/; the function was not changed)
+## Found before the pilot (reading the main parts of the code and examples/; not repaired yet, first the pilot)
 1. **Item slopes in Latin squares are never tried.** "Within items" is judged per participant-item pair. If each participant sees an item in one condition only, the factor
    counts as between items, although items do vary over conditions across participants. Simulation, true effect 0 (scripts/optimize_lme/sim_latin_square.R, 1000 runs, 40 x 40):
    p < .05 in 6 / 10 / 21% without the item slope (item-slope SD 0 / 20 / 40 ms, noise 100 ms), 5 / 5 / 5% with it. Suggestion: judge per item over all participants.

@@ -1,6 +1,19 @@
 ## ============================================================================
 ##  optimize_lme : automatic LME analysis for psycholinguistic long-format data
-##  v2.0.2 (2026-12-18)
+##  v2.0.3 (2026-12-27)
+##
+##  v2.0.3 OUTLIERS: the RT limits scale with the speed of the task, by the
+##    rule of the JoC reanalysis with lme_eff_sizes (docs/protocol.md there):
+##      lower limit = max(200, median / 6), upper limit = max(3000, 2.5 x median),
+##    with the median taken over the correct trials of at least 200 ms. For
+##    typical tasks these are the old limits 200-3000; slow tasks get
+##    wider ones. outlier_rule = "median" (new default) applies these limits
+##    and nothing else; "adjbox" adds the adjusted boxplot per participant
+##    (the default until v2.0.2). The limits used to be applied only when the median
+##    was 450-1000 ms, so that slow and very fast tasks got none. New
+##    argument dv_is_rt = "auto" / TRUE / FALSE: "auto" also accepts other
+##    medians (100-30000) if the column title looks like an RT or there is
+##    an accuracy column. Scores that are not RTs keep all their values.
 ##
 ##  v2.0.2 FEATURE: conditional BIS arbitration pointer in report.html and
 ##    technical.txt. When the RT and accuracy analyses of a factorial
@@ -1662,15 +1675,20 @@ optimize_lme <- function(
     acc_correct_val  = 1,                    # value coding a correct trial
     keep_correct     = TRUE,                 # FALSE also keeps error trials
     ## ---- DV cleaning (module 1) ----
-    dv_min           = "auto",               # plausibility bounds: "auto" applies the
-    dv_max           = "auto",               # RT defaults (200/3000) only when the DV
+    dv_is_rt         = "auto",               # is the DV a response time in ms? "auto",
+                                             # TRUE or FALSE; decides about the RT limits
+    dv_min           = "auto",               # plausibility bounds: "auto" applies the RT
+    dv_max           = "auto",               # limits max(200, median/6) and
+    # max(3000, 2.5 x median) only when the DV
     # looks like RTs (median inside the window
     # below); any other DV (ratings, scores,
     # ...) gets NO bounds; explicit numbers
     # always win, NA disables a bound
     dv_rt_lo         = 450,                  # the DV counts as RT-like when its
     dv_rt_hi         = 1000,                 # median is at least this and at most this
-    outlier_rule     = "adjbox",             # "adjbox", "fixed" or "none"
+    outlier_rule     = "median",             # "median" (the limits above, nothing
+                                             # else), "adjbox" (adds the adjusted
+                                             # boxplot), "fixed" or "none"
     outlier_scope    = "participant",        # adjbox per participant or "global"
     box_coef         = 3.0,                  # adjbox fence multiplier; 3 = conservative,
                                              # minimal trimming (Miller, 2023: aggressive
@@ -2710,6 +2728,8 @@ optimize_lme <- function(
                                   100 * min(pct_by_p), 100 * median(pct_by_p), 100 * max(pct_by_p)))
       }
       d <- d[!is_out, , drop = FALSE]
+    } else if (outlier_rule == "median") {
+      notes <- c(notes, "Outlier trimming: only the limits above (outlier_rule = \"median\")")
     } else if (outlier_rule == "fixed") {
       notes <- c(notes, "Outlier trimming: fixed bounds only (outlier_rule = \"fixed\")")
     } else {
@@ -2800,7 +2820,7 @@ optimize_lme <- function(
       notes <- c(notes, "WARNING: at least one design cell is empty after filtering")
     
     ## --- console output -------------------------------------------------------
-    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.2) ====================\n")
+    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.3) ====================\n")
     cat(paste(notes, collapse = "\n")); cat("\n")
     cat("==============================================================================\n\n")
     
@@ -3238,30 +3258,47 @@ optimize_lme <- function(
     rm(d_peek)
   }
   
-  ## ---- resolve the DV plausibility bounds: "auto" means "apply the RT
-  ## defaults, but only if the DV actually looks like RTs". A DV whose
-  ## median falls inside [dv_rt_lo, dv_rt_hi] (say 450-1000 ms) is treated
-  ## as RT-like and gets bounds 200/3000; anything else (Likert ratings,
-  ## number of questions correct, ...) gets NO bounds, so the RT defaults
-  ## can no longer silently delete a non-RT dependent variable. Explicit
-  ## numbers are never overridden.
+  ## ---- resolve the DV plausibility bounds (v2.0.3): "auto" means "apply the
+  ## RT limits, but only if the DV looks like RTs". The limits scale with the
+  ## median of the correct trials (rule of the JoC reanalysis): lower =
+  ## max(200, median / 6), upper = max(3000, 2.5 x median). A median inside
+  ## [dv_rt_lo, dv_rt_hi] (450-1000 ms) is enough; outside it RTs and other
+  ## scores (area under the curve, tracking error, ...) overlap, so an RT-like
+  ## title or an accuracy column is needed too. Anything else (ratings,
+  ## number correct, ...) gets NO bounds. Explicit numbers always win.
+  if (!outlier_rule %in% c("median", "adjbox", "fixed", "none"))
+    stop("outlier_rule must be \"median\", \"adjbox\", \"fixed\" or \"none\"")
   if (identical(dv_min, "auto") || identical(dv_max, "auto")) {
     d_peek <- read_long_file(data_file, sheet_no)
     dv_peek <- suppressWarnings(as.numeric(as.character(d_peek[[col_dv]])))
-    dv_peek <- dv_peek[!is.na(dv_peek)]
+    ok_peek <- !is.na(dv_peek)
+    has_acc <- nzchar(col_acc) && col_acc %in% names(d_peek)
+    if (has_acc && isTRUE(keep_correct))
+      ok_peek <- ok_peek & !is.na(d_peek[[col_acc]]) &
+        d_peek[[col_acc]] == acc_correct_val
+    dv_peek <- dv_peek[ok_peek]
     rm(d_peek)
-    med_peek <- if (length(dv_peek)) stats::median(dv_peek) else NA_real_
-    rt_like <- length(dv_peek) > 0 &&
-      med_peek >= dv_rt_lo && med_peek <= dv_rt_hi
-    cat(sprintf(paste0("DV plausibility bounds: median of '%s' = %s -> the DV %s; ",
-                       "auto bounds %s\n"),
-                col_dv,
-                if (length(dv_peek)) format(round(med_peek, 1)) else "unknown",
-                if (rt_like) "looks RT-like" else "does NOT look like RTs",
-                if (rt_like) sprintf("[%g, %g] applied", 200, 3000)
-                else "disabled (set dv_min/dv_max explicitly if you want bounds)"))
-    if (identical(dv_min, "auto")) dv_min <- if (rt_like) 200 else NA_real_
-    if (identical(dv_max, "auto")) dv_max <- if (rt_like) 3000 else NA_real_
+    med_all <- if (length(dv_peek)) stats::median(dv_peek) else NA_real_
+    rt_title <- grepl("(^|[^a-z])rts?([^a-z]|$)|[a-z]RT$|^RT|reaction|latenc|response.?time",
+                      col_dv) ||
+      grepl("^rt|_rt|reaction|latenc|response.?time", tolower(col_dv))
+    rt_like <- if (identical(dv_is_rt, "auto"))
+      !is.na(med_all) && ((med_all >= dv_rt_lo && med_all <= dv_rt_hi) ||
+        (med_all >= 100 && med_all <= 30000 && (rt_title || has_acc)))
+    else ol_as_flag(dv_is_rt, "dv_is_rt")
+    med_peek <- if (rt_like && any(dv_peek >= 200))
+      stats::median(dv_peek[dv_peek >= 200]) else NA_real_
+    if (is.na(med_peek)) rt_like <- FALSE
+    if (identical(dv_min, "auto"))
+      dv_min <- if (rt_like) max(200, med_peek / 6) else NA_real_
+    if (identical(dv_max, "auto"))
+      dv_max <- if (rt_like) max(3000, 2.5 * med_peek) else NA_real_
+    cat(sprintf("DV plausibility bounds: median of '%s' = %s -> the DV %s; bounds %s\n",
+                col_dv, if (is.na(med_all)) "unknown" else format(round(med_all, 1)),
+                if (rt_like) "is treated as an RT" else "is NOT treated as an RT",
+                if (rt_like) sprintf(paste0("[%.1f, %.1f] ms (median rule); set ",
+                  "dv_is_rt = FALSE if this is not a response time"), dv_min, dv_max)
+                else "disabled (set dv_is_rt = TRUE for RTs in ms, or dv_min/dv_max)"))
   }
   
   ## ------------------ HIGH-ACCURACY ASK ZONE (asked HERE, at the very start) --
@@ -8466,6 +8503,12 @@ optimize_lme <- function(
              ", with a conservative fence multiplier of ", ol_num(box_coef, 1),
              "; exclusion was kept minimal because aggressive trimming of ",
              "RT data tends to do more harm than good (Miller, 2023).")
+    } else if (outlier_rule == "median") {
+      if (is.na(dv_min) && is.na(dv_max)) "No outliers were removed." else
+        paste0("Outliers were defined by limits that scale with the speed of the ",
+               "task: by default the lower limit is the larger of 200 ms and one ",
+               "sixth of the median correct RT, the upper limit the larger of ",
+               "3000 ms and 2.5 times that median.")
     } else if (outlier_rule == "fixed") {
       "Only the fixed range limits were applied (outlier_rule = \"fixed\")."
     } else {
@@ -9106,11 +9149,11 @@ optimize_lme <- function(
              "(Brooks et al., 2017) and its final form fitted with lme4::glmer") else "",
     if (bayes_arb$ran)
       "; the Bayesian refits used brms (B&uuml;rkner, 2017)" else "",
-    ". Outlier detection used ",
+    if (outlier_rule == "adjbox") paste0(". Outlier detection used ",
     "the adjusted boxplot method of Hubert &amp; Vandervieren (2008), with ",
     "conservative fences (multiplier ", ol_num(box_coef, 1), ") because ",
     "aggressive outlier exclusion of RT data does more harm than good ",
-    "(Miller, 2023).")
+    "(Miller, 2023).") else ".")
   
   models_html <- paste0(
     "<h2>Summary of the analysis (for the manuscript)</h2>\n<p class='note'>The following text summarizes the analysis in the order it\nwas run, with the actual numbers, so it can be adapted for the Method and\nResults sections of a paper.</p>\n<p>", design_ms, " ", trim_ms, "</p>\n<p>", fam_ms, " ", contrast_ms, " ", slope_ms, " ", pr_ms,
@@ -10354,8 +10397,9 @@ optimize_lme <- function(
       acc_typ_html) else "",
     
     "<h2>Figures</h2>\n<figure>", fig_cells, "\n<figcaption>Cell means after filtering and trimming as an interaction\nplot: x-axis = ", ol_esc(fig1_x), " (the larger observed range)", fig1_cap_lc, ";\nerror bars are 95% t confidence intervals (descriptive, per\ncell).", fig_cap_pool, "</figcaption></figure>\n<figure>", fig_dist, "\n<figcaption>Distribution of the DV per condition (box = quartiles, line =\nmedian, whiskers = ", ol_num(box_coef, 1), " x IQR, gray dots = the displayed\npoints beyond the whiskers): boxes grouped\nby ", ol_esc(fig1_x), " on the x-axis", fig1_cap_col,
+    if (outlier_rule == "adjbox") paste0(
     ". The whisker multiplier matches the trimming fences (box_coef = ",
-    ol_num(box_coef, 1), ").", fig_cap_pool, "</figcaption></figure>",
+    ol_num(box_coef, 1), ").") else ".", fig_cap_pool, "</figcaption></figure>",
     if (length(cov_figs_html)) cov_figs_html else "",
     
     if (posthoc_means) posthoc_html else "",
@@ -10510,7 +10554,7 @@ optimize_lme <- function(
     "6b. Report the data exclusions with the exact numbers per step, taken",
     "   from the 'Trial flow' line in the module 1 audit: missing DV values,",
     "   trials outside the plausibility range, incorrect trials, and the",
-    "   outliers removed by the adjusted boxplot (count and %) - cite each",
+    "   outliers removed by the adjusted boxplot, if used (count and %) - cite each",
     "   step with its own number, not only the overall retention rate.",
     if (fam_rt == "gamma_shift")
       paste0("7. For the shifted-gamma model, report the shift (delta = ",
@@ -10609,7 +10653,7 @@ optimize_lme <- function(
                  else "on the default one-point calibration (60 s)",
                  ol_rtlog$calib_n()))
   tech <- c(
-    "optimize_lme v2.0.2 technical report",
+    "optimize_lme v2.0.3 technical report",
     paste0("Data file: ", data_file),
     paste0("Generated: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
     paste0("R: ", R.version.string),
@@ -10932,7 +10976,7 @@ optimize_lme <- function(
                     bayes_arbiter_fit = arb_fits,
                     data_file = data_file,
                     generated = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
-                    version = "v2.0.2",
+                    version = "v2.0.3",
                     r_version = R.version.string)
     ok <- try(saveRDS(res_out, rds_path), silent = TRUE)
     if (inherits(ok, "try-error")) {

@@ -16,7 +16,8 @@ quietly <- function(expr) tryCatch(suppressMessages(suppressWarnings(expr)), err
 failed <- function(x) inherits(x, "failed")
 
 ## default arm: no exclusions of ours, error trials and trials without RT stay in the data
-if (arm == "default") apply_exclusions <- function(d, spec, acc_all = NULL) list(data = d, log = list())
+## (the participants that the pipeline removes for low accuracy are removed here too, so that the trials can be the same)
+if (arm == "default") { ref <- run_experiment(dir, mode = "dry")$data; apply_exclusions <- function(d, spec, acc_all = NULL) list(data = d, log = list()) }
 dry <- run_experiment(dir, mode = "dry")
 if (!identical(dry$status, "ok")) { put(list(c(base, status = "data error", message = substr(dry$error, 1, 400)))); quit(status = 0) }
 d <- dry$data; spec <- dry$spec; fn <- dry$factors; info <- jsonlite::read_json(file.path(dir, "run_info.json"))
@@ -24,6 +25,8 @@ item <- if ("item" %in% names(d)) "item" else ""
 cv <- vapply(spec$covariates %||% list(), function(z) z$name, "")
 if (arm == "inverse") { d$dv_inv <- -1000 / d$dv }
 dv <- if (arm == "inverse") "dv_inv" else "dv"
+if (arm == "default") { d <- d[d$participant %in% unique(ref$participant), ]; d$participant <- droplevels(d$participant)
+  if (nzchar(item)) d$item <- droplevels(d$item); d$RT <- d$dv; dv <- "RT" }   # the column title a user would have
 is_acc <- identical(spec$dv_type, "accuracy")
 dat <- d[c("participant", if (nzchar(item)) item, fn, cv, dv, if (arm == "default" && "accuracy" %in% names(d)) "accuracy")]
 if (is_acc) dat$correct01 <- dat$dv
@@ -34,7 +37,10 @@ put(list(c(base, status = "killed or time limit inside optimize_lme")))
 arg <- list(quote(dat), col_part = "participant", col_item = item, col_dv = dv, factors = fn,
             covariates = if (length(cv)) cv else character(0), cov_cross = FALSE, confirm_call = FALSE,
             bayes_arbiter = FALSE, log_runtime = FALSE, show_progress = FALSE, fit_timeout_min = 20)
-arg <- c(arg, if (arm == "default") list(col_acc = if ("accuracy" %in% names(dat)) "accuracy" else "") else
+arg <- c(arg, if (arm == "default") c(list(col_acc = if ("accuracy" %in% names(dat)) "accuracy" else ""),
+  ## five analyses with other base limits (e.g. 100 ms): the pipeline's limits are passed on
+  if ((spec$exclusions$rt_min %||% 200) != 200 || (spec$exclusions$rt_max %||% 3000) != 3000)
+    list(dv_min = info$exclusions$rt_min_used, dv_max = info$exclusions$rt_max_used)) else
   list(col_acc = if (is_acc) "correct01" else "", keep_correct = FALSE, dv_min = NA, dv_max = NA, outlier_rule = "none",
        family_choice = "gaussian", acc_max_error_rate = 0, accuracy_analysis = TRUE, gaussian_companion = "none"))
 wd <- getwd(); tmp <- tempfile(); dir.create(tmp); setwd(tmp)
@@ -146,7 +152,8 @@ safe <- function(expr, model) { x <- tryCatch(suppressWarnings(expr), error = fu
 safe(compare(res$fit1, FALSE, res$m2$re_terms_rt, res$m2$prune_log_rt, res$m2$singular_rt,
              if (arm == "raw") ours_of("gaussian") else if (arm == "inverse") ours_of("route")), "gaussian")
 if (arm == "default") { M[[1]]$family <- if (grepl("^\\.dv_logshift", deparse(stats::formula(res$fit1)[[2]]))) "shifted lognormal" else res$m2$family_rt
-  M[[1]]$delta <- res$m2$shift$delta %||% NA; M[[1]]$shift_verdict <- res$m2$shift$verdict %||% ""; put(M, FO) }
+  M[[1]]$n_pipeline <- nrow(ref); M[[1]]$n_below_shift <- res$m2$shift$n_dropped %||% 0
+  M[[1]]$same_n <- isTRUE(M[[1]]$n_used + M[[1]]$n_below_shift == nrow(ref)); M[[1]]$delta <- res$m2$shift$delta %||% NA; M[[1]]$shift_verdict <- res$m2$shift$verdict %||% ""; put(M, FO) }
 if (is_acc || (arm == "default" && !is.null(res$fit3))) {
   if (is.null(res$fit3)) take(list(c(base, list(model = "binomial", status = "no accuracy model", message = substr(res$m1$acc_skip_reason %||% "", 1, 300))), list())) else {
     put(c(M, list(c(base, list(model = "binomial", status = "killed or time limit in the comparison")))), FO)

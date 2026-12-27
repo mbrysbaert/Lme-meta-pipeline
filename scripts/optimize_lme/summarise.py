@@ -66,7 +66,7 @@ for a, m in arms[:3]:
         e, o = num(x['est_optimize']), num(x['est_pipeline'])
         if (num(x['p_pipeline']) < .05) != (num(x['p_optimize']) < .05) or (e and o and e * o < 0 and min(num(x['p_pipeline']), num(x['p_optimize'])) < .05): chg.append(x)
 D = [x for x in F if x['arm'] == 'default' and x['model'] == 'default family' and num(x['p_optimize']) is not None and num(x['p_stored']) is not None]
-if D: L += ['', f'Default settings (own trimming and family) against the stored raw-RT analysis: other conclusion for {sum((num(x["p_optimize"]) < .05) != (num(x["p_stored"]) < .05) for x in D)} of {len(D)} focal effects; '
+if D: L += ['', f'Default settings (own limits and family) against the stored raw-RT analysis: other conclusion for {sum((num(x["p_optimize"]) < .05) != (num(x["p_stored"]) < .05) for x in D)} of {len(D)} focal effects; '
             f'against the stored -1000/RT analysis: {sum((num(x["p_optimize"]) < .05) != (num(x["p_stored_inverse"]) < .05) for x in D if num(x["p_stored_inverse"]) is not None)} of {sum(num(x["p_stored_inverse"]) is not None for x in D)}.']
 f3 = lambda x: '' if num(x) is None else f'{num(x):.3g}'
 L += ['', f'## Conclusion changes ({len(chg)})', '', '| Analysis | Arm, model | Effect | estimate, SE, p: pipeline | optimize_lme |', '|---|---|---|---|---|'] + [

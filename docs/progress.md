@@ -1694,3 +1694,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 27 Dec: registration (Parts 1, 4, 5, 6, 7), protocol.md and the report on lme_eff_sizes brought up to 2.3; column p_ci added; instructions for the final run in docs/final_run_start.md. Nothing rerun.
 
 27 Dec: stress test of the author's function optimize_lme prepared: docs/optimize_lme_test.md, scripts/optimize_lme/, workflow optimize_lme_test.yml. Not run on JoC data yet: the function is not in the repository (public), the author is asked. Nothing in studies/ changed.
+
+27 Dec: author: everything may be public; optimize_lme gets the outlier rule of the pipeline. optimize_lme v2.0.3 in R/dev/ (same trials as the pipeline in the checks), pilot of 31 analyses started. Nothing in studies/ changed.
