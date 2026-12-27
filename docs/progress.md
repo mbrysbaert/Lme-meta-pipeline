@@ -1682,3 +1682,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 26 Dec: author said yes to the four open points and the trial. lme_eff_sizes 2.1 finished: empty cells, moments estimate, binomial pools and intervals repaired; trial on joc62, joc501, joc59, joc143 successful (stored results untouched). Report: Claude doc, link in docs/lme_eff_sizes_start.md.
 
 26 Dec: author: floor of .10 in the planning stays, also for interactions (crud factor); docs/lme_eff_sizes_start.md.
+
+27 Dec: reviewed lme_eff_sizes 2.2.1 of another agent: two repairs accepted, three additions not as they are; proposal for 2.3 in docs/lme_eff_sizes_start.md. Nothing rerun.

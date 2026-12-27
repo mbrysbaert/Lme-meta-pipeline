@@ -141,3 +141,17 @@ The floor (argument sesoi) stays r = .10, also for interactions. Reason: the cru
 A lower value needs good theoretical reasons to expect a low correlation that cannot be raised by making the variables more reliable. No change in the code.
 Practical reason (author): hardly anybody tests the 780 participants needed for r = .10, so a floor of .05 (about 4 x 780) would make no difference. Large differences between people are
 better avoided by making the variable within participants; if that is impossible, one needs very good reasons to study such a small effect.
+
+### 27 Dec 2026: review of version 2.2.1 (made by another agent from 2.1; R/dev/review_2.2.1/)
+Point estimates, p and Wald intervals are identical to 2.1 (3 models). Verdict per change:
+- AGREE: JSON of the expert report was invalid without items ("n_items":{"":}); the bootstrap reported all refits as failed when the first term has more than 1 df. Both were errors in 2.1 and are repaired.
+- NOT AS IT IS: flag "participants' variation imprecise" for C4 (nu < 5). It would mark 49% of the 1872 within-participant terms of the stored JoC results. Simulation (6000 data sets): flagged terms
+  have hardly a too high C4 (Gaussian .614, true .607; binomial .568, true .550). Reason: the pool W + K4 is well estimated also when W alone is not. More reason for C4_100 in the binomial route (.694, true .658).
+- NOT AS IT IS: r left out (NA) when other factors leak (empty cells, model not estimable). Good idea, but the criterion is relative to the effect itself: with the same design r of A was left out in
+  97 / 90 / 65 / 29% of the data sets when the true effect of A was 0 / 20 / 60 / 150. In a meta-analysis that removes small effects selectively. The rule must depend on the design only.
+- DISAGREE: more advice to bootstrap (binomial, clmm, flagged terms). The bootstrap does not exist for clmm. Coverage of C4 (150 data sets, 99 refits; default / bootstrap): Gaussian, null .92 / .93; Gaussian,
+  effect .95 / .93; binomial, null .92 / .88. The low coverage is not a matter of the binomial route but of small N.
+BETTER: the interval itself. It is symmetric around r, so it excludes 0 when z / (1 - r^2) > 1.96, more often than p < .05. Computed for t = r / sqrt(1 - r^2), with the df of the test, and converted back to r:
+coverage of C4 95-97% in all 12 conditions (now 87-96%), about the same width (sim_flag_interval.R). Not yet tested: C3, items, method of moments, pairwise comparisons.
+### OPEN (author): make version 2.3 = 2.2.1 with (1) the two repairs, (2) the interval on the t scale, (3) flag only for variance 0 (and C4_100), (4) design-based rule for empty cells, (5) no advice to bootstrap
+for clmm, binomial or flagged terms as such? (2) changes the intervals (not r or p) of all effects, also in balanced designs.
