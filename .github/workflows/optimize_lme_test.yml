@@ -1,0 +1,85 @@
+name: Test of optimize_lme
+
+# Stress test of R/dev/optimize_lme.R on the JoC data (docs/optimize_lme_test.md). Nothing in studies/ changes.
+# A push of the function runs the PILOT only. The unseen set is started by hand, once, after the function is frozen.
+on:
+  workflow_dispatch:
+    inputs:
+      set: {description: "pilot or unseen (once, frozen function)", type: choice, options: [pilot, unseen], default: pilot}
+      only: {description: "just these analyses of the set, separated by spaces", default: ""}
+  push:
+    branches: [main]
+    paths: [R/dev/optimize_lme.R]
+permissions:
+  contents: write
+concurrency:
+  group: optimize_lme_test
+  cancel-in-progress: false
+env:
+  SET: ${{ inputs.set || 'pilot' }}
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs: {shards: "${{ steps.s.outputs.shards }}", any: "${{ steps.s.outputs.any }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyyaml pandas
+      - id: s
+        env: {ONLY: "${{ inputs.only }}", LIST: /tmp/list.txt}
+        run: python scripts/optimize_lme/shards.py "$SET" "$ONLY" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with: {path: "studies/*/data", key: "optlme-${{ github.run_id }}", restore-keys: "data-"}
+      - run: python scripts/fetch_data.py studies --only /tmp/list.txt
+      - uses: actions/cache/save@v4
+        with: {path: "studies/*/data", key: "optlme-${{ github.run_id }}"}
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.any == 'true'
+    strategy: {fail-fast: false, max-parallel: 12, matrix: {shard: "${{ fromJSON(needs.prepare.outputs.shards) }}"}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/cache/restore@v4
+        with: {path: "studies/*/data", key: "optlme-${{ github.run_id }}", fail-on-cache-miss: true}
+      - uses: r-lib/actions/setup-r@v2
+        with: {use-public-rspm: true}
+      - run: Rscript -e 'install.packages(c("lme4","lmerTest","pbkrtest","glmmTMB","reformulas","robustbase","ordinal","yaml","jsonlite","digest","readxl","haven","R.matlab"))'
+      - name: Run (at most 100 minutes per analysis and arm)
+        env: {SHARD: "${{ matrix.shard }}"}
+        run: |
+          mkdir -p out; START=$SECONDS
+          for s in $SHARD; do
+            arms=raw; grep -qE '^dv_type: *.?rt' "studies/$s/spec.yaml" && arms="raw inverse default"
+            for a in $arms; do
+              o="out/${s}__$a.json"
+              if [ $((SECONDS-START)) -gt 14000 ]; then
+                echo "{\"models\":[{\"study\":\"$s\",\"arm\":\"$a\",\"status\":\"not started\"}],\"focal\":[]}" > "$o"; continue; fi
+              timeout -k 60 100m Rscript scripts/optimize_lme/run_one.R "studies/$s" "$a" R/dev/optimize_lme.R "$o" || echo "$s $a: exit $?"
+              [ -s "$o" ] || echo "{\"models\":[{\"study\":\"$s\",\"arm\":\"$a\",\"status\":\"crash before the start\"}],\"focal\":[]}" > "$o"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "optlme-${{ strategy.job-index }}", path: out}
+  table:
+    needs: [prepare, test]
+    if: always() && needs.prepare.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "optlme-*", path: /tmp/out}
+      - name: Table and commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/optimize_lme/summarise.py /tmp/out "results/optimize_lme/$SET"
+          git add results/optimize_lme; git commit -q -m "Test of optimize_lme: $SET" || exit 0
+          for k in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((k*4)); done
