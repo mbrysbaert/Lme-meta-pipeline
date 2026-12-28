@@ -1706,3 +1706,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 28 Dec: registration (Claude doc) updated: sentence on within / between in Part 5, four rows of 28 Dec in Part 7, new section at the end of the tab "Corrections in the coding check" (= docs/corrections_coding_check.md). Part A and the counts in Parts 1 and 4 not changed (final run). The author's Word copy does not have these changes.
 
 28 Dec, 17:45: second pilot of optimize_lme (v2.0.4) read; remaining points in docs/optimize_lme_test.md.
+
+28 Dec, 18:00: history rewritten to remove participant ids (one version of results/optimize_lme/pilot/models.csv). Commits after 27 Dec 22:45 have new addresses; older clones must be made again.

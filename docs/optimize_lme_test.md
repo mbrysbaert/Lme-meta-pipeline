@@ -1,6 +1,6 @@
 # Stress test of optimize_lme on the JoC sample (set up 27 Dec 2026)
 
-Question: is the author's function `optimize_lme` (now v2.0.4, 28 Dec 2026, sha256 e11f57c69670...; v2.0.3 = 41802dc55456, pilot results of that version: commit 9b7185a0; v2.0.2 as sent by the author is the commit before v2.0.3) robust on real data? Separate from
+Question: is the author's function `optimize_lme` (now v2.0.4, 28 Dec 2026, sha256 e11f57c69670...; v2.0.3 = 41802dc55456, pilot results of that version: commit 646b5c02; v2.0.2 as sent by the author is the commit before v2.0.3) robust on real data? Separate from
 the final JoC run (final_run_start.md): nothing in studies/ or in the results of the pipeline changes, and no result from here
 is used for the JoC analyses unless the author decides that before he sees how it changes them.
 The function chooses the random structure (maximal, then pruned while singular), the family and shift, and for RT files with an accuracy column also an accuracy model.
