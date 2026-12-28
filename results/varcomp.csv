@@ -135,10 +135,10 @@
 "joc182_e2a","route","gaussian",14218,24,NA,0,0,0.0372644342672257,0,0.106529824557671,0.249936380660775,5,"dv_inv ~ Distractor * Shape + (1 | participant)",0,0,0.2592,0,0.7408
 "joc182_e2b","gaussian","gaussian",12055,21,NA,0,0,8340.88406647193,358.464704830088,72011.9034534367,0.143989883153658,4,"dv ~ Distractor * Shape + (1 + re_Distractor_1 || participant)",0,0,0.1033,0.0044,0.8922
 "joc182_e2b","route","gaussian",12055,21,NA,0,0,0.0228866622527206,0.000171620483774198,0.104727622769755,0.135365992679897,4,"dv_inv ~ Distractor * Shape + (1 + re_Distractor_1 || participant)",0,0,0.1791,0.0013,0.8196
-"joc182_e3a","gaussian","gaussian",13198,29,NA,0,0,20158.870584676,202.075299012189,46087.2306714148,0.0044027528673167,4,"dv ~ Distractor * History + (1 + re_Distractor_1 || participant)",0,0,0.3034,0.003,0.6936
-"joc182_e3a","route","gaussian",13198,29,NA,0,0,0.0446108528580979,0.000405676518734409,0.0868719159182593,0.00460577586175216,3,"dv_inv ~ Distractor * History + (1 + re_Distractor_1 + re_Distractor_x_History_1 || participant)",0,0,0.3382,0.0031,0.6587
-"joc182_e3b","gaussian","gaussian",12644,25,NA,0,0,23235.2599325151,0,51746.5395985169,0.00385606582952891,5,"dv ~ Distractor * History + (1 | participant)",0,0,0.3099,0,0.6901
-"joc182_e3b","route","gaussian",12644,25,NA,0,0,0.0587703822242896,0,0.0969663844708431,0.00650770769849701,5,"dv_inv ~ Distractor * History + (1 | participant)",0,0,0.3774,0,0.6226
+"joc182_e3a","gaussian","gaussian",13198,24,NA,0,0,18392.0009730612,229.205992101566,46521.0222381986,0.00434236097674359,3,"dv ~ Distractor * History + (1 + re_Distractor_1 + re_Distractor_x_History_1 || participant)",0,0,0.2823,0.0035,0.7141
+"joc182_e3a","route","gaussian",13198,24,NA,0,0,0.0425045018758253,0.000619305155660558,0.088072900902653,0.0044447636933489,3,"dv_inv ~ Distractor * History + (1 + re_Distractor_1 + re_Distractor_x_History_1 || participant)",0,0,0.324,0.0047,0.6713
+"joc182_e3b","gaussian","gaussian",12644,24,NA,0,0,21064.3074403558,0,51863.7342033545,0.00370592804185037,5,"dv ~ Distractor * History + (1 | participant)",0,0,0.2888,0,0.7112
+"joc182_e3b","route","gaussian",12644,24,NA,0,0,0.0551240667331167,0,0.0971137450049502,0.0063637796925272,5,"dv_inv ~ Distractor * History + (1 | participant)",0,0,0.3621,0,0.6379
 "joc19_e1_acc","gaussian","gaussian",3599,24,NA,0,0,0.000820863252712082,0.00180602545685078,0.0386193679365272,0.00339796839521661,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.0199,0.0438,0.9363
 "joc19_e1_acc","route","binomial",3599,24,NA,0,0,0.625430130311344,0.661355412241832,3.28986813369645,0.00272156909843631,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.1367,0.1445,0.7188
 "joc19_e1_rt","gaussian","gaussian",3446,24,NA,0,0,2100.38389747818,1823.93646247471,13174.2931809715,0.0148436096848493,1,"dv ~ Mapping + (1 + re_Mapping_1 | participant)",0,0,0.1228,0.1067,0.7705

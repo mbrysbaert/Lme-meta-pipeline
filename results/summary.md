@@ -254,14 +254,14 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc182_e2b | gaussian | Distractor:Shape | -0.16 | -0.80 | 8e-10 | 21/22 | 0.92 |  |  |
 | joc182_e2b | lmer -1000/RT | Distractor | -0.10 | -0.72 | 5e-05 | 21/22 | 0.92 |  |  |
 | joc182_e2b | lmer -1000/RT | Distractor:Shape | -0.08 | -0.68 | 2e-05 | 21/22 | 0.92 |  |  |
-| joc182_e3a | gaussian | Distractor | 0.11 | 0.66 | 7e-07 | 29/29 | 0.96 |  |  |
-| joc182_e3a | gaussian | Distractor:History | 0.04 | 0.45 | 0.002 | 29/29 | 0.96 |  |  |
-| joc182_e3a | lmer -1000/RT | Distractor | 0.11 | 0.69 | 5e-08 | 29/29 | 0.96 |  |  |
-| joc182_e3a | lmer -1000/RT | Distractor:History | 0.04 | 0.49 | 0.002 | 29/29 | 0.96 |  |  |
-| joc182_e3b | gaussian | Distractor | 0.07 | 0.40 | 2e-07 | 25/25 | 0.94 |  |  |
-| joc182_e3b | gaussian | Distractor:History | 0.04 | 0.51 | 0.001 | 25/25 | 0.94 |  |  |
-| joc182_e3b | lmer -1000/RT | Distractor | 0.06 | 0.53 | 1e-07 | 25/25 | 0.94 |  |  |
-| joc182_e3b | lmer -1000/RT | Distractor:History | 0.04 | 0.49 | 0.003 | 25/25 | 0.94 |  |  |
+| joc182_e3a | gaussian | Distractor | 0.12 | 0.80 | 1e-06 | 24/24 | 0.96 |  |  |
+| joc182_e3a | gaussian | Distractor:History | 0.04 | 0.53 | 0.002 | 24/24 | 0.96 |  |  |
+| joc182_e3a | lmer -1000/RT | Distractor | 0.11 | 0.85 | 7e-08 | 24/24 | 0.96 |  |  |
+| joc182_e3a | lmer -1000/RT | Distractor:History | 0.05 | 0.55 | 0.003 | 24/24 | 0.96 |  |  |
+| joc182_e3b | gaussian | Distractor | 0.08 | 0.72 | 2e-07 | 24/24 | 0.94 |  |  |
+| joc182_e3b | gaussian | Distractor:History | 0.05 | 0.54 | 0.002 | 24/24 | 0.94 |  |  |
+| joc182_e3b | lmer -1000/RT | Distractor | 0.07 | 0.73 | 1e-07 | 24/24 | 0.94 |  |  |
+| joc182_e3b | lmer -1000/RT | Distractor:History | 0.04 | 0.52 | 0.003 | 24/24 | 0.94 |  |  |
 | joc190_e1_acc | gaussian | Overlap | 0.08 | 0.27 | 0.007 | 97/97 |  |  |  |
 | joc190_e1_acc | glmer binomial | Overlap | 0.09 | 0.27 | 5e-05 | 97/97 |  |  |  |
 | joc190_e1_rt | gaussian | Overlap | 0.07 | 0.45 | 2e-05 | 84/97 | 0.89 |  |  |
