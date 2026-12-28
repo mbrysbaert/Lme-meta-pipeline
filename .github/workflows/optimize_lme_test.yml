@@ -54,6 +54,10 @@ jobs:
         env: {SHARD: "${{ matrix.shard }}"}
         run: |
           mkdir -p out; START=$SECONDS; set -o pipefail
+          # memory and load every 30 s in the job log (kept when the machine is shut down); R is stopped before memory runs out
+          ( n=0; while sleep 2; do m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo); n=$((n+1))
+              [ $((n%15)) = 0 ] && echo "$(date +%T) free ${m} MB, load $(cut -d' ' -f1 /proc/loadavg), R processes $(pgrep -c -x R), at $(ls -t out | head -1)"
+              [ "$m" -lt 600 ] && { echo "$(date +%T) memory nearly used up (${m} MB free): R stopped"; ps -C R -o pid,rss,etimes; pkill -9 -x R; }; done ) & MON=$!
           for s in $SHARD; do
             arms=raw; grep -qE '^dv_type: *.?rt' "studies/$s/spec.yaml" && arms="raw inverse default"
             for a in $arms; do
@@ -65,6 +69,7 @@ jobs:
               [ -s "$o" ] || echo "{\"models\":[{\"study\":\"$s\",\"arm\":\"$a\",\"status\":\"crash before the start\"}],\"focal\":[]}" > "$o"
             done
           done
+          kill $MON
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "optlme-${{ strategy.job-index }}", path: out}

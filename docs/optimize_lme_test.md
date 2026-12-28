@@ -71,7 +71,7 @@ What was wrong, how it was looked into, and what v2.0.5 does:
 2. joc446 had no accuracy model: the accuracy analysis was skipped when its maximal fit failed, and the pruning of the Gaussian model had used the hour. Now fallbacks for the accuracy model
    (no correlations; no item slopes and no correlations, or without item slopes in the design only main-effect slopes; random intercepts, with a warning), and half of the time left is kept for it.
 3. joc307 accuracy (SE 1558 x that of the check refit): not a fault of a program. One condition (realistic_first, position 1) has 23 of 23 correct, so the log-odds are infinite in theory. On the real
-   data the SEs are 8-144 (glmer), 186-3340 (glmer without Hessian) and 358-6449 (glmmTMB) at the same log-likelihood (results/adhoc/ol_two_models). Now a NOTE in all reports: use the likelihood-ratio test.
+   data the SEs are 14-255 (glmer), 176-3165 (glmer without Hessian) and 319-5750 (glmmTMB) at the same log-likelihood (results/adhoc/ol_two_models). Now a NOTE in all reports: use the likelihood-ratio test.
 4. joc500 accuracy (correlation dropped, log-likelihood 1.6 lower, p .13 -> .57): not reproduced. v2.0.4 and v2.0.3 kept the correlated model in all 7 reruns on the real data (parallel, serial, other
    order of the trials, the test script itself; results/adhoc/ol_joc500). 50 errors in 6144 trials. Cause unknown. As a safeguard an accuracy fit on the boundary gets a second start before anything is
    pruned; the new fit is used only if it is not singular and at least as likely.
