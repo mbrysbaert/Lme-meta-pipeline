@@ -34,7 +34,7 @@ data:
     - {file: data/24_search_3a.csv, url: https://osf.io/download/dh8y5/}
   filter: "response_made == 1"
 columns:
-  participant: uniqueID
+  participant: subject
   item: null
   dv: rt
   accuracy: acc
@@ -55,4 +55,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "participant = uniqueID (subject numbers restart per experiment). Trials without a response removed before the RT rule. Experiment 3a: colour history within participants."
+notes: "participant = subject number, one per file. Not uniqueID: in 5 files the first 48 trials have another uniqueID, with the same subject number, age and gender, so these people counted twice (corrected 28 Dec 2026, author; results/adhoc/joc182_e3_ids). Trials without a response removed before the RT rule. Experiment 3a: colour history within participants."
