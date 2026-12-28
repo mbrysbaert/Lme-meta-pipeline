@@ -60,6 +60,17 @@ replication (joc307, joc101), one (joc135) from our model without slopes, togeth
 Test script: derivatives in both binomial refits; accuracy models no longer get the fallback of the RT model; log-likelihood gaps > 3 and wrong SEs are flagged; logs of unfinished runs.
 Not solved: joc446_e1_acc (2 x 2 x 9). The nine-level participant slopes take the time, not the item slopes; a simulated copy finished in 13 minutes with a limit of 10.
 
+## Second pilot (v2.0.4, function e11f57c69670, run 52312874105, 28 Dec): read, not yet repaired
+All 31 ran; joc259_disruption did not finish and joc446_e1_acc has no accuracy model. No optimum missed, no factor refused, no silent stop of the pruning. joc307 and joc101 now have our structure.
+Conclusion changes: joc135 (our model has no slopes), joc46 (by-item slope for Cue added: p .039 -> .055), joc456 accuracy (only against our refit, .047; our stored p is .066, so no real change).
+1. Self-checks fail in joc11, joc307 and joc284 (default) only because glmmTMB replaced glmer: the check on the class of the accuracy model accepts only glmerMod. To repair.
+2. joc259 (finished in 32 minutes in v2.0.3): four likelihood-ratio fits started 45 minutes after the first fits and were still running when the 100 minutes were over. The limits are only checked between
+   iterations of the optimizer. Proposal: start these fits only if the time that the maximal fit took says that they fit in what is left; otherwise Wald tests.
+3. joc446: the ratings-type (Gaussian) model used the whole hour. Proposal: keep part of the time for the accuracy model, or run such designs with a longer limit.
+4. joc307 accuracy: returned SE 1558 x that of the check refit (glmmTMB against glmer). joc500 accuracy: correlation dropped, not in v2.0.3 (log-likelihood 1.6 lower, p .13 -> .57); not reproduced
+   in 12 simulated files, where both versions choose the same structure. Both to be looked at; p > .05 for the Congruency effect in joc500 either way.
+5. The logs in the artifacts cannot be read from the chat: write the failed self-checks into models.csv.
+
 ## Found before the pilot (1, 2, 5 and 7 are repaired in v2.0.4; 3, 4 and 6 are still open)
 1. **Item slopes in Latin squares are never tried.** "Within items" is judged per participant-item pair. If each participant sees an item in one condition only, the factor
    counts as between items, although items do vary over conditions across participants. Simulation, true effect 0 (scripts/optimize_lme/sim_latin_square.R, 1000 runs, 40 x 40):
