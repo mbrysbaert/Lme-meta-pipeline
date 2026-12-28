@@ -1,0 +1,150 @@
+also installing the dependencies ‘lobstr’, ‘nanonext’, ‘farver’, ‘labeling’, ‘RColorBrewer’, ‘viridisLite’, ‘carrier’, ‘mirai’, ‘stringi’, ‘colorspace’, ‘fracdiff’, ‘lmtest’, ‘timeDate’, ‘urca’, ‘RcppArmadillo’, ‘gtable’, ‘isoband’, ‘scales’, ‘backports’, ‘generics’, ‘purrr’, ‘stringr’, ‘tidyr’, ‘cowplot’, ‘Deriv’, ‘forecast’, ‘modelr’, ‘zoo’, ‘numDeriv’, ‘ggplot2’, ‘broom’, ‘dplyr’, ‘doBy’, ‘RTMB’, ‘TMB’, ‘sandwich’, ‘DEoptimR’, ‘ucminf’
+
+lme4 2.1.0  glmmTMB <ip>  TMB 1.9.27  Matrix 1.7.6  reformulas 0.4.4  R version 4.6.2 (2026-10-29) 
+
+######## joc307
+[1] "ok"
+                1       2       3       4       5       6      7      8      9      10     
+realistic_first "23/23" "19/23" "12/23" "11/23" "10/23" "7/23" "6/23" "6/23" "5/23" "7/23" 
+abstract_first  "20/23" "16/23" "14/23" "13/23" "9/23"  "5/23" "6/23" "6/23" "9/23" "16/23"
+            b_glmer  b_tmb se_hessian    se_rx   se_tmb
+(Intercept)   0.764  0.843     14.168  175.812  319.432
+P1           10.599 11.306    127.488 1582.303 2874.891
+P2            0.936  0.857     14.171  175.812  319.433
+P3           -0.330 -0.408     14.169  175.812  319.432
+P4           -0.585 -0.663     14.169  175.812  319.432
+P5           -1.233 -1.312     14.170  175.812  319.432
+P6           -2.257 -2.335     14.171  175.812  319.433
+P7           -2.234 -2.313     14.171  175.812  319.433
+P8           -2.234 -2.313     14.171  175.812  319.433
+P9           -1.959 -2.037     14.170  175.812  319.433
+O1            1.500  1.657     28.335  351.623  638.865
+P1:O1        15.853 17.266    254.971 3164.607 5749.781
+P2:O1        -0.585 -0.742     28.340  351.624  638.865
+P3:O1        -2.008 -2.165     28.338  351.624  638.865
+P4:O1        -1.991 -2.148     28.338  351.624  638.865
+P5:O1        -1.192 -1.348     28.338  351.624  638.865
+P6:O1        -0.754 -0.911     28.342  351.624  638.865
+P7:O1        -1.410 -1.567     28.341  351.624  638.865
+P8:O1        -1.410 -1.567     28.340  351.624  638.865
+P9:O1        -2.642 -2.799     28.342  351.624  638.865
+Warning message:
+In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+logLik -229.157 -229.157  pdHess TRUE  glmer messages: 
+
+######## joc500
+[1] "ok"
+errors 50 of 6144  people 32 
+$incongruent
+errors      n 
+    27   3072 
+
+$congruent
+errors      n 
+    23   3072 
+
+errors per person, sorted (incongruent / congruent): 6/5 3/4 1/5 1/2 1/2 3/0 1/1 1/1 0/2 2/0 1/0 1/0 1/0 1/0 1/0 0/1 1/0 1/0 1/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 
+glmer correlated, bobyqa           logLik -273.8092  SDs 1.23, 0.8629  cor 0.94789  b(x) 1.034  SE 0.677  SE rx 0.380  singular FALSE
+glmer uncorrelated, bobyqa         logLik -275.4530  SDs 1.102, 0.3272  cor -  b(x) 0.186  SE 0.324  SE rx 0.310  singular FALSE
+glmer correlated, Nelder_Mead      logLik -273.8200  SDs 1.226, 0.7973  cor 1.00000  b(x) 1.019  SE 0.660  SE rx 0.369  singular FALSE
+glmer uncorrelated, Nelder_Mead    logLik -275.4689  SDs 1.1, 0.001182  cor -  b(x) 0.164  SE 0.287  SE rx 0.297  singular FALSE
+glmer correlated, nloptwrap        logLik -274.4024  SDs 1.179, 0.6996  cor 1.00000  b(x) 0.662  SE 0.499  SE rx 0.340  singular FALSE
+glmer uncorrelated, nloptwrap      logLik -275.4530  SDs 1.102, 0.3271  cor -  b(x) 0.185  SE 0.324  SE rx 0.310  singular FALSE
+Warning messages:
+1: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+2: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+3: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+4: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+5: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+6: In vcov.merMod(f, use.hessian = FALSE) :
+  variance-covariance matrix computed from finite-difference Hessian
+and from RX differ by >1e-04: consider 'use.hessian=TRUE'
+glmmTMB correlated                 logLik -273.8092  SDs 1.23, 0.8629  cor 0.94789  b(x) 1.034  SE 0.678  pdHess TRUE
+glmmTMB uncorrelated               logLik -275.4530  SDs 1.102, 0.3272  cor -  b(x) 0.186  SE 0.324  pdHess TRUE
+LRT of x, full : chi2 3.325 p 0.0682 
+LRT of x, noslope : chi2 0.327 p 0.567 
+LRT of x, uncorrelated : chi2 0.358 p 0.549 
+
+optimize_lme, both versions
+Script directory detected: /home/runner/work/Lme-meta-pipeline/Lme-meta-pipeline/R/dev (the runtime log will be kept there)
+new e11f57c69670 
+.acc ~ Congruency + (Congruency | participant)
+<environment: 0x559599263b58>
+   Trial flow (RT analysis): 6144 rows read -0 missing grouping/factor value -0 missing DV (0 error trials) -0 outside [NA, NA] -> 6144 analyzed (100.0% of rows read)
+   audit are in m1. Next module (v0.2): maximal model fit + pruning.
+   Self-test passed (pin extraction handles empty and mixed cases)
+   Pruning the RT model (maximal fit from the batch)...
+     [17:22:11] maximal fit done in 0.0 s; singular/convergence problem, pruning...
+     [17:22:11] pins: (Intercept) [correlation pinned, -1]
+     [17:22:11] pruning step 1 done (0.1 s elapsed): Split (Congruency | participant) into uncorrelated parts (correlation pinned at 1.000)
+     [17:22:11] pins: .rc_Congruency1 [variance pinned at 0, 2.75e-06]
+     [17:22:11] pruning step 2 done (0.2 s elapsed): Dropped slope 'Congruency' from the participant random effects (its last column '.rc_Congruency1' pinned at 0, SD 2.751e-06)
+   Pruning log (one component per step, refit after each):
+     Split (Congruency | participant) into uncorrelated parts (correlation pinned at 1.000)
+     Dropped slope 'Congruency' from the participant random effects (its last column '.rc_Congruency1' pinned at 0, SD 2.751e-06)
+   Pruning elapsed: 0.2 s (maximal fits ran in the batch)
+   Fixed effects, maximal vs pruned (raw effects in DV units):
+   Pruning the accuracy model (maximal fit from the batch)...
+     [17:22:11] maximal fit done in 0.0 s; not singular, no pruning needed
+   Fitting: glmmTMB for the maximal/pruning/LRT fits; final pruned model refitted with lme4::glmer
+   Pruning log:
+     none needed; the maximal fit is not singular
+   Pruning elapsed: 0.0 s (maximal fit ran in the batch)
+   Fixed effects, maximal vs pruned (log-odds):
+   Final accuracy model: refitting the pruned structure with lme4::glmer...
+     final accuracy model (glmer): not singular
+   Kenward-Roger: fitting the lmerTest version of the pruned model...
+     res$fit1 = pruned RT model, res$fit2 = maximal RT model,
+     res$fit3 = pruned accuracy model, res$fit4 = maximal accuracy
+   acc_start: 
+   log:  
+   fit_acc_maximal glmmTMB .acc ~ Congruency + (Congruency | participant) -273.8092 
+   fit_acc_tmb glmmTMB .acc ~ Congruency + (Congruency | participant) -273.8092 
+   fit_acc glmerMod .acc ~ Congruency + (Congruency | participant) -273.8092 
+Script directory detected: /tmp (the runtime log will be kept there)
+old ea92b57f88e4 
+.acc ~ Congruency + (Congruency | participant)
+<environment: 0x559598ea05b0>
+   Trial flow (RT analysis): 6144 rows read -0 missing grouping/factor value -0 missing DV (0 error trials) -0 outside [NA, NA] -> 6144 analyzed (100.0% of rows read)
+   audit are in m1. Next module (v0.2): maximal model fit + pruning.
+   Self-test passed (pin extraction handles empty and mixed cases)
+   Pruning the RT model (maximal fit from the batch)...
+     [17:22:16] maximal fit done in 0.0 s; singular/convergence problem, pruning...
+     [17:22:16] pins: (Intercept) [correlation pinned, -1]
+     [17:22:16] pruning step 1 done (0.1 s elapsed): Split (Congruency | participant) into uncorrelated parts (correlation pinned at 1.000)
+     [17:22:16] pins: .rc_Congruency1 [variance pinned at 0, 2.75e-06]
+     [17:22:16] pruning step 2 done (0.1 s elapsed): Dropped slope 'Congruency' from the participant random effects (its last column '.rc_Congruency1' pinned at 0, SD 2.751e-06)
+   Pruning log (one component per step, refit after each):
+     Split (Congruency | participant) into uncorrelated parts (correlation pinned at 1.000)
+     Dropped slope 'Congruency' from the participant random effects (its last column '.rc_Congruency1' pinned at 0, SD 2.751e-06)
+   Pruning elapsed: 0.1 s (maximal fits ran in the batch)
+   Fixed effects, maximal vs pruned (raw effects in DV units):
+   Pruning the accuracy model (maximal fit from the batch)...
+     [17:22:16] maximal fit done in 0.0 s; not singular, no pruning needed
+   Fitting: glmmTMB for the maximal/pruning/LRT fits; final pruned model refitted with lme4::glmer
+   Pruning log:
+     none needed; the maximal fit is not singular
+   Pruning elapsed: 0.0 s (maximal fit ran in the batch)
+   Fixed effects, maximal vs pruned (log-odds):
+   Final accuracy model: refitting the pruned structure with lme4::glmer...
+     final accuracy model (glmer): not singular
+   Kenward-Roger: fitting the lmerTest version of the pruned model...
+     res$fit1 = pruned RT model, res$fit2 = maximal RT model,
+     res$fit3 = pruned accuracy model, res$fit4 = maximal accuracy
+   acc_start: 
+   log:  
+   fit_acc_maximal glmmTMB .acc ~ Congruency + (Congruency | participant) -273.8092 
+   fit_acc_tmb glmmTMB .acc ~ Congruency + (Congruency | participant) -273.8092 
+   fit_acc glmerMod .acc ~ Congruency + (Congruency | participant) -273.8092 
