@@ -1,0 +1,97 @@
+also installing the dependencies ‘lobstr’, ‘nanonext’, ‘farver’, ‘labeling’, ‘RColorBrewer’, ‘viridisLite’, ‘carrier’, ‘mirai’, ‘stringi’, ‘colorspace’, ‘fracdiff’, ‘lmtest’, ‘timeDate’, ‘urca’, ‘RcppArmadillo’, ‘gtable’, ‘isoband’, ‘scales’, ‘backports’, ‘generics’, ‘purrr’, ‘stringr’, ‘tidyr’, ‘cowplot’, ‘Deriv’, ‘forecast’, ‘modelr’, ‘zoo’, ‘numDeriv’, ‘ggplot2’, ‘broom’, ‘dplyr’, ‘doBy’, ‘RTMB’, ‘TMB’, ‘sandwich’, ‘DEoptimR’, ‘ucminf’
+
+lme4 2.1.0  glmmTMB <ip>  TMB 1.9.27  Matrix 1.7.6  reformulas 0.4.4  R version 4.6.2 (2026-10-29) 
+[1] "ok"
+cores 4   model name	: AMD EPYC 7763 64-Core Processor  BLAS /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+Script directory detected: /home/runner/work/Lme-meta-pipeline/Lme-meta-pipeline/R/dev (the runtime log will be kept there)
+parallel auto  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:25:44] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+parallel auto  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:26:10] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+parallel FALSE  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:26:48] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+
+other order of the trials
+parallel auto  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:27:02] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+parallel auto  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:27:52] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+parallel auto  final: .acc ~ Congruency + (Congruency | participant) 
+   maximal logLik -273.80918 cor -0.94789 pdHess TRUE
+     [17:28:42] maximal fit done in 0.0 s; not singular, no pruning needed
+     none needed; the maximal fit is not singular
+     final accuracy model (glmer): not singular
+   NA
+   NA
+   NA
+   NA
+   NA
+
+the pilot's own script
+gaussian ok (1 | participant) 6109.049 
+binomial ok (Congruency | participant) -273.8092 
+  [17:29:35] maximal fit done in 0.0 s; not singular, no pruning needed
+================= EXECUTION NOTES (module 2, accuracy) =================
+Fitting: glmmTMB for the maximal/pruning/LRT fits; final pruned model refitted with lme4::glmer
+  none needed; the maximal fit is not singular
+Final accuracy model: refitting the pruned structure with lme4::glmer...
+  final accuracy model (glmer): not singular
+NOTE: single-factor design; the condition figures show one line/color.
+NOTE: use_kenward_roger = "auto" with 6144 trials (>= kr_max_n = 2000): the type 3 table will use Satterthwaite df instead of Kenward-Roger (KR memory grows with the square of the number of trials). Set use_kenward_roger = TRUE to force Kenward-Roger.
+NOTE: 6144 trials > kr_max_n = 2000: Satterthwaite df instead of Kenward-Roger (KR memory grows with the square of the number of trials)
+NOTE: the DV is not on a ms scale (median 1); typical effect sizes set to 0.05/0.1/0.25/0.5 x SD of the DV: 0.004/0.009/0.022/0.045
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
+NA
