@@ -1708,3 +1708,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 28 Dec, 17:45: second pilot of optimize_lme (v2.0.4) read; remaining points in docs/optimize_lme_test.md.
 
 28 Dec, 18:00: history rewritten to remove participant ids (one version of results/optimize_lme/pilot/models.csv). Commits after 27 Dec 22:45 have new addresses; older clones must be made again.
+
+28 Dec, evening: the author approved v2.0.5 of optimize_lme and asked for an interim audit report. Causes and repairs in docs/optimize_lme_test.md; pushed = third pilot.

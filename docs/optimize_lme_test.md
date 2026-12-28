@@ -1,6 +1,6 @@
 # Stress test of optimize_lme on the JoC sample (set up 27 Dec 2026)
 
-Question: is the author's function `optimize_lme` (now v2.0.4, 28 Dec 2026, sha256 e11f57c69670...; v2.0.3 = 41802dc55456, pilot results of that version: commit 646b5c02; v2.0.2 as sent by the author is the commit before v2.0.3) robust on real data? Separate from
+Question: is the author's function `optimize_lme` (now v2.0.5, 28 Dec 2026, sha256 59b5519d12f7...; v2.0.4 = e11f57c69670, pilot results: commit d342dc43; v2.0.3 = 41802dc55456, pilot results: commit 646b5c02; v2.0.2 as sent by the author is the commit before v2.0.3) robust on real data? Separate from
 the final JoC run (final_run_start.md): nothing in studies/ or in the results of the pipeline changes, and no result from here
 is used for the JoC analyses unless the author decides that before he sees how it changes them.
 The function chooses the random structure (maximal, then pruned while singular), the family and shift, and for RT files with an accuracy column also an accuracy model.
@@ -10,6 +10,7 @@ The function chooses the random structure (maximal, then pruned while singular),
 - 27 Dec: the author agreed to everything being public; function pushed as `R/dev/optimize_lme.R`, pilot started.
 - Every push of `R/dev/optimize_lme.R` starts the pilot by itself.
 - 28 Dec: first pilot read, repairs approved by the author, v2.0.4 pushed = second pilot. Besides summary.md, models.csv and focal.csv of the pilot were read (never the unseen set).
+- 28 Dec, evening: second pilot read, repairs approved by the author ("OK, go ahead"), v2.0.5 pushed = third pilot.
 - 28 Dec: the spec of joc182_e1 changed during the second pilot (96 people instead of 95). Its pilot rows may still hold the old coding (n_rows is the same: look at the slope of History in re_pipeline).
 - Outliers (author, 27 Dec: "the same outlier rules as in our previous analysis"): v2.0.3 applies max(200, median / 6) and max(3000, 2.5 x median) to the correct trials
   and nothing else (outlier_rule = "median", new default; "adjbox" still there). v2.0.2 had 200-3000 only for medians of 450-1000 ms: 78 of our 267 RT analyses would have had no limits.
@@ -60,16 +61,24 @@ replication (joc307, joc101), one (joc135) from our model without slopes, togeth
 Test script: derivatives in both binomial refits; accuracy models no longer get the fallback of the RT model; log-likelihood gaps > 3 and wrong SEs are flagged; logs of unfinished runs.
 Not solved: joc446_e1_acc (2 x 2 x 9). The nine-level participant slopes take the time, not the item slopes; a simulated copy finished in 13 minutes with a limit of 10.
 
-## Second pilot (v2.0.4, function e11f57c69670, run 52312874105, 28 Dec): read, not yet repaired
+## Second pilot (v2.0.4, function e11f57c69670, run 52312874105, 28 Dec) and the repairs in v2.0.5
 All 31 ran; joc259_disruption did not finish and joc446_e1_acc has no accuracy model. No optimum missed, no factor refused, no silent stop of the pruning. joc307 and joc101 now have our structure.
 Conclusion changes: joc135 (our model has no slopes), joc46 (by-item slope for Cue added: p .039 -> .055), joc456 accuracy (only against our refit, .047; our stored p is .066, so no real change).
-1. Self-checks fail in joc11, joc307 and joc284 (default) only because glmmTMB replaced glmer: the check on the class of the accuracy model accepts only glmerMod. To repair.
-2. joc259 (finished in 32 minutes in v2.0.3): four likelihood-ratio fits started 45 minutes after the first fits and were still running when the 100 minutes were over. The limits are only checked between
-   iterations of the optimizer. Proposal: start these fits only if the time that the maximal fit took says that they fit in what is left; otherwise Wald tests.
-3. joc446: the ratings-type (Gaussian) model used the whole hour. Proposal: keep part of the time for the accuracy model, or run such designs with a longer limit.
-4. joc307 accuracy: returned SE 1558 x that of the check refit (glmmTMB against glmer). joc500 accuracy: correlation dropped, not in v2.0.3 (log-likelihood 1.6 lower, p .13 -> .57); not reproduced
-   in 12 simulated files, where both versions choose the same structure. Both to be looked at; p > .05 for the Congruency effect in joc500 either way.
-5. The logs in the artifacts cannot be read from the chat: write the failed self-checks into models.csv.
+What was wrong, how it was looked into, and what v2.0.5 does:
+1. joc259 did not finish: four likelihood-ratio fits started 45 minutes after the first fits and still ran at 100 minutes. setTimeLimit is checked only between iterations of the optimizer.
+   Now a fit in a parallel batch is stopped from outside, 25% after fit_timeout_min, and the likelihood-ratio fits at stage3_deadline_min; Wald tests are then reported.
+   Not covered: a single fit that runs in the main process (pruning steps, refits) still has only the soft limit.
+2. joc446 had no accuracy model: the accuracy analysis was skipped when its maximal fit failed, and the pruning of the Gaussian model had used the hour. Now fallbacks for the accuracy model
+   (no correlations; no item slopes and no correlations, or without item slopes in the design only main-effect slopes; random intercepts, with a warning), and half of the time left is kept for it.
+3. joc307 accuracy (SE 1558 x that of the check refit): not a fault of a program. One condition (realistic_first, position 1) has 23 of 23 correct, so the log-odds are infinite in theory. On the real
+   data the SEs are 8-144 (glmer), 186-3340 (glmer without Hessian) and 358-6449 (glmmTMB) at the same log-likelihood (results/adhoc/ol_two_models). Now a NOTE in all reports: use the likelihood-ratio test.
+4. joc500 accuracy (correlation dropped, log-likelihood 1.6 lower, p .13 -> .57): not reproduced. v2.0.4 and v2.0.3 kept the correlated model in all 7 reruns on the real data (parallel, serial, other
+   order of the trials, the test script itself; results/adhoc/ol_joc500). 50 errors in 6144 trials. Cause unknown. As a safeguard an accuracy fit on the boundary gets a second start before anything is
+   pruned; the new fit is used only if it is not singular and at least as likely.
+5. Self-checks failed in joc11, joc307 and joc284 (default) only because glmmTMB had replaced glmer on purpose. The check now accepts that.
+Test script: models.csv now has the pruning log and fallback of the accuracy model, separation, stopped_fits and failed_checks.
+Tests before the push: the dispatcher alone (order of results, stopped and never started fits), the joc446 design with limits of 0.5 and 3 minutes (finished in 3.6 minutes, 10 of 10 self-checks),
+a condition with 100% correct, the made-up files of v2.0.4 (same results; no silent stop), the examples through the harness (7 models, all self-checks right).
 
 ## Found before the pilot (1, 2, 5 and 7 are repaired in v2.0.4; 3, 4 and 6 are still open)
 1. **Item slopes in Latin squares are never tried.** "Within items" is judged per participant-item pair. If each participant sees an item in one condition only, the factor

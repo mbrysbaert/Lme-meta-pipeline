@@ -1,5 +1,17 @@
 ## ============================================================================
 ##  optimize_lme : automatic LME analysis for psycholinguistic long-format data
+##  v2.0.5 (2026-12-28), after the second JoC pilot
+##
+##  v2.0.5 REPAIRS: (1) time limits are enforced: a fit in a parallel batch
+##    that runs 25% over fit_timeout_min is stopped, and the likelihood-ratio
+##    fits are stopped at stage3_deadline_min (Wald tests are then reported);
+##    (2) the accuracy model has fallbacks, as the RT model had (it was skipped
+##    when its maximal fit failed), and half of the time that is left after the
+##    maximal fits is kept for it; (3) conditions with only correct or only
+##    wrong answers are reported: log-odds estimates and SEs mean nothing there;
+##    (4) an accuracy fit on the boundary gets a second start before anything is
+##    pruned; (5) the self-check accepts a glmmTMB accuracy model.
+##
 ##  v2.0.4 (2026-12-28), after the JoC pilot of v2.0.3
 ##
 ##  v2.0.4 REPAIRS: (1) an undefined (NaN) correlation no longer stops the
@@ -2855,7 +2867,7 @@ optimize_lme <- function(
       notes <- c(notes, "WARNING: at least one design cell is empty after filtering")
     
     ## --- console output -------------------------------------------------------
-    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.4) ====================\n")
+    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.5) ====================\n")
     cat(paste(notes, collapse = "\n")); cat("\n")
     cat("==============================================================================\n\n")
     
@@ -3652,9 +3664,26 @@ optimize_lme <- function(
     ## structures: 14 s instead of 20 min for a maximal accuracy model of
     ## 6552 trials); the FINAL pruned model is refitted once with glmer
     ## ("binomial_glmer") for the report and lme_eff_sizes()
-    if (fam == "binomial")
-      return(suppressWarnings(glmmTMB::glmmTMB(fml, data = dat,
-                                               family = stats::binomial())))
+    if (fam == "binomial") {
+      f <- suppressWarnings(glmmTMB::glmmTMB(fml, data = dat,
+                                             family = stats::binomial()))
+      ## v2.0.5: before a fit on the boundary (or with a non-PD Hessian) leads to
+      ## pruning, it is started once more from less extreme variances and
+      ## correlations. The new fit is used only if it is not singular and its
+      ## likelihood is at least as high
+      th <- tryCatch(f$fit$par[names(f$fit$par) == "theta"], error = function(e) numeric(0))
+      if (length(th) > 1 && ol_is_singular(f)) {
+        f2 <- suppressWarnings(try(glmmTMB::glmmTMB(fml, data = dat,
+          family = stats::binomial(),
+          start = list(theta = unname(pmin(pmax(th, -1), 1)))), silent = TRUE))
+        if (inherits(f2, "glmmTMB") && !ol_is_singular(f2) &&
+            isTRUE(f2$fit$objective <= f$fit$objective)) {
+          cat("  NOTE: a second start gave an accuracy fit that is not singular and at least as likely; it is used\n")
+          f <- f2
+        }
+      }
+      return(f)
+    }
     if (fam == "binomial_glmer")
       return(lme4::glmer(fml, data = dat, family = stats::binomial(), nAGQ = 1,
                          ## v2: maxfun raised (the default stopped large
@@ -3944,8 +3973,8 @@ optimize_lme <- function(
       pin_prev_sig <- NA_character_
     }
     while (ol_is_singular(fit) && n_steps < max_prune_steps) {
-      if (!is.null(deadline) && ol_dl$reached()) {
-        plog <- c(plog, sprintf(paste0("Time limit reached (stage3_deadline_min); ",
+      if (!is.null(deadline) && (Sys.time() >= deadline || ol_dl$reached())) {
+        plog <- c(plog, sprintf(paste0("Time limit reached (stage3_deadline_min, or the share of this model); ",
                                        "pruning stopped after %d step(s), the ",
                                        "current model is kept"), n_steps))
         break
@@ -4345,8 +4374,62 @@ optimize_lme <- function(
   ## there is more than one job), serially otherwise. Only pruning must wait for
   ## the maximal fits. NOTE: console NOTEs printed inside ol_fit on a worker
   ## (optimizer-fallback messages) are lost in parallel; pruning NOTEs are not.
+  ## v2.0.5: gives the jobs to the workers one by one and STOPS a worker whose
+  ## fit takes too long. setTimeLimit (in ol_fit) is only checked between
+  ## iterations of the optimizer; for large glmmTMB models one iteration can take
+  ## many minutes, and four likelihood-ratio fits once ran 55 minutes past the
+  ## limit. A stopped fit comes back as a try-error, like any other failed fit
+  ol_dispatch <- function(cl, jobs, hard_until = NULL) {
+    per_fit <- if (is.finite(fit_timeout_min) && fit_timeout_min > 0)
+      fit_timeout_min * 60 * 1.25 else Inf
+    until <- if (is.null(hard_until)) Inf else as.numeric(hard_until)
+    now <- function() as.numeric(Sys.time())
+    pid <- unlist(parallel::clusterCall(cl, Sys.getpid))
+    fun <- function(j) try(ol_fit(j$fml, get(j$dat_name), j$fam), silent = TRUE)
+    environment(fun) <- globalenv()
+    stopped <- function(why) try(stop(why, call. = FALSE), silent = TRUE)
+    out <- vector("list", length(jobs)); names(out) <- names(jobs)
+    todo <- seq_along(jobs); alive <- seq_along(cl)
+    job_of <- rep(NA_integer_, length(cl)); since <- rep(NA_real_, length(cl))
+    repeat {
+      for (w in alive[is.na(job_of[alive])]) {
+        if (!length(todo) || now() >= until) break
+        k <- todo[1]; todo <- todo[-1]
+        job_of[w] <- k; since[w] <- now()
+        parallel:::sendCall(cl[[w]], fun, list(jobs[[k]]))
+      }
+      busy <- alive[!is.na(job_of[alive])]
+      if (!length(busy)) break
+      wait <- max(0, min(since[busy] + per_fit, until, now() + 60) - now())
+      ready <- socketSelect(lapply(cl[busy], function(x) x$con), FALSE, wait)
+      for (w in busy[ready]) {
+        r <- parallel:::recvData(cl[[w]])$value
+        out[[job_of[w]]] <- if (is.null(r)) stopped("the worker gave no result") else r
+        job_of[w] <- NA
+      }
+      for (w in busy[!ready]) if (now() >= min(since[w] + per_fit, until)) {
+        tools::pskill(pid[w], tools::SIGKILL)
+        try(close(cl[[w]]$con), silent = TRUE)
+        why <- if (now() >= until) "stopped at the overall time limit (stage3_deadline_min)" else
+          sprintf("the fit exceeded fit_timeout_min = %g min and was stopped", fit_timeout_min)
+        cat(sprintf("  [%s] '%s': %s\n", format(Sys.time(), "%H:%M:%S"),
+                    if (is.null(names(jobs))) job_of[w] else names(jobs)[job_of[w]], why))
+        out[[job_of[w]]] <- stopped(why)
+        job_of[w] <- NA; alive <- setdiff(alive, w)
+      }
+      if (!length(alive)) break
+    }
+    for (k in seq_along(out)) if (is.null(out[[k]]))
+      out[[k]] <- stopped(if (now() >= until) "not started: the overall time limit (stage3_deadline_min) was reached" else
+        "not started: all workers had been stopped")
+    out
+  }
+
   ol_run_jobs <- function(jobs, need_glmmTMB, envir = parent.frame(),
-                          deadline = NULL, est_fit_sec = NA_real_) {
+                          deadline = NULL, est_fit_sec = NA_real_,
+                          hard_until = NULL, own_process = FALSE) {
+    ## v2.0.5: hard_until = time at which running fits are stopped;
+    ## own_process = TRUE runs even a single fit in a worker, so it can be stopped
     fit_one <- function(j) try(ol_fit(j$fml, get(j$dat_name), j$fam), silent = TRUE)
     if (length(jobs) == 0) return(list())
     if (!is.null(deadline) && ol_dl$reached()) {
@@ -4364,7 +4447,7 @@ optimize_lme <- function(
               sec * 0.7 / 60, sec * 1.6 / 60, sec)
     }
     do_par <- (isTRUE(USE_PARALLEL) ||
-                 (USE_PARALLEL == "auto" && length(jobs) >= 2)) &&
+                 (USE_PARALLEL == "auto" && (length(jobs) >= 2 || own_process))) &&
       parallel::detectCores() > 1
     if (do_par) {
       n_w <- max(1, min(length(jobs), parallel::detectCores() - 1))
@@ -4389,9 +4472,8 @@ optimize_lme <- function(
         invisible(parallel::clusterEvalQ(cl, {
           suppressPackageStartupMessages(library(glmmTMB)); NULL
         }))
-      out <- try(parallel::parLapply(cl, jobs, function(j)
-        try(ol_fit(j$fml, get(j$dat_name), j$fam), silent = TRUE)), silent = TRUE)
-      parallel::stopCluster(cl)
+      out <- try(ol_dispatch(cl, jobs, hard_until), silent = TRUE)
+      try(parallel::stopCluster(cl), silent = TRUE)
       if (inherits(out, "try-error")) {
         cat("Parallel fitting failed; falling back to serial...\n")
         out <- lapply(jobs, fit_one)
@@ -4667,7 +4749,7 @@ optimize_lme <- function(
       if (inherits(ok, "try-error")) return("unhashable")
       unname(tools::md5sum(tf))
     }
-    stamp <- list(ver = "v2.0.4", ln = isTRUE(ln_rt),
+    stamp <- list(ver = "v2.0.5", ln = isTRUE(ln_rt),
                   file = basename(data_file), fixed = fixed_str,
                   fam = fam_rt, factors = paste(factors, collapse = "|"),
                   n_rt = nrow(d_rt),
@@ -4962,6 +5044,62 @@ optimize_lme <- function(
     if (ol_ck$has_fit(nm)) fits[[nm]] <- ol_ck$get_fit(nm)
   cat(sprintf("Batch done in %.1f s\n", as.numeric(difftime(Sys.time(), t_batch, units = "secs"))))
   
+  ## v2.0.5: SECOND BATCH. For the RT and the accuracy model alike: when neither
+  ## the maximal nor the zero-correlation fit succeeded, the lighter structure
+  ## (no item slopes, participant slopes uncorrelated; without item slopes in the
+  ## design: main-effect slopes only) is fitted for both at the same time
+  fit_ok <- function(f) !is.null(f) && !inherits(f, "try-error") && !inherits(f, "error")
+  ol_lighter <- function(terms) {
+    it <- vapply(terms, function(t) nzchar(col_item) && identical(t$group, col_item) &&
+                   length(t$slopes) > 0, TRUE)
+    lapply(seq_along(terms), function(k) {
+      t <- terms[[k]]
+      if (it[k]) t$slopes <- character(0)
+      if (!any(it)) t$slopes <- t$slopes[!grepl(":", t$slopes, fixed = TRUE)]
+      t$corr <- FALSE
+      t
+    })
+  }
+  acc_fb <- NULL; acc_terms <- re_terms_acc
+  if (isTRUE(m1$accuracy_analysis) && !fit_ok(fits$acc_max) && fit_ok(fits$acc_zc)) {
+    acc_fb <- "the zero-correlation variant (same random slopes, all correlations 0)"
+    acc_terms <- ol_zero_corr_terms(re_terms_acc); fits$acc_max <- fits$acc_zc
+  }
+  jobs2 <- list()
+  if (!fit_ok(fits$rt_max) && !fit_ok(fits$rt_zc) &&
+      any(vapply(re_terms_rt, function(t) identical(t$group, col_item) && length(t$slopes) > 0, TRUE)))
+    jobs2$rt_light <- list(fml = ol_formula(dv_rt, fixed_str, ol_lighter(re_terms_rt)),
+                           dat_name = "d_rt", fam = fam_rt)
+  if (isTRUE(m1$accuracy_analysis) && !fit_ok(fits$acc_max))
+    jobs2$acc_light <- list(fml = ol_formula(".acc", fixed_str, ol_lighter(re_terms_acc)),
+                            dat_name = "d_acc", fam = "binomial")
+  if (length(jobs2)) {
+    cat("Second batch: lighter random structures, because the maximal fits failed\n")
+    fits2 <- ol_run_jobs(jobs2, fam_rt == "gamma_shift", deadline = t_deadline,
+                         own_process = TRUE)
+    if (fit_ok(fits2$rt_light)) fits$rt_light <- fits2$rt_light
+    if (!is.null(jobs2$acc_light)) {
+      if (fit_ok(fits2$acc_light)) {
+        fits$acc_max <- fits2$acc_light; acc_terms <- ol_lighter(re_terms_acc)
+        acc_fb <- "a lighter structure (no item slopes or no interaction slopes, uncorrelated)"
+      } else {
+        acc_terms <- lapply(re_terms_acc, function(t) { t$slopes <- character(0); t })
+        fits$acc_max <- try(ol_fit(ol_formula(".acc", fixed_str, acc_terms), d_acc, "binomial"),
+                            silent = TRUE)
+        acc_fb <- "random intercepts only"
+      }
+    }
+  }
+  if (!is.null(acc_fb) && fit_ok(fits$acc_max))
+    cat("WARNING: the maximal accuracy model could not be fitted; the accuracy analysis starts from ",
+        acc_fb, ". Its p values can be too small\n", sep = "")
+  re_terms_acc <- acc_terms
+  ## v2.0.5: half of the time that is left is kept for the accuracy model
+  t_deadline_rt <- if (is.null(t_deadline)) NULL else
+    if (isTRUE(m1$accuracy_analysis) && fit_ok(fits$acc_max))
+      Sys.time() + max(0, as.numeric(difftime(t_deadline, Sys.time(), units = "secs"))) / 2 else
+        t_deadline
+
   rt_start <- fits$rt_max
   rt_terms <- re_terms_rt
   rt_fb <- NULL
@@ -5010,11 +5148,7 @@ optimize_lme <- function(
       })
       has_item_slopes <- nzchar(col_item) && any(vapply(re_terms_rt, function(t)
         identical(t$group, col_item) && length(t$slopes) > 0, TRUE))
-      ni_fit <- if (has_item_slopes && !ol_dl$reached()) {
-        cat("Fitting the fallback RT model (participant slopes, no item slopes)...\n")
-        tryCatch(ol_fit(ol_formula(dv_rt, fixed_str, ni_terms), d_rt, fam_rt),
-                 error = function(e) e)
-      } else NULL
+      ni_fit <- if (has_item_slopes) fits$rt_light else NULL   # v2.0.5: from the second batch
       ni_ok <- !is.null(ni_fit) && !inherits(ni_fit, "try-error") && !inherits(ni_fit, "error")
       fb_fit <- if (!ni_ok && has_int_slopes && !ol_dl$reached()) {
         cat("Fitting the fallback RT model (random intercepts + main-effect slopes)...\n")
@@ -5080,7 +5214,7 @@ optimize_lme <- function(
                   rt_fb))
   } else {
     max_rt <- ol_prune(fixed_str, dv_rt, d_rt, fam_rt, rt_terms, "RT",
-                       fit_start = rt_start, deadline = t_deadline,
+                       fit_start = rt_start, deadline = t_deadline_rt,
                        ck_key = "rt", ck_save = ol_ck$set_prune,
                        resume = ck_rt)
     ol_ck$set_prune("rt", list(fit = max_rt$fit, fit_max = max_rt$fit_max,
@@ -5141,9 +5275,20 @@ optimize_lme <- function(
   
   ## ---------------- accuracy (secondary DV) ----------------
   ol_prog$step(5L)
+  acc_sep <- character(0); acc_sep_note <- NULL
+  if (isTRUE(m1$accuracy_analysis) && !is.null(d_acc)) {
+    cl_acc <- interaction(d_acc[factors], sep = " / ", drop = TRUE)
+    m_acc <- tapply(d_acc$.acc, cl_acc, mean)
+    acc_sep <- names(m_acc)[m_acc %in% c(0, 1)]
+    if (length(acc_sep)) acc_sep_note <- sprintf(paste0(
+      "%d of %d conditions have only correct or only wrong answers (%s). The log-odds ",
+      "estimates that involve them are infinite in theory: their size, SE, CI and Wald ",
+      "test mean nothing. Use the likelihood-ratio tests and the percentages correct."),
+      length(acc_sep), length(m_acc), paste(utils::head(acc_sep, 5), collapse = "; "))
+  }
   fit_acc <- NULL; fit_acc_max <- NULL; cmp_acc <- NULL; acc_txt <- NULL; cmp_acc_zc <- NULL
   fit_acc_tmb <- NULL; ck_acc <- NULL
-  if (isTRUE(m1$accuracy_analysis) && ol_dl$reached()) {
+  if (isTRUE(m1$accuracy_analysis) && ol_dl$reached() && !fit_ok(fits$acc_max)) {
     m1$acc_skip_reason <- paste0("the stage-3 time limit (stage3_deadline_min = ",
                                  stage3_deadline_min, " min) was reached before ",
                                  "the accuracy model was fitted")
@@ -5183,6 +5328,8 @@ optimize_lme <- function(
     cat("\n================= EXECUTION NOTES (module 2, accuracy) =================\n")
     cat("Family: binomial (logit link; effects are on the log-odds scale)\n")
     if (!is.null(acc_start_note)) cat("Starting structure:", acc_start_note, "\n")
+    if (!is.null(acc_fb)) cat("Starting structure: FALLBACK,", acc_fb, "\n")
+    if (length(acc_sep)) cat("NOTE:", acc_sep_note, "\n")
     cat("Fitting: glmmTMB for the maximal/pruning/LRT fits; final pruned model refitted with lme4::glmer\n")
     cat(sprintf("Pruning log:\n"))
     if (length(max_acc$log) == 0) {
@@ -5214,6 +5361,7 @@ optimize_lme <- function(
     }
     cat("==========================================================================\n")
     fit_acc_tmb <- max_acc$fit
+    acc_plog <- max_acc$log
     fit_acc_max <- max_acc$fit_max
     ## the final pruned model, refitted once with lme4::glmer: the report's
     ## tables, post-hoc means, effect sizes and lme_eff_sizes() read a
@@ -5221,8 +5369,9 @@ optimize_lme <- function(
     fit_acc <- if (!is.null(ck_acc) && !is.null(ck_acc$fit_glmer)) ck_acc$fit_glmer else {
       cat("Final accuracy model: refitting the pruned structure with lme4::glmer...\n")
       t_g <- Sys.time()
-      fg <- try(ol_fit(stats::formula(fit_acc_tmb), d_acc, "binomial_glmer"),
-                silent = TRUE)
+      fg <- if (ol_dl$reached())   # v2.0.5: this refit can take another fit_timeout_min
+        try(stop("not started: the overall time limit (stage3_deadline_min) was reached"), silent = TRUE) else
+          try(ol_fit(stats::formula(fit_acc_tmb), d_acc, "binomial_glmer"), silent = TRUE)
       if (inherits(fg, "try-error")) {
         cat("  NOTE: the glmer refit failed (", conditionMessage(attr(fg, "condition")),
             "); the glmmTMB fit is reported\n", sep = "")
@@ -5244,6 +5393,7 @@ optimize_lme <- function(
             max_acc$singular <- pg$singular
             if (length(pg$log)) {
               max_acc$log <- c(max_acc$log, paste0("[glmer pass] ", pg$log))
+              acc_plog <- max_acc$log
               cat(paste0("  [glmer pass] ", pg$log, collapse = "\n"), "\n")
             }
           }
@@ -5258,7 +5408,7 @@ optimize_lme <- function(
           try(ol_fit(stats::formula(fg), d_acc, "binomial"), silent = TRUE)
         se_g <- tryCatch(sqrt(diag(as.matrix(stats::vcov(fg)))), error = function(e) NA)
         se_t <- tryCatch(sqrt(diag(as.matrix(stats::vcov(tm)$cond))), error = function(e) NA)
-        if (inherits(tm, "glmmTMB") && isTRUE(tm$sdr$pdHess) && all(is.finite(se_t)) &&
+        if (!length(acc_sep) && inherits(tm, "glmmTMB") && isTRUE(tm$sdr$pdHess) && all(is.finite(se_t)) &&
             (length(se_g) != length(se_t) || !all(is.finite(se_g)) ||
              any(abs(log(se_g / se_t)) > log(1.25)))) {
           cat("  NOTE: the SEs of glmer and glmmTMB differ by more than 25%; the glmmTMB fit is reported\n")
@@ -5288,6 +5438,8 @@ optimize_lme <- function(
              singular_rt = max_rt$singular, re_terms_rt = max_rt$re_terms,
              fit_acc = fit_acc, fit_acc_maximal = fit_acc_max,
              fit_acc_tmb = fit_acc_tmb, acc_start_note = acc_start_note,
+             fallback_acc = acc_fb, acc_separation = acc_sep_note,
+             prune_log_acc = if (is.null(fit_acc)) NULL else acc_plog,
              compare_acc = cmp_acc, acc_note = acc_txt,
              re_terms_acc = re_terms_acc_final,
              deadline_hit = ol_dl$flag(),
@@ -6687,7 +6839,8 @@ optimize_lme <- function(
              dat_name = "d_lrt", fam = "binomial")))
     ## v2.0.4: the overall time limit also covers these fits; what is missing
     ## counts as failed, so the Wald tests are reported instead
-    fits_all_lrt <- ol_run_jobs(jobs_lrt, FALSE, deadline = t_deadline)
+    fits_all_lrt <- ol_run_jobs(jobs_lrt, FALSE, deadline = t_deadline,
+                                hard_until = t_deadline)
     fits_all_lrt <- lapply(seq_along(jobs_lrt), function(k) {
       f <- if (k <= length(fits_all_lrt)) fits_all_lrt[[k]] else NULL
       if (is.null(f)) try(stop("time limit reached (stage3_deadline_min)"), silent = TRUE) else f
@@ -7185,8 +7338,13 @@ optimize_lme <- function(
       "post-hoc section (technical.txt has the full coefficient table ",
       "with odds ratios).",
       if (!is.null(m2$acc_start_note)) paste0(" ", ol_esc(m2$acc_start_note)) else "",
+      if (!is.null(m2$fallback_acc)) paste0(" <b>The maximal accuracy model could not be fitted; the analysis started from ",
+        ol_esc(m2$fallback_acc), ", so p values can be too small.</b>") else "",
+      if (!is.null(m2$acc_separation)) paste0(" <b>", ol_esc(m2$acc_separation), "</b>") else "",
       " The random structure was selected with glmmTMB fits (fast); the ",
-      "final model was refitted with lme4::glmer.</p>\n<table>\n<tr><th>term</th><th>estimate</th><th>SE</th><th>95% CI</th><th>p</th></tr>",
+      if (inherits(m2$fit_acc, "glmmTMB"))
+        "final model is the glmmTMB fit, because the lme4::glmer refit failed or gave other standard errors" else
+          "final model was refitted with lme4::glmer", ".</p>\n<table>\n<tr><th>term</th><th>estimate</th><th>SE</th><th>95% CI</th><th>p</th></tr>",
       paste(ol_eff_rows_acc(m2$fit_acc, 3, if (exists("lrt_tab")) lrt_tab else NULL,
                             or = FALSE),
             collapse = "\n"), "</table>\n<p class='note'>p-values are likelihood-ratio drop-one tests where available\n(type-3 logic: the term's own contrast columns removed, all other terms kept,\nmodel refitted); the test is term-level, so the contrast rows of one term\nshare it; the test used is shown in parentheses after each p (Wald z as\nfallback). Coefficients are log-odds: positive values mean higher accuracy\nfor the contrast level; the odds-ratio column of the full table is in\ntechnical.txt.</p>")
@@ -10585,7 +10743,7 @@ optimize_lme <- function(
           identical(class(m2$fit_rt)[1], cls_rt_exp))
   if (!is.null(m2$fit_acc))
     ver_add("class(fit_acc)", paste(class(m2$fit_acc), collapse = "/"),
-            identical(class(m2$fit_acc)[1], "glmerMod"))
+            class(m2$fit_acc)[1] %in% c("glmerMod", "glmmTMB"))   # v2.0.5: glmmTMB when it replaced glmer
   for (ci in seq_along(m1$cov_c)) {
     v <- m1$data[[m1$cov_c[ci]]]
     ver_add(paste0("covariate centered (", m1$cov_c[ci], "), max |mean|"),
@@ -10646,7 +10804,7 @@ optimize_lme <- function(
                paste0("  #   visreg(res$fit1, \"xvar\", data = res$m1$data, ",
                       "predict = list(re.form = NA))"),
                if (!is.null(m2$fit_acc))
-                 "  class(res$m2$fit_acc)       # expected: glmerMod" else NULL,
+                 "  class(res$m2$fit_acc)       # glmerMod, or glmmTMB when the glmer refit was not used" else NULL,
                if (fam_rt == "gaussian")
                  "  # Kenward-Roger: the lmerTest refit (class lmerModLmerTest) and its Type 3 table are in the Kenward-Roger section above" else NULL,
                paste0("  # ", ver_n_ok, " of ", length(ver_lines), " self-checks OK at generation time"))
@@ -10803,7 +10961,7 @@ optimize_lme <- function(
                  else "on the default one-point calibration (60 s)",
                  ol_rtlog$calib_n()))
   tech <- c(
-    "optimize_lme v2.0.4 technical report",
+    "optimize_lme v2.0.5 technical report",
     paste0("Data file: ", data_file),
     paste0("Generated: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
     paste0("R: ", R.version.string),
@@ -11126,7 +11284,7 @@ optimize_lme <- function(
                     bayes_arbiter_fit = arb_fits,
                     data_file = data_file,
                     generated = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
-                    version = "v2.0.4",
+                    version = "v2.0.5",
                     r_version = R.version.string)
     ok <- try(saveRDS(res_out, rds_path), silent = TRUE)
     if (inherits(ok, "try-error")) {

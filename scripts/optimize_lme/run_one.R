@@ -65,7 +65,9 @@ if (!nzchar(live)) writeLines(log, sub("json$", "log", out))
 sc <- grep("^Verification:", log, value = TRUE)
 note <- unique(grep("NOTE: .*(failed|singular|non-PD|non-positive)|WARNING", log, value = TRUE))
 base <- c(base, list(refused_first = retry, seconds = round(sec), n_warnings = length(warn), warnings = substr(paste(utils::head(unique(warn), 3), collapse = " | "), 1, 300),
-  self_checks = if (length(sc)) sub("^Verification: (.*) self.*", "\\1", sc[1]) else "", html = any(grepl("report\\.html$", fl)),
+  self_checks = if (length(sc)) sub("^Verification: (.*) self.*", "\\1", sc[1]) else "", failed_checks = substr(paste(trimws(grep("CHECK\\]", log, value = TRUE)), collapse = " | "), 1, 400),
+  stopped_fits = substr(paste(unique(trimws(sub("^ *\\[[0-9:]+\\] *", "", grep("was stopped|stopped at the overall|not started: |Wald tests are reported|second start gave", log, value = TRUE)))), collapse = " | "), 1, 500),
+  html = any(grepl("report\\.html$", fl)),
   technical = any(grepl("technical\\.txt$", fl)), notes = substr(paste(trimws(utils::head(note, 4)), collapse = " | "), 1, 500)))
 if (failed(res)) {
   refused <- grepl("is ambiguous|fewer than 2 levels|CONTINUOUS variable|trial\\(s\\)|at least 1 factor|No column looks like", res$msg)
@@ -115,9 +117,9 @@ cause <- function(fit) { if (!inherits(fit, "merMod") || !lme4::isSingular(fit))
 
 compare <- function(fit, binom, re_terms, plog, singular, ours) {
   mod <- c(base, list(model = if (binom) "binomial" else if (arm == "default") "default family" else "gaussian",
-    n_used = stats::nobs(fit), engine = class(fit)[1], re_optimize = re_txt(stats::formula(fit)), prune_steps = if (binom) NA else sum(grepl("^(Split|Dropped)", plog)),
+    n_used = stats::nobs(fit), engine = class(fit)[1], re_optimize = re_txt(stats::formula(fit)), prune_steps = sum(grepl("^(Split|Dropped)", plog)),
     prune_log = substr(paste(plog, collapse = " | "), 1, 600), singular = isTRUE(singular), singular_cause = cause(fit),
-    fallback = if (binom) "" else res$m2$fallback_rt %||% "", acc_start = if (binom) substr(res$m2$acc_start_note %||% "", 1, 200) else ""))
+    fallback = (if (binom) res$m2$fallback_acc else res$m2$fallback_rt) %||% "", separation = if (binom) res$m2$acc_separation %||% "" else "", acc_start = if (binom) substr(res$m2$acc_start_note %||% "", 1, 200) else ""))
   data <- if (inherits(fit, "glmmTMB")) fit$frame else if (binom) stats::model.frame(fit) else res$m1$data
   for (f in fn) if (!is.null(res$m1$data[[f]])) stats::contrasts(data[[f]]) <- stats::contrasts(res$m1$data[[f]])
   ll <- as.numeric(stats::logLik(fit)); mod$logLik <- ll; mod$npar <- attr(stats::logLik(fit), "df")
@@ -170,6 +172,6 @@ if (arm == "default") { M[[1]]$family <- if (grepl("^\\.dv_logshift", deparse(st
 if (is_acc || (arm == "default" && !is.null(res$fit3))) {
   if (is.null(res$fit3)) take(list(c(base, list(model = "binomial", status = "no accuracy model", message = substr(res$m1$acc_skip_reason %||% "", 1, 300))), list())) else {
     put(c(M, list(c(base, list(model = "binomial", status = "killed or time limit in the comparison")))), FO)
-    safe(compare(res$fit3, TRUE, res$m2$re_terms_acc, character(0), if (inherits(res$fit3, "merMod")) lme4::isSingular(res$fit3) else NA, if (is_acc) ours_of("route")), "binomial")
+    safe(compare(res$fit3, TRUE, res$m2$re_terms_acc, res$m2$prune_log_acc %||% character(0), if (inherits(res$fit3, "merMod")) lme4::isSingular(res$fit3) else NA, if (is_acc) ours_of("route")), "binomial")
   }
 }
