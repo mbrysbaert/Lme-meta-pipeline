@@ -1,0 +1,50 @@
+
+######## same age and gender 
+share of pairs of files from different experiments with the same age and gender: 0.104  number of different ages: 10 
+
+######## ids shared with Experiments 2 and 3 of the paper 
+e2a : files 24  ids 24  also in Exp 1: 1 
+e2b : files 22  ids 22  also in Exp 1: 0 
+e3a : files 24  ids 29  also in Exp 1: 1 
+e3b : files 24  ids 25  also in Exp 1: 2 
+
+######## cells 
+          shape     hist cap.mean cap.sd acc.mean acc.sd
+1 heterogeneous constant    -59.0   14.5     92.9    5.6
+2   homogeneous constant     -7.1   14.7     94.2    3.1
+3 heterogeneous variable     -2.1   21.4     91.9    5.8
+4   homogeneous variable     38.1   20.2     95.4    2.9
+
+######## capture effect per person (present - absent, ms), as in the focal effects: capture, x Shape, x History 
+     cap    cap.p    capxS  capxS.p    capxH  capxH.p 
+ -7.5329   0.0001 -46.0202   0.0000  51.0280   0.0000 
+without the 10 flagged people
+     cap    cap.p    capxS  capxS.p    capxH  capxH.p 
+ -6.6523   0.0007 -46.9398   0.0000  49.3004   0.0000 
+without the two files that share an id
+     cap    cap.p    capxS  capxS.p    capxH  capxH.p 
+ -7.5269   0.0001 -46.0082   0.0000  50.9336   0.0000 
+leaving out each of the 96 people in turn: range
+         cap cap.p    capxS capxS.p   capxH capxH.p
+[1,] -8.1532 0e+00 -46.7155       0 49.7874       0
+[2,] -7.0912 2e-04 -44.7795       0 51.9113       0
+largest studentized residuals (Bonferroni limit 3.6 )
+   who capture residual  cook
+ 1c-10    95.2     3.43 0.114
+  1c-6    82.3     2.59 0.068
+  1a-5   -42.7    -2.36 0.058
+ 1a-15   -36.3    -1.97 0.041
+ 1a-16   -34.7    -1.88 0.037
+flagged people: responses < 200 ms and > 3000 ms (%), accuracy
+   who fast slow  acc
+ 1a-11  0.0    0 78.7
+ 1a-13  0.3    0 95.2
+ 1a-16  6.3    0 82.3
+ 1a-18  0.0    0 94.5
+ 1b-10 15.4    0 73.1
+ 1b-15  0.8    0 89.0
+ 1b-16  8.9    0 88.4
+  1d-3  0.2    0 95.2
+ 1d-10  0.0    0 95.4
+ 1d-13  8.0    0 89.2
+lowest accuracy of all: 73.1 
