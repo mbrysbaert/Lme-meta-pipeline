@@ -240,12 +240,12 @@ Flags: NIS = started without by-item random slopes (exception agreed by the auth
 | joc17_e1 | glmer binomial | Condition:Group | 0.16 | NA | 0.084 | 92/92 |  |  |  |
 | joc17_e2_rt | gaussian | Condition:Group | 0.19 | NA | 0.043 | 114/114 | 0.93 | age x condition F(1, 110) = 7.71; older adults 3866 ms (success) vs 4871 ms (control), you |  |
 | joc17_e2_rt | lmer -1000/RT | Condition:Group | 0.23 | NA | 0.012 | 114/114 | 0.93 | age x condition F(1, 110) = 7.71; older adults 3866 ms (success) vs 4871 ms (control), you |  |
-| joc182_e1 | gaussian | Distractor | -0.03 | -0.35 | 1e-04 | 95/95 | 0.94 |  |  |
-| joc182_e1 | gaussian | Distractor:Shape | -0.09 | -0.80 | 3e-21 | 95/95 | 0.94 |  |  |
-| joc182_e1 | gaussian | Distractor:History | 0.10 | NA | 3e-25 | 95/95 | 0.94 |  |  |
-| joc182_e1 | lmer -1000/RT | Distractor | -0.04 | -0.16 | 0.051 | 95/95 | 0.94 |  |  |
-| joc182_e1 | lmer -1000/RT | Distractor:Shape | -0.31 | -0.83 | 2e-19 | 95/95 | 0.94 |  |  |
-| joc182_e1 | lmer -1000/RT | Distractor:History | 0.11 | 0.89 | 6e-23 | 95/95 | 0.94 |  |  |
+| joc182_e1 | gaussian | Distractor | -0.03 | -0.33 | 1e-04 | 96/96 | 0.94 |  |  |
+| joc182_e1 | gaussian | Distractor:Shape | -0.11 | -0.79 | 2e-21 | 96/96 | 0.94 |  |  |
+| joc182_e1 | gaussian | Distractor:History | 0.12 | 0.81 | 2e-24 | 96/96 | 0.94 |  |  |
+| joc182_e1 | lmer -1000/RT | Distractor | -0.01 | -0.13 | 0.054 | 96/96 | 0.94 |  |  |
+| joc182_e1 | lmer -1000/RT | Distractor:Shape | -0.10 | -0.77 | 1e-19 | 96/96 | 0.94 |  |  |
+| joc182_e1 | lmer -1000/RT | Distractor:History | 0.11 | 0.80 | 3e-23 | 96/96 | 0.94 |  |  |
 | joc182_e2a | gaussian | Distractor | 0.08 | 0.70 | 4e-05 | 24/24 | 0.94 |  |  |
 | joc182_e2a | gaussian | Distractor:Shape | -0.02 | -0.23 | 0.256 | 24/24 | 0.94 |  |  |
 | joc182_e2a | lmer -1000/RT | Distractor | 0.07 | 0.72 | 2e-07 | 24/24 | 0.94 |  |  |
