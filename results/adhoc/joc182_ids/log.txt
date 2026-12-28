@@ -1,0 +1,122 @@
+
+######## files 
+columns: experiment subject uniqueID block trial trial_cumulative age gender color_cond_blocking color_history shape_type set_size distractor rt acc target_orient response_key response_made iti target_color target_item distractor_item target_X target_Y distractor_X distractor_Y item1_X item1_Y item2_X item2_Y item3_X item3_Y item4_X item4_Y item5_X item5_Y item6_X item6_Y item1_shape item2_shape item3_shape item4_shape item5_shape item6_shape item1_line item2_line item3_line item4_line item5_line item6_line 
+files: 96  values of uniqueID: 95  files with more than one id: 0 
+      experiment
+rows   1a 1b 1c 1d
+  1600 24 24 24 24
+identical files (md5): 0 
+
+######## files that share an id 
+1a-14 1b-2 
+steps between the ids of successive files, per experiment (0 or an odd step = a slip?):
+1a : -6 -7 8 -22 23 -8 13 -35 38 12 -1 -10 9 8 2 5 1 2 10 2 1 7 1 
+1b : -19 21 -1 2 12 2 -1 5 1 1 2 2 -1 2 1 8 1 3 2 -1 3 1 17 
+1c : -10 8 -12 6 -20 21 -6 23 -1 -1 3 2 -1 -9 1 15 -1 2 2 -1 5 1 1 
+1d : -1 4 -2 1 12 1 1 7 -1 -11 17 1 2 2 -1 3 1 2 -1 2 1 1 1 
+number just before / after the shared id used by another file: FALSE TRUE 
+
+######## are the two the same data? 
+rows: 1600 1600 
+experiment               same value in the same row: 0.000  (constant, different)
+subject                  same value in the same row: 0.000  (constant, different)
+uniqueID                 same value in the same row: 1.000  (constant, the same)
+block                    same value in the same row: 1.000
+trial                    same value in the same row: 1.000
+trial_cumulative         same value in the same row: 1.000
+age                      same value in the same row: 1.000  (constant, the same)
+gender                   same value in the same row: 1.000  (constant, the same)
+color_cond_blocking      same value in the same row: 1.000  (constant, the same)
+color_history            same value in the same row: 0.000  (constant, different)
+shape_type               same value in the same row: 1.000  (constant, the same)
+set_size                 same value in the same row: 0.238
+distractor               same value in the same row: 0.495
+rt                       same value in the same row: 0.000
+acc                      same value in the same row: 0.890
+target_orient            same value in the same row: 0.485
+response_key             same value in the same row: 0.464
+response_made            same value in the same row: 0.973
+iti                      same value in the same row: 0.000
+target_color             same value in the same row: 0.500
+target_item              same value in the same row: 0.194
+distractor_item          same value in the same row: 0.611
+target_X                 same value in the same row: 0.009
+target_Y                 same value in the same row: 0.007
+distractor_X             same value in the same row: 0.504
+distractor_Y             same value in the same row: 0.504
+item1_X                  same value in the same row: 0.014
+item1_Y                  same value in the same row: 0.022
+item2_X                  same value in the same row: 0.015
+item2_Y                  same value in the same row: 0.010
+item3_X                  same value in the same row: 0.008
+item3_Y                  same value in the same row: 0.010
+item4_X                  same value in the same row: 0.066
+item4_Y                  same value in the same row: 0.069
+item5_X                  same value in the same row: 0.251
+item5_Y                  same value in the same row: 0.249
+item6_X                  same value in the same row: 0.562
+item6_Y                  same value in the same row: 0.562
+item1_shape              same value in the same row: 0.192
+item2_shape              same value in the same row: 0.191
+item3_shape              same value in the same row: 0.210
+item4_shape              same value in the same row: 0.276
+item5_shape              same value in the same row: 0.590
+item6_shape              same value in the same row: 0.922
+item1_line               same value in the same row: 0.492
+item2_line               same value in the same row: 0.492
+item3_line               same value in the same row: 0.491
+item4_line               same value in the same row: 0.339
+item5_line               same value in the same row: 0.370
+item6_line               same value in the same row: 0.592
+RT values (4 decimals) of the first that also occur in the second: 0.102  correlation of RT by row: 0.038 
+
+######## the same comparison for all pairs of files: largest shares of equal RTs in the same row 
+  first second share
+1  1d-3  1d-24 7e-04
+2 1a-23  1d-22 7e-04
+3  1a-4   1d-7 6e-04
+4 1a-14  1b-11 6e-04
+5 1a-14  1d-12 6e-04
+
+######## levels of distractor 
+
+ absent present 
+    800     800 
+
+######## outlier persons: robust z = (value - median) / MAD within the experiment; flagged when |z| > 3.5 
+medians per experiment
+  exp no_response  acc outside median    sd capture
+1  1a         1.8 94.4       0  920.6 320.2     2.1
+2  1b         1.8 94.4       0  874.3 319.1   -59.6
+3  1c         0.1 96.2       0  630.5 181.6    35.6
+4  1d         0.2 95.1       0  603.9 176.1    -5.1
+the files that share an id: values, then z
+   who exp no_response  acc outside median    sd capture
+ 1a-14  1a         2.7 94.5     0.1 1004.8 343.1    -0.2
+  1b-2  1b         0.0 96.5     0.0  730.1 274.5   -61.4
+     no_response acc outside median   sd capture
+[1,]         0.7 0.0       0    0.7  0.6    -0.1
+[2,]         0.0 0.5       0   -1.0 -1.3    -0.1
+flagged: 10 of 96 
+   who exp shared trials no_response  acc outside median    sd capture
+ 1a-11  1a  FALSE   1600         1.0 78.7     0.0  744.0 312.3   -15.2
+ 1a-13  1a  FALSE   1600         9.9 95.2     0.1  963.5 355.1    19.4
+ 1a-16  1a  FALSE   1600        13.5 82.3     2.9  927.4 375.4   -34.7
+ 1a-18  1a  FALSE   1600        11.2 94.5     0.0 1203.8 364.1    21.4
+ 1b-10  1b  FALSE   1600         4.1 73.1    10.7  867.3 317.9   -73.1
+ 1b-15  1b  FALSE   1600        13.9 89.0     0.5 1102.6 343.0   -42.5
+ 1b-16  1b  FALSE   1600         2.3 88.4     5.4  911.2 353.0   -78.3
+  1d-3  1d  FALSE   1600         8.4 95.2     0.1  854.7 288.7   -35.4
+ 1d-10  1d  FALSE   1600         0.4 95.4     0.0  862.0 253.7   -36.8
+ 1d-13  1d  FALSE   1600         0.2 89.2     4.6  560.9 186.2    -5.4
+      no_response  acc     outside median   sd capture
+1a-11         0.0 -4.1           0   -1.4 -0.2    -0.7
+1a-13         6.4  0.2           0    0.3  1.0     0.7
+1a-16         9.3 -3.1  2897278314    0.1  1.5    -1.4
+1a-18         7.5  0.0           0    2.3  1.2     0.8
+1b-10         1.2 -5.2 10695187166    0.0  0.0    -0.7
+1b-15         6.3 -1.3           0    1.6  0.7     0.9
+1b-16         0.2 -1.5  5358435916    0.3  1.0    -1.0
+1d-3         35.5  0.0           0    4.4  4.2    -2.4
+1d-10         0.0  0.1           0    4.5  2.9    -2.5
+1d-13         0.0 -1.7  4634831461   -0.8  0.4     0.0
