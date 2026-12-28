@@ -104,9 +104,11 @@ data:
     - {file: data/22_search_1d.csv, url: https://osf.io/download/352hv/}
     - {file: data/23_search_1d.csv, url: https://osf.io/download/47mjq/}
     - {file: data/24_search_1d.csv, url: https://osf.io/download/jb2t5/}
+  derive:   # one uniqueID occurs in two files (Exp 1a and 1b): counted as two people (author, 28 Dec 2026)
+    - {name: person, expr: 'paste(experiment, uniqueID, sep = "_")'}
   filter: "response_made == 1"
 columns:
-  participant: uniqueID
+  participant: person
   item: null
   dv: rt
   accuracy: acc
@@ -129,4 +131,4 @@ reported:
   statistic: see paper
   p: null
   n: null
-notes: "participant = uniqueID (subject numbers restart per experiment). Trials without a response removed before the RT rule. Experiments 1a-d differ in shape heterogeneity and colour history (between participants)."
+notes: "participant = experiment + uniqueID (subject numbers restart per experiment): 96 people. One uniqueID occurs in two files, 1a-14 and 1b-2. The two data sets are different (no equal RT in the same row, other trial sequences, other experiment); age and gender are the same, as in 10% of the pairs of files, so it can be one person who took part twice. Counted as two people (author, 28 Dec 2026). Nobody is excluded: neither of the two is an outlier, 10 other people are extreme on one of six measures (slow, missing or fast responses, accuracy; lowest accuracy 73%), but no conclusion depends on any one of the 96 or on the 10 together (results/adhoc/joc182_ids, joc182_people). Trials without a response removed before the RT rule. Experiments 1a-d differ in shape heterogeneity and colour history (between participants)."
