@@ -1,9 +1,11 @@
-# Dry run 2026-12-25 22:26 UTC, 1 experiments
+# Dry run 2026-12-28 14:34 UTC, 1 experiments
 
-## joc463_e1: ok  !! 80% of trials removed
-rows 36172 -> 25170 -> 5156; participants 10 -> 10; items -; within: Condition
-cells: active -12.2 | replay 46.5
-  Condition: crude b = 7.75
-  paper: estimate 11.78 ms, t(7.6) = 1.30, p = .231; BF10 = 0.46
+## joc182_e1: ok
+rows 153600 -> 151013 -> 141075; participants 96 -> 96; items -; accuracy 0.936; within: Distractor
+cells: absent/homogeneous/constant  679 | present/homogeneous/constant  672 | absent/heterogeneous/constant  973 | present/heterogeneous/constant  915 | absent/homogeneous/variable  660 | present/homogeneous/variable  698 | absent/heterogeneous/variable  990 | present/heterogeneous/variable  988
+  Distractor: crude b = -7.53 (against the coded prediction)
+  Distractor:Shape: crude b =  -46 (against the coded prediction)
+  Distractor:History: crude b =   51
+  paper: see paper
 
 TOTAL: 1 ok, 0 with errors
