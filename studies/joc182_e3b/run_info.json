@@ -1,9 +1,9 @@
 {
   "id": "joc182_e3b",
-  "cache_key": "d205d522df10f489a06af4ebeabe816de8a69a4d579cd22adf495be46bacf5ef",
+  "cache_key": "b42de74e16d880f7260cde64be8f1c5a1ec91716210e8e9052d1179a86e88c66",
   "runner": "0.4.0",
   "lme_eff_sizes": "Version 2.0",
-  "date": "2026-12-18 02:05",
+  "date": "2026-12-28 14:49",
   "R": "R version 4.6.2 (2026-10-29)",
   "packages": {
     "lme4": "2.1.0",
@@ -14,16 +14,19 @@
   "status": "ok",
   "exclusions": {
     "rows_in": 13432,
-    "participants_in": 25,
-    "accuracy_cutoff": 0.6,
+    "participants_in": 24,
+    "accuracy_cutoff": 0.7,
+    "accuracy_median": 0.9427,
     "participants_low_accuracy": 0,
     "accuracy_retained": 0.9416,
     "error_trials": 784,
     "rt_median_correct": 725.5,
     "rt_max_used": 3000,
+    "rt_min_used": 200,
+    "rt_below_min": 4,
     "rt_outside_range": 4,
     "rows_out": 12644,
-    "participants_out": 25
+    "participants_out": 24
   },
   "models": {
     "gaussian": {
@@ -41,5 +44,6 @@
   },
   "within_participants": ["Distractor", "History"],
   "within_items": [],
+  "slopes_unidentified": "",
   "n_rows": 20
 }
