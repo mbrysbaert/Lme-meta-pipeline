@@ -10,6 +10,7 @@ The function chooses the random structure (maximal, then pruned while singular),
 - 27 Dec: the author agreed to everything being public; function pushed as `R/dev/optimize_lme.R`, pilot started.
 - Every push of `R/dev/optimize_lme.R` starts the pilot by itself.
 - 28 Dec: first pilot read, repairs approved by the author, v2.0.4 pushed = second pilot. Besides summary.md, models.csv and focal.csv of the pilot were read (never the unseen set).
+- 28 Dec: the spec of joc182_e1 changed during the second pilot (96 people instead of 95). Its pilot rows may still hold the old coding (n_rows is the same: look at the slope of History in re_pipeline).
 - Outliers (author, 27 Dec: "the same outlier rules as in our previous analysis"): v2.0.3 applies max(200, median / 6) and max(3000, 2.5 x median) to the correct trials
   and nothing else (outlier_rule = "median", new default; "adjbox" still there). v2.0.2 had 200-3000 only for medians of 450-1000 ms: 78 of our 267 RT analyses would have had no limits.
   New argument dv_is_rt; "auto" needs an RT-like title or an accuracy column outside 450-1000 ms, because scores such as the area under the curve have the same size.

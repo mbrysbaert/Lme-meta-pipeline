@@ -1698,3 +1698,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 27 Dec: author: everything may be public; optimize_lme gets the outlier rule of the pipeline. optimize_lme v2.0.3 in R/dev/ (same trials as the pipeline in the checks), pilot of 31 analyses started. Nothing in studies/ changed.
 
 28 Dec: first pilot of optimize_lme (v2.0.3) read; author approved the repairs, a limit of 60 minutes and the rule for slopes (no minimum percentage of crossed participants or items). v2.0.4 in R/dev/, test script repaired, protocol text on random slopes written out, second pilot started. Participant ids removed from the pilot table (still in the history: state.yaml). Nothing in studies/ changed.
+
+28 Dec: artifacts of the first optimize_lme pilot deleted (participant ids; author). joc.182 Exp 1: shared id = two people, outlier check of all 96 (results/adhoc/joc182_ids, joc182_people), nobody excluded, rerun: same conclusions. Found on the way: ids that change after 48 trials in 7 files of Exp 3 (state.yaml). History rewrite waits for the end of the second pilot and for the author (force-push rule).
