@@ -1702,3 +1702,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 28 Dec: artifacts of the first optimize_lme pilot deleted (participant ids; author). joc.182 Exp 1: shared id = two people, outlier check of all 96 (results/adhoc/joc182_ids, joc182_people), nobody excluded, rerun: same conclusions. Found on the way: ids that change after 48 trials in 7 files of Exp 3 (state.yaml). History rewrite waits for the end of the second pilot and for the author (force-push rule).
 
 28 Dec: joc.182 Exp 3a and 3b: participant = subject (author), rerun, same conclusions.
+
+28 Dec: registration (Claude doc) updated: sentence on within / between in Part 5, four rows of 28 Dec in Part 7, new section at the end of the tab "Corrections in the coding check" (= docs/corrections_coding_check.md). Part A and the counts in Parts 1 and 4 not changed (final run). The author's Word copy does not have these changes.

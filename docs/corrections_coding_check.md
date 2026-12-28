@@ -37,3 +37,14 @@ Agreement of all coded papers, before and after this check: agrees 94 and 100, l
 Separate decision during the check: in joc.250 the coding was correct, but the lower RT limit was set to 100 ms (see the decision log).
 
 Limits. The 30 papers checked one by one were not a random sample, and a check of disagreements can only raise the rate of agreement. The scripts find missing experiments, wrong numbers of participants, reversed columns and wrong item codes, but not every kind of error. The check was done by the AI assistant that also did the coding.
+
+## Corrections after the coding check (28 December 2026)
+
+The participant codes of joc.182 were wrong in two ways that the coding check had not found. They came to light when random slopes were compared in a test of another function (optimize_lme). The agreement with the paper stays the same (agrees). The numbers in Part A and in Parts 1 and 4 of the registration are from before this correction; they will be replaced after the final run.
+
+| Paper | What was wrong | What was done | Main result, before → after | Agreement |
+| --- | --- | --- | --- | --- |
+| joc.182 | Exp 1a–1d: one participant code occurs in two files (1a and 1b), so that two data sets counted as one person and colour history as a within-participants factor | Counted as two people (96 instead of 95). Nobody excluded: neither is an outlier, and no conclusion depends on any single person | Distractor: p < .001 / .051 → < .001 / .054. Distractor × Shape and Distractor × History: p < .001 → < .001. C3 of Distractor × Shape: −.09 / −.31 → −.11 / −.10 | Agrees (unchanged) |
+| joc.182 | Exp 3a and 3b: in 7 files the first 48 trials have another participant code, so that 7 people had two codes | The subject number, one per file, identifies the participant (24 and 24 instead of 29 and 25) | Distractor: p < .001 → < .001 in both. Distractor × History: Exp 3a p = .002 / .002 → .002 / .003, Exp 3b .001 / .003 → .002 / .003. C4 of Distractor (raw RT): .66 → .80 and .40 → .72 | Agrees (unchanged) |
+
+The other papers have not yet been screened for this kind of error: files with more than one code, codes in more than one file, and factors of which only a few participants see more than one level. A consistency check is planned for later.
