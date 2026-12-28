@@ -3,6 +3,8 @@
 ## Arms: raw     = the pipeline's own trials and DV, gaussian, no trimming (accuracy: 0/1, and in the same call the binomial model)
 ##       inverse = the same for -1000/RT
 ##       default = as a user would call it: all trials incl. errors, automatic trimming and family (RT analyses only)
+## The workflow sends the output of this script to the file in CONSOLE_LOG (written line by line, so it survives a killed run).
+## Lines with participant ids (accuracy warnings) are never kept: the repository and its artifacts are public.
 ## Nothing in studies/ is changed. The output is written in steps, so a killed run leaves its last stage behind.
 a <- commandArgs(TRUE); dir <- a[1]; arm <- a[2]; fun <- a[3]; out <- a[4]
 suppressMessages(source("R/run_experiment.R"))
@@ -37,6 +39,7 @@ put(list(c(base, status = "killed or time limit inside optimize_lme")))
 arg <- list(quote(dat), col_part = "participant", col_item = item, col_dv = dv, factors = fn,
             covariates = if (length(cv)) cv else character(0), cov_cross = FALSE, confirm_call = FALSE,
             bayes_arbiter = FALSE, log_runtime = FALSE, show_progress = FALSE, fit_timeout_min = 20)
+if (identical(spec$random_start, "no_item_slopes") && "item_slopes" %in% names(formals(optimize_lme))) arg$item_slopes <- FALSE   # as the pipeline
 arg <- c(arg, if (arm == "default") c(list(col_acc = if ("accuracy" %in% names(dat)) "accuracy" else ""),
   ## five analyses with other base limits (e.g. 100 ms): the pipeline's limits are passed on
   if ((spec$exclusions$rt_min %||% 200) != 200 || (spec$exclusions$rt_max %||% 3000) != 3000)
@@ -45,7 +48,8 @@ arg <- c(arg, if (arm == "default") c(list(col_acc = if ("accuracy" %in% names(d
        family_choice = "gaussian", acc_max_error_rate = 0, accuracy_analysis = TRUE, gaussian_companion = "none"))
 wd <- getwd(); tmp <- tempfile(); dir.create(tmp); setwd(tmp)
 warn <- character(0); where <- character(0); t0 <- Sys.time()
-con <- file("console.txt", "w"); sink(con)
+live <- Sys.getenv("CONSOLE_LOG")
+if (!nzchar(live)) { con <- file("console.txt", "w"); sink(con) }
 call_it <- function(arg) tryCatch(withCallingHandlers(suppressMessages(do.call(optimize_lme, arg)),
     warning = function(w) { warn <<- c(warn, conditionMessage(w)); invokeRestart("muffleWarning") },
     error = function(e) where <<- vapply(sys.calls(), function(z) paste(deparse(z[[1]])[1], collapse = ""), "")),
@@ -53,10 +57,11 @@ call_it <- function(arg) tryCatch(withCallingHandlers(suppressMessages(do.call(o
 res <- call_it(arg); retry <- ""
 ## a factor between the 90% and 10% limits is refused; recorded, then tried again with one limit of 50%, so the fitting is tested too
 if (failed(res) && grepl("is ambiguous", res$msg)) { retry <- substr(res$msg, 1, 200); res <- call_it(c(arg, pair_hi = 0.5, pair_lo = 0.5)) }
-setTimeLimit(); while (sink.number()) sink(); close(con); sec <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-log <- readLines("console.txt", warn = FALSE); fl <- list.files(".")
+setTimeLimit(); if (!nzchar(live)) { while (sink.number()) sink(); close(con) }; sec <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+if (nzchar(live)) Sys.sleep(2)   # the last lines pass through grep
+log <- readLines(if (nzchar(live)) live else "console.txt", warn = FALSE); log <- log[!grepl("participant\\(s\\)", log)]; fl <- list.files(".")
 setwd(wd)
-writeLines(log, sub("json$", "log", out))
+if (!nzchar(live)) writeLines(log, sub("json$", "log", out))
 sc <- grep("^Verification:", log, value = TRUE)
 note <- unique(grep("NOTE: .*(failed|singular|non-PD|non-positive)|WARNING", log, value = TRUE))
 base <- c(base, list(refused_first = retry, seconds = round(sec), n_warnings = length(warn), warnings = substr(paste(utils::head(unique(warn), 3), collapse = " | "), 1, 300),
@@ -78,6 +83,9 @@ tests <- function(fit, data, binom) {
   tl <- labels(stats::terms(lme4::nobars(stats::formula(fit))))
   full <- stats::model.matrix(lme4::nobars(stats::formula(fit))[-2], data); as0 <- attr(full, "assign"); names(as0) <- colnames(full)
   b <- lme4::fixef(fit); V <- as.matrix(stats::vcov(fit)); an <- NULL; df <- "Wald"
+  if (binom && inherits(fit, "glmerMod")) {   # the numerical Hessian can fail (SEs near 0): then the SEs without it
+    V0 <- as.matrix(stats::vcov(fit, use.hessian = FALSE)); r <- sqrt(diag(V) / diag(V0))
+    if (!all(is.finite(r)) || any(r < .5)) { V <- V0; df <- "Wald, no Hessian" } }
   if (!binom) {
     m <- quietly(limit(lmerTest::lmer(stats::formula(fit), data = data, REML = TRUE,
            control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5), calc.derivs = FALSE))))
@@ -108,7 +116,8 @@ cause <- function(fit) { if (!inherits(fit, "merMod") || !lme4::isSingular(fit))
 compare <- function(fit, binom, re_terms, plog, singular, ours) {
   mod <- c(base, list(model = if (binom) "binomial" else if (arm == "default") "default family" else "gaussian",
     n_used = stats::nobs(fit), engine = class(fit)[1], re_optimize = re_txt(stats::formula(fit)), prune_steps = if (binom) NA else sum(grepl("^(Split|Dropped)", plog)),
-    prune_log = substr(paste(plog, collapse = " | "), 1, 600), singular = isTRUE(singular), singular_cause = cause(fit), fallback = res$m2$fallback_rt %||% ""))
+    prune_log = substr(paste(plog, collapse = " | "), 1, 600), singular = isTRUE(singular), singular_cause = cause(fit),
+    fallback = if (binom) "" else res$m2$fallback_rt %||% "", acc_start = if (binom) substr(res$m2$acc_start_note %||% "", 1, 200) else ""))
   data <- if (inherits(fit, "glmmTMB")) fit$frame else if (binom) stats::model.frame(fit) else res$m1$data
   for (f in fn) if (!is.null(res$m1$data[[f]])) stats::contrasts(data[[f]]) <- stats::contrasts(res$m1$data[[f]])
   ll <- as.numeric(stats::logLik(fit)); mod$logLik <- ll; mod$npar <- attr(stats::logLik(fit), "df")
@@ -116,14 +125,18 @@ compare <- function(fit, binom, re_terms, plog, singular, ours) {
   rf <- refit(stats::formula(fit), data, binom, TRUE)
   if (failed(rf)) { mod$check_refit <- substr(rf$msg, 1, 200); if (inherits(fit, "glmmTMB")) return(list(c(mod, status = "no lme4 model"), list())); rf <- fit } else {
     mod$ll_missed <- as.numeric(stats::logLik(rf)) - ll
-    mod$check_refit <- paste(rf@optinfo$conv$lme4$messages, collapse = " | ") }
+    mod$check_refit <- paste(rf@optinfo$conv$lme4$messages, collapse = " | ")
+    ## SEs that the function returns against those of the check refit: the ratio farthest from 1
+    se <- function(m) { v <- stats::vcov(m); sqrt(diag(as.matrix(if (is.list(v)) v$cond else v))) }
+    q <- tryCatch(suppressWarnings(se(fit) / se(rf)), error = function(e) NA)
+    mod$se_returned <- if (all(is.finite(q))) unname(q[which.max(abs(log(q)))]) else NA }
   to <- quietly(tests(rf, data, binom)); if (failed(to)) mod$test_error <- to$msg
   slope <- function(txt, f) { parts <- strsplit(f, ":", fixed = TRUE)[[1]]
     any(vapply(re_terms, function(t) t$group == "participant" && any(vapply(t$slopes, key, "") == key(f)), TRUE)) }
   foc <- list(); so <- NULL
   if (!is.null(ours)) {
     mod$re_pipeline <- re_txt(ours$fo); mod$pipeline_converged <- ours$ok
-    of <- refit(ours$fo, d, binom, FALSE)
+    of <- refit(ours$fo, d, binom, binom)   # binomial: derivatives as in the refit of the function's model, else other SEs
     if (failed(of)) mod$pipeline_refit <- substr(of$msg, 1, 200) else {
       l2 <- stats::logLik(of); mod$ll_pipeline <- as.numeric(l2); mod$npar_pipeline <- attr(l2, "df"); mod$same_n <- stats::nobs(of) == stats::nobs(fit)
       so <- quietly(tests(of, d, binom)); if (failed(so)) { mod$test_error <- so$msg; so <- NULL } }

@@ -1,6 +1,6 @@
 # Stress test of optimize_lme on the JoC sample (set up 27 Dec 2026)
 
-Question: is the author's function `optimize_lme` (v2.0.3, 27 Dec 2026, sha256 41802dc55456...; v2.0.2 as sent by the author is the commit before) robust on real data? Separate from
+Question: is the author's function `optimize_lme` (now v2.0.4, 28 Dec 2026, sha256 e11f57c69670...; v2.0.3 = 41802dc55456, pilot results of that version: commit 9b7185a0; v2.0.2 as sent by the author is the commit before v2.0.3) robust on real data? Separate from
 the final JoC run (final_run_start.md): nothing in studies/ or in the results of the pipeline changes, and no result from here
 is used for the JoC analyses unless the author decides that before he sees how it changes them.
 The function chooses the random structure (maximal, then pruned while singular), the family and shift, and for RT files with an accuracy column also an accuracy model.
@@ -9,6 +9,7 @@ The function chooses the random structure (maximal, then pruned while singular),
 - Harness ready and tested on examples/ (R 4.3, lme4 1.1-35). Never run on JoC data yet.
 - 27 Dec: the author agreed to everything being public; function pushed as `R/dev/optimize_lme.R`, pilot started.
 - Every push of `R/dev/optimize_lme.R` starts the pilot by itself.
+- 28 Dec: first pilot read, repairs approved by the author, v2.0.4 pushed = second pilot. Besides summary.md, models.csv and focal.csv of the pilot were read (never the unseen set).
 - Outliers (author, 27 Dec: "the same outlier rules as in our previous analysis"): v2.0.3 applies max(200, median / 6) and max(3000, 2.5 x median) to the correct trials
   and nothing else (outlier_rule = "median", new default; "adjbox" still there). v2.0.2 had 200-3000 only for medians of 450-1000 ms: 78 of our 267 RT analyses would have had no limits.
   New argument dv_is_rt; "auto" needs an RT-like title or an accuracy column outside 450-1000 ms, because scores such as the area under the curve have the same size.
@@ -39,9 +40,26 @@ A design refused as "ambiguous" is recorded (column refused_first) and run again
 - p_optimize / p_pipeline: the same test for both (Satterthwaite on REML fits; Wald for binomial), so a difference comes from the random structure. p_stored = our published value.
 - Estimates have the pipeline's sign (predicted-higher level last). Terms with more than one df: only p.
 - slope_optimize / slope_pipeline: by-participant slope of the focal effect in the final model.
-- Limits: 20 minutes per fit in the function, 25 per comparison fit, 100 per analysis and arm.
+- se_returned: SEs that the function returns against those of the check refit, the ratio farthest from 1. acc_start: why the accuracy model started without correlations.
+- Limits: 20 minutes per fit in the function, 60 in all for its fitting stage (soft), 25 per comparison fit, 100 per analysis and arm.
+- unfinished.md: last stages of runs that did not finish. Console lines with participant ids are never kept (public repository).
 
-## Found before the pilot (reading the main parts of the code and examples/; not repaired yet, first the pilot)
+## First pilot (v2.0.3) and the repairs in v2.0.4
+Of the 4 conclusion changes one came from the test script (joc500: our binomial model was refitted without derivatives, SE .38 instead of .68), two from slopes without
+replication (joc307, joc101), one (joc135) from our model without slopes, together with repair 1.
+1. An undefined correlation (NaN, an SD of 0 in the block) stopped the pruning without a message (joc135, joc466, joc93; 11 of 30 simulated files). Now a split.
+2. No slope with one trial per unit and cell (rule of 18 Dec); lme4 refused only the correlated model, the zero-correlation fallback got through.
+3. "Within items" per item over all participants. In joc393, joc259, joc73 and joc149 our model with the item slope fitted better by 180, 146, 20 and 4 log-likelihood units.
+4. SEs of the final accuracy model: glmer without derivatives gave SEs up to 40% too small when the slope was correlated. Now with derivatives, checked against glmmTMB.
+5. Overall limit 60 minutes (author), also for the likelihood-ratio tests; no stop without a result. If the maximal fits fail: first without item slopes, participant slopes kept.
+   item_slopes = FALSE starts that way (used here for specs with random_start: no_item_slopes). A block with more (co)variances than units starts without correlations.
+6. A singular lmer fit is continued with bobyqa. 7. A random intercept with variance 0 is reported as harmless.
+8. No 10 / 90% limits (author, 28 Dec): a slope as soon as some participants (items) see more than one level, with a NOTE when 10% or fewer of the participants do; the
+   factor is DESCRIBED as within participants when at least half of them do. Simulation: sim_partial_crossing.R, results/optimize_lme/sim/partial_crossing.csv.
+Test script: derivatives in both binomial refits; accuracy models no longer get the fallback of the RT model; log-likelihood gaps > 3 and wrong SEs are flagged; logs of unfinished runs.
+Not solved: joc446_e1_acc (2 x 2 x 9). The nine-level participant slopes take the time, not the item slopes; a simulated copy finished in 13 minutes with a limit of 10.
+
+## Found before the pilot (1, 2, 5 and 7 are repaired in v2.0.4; 3, 4 and 6 are still open)
 1. **Item slopes in Latin squares are never tried.** "Within items" is judged per participant-item pair. If each participant sees an item in one condition only, the factor
    counts as between items, although items do vary over conditions across participants. Simulation, true effect 0 (scripts/optimize_lme/sim_latin_square.R, 1000 runs, 40 x 40):
    p < .05 in 6 / 10 / 21% without the item slope (item-slope SD 0 / 20 / 40 ms, noise 100 ms), 5 / 5 / 5% with it. Suggestion: judge per item over all participants.

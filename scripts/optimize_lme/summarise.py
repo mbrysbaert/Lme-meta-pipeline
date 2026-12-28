@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect the json files of run_one.R into models.csv, focal.csv and a short summary.md with only the cases to look at.
 Usage: summarise.py <folder with json files> <results/optimize_lme/set>"""
-import csv, glob, json, os, sys
+import csv, glob, json, os, re, sys
 from collections import Counter
 src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 M, F = [], []
@@ -19,6 +19,17 @@ def merge(name, rows):            # rows of earlier runs stay, unless the analys
     with open(f, 'w', newline='') as h: w = csv.DictWriter(h, cols); w.writeheader(); w.writerows(rows)
     return rows
 M, F = merge('models', M), merge('focal', F)
+# stages of the runs that did not finish, from their console logs (only lines about the fitting; no lines about participants)
+STAGE = re.compile(r'^\s*\[\d\d:\d\d:\d\d\]|^(Batch done|Fallback|Fitting the|Pruning|Module \d done|Accuracy LRT|Error)|time limit|Time limit')
+unfinished = {(m['study'], m['arm']) for m in M if m['status'].startswith(('killed', 'crash', 'error'))}
+U = []
+for p in sorted(glob.glob(f'{src}/**/*.log', recursive=True)):
+    k = tuple(os.path.basename(p)[:-4].split('__'))
+    if k in unfinished:
+        z = [l.rstrip()[:220] for l in open(p, errors='replace') if STAGE.search(l) and 'participant(s)' not in l]
+        U += [f'## {k[0]} ({k[1]})', '', *('    ' + l for l in z[-40:]), '']
+if U: open(f'{out}/unfinished.md', 'w').write('# Last stages of the runs that did not finish\n\n' + '\n'.join(U))
+elif os.path.exists(f'{out}/unfinished.md') and not unfinished: os.remove(f'{out}/unfinished.md')
 num = lambda x: float(x) if x not in ('', 'NA', None) else None
 true = lambda x: str(x).lower() == 'true'
 why = {r.split('\t')[0]: r.strip().split('\t')[1] for r in open('scripts/optimize_lme/pilot.tsv')} if out.rstrip('/').endswith('pilot') else {}
@@ -37,6 +48,7 @@ L += ['', '## Did not finish', '', 'By status: ' + (', '.join(f'{k} {v}' for k, 
       f'. Refused as "ambiguous" at first, then run with one limit of 50%: {sum(bool(x.get("refused_first")) for x in M)} models.', '']
 g = {}
 for x in bad: g.setdefault((x['status'], (x.get('message') or '')[:160], (x.get('where') or '')[-90:]), []).append(f'{x["study"]} ({x["arm"]})')
+if U: L += ['Last stages of these runs: unfinished.md.', '']
 L += [f'- **{k[0]}**: {k[1]}{" [" + k[2] + "]" if k[2] else ""}: {len(v)}: {", ".join(v[:6])}{" ..." if len(v) > 6 else ""}' for k, v in sorted(g.items(), key=lambda z: -len(z[1]))]
 att = []
 for x in M:
@@ -45,6 +57,10 @@ for x in M:
     if true(x['singular']) and not x['singular_cause'].startswith('only'): r.append('still singular (slope or correlation)')
     if (num(x.get('ll_missed')) or 0) > .1: r.append(f'optimum missed by {num(x["ll_missed"]):.2f}')
     if x.get('fallback'): r.append('maximal model failed: ' + x['fallback'][:50])
+    gap = (num(x.get('ll_pipeline')) or 0) - (num(x.get('logLik')) or 0) if num(x.get('ll_pipeline')) is not None and true(x.get('same_n')) else 0
+    if gap > 3: r.append(f'pipeline model fits better by {gap:.0f} log-likelihood units ({x.get("npar_pipeline")} against {x.get("npar")} parameters)')
+    q = num(x.get('se_returned'))
+    if q and not 1/1.25 < q < 1.25: r.append(f'returned SE is {q:.2f} x the SE of the check refit')
     if x.get('self_checks') and len(set(x['self_checks'].split(' of '))) > 1: r.append('self-checks ' + x['self_checks'])
     if not true(x.get('html')) or not true(x.get('technical')): r.append('report missing')
     if x.get('same_n') and not true(x['same_n']): r.append('other number of trials')

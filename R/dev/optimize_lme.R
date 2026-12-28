@@ -1,6 +1,18 @@
 ## ============================================================================
 ##  optimize_lme : automatic LME analysis for psycholinguistic long-format data
-##  v2.0.3 (2026-12-27)
+##  v2.0.4 (2026-12-28), after the JoC pilot of v2.0.3
+##
+##  v2.0.4 REPAIRS: (1) an undefined (NaN) correlation no longer stops the
+##    pruning silently; (2) no random slope with one trial per unit and cell;
+##    (3) "within items" is judged per item over all participants; (4) SEs of
+##    the final accuracy model use the Hessian, checked against glmmTMB;
+##    (5) the overall time limit also covers the accuracy LRTs, and a block
+##    with more (co)variances than units starts without correlations; (6) a
+##    singular lmer fit is continued with bobyqa; (7) a random intercept with
+##    variance 0 is reported as harmless; (8) overall limit 60 minutes; when the
+##    maximal fits fail, the first fallback has no item slopes (also available
+##    from the start: item_slopes = FALSE); (9) a factor is within participants
+##    (items) as soon as some of them see more than one level, no 10/90% limits.
 ##
 ##  v2.0.3 OUTLIERS: the RT limits scale with the speed of the task, by the
 ##    rule of the JoC reanalysis with lme_eff_sizes (docs/protocol.md there):
@@ -1840,7 +1852,13 @@ optimize_lme <- function(
                                             # question then appears earlier.
                                             # Only relevant with
                                             # accuracy_analysis = "ask"
-    stage3_deadline_min = Inf,               # SOFT TIME LIMIT in minutes for the
+    item_slopes      = TRUE,                 # v2.0.4: FALSE = start without by-item random
+                                            # slopes (very large designs: the exception
+                                            # "no_item_slopes" of the JoC protocol).
+                                            # Tests can then be too liberal when the
+                                            # effect differs between items; flagged
+    stage3_deadline_min = 60,                # (v2.0.4: was Inf)
+                                            # SOFT TIME LIMIT in minutes for the
                                             # maximal-model batch + all pruning
                                             # refits (counted from the start of
                                             # module 2). Fits already in flight
@@ -2330,8 +2348,13 @@ optimize_lme <- function(
       stop(sprintf("Factor '%s' is ambiguous: %.0f%% of participant-item pairs see both levels (thresholds %.0f%%/%.0f%%)",
                    nm, 100 * pct, 100 * pair_hi, 100 * pair_lo))
     }
+    ## v2.0.4: judged per ITEM over all participants, not per participant-item
+    ## pair: in a Latin square, or with a between-participants factor, no pair
+    ## sees two levels although the item does, and the effect can differ
+    ## between items (a missing item slope makes p values too small)
+    lvl_per_i <- function(fcol) tapply(d[[fcol]], d[[col_item]], function(x) length(unique(x)))
     within_items <- if (nzchar(col_item)) vapply(factors, function(fc)
-      detect_flag(lvl_per_pair(fc), fc), TRUE) else
+      any(lvl_per_i(fc) >= 2, na.rm = TRUE), TRUE) else
       setNames(rep(FALSE, length(factors)), factors)
     names(within_items) <- factors
     
@@ -2340,14 +2363,26 @@ optimize_lme <- function(
     lvl_per_p <- function(fcol) tapply(d[[fcol]], d[[col_part]], function(x) length(unique(x)))
     detect_flag_p <- function(v, nm) {
       if (length(v) == 0) stop("No participants found; check the column roles")
-      pct <- mean(v >= 2)
-      if (pct >= pair_hi) return(TRUE)
-      if (pct <= pair_lo) return(FALSE)
-      stop(sprintf("Factor '%s' is ambiguous across participants: %.0f%% see both levels (thresholds %.0f%%/%.0f%%)",
-                   nm, 100 * pct, 100 * pair_hi, 100 * pair_lo))
+      ## v2.0.4: no threshold (same rule as the JoC pipeline). A few people who
+      ## see both levels carry precise within-person contrasts; without their
+      ## slope the p values are too small (simulation scripts/optimize_lme/sim_partial_crossing.R)
+      k <- sum(v >= 2, na.rm = TRUE); pct <- k / sum(!is.na(v))
+      if (k > 0 && pct < pair_hi)
+        cat(sprintf(paste0("NOTE: only %d of %d participants (%.0f%%) see more than one level of '%s'; ",
+                           "the by-participant slope is included%s\n"),
+                    k, sum(!is.na(v)), 100 * pct, nm,
+                    if (pct <= pair_lo) paste0(". CHECK whether this is intended (the same person twice, a repeated ",
+                      "ID?) and repeat the analysis with one level per person") else ""))
+      k > 0
     }
     within_p <- vapply(factors, function(fc)
       detect_flag_p(lvl_per_p(fc), fc), TRUE)
+    names(within_p) <- factors
+    ## two questions, two flags: cross_p = somebody sees more than one level, so
+    ## the model needs the slope; within_p = at least half of the participants
+    ## do, so the factor is DESCRIBED (text, effect sizes) as within participants
+    cross_p <- within_p
+    within_p <- vapply(factors, function(fc) mean(lvl_per_p(fc) >= 2, na.rm = TRUE) >= 0.5, TRUE)
     names(within_p) <- factors
     tp <- if (!is.null(trials_per_pair)) trials_per_pair[!is.na(trials_per_pair)] else NULL
     max_tp <- if (length(tp)) max(tp) else NA_integer_
@@ -2358,7 +2393,7 @@ optimize_lme <- function(
     } else if (n_wi == length(factors)) {
       "all factors within items (full crossing)"
     } else if (n_wi == 0) {
-      "all factors rotated across items (latin-square-type design)"
+      "all factors between items"
     } else {
       paste0("mixed item design: ",
              paste(factors[within_items], collapse = ", "), " within items; ",
@@ -2820,7 +2855,7 @@ optimize_lme <- function(
       notes <- c(notes, "WARNING: at least one design cell is empty after filtering")
     
     ## --- console output -------------------------------------------------------
-    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.3) ====================\n")
+    cat("\n==================== EXECUTION NOTES (optimize_lme v2.0.4) ====================\n")
     cat(paste(notes, collapse = "\n")); cat("\n")
     cat("==============================================================================\n\n")
     
@@ -2831,7 +2866,7 @@ optimize_lme <- function(
                                n_out = n_out, n_kept = n_kept),
                    n_part = n_part, n_item = n_item,
                    factors = factors, levels = lvls,
-                   within_items = within_items, within_p = within_p,
+                   within_items = within_items, within_p = within_p, cross_p = cross_p,
                    struct_txt = struct_txt, family = fam,
                    data_acc = d_acc,
                    accuracy_analysis = acc_analysis, acc_skip_reason = acc_skip_reason,
@@ -3597,9 +3632,21 @@ optimize_lme <- function(
   }
   
   ol_fit_inner <- function(fml, dat, fam) {
-    if (fam == "gaussian")
-      return(lme4::lmer(fml, data = dat, REML = FALSE,
-                        control = lme4::lmerControl(calc.derivs = FALSE)))
+    if (fam == "gaussian") {
+      f <- lme4::lmer(fml, data = dat, REML = FALSE,
+                      control = lme4::lmerControl(calc.derivs = FALSE))
+      ## v2.0.4: a singular fit can be a stop before the optimum; continue from
+      ## there with bobyqa and keep the better of the two
+      if (lme4::isSingular(f, tol = singular_tol) && length(lme4::getME(f, "theta")) > 1) {
+        f2 <- try(suppressWarnings(lme4::lmer(fml, data = dat, REML = FALSE,
+          start = pmax(lme4::getME(f, "theta"), ifelse(lme4::getME(f, "lower") == 0, 0.05, -Inf)),
+          control = lme4::lmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5),
+                                      calc.derivs = FALSE))), silent = TRUE)
+        if (!inherits(f2, "try-error") &&
+            as.numeric(logLik(f2)) > as.numeric(logLik(f)) + 1e-6) f <- f2
+      }
+      return(f)
+    }
     ## v2: accuracy models are fitted with glmmTMB (same model, same
     ## Laplace approximation, 15-85x faster than glmer on large random
     ## structures: 14 s instead of 20 min for a maximal accuracy model of
@@ -3615,7 +3662,10 @@ optimize_lme <- function(
                          ## "maximum number of function evaluations exceeded")
                          control = lme4::glmerControl(optimizer = "bobyqa",
                                                       optCtrl = list(maxfun = 2e5),
-                                                      calc.derivs = FALSE)))
+                                                      ## v2.0.4: TRUE. Without derivatives vcov() of a glmer
+                                                      ## fit ignores the uncertainty of the random-effect
+                                                      ## parameters (SEs up to 40% too small)
+                                                      calc.derivs = TRUE)))
     ## gamma_shift: glmmTMB. A non-positive-definite Hessian with the default
     ## optimizer is a known glmmTMB difficulty for identity-link Gamma on raw-ms
     ## data, so if the Hessian is non-PD we retry with nlminb, then optim(BFGS),
@@ -3726,8 +3776,14 @@ optimize_lme <- function(
     vv <- vc[is.na(vc$var2) & vc$var1 != "(Intercept)" &
                vc$sdcor < singular_tol * ref, ]
     vv$issue <- rep("variance pinned at 0", nrow(vv))
-    cc <- vc[!is.na(vc$var2) & abs(vc$sdcor) >= corr_tol, ]
-    cc$issue <- rep("correlation pinned", nrow(cc))
+    ## v2.0.4: a correlation with a component whose SD is 0 is NaN. It must
+    ## count as pinned; the NaN used to become an NA row that matched no
+    ## grouping factor, and pruning then stopped without a message
+    cc <- vc[!is.na(vc$var2) &
+               (is.na(vc$sdcor) | abs(vc$sdcor) >= corr_tol), ]
+    cc$issue <- ifelse(is.na(cc$sdcor),
+                       "correlation undefined (an SD in this block is 0)",
+                       rep("correlation pinned", nrow(cc)))
     rbind(vv[, c("grp", "var1", "var2", "sdcor", "issue")],
           cc[, c("grp", "var1", "var2", "sdcor", "issue")])
   }
@@ -3798,6 +3854,15 @@ optimize_lme <- function(
     p1
   }
   
+  ## v2.0.4: grouping factors whose random INTERCEPT has variance 0, if that is
+  ## the only reason why the fit is singular (harmless for the tests)
+  ol_zero_int <- function(fit) {
+    if (!inherits(fit, "merMod") || nrow(ol_pinned(fit)) > 0) return(character(0))
+    vc <- ol_vc_df(fit)
+    unique(ol_group_base(vc$grp[is.na(vc$var2) & vc$var1 %in% "(Intercept)" &
+                                  vc$sdcor < singular_tol * ol_ref_sd(fit)]))
+  }
+
   ## source-time self-test of the empty/mixed branches (fails loudly if the
   ## pin extraction regresses)
   ol_selftest <- function() {
@@ -3809,6 +3874,9 @@ optimize_lme <- function(
     r1 <- ol_pin_from_vc(vc)
     r2 <- ol_pin_from_vc(vc[0, ])
     r3 <- ol_pin_from_vc(vc[vc$sdcor > 0.5, ])
+    r4 <- ol_pin_from_vc(transform(vc, sdcor = c(0, 50, NaN)))
+    if (nrow(r4) != 1 || !identical(r4$grp, "P"))
+      stop("Self-test failed in ol_pin_from_vc; an undefined correlation is not reported as a pin")
     if (!identical(dim(r1), c(2L, 5L)) || nrow(r2) != 0 || !identical(dim(r3), c(1L, 5L)))
       stop("Self-test failed in ol_pin_from_vc; pin extraction is broken")
     cat("Self-test passed (pin extraction handles empty and mixed cases)\n")
@@ -3884,7 +3952,12 @@ optimize_lme <- function(
       }
       pin <- ol_pinned(fit)
       if (nrow(pin) == 0) {
-        plog <- c(plog, "No droppable pins left; the remaining convergence problem (non-PD Hessian) cannot be fixed by pruning")
+        plog <- c(plog, if (length(ol_zero_int(fit)))
+          sprintf(paste0("No slope or correlation left to prune. The random intercept of %s has ",
+                         "variance 0: lme4 calls the fit singular for that reason, but the ",
+                         "fixed effects and their tests are not affected"),
+                  paste(ol_zero_int(fit), collapse = " and ")) else
+          "No droppable pins left; the remaining convergence problem cannot be fixed by pruning")
         break
       }
       pin_sig <- paste(paste(pin$grp, pin$var1,
@@ -3905,7 +3978,11 @@ optimize_lme <- function(
         ti <- which(vapply(re_terms, function(t) identical(t$group, g), logical(1)))
         if (length(ti) == 1 && isTRUE(re_terms[[ti]]$corr) &&
             length(re_terms[[ti]]$slopes) >= 1) {
-          act <- sprintf(paste0("Split (%s | %s) into uncorrelated parts (correlation ",
+          act <- if (is.na(pc$sdcor[1]))
+            sprintf(paste0("Split (%s | %s) into uncorrelated parts (correlation ",
+                           "undefined, because an SD in this block is 0)"),
+                    paste(re_terms[[ti]]$slopes, collapse = " + "), g) else
+                 sprintf(paste0("Split (%s | %s) into uncorrelated parts (correlation ",
                                 if (abs(pc$sdcor[1]) > 1) "non-identifiable, Cholesky-scale value %.3f"
                                 else "pinned at %.3f)"),
                          paste(re_terms[[ti]]$slopes, collapse = " + "), g, abs(pc$sdcor[1]))
@@ -3914,11 +3991,17 @@ optimize_lme <- function(
       }
       if (is.null(act)) {
         pv <- pin[grepl("variance", pin$issue), ]
-        if (nrow(pv) == 0) break
+        if (nrow(pv) == 0) {
+          plog <- c(plog, "Pruning stopped: the remaining correlation problem belongs to no block that can be split")
+          break
+        }
         pv <- pv[order(pv$sdcor), ]
         g <- ol_group_base(pv$grp[1]); vname <- pv$var1[1]
         ti <- which(vapply(re_terms, function(t) identical(t$group, g), logical(1)))
-        if (length(ti) == 0) break
+        if (length(ti) == 0) {
+          plog <- c(plog, sprintf("Pruning stopped: no random term found for grouping factor '%s'", g))
+          break
+        }
         ## v2: in an UNCORRELATED term every contrast column is its own
         ## random term, so a pinned column is dropped ON ITS OWN; the other
         ## columns of the same factor's slope stay (v1 dropped the whole
@@ -4197,9 +4280,25 @@ optimize_lme <- function(
   ol_build_terms <- function(m1, col_part, col_item) {
     ## col_item = "": participants-only design (no item factor); the
     ## participant term alone enters the maximal structure
-    pt <- list(group = col_part, slopes = ol_slope_set(m1, m1$within_p), corr = TRUE)
+    ## v2.0.4: a slope needs more than one trial in at least one unit x cell of
+    ## its factors; with one trial per cell it cannot be separated from the
+    ## trial-level noise (rule of the JoC pipeline). lme4 refuses the correlated
+    ## model, but not the zero-correlation variant, which was then used
+    one <- function(g, flag) {
+      s <- ol_slope_set(m1, flag)
+      ok <- vapply(s, function(tk) any(table(interaction(
+        m1$data[c(g, strsplit(tk, ":", fixed = TRUE)[[1]])], drop = TRUE)) > 1), TRUE)
+      s <- s[ok]
+      ## a block with more (co)variances than units starts uncorrelated
+      q <- 1 + sum(vapply(s, function(tk) length(tryCatch(ol_rc_of(tk),
+             error = function(e) character(0))), 1))
+      n_u <- nlevels(droplevels(factor(m1$data[[g]])))
+      list(group = g, slopes = s, corr = q * (q + 1) / 2 <= n_u,
+           unreplicated = ol_slope_set(m1, flag)[!ok])
+    }
+    pt <- one(col_part, m1$cross_p)
     if (nzchar(col_item))
-      list(pt, list(group = col_item, slopes = ol_slope_set(m1, m1$within_items), corr = TRUE)) else
+      list(pt, one(col_item, if (isTRUE(item_slopes)) m1$within_items else m1$within_items & FALSE)) else
         list(pt)
   }
   
@@ -4465,6 +4564,15 @@ optimize_lme <- function(
   }
   
   re_terms_rt <- ol_build_terms(m1, col_part, col_item)
+  for (t in re_terms_rt) {
+    if (identical(t$group, col_item) && !isTRUE(item_slopes) && any(m1$within_items))
+      cat("NOTE: started WITHOUT by-item slopes (item_slopes = FALSE); p values can be too small if the effect differs between items\n")
+    if (length(t$unreplicated))
+      cat(sprintf("NOTE: no by-%s slope for %s: one trial per %s and cell, so the slope cannot be separated from the noise\n",
+                  t$group, paste(t$unreplicated, collapse = ", "), t$group))
+    if (!t$corr && length(t$slopes))
+      cat(sprintf("NOTE: the %s block starts without correlations: more variances and correlations than units\n", t$group))
+  }
   if (length(factors) > 2)
     cat("NOTE: more than 2 factors: random slopes include main effects and two-way interactions only (higher-order slopes are rarely estimable)\n")
   cat(sprintf("\nRT maximal model: %s\n  random: %s\n", paste(dv_rt, "~", fixed_str),
@@ -4559,7 +4667,7 @@ optimize_lme <- function(
       if (inherits(ok, "try-error")) return("unhashable")
       unname(tools::md5sum(tf))
     }
-    stamp <- list(ver = "v2.0-r2", ln = isTRUE(ln_rt),
+    stamp <- list(ver = "v2.0.4", ln = isTRUE(ln_rt),
                   file = basename(data_file), fixed = fixed_str,
                   fam = fam_rt, factors = paste(factors, collapse = "|"),
                   n_rt = nrow(d_rt),
@@ -4568,7 +4676,7 @@ optimize_lme <- function(
                   md5_acc = ol_md5(if (is.null(d_acc)) NULL
                                    else as.data.frame(d_acc)),
                   settings = paste(singular_tol, corr_tol, max_prune_steps,
-                                   report_zero_corr, sep = "|"))
+                                   report_zero_corr, item_slopes, sep = "|"))
     fits <- list(); prune <- list()
     loaded_ok <- FALSE
     save_now <- function() {
@@ -4632,7 +4740,7 @@ optimize_lme <- function(
   t_batch <- Sys.time()
   jobs <- list(rt_max = list(fml = ol_formula(dv_rt, fixed_str, re_terms_rt),
                              dat_name = "d_rt", fam = fam_rt))
-  if (report_zero_corr)
+  if (report_zero_corr && any(vapply(re_terms_rt, function(t) isTRUE(t$corr) && length(t$slopes) > 0, TRUE)))
     jobs$rt_zc <- list(fml = ol_formula(dv_rt, fixed_str,
                                         ol_zero_corr_terms(re_terms_rt)),
                        dat_name = "d_rt", fam = fam_rt)
@@ -4640,7 +4748,8 @@ optimize_lme <- function(
     jobs$acc_max <- list(fml = ol_formula(".acc", fixed_str, re_terms_acc),
                          dat_name = "d_acc", fam = "binomial")
     ## (no separate zero-correlation job when the start already is one)
-    if (report_zero_corr && is.null(acc_start_note))
+    if (report_zero_corr && is.null(acc_start_note) &&
+        any(vapply(re_terms_acc, function(t) isTRUE(t$corr) && length(t$slopes) > 0, TRUE)))
       jobs$acc_zc <- list(fml = ol_formula(".acc", fixed_str,
                                            ol_zero_corr_terms(re_terms_acc)),
                           dat_name = "d_acc", fam = "binomial")
@@ -4858,12 +4967,10 @@ optimize_lme <- function(
   rt_fb <- NULL
   if (is.null(fits$rt_max) || inherits(fits$rt_max, "try-error")) {
     cd <- attr(fits$rt_max, "condition")
+    ## v2.0.4: no stop when the overall time limit has passed; the fallback
+    ## with random intercepts takes seconds and gives a result
     if (ol_dl$reached())
-      stop(paste0("The maximal RT model could not be obtained (the stage-3 ",
-                  "deadline passed before it was started).",
-                  " Re-run with a larger stage3_deadline_min (or Inf), ",
-                  "with use_checkpoints = TRUE so completed fits are ",
-                  "saved and reused."))
+      cat("NOTE: the time limit (stage3_deadline_min) has passed; continuing with the fastest fallback\n")
     cat(sprintf(paste0("WARNING: the maximal RT model could not be fitted%s. ",
                        "The program does NOT stop here: it continues with the ",
                        "next likely maximal model; interpret the ",
@@ -4894,12 +5001,33 @@ optimize_lme <- function(
       })
       has_int_slopes <- any(vapply(re_terms_rt, function(t)
         any(grepl(":", t$slopes, fixed = TRUE)), TRUE))
-      fb_fit <- if (has_int_slopes) {
+      ## v2.0.4: first the exception of the JoC protocol for very large designs:
+      ## all participant slopes (uncorrelated), no item slopes
+      ni_terms <- lapply(re_terms_rt, function(t) {
+        if (identical(t$group, col_item)) t$slopes <- character(0)
+        t$corr <- FALSE
+        t
+      })
+      has_item_slopes <- nzchar(col_item) && any(vapply(re_terms_rt, function(t)
+        identical(t$group, col_item) && length(t$slopes) > 0, TRUE))
+      ni_fit <- if (has_item_slopes && !ol_dl$reached()) {
+        cat("Fitting the fallback RT model (participant slopes, no item slopes)...\n")
+        tryCatch(ol_fit(ol_formula(dv_rt, fixed_str, ni_terms), d_rt, fam_rt),
+                 error = function(e) e)
+      } else NULL
+      ni_ok <- !is.null(ni_fit) && !inherits(ni_fit, "try-error") && !inherits(ni_fit, "error")
+      fb_fit <- if (!ni_ok && has_int_slopes && !ol_dl$reached()) {
         cat("Fitting the fallback RT model (random intercepts + main-effect slopes)...\n")
         tryCatch(ol_fit(ol_formula(dv_rt, fixed_str, mt_terms), d_rt, fam_rt),
                  error = function(e) e)
       } else NULL
-      if (!is.null(fb_fit) && !inherits(fb_fit, "try-error") &&
+      if (ni_ok) {
+        rt_start <- ni_fit
+        rt_terms <- ni_terms
+        rt_fb <- paste0("no by-item slopes (all participant slopes kept, uncorrelated); ",
+                        "p values can be too small if the effect differs between items")
+        cat("Fallback: using the model WITHOUT ITEM SLOPES as the maximal RT model\n")
+      } else if (!is.null(fb_fit) && !inherits(fb_fit, "try-error") &&
           !inherits(fb_fit, "error")) {
         rt_start <- fb_fit
         rt_terms <- mt_terms
@@ -4979,7 +5107,10 @@ optimize_lme <- function(
     cat("Pruning log (one component per step, refit after each):\n")
     cat(paste0("  ", max_rt$log, collapse = "\n")); cat("\n")
   }
-  if (max_rt$singular) cat("WARNING: the final RT model is still singular (pruning cap reached or non-droppable pin); report with caution\n")
+  if (max_rt$singular && length(ol_zero_int(max_rt$fit)))
+    cat("NOTE: the random intercept of ", paste(ol_zero_int(max_rt$fit), collapse = " and "),
+        " has variance 0; harmless for the fixed effects and their tests\n", sep = "")
+  else if (max_rt$singular) cat("WARNING: the final RT model is still singular (pruning cap reached or non-droppable pin); report with caution\n")
   cat(sprintf("Pruning elapsed: %.1f s (maximal fits ran in the batch)\n", max_rt$elapsed))
   cat("\nFixed effects, maximal vs pruned (raw effects in DV units):\n")
   cat(sprintf("%-20s %10s %8s | %10s %8s | %8s  %s\n",
@@ -5120,6 +5251,19 @@ optimize_lme <- function(
         if (ol_is_singular(fg))
           cat("WARNING: the final accuracy model (glmer) is still singular; report with caution\n")
         else cat("  final accuracy model (glmer): not singular\n")
+        ## v2.0.4: the numerical Hessian of glmer can fail near a flat optimum
+        ## (SEs of .001); glmmTMB fits the same model with exact derivatives,
+        ## so its fit is reported when the SEs of the two disagree
+        tm <- if (identical(stats::formula(fg), stats::formula(fit_acc_tmb))) fit_acc_tmb else
+          try(ol_fit(stats::formula(fg), d_acc, "binomial"), silent = TRUE)
+        se_g <- tryCatch(sqrt(diag(as.matrix(stats::vcov(fg)))), error = function(e) NA)
+        se_t <- tryCatch(sqrt(diag(as.matrix(stats::vcov(tm)$cond))), error = function(e) NA)
+        if (inherits(tm, "glmmTMB") && isTRUE(tm$sdr$pdHess) && all(is.finite(se_t)) &&
+            (length(se_g) != length(se_t) || !all(is.finite(se_g)) ||
+             any(abs(log(se_g / se_t)) > log(1.25)))) {
+          cat("  NOTE: the SEs of glmer and glmmTMB differ by more than 25%; the glmmTMB fit is reported\n")
+          fg <- tm
+        }
         ol_ck$set_prune("acc", list(fit = max_acc$fit, fit_max = max_acc$fit_max,
                                     re_terms = max_acc$re_terms, plog = max_acc$log,
                                     n_steps = length(max_acc$log),
@@ -6541,7 +6685,13 @@ optimize_lme <- function(
       lapply(seq_along(terms_drop), function(i)
         list(fml = ol_formula(".acc", fixed_red[i], re_terms_lrt),
              dat_name = "d_lrt", fam = "binomial")))
-    fits_all_lrt <- ol_run_jobs(jobs_lrt, FALSE)
+    ## v2.0.4: the overall time limit also covers these fits; what is missing
+    ## counts as failed, so the Wald tests are reported instead
+    fits_all_lrt <- ol_run_jobs(jobs_lrt, FALSE, deadline = t_deadline)
+    fits_all_lrt <- lapply(seq_along(jobs_lrt), function(k) {
+      f <- if (k <= length(fits_all_lrt)) fits_all_lrt[[k]] else NULL
+      if (is.null(f)) try(stop("time limit reached (stage3_deadline_min)"), silent = TRUE) else f
+    })
     fit_full_lrt <- fits_all_lrt[[1]]
     fits_lrt <- fits_all_lrt[-1]
     if (inherits(fit_full_lrt, "try-error")) {
@@ -10653,7 +10803,7 @@ optimize_lme <- function(
                  else "on the default one-point calibration (60 s)",
                  ol_rtlog$calib_n()))
   tech <- c(
-    "optimize_lme v2.0.3 technical report",
+    "optimize_lme v2.0.4 technical report",
     paste0("Data file: ", data_file),
     paste0("Generated: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
     paste0("R: ", R.version.string),
@@ -10976,7 +11126,7 @@ optimize_lme <- function(
                     bayes_arbiter_fit = arb_fits,
                     data_file = data_file,
                     generated = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
-                    version = "v2.0.3",
+                    version = "v2.0.4",
                     r_version = R.version.string)
     ok <- try(saveRDS(res_out, rds_path), silent = TRUE)
     if (inherits(ok, "try-error")) {

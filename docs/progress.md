@@ -1696,3 +1696,5 @@ leak too. Questions of section 5 put to the author; no code of a new version yet
 27 Dec: stress test of the author's function optimize_lme prepared: docs/optimize_lme_test.md, scripts/optimize_lme/, workflow optimize_lme_test.yml. Not run on JoC data yet: the function is not in the repository (public), the author is asked. Nothing in studies/ changed.
 
 27 Dec: author: everything may be public; optimize_lme gets the outlier rule of the pipeline. optimize_lme v2.0.3 in R/dev/ (same trials as the pipeline in the checks), pilot of 31 analyses started. Nothing in studies/ changed.
+
+28 Dec: first pilot of optimize_lme (v2.0.3) read; author approved the repairs, a limit of 60 minutes and the rule for slopes (no minimum percentage of crossed participants or items). v2.0.4 in R/dev/, test script repaired, protocol text on random slopes written out, second pilot started. Participant ids removed from the pilot table (still in the history: state.yaml). Nothing in studies/ changed.

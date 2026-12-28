@@ -53,14 +53,15 @@ jobs:
       - name: Run (at most 100 minutes per analysis and arm)
         env: {SHARD: "${{ matrix.shard }}"}
         run: |
-          mkdir -p out; START=$SECONDS
+          mkdir -p out; START=$SECONDS; set -o pipefail
           for s in $SHARD; do
             arms=raw; grep -qE '^dv_type: *.?rt' "studies/$s/spec.yaml" && arms="raw inverse default"
             for a in $arms; do
               o="out/${s}__$a.json"
               if [ $((SECONDS-START)) -gt 14000 ]; then
                 echo "{\"models\":[{\"study\":\"$s\",\"arm\":\"$a\",\"status\":\"not started\"}],\"focal\":[]}" > "$o"; continue; fi
-              timeout -k 60 100m Rscript scripts/optimize_lme/run_one.R "studies/$s" "$a" R/dev/optimize_lme.R "$o" || echo "$s $a: exit $?"
+              CONSOLE_LOG="$PWD/${o%.json}.log" timeout -k 60 100m Rscript scripts/optimize_lme/run_one.R "studies/$s" "$a" R/dev/optimize_lme.R "$o" 2>&1 |
+                grep --line-buffered -vF 'participant(s)' > "${o%.json}.log" || echo "$s $a: exit $?"   # those lines hold participant ids
               [ -s "$o" ] || echo "{\"models\":[{\"study\":\"$s\",\"arm\":\"$a\",\"status\":\"crash before the start\"}],\"focal\":[]}" > "$o"
             done
           done
@@ -81,5 +82,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 scripts/optimize_lme/summarise.py /tmp/out "results/optimize_lme/$SET"
+          python3 scripts/mask_ids.py results/optimize_lme
           git add results/optimize_lme; git commit -q -m "Test of optimize_lme: $SET" || exit 0
           for k in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && break; sleep $((k*4)); done
